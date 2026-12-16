@@ -8,6 +8,10 @@ public record Latency(int Count, double Median, double P95)
     public static Latency? Measure(IEnumerable<double> times)
     {
         var values = times.Where(x => double.IsFinite(x) && x >= 0).Order().ToArray();
+        return FromSorted(values);
+    }
+    internal static Latency? FromSorted(ReadOnlySpan<double> values)
+    {
         int n = values.Length;
         return n == 0 ? null : new(n, (values[(n - 1) / 2] + values[n / 2]) / 2, values[(int)Math.Ceiling(n * .95) - 1])
         { P99 = n >= 100 ? values[(int)Math.Ceiling(n * .99) - 1] : null };

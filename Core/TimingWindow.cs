@@ -33,13 +33,15 @@ public sealed class TimingWindow
     // One consumer (session statistics), potentially multiple producers.
     public Latency? Snapshot()
     {
-        double[] sample;
+        Span<double> sample = stackalloc double[256];
         lock (gate)
         {
             if (!changed) return previous;
-            sample = times[..count];
+            sample = sample[..count];
+            times.AsSpan(0, count).CopyTo(sample);
             changed = false;
         }
-        return previous = Latency.Measure(sample);
+        sample.Sort();
+        return previous = Latency.FromSorted(sample);
     }
 }
