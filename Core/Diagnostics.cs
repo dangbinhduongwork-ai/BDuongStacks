@@ -2,15 +2,18 @@ namespace BDuong;
 
 public record Latency(int Count, double Median, double P95)
 {
+    public double? P99 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool ValidProbe => Count == 31 && double.IsFinite(Median) && Median >= 0 && double.IsFinite(P95) && P95 >= Median;
     public static Latency? Measure(IEnumerable<double> times)
     {
         var values = times.Where(x => double.IsFinite(x) && x >= 0).Order().ToArray();
         int n = values.Length;
-        return n == 0 ? null : new(n, (values[(n - 1) / 2] + values[n / 2]) / 2, values[(int)Math.Ceiling(n * .95) - 1]);
+        return n == 0 ? null : new(n, (values[(n - 1) / 2] + values[n / 2]) / 2, values[(int)Math.Ceiling(n * .95) - 1])
+        { P99 = n >= 100 ? values[(int)Math.Ceiling(n * .99) - 1] : null };
     }
-    public override string ToString() => $"{Median:0.00} ms trung vị · p95 {P95:0.00} ms · {Count} mẫu";
+    public override string ToString() => $"p50 {Median:0.00} ms · p95 {P95:0.00} ms" +
+        (P99 is double tail ? $" · p99 {tail:0.00} ms" : "") + $" · {Count} mẫu";
 }
 
 public record Benchmark(string Model, string Texture, string Codec, int Cap, double Seconds,

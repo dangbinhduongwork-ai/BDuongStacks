@@ -1128,4 +1128,10 @@ Check(FrameArea.Fit(0, 1, 100, 100, false) == default && FrameArea.Fit(1919, 108
 Check(FrameArea.Fit(1000, 900, 480, 240, false) == new FrameArea(0, 200, 1000, 500) &&
     FrameArea.Fit(1001, 800, 240, 480, false) == new FrameArea(300, 0, 400, 800) &&
     FrameArea.Fit(1000, 900, 480, 240, true) == new FrameArea(0, 0, 1000, 900), "letterbox, portrait and stretch");
+var percentiles = Latency.Measure(Enumerable.Range(1, 100).Reverse().Select(i => (double)i));
+Check(percentiles is { Median: 50.5, P95: 95, P99: 99 } && latency!.P99 == null, "conditional p99 and median");
+var stressMetrics = new InputHealth(null, percentiles, null, 120, 15, 1, 10);
+Check(stressMetrics.Csv(percentiles, null, null, null).Split(',').Length == InputHealth.Header.Split(',').Length &&
+    stressMetrics.Csv(percentiles, null, null, null).Contains("100,50.5000,95.0000,99.0000"), "input timings CSV");
+Check(InputHealth.Late(9, 120) && !InputHealth.Late(8, 120) && !InputHealth.Late(9, 60), "late UI tick by target rate");
 Console.WriteLine($"PASS · {checks} assertions");

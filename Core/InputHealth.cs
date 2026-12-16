@@ -1,0 +1,19 @@
+namespace BDuong;
+
+// One sample per completed socket write. Merged moves share the oldest raw timestamp.
+public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrite, int Rate, int PeakBurst, long LateFrames, long Frames)
+{
+    public static bool Late(double ms, int rate) => rate > 0 && ms > 1000d / rate;
+    public string Summary() => $"Chuột {Rate} Hz · tối đa {PeakBurst} gói/nhịp · {LateFrames}/{Frames} nhịp chờ giao diện quá một chu kỳ";
+    public string Csv(Latency? key, Latency? mouse, Latency? queue, Latency? response)
+    {
+        static string Tail(Latency? t) => t?.P99?.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+        static string Full(Latency? t) => t == null ? ",,," :
+            FormattableString.Invariant($"{t.Count},{t.Median:F4},{t.P95:F4},{Tail(t)}");
+        return string.Join(",", Tail(key), Tail(mouse), Tail(queue), Tail(response), Full(Ui), Full(Write), Full(RawToWrite),
+            Rate, PeakBurst, LateFrames, Frames);
+    }
+    public const string Header = "dispatch_p99_ms,mouse_p99_ms,queue_p99_ms,response_p99_ms," +
+        "ui_n,ui_p50_ms,ui_p95_ms,ui_p99_ms,write_n,write_p50_ms,write_p95_ms,write_p99_ms," +
+        "raw_write_n,raw_write_p50_ms,raw_write_p95_ms,raw_write_p99_ms,look_hz,peak_raw_packets,late_ui_frames,ui_frames";
+}
