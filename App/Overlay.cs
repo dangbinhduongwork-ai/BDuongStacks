@@ -40,9 +40,10 @@ internal partial class Overlay : Window
     readonly TouchLink link;
     readonly bool stretch;
     readonly byte[] rawData = new byte[64];
-    readonly LookFrames frames;
+    LookFrames frames;
+    readonly int videoRate;
     LookClock? clock;
-    readonly byte[] batch = new byte[32 * (24 + 10)]; // eight look steps, then a linked button group
+    readonly Contact[] batch = new Contact[24 + 10]; // eight look steps, then a linked button group
     int batchLength;
     bool batching, clipped;
     int width, height, style;
@@ -54,8 +55,9 @@ internal partial class Overlay : Window
 
     public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps, PlayerWindow? player = null)
     {
-        frames = new(fps);
-        surface.MotionRate = frames.Rate;
+        videoRate = fps;
+        frames = new(prefs.Active.Fps.ResolveHz(fps));
+        surface.MotionRate = Math.Clamp(fps, 60, 120);
         surface.FpsGame = prefs.Options.FpsGame;
         profiles = prefs; persist = save; video = target; phone = device; link = channel; stretch = fill;
         WindowStyle = WindowStyle.None;
@@ -92,14 +94,11 @@ internal partial class Overlay : Window
                 response.Press(responseWatch.Elapsed.TotalMilliseconds);
             if (!batching)
             {
-                Span<byte> packet = stackalloc byte[32];
-                c.Write(packet, width, height);
-                link.QueueContacts(packet);
+                link.QueueContacts([c], width, height);
                 return;
             }
             if (batchLength == batch.Length) SendBatch();
-            c.Write(batch.AsSpan(batchLength), width, height);
-            batchLength += 32;
+            batch[batchLength++] = c;
         };
         Deactivated += (_, _) => { EndResponse(); surface.Release(); };
         Activated += (_, _) => surface.Focus();
@@ -235,6 +234,13 @@ internal partial class Overlay : Window
         bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
         if (on)
         {
+            int rate = surface.Map.Fps.ResolveHz(videoRate);
+            if (rate != frames.Rate)
+            {
+                frames = new(rate);
+                uiTime.Reset(); ticks = late = peakBurst = 0;
+                MouseTime.Reset(); link.RawToWrite.Reset();
+            }
             if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail) { OnDispatch = MeasureUi };
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
@@ -282,7 +288,7 @@ internal partial class Overlay : Window
     }
     void SendBatch(long raw = 0)
     {
-        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength), raw);
+        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength), width, height, raw);
         batchLength = 0;
     }
     // The pointer, active swipes and macro transitions share one tick. Check foreground
@@ -302,7 +308,7 @@ internal partial class Overlay : Window
         peakBurst = Math.Max(peakBurst, burst);
         burst = 0;
         motionStart = tailStart = 0;
-        frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Smooth : 0);
+        frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Filter() : 0);
         if (frames.HasTail)
         {
             tailStart = current;
@@ -343,7 +349,7 @@ internal partial class Overlay : Window
         if (dx == 0 && dy == 0) return;
         long now = Stopwatch.GetTimestamp();
         burst++;
-        frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi);
+        frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
         if (motionStart != 0) return;
         motionStart = now;
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }

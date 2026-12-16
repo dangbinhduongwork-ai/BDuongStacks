@@ -109,12 +109,20 @@ internal static class Android
 internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
-    readonly record struct Queued(byte[] Data, int Length, long At, bool Pooled, long Raw = 0)
+    // A snapshot of the actual contact coordinates and orientation at the input edge.
+    // Binary encoding runs on the existing single socket writer, off the UI dispatcher.
+    readonly record struct Queued(byte[]? Data, int Length, long At, Contact[]? Points = null,
+        int Width = 0, int Height = 0, long Raw = 0)
     {
-        internal ReadOnlyMemory<byte> Bytes => Data.AsMemory(0, Length);
+        internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
+        internal void Write(Span<byte> output)
+        {
+            if (Points == null) { Data.AsSpan().CopyTo(output); return; }
+            for (int i = 0; i < Length / 32; i++) Points[i].Write(output[(i * 32)..], Width, Height);
+        }
         internal void Return()
         {
-            if (Pooled) ArrayPool<byte>.Shared.Return(Data, clearArray: true);
+            if (Points != null) ArrayPool<Contact>.Shared.Return(Points, clearArray: true);
         }
     }
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
@@ -195,15 +203,15 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
                 try
                 {
                     long raw = first.Raw;
-                    ReadOnlyMemory<byte> output = first.Bytes;
-                    if (pending.TryPeek(out _) && first.Length <= buffer.Length)
+                    ReadOnlyMemory<byte> output = first.Data;
+                    if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
-                        first.Bytes.CopyTo(buffer);
+                        first.Write(buffer);
                         int length = first.Length;
                         while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
-                            try { next.Bytes.CopyTo(buffer.AsMemory(length)); length += next.Length; }
+                            try { next.Write(buffer.AsSpan(length)); length += next.Length; }
                             finally { next.Return(); }
                         }
                         output = buffer.AsMemory(0, length);
@@ -226,17 +234,18 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
             while (frames.Reader.TryRead(out var item)) item.Return();
         }
     }
-    public void Queue(byte[] data) => Enqueue(new(data, data.Length, Stopwatch.GetTimestamp(), false));
-    public void QueueContacts(ReadOnlySpan<byte> bytes, long raw = 0)
+    public void Queue(byte[] data) => Enqueue(new(data, data.Length, Stopwatch.GetTimestamp()));
+    public void QueueContacts(ReadOnlySpan<Contact> points, int width, int height, long raw = 0)
     {
-        var buffer = ArrayPool<byte>.Shared.Rent(bytes.Length);
-        bytes.CopyTo(buffer);
-        Enqueue(new(buffer, bytes.Length, Stopwatch.GetTimestamp(), true, raw));
+        if (points.Length is < 1 or > 128) throw new ArgumentOutOfRangeException(nameof(points));
+        var snapshot = ArrayPool<Contact>.Shared.Rent(points.Length);
+        points.CopyTo(snapshot);
+        Enqueue(new(null, points.Length * 32, Stopwatch.GetTimestamp(), snapshot, width, height, raw));
     }
     void Enqueue(Queued item)
     {
         // Reserve room for all ten contact releases if the writer stalls.
-        if (Volatile.Read(ref failed) != 0 && item.Bytes.Span is not [2, 1, ..]) { item.Return(); return; }
+        if (Volatile.Read(ref failed) != 0 && !item.StartsWithRelease) { item.Return(); return; }
         if (!frames.Writer.TryWrite(item))
         {
             item.Return();
