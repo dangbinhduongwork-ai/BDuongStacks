@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using BDuong;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 using Microsoft.Win32.SafeHandles;
@@ -24,23 +25,32 @@ internal sealed class LookClock : IDisposable
     readonly TimerHandle timer = new();
     readonly RegisteredWaitHandle? registration;
     readonly Action tick;
-    readonly long interval;
-    long last;
+    readonly FrameCadence cadence;
+    readonly Dispatcher dispatcher;
+    readonly Action flush;
     bool scheduled, disposed;
     public LookClock(int rate, Dispatcher ui, Action tick)
     {
         this.tick = tick;
-        interval = (Stopwatch.Frequency + rate - 1) / rate;
+        dispatcher = ui;
+        flush = Flush;
+        cadence = new(rate, Stopwatch.Frequency);
         if (!timer.SafeWaitHandle.IsInvalid)
             registration = ThreadPool.RegisterWaitForSingleObject(timer, (_, _) =>
-                ui.BeginInvoke(DispatcherPriority.Input, new Action(Flush)), null, Timeout.Infinite, false);
+                ui.BeginInvoke(DispatcherPriority.Input, flush), null, Timeout.Infinite, false);
     }
 
     public bool Schedule()
     {
         if (scheduled) return true;
         if (registration == null || disposed) return false;
-        var remaining = Math.Max(1, last + interval - Stopwatch.GetTimestamp());
+        var remaining = cadence.Delay(Stopwatch.GetTimestamp());
+        if (remaining == 0)
+        {
+            scheduled = true;
+            dispatcher.BeginInvoke(DispatcherPriority.Input, flush);
+            return true;
+        }
         long due = -Math.Max(1, remaining * TimeSpan.TicksPerSecond / Stopwatch.Frequency);
         return scheduled = SetWaitableTimer(timer.SafeWaitHandle, ref due, 0, 0, 0, false);
     }
@@ -49,7 +59,7 @@ internal sealed class LookClock : IDisposable
     {
         if (disposed) return;
         scheduled = false;
-        last = Stopwatch.GetTimestamp();
+        cadence.OnTick(Stopwatch.GetTimestamp());
         tick();
     }
 
