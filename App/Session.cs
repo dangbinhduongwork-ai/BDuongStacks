@@ -17,7 +17,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     Overlay? overlay;
     Process? video;
     Plan? next;
-    bool stopping;
+    bool stopping, recovered, channelBroken;
     double temp=phone.BatteryC;
     string size="",decoder="",lastError="";
     int tw,th;
@@ -34,7 +34,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var plan=Plan.Pick(phone,o);
         if(o.Mapped && phone.Width>0)
         {
-            var channel=new TouchLink(device.Serial,msg=>ui.BeginInvoke(()=>{if(!stopping){note(msg);Detach();}}));
+            var channel=new TouchLink(device.Serial,msg=>ui.BeginInvoke(()=>
+            {
+                if(!stopping)
+                {
+                    note(msg+" Đang dùng điều khiển mặc định.");
+                    Detach();
+                    channelBroken=true;
+                }
+            }));
             try
             {
                 await channel.Open(token);
@@ -53,7 +61,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             while(!token.IsCancellationRequested)
             {
                 next=null;
-                var (code,started)=await Play(plan,o,token);
+                var (code,started)=await Play(plan,o,token,fallback);
                 if(token.IsCancellationRequested)break;
                 if(next!=null){plan=next;continue;}
                 if(code==0)break;
@@ -76,7 +84,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
     }
     void Detach(){overlay?.Finish();overlay=null;}
-    async Task<(int,bool)> Play(Plan plan,Options o,CancellationToken token)
+    async Task<(int,bool)> Play(Plan plan,Options o,CancellationToken token,bool fallback)
     {
         string? path=null;
         if(o.Record)
@@ -116,7 +124,25 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if(Sample.Parse(s) is not {} sample)return;
                 latest=sample;
                 Publish();
-                if(o.Fps!=0 || o.Record || fallbackMode() || policy.Observe(sample,temp,watch.Elapsed,plan.Fps) is not {} reason)return;
+                if(o.Fps!=0 || o.Record || fallback)return;
+                var reason=policy.Observe(sample,temp,watch.Elapsed,plan.Fps);
+                if(reason==null)
+                {
+                    if(!recovered && policy.CanRecover)
+                    {
+                        var upper=Plan.Pick(phone with { BatteryC=temp },o with { Learned=0 });
+                        if(upper.Fps>plan.Fps)
+                        {
+                            recovered=true;
+                            int higher=plan.Fps switch {30=>45,45=>60,60=>90,_=>120};
+                            next=Plan.Pick(phone with {BatteryC=temp},o with {Fps=Math.Min(higher,upper.Fps)});
+                            prefs.Options=prefs.Options with {Learned=next.Fps<upper.Fps?next.Fps:0};
+                            save();
+                            note($"Thiết bị ổn định. Thử lại {next.Fps} FPS, video sẽ mở lại.");
+                        }
+                    }
+                    return;
+                }
                 next=plan.Lower(o);
                 if(reason.StartsWith("Bỏ"))
                 {
@@ -126,7 +152,6 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 note($"{reason}. Đang khởi động lại video ở {next.Fps} FPS.");
             });
         }
-        bool fallbackMode()=>plan is {Fps:60,Size:1280,Audio:false,Hardware:false} && plan!=Plan.Pick(phone,o);
         p.OutputDataReceived+=Line;
         p.ErrorDataReceived+=Line;
         p.BeginOutputReadLine();
@@ -145,7 +170,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if(hwnd!=0 && tw>0)
                     {
                         visible=true;
-                        if(link!=null)
+                        if(link!=null && !channelBroken)
                         {
                             overlay=new(hwnd,phone,prefs.Active,link,o.Stretch,save);
                             overlay.RequestStop+=Stop;
