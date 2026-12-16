@@ -314,8 +314,20 @@ internal sealed class ToolsPanel : Border
             }
             options.Children.Add(new WaterGroup { Child = row }); options.Children.Add(info);
             if (n.Tool == "Repeat") Flag("Lặp tới khi nhả", n.UntilUp, v => { target.Replace(target.Selected! with { UntilUp = v }); Details(); });
-            if (n.Tool == "Tap" && !n.Together) Flag("Chạm một lần (24 ms)", n.Pulse, v => target.Replace(target.Selected! with { Pulse = v }));
-            if (n.Tool == "Tap" && !n.Pulse) Explain("Mặc định giữ chạm đến khi nhả phím.");
+            if (n.Tool == "Tap" && !n.Together) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
+            {
+                target.Replace(target.Selected! with { Pulse = v });
+                Details();
+            });
+            if (n is { Tool: "Tap", Pulse: false, Disabled: false })
+            {
+                int count = map.TouchCount(n);
+                var add = ButtonOf($"+ Điểm cùng phím   {count}/10");
+                add.IsEnabled = count < 10 && map.Nodes.Count < 64;
+                add.Click += (_, _) => target.ArmTouch();
+                options.Children.Add(add);
+                Explain("Bấm nút trên rồi chọn vị trí, hoặc Ctrl + bấm. Giữ phím để chạm cùng lúc. Gán lại một điểm để tách khỏi nhóm.");
+            }
         }
         Range("Vị trí X", n.X * 100, 0, 100, .1, v => target.Replace(target.Selected! with { X = v / 100 }), "%");
         Range("Vị trí Y", n.Y * 100, 0, 100, .1, v => target.Replace(target.Selected! with { Y = v / 100 }), "%");

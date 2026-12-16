@@ -188,7 +188,7 @@ internal partial class Overlay : Window
             case Key.F3: hidden = !hidden; surface.Labels = !hidden; surface.Redraw(); until = DateTime.MinValue; break;
             case Key.F11: Full(); break;
             case Key.Escape:
-                if (surface.Editing) ClosePanel(false);
+                if (surface.Editing) { if (!surface.CancelPlacement()) ClosePanel(false); }
                 else if (surface.Typing) ToggleTyping();
                 else if (surface.Locked || surface.Suspended) surface.ToggleLook();
                 else if (fullscreen) Full();

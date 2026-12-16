@@ -47,6 +47,36 @@ internal sealed partial class Surface : Canvas
     readonly Stopwatch elapsed = new();
     int selected = -1, padIndex = -1;
     bool dragging, picking;
+    bool addingTouch;
+    internal void ArmTouch()
+    {
+        if (!Editing || Selected is not { Tool: "Tap", Disabled: false, Pulse: false }) return;
+        addingTouch = true;
+        picking = false;
+        Focus();
+        Note?.Invoke("Bấm vị trí mới để thêm điểm cùng phím · Esc để hủy.");
+    }
+    internal bool CancelPlacement()
+    {
+        if (!addingTouch && !picking) return false;
+        addingTouch = picking = false;
+        Note?.Invoke("Đã hủy đặt điểm.");
+        return true;
+    }
+    internal void AddLinkedTouch(double x, double y)
+    {
+        if (!Editing) return;
+        addingTouch = false;
+        try
+        {
+            selected = Map.AddTouch(selected, x, y);
+            pending = null;
+            Change();
+            SelectionChanged?.Invoke();
+            Note?.Invoke($"{Selected!.Key} · {Map.TouchCount(Selected)} điểm đồng thời · Ctrl + bấm để thêm.");
+        }
+        catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); }
+    }
     int targetIndex;
     internal void PickTarget(int index)
     {
@@ -87,7 +117,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Edit(bool editing)
     {
-        Release(); Typing = false; picking = false; Editing = editing; pending = null; selected = padIndex = -1;
+        Release(); Typing = false; addingTouch = picking = false; Editing = editing; pending = null; selected = padIndex = -1;
         SelectionChanged?.Invoke(); Redraw();
     }
     internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
@@ -95,6 +125,8 @@ internal sealed partial class Surface : Canvas
     internal void ShowInspector() { if (Selected != null) Inspect?.Invoke(); }
     internal void Change()
     {
+        addingTouch = false;
+        Map.UngroupSingletons();
         var value = Map.Export();
         if (value != checkpoint)
         {
@@ -182,6 +214,13 @@ internal sealed partial class Surface : Canvas
         if (!Editing && !IsKeyboardFocused) return;
         if (Editing)
         {
+            if (e.ChangedButton == MouseButton.Left && (addingTouch || Keyboard.Modifiers == ModifierKeys.Control &&
+                Selected is { Tool: "Tap", Disabled: false, Pulse: false }))
+            {
+                AddLinkedTouch(pos.X / ActualWidth, pos.Y / ActualHeight);
+                return;
+            }
+            addingTouch = false;
             if (choosingZone && e.ChangedButton == MouseButton.Left)
             { if (CaptureMouse()) { zoneStart = pos; zoneDraft = new Rect(pos, pos); } return; }
             if (e.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
@@ -336,6 +375,7 @@ internal sealed partial class Surface : Canvas
     static string KeyName(Key key) => key switch { Key.Oem3 => "Oem3", Key.CapsLock => "Capital", Key.Return => "Return", _ => key.ToString() };
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (Editing && e.Key == Key.Escape && CancelPlacement()) { e.Handled = true; return; }
         if (Typing)
         {
             int code = e.Key switch

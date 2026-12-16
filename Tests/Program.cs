@@ -398,4 +398,25 @@ for (int i = 0; i < 6; i++) timeoutProbe.Sample(i * 50, 0);
 timeoutProbe.Press(310);
 Check(timeoutProbe.Sample(1350, 0) == ProbeState.Timeout && timeoutProbe.Milliseconds == null, "never synthesize timeout sample");
 await UpdateChecks.Run(Check);
+var linked = new Layout { Nodes = [new("Z", .1, .2)] };
+for (int i = 1; i < 10; i++) linked.AddTouch(0, i / 10d, .7);
+Check(linked.Nodes.All(n => n.Together) && linked.TouchCount(linked.Nodes[0]) == 10, "create ten linked points in editor");
+try { linked.AddTouch(0, .7, .4); throw new Exception("Allowed 11 points"); }
+catch (InvalidDataException) { checks++; }
+var linkedOutput = new List<Contact>();
+var linkedEngine = new TouchEngine(Layout.Read(linked.Export()), linkedOutput.Add);
+linkedEngine.Move("direct", .2, .5);
+linkedEngine.Key("Z", true);
+Check(linkedEngine.Count == 1 && linkedOutput.Count == 1, "skip entire group when insufficient slots");
+linkedEngine.Key("Z", false); linkedEngine.Up("direct");
+linkedEngine.Key("Z", true); linkedEngine.Key("Z", true);
+Check(linkedEngine.Count == 10 && linkedOutput.Count == 12, "all ten on one press");
+linkedEngine.Release();
+Check(linkedEngine.Count == 0 && linkedOutput.GroupBy(c => c.Id).All(g => g.Count() == 2), "release group on blur");
+linked.Nodes.RemoveRange(1,9); linked.UngroupSingletons();
+Check(!linked.Nodes[0].Together, "last remaining point is editable as single");
+linked.ToLayer(0,1); linked.AddTouch(0, .8, .7);
+Check(Layout.Read(linked.Export()).Nodes.All(b => b.Layer == 1 && b.Together), "group respects layer");
+try { linked.AddTouch(1, .8, .7); throw new Exception("duplicate point"); }
+catch (InvalidDataException) { checks++; }
 Console.WriteLine($"PASS · {checks} assertions");
