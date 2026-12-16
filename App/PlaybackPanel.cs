@@ -6,6 +6,30 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
+    async void ReadPresentation(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "CSV PresentMon|*.csv", CheckFileExists = true };
+        if (dialog.ShowDialog(this) != true) return;
+        string path = dialog.FileName;
+        ReadPresent.IsEnabled = false;
+        PresentDetail.Text = "Đang đọc dữ liệu hiển thị…";
+        try
+        {
+            var report = await Task.Run(() =>
+            {
+                using var file = System.IO.File.OpenRead(path);
+                if (file.Length > 128 * 1024 * 1024) throw new System.IO.InvalidDataException();
+                using var reader = new System.IO.StreamReader(file);
+                return PresentReport.Read(reader);
+            });
+            PresentDetail.Text = report?.Summary() ?? "Cần một luồng scrcpy.exe, tối thiểu 30 khoảng và 1 giây dữ liệu DisplayedTime hoặc MsBetweenDisplayChange.";
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.IO.InvalidDataException
+            or Microsoft.VisualBasic.FileIO.MalformedLineException or ArgumentException)
+        { PresentDetail.Text = "Không đọc được CSV. Kiểm tra định dạng, quyền đọc và giới hạn 128 MB."; }
+        finally { ReadPresent.IsEnabled = true; }
+    }
+
     bool checkingPulse;
     async void ProbeWindow(object sender, RoutedEventArgs e)
     {

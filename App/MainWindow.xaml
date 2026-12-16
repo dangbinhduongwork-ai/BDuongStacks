@@ -282,6 +282,10 @@
                   <Button Name="PulseButton" DockPanel.Dock="Left" Padding="12,6" Margin="0,0,12,0" IsEnabled="False" Click="ProbeWindow" Content="Đo nhịp cửa sổ · 15 giây"/>
                   <TextBlock Name="PulseDetail" Style="{StaticResource Meta}" TextWrapping="Wrap" VerticalAlignment="Center" Text="Windows lấy khung cửa sổ chiếu. Chỉ đọc mốc thời gian, không lưu ảnh. Phép đo có thể tăng tải GPU."/>
                 </DockPanel>
+                <DockPanel Margin="0,5,0,3">
+                  <Button Name="ReadPresent" DockPanel.Dock="Left" Padding="12,6" Margin="0,0,12,0" Click="ReadPresentation" Content="Đọc CSV PresentMon"/>
+                  <TextBlock Name="PresentDetail" Style="{StaticResource Meta}" TextWrapping="Wrap" VerticalAlignment="Center" Text="Tùy chọn · đọc thời gian hiển thị từ một luồng scrcpy.exe trong tệp PresentMon trên máy."/>
+                </DockPanel>
                 <CheckBox Name="LiveUsb" Margin="0,5,0,0" Content="Đo thêm khứ hồi USB khi rảnh tay" ToolTip="Mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Không gửi thao tác. Mặc định tắt để tránh đặt thêm tải lên kết nối."/>
                 <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
               </StackPanel>

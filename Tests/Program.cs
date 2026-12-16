@@ -1240,4 +1240,14 @@ for (int i = 0; i < 15; i++) q18.Observe(new(95, 25), 35, TimeSpan.FromSeconds(1
 Check(q18.Observe(new(95, 25), 35, TimeSpan.FromSeconds(101), 120) == null, "no restart from a contaminated capture window");
 for (int i = 0; i < 15; i++) q18.Observe(new(95, 25), 45, TimeSpan.FromSeconds(102), 120, probing: true);
 Check(q18.ThermalLimit && !q18.DeferRestart(true, true, 120), "thermal protection during a probe");
+var pm18 = "Application,ProcessID,SwapChainAddress,DisplayedTime,Dropped\n" +
+    "other.exe,1,0x8888,99,0\nscrcpy.exe,50,0x4,NA,0\nscrcpy.exe,50,0x4,200,1\n" +
+    string.Concat(Enumerable.Repeat("\"scrcpy.exe\",50,0x4,10.00,0\n", 199)) + "scrcpy.exe,50,0x4,50,0\n";
+var presented18 = PresentReport.Read(new StringReader(pm18));
+Check(presented18 is { Longest: 50, LongGaps: 1, FrameMs: { Count: 200, Median: 10, P99: 10 } } &&
+    Math.Abs(presented18.Low!.Value - 1000d / 30) < .001, "scrcpy display intervals skip unrelated windows and dropped frames");
+Check(PresentReport.Read(new StringReader(pm18.Replace("DisplayedTime", "MsBetweenDisplayChange"))) == presented18 &&
+    PresentReport.Read(new StringReader(pm18.Replace("DisplayedTime", "FrameTime"))) == null, "only supported displayed frame columns");
+Check(PresentReport.Read(new StringReader(pm18 + "scrcpy.exe,50,0x5,10,0\n")) == null &&
+    PresentReport.Read(new StringReader(pm18 + "scrcpy.exe,51,0x4,10,0\n")) == null, "do not silently combine swap chains or process IDs");
 Console.WriteLine($"PASS · {checks} assertions");
