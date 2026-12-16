@@ -22,6 +22,9 @@ internal sealed partial class Surface : Canvas
     }
     internal bool Locked { get; private set; }
     internal bool Labels = true;
+    internal bool FpsGame { get; set; }
+    internal bool ShowLabels => Labels && Map.ShowKeys && Map.Visibility > 0 && !(FpsGame && Locked);
+    internal bool Playing => Locked || Suspended || Typing || held.Count != 0 || direct || Engine.Count > 0 || Engine.Moving;
     internal bool Preview { get; set; }
     readonly Dictionary<long, Contact> indicators = [];
     void Output(Contact c)
@@ -432,9 +435,9 @@ internal sealed partial class Surface : Canvas
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key))
         {
-            if (down && Labels && Map.ShowKeys && Map.Visibility > 0 && Glass.Motion) keyLights[key] = Flash();
+            if (down && ShowLabels && Glass.Motion) keyLights[key] = Flash();
             else keyLights.Remove(key);
-            if (Labels && Map.ShowKeys && Map.Visibility > 0) Redraw();
+            if (ShowLabels) Redraw();
         }
     }
     void AssignmentNote(string key)

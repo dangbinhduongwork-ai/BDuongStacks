@@ -55,6 +55,7 @@ internal partial class Overlay : Window
     {
         frames = new(fps);
         surface.MotionRate = frames.Rate;
+        surface.FpsGame = prefs.Options.FpsGame;
         profiles = prefs; persist = save; video = target; phone = device; link = channel; stretch = fill;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -139,10 +140,12 @@ internal partial class Overlay : Window
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden ? "" : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
+            hidden ? "" : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
     }
 
+    internal bool Busy => surface.Playing || response != null;
+    internal void Deferred() => Notify("Đang bỏ khung · Auto sẽ kiểm tra lại khi bạn ngừng điều khiển và mở khóa F1.");
     public void Stats(string value) => metrics = value;
     void Notify(string value) { message = value; until = DateTime.UtcNow.AddSeconds(4); }
     string TypingShortcut => surface.Map.SwitchKey switch
