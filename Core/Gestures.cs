@@ -8,7 +8,7 @@ public sealed partial class TouchEngine
         public double Milliseconds;
         public int Taps = 1;
         public int Step;
-        public bool Down;
+        public bool Down, Midpoint;
     }
     readonly Dictionary<string, Motion> motions = [];
     public bool Moving => motions.Count > 0;
@@ -18,6 +18,7 @@ public sealed partial class TouchEngine
         if (motions.ContainsKey(node.Key)) return;
         bool two = node.Tool == "Zoom";
         if (Count + (two ? 2 : 1) > 10) return;
+        if (node.Tool == "Moba") return; // Wait until the pointer exits the deadzone.
         if (node.Tool == "Sequence")
         {
             var motion = new Motion(node);
@@ -88,7 +89,15 @@ public sealed partial class TouchEngine
                     continue;
                 }
             }
-            else Animate(n, t);
+            else
+            {
+                if (n.Tool == "Scroll" && !motion.Midpoint && t >= .5)
+                {
+                    if (t > .5) Animate(n, .5);
+                    motion.Midpoint = true;
+                }
+                Animate(n, t);
+            }
             if (t == 1)
             {
                 Up(n.Key + "#2"); Up(n.Key);
@@ -124,7 +133,12 @@ public sealed partial class TouchEngine
     {
         if (delta == 0) return;
         const string key = "#wheel";
-        if (motions.Remove(key)) Up(key);
+        if (motions.Remove(key, out var previous))
+        {
+            if (!previous.Midpoint) Animate(previous.Node, .5);
+            Animate(previous.Node, 1);
+            Up(key);
+        }
         double distance = Math.Clamp(Math.Abs((double)delta) / 120 * .12, .025, .36);
         double start = Math.Clamp(y, distance, 1 - distance);
         Begin(new(key, x, start, "Scroll", distance, delta > 0 ? 180 : 0, 60));
