@@ -35,6 +35,7 @@ public partial class MainWindow : Window
         SourceInitialized+=(_,_)=>Glass.Enable(this);
         StateChanged+=(_,_)=>Shell.Margin=WindowState==WindowState.Maximized?new Thickness(8):new Thickness(0);
         Scroll.SizeChanged+=(_,_)=>MapPage.Height=Math.Max(510,Scroll.ActualHeight-2);
+        Editor.Preview=true;
         Palette.Attach(Editor);
         Palette.Saved+=()=>{Save();MapTip.Text="Đã lưu bộ phím.";};
         Palette.Cancelled+=()=>MapTip.Text="Đã hoàn nguyên về lần lưu gần nhất.";
@@ -423,6 +424,14 @@ public partial class MainWindow : Window
         Editor.History(true);
         if(!Editor.Map.Nodes.Any(n=>n.Tool=="Zoom"))throw new InvalidOperationException("Redo");
         if (prefs.Active.SensitivityX != 1.5 || !prefs.Active.Has("Z")) throw new InvalidOperationException("Map");
+        Editor.ShowInspector();
+        foreach(var tool in Layout.Tools)
+        {
+            Editor.Place(tool,.4,.5);
+            if(Editor.Selected?.Tool!=tool)throw new InvalidOperationException("Control: "+tool);
+            Editor.ShowInspector();
+        }
+        Editor.Map.CopyFrom(Layout.Read(Editor.Map.Export()));
         Nav.SelectedIndex = 3;
         for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));
         if (samples.Count != 65 || Chart.Points.Count != 60) throw new InvalidOperationException("Chart");
