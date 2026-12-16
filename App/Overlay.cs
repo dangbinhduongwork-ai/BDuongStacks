@@ -106,7 +106,7 @@ internal partial class Overlay : Window
         tracker.Tick += (_, _) => Follow();
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
         Closed += (_, _) => { tracker.Stop(); EndResponse(); surface.Release(); };
-        Notify("F1 khóa chuột  ·  F2 sửa phím  ·  F3 ẩn HUD  ·  Ctrl + Shift + T gõ chữ");
+        Notify("F1 khóa chuột  ·  Ctrl + Shift + A sửa phím  ·  Ctrl + Shift + H ẩn HUD  ·  Ctrl + Shift + T gõ chữ");
     }
 
     public void Display(int w, int h)
@@ -147,7 +147,7 @@ internal partial class Overlay : Window
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden ? "" : metrics + (surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   F2 sửa");
+            hidden ? "" : metrics + (surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
     }
 
@@ -177,6 +177,7 @@ internal partial class Overlay : Window
             e.Handled = true; return;
         }
         if (response != null && e.Key == Key.Escape) { EndResponse("Đã hủy đo."); e.Handled = true; return; }
+        if (!surface.Editing && e.Key is Key.F2 or Key.F3 && surface.Map.GameFunctions && surface.Map.Uses(e.Key.ToString())) return;
         if (e.Key is Key.F1 or Key.F2 or Key.F3 or Key.F11) EndResponse();
         string toggle = surface.Map.SwitchKey;
         if (!surface.Editing && (e.Key == Key.T && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)
@@ -192,6 +193,7 @@ internal partial class Overlay : Window
         {
             case Key.F1: surface.ToggleLook(); break;
             case Key.F2: TogglePanel(); break;
+            case Key.H when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift):
             case Key.F3: hidden = !hidden; surface.Labels = !hidden; surface.Redraw(); until = DateTime.MinValue; break;
             case Key.F11: Full(); break;
             case Key.Escape:

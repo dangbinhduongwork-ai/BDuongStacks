@@ -57,6 +57,7 @@ internal sealed partial class Surface : Canvas
     Point offset;
     string checkpoint = "", baseline = "";
     internal Node? Selected => selected >= 0 && selected < Map.Nodes.Count ? Map.Nodes[selected] : null;
+    internal int Highlight { get; set; }
     internal bool CanUndo => undo.Count != 0;
     internal bool CanRedo => redo.Count != 0;
     public Surface()
@@ -177,6 +178,8 @@ internal sealed partial class Surface : Canvas
         if (!Editing && !IsKeyboardFocused) return;
         if (Editing)
         {
+            if (e.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
+            { Assign(MouseName(e.ChangedButton)); return; }
             if (picking)
             {
                 picking = false;
@@ -303,13 +306,14 @@ internal sealed partial class Surface : Canvas
     }
     internal void Assign(string key)
     {
-        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) || Layout.Reserved.Contains(key) || Map.Uses(key)) { Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống."); return; }
+        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) || Map.Blocked(key) || Map.Uses(key)) { Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống."); return; }
         if (pending is Point p) Add(key, p.X / ActualWidth, p.Y / ActualHeight);
         else if (Selected is { Key: "WASD" } && padIndex >= 0) { Map.Pad[padIndex] = key; Change(); }
-        else if (Selected is { } n && n.Key is not ("WASD" or "Look")) Replace(n with { Key = key });
+        else if (Selected is { } n && n.Key is not ("WASD" or "Look")) Replace(n with { Key = key, Disabled = false, Together = false });
         else return;
         SelectionChanged?.Invoke();
     }
+    static string KeyName(Key key)=> key switch { Key.Oem3=>"Oem3", Key.CapsLock=>"Capital", Key.Return=>"Return",_=>key.ToString()};
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (Typing)
@@ -332,9 +336,10 @@ internal sealed partial class Surface : Canvas
             if (code != 0 && IsKeyboardFocused) { Control?.Invoke(ControlMessages.Press(code)); e.Handled = true; }
             return;
         }
-        if (e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F2 or Key.F3 or Key.F11) return;
+        if (e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F11 ||
+            e.Key is Key.F2 or Key.F3 && (Editing || !Map.GameFunctions)) return;
         e.Handled = true; if (e.IsRepeat) return;
-        if (!Editing) { Handle(e.Key.ToString(), true); return; }
+        if (!Editing) { Handle(KeyName(e.Key), true); return; }
         if (e.Key is Key.LeftCtrl or Key.RightCtrl) return;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
@@ -344,7 +349,7 @@ internal sealed partial class Surface : Canvas
             return;
         }
         if (e.Key == Key.Delete) { Remove(); return; }
-        Assign(e.Key switch { Key.F5 => "Mouse1", Key.F6 => "Mouse2", Key.F7 => "Mouse3", _ => e.Key.ToString() });
+        Assign(e.Key switch { Key.F5 => "Mouse1", Key.F6 => "Mouse2", Key.F7 => "Mouse3", _ => KeyName(e.Key) });
     }
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
@@ -355,5 +360,5 @@ internal sealed partial class Surface : Canvas
         { Note?.Invoke("Đoạn nhập quá dài. Hãy chia nhỏ nội dung."); return; }
         Control?.Invoke(ControlMessages.Text(e.Text));
     }
-    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing) Handle(e.Key.ToString(), false); }
+    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing) Handle(KeyName(e.Key), false); }
 }

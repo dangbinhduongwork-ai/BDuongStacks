@@ -94,7 +94,7 @@ internal partial class Overlay
         }
         Tool("\uE765", "Trình điều khiển · Ctrl + Shift + A", TogglePanel);
         Tool("\uE8D2", "Gõ chữ / chơi · Ctrl + Shift + T", ToggleTyping);
-        Tool("\uE7B3", "Ẩn hoặc hiện phím · F3", () => { surface.Labels = !surface.Labels; surface.Redraw(); });
+        Tool("\uE7B3", "Ẩn hoặc hiện phím · Ctrl + Shift + H", () => { surface.Labels = !surface.Labels; surface.Redraw(); });
         Tool("\uE8AB", "Đổi bộ phím · Ctrl + Shift + Q", NextProfile);
         Tool("\uE740", "Toàn màn hình · F11", Full);
         host.Children.Add(rail);
