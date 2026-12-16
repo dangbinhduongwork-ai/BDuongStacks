@@ -98,6 +98,7 @@ public partial class MainWindow
             phone is not { } info || device is not { Online: true } d) return;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         measurement = cts;
+        TunePanel.IsEnabled = false;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;
         AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = false;
         FrameChart.Visibility = Visibility.Collapsed;
@@ -114,6 +115,7 @@ public partial class MainWindow
             if ((automatic || Compare || Extended) && !await Diagnostics.PhysicalPhone(d, cts.Token))
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
             if (Extended) info = info with { BatteryC = await Battery(d, cts.Token) };
+            var package = Extended ? await GameTuning.Focus(d, cts.Token) : null;
             var baseline = await FrameStats.Read(d, cts.Token);
             cts.Token.ThrowIfCancellationRequested();
             EffectsReport? first = null;
@@ -144,7 +146,7 @@ public partial class MainWindow
             }
             if (Extended && moving)
             {
-                try { await RunStudy(d, info, prefs.Options, first, cts.Token); }
+                try { await RunStudy(d, info, prefs.Options, first, package, cts.Token); }
                 catch (OperationCanceledException) { StudyResult.Text = "Đã dừng đo chuyên sâu. Giữ kết quả lượt đầu."; return; }
                 catch (Exception ex)
                 {
@@ -165,6 +167,7 @@ public partial class MainWindow
         finally
         {
             measurement = null;
+            TunePanel.IsEnabled = true;
             ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = true;
             AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = true;
             MeasureButton.Content = MeasureLabel;

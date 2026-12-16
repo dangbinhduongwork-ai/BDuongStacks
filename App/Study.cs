@@ -31,7 +31,7 @@ public partial class MainWindow
     }
 
     // Compare each cap at the same requested bitrate. Never change saved preferences.
-    async Task RunStudy(Device d, Phone info, Options settings, EffectsReport? first, CancellationToken token)
+    async Task RunStudy(Device d, Phone info, Options settings, EffectsReport? first, string? package, CancellationToken token)
     {
         int[] caps = PerformanceStudy.Levels(info, settings);
         if (caps.Length == 0)
@@ -49,7 +49,12 @@ public partial class MainWindow
             token.ThrowIfCancellationRequested();
             temp = await Battery(d, token);
             StoreResult("attempt-study.json", Snapshot());
-            if (PerformanceStudy.Cool(temp)) return true;
+            if (PerformanceStudy.Cool(temp))
+            {
+                if (await GameTuning.Focus(d, token) == package) return true;
+                StudyResult.Text = "Ứng dụng trên Android đã thay đổi hoặc mất tiêu điểm. Đã giữ cấu hình cũ.";
+                return false;
+            }
             StudyResult.Text = "Đã dừng đo thêm. Pin từ 43 °C hoặc chưa đọc được nhiệt độ.";
             return false;
         }
@@ -88,5 +93,43 @@ public partial class MainWindow
         var study = Snapshot();
         if (study.Completed) StoreResult("last-study.json", study);
         StudyResult.Text = study.Summary();
+        if (!study.Completed) return;
+
+        var reference = TuneReport.Reference(study.Runs);
+        StudyResult.Text = study.Summary() + "\nĐang đọc danh sách bộ mã hóa…";
+        var advertised = await Diagnostics.Encoders(d, token);
+        var options = plan.ForTrial(settings, reference.Cap);
+        List<CodecTry> alternatives = [];
+        TuneReport Report() => new(DateTimeOffset.UtcNow, info, plan with { Audio = false }, study.Runs, [.. alternatives])
+            { Advertised = advertised, EndC = temp };
+        foreach (var codec in Codecs.Where(c => c != reference.Codec && (advertised.Length == 0 || advertised.Contains(c))))
+        {
+            if (!await Ready()) return;
+            StudyResult.Text = study.Summary() + $"\nThử {codec.ToUpperInvariant()} · trần {reference.Cap} FPS · {temp:0.#} °C · 15 giây";
+            Benchmark? sample = null;
+            try { sample = await Diagnostics.Run(d, info, options with { Codec = codec }, token); }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+            catch (Exception ex) when (ex is IOException or TimeoutException) { }
+            token.ThrowIfCancellationRequested();
+            alternatives.Add(new(codec, sample, temp));
+            StoreResult("attempt-tuning.json", Report());
+        }
+        if (!await Ready()) return;
+        token.ThrowIfCancellationRequested();
+        var result = Report();
+        StudyResult.Text = study.Summary();
+        if (!result.Matches(info))
+        {
+            StudyResult.Text += "\nChưa đủ dữ liệu màn hình để lưu gợi ý.";
+            return;
+        }
+        StoreResult("last-tuning.json", result);
+        var old = GameTuning.Store.Read(d.Serial, package, info);
+        var mode = old?.Mode ?? (package == null ? TuneMode.Off : TuneMode.Auto);
+        var suggested = new TuningProfile(result, mode, old?.UseCodec ?? false);
+        // Never displace working settings with an inconclusive or interrupted measurement.
+        if (TuneReport.Stable(result.Baseline)) GameTuning.Store.Save(d.Serial, package, suggested);
+        else StudyResult.Text += "\nChưa có mức ổn định với codec hiện tại. Giữ nguyên cấu hình đã lưu.";
+        PresentTuning(package, suggested);
     }
 }

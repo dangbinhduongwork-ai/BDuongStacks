@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
         InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
+        TunePicker.ItemsSource = new[] { "Tắt gợi ý", "Auto · theo bài đo", "Thi đấu", "Cân bằng", "Hình ảnh đẹp", "Máy yếu" };
         Editor.Note += s => MapTip.Text = s;
         Editor.Changed += QueueSave;
         Nav.SelectedIndex = 0;
@@ -223,6 +224,7 @@ public partial class MainWindow : Window
             o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :
             "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
         Learned.Text = mode + detail;
+        PreviewTuning();
     }
     void Forget(object sender, RoutedEventArgs e)
     {
@@ -299,6 +301,7 @@ public partial class MainWindow : Window
     void Empty()
     {
         phone = null; UpdateRatio(); device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
+        PresentTuning(null, null);
         State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
         DeviceName.Text = "Kết nối điện thoại Android";
         Specs.Text = "Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại.";
@@ -316,6 +319,7 @@ public partial class MainWindow : Window
             if (serial != "default") LoadProfile("default");
             Empty(); return;
         }
+        PresentTuning(null, null);
         device = d;
         LoadProfile(d.Online ? d.Serial : "default");
         DeviceName.Text = d.Model;
@@ -342,6 +346,8 @@ public partial class MainWindow : Window
                 info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
             State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
             Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
+            await ReadTuning(d, info, t.Token);
+            if (t.IsCancellationRequested) return;
             Start.IsEnabled = MeasureButton.IsEnabled = updating == null;
             Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
             await TryAutoMeasure();
@@ -420,6 +426,7 @@ public partial class MainWindow : Window
     }
     void Running(bool on)
     {
+        TunePanel.IsEnabled = !on;
         MeasureButton.IsEnabled = !on && phone != null;
         UpdateButton.IsEnabled = !on;
         Shot.IsEnabled = on;

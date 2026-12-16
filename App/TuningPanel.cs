@@ -1,0 +1,92 @@
+using BDuong;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace BDuongStacks;
+
+public partial class MainWindow
+{
+    TuningProfile? displayedTuning;
+    string? tuningPackage;
+    int tuningRequest;
+
+    void PresentTuning(string? package, TuningProfile? profile, bool fromDevice = false)
+    {
+        tuningRequest++;
+        tuningPackage = package;
+        displayedTuning = profile;
+        ReloadTuning.IsEnabled = phone != null;
+        TuneChoices.Visibility = profile == null ? Visibility.Collapsed : Visibility.Visible;
+        TuneDetails.Text = profile == null ? "Chọn Đo chuyên sâu qua USB để so sánh codec và tìm mức FPS duy trì được." :
+            profile.Report.Summary();
+        if (profile == null) return;
+        TuneScope.Text = package == null ? "Mặc định điện thoại" :
+            (fromDevice ? "Đang dùng mặc định máy · " : "Ứng dụng · ") + package;
+        var best = profile.Report.Best;
+        TuneCodec.Visibility = best != null && best.Codec != profile.Report.Tested.Codec ? Visibility.Visible : Visibility.Collapsed;
+        TuneCodec.Content = "Dùng " + best?.Codec.ToUpperInvariant() + " theo gợi ý";
+        TuneCodec.IsChecked = TuneCodec.Visibility == Visibility.Visible && profile.UseCodec;
+        TunePicker.SelectedIndex = (int)profile.Mode;
+        PreviewTuning();
+    }
+
+    async Task ReadTuning(Device d, Phone info, CancellationToken token)
+    {
+        if (smoke || !GameTuning.Store.HasDevice(d.Serial)) { PresentTuning(null, null); return; }
+        int stamp = ++tuningRequest;
+        string? package = await GameTuning.Focus(d, token);
+        if (stamp != tuningRequest || token.IsCancellationRequested || d != device || phone != info ||
+            session != null || measurement != null || closing) return;
+        var specific = package == null ? null : GameTuning.Store.Read(d.Serial, package, info);
+        PresentTuning(package, specific ?? GameTuning.Store.Read(d.Serial, null, info), specific == null);
+    }
+
+    async void ReloadAdvice(object sender, RoutedEventArgs e)
+    {
+        if (phone == null || device == null || updating != null || session != null || measurement != null) return;
+        try { await ReadTuning(device, phone, life.Token); }
+        catch (OperationCanceledException) { }
+    }
+
+    void TuneChanged(object sender, RoutedEventArgs e) => PreviewTuning();
+
+    TuningProfile? PreviewTuning()
+    {
+        if (displayedTuning == null || TunePicker.SelectedIndex < 0 || phone == null) return null;
+        var profile = displayedTuning with { Mode = (TuneMode)TunePicker.SelectedIndex, UseCodec = TuneCodec.IsChecked == true };
+        var candidate = profile.Apply(phone, prefs.Options);
+        bool off = profile.Mode == TuneMode.Off;
+        bool enabled = off || candidate.Suggestion != null;
+        SaveGameTune.IsEnabled = enabled && tuningPackage != null;
+        SavePhoneTune.IsEnabled = enabled;
+        var plan = Plan.Pick(phone, candidate);
+        string size = plan.Size == 0 ? "ảnh gốc" : $"tối đa {plan.Size} px";
+        string description = off ? "Dùng thiết lập Hình và tiếng" :
+            profile.Mode == TuneMode.Auto ? "Theo bài đo" : "Gợi ý chưa đo riêng";
+        TunePreview.Text = enabled ?
+            $"{description} · trần {plan.Fps} FPS · {size} · {plan.Mbps} Mbps · {plan.Codec.ToUpperInvariant()}" :
+            prefs.Options.Record || prefs.Options.Codec != profile.Report.Tested.Codec || prefs.Options.Hardware != profile.Report.Tested.Hardware ?
+                "Đang ghi hình hoặc đã đổi codec, giải mã. Tắt ghi hình hoặc đo lại theo thiết lập mới." :
+                "Chưa đủ dữ liệu ổn định. Có thể thử Máy yếu hoặc giữ Hình và tiếng.";
+        return enabled ? profile : null;
+    }
+
+    void SaveAdvice(object sender, RoutedEventArgs e)
+    {
+        if (smoke || device == null || phone == null || updating != null || measurement != null || session != null ||
+            PreviewTuning() is not { } selected) return;
+        bool game = sender == SaveGameTune;
+        if (game && tuningPackage == null) return;
+        try
+        {
+            GameTuning.Store.Save(device.Serial, game ? tuningPackage : null, selected);
+            Note(game ? "Đã lưu cho ứng dụng được hiển thị. Áp dụng khi mở phiên chiếu." :
+                "Đã lưu mặc định cho điện thoại. Cấu hình riêng của từng ứng dụng vẫn được ưu tiên.");
+            var active = tuningPackage == null ? null : GameTuning.Store.Read(device.Serial, tuningPackage, phone);
+            PresentTuning(tuningPackage, active ?? selected, active == null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        { Note("Không thể lưu gợi ý. Hãy kiểm tra thư mục dữ liệu và đo lại."); }
+    }
+}
