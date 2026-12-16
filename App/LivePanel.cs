@@ -174,6 +174,11 @@ internal partial class Overlay
     internal void ClosePanel(bool apply)
     {
         if (panel == null || closingPanel) return;
+        if (apply)
+        {
+            try { foreach (var draft in drafts.Values) draft.CheckBindings(); }
+            catch (System.IO.InvalidDataException e) { Notify(e.Message); return; }
+        }
         closingPanel = true;
         tools?.Detach();
         if (apply && draftName != null)

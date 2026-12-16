@@ -967,13 +967,16 @@ PumpRaw();
 long pumpBytes = GC.GetAllocatedBytesForCurrentThread() - beforePump;
 Check(pumpBytes == 0, $"no managed allocation in hot Core mouse path, got {pumpBytes}");
 var timerLog = new List<Contact>();
-var timerLayout = new Layout { Nodes = [
+var timerLayout = new Layout
+{
+    Nodes = [
     new("Q", .25, .5) { Together = true, ContactMs = 40 },
     new("Q", .5, .5) { Together = true, ContactMs = 200 },
     new("Q", .75, .5) { Together = true, When = TapMode.Release },
     new("T", .25, .6) { When = TapMode.Hold, TriggerMs = 100 },
     new("H", .5, .6) { When = TapMode.Double }
-] };
+]
+};
 var timerEngine = new TouchEngine(Layout.Read(timerLayout.Export()), timerLog.Add);
 timerEngine.PreparePlayback();
 timerEngine.Key("Q", true);

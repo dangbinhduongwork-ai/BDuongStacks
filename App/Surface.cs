@@ -174,7 +174,12 @@ internal sealed partial class Surface : Canvas
         if (editing) Engine.BeginEdit(); else Engine.PreparePlayback();
         SelectionChanged?.Invoke(); Redraw();
     }
-    internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
+    internal bool SavePoint()
+    {
+        try { Map.CheckBindings(); }
+        catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return false; }
+        Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); return true;
+    }
     internal void Revert() { Release(); Map.CopyFrom(Layout.Read(baseline)); Edit(true); Change(); }
     internal void ShowInspector() { if (Selected != null) Inspect?.Invoke(); }
     internal void Change()

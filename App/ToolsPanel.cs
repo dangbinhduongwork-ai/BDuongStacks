@@ -83,7 +83,7 @@ internal sealed partial class ToolsPanel : Border
         save.Style = Glass.Style("Action");
         Glass.SetIcon(save, Geometry.Parse("M1 8L6 13L15 3"));
         save.MinHeight = cancel.MinHeight = 35;
-        save.Click += (_, _) => { target.SavePoint(); Saved?.Invoke(); };
+        save.Click += (_, _) => { if (target.SavePoint()) Saved?.Invoke(); };
         cancel.Click += (_, _) => { target.Revert(); Cancelled?.Invoke(); };
         actions.Children.Add(cancel); actions.Children.Add(save); footer.Children.Add(new WaterGroup { Child = actions });
         scroller.Content = options;

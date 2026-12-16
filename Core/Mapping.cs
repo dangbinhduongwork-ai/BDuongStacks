@@ -63,6 +63,7 @@ public partial record Layout
     {
         return Validate(JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException());
     }
+    public void CheckBindings() => Validate(this);
     internal static Layout Validate(Layout l)
     {
         if (l.Pad is not { Length: 4 } || l.Pad.Distinct().Count() != 4 ||
