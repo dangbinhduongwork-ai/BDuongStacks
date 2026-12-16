@@ -63,13 +63,13 @@ if (args is ["--cfg", var path])
 {
     var importedCfg = LayoutImport.Parse(File.ReadAllText(path)).Map;
     var restored = Layout.Read(importedCfg.Export());
-    var catalog = new SchemeFile(File.ReadAllText(path),"Sample");
+    var catalog = new SchemeFile(File.ReadAllText(path), "Sample");
     foreach (var choice in catalog.Choices)
     {
         var scheme = catalog.Read(choice.Index);
         var candidateCfg = LayoutImport.ExportCfg(scheme.Map, "Test");
         var outputMap = LayoutImport.Parse(candidateCfg.Text).Map;
-        if (outputMap.Nodes.Count != candidateCfg.Written || outputMap.Nodes.Any(n=>n.Disabled)) throw new Exception("CFG export mismatch");
+        if (outputMap.Nodes.Count != candidateCfg.Written || outputMap.Nodes.Any(n => n.Disabled)) throw new Exception("CFG export mismatch");
         Console.WriteLine($"PASS · CFG roundtrip {candidateCfg.Written} basic controls, {candidateCfg.Skipped} omitted, no scripts executed");
     }
     if (importedCfg.Items.Count == 0 || restored.Export() != importedCfg.Export()) throw new Exception("CFG round trip");
@@ -774,58 +774,58 @@ foreach (int hz in new[] { 2000, 4000, 8000 })
     }
 foreach (var dpi in new[] { 400, 800, 1600, 3200 })
 {
-    var m = new Layout { Aim = new Aim(ReferenceDpi:800, MouseDpi:dpi, Boost:.5, Curve:2) };
+    var m = new Layout { Aim = new Aim(ReferenceDpi: 800, MouseDpi: dpi, Boost: .5, Curve: 2) };
     var points = new List<Contact>();
-    var e = new TouchEngine(Layout.Read(m.Export()),points.Add);
+    var e = new TouchEngine(Layout.Read(m.Export()), points.Add);
     e.Look(dpi / 80d / 1920, 0);
-    Check(Math.Abs(points[^1].X - (.615 + 10*m.Aim.Gain(10)/1920)) < 1e-8, "DPI preserves movement and acceleration");
+    Check(Math.Abs(points[^1].X - (.615 + 10 * m.Aim.Gain(10) / 1920)) < 1e-8, "DPI preserves movement and acceleration");
 }
-Check(new Aim(Boost:1,Curve:2).Gain(26) == 1.25 && new Aim(Boost:1,Curve:.5).Gain(3)==1,
+Check(new Aim(Boost: 1, Curve: 2).Gain(26) == 1.25 && new Aim(Boost: 1, Curve: .5).Gain(3) == 1,
     "custom curve preserves micro adjustment");
 Invalid("""{"Aim":{"MouseDpi":0}}""");
 Invalid("""{"Aim":{"Curve":10}}""");
 var changes = new List<Contact>();
-var reversal = new TouchEngine(new(),changes.Add);
-reversal.Key("A",true); reversal.Key("D",true);
-Check(reversal.Count==1 && changes[^1] is {X:.155,Y:.74,Action:2}, "opposite directions return to center");
-reversal.Key("A",false);reversal.Key("D",false);
-Check(changes.All(c=>c.Id==changes[0].Id) && changes[^1].Action==1 && reversal.Count==0,"single continuous contact during reversal");
-var crowd = new TouchEngine(new(),_=>{});
-bool needRoom=false;
-crowd.InsufficientContacts += (_,left,need)=>needRoom=left==0&&need==1;
-for(int i=0;i<10;i++) crowd.Move("c"+i,.1,.1);
-crowd.Key("W",true);
-Check(crowd.Count==10 && needRoom,"D-pad warns if 10 contacts are active");
+var reversal = new TouchEngine(new(), changes.Add);
+reversal.Key("A", true); reversal.Key("D", true);
+Check(reversal.Count == 1 && changes[^1] is { X: .155, Y: .74, Action: 2 }, "opposite directions return to center");
+reversal.Key("A", false); reversal.Key("D", false);
+Check(changes.All(c => c.Id == changes[0].Id) && changes[^1].Action == 1 && reversal.Count == 0, "single continuous contact during reversal");
+var crowd = new TouchEngine(new(), _ => { });
+bool needRoom = false;
+crowd.InsufficientContacts += (_, left, need) => needRoom = left == 0 && need == 1;
+for (int i = 0; i < 10; i++) crowd.Move("c" + i, .1, .1);
+crowd.Key("W", true);
+Check(crowd.Count == 10 && needRoom, "D-pad warns if 10 contacts are active");
 crowd.Release();
 const string dualCfg = """
     {"ControlSchemes":[{"Name":"One","GameControls":[{"Type":"Tap","Key":"E","X":30,"Y":40}]},
         {"Name":"Two","Selected":true,"GameControls":[{"Type":"TapRepeat","Key":"MouseXButton2","X":40,"Y":20,"Count":5,"Delay":80}]}]}
     """;
-var catalogTest = new SchemeFile(dualCfg,"Original");
-Check(catalogTest.Choices is [{Selected:false},{Selected:true}] && catalogTest.Read(0).Map.Has("E") &&
-    catalogTest.Read(1).Map.Has("Mouse5"),"select either CFG layout independent of Selected");
-var library = new Preferences { AppMaps = new() { ["private.example"]="Mặc định" } };
-var cloneSamples = catalogTest.Choices.Select(c=>(c.Name,catalogTest.Read(c.Index).Map,c.Selected)).ToList();
-SchemeFile.AddCopies(library,cloneSamples);
-SchemeFile.AddCopies(library,cloneSamples);
-Check(library.Selected=="Two 2" && library.Maps.Count==5,"bulk copy never overwrites a profile");
+var catalogTest = new SchemeFile(dualCfg, "Original");
+Check(catalogTest.Choices is [{ Selected: false }, { Selected: true }] && catalogTest.Read(0).Map.Has("E") &&
+    catalogTest.Read(1).Map.Has("Mouse5"), "select either CFG layout independent of Selected");
+var library = new Preferences { AppMaps = new() { ["private.example"] = "Mặc định" } };
+var cloneSamples = catalogTest.Choices.Select(c => (c.Name, catalogTest.Read(c.Index).Map, c.Selected)).ToList();
+SchemeFile.AddCopies(library, cloneSamples);
+SchemeFile.AddCopies(library, cloneSamples);
+Check(library.Selected == "Two 2" && library.Maps.Count == 5, "bulk copy never overwrites a profile");
 string backupFile = SchemeFile.Backup(library);
-var restoredCatalog = new SchemeFile(backupFile,"Backup");
-Check(!backupFile.Contains("private.example") && restoredCatalog.Choices.Count==5 &&
-    restoredCatalog.Read(4).Map.Has("Mouse5"),"portable backup without app associations");
-var badSelection = new Layout { SensitivityY=9 };
-try { SchemeFile.AddCopies(library,[("Fine",new Layout(),false),("Broken",badSelection,true)]);throw new Exception("invalid set"); }
-catch(InvalidDataException) {Check(library.Maps.Count==5,"batch validation before making any changes");}
-var cfgRepeat = LayoutImport.ExportCfg(catalogTest.Read(1).Map,"Basic");
-Check(LayoutImport.Parse(cfgRepeat.Text).Map.Nodes.Single() is {Key:"Mouse5",Duration:80,Count:5},"X2 repeat export");
-var cfgBase = new Layout{Pad=["I","J","K","L"],SensitivityX=1.2,SensitivityY=.84};
-cfgBase.Nodes.Add(new("B",.4,.6,"Swipe"));
-var cfgSimple=LayoutImport.ExportCfg(cfgBase,"Demo");
-var simpleBack=LayoutImport.Parse(cfgSimple.Text).Map;
-Check(cfgSimple.Skipped==1 && simpleBack.Pad.SequenceEqual(cfgBase.Pad) && Math.Abs(simpleBack.SensitivityY-.84)<1e-7,
+var restoredCatalog = new SchemeFile(backupFile, "Backup");
+Check(!backupFile.Contains("private.example") && restoredCatalog.Choices.Count == 5 &&
+    restoredCatalog.Read(4).Map.Has("Mouse5"), "portable backup without app associations");
+var badSelection = new Layout { SensitivityY = 9 };
+try { SchemeFile.AddCopies(library, [("Fine", new Layout(), false), ("Broken", badSelection, true)]); throw new Exception("invalid set"); }
+catch (InvalidDataException) { Check(library.Maps.Count == 5, "batch validation before making any changes"); }
+var cfgRepeat = LayoutImport.ExportCfg(catalogTest.Read(1).Map, "Basic");
+Check(LayoutImport.Parse(cfgRepeat.Text).Map.Nodes.Single() is { Key: "Mouse5", Duration: 80, Count: 5 }, "X2 repeat export");
+var cfgBase = new Layout { Pad = ["I", "J", "K", "L"], SensitivityX = 1.2, SensitivityY = .84 };
+cfgBase.Nodes.Add(new("B", .4, .6, "Swipe"));
+var cfgSimple = LayoutImport.ExportCfg(cfgBase, "Demo");
+var simpleBack = LayoutImport.Parse(cfgSimple.Text).Map;
+Check(cfgSimple.Skipped == 1 && simpleBack.Pad.SequenceEqual(cfgBase.Pad) && Math.Abs(simpleBack.SensitivityY - .84) < 1e-7,
     "D-pad and axis settings roundtrip while unsupported custom swipes are omitted");
-var groupedCfg = new Layout{Nodes=[new("Mouse1",.1,.1),new("E",.2,.2)]};
-groupedCfg.AddTouch(0,.8,.8);
-var simpleGroup=LayoutImport.ExportCfg(groupedCfg,"Group");
-Check(simpleGroup is {Skipped:2,Written:1} && !LayoutImport.Parse(simpleGroup.Text).Map.Has("Mouse1"),"never export a partial group");
+var groupedCfg = new Layout { Nodes = [new("Mouse1", .1, .1), new("E", .2, .2)] };
+groupedCfg.AddTouch(0, .8, .8);
+var simpleGroup = LayoutImport.ExportCfg(groupedCfg, "Group");
+Check(simpleGroup is { Skipped: 2, Written: 1 } && !LayoutImport.Parse(simpleGroup.Text).Map.Has("Mouse1"), "never export a partial group");
 Console.WriteLine($"PASS · {checks} assertions");
