@@ -1,7 +1,7 @@
 <Window x:Class="BDuongStacks.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BDuongStacks"
  Title="BDuongStacks" Width="1090" Height="758" MinWidth="890" MinHeight="580" WindowStartupLocation="CenterScreen"
  Background="#0E141F" Foreground="#F2F7FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
- <Grid>
+ <Grid Background="#0E141F">
   <Grid.ColumnDefinitions><ColumnDefinition Width="211"/><ColumnDefinition/></Grid.ColumnDefinitions>
   <Border Background="#111A27" BorderBrush="#233040" BorderThickness="0,0,1,0" Padding="14,26,14,20">
     <DockPanel>
@@ -104,7 +104,7 @@
           <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
         </DockPanel>
         <Border CornerRadius="12" BorderBrush="#345168" BorderThickness="1" Background="#101D2D">
-          <Viewbox Stretch="Uniform">
+          <Viewbox Stretch="Uniform" MaxHeight="318">
             <Grid Width="800" Height="400">
               <Grid.Background><DrawingBrush TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute">
                 <DrawingBrush.Drawing><GeometryDrawing Geometry="M0,0 H32 V32 H0Z"><GeometryDrawing.Pen><Pen Brush="#192F41" Thickness=".6"/></GeometryDrawing.Pen></GeometryDrawing></DrawingBrush.Drawing>
@@ -142,7 +142,7 @@
       <StackPanel Visibility="Collapsed">
         <Border Style="{StaticResource Card}"><StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Kết nối lần đầu"/>
-          <TextBlock LineHeight="25" TextWrapping="Wrap">1. Trên Android, mở Thông tin điện thoại và chạm 7 lần vào Số bản dựng.&#10;2. Vào Tùy chọn nhà phát triển và bật Gỡ lỗi USB.&#10;3. Nối cáp dữ liệu, mở khóa và xác nhận máy tính bạn tin cậy.&#10;4. Chọn điện thoại trên trang Kết nối và bấm Bắt đầu chiếu.</TextBlock>
+          <TextBlock LineHeight="25" TextWrapping="Wrap">1. Trên Android, mở Thông tin điện thoại và chạm 7 lần vào Số bản dựng.<LineBreak/>2. Vào Tùy chọn nhà phát triển và bật Gỡ lỗi USB.<LineBreak/>3. Nối cáp dữ liệu, mở khóa và xác nhận máy tính bạn tin cậy.<LineBreak/>4. Chọn điện thoại trên trang Kết nối và bấm Bắt đầu chiếu.</TextBlock>
           <TextBlock Style="{StaticResource Meta}" Margin="0,14,0,0" Text="Trên một số máy Xiaomi, điều khiển cần thêm Gỡ lỗi USB (Cài đặt bảo mật). Chỉ cấp quyền trên máy tính tin cậy. Có thể thu hồi quyền gỡ lỗi khi không dùng."/>
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
