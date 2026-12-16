@@ -163,6 +163,17 @@
       <StackPanel Visibility="Collapsed">
         <Border Style="{StaticResource Card}">
           <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Padding="14,7" Name="MeasureButton" IsEnabled="False" Click="MeasureClick" Content="Đo 15 giây"/>
+              <TextBlock Style="{StaticResource Heading}" Text="Đo hiệu năng" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Name="MeasureResult" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,7,0,5" Foreground="#B2F5E7" Text="Kết nối Android để đo FPS hiển thị và độ trễ đường truyền."/>
+            <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự mở cửa sổ đo 15 giây khi cắm một điện thoại USB"/>
+            <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Khứ hồi ADB đo thời gian gửi dữ liệu tới điện thoại và nhận lại. Độ trễ bấm đến khi thấy phản hồi còn phụ thuộc game và màn hình."/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+          <StackPanel>
             <DockPanel><Button Padding="12,6" Name="Shot" DockPanel.Dock="Right" Click="Capture" Content="Chụp màn hình" IsEnabled="False"/><TextBlock Style="{StaticResource Heading}" Text="Chỉ số phiên chiếu"/></DockPanel>
             <UniformGrid Columns="3">
               <StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>

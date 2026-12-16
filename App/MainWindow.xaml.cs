@@ -51,6 +51,7 @@ public partial class MainWindow : Window
         Nav.SelectedIndex = 0;
         LoadProfile("default");
         Empty();
+        LoadMeasurements();
         Loaded += async (_, _) => { if (!smoke) { await RefreshList(true); if (!closing) timer.Start(); } };
         timer.Tick += async (_, _) => await RefreshList(false);
         Closing += (_, e) =>
@@ -60,6 +61,7 @@ public partial class MainWindow : Window
             timer.Stop();
             life.Cancel(); probe?.Cancel();
             if (session != null) { e.Cancel = true; session.Stop(); }
+            if (measurement != null) { e.Cancel = true; measurement.Cancel(); }
         };
     }
     void Min(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -226,12 +228,13 @@ public partial class MainWindow : Window
     async void Scan(object sender, RoutedEventArgs e) => await RefreshList(true);
     async Task RefreshList(bool force)
     {
-        if (scanning || closing || session != null) return;
+        if (scanning || closing || session != null || measurement != null) return;
         scanning = true;
         try
         {
             var seen = Device.Parse(await Android.Adb(life.Token, "devices", "-l"));
-            if (closing || session != null || !force && list.SequenceEqual(seen)) return;
+            if (closing || session != null || measurement != null || !force && list.SequenceEqual(seen)) return;
+            measured.RemoveWhere(id => !seen.Any(d => d.Online && d.Serial == id));
             list = seen;
             var active = seen.FirstOrDefault(x => x.Serial == device?.Serial && x.Online) ?? seen.FirstOrDefault();
             loading = true;
@@ -239,6 +242,7 @@ public partial class MainWindow : Window
             Devices.SelectedIndex = active == null ? 0 : seen.IndexOf(active);
             Devices.IsEnabled = seen.Count > 0;
             loading = false;
+            if (!force && active == device && phone != null) return;
             await Choose(active);
         }
         catch (OperationCanceledException) { }
@@ -251,7 +255,7 @@ public partial class MainWindow : Window
     }
     void Empty()
     {
-        phone = null; device = null; Start.IsEnabled = false;
+        phone = null; device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
         State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
         DeviceName.Text = "Kết nối điện thoại Android";
         Specs.Text = "Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại.";
@@ -263,7 +267,7 @@ public partial class MainWindow : Window
     async Task Choose(Device? d)
     {
         probe?.Cancel();
-        phone = null; Start.IsEnabled = false;
+        phone = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
         if (d == null)
         {
             if (serial != "default") LoadProfile("default");
@@ -288,8 +292,10 @@ public partial class MainWindow : Window
                 info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
             State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
             Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
-            Start.IsEnabled = updating == null;
+            Start.IsEnabled = MeasureButton.IsEnabled = updating == null;
             Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
+            if (AutoMeasure.IsChecked == true && Diagnostics.IsUsb(d) && list.Count(x => x.Online) == 1 &&
+                updating == null && measured.Add(d.Serial)) await MeasureNow();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { if (!t.IsCancellationRequested) { Note(ex.Message); State.Text = "Lỗi kết nối"; Specs.Text = "Kiểm tra cáp và quyền USB rồi bấm Tìm thiết bị."; } }
@@ -342,6 +348,7 @@ public partial class MainWindow : Window
     }
     void Running(bool on)
     {
+        MeasureButton.IsEnabled = !on && phone != null;
         UpdateButton.IsEnabled = !on;
         Shot.IsEnabled = on;
         Start.Content = on ? "Dừng chiếu" : "Bắt đầu chiếu";
@@ -353,7 +360,7 @@ public partial class MainWindow : Window
     async void Toggle(object sender, RoutedEventArgs e)
     {
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
-        if (phone == null || device == null || updating != null) return;
+        if (phone == null || device == null || updating != null || measurement != null) return;
         Save();
         samples.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);

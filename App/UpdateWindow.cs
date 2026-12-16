@@ -14,12 +14,12 @@ public partial class MainWindow
     async void UpdateClick(object sender, RoutedEventArgs e)
     {
         if (updating != null) { updating.Cancel(); return; }
-        if (closing || session != null) return;
+        if (closing || session != null || measurement != null) return;
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         updating = lifetime;
         var token = lifetime.Token;
         lifetime.CancelAfter(TimeSpan.FromSeconds(25));
-        Start.IsEnabled = false;
+        Start.IsEnabled = MeasureButton.IsEnabled = false;
         UpdateButton.Content = "Hủy kiểm tra";
         var current = typeof(MainWindow).Assembly.GetName().Version!;
         try
@@ -72,7 +72,7 @@ public partial class MainWindow
             if (!closing)
             {
                 UpdateButton.Content = "Cập nhật";
-                Start.IsEnabled = session == null && phone != null;
+                Start.IsEnabled = MeasureButton.IsEnabled = session == null && phone != null;
             }
         }
     }
