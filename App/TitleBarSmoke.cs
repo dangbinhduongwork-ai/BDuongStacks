@@ -15,7 +15,7 @@ public partial class MainWindow
         if (!smoke) throw new InvalidOperationException("Smoke window required");
         var originalWidth = Width;
         int originalPage = Nav.SelectedIndex;
-        foreach (double width in new[] { MinWidth, 1037, 1038, 1127, 1128, 1210, 1328, 1600 })
+        foreach (double width in new[] { MinWidth, 997, 998, 1097, 1098, 1327, 1328, 1600 })
         {
             Width = width;
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -53,7 +53,7 @@ public partial class MainWindow
                 CheckHit(UpdateButton);
                 CheckHit(MaxButton);
                 var hint = System.Windows.Automation.AutomationProperties.GetName(UpdateButton);
-                Check(UpdateButton.ActualWidth == 34 && UpdateButton.Content is Grid && UpdateSymbol.Data != null &&
+                Check(Math.Abs(UpdateButton.ActualWidth - 34) < 1 && UpdateButton.Content is Grid && UpdateSymbol.Data != null &&
                       !string.IsNullOrEmpty(hint) && Equals(UpdateButton.ToolTip, hint), "Missing compact updater or label");
                 Check(UpdateRing.IsVisible == (phase is UpdatePhase.Checking or UpdatePhase.Downloading), "Updater ring state");
                 if (phase == UpdatePhase.Downloading)

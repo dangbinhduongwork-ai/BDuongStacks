@@ -91,7 +91,7 @@ public sealed class WaterFace : FrameworkElement
             dc.DrawGeometry(Pool, null, outline);
             // Light spreads from the entry point and settles toward the middle.
             var center = new Point(w * double.Lerp(origin.X, .5, wash * .76), h * double.Lerp(origin.Y, .22, wash));
-            dc.DrawEllipse(WaterLens.Halo, null, center, 6 + w * wash * .64, 5 + h * wash * .72);
+            dc.DrawEllipse(WaterLens.Reflection, null, center, 6 + w * wash * .64, 5 + h * wash * .72);
             dc.Pop();
         }
         if (depth > 0)
