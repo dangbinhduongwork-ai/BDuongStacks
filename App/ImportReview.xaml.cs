@@ -30,7 +30,12 @@ public partial class ImportReview : Window
     int Status(CfgItem item)
     {
         var nodes = Points(item);
-        if (item.Type == "Script" && nodes.Length == 0 && SequenceImport.Propose(item, false).Length > 0) return 2;
+        if (item.Type == "Script" && nodes.Length == 0)
+        {
+            if (SequenceImport.Propose(item, false).Length > 0) return 2;
+            try { MacroPlan.Parse("CFG", string.Join("\n",item.Commands)); return 2; }
+            catch (InvalidDataException) { return 3; }
+        }
         return nodes.Length == 0 ? 3 : item.Type != "Script" && item.Note != "" || nodes.Any(n => n.Disabled || draft.Near(n)) ? 2 : 1;
     }
     CfgItem? Current => (Rows.SelectedItem as TextBlock)?.Tag as CfgItem;
@@ -79,6 +84,17 @@ public partial class ImportReview : Window
         Steps.Text = Units.SelectedIndex < 1 ? "Xác nhận đơn vị trước khi chuyển. Chạm giữ tối thiểu 20 ms." : points.Length == 0 ? "Giá trị chờ ngoài phạm vi 0–5000 ms." :
             string.Join("\n", points.Select((p, i) => $"{i + 1:00}    Chờ {p.Delay} ms    •    {p.X:P2} × {p.Y:P2}"));
     }
+    void MakeMacro(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { Type: "Script" } item || Points(item).Length != 0) return;
+        if (Keys.SelectedItem is not string key || draft.Uses(key) || draft.Nodes.Count >= 64)
+        { Warning.Text = "Chọn phím trống và kiểm tra giới hạn 64 nút."; return; }
+        var editor = new MacroDialog(script: string.Join("\n", item.Commands)) { Owner = this };
+        if (editor.ShowDialog() != true || editor.Plan is not { } plan) return;
+        var first = plan.Steps[0];
+        draft.Nodes.Add(new(key, first.X, first.Y, "Macro") { Macro = plan, SourceId = item.Id });
+        Refresh();
+    }
     void MakeSequence(object sender, RoutedEventArgs e)
     {
         if (Current is not { } item || Units.SelectedIndex < 1 || Keys.SelectedItem is not string key) return;
@@ -113,7 +129,7 @@ public partial class ImportReview : Window
         LayerChoices.Visibility = AssignKey.Visibility = Actions.Visibility;
         LayerOne.Content = draft.Layers[0] == "" ? "Lớp 1" : draft.LayerName(1);
         LayerTwo.Content = draft.Layers[1] == "" ? "Lớp 2" : draft.LayerName(2);
-        Proposal.Visibility = ConvertSteps.Visibility = Visibility.Collapsed;
+        ConvertMacro.Visibility = Proposal.Visibility = ConvertSteps.Visibility = Visibility.Collapsed;
         Warning.Text = Detail.Text = "";
         TitleLine.Text = "Không có mục phù hợp.";
         if (item == null) return;
@@ -127,15 +143,16 @@ public partial class ImportReview : Window
         if (item.Type == "Pan") lines.Add((draft.Aim.UseZone ? "Đã chọn vùng lia" : "Dùng điểm gốc") + " • Số lần nhả mô phỏng ← → ↑ ↓   " + string.Join(" / ", draft.Trial()));
         if (item.Type == "Script")
         {
-            if (nodes.Length > 0) lines.Add("Đã chuyển sang chuỗi chạm. Sửa từng bước trên sơ đồ.");
+            if (nodes.Length == 0) Remap.Visibility = ConvertMacro.Visibility = Visibility.Visible;
+            if (nodes.Length > 0) lines.Add(nodes[0].Macro != null ? "Đã chuyển thành macro. Sửa trong bảng công cụ." : "Đã chuyển sang chuỗi chạm. Sửa từng bước trên sơ đồ.");
             else if (SequenceImport.Propose(item, false).Length > 0)
             {
                 Proposal.Visibility = ConvertSteps.Visibility = Remap.Visibility = Visibility.Visible;
                 Units.SelectedIndex = -1; Units.SelectedIndex = 0;
-                lines.Add("Chưa bật. Chỉ chuyển TAP và WAIT hữu hạn.");
+                lines.Add("Chưa bật. Chọn đơn vị WAIT cho chuỗi hoặc xem macro theo mili giây.");
                 lines.Add(string.Join("  ·  ", item.Commands));
             }
-            else lines.Add("Tạm tắt. Không chuyển vòng lặp, lệnh lạ hoặc dữ liệu vượt giới hạn.");
+            else lines.Add("Chưa bật. Xem và sửa trước khi lưu macro. Chỉ nhận tap, wait và swipe, thời gian theo ms.");
         }
         else if (item.Note != "") lines.Add(item.Note);
         foreach (var n in nodes.Where(n => n.Layer > 0)) lines.Add(draft.LayerName(n.Layer));

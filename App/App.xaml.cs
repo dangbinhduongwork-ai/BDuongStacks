@@ -71,6 +71,7 @@ public partial class App : Application
                 if (sample.Map.Nodes[1].Layer != 1) throw new Exception("Missing second layer");
                 review.Rows.SelectedIndex = 4;
                 review.Units.SelectedIndex = 2;
+                if (review.ConvertMacro.Visibility != Visibility.Visible || sample.Map.Has("D7")) throw new Exception("Script requires confirmation");
                 if (!review.ConvertSteps.IsEnabled) throw new Exception("Sequence proposal missing");
                 review.ConvertSteps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 if (sample.Map.Nodes.Last().Tool != "Sequence") throw new Exception("Missing confirmed sequence");

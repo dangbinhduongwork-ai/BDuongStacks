@@ -35,7 +35,7 @@
        <ComboBox Name="Units" Margin="0,0,0,6" SelectionChanged="ShowSteps"/>
        <TextBlock Name="Steps" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,8"/>
       </StackPanel>
-      <local:WaterGroup><WrapPanel Name="Remap"><ComboBox x:Name="Keys" Width="135"/><Button Name="AssignKey" Content="Gán phím khác" Margin="6,0" Click="Resolve" Tag="assign"/><Button Name="ConvertSteps" Content="Xác nhận tạo chuỗi" Click="MakeSequence" Margin="6,0"/></WrapPanel></local:WaterGroup>
+      <local:WaterGroup><WrapPanel Name="Remap"><ComboBox x:Name="Keys" Width="135"/><Button Name="AssignKey" Content="Gán phím khác" Margin="6,0" Click="Resolve" Tag="assign"/><Button Name="ConvertSteps" Content="Xác nhận tạo chuỗi" Click="MakeSequence" Margin="6,0"/><Button Name="ConvertMacro" Content="Xem và tạo macro" Margin="6,0" Click="MakeMacro"/></WrapPanel></local:WaterGroup>
       <TextBlock x:Name="Warning" Foreground="#FFCD8A" TextWrapping="Wrap" Margin="0,5,0,0"/>
      </StackPanel>
     </ScrollViewer>
