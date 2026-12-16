@@ -203,9 +203,14 @@ internal sealed partial class Surface : Canvas
         if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
         if (Suspended) { suspending.Clear(); Redraw(); return; }
-        ReleaseWithoutLock(); Locked = !Locked; LockChanged?.Invoke(); Redraw();
+        if (IsMouseCaptured) ReleaseMouseCapture();
+        StopAnimation();
+        Engine.ReleaseForLookToggle();
+        if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key));
+        else held.Clear();
+        keyLights.Clear();
+        Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
-    void ReleaseWithoutLock() { Engine.Release(); held.Clear(); keyLights.Clear(); StopAnimation(); }
     internal void Redraw()
     {
         if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;

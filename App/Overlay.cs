@@ -192,7 +192,7 @@ internal partial class Overlay : Window
                 if (surface.Editing) { if (!surface.CancelPlacement()) ClosePanel(false); }
                 else if (surface.Engine.StopMacros()) Notify("Đã dừng macro.");
                 else if (surface.Typing) ToggleTyping();
-                else if (surface.Locked || surface.Suspended) surface.ToggleLook();
+                else if (surface.Locked || surface.Suspended) surface.Release();
                 else if (fullscreen) Full();
                 else if (HasInputFocus) link.Queue(ControlMessages.Press(4));
                 break;

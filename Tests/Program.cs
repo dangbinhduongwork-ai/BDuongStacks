@@ -690,4 +690,24 @@ Check(!(trial with { Effects = [report, report] }).Completed && !(trial with { E
     !(trial with { Runs = [trial.Runs[1]] }).Completed && !(trial with { EndC = 44 }).Completed, "no partial or overheated study");
 Check(!PerformanceStudy.Moving(bench with { MeanFps = 1, Skipped = 0 }) &&
     !PerformanceStudy.Moving(bench with { Texture = "1920x864 / 864x1920" }), "static or rotated measurements stay out of study");
+foreach (var padKeys in new[] { new[] { "W", "A", "S", "D" }, new[] { "I", "J", "K", "L" } })
+{
+    var stickEvents = new List<Contact>();
+    var stickEngine = new TouchEngine(new Layout { Pad = padKeys }, stickEvents.Add);
+    stickEngine.PreparePlayback();
+    stickEngine.Key(padKeys[0], true); stickEngine.Key(padKeys[3], true);
+    long stickId = stickEvents[0].Id;
+    stickEngine.Look(.01, 0); stickEngine.Key("Mouse1", true);
+    stickEngine.ReleaseForLookToggle();
+    Check(stickEngine.Count == 1 && stickEvents.Count(c=> c.Action==1) == 2 &&
+        stickEvents.All(c=> c.Id != stickId || c.Action != 1), "toggle only lifts camera and non-pad inputs");
+    stickEngine.Key(padKeys[3], false);
+    Check(stickEvents[^1] is {Action:2} move && move.Id == stickId && move.Y < .74, "diagonal becomes forward on the same contact");
+    stickEngine.ReleaseForLookToggle();
+    stickEngine.Release();
+    Check(stickEngine.Count == 0 && stickEvents[^1] is {Action:1} up && up.Id == stickId, "focus loss ends held direction after F1");
+}
+var noStick = new TouchEngine(new Layout{Nodes = [new("W",.2,.3),new("Look",.6,.5)]}, _=>{});
+noStick.Key("W",true); noStick.ReleaseForLookToggle(); noStick.Key("W",true);
+Check(noStick.Count == 1, "standalone W is never retained as a stick");
 Console.WriteLine($"PASS · {checks} assertions");

@@ -141,11 +141,18 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     {
         if (active.Remove(name, out var point)) emit(point with { Action = 1 });
     }
-    public void Release()
+    public void Release() => Release(false);
+
+    // F1 changes how the mouse is routed. A held D-pad must keep its contact ID.
+    // All focus, session and layout transitions still use the full Release().
+    public void ReleaseForLookToggle() => Release(Match("WASD", 0) != null);
+    void Release(bool keepPad)
     {
         motions.Clear(); groups.Clear(); latched.Clear();
-        pressed.Clear();
-        foreach (var key in active.Keys.ToArray()) Up(key);
+        if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key));
+        else pressed.Clear();
+        foreach (var key in active.Keys.ToArray())
+            if (!keepPad || key != "WASD") Up(key);
     }
     public void Key(string name, bool down)
     {
