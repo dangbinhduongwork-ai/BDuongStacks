@@ -17,6 +17,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     Latency? response;
     double? echo;
     bool mixed;
+    InputHealth? mouse;
+    bool changedMouse;
 
     internal void Interrupt()
     {
@@ -48,6 +50,12 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         if (value.Usb is { ValidProbe: true } probe && value.UsbAge <= seconds - started)
             echo = Math.Max(echo ?? 0, probe.P95);
         if (!mixed) response = value.ResponseTime;
+        if (value.Input is { Setup: not null, Frames: > 0 } current)
+        {
+            if (mouse != null && (mouse.Rate != current.Rate || mouse.Setup != current.Setup || current.Frames < mouse.Frames))
+                changedMouse = true;
+            mouse = current;
+        }
         if (samples.Count >= 21600) CloseSegment();
     }
 
@@ -57,13 +65,15 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         {
             var stats = PlaybackStats.Calculate(samples, first, last)!;
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
-                texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode);
+                texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
+            { Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null };
             if (run.Useful)
             {
                 if (ready.Count == 24) ready.RemoveAt(0);
                 ready.Add((package, run));
             }
         }
+        mouse = null; changedMouse = false;
         samples.Clear(); response = null; echo = null; peak = 0;
     }
 

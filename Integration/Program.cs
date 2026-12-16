@@ -64,12 +64,21 @@ internal static class Program
         var journalStore = new PlayHistory(Android.Tool("history-test"));
         var tracked = new PlayJournal(Guid.NewGuid(), phone, Plan.Pick(phone, new()), "first.example", 144);
         var observed = new Live(Plan.Pick(phone, new()), new(117, 0), "1600 × 720", 37, "test");
-        for (int i = 0; i < 40; i++) tracked.Add(observed, i);
+        var trialStats = new Latency(150, 1, 3) { P99 = 6 };
+        var trialMouse = new InputHealth(trialStats, trialStats, trialStats, 120, 15, 0, 160)
+        { Setup = MouseSetup.From(new Layout()), PacketHz = 990, DispatchHz = 117 };
+        for (int i = 0; i < 40; i++) tracked.Add(observed with { Input = trialMouse }, i);
         tracked.Observe("second.example", 144);
-        for (int i = 40; i < 76; i++) tracked.Add(observed with { Stats = new(99, 1) }, i);
+        for (int i = 40; i < 76; i++) tracked.Add(observed with
+        {
+            Stats = new(99, 1),
+            Input = trialMouse with { Rate = i < 60 ? 120 : 240 }
+        }, i);
         tracked.Observe(null, 144);
         await tracked.Save(device.Serial, Console.WriteLine, journalStore);
-        if (journalStore.Read(device.Serial, "first.example").Single().Stats.MeanFps != 117 ||
+        if (journalStore.Read(device.Serial, "first.example").Single().Mouse != trialMouse ||
+            journalStore.Read(device.Serial, "second.example").Single().Mouse != null ||
+            journalStore.Read(device.Serial, "first.example").Single().Stats.MeanFps != 117 ||
             journalStore.Read(device.Serial, "second.example").Single().Stats.MeanFps != 99)
             throw new Exception("Mixed app session history");
         Console.WriteLine("PASS · per-game segments use the same session ID and separate frame totals");
@@ -331,7 +340,7 @@ internal static class Program
             Console.WriteLine("PASS · modifier and release timers, DPI switch, filtered relative motion and cleanup");
 
             // Do not yield between input edges. Both deltas would otherwise still be in the next timer tick.
-            surface.Load(new Layout { Fps = new() { Feel = MouseFeel.Competitive, LookHz = 240, LastDirection = true } }, false);
+            surface.Load(new Layout { Fps = new() { Feel = MouseFeel.Competitive, LookHz = 240, Worker = true, LastDirection = true } }, false);
             await FocusPlayback();
             await Task.Delay(120);
             int beforeAim = File.ReadAllLines(Android.Tool("packet.log")).Length;
@@ -339,7 +348,7 @@ internal static class Program
             Route(Key.F1, true);
             if (overlay.InputStats().Rate != 240) throw new Exception("Look rate still follows video");
             if (!surface.Locked || surface.Engine.Count != 1 || surface.ShowLabels || !overlay.Busy) throw new Exception("F1 lost movement or HUD mode");
-            overlay.RelativeMotion(6, 0);
+            for (int packet = 0; packet < 6; packet++) overlay.RelativeMotion(1, 0);
             MouseEdge(MouseButton.Left, true);
             overlay.RelativeMotion(6, 0);
             MouseEdge(MouseButton.Left, false);

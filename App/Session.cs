@@ -195,6 +195,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         bool visible = false, warned = false;
         nint displayWindow = 0;
         PlayJournal? journal = null;
+        string? ratePackage = null;
+        PlayRun[] rateHistory = [];
+        int rateMonitor = 0;
         string renderer = "";
         var policy = new MonitorPolicy();
         var stability = new Stability();
@@ -211,7 +214,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
-            if (pulse != null || overlay?.EditorVisible == true) journal?.Interrupt();
+            if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
             report(value);
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
@@ -234,6 +237,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     StopProbe();
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
+                    if (size != $"{tw} × {th}") overlay?.ResetStudy();
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     latest = null;
@@ -320,6 +324,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         if (link != null && !channelBroken)
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);
+                            if (journal != null)
+                                overlay.SelectRate = (setup, baseline) => MousePolicy.Choose(baseline, setup, phone with { BatteryC = temp },
+                                    rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow);
                             overlay.RequestStop += Stop;
                             overlay.ResponseMeasured += ms =>
                             {
@@ -344,7 +351,19 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     var active = focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null;
                     if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
-                    if (journal != null && visible) journal.Observe(active, MonitorRate.Read(displayWindow));
+                    if (journal != null && visible)
+                    {
+                        int refresh = MonitorRate.Read(displayWindow);
+                        if (rateMonitor != refresh || active != ratePackage) overlay?.ResetStudy();
+                        rateMonitor = refresh;
+                        journal.Observe(active, rateMonitor);
+                        if (active != ratePackage)
+                        {
+                            ratePackage = active;
+                            rateHistory = [];
+                            if (active != null) rateHistory = await Task.Run(() => PlayJournal.Store.Read(device.Serial, active));
+                        }
+                    }
                     _ = focus.Exception;
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
