@@ -17,95 +17,95 @@ public record Layout
         new("Mouse2",.91,.46),new("C",.72,.82), new("F",.52,.88)
     ];
 
-    public static readonly string[] Reserved = ["Escape","F1","F2","F3","F11","Delete","System","None","LWin","RWin","LeftAlt","RightAlt","Tab"];
+    public static readonly string[] Reserved = ["Escape", "F1", "F2", "F3", "F11", "Delete", "System", "None", "LWin", "RWin", "LeftAlt", "RightAlt", "Tab"];
 
     public static Layout Read(string json)
     {
         var l = JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException();
         if (l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || Reserved.Contains(b.Key)
-            || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is <0 or >1 || b.Y is <0 or >1)
-            || l.Nodes.DistinctBy(b=>b.Key).Count() != l.Nodes.Count
+            || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
+            || l.Nodes.DistinctBy(b => b.Key).Count() != l.Nodes.Count
             || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
-            || (l.Has("WASD") && l.Nodes.Any(b=>Directions.Contains(b.Key))))
+            || (l.Has("WASD") && l.Nodes.Any(b => Directions.Contains(b.Key))))
             throw new InvalidDataException("Bố cục không hợp lệ hoặc trùng phím.");
         return l;
     }
-    public static readonly string[] Directions = ["W","A","S","D"];
-    public bool Has(string key) => Nodes.Any(b=>b.Key==key);
-    public string Export() => JsonSerializer.Serialize(this,new JsonSerializerOptions { WriteIndented = true });
+    public static readonly string[] Directions = ["W", "A", "S", "D"];
+    public bool Has(string key) => Nodes.Any(b => b.Key == key);
+    public string Export() => JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
 }
 
 public record struct Contact(int Id, byte Action, double X, double Y)
 {
-    public byte[] Packet(int width,int height)
+    public byte[] Packet(int width, int height)
     {
-        if (width is <1 or >65535 || height is <1 or >65535) throw new ArgumentOutOfRangeException();
+        if (width is < 1 or > 65535 || height is < 1 or > 65535) throw new ArgumentOutOfRangeException();
         var bytes = new byte[32];
-        bytes[0]=2;
-        bytes[1]=Action;
-        BinaryPrimitives.WriteInt64BigEndian(bytes.AsSpan(2),Id);
-        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(10),Math.Clamp((int)(X*width),0,width-1));
-        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(14),Math.Clamp((int)(Y*height),0,height-1));
-        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(18),(ushort)width);
-        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(20),(ushort)height);
-        if(Action!=1) bytes[22]=bytes[23]=255;
+        bytes[0] = 2;
+        bytes[1] = Action;
+        BinaryPrimitives.WriteInt64BigEndian(bytes.AsSpan(2), Id);
+        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(10), Math.Clamp((int)(X * width), 0, width - 1));
+        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(14), Math.Clamp((int)(Y * height), 0, height - 1));
+        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(18), (ushort)width);
+        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(20), (ushort)height);
+        if (Action != 1) bytes[22] = bytes[23] = 255;
         return bytes;
     }
 }
 
 public sealed class TouchEngine(Layout layout, Action<Contact> emit)
 {
-    readonly Dictionary<string,Contact> active = [];
+    readonly Dictionary<string, Contact> active = [];
     readonly HashSet<string> pressed = [];
-    public double Aspect { get; set; } = 16d/9;
+    public double Aspect { get; set; } = 16d / 9;
     public int Count => active.Count;
     public void Move(string name, double x, double y)
     {
-        bool moving=active.TryGetValue(name,out var old);
-        if(!moving && Count>=10) return;
-        int id=moving? old.Id : Enumerable.Range(0,10).First(i=>active.Values.All(p=>p.Id!=i));
-        Contact point = new(id,(byte)(moving?2:0), Math.Clamp(x,0,1),Math.Clamp(y,0,1));
-        active[name]=point;
+        bool moving = active.TryGetValue(name, out var old);
+        if (!moving && Count >= 10) return;
+        int id = moving ? old.Id : Enumerable.Range(0, 10).First(i => active.Values.All(p => p.Id != i));
+        Contact point = new(id, (byte)(moving ? 2 : 0), Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
+        active[name] = point;
         emit(point);
     }
     public void Up(string name)
     {
-        if(active.Remove(name,out var point)) emit(point with {Action=1});
+        if (active.Remove(name, out var point)) emit(point with { Action = 1 });
     }
     public void Release()
     {
         pressed.Clear();
-        foreach(var key in active.Keys.ToArray()) Up(key);
+        foreach (var key in active.Keys.ToArray()) Up(key);
     }
-    public void Key(string name,bool down)
+    public void Key(string name, bool down)
     {
-        if(!(down ? pressed.Add(name) : pressed.Remove(name))) return;
-        if(Layout.Directions.Contains(name) && layout.Nodes.Find(n=>n.Key=="WASD") is {} stick)
+        if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
+        if (Layout.Directions.Contains(name) && layout.Nodes.Find(n => n.Key == "WASD") is { } stick)
         {
-            int Held(string k)=>pressed.Contains(k)?1:0;
-            var dx=Held("D")-Held("A");
-            var dy=Held("S")-Held("W");
-            if(dx==0 && dy==0){Up("WASD");return;}
-            if(!active.ContainsKey("WASD")) Move("WASD",stick.X,stick.Y);
-            var r=layout.Radius/Math.Sqrt(dx*dx+dy*dy);
-            Move("WASD",stick.X+dx*r/Aspect,stick.Y+dy*r);
+            int Held(string k) => pressed.Contains(k) ? 1 : 0;
+            var dx = Held("D") - Held("A");
+            var dy = Held("S") - Held("W");
+            if (dx == 0 && dy == 0) { Up("WASD"); return; }
+            if (!active.ContainsKey("WASD")) Move("WASD", stick.X, stick.Y);
+            var r = layout.Radius / Math.Sqrt(dx * dx + dy * dy);
+            Move("WASD", stick.X + dx * r / Aspect, stick.Y + dy * r);
         }
-        else if(!down) Up(name);
-        else if(layout.Nodes.Find(n=>n.Key==name) is {} node) Move(name,node.X,node.Y);
+        else if (!down) Up(name);
+        else if (layout.Nodes.Find(n => n.Key == name) is { } node) Move(name, node.X, node.Y);
     }
 
-    public void Look(double dx,double dy)
+    public void Look(double dx, double dy)
     {
-        var anchor=layout.Nodes.Find(n=>n.Key=="Look");
-        if(anchor==null || dx==0 && dy==0) return;
-        if(active.TryGetValue("Look",out var point) && point.X is >.02 and <.98 && point.Y is >.02 and <.98)
+        var anchor = layout.Nodes.Find(n => n.Key == "Look");
+        if (anchor == null || dx == 0 && dy == 0) return;
+        if (active.TryGetValue("Look", out var point) && point.X is > .02 and < .98 && point.Y is > .02 and < .98)
         {
-            Move("Look",point.X+dx*layout.SensitivityX,point.Y+dy*layout.SensitivityY);
+            Move("Look", point.X + dx * layout.SensitivityX, point.Y + dy * layout.SensitivityY);
             return;
         }
         Up("Look");
-        Move("Look",anchor.X,anchor.Y);
-        Move("Look",anchor.X+dx*layout.SensitivityX,anchor.Y+dy*layout.SensitivityY);
+        Move("Look", anchor.X, anchor.Y);
+        Move("Look", anchor.X + dx * layout.SensitivityX, anchor.Y + dy * layout.SensitivityY);
     }
 }

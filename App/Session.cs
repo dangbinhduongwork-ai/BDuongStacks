@@ -11,185 +11,185 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report)
 {
-    readonly Dispatcher ui=Application.Current.Dispatcher;
-    readonly CancellationTokenSource lifetime=new();
+    readonly Dispatcher ui = Application.Current.Dispatcher;
+    readonly CancellationTokenSource lifetime = new();
     TouchLink? link;
     Overlay? overlay;
     Process? video;
     Plan? next;
     bool stopping, recovered, channelBroken;
-    double temp=phone.BatteryC;
-    string size="",decoder="",lastError="";
-    int tw,th;
+    double temp = phone.BatteryC;
+    string size = "", decoder = "", lastError = "";
+    int tw, th;
     public void Stop()
     {
-        if(stopping)return;
-        stopping=true;
+        if (stopping) return;
+        stopping = true;
         lifetime.Cancel();
     }
     public async Task Run()
     {
-        var token=lifetime.Token;
-        var o=prefs.Options;
-        var plan=Plan.Pick(phone,o);
-        if(o.Mapped && phone.Width>0)
+        var token = lifetime.Token;
+        var o = prefs.Options;
+        var plan = Plan.Pick(phone, o);
+        if (o.Mapped && phone.Width > 0)
         {
-            var channel=new TouchLink(device.Serial,msg=>ui.BeginInvoke(()=>
+            var channel = new TouchLink(device.Serial, msg => ui.BeginInvoke(() =>
             {
-                if(!stopping)
+                if (!stopping)
                 {
-                    note(msg+" Đang dùng điều khiển mặc định.");
+                    note(msg + " Đang dùng điều khiển mặc định.");
                     Detach();
-                    channelBroken=true;
+                    channelBroken = true;
                 }
             }));
             try
             {
                 await channel.Open(token);
-                link=channel;
+                link = channel;
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 await channel.DisposeAsync();
-                if(!token.IsCancellationRequested) note("Chuyển sang điều khiển gốc. "+e.Message);
+                if (!token.IsCancellationRequested) note("Chuyển sang điều khiển gốc. " + e.Message);
             }
         }
-        else if(o.Mapped) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
+        else if (o.Mapped) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
         try
         {
-            bool fallback=false;
-            while(!token.IsCancellationRequested)
+            bool fallback = false;
+            while (!token.IsCancellationRequested)
             {
-                next=null;
-                var (code,started)=await Play(plan,o,token,fallback);
-                if(token.IsCancellationRequested)break;
-                if(next!=null){plan=next;continue;}
-                if(code==0)break;
-                if(!started && !fallback && code==1)
+                next = null;
+                var (code, started) = await Play(plan, o, token, fallback);
+                if (token.IsCancellationRequested) break;
+                if (next != null) { plan = next; continue; }
+                if (code == 0) break;
+                if (!started && !fallback && code == 1)
                 {
-                    fallback=true;
-                    plan=new(60,1280,10,"h264",false,false);
+                    fallback = true;
+                    plan = new(60, 1280, 10, "h264", false, false);
                     note("Bộ mã hóa hoặc giải mã không khả dụng. Thử lại 720p60 H.264, không âm thanh.");
                     continue;
                 }
-                throw new IOException(code==2?"Đã ngắt kết nối điện thoại.":lastError.Length>0?lastError:"Không thể mở video. Kiểm tra quyền USB hoặc đổi codec.");
+                throw new IOException(code == 2 ? "Đã ngắt kết nối điện thoại." : lastError.Length > 0 ? lastError : "Không thể mở video. Kiểm tra quyền USB hoặc đổi codec.");
             }
         }
         finally
         {
-            stopping=true;
+            stopping = true;
             Detach();
-            if(link!=null)await link.DisposeAsync();
+            if (link != null) await link.DisposeAsync();
             lifetime.Dispose();
         }
     }
-    void Detach(){overlay?.Finish();overlay=null;}
-    async Task<(int,bool)> Play(Plan plan,Options o,CancellationToken token,bool fallback)
+    void Detach() { overlay?.Finish(); overlay = null; }
+    async Task<(int, bool)> Play(Plan plan, Options o, CancellationToken token, bool fallback)
     {
-        string? path=null;
-        if(o.Record)
+        string? path = null;
+        if (o.Record)
         {
-            var folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos),"BDuongStacks");
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "BDuongStacks");
             Directory.CreateDirectory(folder);
-            path=Path.Combine(folder,DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".mkv");
+            path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".mkv");
         }
-        using var p=Android.Start("scrcpy",plan.Arguments(device.Serial,o,path));
-        video=p;
-        tw=th=0; size=decoder=lastError="";
-        bool visible=false;
-        var watch=Stopwatch.StartNew();
-        var policy=new MonitorPolicy();
-        Sample? latest=null;
+        using var p = Android.Start("scrcpy", plan.Arguments(device.Serial, o, path));
+        video = p;
+        tw = th = 0; size = decoder = lastError = "";
+        bool visible = false;
+        var watch = Stopwatch.StartNew();
+        var policy = new MonitorPolicy();
+        Sample? latest = null;
         void Publish()
         {
-            report(new(plan,latest,size,temp,decoder));
-            overlay?.Stats($"{latest?.Rendered.ToString()??"–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
+            report(new(plan, latest, size, temp, decoder));
+            overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
-        void Line(object sender,DataReceivedEventArgs e)
+        void Line(object sender, DataReceivedEventArgs e)
         {
-            if(e.Data is not {} s)return;
-            ui.BeginInvoke(()=>
+            if (e.Data is not { } s) return;
+            ui.BeginInvoke(() =>
             {
-                if(video!=p || stopping || next!=null)return;
-                if(s.Contains("ERROR:"))lastError=s;
-                if(s.Contains("Video decoding:"))decoder=s.Split(':').Last().Trim();
-                var m=Regex.Match(s,@"Texture(?: \([^)]+\))?: (\d+)x(\d+)");
-                if(m.Success)
+                if (video != p || stopping || next != null) return;
+                if (s.Contains("ERROR:")) lastError = s;
+                if (s.Contains("Video decoding:")) decoder = s.Split(':').Last().Trim();
+                var m = Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+)x(\d+)");
+                if (m.Success)
                 {
-                    tw=int.Parse(m.Groups[1].Value);th=int.Parse(m.Groups[2].Value);
-                    size=$"{tw} × {th}";
-                    overlay?.Display(tw,th);
+                    tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
+                    size = $"{tw} × {th}";
+                    overlay?.Display(tw, th);
                     Publish();
                 }
-                if(Sample.Parse(s) is not {} sample)return;
-                latest=sample;
+                if (Sample.Parse(s) is not { } sample) return;
+                latest = sample;
                 Publish();
-                if(o.Fps!=0 || o.Record || fallback)return;
-                var reason=policy.Observe(sample,temp,watch.Elapsed,plan.Fps);
-                if(reason==null)
+                if (o.Fps != 0 || o.Record || fallback) return;
+                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps);
+                if (reason == null)
                 {
-                    if(!recovered && policy.CanRecover)
+                    if (!recovered && policy.CanRecover)
                     {
-                        var upper=Plan.Pick(phone with { BatteryC=temp },o with { Learned=0 });
-                        if(upper.Fps>plan.Fps)
+                        var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
+                        if (upper.Fps > plan.Fps)
                         {
-                            recovered=true;
-                            int higher=plan.Fps switch {30=>45,45=>60,60=>90,_=>120};
-                            next=Plan.Pick(phone with {BatteryC=temp},o with {Fps=Math.Min(higher,upper.Fps)});
-                            prefs.Options=prefs.Options with {Learned=next.Fps<upper.Fps?next.Fps:0};
+                            recovered = true;
+                            int higher = plan.Fps switch { 30 => 45, 45 => 60, 60 => 90, _ => 120 };
+                            next = Plan.Pick(phone with { BatteryC = temp }, o with { Fps = Math.Min(higher, upper.Fps) });
+                            prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
                             save();
                             note($"Thiết bị ổn định. Thử lại {next.Fps} FPS, video sẽ mở lại.");
                         }
                     }
                     return;
                 }
-                next=plan.Lower(o);
-                if(reason.StartsWith("Bỏ"))
+                next = plan.Lower(o);
+                if (reason.StartsWith("Bỏ"))
                 {
-                    prefs.Options=prefs.Options with {Learned=next.Fps};
+                    prefs.Options = prefs.Options with { Learned = next.Fps };
                     save();
                 }
                 note($"{reason}. Đang khởi động lại video ở {next.Fps} FPS.");
             });
         }
-        p.OutputDataReceived+=Line;
-        p.ErrorDataReceived+=Line;
+        p.OutputDataReceived += Line;
+        p.ErrorDataReceived += Line;
         p.BeginOutputReadLine();
         p.BeginErrorReadLine();
         Publish();
-        var readTemp=TimeSpan.Zero;
-        Task<string>? battery=null;
+        var readTemp = TimeSpan.Zero;
+        Task<string>? battery = null;
         try
         {
-            while(!p.HasExited && !token.IsCancellationRequested && next==null)
+            while (!p.HasExited && !token.IsCancellationRequested && next == null)
             {
-                if(!visible)
+                if (!visible)
                 {
                     p.Refresh();
-                    var hwnd=p.MainWindowHandle;
-                    if(hwnd!=0 && tw>0)
+                    var hwnd = p.MainWindowHandle;
+                    if (hwnd != 0 && tw > 0)
                     {
-                        visible=true;
-                        if(link!=null && !channelBroken)
+                        visible = true;
+                        if (link != null && !channelBroken)
                         {
-                            overlay=new(hwnd,phone,prefs.Active,link,o.Stretch,save);
-                            overlay.RequestStop+=Stop;
-                            overlay.Display(tw,th);
+                            overlay = new(hwnd, phone, prefs.Active, link, o.Stretch, save);
+                            overlay.RequestStop += Stop;
+                            overlay.Display(tw, th);
                         }
                     }
-                    if(watch.Elapsed.TotalSeconds>25 && !visible)
+                    if (watch.Elapsed.TotalSeconds > 25 && !visible)
                         throw new IOException("Không nhận được hình sau 25 giây. Kiểm tra Android hoặc đổi cấu hình video.");
                 }
-                if(battery is {IsCompleted:true})
+                if (battery is { IsCompleted: true })
                 {
-                    if(battery.IsCompletedSuccessfully)temp=Phone.Temperature(battery.Result);
-                    else _=battery.Exception;
-                    battery=null;
+                    if (battery.IsCompletedSuccessfully) temp = Phone.Temperature(battery.Result);
+                    else _ = battery.Exception;
+                    battery = null;
                 }
-                if(watch.Elapsed>readTemp && battery==null)
+                if (watch.Elapsed > readTemp && battery == null)
                 {
-                    readTemp=watch.Elapsed+TimeSpan.FromSeconds(10);
-                    battery=Android.Adb(token,"-s",device.Serial,"shell","dumpsys","battery");
+                    readTemp = watch.Elapsed + TimeSpan.FromSeconds(10);
+                    battery = Android.Adb(token, "-s", device.Serial, "shell", "dumpsys", "battery");
                 }
                 await Task.Delay(120);
             }
@@ -200,8 +200,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             await Android.Stop(p);
             await p.WaitForExitAsync();
             await Dispatcher.Yield(DispatcherPriority.Background);
-            video=null;
+            video = null;
         }
-        return (p.ExitCode,visible);
+        return (p.ExitCode, visible);
     }
 }

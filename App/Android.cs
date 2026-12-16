@@ -9,194 +9,198 @@ namespace BDuongStacks;
 
 internal static class Android
 {
-    internal static readonly string Folder=Path.Combine(AppContext.BaseDirectory,"engine");
-    internal static string Tool(string name)=>Path.Combine(Folder,name);
+    internal static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "engine");
+    internal static string Tool(string name) => Path.Combine(Folder, name);
     internal static Process Start(string name, IEnumerable<string> args)
     {
-        var psi = new ProcessStartInfo(Tool(name+".exe"))
+        var psi = new ProcessStartInfo(Tool(name + ".exe"))
         {
-            WorkingDirectory=Folder, UseShellExecute=false, CreateNoWindow=true,
-            RedirectStandardOutput=true, RedirectStandardError=true,
-            StandardOutputEncoding=Encoding.UTF8, StandardErrorEncoding=Encoding.UTF8
+            WorkingDirectory = Folder,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8,
+            StandardErrorEncoding = Encoding.UTF8
         };
-        psi.Environment["ADB"]=Tool("adb.exe");
-        psi.Environment["SCRCPY_SERVER_PATH"]=Tool("scrcpy-server");
-        foreach(var arg in args) psi.ArgumentList.Add(arg);
-        return Process.Start(psi) ?? throw new IOException("Không chạy được "+name);
+        psi.Environment["ADB"] = Tool("adb.exe");
+        psi.Environment["SCRCPY_SERVER_PATH"] = Tool("scrcpy-server");
+        foreach (var arg in args) psi.ArgumentList.Add(arg);
+        return Process.Start(psi) ?? throw new IOException("Không chạy được " + name);
     }
 
     internal static async Task<string> Adb(CancellationToken cancel, params string[] args)
     {
-        using var proc=Start("adb",args);
-        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        using var proc = Start("adb", args);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
-        var output=proc.StandardOutput.ReadToEndAsync();
-        var err=proc.StandardError.ReadToEndAsync();
+        var output = proc.StandardOutput.ReadToEndAsync();
+        var err = proc.StandardError.ReadToEndAsync();
         try { await proc.WaitForExitAsync(timeout.Token); }
-        catch(OperationCanceledException)
+        catch (OperationCanceledException)
         {
-            try { proc.Kill(); } catch(InvalidOperationException){}
+            try { proc.Kill(); } catch (InvalidOperationException) { }
             cancel.ThrowIfCancellationRequested();
             throw new TimeoutException("ADB không phản hồi sau 10 giây.");
         }
-        var error=(await err).Trim();
-        if(proc.ExitCode!=0) throw new IOException(error.Length==0?"ADB không thể kết nối thiết bị.":error);
+        var error = (await err).Trim();
+        if (proc.ExitCode != 0) throw new IOException(error.Length == 0 ? "ADB không thể kết nối thiết bị." : error);
         return (await output).Trim();
     }
 
-    internal static async Task<Phone> Probe(string serial,CancellationToken token)
+    internal static async Task<Phone> Probe(string serial, CancellationToken token)
     {
         async Task<string> Read(params string[] command)
         {
-            try { return await Adb(token,["-s",serial,"shell",..command]); }
-            catch(IOException){return "";}
-            catch(TimeoutException){return "";}
+            try { return await Adb(token, ["-s", serial, "shell", .. command]); }
+            catch (IOException) { return ""; }
+            catch (TimeoutException) { return ""; }
         }
-        var a=await Task.WhenAll(Read("getprop","ro.build.version.sdk"),Read("wm","size"),
-            Read("dumpsys","display"), Read("cat","/proc/meminfo"),Read("dumpsys","battery"));
-        if(string.IsNullOrEmpty(a[0])) throw new IOException("Thiết bị chưa sẵn sàng. Kiểm tra quyền USB và kết nối lại.");
-        return Phone.Parse(a[0],a[1],a[2],a[3],a[4]);
+        var a = await Task.WhenAll(Read("getprop", "ro.build.version.sdk"), Read("wm", "size"),
+            Read("dumpsys", "display"), Read("cat", "/proc/meminfo"), Read("dumpsys", "battery"));
+        if (string.IsNullOrEmpty(a[0])) throw new IOException("Thiết bị chưa sẵn sàng. Kiểm tra quyền USB và kết nối lại.");
+        return Phone.Parse(a[0], a[1], a[2], a[3], a[4]);
     }
 
-    internal static async Task Screenshot(string serial,string target,CancellationToken cancel)
+    internal static async Task Screenshot(string serial, string target, CancellationToken cancel)
     {
-        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(TimeSpan.FromSeconds(15));
-        using var p=Start("adb",["-s",serial,"exec-out","screencap","-p"]);
-        var err=p.StandardError.ReadToEndAsync();
-        var tmp=target+"."+Guid.NewGuid()+".tmp";
+        using var p = Start("adb", ["-s", serial, "exec-out", "screencap", "-p"]);
+        var err = p.StandardError.ReadToEndAsync();
+        var tmp = target + "." + Guid.NewGuid() + ".tmp";
         try
         {
-            await using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,81920,true))
+            await using (var file = new FileStream(tmp, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 81920, true))
             {
-                await p.StandardOutput.BaseStream.CopyToAsync(file,timeout.Token);
+                await p.StandardOutput.BaseStream.CopyToAsync(file, timeout.Token);
                 await p.WaitForExitAsync(timeout.Token);
-                if(p.ExitCode!=0)throw new IOException(await err);
-                file.Position=0;
-                var png=new byte[8];
-                await file.ReadExactlyAsync(png,timeout.Token);
-                if(!png.SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}))throw new InvalidDataException("Dữ liệu PNG không hợp lệ.");
+                if (p.ExitCode != 0) throw new IOException(await err);
+                file.Position = 0;
+                var png = new byte[8];
+                await file.ReadExactlyAsync(png, timeout.Token);
+                if (!png.SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })) throw new InvalidDataException("Dữ liệu PNG không hợp lệ.");
             }
-            File.Move(tmp,target,true);
+            File.Move(tmp, target, true);
         }
         finally
         {
-            if(!p.HasExited)p.Kill();
-            if(File.Exists(tmp)) File.Delete(tmp);
+            if (!p.HasExited) p.Kill();
+            if (File.Exists(tmp)) File.Delete(tmp);
         }
     }
 
     internal static async Task Stop(Process p)
     {
-        if(p.HasExited) return;
+        if (p.HasExited) return;
         try
         {
             p.CloseMainWindow();
             await p.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(3));
         }
-        catch(TimeoutException) { if(!p.HasExited) p.Kill(); await p.WaitForExitAsync(); }
-        catch(InvalidOperationException) { }
+        catch (TimeoutException) { if (!p.HasExited) p.Kill(); await p.WaitForExitAsync(); }
+        catch (InvalidOperationException) { }
     }
 }
 
 // One private control-only scrcpy session. No clipboard, hooks or input when our surface lacks focus.
-internal sealed class TouchLink(string serial,Action<string> error) : IAsyncDisposable
+internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDisposable
 {
-    readonly string id=Random.Shared.Next(1,int.MaxValue).ToString("x8");
-    readonly Channel<byte[]> frames=Channel.CreateBounded<byte[]>(256);
-    readonly CancellationTokenSource life=new();
+    readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
+    readonly Channel<byte[]> frames = Channel.CreateBounded<byte[]>(256);
+    readonly CancellationTokenSource life = new();
     TcpClient? socket;
     Process? server;
     Task? writer, reader;
     string? port;
-    string PathOnPhone=>"/data/local/tmp/bduong-"+id+".jar";
+    string PathOnPhone => "/data/local/tmp/bduong-" + id + ".jar";
     volatile bool closing;
     int failed;
     public async Task Open(CancellationToken cancel)
     {
-        using var setup=CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        using var setup = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         setup.CancelAfter(TimeSpan.FromSeconds(15));
-        var token=setup.Token;
-        await Android.Adb(token,"-s",serial,"push",Android.Tool("scrcpy-server"),PathOnPhone);
-        port=await Android.Adb(token,"-s",serial,"forward","tcp:0","localabstract:scrcpy_"+id);
-        if(!int.TryParse(port,out int tcp) || tcp is <=0 or >65535) throw new IOException("ADB không cấp được cổng điều khiển.");
-        server=Android.Start("adb",["-s",serial,"shell","CLASSPATH="+PathOnPhone,"app_process","/",
+        var token = setup.Token;
+        await Android.Adb(token, "-s", serial, "push", Android.Tool("scrcpy-server"), PathOnPhone);
+        port = await Android.Adb(token, "-s", serial, "forward", "tcp:0", "localabstract:scrcpy_" + id);
+        if (!int.TryParse(port, out int tcp) || tcp is <= 0 or > 65535) throw new IOException("ADB không cấp được cổng điều khiển.");
+        server = Android.Start("adb", ["-s",serial,"shell","CLASSPATH="+PathOnPhone,"app_process","/",
             "com.genymobile.scrcpy.Server","5.1","scid="+id,"video=false","audio=false","control=true",
             "tunnel_forward=true","send_device_meta=false","clipboard_autosync=false","cleanup=false","power_on=false"]);
-        void Check(object s,DataReceivedEventArgs e)
+        void Check(object s, DataReceivedEventArgs e)
         {
-            if(e.Data?.Contains("INJECT_EVENTS")==true || e.Data?.Contains("SecurityException")==true)
+            if (e.Data?.Contains("INJECT_EVENTS") == true || e.Data?.Contains("SecurityException") == true)
                 Fail("Android chặn điều khiển. Kiểm tra quyền gỡ lỗi USB (Cài đặt bảo mật) trên điện thoại.");
         }
-        server.OutputDataReceived+=Check;
-        server.ErrorDataReceived+=Check;
+        server.OutputDataReceived += Check;
+        server.ErrorDataReceived += Check;
         server.BeginOutputReadLine();
         server.BeginErrorReadLine();
-        while(!server.HasExited)
+        while (!server.HasExited)
         {
             token.ThrowIfCancellationRequested();
             socket?.Dispose();
-            socket=new TcpClient{NoDelay=true};
+            socket = new TcpClient { NoDelay = true };
             try
             {
-                await socket.ConnectAsync("127.0.0.1",tcp,token);
+                await socket.ConnectAsync("127.0.0.1", tcp, token);
                 byte[] hello = new byte[1];
-                if(await socket.GetStream().ReadAsync(hello,token)==1 && hello[0]==0)
+                if (await socket.GetStream().ReadAsync(hello, token) == 1 && hello[0] == 0)
                 {
-                    writer=WriteLoop(socket.GetStream());
-                    reader=ReadLoop(socket.GetStream());
+                    writer = WriteLoop(socket.GetStream());
+                    reader = ReadLoop(socket.GetStream());
                     return;
                 }
             }
-            catch(Exception e) when(e is IOException or SocketException){}
-            await Task.Delay(90,token);
+            catch (Exception e) when (e is IOException or SocketException) { }
+            await Task.Delay(90, token);
         }
         throw new IOException("Không khởi động được kênh cảm ứng.");
     }
     void Fail(string message)
     {
-        if(!closing && Interlocked.Exchange(ref failed,1)==0) error(message);
+        if (!closing && Interlocked.Exchange(ref failed, 1) == 0) error(message);
     }
     async Task ReadLoop(NetworkStream stream)
     {
-        var buffer=new byte[256];
-        try { while(await stream.ReadAsync(buffer,life.Token)>0){} }
-        catch(Exception e) when(e is IOException or OperationCanceledException or ObjectDisposedException){}
+        var buffer = new byte[256];
+        try { while (await stream.ReadAsync(buffer, life.Token) > 0) { } }
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
         Fail("Đã mất kênh cảm ứng.");
     }
     async Task WriteLoop(NetworkStream stream)
     {
         try
         {
-            await foreach(var b in frames.Reader.ReadAllAsync(life.Token))
-                await stream.WriteAsync(b,life.Token);
+            await foreach (var b in frames.Reader.ReadAllAsync(life.Token))
+                await stream.WriteAsync(b, life.Token);
         }
-        catch(Exception e) when(e is IOException or OperationCanceledException or ObjectDisposedException)
+        catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
         { Fail("Không gửi được thao tác chạm."); }
     }
     public void Queue(byte[] data)
     {
-        if(!frames.Writer.TryWrite(data)) Fail("Kênh cảm ứng bị nghẽn.");
+        if (!frames.Writer.TryWrite(data)) Fail("Kênh cảm ứng bị nghẽn.");
     }
     public async ValueTask DisposeAsync()
     {
-        if(closing) return;
-        closing=true;
+        if (closing) return;
+        closing = true;
         frames.Writer.TryComplete();
-        if(writer!=null) await Task.WhenAny(writer,Task.Delay(300));
+        if (writer != null) await Task.WhenAny(writer, Task.Delay(300));
         life.Cancel();
         socket?.Dispose();
-        if(server!=null)
+        if (server != null)
         {
             try { await server.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(1)); }
-            catch(TimeoutException){if(!server.HasExited) server.Kill();}
+            catch (TimeoutException) { if (!server.HasExited) server.Kill(); }
             server.Dispose();
         }
-        using var end=new CancellationTokenSource(TimeSpan.FromSeconds(3));
-        try {if(int.TryParse(port,out _)) await Android.Adb(end.Token,"-s",serial,"forward","--remove","tcp:"+port);}
-        catch(Exception) { /* Device may already be gone. */ }
-        try {await Android.Adb(end.Token,"-s",serial,"shell","rm","-f",PathOnPhone);}
-        catch(Exception) { /* Only remove our unique transient server. */ }
+        using var end = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        try { if (int.TryParse(port, out _)) await Android.Adb(end.Token, "-s", serial, "forward", "--remove", "tcp:" + port); }
+        catch (Exception) { /* Device may already be gone. */ }
+        try { await Android.Adb(end.Token, "-s", serial, "shell", "rm", "-f", PathOnPhone); }
+        catch (Exception) { /* Only remove our unique transient server. */ }
         life.Dispose();
     }
 }

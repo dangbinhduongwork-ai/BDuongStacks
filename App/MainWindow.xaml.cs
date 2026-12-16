@@ -7,342 +7,354 @@ using BDuong;
 using Microsoft.Win32;
 
 namespace BDuongStacks;
+
 public partial class MainWindow : Window
 {
-    static readonly int[] Caps=[0,30,45,60,90,120,144,165,240], Sizes=[0,960,1280,1600,1920,2560,3840,-1],
-       Bitrates=[0,3,5,8,10,15,18,20,25,30,35,40,50,60,80,100,120,150];
-    static readonly string[] Codecs=["h264","h265","av1"];
-    readonly Profiles store = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BDuongStacks","profiles"));
-    readonly DispatcherTimer timer = new(){Interval=TimeSpan.FromSeconds(4)};
+    static readonly int[] Caps = [0, 30, 45, 60, 90, 120, 144, 165, 240], Sizes = [0, 960, 1280, 1600, 1920, 2560, 3840, -1],
+       Bitrates = [0, 3, 5, 8, 10, 15, 18, 20, 25, 30, 35, 40, 50, 60, 80, 100, 120, 150];
+    static readonly string[] Codecs = ["h264", "h265", "av1"];
+    readonly Profiles store = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "profiles"));
+    readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(4) };
     readonly bool smoke;
-    readonly CancellationTokenSource life=new();
-    Preferences prefs=new();
-    string serial="default";
-    bool loading=true,scanning,closing;
+    readonly CancellationTokenSource life = new();
+    Preferences prefs = new();
+    string serial = "default";
+    bool loading = true, scanning, closing;
     CancellationTokenSource? probe;
     Device? device;
     Phone? phone;
     Session? session;
-    List<Device> list=[];
-    readonly string[] titles=["Kết nối","Hình và tiếng","Bộ phím","Theo dõi","Hướng dẫn"];
-    readonly string[] descriptions=["Chiếu và điều khiển Android từ máy tính.","Thiết lập video và âm thanh cho lần chiếu tiếp theo.","Cấu hình điểm chạm theo tỉ lệ màn hình.","Kiểm tra luồng video và tình trạng thiết bị.","Thiết lập Android và tìm hiểu các phím tắt."];
+    List<Device> list = [];
+    readonly string[] titles = ["Kết nối", "Hình và tiếng", "Bộ phím", "Theo dõi", "Hướng dẫn"];
+    readonly string[] descriptions = ["Chiếu và điều khiển Android từ máy tính.", "Thiết lập video và âm thanh cho lần chiếu tiếp theo.", "Cấu hình điểm chạm theo tỉ lệ màn hình.", "Kiểm tra luồng video và tình trạng thiết bị.", "Thiết lập Android và tìm hiểu các phím tắt."];
     public MainWindow(bool smoke)
     {
-        this.smoke=smoke;
+        this.smoke = smoke;
         InitializeComponent();
-        Fps.ItemsSource=Caps.Select(n=>n==0?"Auto · ưu tiên 120 FPS":n+" FPS"+(n>120?" · thử nghiệm":"")).ToList();
-        Resolution.ItemsSource=Sizes.Select(n=>n switch{0=>"Auto",-1=>"Gốc điện thoại",_=>n+" px"}).ToList();
-        Rate.ItemsSource=Bitrates.Select(n=>n==0?"Auto":n+" Mbps").ToList();
-        Codec.ItemsSource=new[]{"H.264 · độ trễ thấp","H.265 · HEVC","AV1 · thử nghiệm"};
-        Editor.Note+=s=>MapTip.Text=s;
-        Editor.Changed+=Save;
-        Nav.SelectedIndex=0;
+        Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
+        Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
+        Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
+        Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
+        Editor.Note += s => MapTip.Text = s;
+        Editor.Changed += Save;
+        Nav.SelectedIndex = 0;
         LoadProfile("default");
         Empty();
-        Loaded+=async(_,_)=>{if(!smoke){await RefreshList(true);if(!closing)timer.Start();}};
-        timer.Tick+=async(_,_)=>await RefreshList(false);
-        Closing+=(_,e)=>{
-            closing=true;
+        Loaded += async (_, _) => { if (!smoke) { await RefreshList(true); if (!closing) timer.Start(); } };
+        timer.Tick += async (_, _) => await RefreshList(false);
+        Closing += (_, e) =>
+        {
+            closing = true;
             timer.Stop();
-            life.Cancel();probe?.Cancel();
-            if(session!=null){e.Cancel=true;session.Stop();}
+            life.Cancel(); probe?.Cancel();
+            if (session != null) { e.Cancel = true; session.Stop(); }
         };
     }
-    void PageChanged(object sender,SelectionChangedEventArgs e)
+    void PageChanged(object sender, SelectionChangedEventArgs e)
     {
-        if(Nav.SelectedIndex<0)return;
-        int index=Nav.SelectedIndex;
-        TitleText.Text=titles[index];Subtitle.Text=descriptions[index];
-        for(int i=0;i<Pages.Children.Count;i++)Pages.Children[i].Visibility=i==index?Visibility.Visible:Visibility.Collapsed;
+        if (Nav.SelectedIndex < 0) return;
+        int index = Nav.SelectedIndex;
+        TitleText.Text = titles[index]; Subtitle.Text = descriptions[index];
+        for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
     }
     void Note(string s)
     {
-        Status.Text=s;Status.ToolTip=s;
+        Status.Text = s; Status.ToolTip = s;
         Log.AppendText($"{DateTime.Now:HH:mm:ss}  {s}\n");
-        if(Log.Text.Length>12000)Log.Text=Log.Text[^8000..];
+        if (Log.Text.Length > 12000) Log.Text = Log.Text[^8000..];
         Log.ScrollToEnd();
     }
     void Save()
     {
-        if(loading||smoke)return;
-        try {store.Save(serial,prefs);}
-        catch(Exception e){Note("Không thể lưu cấu hình. "+e.Message);}
+        if (loading || smoke) return;
+        try { store.Save(serial, prefs); }
+        catch (Exception e) { Note("Không thể lưu cấu hình. " + e.Message); }
     }
-    static int Index<T>(T[] all,T value)=>Math.Max(0,Array.IndexOf(all,value));
+    static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
     void LoadProfile(string id)
     {
-        loading=true;
-        serial=id;
+        loading = true;
+        serial = id;
         try
         {
-            prefs=smoke?new():store.Load(id);
-            if(id!="default" && !smoke && !store.Exists(id)) prefs=store.Load("default");
+            prefs = smoke ? new() : store.Load(id);
+            if (id != "default" && !smoke && !store.Exists(id)) prefs = store.Load("default");
         }
-        catch(Exception e){Note(e.Message);prefs=new();}
-        var o=prefs.Options;
-        Fps.SelectedIndex=Index(Caps,o.Fps);Resolution.SelectedIndex=Index(Sizes,o.Size);
-        Rate.SelectedIndex=Index(Bitrates,o.Mbps);Codec.SelectedIndex=Index(Codecs,o.Codec);
-        Gpu.IsChecked=o.Hardware;Audio.IsChecked=o.Audio;Mapped.IsChecked=o.Mapped;
-        Stretch.IsChecked=o.Stretch;Record.IsChecked=o.Record;ScreenOff.IsChecked=o.ScreenOff;
-        LoadMap();loading=false;
+        catch (Exception e) { Note(e.Message); prefs = new(); }
+        var o = prefs.Options;
+        Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
+        Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
+        Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; Mapped.IsChecked = o.Mapped;
+        Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
+        LoadMap(); loading = false;
         Summary();
     }
     void LoadMap()
     {
-        var old=loading;
-        loading=true;
-        Maps.ItemsSource=prefs.Maps.Keys.ToList();
-        Maps.SelectedItem=prefs.Selected;
-        Editor.Load(prefs.Active,true);
-        TestButton.Content="Thử phím";
-        S0.Value=prefs.Active.SensitivityX;S1.Value=prefs.Active.SensitivityY;S2.Value=prefs.Active.Radius*100;
-        TuneLabels();loading=old;
+        var old = loading;
+        loading = true;
+        Maps.ItemsSource = prefs.Maps.Keys.ToList();
+        Maps.SelectedItem = prefs.Selected;
+        Editor.Load(prefs.Active, true);
+        TestButton.Content = "Thử phím";
+        S0.Value = prefs.Active.SensitivityX; S1.Value = prefs.Active.SensitivityY; S2.Value = prefs.Active.Radius * 100;
+        TuneLabels(); loading = old;
     }
-    void Edited(object sender,RoutedEventArgs e)
+    void Edited(object sender, RoutedEventArgs e)
     {
-        if(loading)return;
-        prefs.Options=prefs.Options with{Fps=Caps[Fps.SelectedIndex],Size=Sizes[Resolution.SelectedIndex],Mbps=Bitrates[Rate.SelectedIndex],
-            Codec=Codecs[Codec.SelectedIndex],Audio=Audio.IsChecked==true,Hardware=Gpu.IsChecked==true,ScreenOff=ScreenOff.IsChecked==true,
-            Record=Record.IsChecked==true,Stretch=Stretch.IsChecked==true,Mapped=Mapped.IsChecked==true};
-        Save();Summary();
+        if (loading) return;
+        prefs.Options = prefs.Options with
+        {
+            Fps = Caps[Fps.SelectedIndex],
+            Size = Sizes[Resolution.SelectedIndex],
+            Mbps = Bitrates[Rate.SelectedIndex],
+            Codec = Codecs[Codec.SelectedIndex],
+            Audio = Audio.IsChecked == true,
+            Hardware = Gpu.IsChecked == true,
+            ScreenOff = ScreenOff.IsChecked == true,
+            Record = Record.IsChecked == true,
+            Stretch = Stretch.IsChecked == true,
+            Mapped = Mapped.IsChecked == true
+        };
+        Save(); Summary();
     }
     void Summary()
     {
-        var o=prefs.Options;
-        var p=phone==null?null:Plan.Pick(phone,o);
-        P0.Text=p==null?(o.Fps==0?"Auto · 120":o.Fps.ToString()):p.Fps+(o.Fps==0?" · Auto":"");
-        P1.Text=p==null?(o.Size==0?"Auto":o.Size<0?"Gốc":o.Size+" px"):p.Size==0?"Gốc":p.Size+" px";
-        P2.Text=p==null && o.Mbps==0?"Auto":(p?.Mbps??o.Mbps)+" Mbps";
-        P3.Text=Codec.SelectedIndex switch{1=>"H.265",2=>"AV1",_=>"H.264"};
-        Learned.Text=o.Learned>0?$"Auto đã lưu mức {o.Learned} FPS do khung hình bị bỏ. Bấm đánh giá lại để thử mức cao hơn.":
+        var o = prefs.Options;
+        var p = phone == null ? null : Plan.Pick(phone, o);
+        P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
+        P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
+        P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";
+        P3.Text = Codec.SelectedIndex switch { 1 => "H.265", 2 => "AV1", _ => "H.264" };
+        Learned.Text = o.Learned > 0 ? $"Auto đã lưu mức {o.Learned} FPS do khung hình bị bỏ. Bấm đánh giá lại để thử mức cao hơn." :
            "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể khởi động lại ở mức thấp hơn. FPS thực tùy game và điện thoại.";
     }
-    void Forget(object sender,RoutedEventArgs e)
+    void Forget(object sender, RoutedEventArgs e)
     {
-        prefs.Options=prefs.Options with {Learned=0};Save();Summary();
-        if(device!=null)_=Choose(device);
+        prefs.Options = prefs.Options with { Learned = 0 }; Save(); Summary();
+        if (device != null) _ = Choose(device);
     }
-    void Wifi(object sender,RoutedEventArgs e)
+    void Wifi(object sender, RoutedEventArgs e)
     {
-        WifiPanel.Visibility=WifiPanel.IsVisible?Visibility.Collapsed:Visibility.Visible;
-        if(WifiPanel.IsVisible)Endpoint.Focus();
+        WifiPanel.Visibility = WifiPanel.IsVisible ? Visibility.Collapsed : Visibility.Visible;
+        if (WifiPanel.IsVisible) Endpoint.Focus();
     }
-    async void ConnectWifi(object sender,RoutedEventArgs e)
+    async void ConnectWifi(object sender, RoutedEventArgs e)
     {
-        if(!LocalEndpoint.TryParse(Endpoint.Text.Trim(),out var endpoint))
+        if (!LocalEndpoint.TryParse(Endpoint.Text.Trim(), out var endpoint))
         {
-            Note("Nhập IPv4 riêng và cổng ADB, ví dụ 192.168.1.10:37001.");return;
+            Note("Nhập IPv4 riêng và cổng ADB, ví dụ 192.168.1.10:37001."); return;
         }
-        WifiButton.IsEnabled=false;
+        WifiButton.IsEnabled = false;
         try
         {
-            string result=await Android.Adb(life.Token,"connect",endpoint);
+            string result = await Android.Adb(life.Token, "connect", endpoint);
             Note(result);
             await RefreshList(true);
         }
-        catch(Exception ex){Note(ex.Message);}
-        finally{WifiButton.IsEnabled=true;}
+        catch (Exception ex) { Note(ex.Message); }
+        finally { WifiButton.IsEnabled = true; }
     }
 
-    async void Capture(object sender,RoutedEventArgs e)
+    async void Capture(object sender, RoutedEventArgs e)
     {
-        if(device is not {Online:true} d)return;
-        var dialog=new SaveFileDialog{FileName="BDuongStacks-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),Filter="PNG|*.png"};
-        if(dialog.ShowDialog(this)!=true)return;
-        Shot.IsEnabled=false;
+        if (device is not { Online: true } d) return;
+        var dialog = new SaveFileDialog { FileName = "BDuongStacks-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), Filter = "PNG|*.png" };
+        if (dialog.ShowDialog(this) != true) return;
+        Shot.IsEnabled = false;
         try
         {
-            await Android.Screenshot(d.Serial,dialog.FileName,life.Token);
+            await Android.Screenshot(d.Serial, dialog.FileName, life.Token);
             Note("Đã lưu ảnh chụp màn hình.");
         }
-        catch(Exception ex){Note("Không chụp được ảnh. "+ex.Message);}
-        finally{Shot.IsEnabled=session!=null;}
+        catch (Exception ex) { Note("Không chụp được ảnh. " + ex.Message); }
+        finally { Shot.IsEnabled = session != null; }
     }
-    void Settings(object sender,RoutedEventArgs e)=>Nav.SelectedIndex=1;
-    void Guide(object sender,RoutedEventArgs e)=>Nav.SelectedIndex=4;
-    async void Scan(object sender,RoutedEventArgs e)=>await RefreshList(true);
+    void Settings(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 1;
+    void Guide(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 4;
+    async void Scan(object sender, RoutedEventArgs e) => await RefreshList(true);
     async Task RefreshList(bool force)
     {
-        if(scanning||closing||session!=null)return;
-        scanning=true;
+        if (scanning || closing || session != null) return;
+        scanning = true;
         try
         {
-            var seen=Device.Parse(await Android.Adb(life.Token,"devices","-l"));
-            if(closing || session!=null || !force && list.SequenceEqual(seen))return;
-            list=seen;
-            var active=seen.FirstOrDefault(x=>x.Serial==device?.Serial&&x.Online)??seen.FirstOrDefault();
-            loading=true;
-            Devices.ItemsSource=seen.Count==0?new[]{"Chưa tìm thấy điện thoại"}:seen;
-            Devices.SelectedIndex=active==null?0:seen.IndexOf(active);
-            Devices.IsEnabled=seen.Count>0;
-            loading=false;
+            var seen = Device.Parse(await Android.Adb(life.Token, "devices", "-l"));
+            if (closing || session != null || !force && list.SequenceEqual(seen)) return;
+            list = seen;
+            var active = seen.FirstOrDefault(x => x.Serial == device?.Serial && x.Online) ?? seen.FirstOrDefault();
+            loading = true;
+            Devices.ItemsSource = seen.Count == 0 ? new[] { "Chưa tìm thấy điện thoại" } : seen;
+            Devices.SelectedIndex = active == null ? 0 : seen.IndexOf(active);
+            Devices.IsEnabled = seen.Count > 0;
+            loading = false;
             await Choose(active);
         }
-        catch(OperationCanceledException){}
-        catch(Exception e){if(!closing && session==null){list=[];Empty();Note(e.Message);}}
-        finally{scanning=false;}
+        catch (OperationCanceledException) { }
+        catch (Exception e) { if (!closing && session == null) { list = []; Empty(); Note(e.Message); } }
+        finally { scanning = false; }
     }
-    async void SelectDevice(object sender,SelectionChangedEventArgs e)
+    async void SelectDevice(object sender, SelectionChangedEventArgs e)
     {
-        if(!loading && session==null && Devices.SelectedItem is Device d)await Choose(d);
+        if (!loading && session == null && Devices.SelectedItem is Device d) await Choose(d);
     }
     void Empty()
     {
-        phone=null;device=null;Start.IsEnabled=false;
-        State.Text="Chưa kết nối";Dot.Fill=Brushes.Goldenrod;
-        DeviceName.Text="Kết nối điện thoại Android";
-        Specs.Text="Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại.";
-        Help.Text="Bạn có thể thiết lập bộ phím trước khi cắm điện thoại.";
-        Status.Text="Chờ thiết bị Android · tự kiểm tra mỗi 4 giây";
-        Devices.ItemsSource=new[]{"Chưa tìm thấy điện thoại"};Devices.SelectedIndex=0;Devices.IsEnabled=false;
+        phone = null; device = null; Start.IsEnabled = false;
+        State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
+        DeviceName.Text = "Kết nối điện thoại Android";
+        Specs.Text = "Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại.";
+        Help.Text = "Bạn có thể thiết lập bộ phím trước khi cắm điện thoại.";
+        Status.Text = "Chờ thiết bị Android · tự kiểm tra mỗi 4 giây";
+        Devices.ItemsSource = new[] { "Chưa tìm thấy điện thoại" }; Devices.SelectedIndex = 0; Devices.IsEnabled = false;
         Summary();
     }
     async Task Choose(Device? d)
     {
         probe?.Cancel();
-        phone=null;Start.IsEnabled=false;
-        if(d==null)
+        phone = null; Start.IsEnabled = false;
+        if (d == null)
         {
-            if(serial!="default")LoadProfile("default");
-            Empty();return;
+            if (serial != "default") LoadProfile("default");
+            Empty(); return;
         }
-        device=d;
-        LoadProfile(d.Online?d.Serial:"default");
-        DeviceName.Text=d.Model;
-        State.Text=d.Online?"Đang kiểm tra":"Chưa sẵn sàng";
-        Dot.Fill=Brushes.Goldenrod;
-        Specs.Text=d.Online?"Đang đọc cấu hình Android…":d.Hint;
-        Help.Text=d.Online?"Đang xác định cấu hình video.":d.Hint;
-        if(!d.Online){Note(d.Hint);return;}
-        var t=CancellationTokenSource.CreateLinkedTokenSource(life.Token);
-        probe=t;
+        device = d;
+        LoadProfile(d.Online ? d.Serial : "default");
+        DeviceName.Text = d.Model;
+        State.Text = d.Online ? "Đang kiểm tra" : "Chưa sẵn sàng";
+        Dot.Fill = Brushes.Goldenrod;
+        Specs.Text = d.Online ? "Đang đọc cấu hình Android…" : d.Hint;
+        Help.Text = d.Online ? "Đang xác định cấu hình video." : d.Hint;
+        if (!d.Online) { Note(d.Hint); return; }
+        var t = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
+        probe = t;
         try
         {
-            var info=await Android.Probe(d.Serial,t.Token);
-            if(t.IsCancellationRequested)return;
-            phone=info;
-            Specs.Text=string.Join("   ·   ",new[]{"API "+info.Api,info.Width>0?$"{info.Width} × {info.Height}":null,
-                info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x=>x!=null));
-            State.Text="Sẵn sàng";Dot.Fill=(Brush)FindResource("Accent");
-            Help.Text="Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
-            Start.IsEnabled=true;
-            Summary();Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
+            var info = await Android.Probe(d.Serial, t.Token);
+            if (t.IsCancellationRequested) return;
+            phone = info;
+            Specs.Text = string.Join("   ·   ", new[]{"API "+info.Api,info.Width>0?$"{info.Width} × {info.Height}":null,
+                info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
+            State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
+            Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
+            Start.IsEnabled = true;
+            Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
         }
-        catch(OperationCanceledException){}
-        catch(Exception ex){if(!t.IsCancellationRequested){Note(ex.Message);State.Text="Lỗi kết nối";Specs.Text="Kiểm tra cáp và quyền USB rồi bấm Tìm thiết bị.";}}
-        finally {if(probe==t)probe=null;t.Dispose();}
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { if (!t.IsCancellationRequested) { Note(ex.Message); State.Text = "Lỗi kết nối"; Specs.Text = "Kiểm tra cáp và quyền USB rồi bấm Tìm thiết bị."; } }
+        finally { if (probe == t) probe = null; t.Dispose(); }
     }
     void LiveData(Live l)
     {
-        M0.Text=l.Stats?.Rendered.ToString()??"—";M1.Text=l.Stats?.Skipped.ToString()??"—";
-        M2.Text=l.Temp>0?$"{l.Temp:0.#} °C":"—";M3.Text=l.Size.Length>0?l.Size:"—";
-        M4.Text=l.Decoder.Length>0?l.Decoder:"—";M5.Text=l.Plan.Fps.ToString();
-        if(l.Size.Length>0) State.Text="Đang chiếu";
+        M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
+        M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
+        M4.Text = l.Decoder.Length > 0 ? l.Decoder : "—"; M5.Text = l.Plan.Fps.ToString();
+        if (l.Size.Length > 0) State.Text = "Đang chiếu";
     }
     void Running(bool on)
     {
-        Shot.IsEnabled=on;
-        Start.Content=on?"Dừng chiếu":"Bắt đầu chiếu";
-        Start.IsEnabled=true;
-        Start.Background=on?Brushes.LightSalmon:(Brush)FindResource("Accent");
-        ConnectPage.IsEnabled=MapPage.IsEnabled=VideoPage.IsEnabled=!on;
-        State.Text=on?"Đang mở…":"Sẵn sàng";
+        Shot.IsEnabled = on;
+        Start.Content = on ? "Dừng chiếu" : "Bắt đầu chiếu";
+        Start.IsEnabled = true;
+        Start.Background = on ? Brushes.LightSalmon : (Brush)FindResource("Accent");
+        ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = !on;
+        State.Text = on ? "Đang mở…" : "Sẵn sàng";
     }
-    async void Toggle(object sender,RoutedEventArgs e)
+    async void Toggle(object sender, RoutedEventArgs e)
     {
-        if(session!=null){Start.IsEnabled=false;session.Stop();return;}
-        if(phone==null || device==null)return;
+        if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
+        if (phone == null || device == null) return;
         Save();
         Running(true);
-        Nav.SelectedIndex=3;
-        Note("Đang mở phiên chiếu · "+prefs.Selected);
-        session=new(device,phone,prefs,Save,Note,LiveData);
-        try {await session.Run();Note("Đã kết thúc phiên chiếu.");}
-        catch(OperationCanceledException){Note("Đã dừng kết nối.");}
-        catch(Exception ex){Note(ex.Message);}
+        Nav.SelectedIndex = 3;
+        Note("Đang mở phiên chiếu · " + prefs.Selected);
+        session = new(device, phone, prefs, Save, Note, LiveData);
+        try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
+        catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
+        catch (Exception ex) { Note(ex.Message); }
         finally
         {
-            session=null;
+            session = null;
             Running(false);
-            LoadMap();Summary();
-            if(closing)Close();else await RefreshList(false);
+            LoadMap(); Summary();
+            if (closing) Close(); else await RefreshList(false);
         }
     }
-    void SelectMap(object sender,SelectionChangedEventArgs e)
+    void SelectMap(object sender, SelectionChangedEventArgs e)
     {
-        if(!loading && Maps.SelectedItem is string name){prefs.Selected=name;LoadMap();Save();}
+        if (!loading && Maps.SelectedItem is string name) { prefs.Selected = name; LoadMap(); Save(); }
     }
-    void Insert(Layout layout,string name)
+    void Insert(Layout layout, string name)
     {
-        name=name.Trim();
-        if(name.Length==0)name="Bộ phím";
-        string key=name;
-        for(int i=2;prefs.Maps.ContainsKey(key);i++)key=name+" "+i;
-        prefs.Maps[key]=layout;prefs.Selected=key;
-        LoadMap();Save();
+        name = name.Trim();
+        if (name.Length == 0) name = "Bộ phím";
+        string key = name;
+        for (int i = 2; prefs.Maps.ContainsKey(key); i++) key = name + " " + i;
+        prefs.Maps[key] = layout; prefs.Selected = key;
+        LoadMap(); Save();
     }
-    void AddMap(object sender,RoutedEventArgs e)=>Insert(new(),"Bộ phím");
-    void RemoveMap(object sender,RoutedEventArgs e)
+    void AddMap(object sender, RoutedEventArgs e) => Insert(new(), "Bộ phím");
+    void RemoveMap(object sender, RoutedEventArgs e)
     {
-        if(prefs.Maps.Count<2){MapTip.Text="Cần giữ lại ít nhất một bộ phím.";return;}
-        if(MessageBox.Show(this,"Xóa bộ "+prefs.Selected+"?","Bộ phím",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-        prefs.Maps.Remove(prefs.Selected);prefs.Selected=prefs.Maps.Keys.First();LoadMap();Save();
+        if (prefs.Maps.Count < 2) { MapTip.Text = "Cần giữ lại ít nhất một bộ phím."; return; }
+        if (MessageBox.Show(this, "Xóa bộ " + prefs.Selected + "?", "Bộ phím", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        prefs.Maps.Remove(prefs.Selected); prefs.Selected = prefs.Maps.Keys.First(); LoadMap(); Save();
     }
-    void Import(object sender,RoutedEventArgs e)
+    void Import(object sender, RoutedEventArgs e)
     {
-        var dialog=new OpenFileDialog{Filter="BDuongStacks, QtScrcpy, BlueStacks|*.json;*.cfg"};
-        if(dialog.ShowDialog(this)!=true)return;
+        var dialog = new OpenFileDialog { Filter = "BDuongStacks, QtScrcpy, BlueStacks|*.json;*.cfg" };
+        if (dialog.ShowDialog(this) != true) return;
         try
         {
-            if(new FileInfo(dialog.FileName).Length>100_000)throw new InvalidDataException("Tệp quá lớn.");
-            var imported=LayoutImport.Parse(File.ReadAllText(dialog.FileName));
-            Insert(imported.Map,Path.GetFileNameWithoutExtension(dialog.FileName));
-            MapTip.Text=$"{imported.Source} · {imported.Map.Nodes.Count} điểm chạm · bỏ qua {imported.Ignored} mục. Hãy kiểm tra tọa độ và độ nhạy.";
+            if (new FileInfo(dialog.FileName).Length > 100_000) throw new InvalidDataException("Tệp quá lớn.");
+            var imported = LayoutImport.Parse(File.ReadAllText(dialog.FileName));
+            Insert(imported.Map, Path.GetFileNameWithoutExtension(dialog.FileName));
+            MapTip.Text = $"{imported.Source} · {imported.Map.Nodes.Count} điểm chạm · bỏ qua {imported.Ignored} mục. Hãy kiểm tra tọa độ và độ nhạy.";
         }
-        catch(Exception ex){MapTip.Text="Không nhập được. "+ex.Message;}
+        catch (Exception ex) { MapTip.Text = "Không nhập được. " + ex.Message; }
     }
-    void Export(object sender,RoutedEventArgs e)
+    void Export(object sender, RoutedEventArgs e)
     {
-        var d=new SaveFileDialog{FileName=prefs.Selected,Filter="BDuongStacks (*.json)|*.json"};
-        if(d.ShowDialog(this)==true)
-            try{File.WriteAllText(d.FileName,prefs.Active.Export());MapTip.Text="Đã xuất bộ phím.";}
-            catch(Exception ex){MapTip.Text=ex.Message;}
+        var d = new SaveFileDialog { FileName = prefs.Selected, Filter = "BDuongStacks (*.json)|*.json" };
+        if (d.ShowDialog(this) == true)
+            try { File.WriteAllText(d.FileName, prefs.Active.Export()); MapTip.Text = "Đã xuất bộ phím."; }
+            catch (Exception ex) { MapTip.Text = ex.Message; }
     }
-    void ResetMap(object sender,RoutedEventArgs e)
+    void ResetMap(object sender, RoutedEventArgs e)
     {
-        if(MessageBox.Show(this,"Khôi phục bố cục mặc định cho bộ phím này?","Bộ phím",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-        prefs.Maps[prefs.Selected]=new();LoadMap();Save();
+        if (MessageBox.Show(this, "Khôi phục bố cục mặc định cho bộ phím này?", "Bộ phím", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        prefs.Maps[prefs.Selected] = new(); LoadMap(); Save();
     }
-    void Stick(object sender,RoutedEventArgs e){Editor.Add("WASD",.17,.73);Editor.Focus();}
-    void Look(object sender,RoutedEventArgs e){Editor.Add("Look",.65,.48);Editor.Focus();}
-    void TestMap(object sender,RoutedEventArgs e)
+    void Stick(object sender, RoutedEventArgs e) { Editor.Add("WASD", .17, .73); Editor.Focus(); }
+    void Look(object sender, RoutedEventArgs e) { Editor.Add("Look", .65, .48); Editor.Focus(); }
+    void TestMap(object sender, RoutedEventArgs e)
     {
-        Editor.Edit(!Editor.Editing);TestButton.Content=Editor.Editing?"Thử phím":"Sửa phím";
-        MapTip.Text=Editor.Editing?"Chọn vị trí để gán phím.":"Thử ngay trong khung phía trên. Không gửi thao tác đến điện thoại.";
+        Editor.Edit(!Editor.Editing); TestButton.Content = Editor.Editing ? "Thử phím" : "Sửa phím";
+        MapTip.Text = Editor.Editing ? "Chọn vị trí để gán phím." : "Thử ngay trong khung phía trên. Không gửi thao tác đến điện thoại.";
         Editor.Focus();
     }
     void TuneLabels()
     {
-        V0.Text=$"{S0.Value:0.00}×";V1.Text=$"{S1.Value:0.00}×";V2.Text=$"{S2.Value:0.#}%";
+        V0.Text = $"{S0.Value:0.00}×"; V1.Text = $"{S1.Value:0.00}×"; V2.Text = $"{S2.Value:0.#}%";
     }
-    void Tune(object sender,RoutedPropertyChangedEventArgs<double> e)
+    void Tune(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if(loading)return;
-        prefs.Active.SensitivityX=S0.Value;prefs.Active.SensitivityY=S1.Value;prefs.Active.Radius=S2.Value/100d;
-        TuneLabels();Editor.Redraw();Save();
+        if (loading) return;
+        prefs.Active.SensitivityX = S0.Value; prefs.Active.SensitivityY = S1.Value; prefs.Active.Radius = S2.Value / 100d;
+        TuneLabels(); Editor.Redraw(); Save();
     }
 
     internal async Task Exercise()
     {
-        Nav.SelectedIndex=1;Fps.SelectedIndex=5;
-        if(prefs.Options.Fps!=120) throw new InvalidOperationException("FPS");
-        Nav.SelectedIndex=2;Insert(new(),"Kiểm tra");Editor.Add("Z");S0.Value=1.5;
-        if(prefs.Active.SensitivityX!=1.5 || !prefs.Active.Has("Z"))throw new InvalidOperationException("Map");
+        Nav.SelectedIndex = 1; Fps.SelectedIndex = 5;
+        if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
+        Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); S0.Value = 1.5;
+        if (prefs.Active.SensitivityX != 1.5 || !prefs.Active.Has("Z")) throw new InvalidOperationException("Map");
         await Task.Yield();
-        using var proc=Android.Start("scrcpy",["--version"]);
-        var version=await proc.StandardOutput.ReadToEndAsync();
+        using var proc = Android.Start("scrcpy", ["--version"]);
+        var version = await proc.StandardOutput.ReadToEndAsync();
         await proc.WaitForExitAsync();
-        if(proc.ExitCode!=0 || !version.Contains("scrcpy 5.1"))throw new IOException("scrcpy 5.1");
+        if (proc.ExitCode != 0 || !version.Contains("scrcpy 5.1")) throw new IOException("scrcpy 5.1");
     }
 }

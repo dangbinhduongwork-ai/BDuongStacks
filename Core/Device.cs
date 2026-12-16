@@ -22,7 +22,7 @@ public record Device(string Serial, string Model, string State)
         {
             var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length < 2 || parts[1] is not ("device" or "offline" or "unauthorized" or "recovery" or "bootloader")) continue;
-            var model = parts.FirstOrDefault(s => s.StartsWith("model:"))?[6..].Replace('_',' ');
+            var model = parts.FirstOrDefault(s => s.StartsWith("model:"))?[6..].Replace('_', ' ');
             devices.Add(new(parts[0], model ?? parts[0], parts[1]));
         }
         return devices.OrderByDescending(d => d.Online).ToList();
@@ -45,12 +45,12 @@ public record Phone(int Api, int Width, int Height, int Hz, int RamMb, double Ba
             .Select(m => double.TryParse(m.Groups[1].Value, CultureInfo.InvariantCulture, out var r) ? (int)Math.Round(r) : 0)
             .Where(r => r is >= 24 and <= 360).DefaultIfEmpty().Max();
         int.TryParse(Regex.Match(memory, @"MemTotal:\s*(\d+)").Groups[1].Value, out var kb);
-        return new(api,w,h,hz,kb/1024,Temperature(battery));
+        return new(api, w, h, hz, kb / 1024, Temperature(battery));
     }
 
-    public (int W,int H) Oriented(int textureW, int textureH)
+    public (int W, int H) Oriented(int textureW, int textureH)
     {
-        if (Width <= 0 || Height <= 0) return (0,0);
-        return (textureW > textureH) != (Width > Height) ? (Height,Width) : (Width,Height);
+        if (Width <= 0 || Height <= 0) return (0, 0);
+        return (textureW > textureH) != (Width > Height) ? (Height, Width) : (Width, Height);
     }
 }
