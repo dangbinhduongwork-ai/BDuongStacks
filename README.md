@@ -18,6 +18,14 @@
 - Khi nhập Pan sát mép, chọn **Vùng cân bằng** hoặc **Dùng điểm gốc**. Chuột phải vào F1 để tự vẽ vùng, xem nút giao nhau và thử số lần nhả do vượt biên trong bốn hướng. Đặt tâm vùng trên khoảng trống của game.
 - Chỉnh riêng độ nhạy hai trục, tăng tốc tùy chọn, vị trí, kích thước, màu và độ rõ tâm ngắm. Mặc định dùng tốc độ tuyến tính.
 
+## v0.7.0 · Lớp phím, nhịp chạm và hướng dẫn trong game
+
+- **Bộ phím → Nhập** mở CFG. Giữ tối đa hai lớp phụ cho các vị trí trùng. Chọn một điểm rồi bấm **Lớp 1** hoặc **Lớp 2**. Xem và đổi phím giữ trong bảng công cụ. Phím đã bấm sẽ nhả đúng điểm ban đầu dù đổi lớp.
+- Nhấn giữ, chạm một lần, lặp hữu hạn hoặc lặp tới khi nhả. Nhịp lặp từ 40 đến 1.500 ms. Nếu đã nhập CFG bằng bản cũ, nhập lại thành bộ mới để áp dụng chế độ giữ lặp và vùng lia đề xuất.
+- Bật tên chức năng tiếng Việt khi CFG có bản dịch. Chọn 16∶9, 20∶9 hoặc tỉ lệ ngang của máy thật để kiểm tra bố cục. Thông tin tay cầm chỉ để tham khảo.
+- Chuỗi TAP và WAIT hữu hạn chỉ được chuyển sau khi chọn đơn vị thời gian, xem từng bước và xác nhận phím. Không chạy Script, không chuyển vòng lặp. Phím Alt được giữ cho Windows.
+- Bấm **Cập nhật** để kiểm tra GitHub. Ứng dụng yêu cầu kiểm tra lại dữ liệu phiên bản mới nhất khi bấm nút.
+
 ## Giao diện kính mờ
 
 Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền cửa sổ từ 0 đến 65%. BDuongStacks dùng hiệu ứng hệ thống khi Windows cho phép. Chế độ tương phản cao, Remote Desktop hoặc máy không hỗ trợ dùng nền dự phòng. Hình video không đi qua bộ lọc mờ.

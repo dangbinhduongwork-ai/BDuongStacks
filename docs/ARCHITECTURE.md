@@ -49,3 +49,7 @@ Layout.Items giữ thứ tự gốc, SourceId ánh xạ từ điểm chạm vào
 ## v0.6.0 · Lia chuột và tâm ngắm độc lập
 
 Aim lưu tọa độ chuẩn hóa. Khi vẽ hình chữ nhật, điểm khởi đầu là giữa hình. Cấu hình cân bằng dùng (0,60, 0,45) với lề 1%. LookFrames gom raw delta, TouchEngine giới hạn 8 bước và 24 bản tin mỗi nhịp. Boost là đường cong riêng, không tái tạo Tweaks. Surface.SuspendLook chỉ nhả Look, gọi lại Lock để xóa khung đang chờ và nhả ClipCursor. Release hủy cả hai phím Ctrl.
+
+## v0.7.0 · Lớp phím, nhịp chạm và hướng dẫn trong game
+
+Mỗi lần nhấn, TouchEngine chọn lớp 2, lớp 1 hoặc gốc theo phím giữ hiện tại. Lớp đang chọn kế thừa điểm gốc nếu thiếu phím. latched giữ binding cho đến khi nhả. Tap mặc định giữ theo phím, Pulse nhả sau ít nhất 24 ms, Repeat.UntilUp hủy ngay khi nhả. Cử chỉ chỉ tiến theo đồng hồ của cửa sổ có tiêu điểm. Khi chậm nhịp không phát bù cả loạt. Layout.CopyFrom sao chép Layers, Guidance, Aim, Items. Script chỉ được SequenceImport.Propose đọc dưới dạng dữ liệu TAP và WAIT, tối đa 20 điểm và 5.000 ms mỗi khoảng chờ. Không thực thi câu lệnh. Chọn đơn vị trước khi chuyển, làm tròn chờ lên mili giây. Giao diện xem trước dùng tọa độ chuẩn hóa và chọn tỷ lệ ngang, kể cả khi điện thoại báo kích thước dọc.

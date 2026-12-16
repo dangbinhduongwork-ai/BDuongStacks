@@ -1,4 +1,13 @@
-# Bàn giao v0.6.0 · 16/12/2026
+# Bàn giao v0.7.0 · 16/12/2026
+
+Đã hoàn thành lớp phím, giữ lặp, nhãn có bản dịch, chọn tỉ lệ, đề xuất chuyển chuỗi hữu hạn và kiểm tra lại siêu dữ liệu GitHub. v0.5.0 và v0.6.0 đều đã xác minh chữ ký bản tải công khai. Tài liệu lịch sử bên dưới chỉ mô tả từng mốc.
+
+- Đã chạy dotnet build -c Release, dotnet run --project Tests -c Release (257 kiểm tra), dotnet format whitespace BDuongStacks.slnx --no-restore và smoke WPF. Dùng thêm --cfg như ghi ở v0.5.0 để kiểm tra tệp riêng. Có thể chạy BDuongStacks.exe --smoke <thư-mục-cục-bộ> --cfg <tệp> để duyệt các dòng bằng WPF. Không đưa ảnh hoặc dữ liệu cá nhân vào Git.
+- 35 mục nguồn, 32 điểm bao gồm chuột trái, 25 điểm bật mặc định. 3 chế độ lặp khi giữ, 3 chuỗi có thể chuyển sau xác nhận, 1 vòng lặp không được hỗ trợ. Đã kiểm tra lưu và đọc lại, nhả điểm và kết quả bốn hướng như v0.6.0. Tên tiếng Việt phụ thuộc dữ liệu nguồn. Bán kính và tăng tốc là quy đổi riêng.
+- scripts/package.ps1 chạy kiểm tra tích hợp cửa sổ, hai phiên giải mã H.264 tổng hợp, tổ hợp chuyển chế độ và phím F2, F3, OEM. Sau khi phát hành cần chạy --verify-latest v0.7.0 theo RELEASE.md.
+- Chưa đo máy thật. Bước tiếp theo là đối chiếu cả hai vùng lia theo DEVICE-TEST.md, ghi model, codec, kích thước, thời lượng, FPS, khung bỏ và các loại độ trễ riêng biệt.
+
+## Lịch sử v0.6.0
 
 v0.5.0 đã kiểm tra gói và bản công khai qua --verify-latest. Bản này có vẽ vùng, thử bốn hướng, tăng tốc tùy chọn, giữ Ctrl, chỉnh tâm ngắm. dotnet run --project Tests -c Release đạt 232 kiểm tra. Chạy --cfg trên tệp riêng, 40 lượt × 20 đơn vị mỗi hướng tại nhịp mô phỏng 120 Hz, số lần nhả do biên trái / phải / lên / xuống là 0 / 22 / 0 / 39 với điểm gốc và 0 / 1 / 1 / 1 với vùng cân bằng. Đây là phép thử thuật toán. Đóng gói qua scripts/package.ps1 có smoke, tích hợp và kiểm tra chuyển Ctrl. Còn thiếu đo trên điện thoại. Kế tiếp là lớp phím, giữ lặp, hướng dẫn và chuỗi hữu hạn.
 
