@@ -6,6 +6,7 @@ public record Options
     public int Fps { get; init; } // 0 = adaptive
     public bool UseHistory { get; init; } = true;
     public bool LimitDisplay { get; init; }
+    public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
     public int VideoBuffer { get; init; }
     public bool Competition { get; init; }
@@ -38,19 +39,25 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         var fps = p.Hz switch { 0 => 120, >= 119 => 120, >= 89 => 90, >= 59 => 60, _ => 30 };
         if (o.LimitDisplay && o.MonitorHz > 0)
             fps = Math.Min(fps, o.MonitorHz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 });
-        if (limited) fps = Math.Min(fps, 60);
+        if (limited || o.Preset == VideoPreset.Light) fps = Math.Min(fps, 60);
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
         if (o.Suggestion != null) fps = Math.Min(fps, o.Suggestion.Fps);
         if (o.Learned is 30 or 45 or 60 or 90) fps = Math.Min(fps, o.Learned);
         if (o.Fps is 30 or 45 or 60 or 90 or 120 or 144 or 165 or 240) fps = o.Fps;
         bool highRate = o.FpsGame && fps >= 90;
         int wanted = o.Size == 0 && o.Suggestion != null ? o.Suggestion.Size : o.Size;
+        int bound = VideoPolicy.Size(o.Preset);
+        if (o.Size == 0 && bound > 0)
+        {
+            if (limited) bound = Math.Min(bound, 1280);
+            wanted = wanted > 0 ? Math.Min(wanted, bound) : bound;
+        }
         int size = wanted switch { -1 => 0, 960 or 1280 or 1600 or 1920 or 2560 or 3840 => wanted, _ => limited ? 1280 : highRate ? 1600 : 1920 };
         int rate = fps switch { <= 45 => 10, <= 60 => 18, <= 90 => 25, _ => 40 };
         if (highRate && size == 1600) rate = fps <= 90 ? 20 : 30;
         if (size is > 0 and <= 1280) rate /= 2;
         if (size >= 2560 || size == 0 && Math.Max(p.Width, p.Height) >= 2560) rate *= 2;
-        if (o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && fps <= tuned.Fps)
+        if (o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
             rate = Math.Max(5, tuned.Mbps * fps / tuned.Fps);
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
             o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
@@ -62,7 +69,9 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.Fps != 0 || o.Record) return this;
         if (o.FpsGame && Fps > 60)
         {
-            if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? 1280 : o.Size });
+            if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? (Size == 960 ? 960 : 1280) : o.Size });
+            if (o.Preset == VideoPreset.Competitive && o.Size == 0 && Size == 1280 && Math.Max(phone.Width, phone.Height) > 960)
+                return Pick(phone, o with { Fps = Fps, Size = 960, Mbps = o.Mbps > 0 ? o.Mbps : Math.Max(5, Mbps * 3 / 4) });
             if (o.Size == 0 && Size > 1280 && Math.Max(phone.Width, phone.Height) > 1280)
                 return Pick(phone, o with { Fps = Fps, Size = 1280 });
         }
@@ -75,7 +84,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         int upper = Pick(phone, o with { Learned = 0 }).Fps;
         if (upper <= Fps) return this;
         int higher = Fps switch { 30 => 45, 45 => 60, 60 => 90, _ => 120 };
-        int size = o.FpsGame && o.Size == 0 && Size <= 1280 ? Size : o.Size;
+        int size = o.FpsGame && o.Size == 0 && Size is 960 or 1280 ? Size : o.Size;
         return Pick(phone, o with { Fps = Math.Min(higher, upper), Size = size });
     }
 
@@ -85,7 +94,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     public Plan Lower(Options o) => this with
     {
         Fps = Fps switch { > 90 => 90, > 60 => 60, > 45 => 45, _ => 30 },
-        Size = o.Size == 0 && Fps <= 90 ? 1280 : Size,
+        Size = o.Size == 0 && Fps <= 90 && Size != 960 ? 1280 : Size,
         Mbps = o.Mbps == 0 ? Math.Max(5, Mbps * 2 / 3) : Mbps
     };
 

@@ -5,7 +5,7 @@ public readonly record struct PlayerMode(bool Integrated, int BufferMs)
 {
     public static PlayerMode Pick(Options options, bool connected = true) =>
         options.Integrated && options.UseOverlay && !options.Record && connected
-        ? new(true, options.VideoBuffer is 8 or 16 ? options.VideoBuffer : 0) : default;
+        ? new(true, VideoPolicy.Buffer(options)) : default;
 
     public string Label() => Integrated ? $"Tích hợp · đệm {BufferMs} ms" : "Cửa sổ gốc";
 
@@ -14,7 +14,7 @@ public readonly record struct PlayerMode(bool Integrated, int BufferMs)
         var args = plan.Arguments(serial, settings, path);
         if (!Integrated || path != null || !Pick(settings).Integrated) return args;
         // Keep the normal title bar until the native child is attached, so a rejected attach is reversible.
-        return [.. args, "--render-driver=direct3d11", $"--video-buffer={(BufferMs is 8 or 16 ? BufferMs : 0)}",
+        return [.. args, "--render-driver=direct3d11", $"--video-buffer={VideoPolicy.Buffer(settings)}",
             .. settings.Stretch ? Array.Empty<string>() : new[] { "--no-window-aspect-ratio-lock" }];
     }
 }

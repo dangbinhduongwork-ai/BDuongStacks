@@ -1208,4 +1208,21 @@ var sw18 = new DecodeTrial(hw18 with { Decoder = "software" }, 37);
 Check(sw18.Compare(hw18, true).Contains("Hai đường") && sw18.Compare(hw18 with { RunId = Guid.NewGuid() }, true).StartsWith("Chưa đủ") &&
     sw18.Compare(hw18 with { Decoder = "software" }, true).StartsWith("Chưa xác nhận"), "decoder trials isolate run and fallback");
 Check(sw18.Compare(hw18 with { Cap = 60 }, true).StartsWith("Chưa đủ") && (sw18 with { BatteryC = 44 }).Compare(hw18, true).StartsWith("Chưa đủ"), "decoder comparison rejects mismatched cap and heat");
+var match18 = new Options { Preset = VideoPreset.Competitive, Integrated = true, VideoBuffer = 16 };
+var video18 = Plan.Pick(phone, match18);
+Check(video18 is { Fps: 120, Size: 1280 } && PlayerMode.Pick(match18).BufferMs == 0 &&
+    PlayerMode.Pick(match18).Launch(video18, "fixture", match18, null).Contains("--video-buffer=0"), "competitive zero added buffer");
+var reduced18 = video18.UnderLoad(phone, match18, false);
+Check(reduced18 is { Size: 960, Fps: 120 } && reduced18.Mbps < video18.Mbps &&
+    reduced18.UnderLoad(phone, match18, true) is { Size: 960, Fps: 60 } &&
+    reduced18.Lower(match18).Lower(match18).Size == 960, "adaptive downscale before reducing cap, no thermal upscale");
+foreach (var style18 in Enum.GetValues<VideoPreset>().Skip(1))
+{
+    var config18 = match18 with { Preset = style18 };
+    Check(Plan.Pick(phone, config18).Size == VideoPolicy.Size(style18) &&
+        Plan.Pick(phone, config18 with { Size = 1920, Fps = 90, Mbps = 25 }) is { Size: 1920, Fps: 90, Mbps: 25 },
+        "manual overrides video tier " + style18);
+}
+Check(Plan.Pick(phone, match18 with { Preset = VideoPreset.Light }).Fps == 60 &&
+    Plan.Pick(phone with { BatteryC = 44 }, match18).Fps == 60, "light and high battery temperature cap");
 Console.WriteLine($"PASS · {checks} assertions");
