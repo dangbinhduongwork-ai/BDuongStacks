@@ -1,0 +1,90 @@
+using BDuong;
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace BDuongStacks;
+
+internal static class Diagnostics
+{
+    // One raw ADB stream. No process startup or shell command parsing in each timed sample.
+    internal static async Task<Latency?> Echo(string serial, CancellationToken token, int count = 31)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(9));
+        using var p = Android.Start("adb", ["-s", serial, "shell", "-T", "cat"], input: true);
+        p.BeginErrorReadLine();
+        List<double> milliseconds = [];
+        try
+        {
+            byte[] data = new byte[32], response = new byte[32];
+            for (int i = 0; i < count + 3; i++)
+            {
+                data[0] = (byte)i;
+                var start = Stopwatch.GetTimestamp();
+                await p.StandardInput.BaseStream.WriteAsync(data, timeout.Token).ConfigureAwait(false);
+                await p.StandardInput.BaseStream.FlushAsync(timeout.Token).ConfigureAwait(false);
+                await p.StandardOutput.BaseStream.ReadExactlyAsync(response, timeout.Token).ConfigureAwait(false);
+                var elapsed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                if (!data.AsSpan().SequenceEqual(response)) return null;
+                if (i >= 3) milliseconds.Add(elapsed);
+                await Task.Delay(40, timeout.Token).ConfigureAwait(false);
+            }
+            return Latency.Measure(milliseconds);
+        }
+        catch (Exception e) when (e is IOException or OperationCanceledException)
+        {
+            token.ThrowIfCancellationRequested();
+            return null;
+        }
+        finally
+        {
+            try { if (!p.HasExited) p.Kill(); } catch (InvalidOperationException) { }
+        }
+    }
+
+    public static bool IsUsb(Device d) => d.Online && !d.Serial.StartsWith("emulator-", StringComparison.Ordinal) &&
+        !d.Serial.Contains(':') && !d.Serial.Contains("_adb-tls-connect", StringComparison.OrdinalIgnoreCase);
+
+    public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token)
+    {
+        var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
+        var plan = Plan.Pick(phone, o);
+        var args = plan.Arguments(device.Serial, o, null).Where(a => !a.StartsWith("--window-title="));
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+        limit.CancelAfter(TimeSpan.FromSeconds(40));
+        using var video = Android.Start("scrcpy", [..args, "--no-control", "--no-power-on", "--time-limit=15",
+            "--window-title=BDuongStacks · Đo FPS trong 15 giây"]);
+        var watch = Stopwatch.StartNew();
+        var records = new System.Collections.Concurrent.ConcurrentQueue<(TimeSpan At, string Line)>();
+        void Read(object sender, DataReceivedEventArgs e)
+        {
+            if (e.Data is string line && (line.Contains("Texture") || line.Contains(" fps")))
+                records.Enqueue((watch.Elapsed, line));
+        }
+        video.OutputDataReceived += Read;
+        video.ErrorDataReceived += Read;
+        video.BeginOutputReadLine();
+        video.BeginErrorReadLine();
+        var roundTrip = Echo(device.Serial, limit.Token);
+        try
+        {
+            await video.WaitForExitAsync(limit.Token).ConfigureAwait(false);
+            watch.Stop();
+            var started = records.FirstOrDefault(r => r.Line.Contains("Texture")).At;
+            var lines = records.Select(r => r.Line).ToArray();
+            var samples = lines.Select(Sample.Parse).OfType<Sample>().ToArray();
+            var sizes = lines.Select(s => Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+x\d+)"))
+                .Where(m => m.Success).Select(m => m.Groups[1].Value).Distinct().ToArray();
+            string size = sizes.Length == 0 ? "—" : string.Join(" / ", sizes);
+            return Benchmark.From(device, plan, size, watch.Elapsed - started,
+                samples, await roundTrip.ConfigureAwait(false), video.ExitCode == 0 && sizes.Length > 0);
+        }
+        finally
+        {
+            limit.Cancel();
+            if (!video.HasExited) await Android.Stop(video).ConfigureAwait(false);
+            await ((Task)roundTrip).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+    }
+}

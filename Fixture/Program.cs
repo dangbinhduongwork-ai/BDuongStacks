@@ -28,6 +28,11 @@ if (command.Contains("forward tcp:0"))
     ephemeral.Stop();
 }
 if (command.Contains("dumpsys window")) Console.WriteLine("mCurrentFocus=Window{1a2b u0 demo.example/.Home}");
+if (command == "-s fixture-device shell -T cat")
+{
+    await Console.OpenStandardInput().CopyToAsync(Console.OpenStandardOutput());
+    return 0;
+}
 if (command.Contains("getprop")) Console.WriteLine("34");
 if (command.Contains("wm size")) Console.WriteLine("Physical size: 1080x2160");
 if (command.Contains("dumpsys display")) Console.WriteLine("modes: [{fps=60}, {fps=120}]");

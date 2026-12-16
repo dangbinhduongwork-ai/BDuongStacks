@@ -11,13 +11,14 @@ internal static class Android
 {
     internal static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "engine");
     internal static string Tool(string name) => Path.Combine(Folder, name);
-    internal static Process Start(string name, IEnumerable<string> args)
+    internal static Process Start(string name, IEnumerable<string> args, bool input = false)
     {
         var psi = new ProcessStartInfo(Tool(name + ".exe"))
         {
             WorkingDirectory = Folder,
             UseShellExecute = false,
             CreateNoWindow = true,
+            RedirectStandardInput = input,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             StandardOutputEncoding = Encoding.UTF8,

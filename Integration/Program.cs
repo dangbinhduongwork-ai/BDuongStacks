@@ -25,6 +25,8 @@ internal static class Program
         if (device.Serial != "fixture-device") throw new Exception("Missing fixture");
         var phone = await Android.Probe(device.Serial, default);
         if (phone.Hz != 120 || phone.Width != 1080) throw new Exception("probe");
+        if (await Diagnostics.Echo(device.Serial, default, 5) is not { Count: 5 }) throw new Exception("ADB RTT probe");
+        Console.WriteLine("PASS · persistent echo probe and warmup exclusion");
         var prefs = new Preferences { Options = new() { Audio = false } };
         var done = new TaskCompletionSource<bool>();
         var session = new Session(device, phone, prefs, () => { }, Console.WriteLine, l =>
