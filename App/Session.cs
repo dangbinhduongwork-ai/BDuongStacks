@@ -119,6 +119,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
+                    latest = null;
                     Publish();
                 }
                 if (Sample.Parse(s) is not { } sample) return;
