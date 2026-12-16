@@ -1,19 +1,41 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Node = BDuong.Binding;
 namespace BDuongStacks;
 
 internal sealed partial class Surface
 {
     static readonly Brush Mint = Ink("#96FBE8");
-    static readonly Brush Dark = Tint("#D34C5A80", "#D114203D", "#D02C445E");
-    static readonly Brush Active = Tint("#F05FCBBF", "#ED24657A", "#F03D8F98");
-    static readonly Brush Ring = Tint("#8C586F98", "#95142543", "#AD244968");
+    static readonly Brush Dark = Tint("#B991C7DD", "#9C0C1C37", "#A244879B");
+    static readonly Brush Active = Tint("#D88DFBE9", "#C7156C7F", "#DD51BEBB");
+    static readonly Brush Ring = Tint("#8575A8C4", "#76142543", "#A1428D9F");
     static readonly Pen Rim = Outline(Tint("#F2EDFCFF", "#86ABC8FF", "#B3A5E9FF"), 1.25);
     static readonly Pen SelectedRim = Outline(Mint, 2);
-    static readonly Pen ReflectionLine = Outline(Ink("#5AE1FFFF"), 1);
     static readonly Brush KeyShadow = Ink("#3D081020");
+    static readonly Brush FocusHalo = Ink("#3673F0E0");
+    readonly Dictionary<string, AnimationClock> keyLights = [];
+    AnimationClock? selectionLight;
+
+    // Animate the highlight in the retained drawing only. No callbacks on the input or video clocks.
+    static AnimationClock Flash() => new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(265))
+        { FillBehavior = FillBehavior.Stop, DecelerationRatio = .75 }.CreateClock();
+
+    static void Glint(DrawingContext g, Rect rect, AnimationClock? pulse = null)
+    {
+        double r = rect.Height / 2, span = Math.Min(17, rect.Width * .23);
+        var top = new Point(rect.Left + rect.Width * .42, rect.Top + 2.6);
+        g.DrawEllipse(WaterLens.Gleam, null, top, span, 1.6);
+        g.DrawEllipse(WaterLens.Gleam, null, new(rect.Left + r * .32, rect.Top + r * .4), 2.2, 1.4);
+        g.DrawEllipse(WaterLens.Halo, null, new(rect.Left + rect.Width * .59, rect.Bottom - 2.4), span, 1.9);
+        if (pulse != null)
+        {
+            g.PushOpacity(0, pulse);
+            g.DrawEllipse(WaterLens.Halo, null, new(rect.Left + rect.Width * .5, rect.Top + r), rect.Width * .49, r * .98);
+            g.Pop();
+        }
+    }
     static Brush Tint(string top, string center, string bottom)
     {
         var paint = new LinearGradientBrush { StartPoint = new(.44, 0), EndPoint = new(.56, 1) };
@@ -72,7 +94,7 @@ internal sealed partial class Surface
             double radius = size * .5;
             g.DrawRoundedRectangle(KeyShadow, null, shadow, radius, radius);
             g.DrawRoundedRectangle(down ? Active : Dark, selectedKey || down ? SelectedRim : Rim, rect, radius, radius);
-            g.DrawLine(ReflectionLine, new Point(pt.X - w * .14, rect.Top + 2), new Point(pt.X + w * .14, rect.Top + 2));
+            Glint(g, rect, selectedKey ? selectionLight : keyLights.GetValueOrDefault(key));
             Text(caption, pt, 13, Brushes.White);
         }
         badges.Clear();
@@ -83,11 +105,12 @@ internal sealed partial class Surface
             if (!Editing && !Engine.Visible(n)) continue;
             bool picked = Editing && (selected == i || Highlight > 0 && n.SourceId == Highlight);
             g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
-            if (picked) g.DrawEllipse(Ink("#5473F0E0"), new Pen(Mint, 2), p, r + 7, r + 7);
+            if (picked) g.DrawEllipse(FocusHalo, SelectedRim, p, r + 7, r + 7);
             var pen = picked ? SelectedRim : Rim;
             if (n.Key == "WASD")
             {
                 g.DrawEllipse(Ring, pen, p, r, r);
+                Glint(g, new Rect(p.X - r, p.Y - r, 2 * r, 2 * r), picked ? selectionLight : null);
                 g.DrawEllipse(Dark, pen, p, 10, 10);
                 var pts = PadPoints(n);
                 for (int j = 0; j < 4; j++) Keycap(Map.Pad[j], pts[j], picked && padIndex == j, 26);
@@ -102,6 +125,7 @@ internal sealed partial class Surface
                     occupied.Add(p);
                 }
                 g.DrawEllipse(Ring, pen, p, r, r);
+                Glint(g, new Rect(p.X - r, p.Y - r, 2 * r, 2 * r), picked ? selectionLight : null);
                 g.DrawEllipse(null, new Pen(Mint, 1.4), p, 18, 18);
                 for (int k = 0; k < 4; k++)
                 {

@@ -65,6 +65,7 @@ internal sealed partial class Surface : Canvas
         Focusable = true; ClipToBounds = true;
         Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
         Engine = new(Map, Output);
+        SelectionChanged += () => selectionLight = Editing && Selected != null && Glass.Motion ? Flash() : null;
         AllowDrop = true;
         SizeChanged += (_, _) => { Release(); Redraw(); };
         LostKeyboardFocus += (_, _) => Release();
@@ -113,7 +114,7 @@ internal sealed partial class Surface : Canvas
     {
         suspending.Clear(); choosingZone = false; zoneStart = null; zoneDraft = null;
         if (IsMouseCaptured) ReleaseMouseCapture();
-        StopAnimation(); Engine.Release(); held.Clear();
+        StopAnimation(); Engine.Release(); held.Clear(); keyLights.Clear();
         if (Locked) { Locked = false; LockChanged?.Invoke(); }
         Redraw();
     }
@@ -124,7 +125,7 @@ internal sealed partial class Surface : Canvas
         if (Suspended) { suspending.Clear(); Redraw(); return; }
         ReleaseWithoutLock(); Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
-    void ReleaseWithoutLock() { Engine.Release(); held.Clear(); StopAnimation(); }
+    void ReleaseWithoutLock() { Engine.Release(); held.Clear(); keyLights.Clear(); StopAnimation(); }
     internal void Redraw()
     {
         if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
@@ -312,7 +313,12 @@ internal sealed partial class Surface : Canvas
         if (!down) FlushPointer();
         Engine.Key(key, down);
         StartAnimation();
-        if (down ? held.Add(key) : held.Remove(key)) Redraw();
+        if (down ? held.Add(key) : held.Remove(key))
+        {
+            if (down && Labels && Map.ShowKeys && Map.Visibility > 0 && Glass.Motion) keyLights[key] = Flash();
+            else keyLights.Remove(key);
+            Redraw();
+        }
     }
     internal void Assign(string key)
     {
