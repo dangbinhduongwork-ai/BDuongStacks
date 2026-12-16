@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.10.0 · Điều khiển và đo độ trễ theo từng bước
+
+- Bảng tra theo lớp dùng chung cho phím, WASD, lia chuột và nhóm chạm. Khi chỉ giữ điểm tĩnh, ứng dụng bỏ qua chuyển động chuột thừa. Auto đợi đóng trình sửa bộ phím trước khi đánh giá lại nhu cầu mở video.
+- **Theo dõi** và **Xuất CSV** cho biết trung vị, p95 và số mẫu xử lý phím, gom chuyển động chuột và chờ ghi kết nối. Dùng **Ctrl + Shift + L** để đo riêng từ lúc gửi chạm đến khi vùng ảnh đổi màu.
+- **Đo chuyên sâu** qua USB thử các trần 60, 90 và 120 FPS phù hợp với thiết bị và thiết lập. Mỗi mức kéo dài 15 giây. Nếu bật **So sánh chuyển động**, ứng dụng đo đủ ba lần tắt, bật, bật, tắt khi đủ điều kiện. Giữ nguyên cảnh chuyển động và cửa sổ ở trước trong khoảng 3 phút. Bấm **Dừng đo** để hủy.
+- Bật **Tự mở cửa sổ đo** để tự chạy khi kết nối một điện thoại USB đã cho phép ADB. Phép đo chỉ đọc, không gửi chạm và không ghi hình. Nếu Android có dữ liệu HWUI, biểu đồ hiện thời gian dựng các khung giao diện gần nhất.
+
 ## v0.9.2 · Sửa thao tác, sao lưu và kiểm tra phép đo
 
 - **Thử phím** tôn trọng lựa chọn dùng chuột trái khi chưa khóa giống phiên chiếu. Nếu thiếu chỗ cho nhóm đa chạm, thông báo hiển thị số chỗ còn lại và số điểm cần dùng. Nhả bớt điểm rồi nhấn lại.

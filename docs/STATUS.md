@@ -1,4 +1,12 @@
-# Bàn giao v0.9.2 · 16/12/2026
+# Bàn giao v0.10.0 · 16/12/2026
+
+- Bản hiện tại dùng chỉ mục theo lớp trong khi chơi, bỏ xử lý chuột thừa, tách lịch sử biểu đồ, tạm dừng Auto khi chỉnh bộ. Có báo cáo từng bước xử lý trên PC, biểu đồ HWUI và tùy chọn đo chuyên sâu USB. Xem ARCHITECTURE.md và DEVICE-TEST.md.
+- Đã chạy dotnet format whitespace, build Release với cảnh báo thành lỗi, Tests (393 kiểm tra), --cfg, --lookup, smoke WPF và scripts/integration.ps1. Các kiểm tra gồm bảo toàn delta ở 125/500/1000 Hz với 60/90/120 FPS, nhóm ba điểm X2 trên bản sao CFG, thời lượng và mất kết nối. Kiểm tra phát hành theo RELEASE.md bằng scripts/package.ps1, smoke.ps1, release.ps1 và --verify-latest. Đã tải và xác minh cả hai gói v0.9.2.
+- Chạy lại phép đo chi phí tra phím riêng trên PC bằng `dotnet run --project Tests -c Release -- --lookup <đường-dẫn-CFG>`. Mỗi phương pháp chạy 9 lượt xen kẽ sau khởi động, mỗi lượt 200.000 lần tra. Chỉ so sánh hai đường tìm trên cùng máy. Không suy ra FPS hay độ trễ của Android.
+- Chưa có điện thoại USB thật trong đợt phát triển. Ưu tiên xác minh 60/90/120 Hz, ba bài so sánh hiệu ứng, thao tác có focus, độ trễ đổi màu và phiên 30 phút. Chưa thay ngưỡng Auto dựa trên dữ liệu mô phỏng. Xem xét nhập nhiều bộ từ CFG sau khi có kiểm chứng trên thiết bị.
+- Các mốc bên dưới mô tả tình trạng tại thời điểm phát hành từng bản.
+
+## Lịch sử v0.9.2
 
 - Đã xử lý năm phát hiện của đợt rà soát v0.9.1. Đồng bộ chuột trái, tách bản nháp nhiều bộ, phục hồi hồ sơ, thông báo thiếu chỗ chạm và phân loại báo cáo đủ điều kiện. Xem ARCHITECTURE.md.
 - Đã chạy dotnet format whitespace, build Release --warnaserror, Tests (366 kiểm tra), scripts/integration.ps1 với hai phiên mô phỏng cho chuột trái và bản nháp. Kiểm tra phát hành bằng scripts/package.ps1, smoke.ps1, release.ps1 và --verify-latest theo RELEASE.md.
@@ -106,7 +114,7 @@ v0.5.0 đã kiểm tra gói và bản công khai qua --verify-latest. Bản này
 - Chưa có điện thoại USB online khi phát triển. Chưa xác minh UHID, bố cục bàn phím, tiếng Việt, mCurrentFocus của từng ROM, FPS 120, độ trễ, đồng bộ tiếng, nhiệt kéo dài, xử lý cảm ứng theo từng OEM, Wi-Fi thực, ghi MKV và ảnh trên máy thật. Chưa so hiệu năng trực tiếp với DarkStacks. Mức 144–240 chỉ là tùy chọn thử nghiệm.
 - Ảnh trong docs/images do smoke tạo khi không có thiết bị. Không đưa dữ liệu điện thoại của người dùng lên Git.
 
-## Việc tiếp theo theo thứ tự ưu tiên
+## Kế hoạch ở thời điểm bàn giao ban đầu
 
 1. Chạy ma trận máy thật trong DEVICE-TEST.md. Kiểm tra quyền Android và vòng đời kết nối. Sửa lỗi tùy ROM trước khi mở rộng tính năng.
 2. Xác minh FPS với chuyển động liên tục, kiểm tra mức Auto thực tế, đo độ trễ bằng camera tốc độ cao. Chỉnh ngưỡng với dữ liệu.
