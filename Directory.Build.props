@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.10.2</Version>
+    <Version>0.11.0</Version>
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
     <Deterministic>true</Deterministic>
