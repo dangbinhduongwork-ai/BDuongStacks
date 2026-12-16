@@ -63,6 +63,7 @@ internal partial class Overlay : Window
     public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps)
     {
         frames = new(fps);
+        surface.MotionRate = frames.Rate;
         profiles = prefs; persist = save; video = target; phone = device; link = channel; stretch = fill;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;

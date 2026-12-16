@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Threading;
 using BDuong;
 using Node = BDuong.Binding;
 
@@ -41,7 +40,10 @@ internal sealed partial class Surface : Canvas
     internal const string Format = "BDuongStacks.Control.v2";
     readonly HashSet<string> held = [];
     readonly List<string> undo = [], redo = [];
-    readonly DispatcherTimer animation = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(12) };
+    internal int MotionRate { get; set; } = 120;
+    LookClock? animation;
+    Point? pointer;
+    bool direct;
     readonly Stopwatch elapsed = new();
     int selected = -1, padIndex = -1;
     bool dragging, picking;
@@ -66,12 +68,13 @@ internal sealed partial class Surface : Canvas
         SizeChanged += (_, _) => { Release(); Redraw(); };
         LostKeyboardFocus += (_, _) => Release();
         Unloaded += (_, _) => Release();
-        LostMouseCapture += (_, _) => { dragging = false; Engine.Up("direct"); };
-        animation.Tick += (_, _) =>
+        LostMouseCapture += (_, _) =>
         {
-            if (!IsKeyboardFocusWithin || Editing) { Release(); return; }
-            Engine.Advance(elapsed.Elapsed.TotalMilliseconds); elapsed.Restart();
-            if (!Engine.Moving) animation.Stop();
+            dragging = direct = false;
+            pointer = null;
+            Engine.Up("direct");
+            if (!Editing && !Locked)
+                foreach (var key in held.Where(k => k.StartsWith("Mouse")).ToArray()) Handle(key, false);
         };
     }
     internal void Load(Layout map, bool editing)
@@ -107,7 +110,7 @@ internal sealed partial class Surface : Canvas
     public void Release()
     {
         if (IsMouseCaptured) ReleaseMouseCapture();
-        animation.Stop(); Engine.Release(); held.Clear();
+        StopAnimation(); Engine.Release(); held.Clear();
         if (Locked) { Locked = false; LockChanged?.Invoke(); }
         Redraw();
     }
@@ -117,7 +120,7 @@ internal sealed partial class Surface : Canvas
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
         ReleaseWithoutLock(); Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
-    void ReleaseWithoutLock() { Engine.Release(); held.Clear(); animation.Stop(); }
+    void ReleaseWithoutLock() { Engine.Release(); held.Clear(); StopAnimation(); }
     internal void Redraw()
     {
         if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
@@ -204,7 +207,11 @@ internal sealed partial class Surface : Canvas
             Handle(MouseName(e.ChangedButton), true);
             if (!Locked) CaptureMouse();
         }
-        else { CaptureMouse(); Engine.Move("direct", pos.X / ActualWidth, pos.Y / ActualHeight); }
+        else if (CaptureMouse())
+        {
+            direct = true;
+            Engine.Move("direct", pos.X / ActualWidth, pos.Y / ActualHeight);
+        }
     }
     internal static string MouseName(MouseButton b) => b switch { MouseButton.Left => "Mouse1", MouseButton.Right => "Mouse2", MouseButton.Middle => "Mouse3", MouseButton.XButton1 => "Mouse4", _ => "Mouse5" };
     protected override void OnMouseMove(MouseEventArgs e)
@@ -215,18 +222,23 @@ internal sealed partial class Surface : Canvas
             Map.Nodes[selected] = n with { X = Math.Clamp((p.X - offset.X) / ActualWidth, .01, .99), Y = Math.Clamp((p.Y - offset.Y) / ActualHeight, .01, .99) };
             Redraw();
         }
-        else if (!Editing && !Locked)
+        else if (!Editing && !Locked && IsKeyboardFocused && (direct || held.Count != 0) && ActualWidth > 0 && ActualHeight > 0)
         {
-            if (IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed && !(Preview && Map.Has("Mouse1"))) Engine.Move("direct", p.X / ActualWidth, p.Y / ActualHeight);
-            Engine.Pointer(p.X / ActualWidth, p.Y / ActualHeight);
+            pointer = new(p.X / ActualWidth, p.Y / ActualHeight);
+            StartAnimation();
         }
     }
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {
         e.Handled = true;
         if (Editing && dragging) { dragging = false; Change(); SelectionChanged?.Invoke(); }
-        if (!Editing) { Handle(MouseName(e.ChangedButton), false); if (e.ChangedButton == MouseButton.Left) Engine.Up("direct"); }
-        if (IsMouseCaptured && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released) ReleaseMouseCapture();
+        if (!Editing)
+        {
+            FlushPointer();
+            Handle(MouseName(e.ChangedButton), false);
+            if (e.ChangedButton == MouseButton.Left) { direct = false; Engine.Up("direct"); }
+        }
+        if (IsMouseCaptured && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
@@ -249,11 +261,42 @@ internal sealed partial class Surface : Canvas
     }
     void StartAnimation()
     {
-        if (Engine.Moving && !animation.IsEnabled) { elapsed.Restart(); animation.Start(); }
+        if (!Engine.Moving && pointer == null) return;
+        if (Engine.Moving && !elapsed.IsRunning) elapsed.Restart();
+        animation ??= new(MotionRate, Dispatcher, MotionTick);
+        if (!animation.Schedule()) { Release(); Note?.Invoke("Không thể đặt nhịp cử chỉ."); }
+    }
+    void FlushPointer()
+    {
+        if (pointer is not Point p) return;
+        pointer = null;
+        if (!IsKeyboardFocused || Locked || Editing) return;
+        if (direct) Engine.Move("direct", p.X, p.Y);
+        Engine.Pointer(p.X, p.Y);
+    }
+    void MotionTick()
+    {
+        if (!IsKeyboardFocusWithin || Editing) { Release(); return; }
+        FlushPointer();
+        if (Engine.Moving)
+        {
+            double ms = elapsed.Elapsed.TotalMilliseconds;
+            elapsed.Restart();
+            Engine.Advance(ms);
+        }
+        if (!Engine.Moving) elapsed.Reset();
+        else StartAnimation();
+    }
+    void StopAnimation()
+    {
+        pointer = null; direct = false;
+        elapsed.Reset();
+        animation?.Dispose(); animation = null;
     }
     void Handle(string key, bool down)
     {
-        if (Typing) return;
+        if (Typing || !Map.Uses(key)) return;
+        if (!down) FlushPointer();
         Engine.Key(key, down);
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key)) Redraw();
