@@ -8,6 +8,7 @@
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Integration"/>
     <ProjectReference Include="../Core/Core.csproj"/>
     <Content Include="../.cache/scrcpy-win64-v5.1/*" Link="engine/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Exclude="../.cache/scrcpy-win64-v5.1/*.bat;../.cache/scrcpy-win64-v5.1/*.vbs"/>
   </ItemGroup>
@@ -15,3 +16,4 @@
     <Error Text="Run pwsh -File scripts/setup.ps1 first."/>
   </Target>
 </Project>
+

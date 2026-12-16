@@ -3,5 +3,7 @@
     <Project Path="App/BDuongStacks.csproj" />
   </Folder>
   <Project Path="Core/Core.csproj" />
+  <Project Path="Fixture/Fixture.csproj" />
+  <Project Path="Integration/Integration.csproj" />
   <Project Path="Tests/Tests.csproj" />
 </Solution>
