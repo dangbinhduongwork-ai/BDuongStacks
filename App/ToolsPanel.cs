@@ -130,23 +130,32 @@ internal sealed class ToolsPanel : Border
         var icon = new System.Windows.Shapes.Path { Stroke = Ink("#ADF4E7"), StrokeThickness = 1.65, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = Geometry.Parse(d), Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 3, 0, 5) };
         return icon;
     }
+    void InactivePoints()
+    {
+        if (target.Selected is not { Tool: "Tap" } n) return;
+        int count = target.Map.AvailableTouches(n);
+        if (count < 2 || count <= target.Map.TouchCount(n) || target.Map.Blocked(n.Key)) return;
+        var join = ButtonOf($"Ghép cả {count} điểm · {Caption(n.Key)}");
+        join.ToolTip = "Bật cả các điểm đang tắt cùng phím và cùng lớp. Giữ để chạm đồng thời.";
+        join.Click += (_, _) => target.JoinAllTouches();
+        options.Children.Add(join);
+    }
     void MouseButtons()
     {
         if (!target.CanAssign) return;
-        var row = new UniformGrid { Columns = 5, Margin = new(0,0,0,4) };
+        var row = new UniformGrid { Columns = 5, Margin = new(0, 0, 0, 4) };
         foreach (var (button, label) in new[] { (MouseButton.Left, "Trái"), (MouseButton.Right, "Phải"),
             (MouseButton.Middle, "Giữa"), (MouseButton.XButton1, "X1"), (MouseButton.XButton2, "X2") })
         {
             string key = MouseName(button);
             var choice = ButtonOf(label);
-            choice.Padding = new(1,5,1,5);
+            choice.Padding = new(1, 5, 1, 5);
             choice.MinHeight = 32;
             choice.FontSize = 12;
             choice.Tag = key;
-            choice.IsTabStop = true;
             choice.ToolTip = $"Gán chuột {label} · {Caption(key)}";
             System.Windows.Automation.AutomationProperties.SetName(choice, (string)choice.ToolTip);
-            if (target.Selected is { Disabled:false } n && n.Key == key) choice.Style = Glass.Style("Action");
+            if (target.Selected is { Disabled: false } n && n.Key == key) choice.Style = Glass.Style("Action");
             choice.Click += (_, _) => { target.Assign(key); target.FocusBoard(); };
             row.Children.Add(choice);
         }
@@ -167,7 +176,8 @@ internal sealed class ToolsPanel : Border
             title.Text = current;
             Explain("Nhấn phím hoặc chọn nút chuột để gán.");
             MouseButtons();
-            if (point is { Tool: "Tap", Disabled:false, Pulse:false })
+            InactivePoints();
+            if (point is { Tool: "Tap", Disabled: false, Pulse: false })
             {
                 var more = ButtonOf($"+ Điểm cùng phím   {target.Map.TouchCount(point)}/10");
                 more.IsEnabled = target.Map.TouchCount(point) < 10 && target.Map.Nodes.Count < 64;
@@ -179,9 +189,11 @@ internal sealed class ToolsPanel : Border
         var tiles = new UniformGrid { Columns = 3 };
         foreach (var t in tools)
         {
-            var b = ButtonOf(""); b.Style = Glass.Style("ToolTile"); b.Padding = new(1, 5, 1, 5); b.Margin = new(3);
-            var p = new StackPanel { Height = 46 };
+            bool compact = target.CanAssign;
+            var b = ButtonOf(""); b.Style = Glass.Style("ToolTile"); b.Padding = compact ? new(1, 2, 1, 2) : new(1, 5, 1, 5); b.Margin = compact ? new(2) : new(3);
+            var p = new StackPanel { Height = compact ? 39 : 46 };
             var symbol = Icon(t.Kind);
+            if (compact && symbol is FrameworkElement shape) shape.Margin = new(0, 0, 0, 1);
             p.Children.Add(symbol); var caption = Text(t.Label, 11); caption.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(caption);
             b.Content = p; b.ToolTip = t.Help; b.IsEnabled = target.Editing;
             System.Windows.Automation.AutomationProperties.SetName(b, t.Label);
@@ -347,6 +359,7 @@ internal sealed class ToolsPanel : Border
             assign.Click += (_, _) => target.ListenForButton();
             options.Children.Add(assign);
             MouseButtons();
+            InactivePoints();
             if (n.Key == "Mouse1" && !n.Disabled)
                 Flag("Dùng chuột trái khi chưa khóa", map.MapsFreeLeft(), v => map.LeftWhileUnlocked = v);
             Explain("Chọn ở trên hoặc bấm Gán lại rồi nhấn phím hay nút chuột trong khung hình.");

@@ -8,6 +8,10 @@ namespace BDuongStacks;
 
 public partial class ImportReview : Window
 {
+    sealed record TriggerChoice(string Key, string Value)
+    {
+        public override string ToString() => Value;
+    }
     readonly Layout draft;
     static readonly string[] States = ["Tất cả", "Đã nhận", "Cần xem lại", "Chưa hỗ trợ"];
     internal ImportReview(Layout map)
@@ -20,8 +24,19 @@ public partial class ImportReview : Window
         Heading.Text = string.IsNullOrWhiteSpace(map.Scheme) ? "Xem trước bộ phím" : map.Scheme;
         Diagram.Preview = true; Diagram.Load(map, true);
         Filter.ItemsSource = States; Filter.SelectedIndex = 0;
-        Keys.ItemsSource = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".Select(k => k.ToString()).Concat(Enumerable.Range(0, 10).Select(i => "D" + i))
+        Keys.DisplayMemberPath = "Value";
+        Keys.SelectedValuePath = "Key";
+        var choices = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".Select(k => k.ToString()).Concat(Enumerable.Range(0, 10).Select(i => "D" + i))
             .Concat(["Space", "Mouse1", "Mouse2", "Mouse3", "Mouse4", "Mouse5", "Oem3", "Capital", "Return", "LeftShift", "F2", "F3", "F4", "F8", "F9", "F10", "F12"]).Where(k => !map.Blocked(k)).ToArray();
+        Keys.ItemsSource = choices.Select(k => new TriggerChoice(k, k switch
+        {
+            "Mouse1" => "Chuột trái",
+            "Mouse2" => "Chuột phải",
+            "Mouse3" => "Chuột giữa",
+            "Mouse4" => "Chuột X1",
+            "Mouse5" => "Chuột X2",
+            _ => Surface.Caption(k)
+        })).ToArray();
         Filter.SelectionChanged += (_, _) => Refresh();
         Rows.SelectionChanged += (_, _) => Describe();
         Refresh();
@@ -51,7 +66,7 @@ public partial class ImportReview : Window
             int status = Status(item);
             counts[status]++;
             if (Filter.SelectedIndex > 0 && status != Filter.SelectedIndex) continue;
-            string key = nodes.Length > 0 ? string.Join(" + ", nodes.Select(n => n.Layer == 0 ? n.Key : draft.Layers[n.Layer - 1] + "+" + n.Key)) : item.Key;
+            string key = nodes.Length > 0 ? string.Join(" + ", nodes.Select(n => n.Layer == 0 ? Surface.Caption(n.Key) : draft.Layers[n.Layer - 1] + "+" + Surface.Caption(n.Key))) : item.Key;
             string caption = item.Label.Length > 0 ? item.Label : item.Type;
             var row = new TextBlock
             {
@@ -87,7 +102,7 @@ public partial class ImportReview : Window
     void MakeMacro(object sender, RoutedEventArgs e)
     {
         if (Current is not { Type: "Script" } item || Points(item).Length != 0) return;
-        if (Keys.SelectedItem is not string key || draft.Uses(key) || draft.Nodes.Count >= 64)
+        if (Keys.SelectedValue is not string key || draft.Uses(key) || draft.Nodes.Count >= 64)
         { Warning.Text = "Chọn phím trống và kiểm tra giới hạn 64 nút."; return; }
         var editor = new MacroDialog(script: string.Join("\n", item.Commands)) { Owner = this };
         if (editor.ShowDialog() != true || editor.Plan is not { } plan) return;
@@ -97,7 +112,7 @@ public partial class ImportReview : Window
     }
     void MakeSequence(object sender, RoutedEventArgs e)
     {
-        if (Current is not { } item || Units.SelectedIndex < 1 || Keys.SelectedItem is not string key) return;
+        if (Current is not { } item || Units.SelectedIndex < 1 || Keys.SelectedValue is not string key) return;
         try { draft.ConvertToSequence(item.Id, key, Units.SelectedIndex == 2); Refresh(); }
         catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
@@ -120,11 +135,15 @@ public partial class ImportReview : Window
             if (item.Type == "Pan")
             {
                 ActionTarget.Visibility = Visibility.Visible;
-                ActionTarget.Text = "Các nút dưới đây chỉnh riêng điểm bấm " + target.Key;
+                ActionTarget.Text = "Các nút dưới đây chỉnh riêng điểm bấm " + Surface.Caption(target.Key);
             }
             bool conflict = draft.Nodes.Any(n => !ReferenceEquals(n, target) && n.Key == target.Key && n.Layer == target.Layer && !n.Disabled);
             Only.IsEnabled = !draft.Blocked(target.Key) && (conflict || target.Disabled);
-            Simultaneous.IsEnabled = conflict && target.Tool == "Tap" && !target.Pulse;
+            int total = draft.AvailableTouches(target);
+            bool expand = target.Tool == "Tap" && total >= 2 && total > draft.TouchCount(target);
+            Simultaneous.Tag = expand ? "all" : "group";
+            Simultaneous.Content = expand ? $"Ghép cả {total} điểm · {Surface.Caption(target.Key)}" : "Chạm đồng thời";
+            Simultaneous.IsEnabled = target.Tool == "Tap" && total is >= 2 and <= 10 && !draft.Blocked(target.Key);
         }
         LayerChoices.Visibility = AssignKey.Visibility = Actions.Visibility;
         LayerOne.Content = draft.Layers[0] == "" ? "Lớp 1" : draft.LayerName(1);
@@ -137,7 +156,7 @@ public partial class ImportReview : Window
         TitleLine.Text = $"{item.Id:00}    {item.Type}    {item.Key}    {item.Label}";
         var lines = new List<string>();
         if (item.Category != "") lines.Add(item.Category);
-        foreach (var n in nodes) lines.Add($"{n.Key}   {n.X:P2} × {n.Y:P2}   {(n.Disabled ? "Tạm tắt" : n.Together ? "Đồng thời" : "Đang bật")}");
+        foreach (var n in nodes) lines.Add($"{Surface.Caption(n.Key)}   {n.X:P2} × {n.Y:P2}   {(n.Disabled ? "Tạm tắt" : n.Together ? "Đồng thời" : "Đang bật")}");
         if (nodes.Length == 0 && item.X != null) lines.Add($"Vị trí gốc   {item.X:P2} × {item.Y:P2}");
         if (item.Alternate != "") lines.Add($"Tham khảo tay cầm    {item.Alternate}");
         if (item.Type == "Pan") lines.Add((draft.Aim.UseZone ? "Đã chọn vùng lia" : "Dùng điểm gốc") + " • Số lần nhả mô phỏng ← → ↑ ↓   " + string.Join(" / ", draft.Trial()));
@@ -157,16 +176,24 @@ public partial class ImportReview : Window
         else if (item.Note != "") lines.Add(item.Note);
         foreach (var n in nodes.Where(n => n.Layer > 0)) lines.Add(draft.LayerName(n.Layer));
         foreach (var n in nodes.Where(n => n.Tool == "Repeat")) lines.Add((n.UntilUp ? "Giữ để lặp" : $"{n.Count} lần") + $" · {n.Duration} ms");
-        if (nodes.Any(n => n.Disabled)) lines.Add("Phím trùng hoặc dành cho Windows. Hãy chọn điểm chính hoặc gán phím khác.");
+        foreach (var n in nodes.Where(n => n.Disabled))
+        {
+            try { draft.CheckTrigger(n.Key); }
+            catch (InvalidDataException ex) { lines.Add(ex.Message); continue; }
+            if (n.Tool == "Tap" && draft.AvailableTouches(n) >= 2)
+                lines.Add("Chọn Ghép cả nhóm để chạm đồng thời hoặc gán phím riêng cho điểm này.");
+            else lines.Add("Chọn Chỉ điểm này để bật riêng hoặc gán phím khác.");
+        }
         if (nodes.Any(draft.Near)) lines.Add("Hai điểm rất gần nhau. Kiểm tra trên HUD trước khi chơi.");
         Detail.Text = string.Join("    ·    ", lines);
         string preferred = item.Key switch { "CapsLock" => "Capital", _ => item.Key.Length == 1 && char.IsAsciiDigit(item.Key[0]) ? "D" + item.Key : item.Key };
-        Keys.SelectedItem = Keys.Items.Contains(preferred) && !draft.Uses(preferred) ? preferred : Keys.Items.Cast<string>().FirstOrDefault(k => !draft.Uses(k));
+        var available = Keys.Items.Cast<TriggerChoice>().Select(k => k.Key).Where(k => !draft.Uses(k));
+        Keys.SelectedValue = available.Contains(preferred) ? preferred : available.FirstOrDefault();
     }
     void Resolve(object sender, RoutedEventArgs e)
     {
         if (Current is not { } item || Target(item) < 0) return;
-        try { draft.Resolve(Target(item), (string)((Button)sender).Tag, Keys.SelectedItem as string ?? ""); Refresh(); }
+        try { draft.Resolve(Target(item), (string)((Button)sender).Tag, Keys.SelectedValue as string ?? ""); Refresh(); }
         catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
     void Dismiss(object sender, RoutedEventArgs e) => Close();

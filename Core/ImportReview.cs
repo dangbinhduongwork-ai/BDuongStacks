@@ -30,6 +30,7 @@ public partial record Layout
     {
         var node = Nodes[index];
         if (node.Tool is "Look" or "WASD") throw new InvalidDataException("Chỉnh nút đặc biệt trong trình sửa.");
+        if (mode == "all") { JoinAllTouches(index); return; }
         if (mode == "off") { Nodes[index] = node with { Disabled = true, Together = false }; UngroupSingletons(); return; }
         if (mode != "assign") key = node.Key;
         CheckTrigger(key);

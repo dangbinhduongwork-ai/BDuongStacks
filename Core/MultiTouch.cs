@@ -52,6 +52,27 @@ public partial record Layout
         UngroupSingletons();
     }
 
+    // Inactive points retained from CFG require an explicit choice, never implicit activation.
+    public int AvailableTouches(Binding point) => Nodes.Count(n =>
+        n.Tool == "Tap" && n.Key == point.Key && n.Layer == point.Layer);
+
+    public void JoinAllTouches(int index)
+    {
+        var point = Nodes[index];
+        CheckTrigger(point.Key);
+        if (point.Tool != "Tap" || Nodes.Any(n => !n.Disabled && n.Key == point.Key && n.Layer == point.Layer && n.Tool != "Tap"))
+            throw new InvalidDataException("Chỉ ghép được các Điểm chạm cùng lớp.");
+        if (AvailableTouches(point) is < 2 or > 10)
+            throw new InvalidDataException("Chọn từ 2 đến 10 điểm chạm cùng phím.");
+        for (int i = 0; i < Nodes.Count; i++)
+        {
+            var n = Nodes[i];
+            if (n.Key == point.Key && n.Layer == point.Layer && n.Tool == "Tap")
+                Nodes[i] = n with { Disabled = false, Together = true, Pulse = false };
+        }
+        if (point.Key == "Mouse1") LeftWhileUnlocked = true;
+    }
+
     public int TouchCount(Binding point)
     {
         int count = 0;

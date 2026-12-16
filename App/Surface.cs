@@ -82,6 +82,16 @@ internal sealed partial class Surface : Canvas
         Note?.Invoke("Đã hủy đặt điểm.");
         return true;
     }
+    internal void JoinAllTouches()
+    {
+        if (!Editing || Selected is not { Tool: "Tap" } n) return;
+        try
+        {
+            Map.JoinAllTouches(selected);
+            Change(); SelectionChanged?.Invoke(); AssignmentNote(n.Key); FocusBoard();
+        }
+        catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); }
+    }
     internal void AddLinkedTouch(double x, double y)
     {
         if (!Editing) return;
