@@ -9,6 +9,7 @@ public record Suggestion(int Fps, int Size, int Mbps);
 
 public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, TierRun[] Levels, CodecTry[] Alternatives)
 {
+    public Guid RunId { get; init; }
     public string[] Advertised { get; init; } = [];
     public double EndC { get; init; }
 

@@ -16,6 +16,8 @@ public record Latency(int Count, double Median, double P95)
 public record Benchmark(string Model, string Texture, string Codec, int Cap, double Seconds,
     int Samples, double? MeanFps, int Skipped, Latency? Transport, bool? Finished = null)
 {
+    public Guid RunId { get; init; }
+    public bool PhysicalUsb { get; init; }
     public Latency? Hwui { get; init; }
     public int? P10Fps { get; init; }
     public string? Decoder { get; init; }

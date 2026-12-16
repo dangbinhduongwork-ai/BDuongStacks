@@ -5,6 +5,7 @@ public record TierRun(Benchmark Video, double BatteryC);
 public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, EffectsReport[] Effects, TierRun[] Runs,
     double StartC, double EndC)
 {
+    public Guid RunId { get; init; }
     public static int[] Levels(Phone phone, Options options)
     {
         if (phone.Hz < 59 || !Cool(phone.BatteryC)) return [];

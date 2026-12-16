@@ -112,7 +112,9 @@ public partial class MainWindow
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
-            if ((automatic || Compare || Extended) && !await Diagnostics.PhysicalPhone(d, cts.Token))
+            bool physical = await Diagnostics.PhysicalPhone(d, cts.Token);
+            var runId = Guid.NewGuid();
+            if ((automatic || Compare || Extended) && !physical)
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
             if (Extended) info = info with { BatteryC = await Battery(d, cts.Token) };
             var package = Extended ? await GameTuning.Focus(d, cts.Token) : null;
@@ -125,7 +127,7 @@ public partial class MainWindow
             {
                 var report = await EffectsProbe.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
-                report = report with { Hwui = await ShowFrames(d, baseline, cts.Token) };
+                report = report with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token) };
                 MeasureResult.Text = report.Summary();
                 first = report;
                 moving = complete = report.Completed;
@@ -137,7 +139,7 @@ public partial class MainWindow
                 if (Compare) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
                 var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
-                result = result with { Hwui = await ShowFrames(d, baseline, cts.Token) };
+                result = result with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token) };
                 MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
                 complete = result.Completed;
                 moving = PerformanceStudy.Moving(result);
@@ -146,7 +148,7 @@ public partial class MainWindow
             }
             if (Extended && moving)
             {
-                try { await RunStudy(d, info, prefs.Options, first, package, cts.Token); }
+                try { await RunStudy(d, info, prefs.Options, first, package, runId, cts.Token); }
                 catch (OperationCanceledException) { StudyResult.Text = "Đã dừng đo chuyên sâu. Giữ kết quả lượt đầu."; return; }
                 catch (Exception ex)
                 {

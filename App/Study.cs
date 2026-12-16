@@ -31,7 +31,7 @@ public partial class MainWindow
     }
 
     // Compare each cap at the same requested bitrate. Never change saved preferences.
-    async Task RunStudy(Device d, Phone info, Options settings, EffectsReport? first, string? package, CancellationToken token)
+    async Task RunStudy(Device d, Phone info, Options settings, EffectsReport? first, string? package, Guid runId, CancellationToken token)
     {
         int[] caps = PerformanceStudy.Levels(info, settings);
         if (caps.Length == 0)
@@ -43,7 +43,7 @@ public partial class MainWindow
         List<EffectsReport> effects = first == null ? [] : [first];
         List<TierRun> runs = [];
         double temp = info.BatteryC;
-        PerformanceStudy Snapshot() => new(info.Api, info.Hz, plan.Mbps, caps, [.. effects], [.. runs], info.BatteryC, temp);
+        PerformanceStudy Snapshot() => new(info.Api, info.Hz, plan.Mbps, caps, [.. effects], [.. runs], info.BatteryC, temp) { RunId = runId };
         async Task<bool> Ready()
         {
             token.ThrowIfCancellationRequested();
@@ -65,7 +65,7 @@ public partial class MainWindow
                 if (!await Ready()) return;
                 StudyResult.Text = $"So sánh chuyển động lần {pass}/3 · Giữ nguyên cảnh và để cửa sổ đo ở trước.";
                 var next = await EffectsProbe.Run(d, info, settings, token);
-                effects.Add(next);
+                effects.Add(next with { RunId = runId, PhysicalUsb = true });
                 if (!next.Completed || next.Texture != first.Texture)
                 {
                     StoreResult("attempt-study.json", Snapshot());
@@ -80,7 +80,7 @@ public partial class MainWindow
             StudyResult.Text = $"Đo trần {cap} FPS · {runs.Count + 1}/{caps.Length} · {temp:0.#} °C · Giữ cùng một cảnh chuyển động.";
             var video = await Diagnostics.Run(d, info, plan.ForTrial(settings, cap), token);
             token.ThrowIfCancellationRequested();
-            runs.Add(new(video, temp));
+            runs.Add(new(video with { RunId = runId, PhysicalUsb = true }, temp));
             if (!PerformanceStudy.Moving(video) || video.Texture != runs[0].Video.Texture ||
                 first != null && video.Texture != first.Texture)
             {
@@ -101,7 +101,7 @@ public partial class MainWindow
         var options = plan.ForTrial(settings, reference.Cap);
         List<CodecTry> alternatives = [];
         TuneReport Report() => new(DateTimeOffset.UtcNow, info, plan with { Audio = false }, study.Runs, [.. alternatives])
-            { Advertised = advertised, EndC = temp };
+            { RunId = runId, Advertised = advertised, EndC = temp };
         foreach (var codec in Codecs.Where(c => c != reference.Codec && (advertised.Length == 0 || advertised.Contains(c))))
         {
             if (!await Ready()) return;
@@ -111,6 +111,7 @@ public partial class MainWindow
             catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
             catch (Exception ex) when (ex is IOException or TimeoutException) { }
             token.ThrowIfCancellationRequested();
+            if (sample != null) sample = sample with { RunId = runId, PhysicalUsb = true };
             alternatives.Add(new(codec, sample, temp));
             StoreResult("attempt-tuning.json", Report());
         }
