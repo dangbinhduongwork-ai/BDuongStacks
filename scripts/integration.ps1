@@ -1,4 +1,5 @@
 #Requires -Version 7.0
+param([ValidateSet(0,1)][int[]]$Cases = @(0,1))
 $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
@@ -6,7 +7,7 @@ try {
   if($LASTEXITCODE){throw 'fixture build failed'}
   dotnet build Integration -c Release
   if($LASTEXITCODE){throw 'integration build failed'}
-  foreach ($drop in 0,1) {
+  foreach ($drop in $Cases) {
   $env:BD_TEST_DROP="$drop"
   $dir=Join-Path $PWD "artifacts/harness-$([guid]::NewGuid())"
   New-Item -ItemType Directory -Path $dir | Out-Null

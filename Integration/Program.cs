@@ -52,7 +52,8 @@ internal static class Program
             journalStore.Read(device.Serial, "second.example").Single().Stats.MeanFps != 99)
             throw new Exception("Mixed app session history");
         Console.WriteLine("PASS · per-game segments use the same session ID and separate frame totals");
-        var prefs = new Preferences { Options = new() { Audio = false } };
+        bool integrated = Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1";
+        var prefs = new Preferences { Options = new() { Audio = false, Integrated = integrated, VideoBuffer = 8 } };
         var done = new TaskCompletionSource<bool>();
         var timed = new TaskCompletionSource<bool>();
         var resourceProbe = new TaskCompletionSource<Live>();
@@ -75,6 +76,10 @@ internal static class Program
             Console.WriteLine("PASS · background CPU, optional GPU and idle USB echo · " + loads.Pc?.Summary());
             var overlay = Application.Current.Windows.OfType<Overlay>().Single();
             Console.WriteLine($"Monitor rate · {MonitorRate.Current(overlay)} Hz");
+            var player = Application.Current.Windows.OfType<PlayerWindow>().SingleOrDefault();
+            Console.WriteLine($"Player · {loads.Mode.Label()} · {loads.Renderer}");
+            if (integrated != (player is { IsVisible: true, Attached: true }) || loads.Mode != PlayerMode.Pick(prefs.Options))
+                throw new Exception("Expected player mode was not active");
             var children = ((Grid)overlay.Content).Children;
             var surface = children.OfType<Surface>().Single();
             var rail = children.OfType<PlaybackToolbar>().Single();
@@ -204,6 +209,33 @@ internal static class Program
                 if (args.Handled) return;
                 args.RoutedEvent = down ? Keyboard.KeyDownEvent : Keyboard.KeyUpEvent;
                 surface.RaiseEvent(args);
+            }
+            if (player != null)
+            {
+                void Aligned()
+                {
+                    var a = overlay.PointToScreen(new Point());
+                    var b = overlay.PointToScreen(new Point(overlay.ActualWidth, overlay.ActualHeight));
+                    var c = player.Stage.PointToScreen(new Point());
+                    var d = player.Stage.PointToScreen(new Point(player.Stage.ActualWidth, player.Stage.ActualHeight));
+                    var fit = FrameArea.Fit((int)Math.Round(d.X - c.X), (int)Math.Round(d.Y - c.Y), 480, 240, false);
+                    if (Math.Abs(a.X - c.X - fit.X) > 2 || Math.Abs(a.Y - c.Y - fit.Y) > 2 ||
+                        Math.Abs(b.X - a.X - fit.Width) > 2 || Math.Abs(b.Y - a.Y - fit.Height) > 2)
+                        throw new Exception($"Overlay drift {a} {b} expected {fit} origin {c}");
+                }
+                player.Width = 827; player.Height = 580;
+                await Task.Delay(300);
+                Aligned();
+                Route(Key.F11, true); Route(Key.F11, false);
+                await Task.Delay(350);
+                if (!player.Fullscreen || player.Caption.IsVisible) throw new Exception("Missing fullscreen");
+                Aligned();
+                Route(Key.F11, true); Route(Key.F11, false);
+                await Task.Delay(350);
+                if (player.Fullscreen || !player.Caption.IsVisible) throw new Exception("Missing titlebar");
+                Aligned();
+                await FocusPlayback();
+                Console.WriteLine("PASS · integrated child, resize and F11 alignment");
             }
             Route(Key.F2, true);
             if (!surface.Engine.Moving || overlay.EditorVisible) throw new Exception("Mapped F2 lost to editor");
@@ -377,7 +409,7 @@ internal static class Program
                 if (surface.Engine.Count != 1) throw new Exception("missing held key before drop");
                 File.WriteAllText(Android.Tool("drop-stream"), "1");
                 for (int i = 0; i < 60 && overlay.IsVisible; i++) await Task.Delay(50);
-                if (overlay.IsVisible || surface.Engine.Count != 0) throw new Exception("orphaned overlay");
+                if (overlay.IsVisible || surface.Engine.Count != 0 || player?.IsVisible == true) throw new Exception("orphaned overlay or player");
                 File.Delete(Android.Tool("drop-stream"));
                 await Task.Delay(300);
                 int afterDrop = File.ReadAllLines(Android.Tool("packet.log")).Length;
@@ -388,6 +420,11 @@ internal static class Program
                 if (replacement == null || replacement == overlay || replacement.Busy ||
                     afterDrop != File.ReadAllLines(Android.Tool("packet.log")).Length)
                     throw new Exception("Reconnect did not start cleanly");
+                var replacementPlayer = Application.Current.Windows.OfType<PlayerWindow>().Single();
+                if (!replacementPlayer.Attached || player == replacementPlayer) throw new Exception("Stale child");
+                replacementPlayer.Close();
+                await run.WaitAsync(TimeSpan.FromSeconds(8));
+                if (replacementPlayer.IsVisible || replacement.IsVisible) throw new Exception("Player close failed");
                 Console.WriteLine("PASS · rotation releases input and reconnect creates a fresh session with no replay");
             }
         }
