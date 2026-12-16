@@ -1,4 +1,10 @@
-# Bàn giao v0.11.0 · 16/12/2026
+# Bàn giao v0.12.0 · 17/12/2026
+
+- v0.10.2 và v0.11.0 đã phát hành, đã kiểm tra Setup và ZIP bằng --verify-latest cho từng bản. v0.12.0 thêm đo codec, p10, khứ hồi trong lúc phát video, mã đợt đo, hồ sơ theo thiết bị và ứng dụng, cùng bảng gợi ý trong Theo dõi.
+- Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 473 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Cầu thử xử lý danh sách encoder và lấy decoder, p10, 31 mẫu ADB. Thử nhả phím, xoay, ngắt, nối lại và so sánh hiệu ứng không phát gói chạm. Quy trình phát hành theo RELEASE.md.
+- Chưa có Android thật để kiểm chứng trần bền, nhiệt, tương thích codec, độ trễ chạm hay tác động của hiệu ứng. Tiếp theo là chạy DEVICE-TEST.md và đối chiếu các báo cáo cùng RunId. Chưa xác nhận nhập CFG trong BlueStacks.
+
+## Lịch sử v0.11.0
 
 - Có hiệu chỉnh DPI thủ công, đường cong tăng tốc, X/Y bước 0,01, tùy chọn giữ tâm và báo hết chỗ D-pad. Đã thêm chọn nhiều bộ CFG, sao lưu thư viện JSON, gắn ứng dụng và xuất CFG giới hạn.
 - Đã chạy Tests (446 kiểm tra), --cfg, dotnet format whitespace, build Release và smoke WPF gồm bộ chọn thư viện. Với mẫu riêng, 25 điều khiển cơ bản nhập lại được, bỏ qua 7 điểm tắt. Bốn script không chạy. Phiên bản trước đã qua --verify-latest v0.10.2. Quy trình phát hành theo RELEASE.md.

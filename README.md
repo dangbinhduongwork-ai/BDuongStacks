@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.12.0 · Tối ưu video theo điện thoại và ứng dụng
+
+- Trong **Theo dõi**, chọn **Đo chuyên sâu** và giữ cùng một cảnh chuyển động. Qua USB, ứng dụng thử các trần 60, 90, 120 FPS phù hợp và so sánh H.264, H.265, AV1 theo bộ mã hóa khả dụng. Khi bật so sánh chuyển động, cả đợt thường mất khoảng 3–4 phút. Có thể dừng bất kỳ lúc nào.
+- Xem FPS trung bình, p10 của các mẫu FPS mỗi giây, khung bỏ, giải mã thực tế, nhiệt độ pin và khứ hồi ADB khi đang chiếu. Trần cao nhất đạt tiêu chí ổn định được đề xuất cho Auto. Đây là chỉ số hiển thị trên PC. FPS trong game và thời gian từ bấm đến hình đổi màu cần đo riêng.
+- Khi nhận diện được ứng dụng, kết quả ổn định có thể cập nhật Auto cho lần chiếu sau. Có thể chọn **Thi đấu**, **Cân bằng**, **Hình ảnh đẹp**, **Máy yếu** hoặc **Tắt gợi ý** rồi lưu riêng cho ứng dụng hoặc làm mặc định máy. Bốn cấu hình dựng sẵn là đề xuất cần thử thêm. Chỉ đổi codec khi chọn dùng gợi ý.
+- Mở game trước khi chiếu. **Đọc lại ứng dụng** để kiểm tra cấu hình khi đổi game. Ưu tiên cấu hình ứng dụng, giữ các giá trị đặt tay và bỏ qua gợi ý khi ghi hình. Không khởi động lại video chỉ vì đổi ứng dụng.
+
 ## v0.11.0 · Hiệu chỉnh chuột và thư viện bộ phím
 
 - Trong **Bộ phím**, chọn điểm F1 và mở tùy chỉnh. Bấm vào số để nhập độ nhạy X/Y đến 0,01, DPI gốc, DPI chuột hiện tại và đường cong tăng tốc. Hai mức DPI bằng nhau giữ hành vi cũ. Bản này không tự đọc DPI phần cứng.

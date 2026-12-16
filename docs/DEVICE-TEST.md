@@ -47,3 +47,9 @@ Giữ hai hướng, lia rồi xoay màn hình. Với phiên không ghi, rút cá
 ## Từ v0.11.0
 
 Dùng cùng một khoảng rê tay ở 800 và 1600 DPI. Giữ DPI gốc 800 và đổi DPI chuột tương ứng. Thử lia chậm khi bật và tắt tăng tốc. Đổi hướng A/D nhanh, kiểm tra vị trí trung tâm và trường hợp đang giữ 10 điểm chạm. Lưu, khởi động lại rồi kiểm tra cả trình sửa F2. Thử xuất trên bản sao CFG, kiểm tra bằng BlueStacks trên máy phù hợp. Không dùng tệp CFG để thay bản sao lưu JSON.
+
+## Từ v0.12.0
+
+1. Để một điện thoại USB đã cho phép kết nối với ứng dụng đang mở. Giữ cùng cảnh chuyển động và kiểm tra đủ lượt tắt, bật, bật, tắt, trần phù hợp, sau đó là codec ở cùng trần tham chiếu. So RunId trên last-effects.json hoặc last-measurement.json, last-study.json và last-tuning.json. Kiểm tra PhysicalUsb, thời lượng, chiều ảnh, bitrate yêu cầu, bộ giải mã, trung bình, p10, khung bỏ, khứ hồi và nhiệt độ. Bỏ qua attempt-*.
+2. Thử đổi ứng dụng, rút cáp, bấm Dừng đo, thiếu nhiệt độ hoặc thiếu codec. Không làm nóng máy để ép thử. Không tự thay hồ sơ ổn định khi thiếu dữ liệu. Kết quả lượt trước có thể còn trên đĩa, luôn so RunId.
+3. Lưu cấu hình riêng cho một game, lưu mức khác cho điện thoại rồi thử từng game khi mở phiên mới. Kiểm tra lựa chọn tắt, khóa FPS, đổi codec, ghi MKV, đổi độ phân giải, mở lại phiên và cắm lại. Đánh giá mỗi cấu hình dựng sẵn bằng bài đo riêng. Đo phản hồi thao tác theo phần trên.
