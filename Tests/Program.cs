@@ -234,5 +234,20 @@ var bench = Benchmark.From(new("demo", "demo", "device"), target, "1920x864", Ti
 Check(bench.Completed && bench.MeanFps == 70 && bench.Skipped == 28 && !bench.Summary().Contains("demo"), "measured FPS and no serial");
 Check(Benchmark.From(new("test", "Test", "device"), target, "—", TimeSpan.FromSeconds(1), [], null, false)
     is { Completed: false, MeanFps: null }, "no invented measurements");
+var visual = new VisualResponse();
+for (int i = 0; i < 6; i++) visual.Sample(i * 50, 0x00FF01);
+Check(visual.State == ProbeState.Ready, "stable visual response target");
+visual.Press(260);
+visual.Sample(270, 0xffffff); visual.Sample(280, 0x00ff02);
+Check(visual.Milliseconds == null, "reject transient pixel change");
+visual.Sample(310, 0); visual.Sample(320, 0);
+Check(visual.Milliseconds == 50 && visual.State == ProbeState.Changed, "first sustained response timestamp");
+var unstable = new VisualResponse();
+unstable.Sample(0, 0);
+Check(unstable.Sample(30, 0xffffff) == ProbeState.Unstable, "reject moving content");
+var timeoutProbe = new VisualResponse();
+for (int i = 0; i < 6; i++) timeoutProbe.Sample(i * 50, 0);
+timeoutProbe.Press(310);
+Check(timeoutProbe.Sample(1350, 0) == ProbeState.Timeout && timeoutProbe.Milliseconds == null, "never synthesize timeout sample");
 await UpdateChecks.Run(Check);
 Console.WriteLine($"PASS · {checks} assertions");
