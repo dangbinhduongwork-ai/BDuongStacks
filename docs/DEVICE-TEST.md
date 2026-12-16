@@ -73,3 +73,7 @@ Chơi cùng cảnh qua USB ít nhất hai phiên độc lập mỗi cấu hình,
 ## Từ v0.16.0 · So sánh hai cửa sổ
 
 Bài tự đo USB dùng đường chiếu gốc. Để kiểm tra cửa sổ tích hợp, chạy riêng các phiên cùng máy, cảnh, nhiệt độ và cấu hình. So sánh cửa sổ gốc và tích hợp đệm 0 ms theo thứ tự A/B/B/A, sau đó mới thử 8 và 16 ms. Xuất CSV, so cùng số mẫu, ghi p10 FPS, tỷ lệ bỏ khung và ít nhất 30 lần đo đổi màu nếu có. Tách thời gian mở cửa sổ khỏi trễ chạm. Thử F11, Esc, Alt-Tab, thu nhỏ lúc giữ nhiều phím, xoay máy và kéo giữa màn hình khác DPI. Xác nhận không có điểm chạm còn giữ hoặc tọa độ lệch ở bốn góc.
+
+## Từ v0.16.1 · Tìm điểm nghẽn input
+
+Giữ cùng bộ phím, độ nhạy, DPI, cảnh và trần FPS. Thu ít nhất 100 nhịp khi lia đều, đổi hướng, giữ WASD, chạm nhóm và mất focus. Đối chiếu p95 và p99 của các bước chờ giao diện, hàng gửi, ghi socket và Raw Input đến khi ghi xong. Không cộng các phân vị riêng. So cửa sổ gốc và tích hợp ở đệm 0 ms, lặp bật và tắt chuyển động qua bài tự đo USB.

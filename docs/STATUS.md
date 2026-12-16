@@ -1,4 +1,9 @@
-# Bàn giao v0.16.0 · 17/12/2026
+# Bàn giao v0.16.1 · 17/12/2026
+
+- Bổ sung phân vị và đo đường truyền chuột trên PC. Build Release --warnaserror sạch, Tests 571 kiểm tra, --cfg và smoke WPF đạt. Đã bổ sung điều kiện kiểm thử tích hợp cả hai cửa sổ và đo trên socket trong scripts/package.ps1.
+- Chưa có thiết bị ADB. Phép đo kết thúc ở socket PC. Tiếp theo tách nhịp lia và bổ sung các chế độ chuột.
+
+## Lịch sử v0.16.0
 
 - v0.15.0 đã phát hành và xác minh Setup cùng ZIP bằng --verify-latest. v0.16.0 thêm cửa sổ WPF chứa video SDL Direct3D 11, đệm 0/8/16 ms, cấu hình, CSV và tự thử lại với cửa sổ gốc. Mặc định tắt chế độ thử nghiệm.
 - Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 568 kiểm tra, --cfg và smoke WPF. scripts/integration.ps1 -Cases 1 kiểm tra luồng H.264 tổng hợp 480 × 240, Direct3D 11, đồng bộ lớp phím khi đổi kích thước và F11, điểm màu trùng với cửa sổ gốc, nhả khi thu nhỏ, kết nối lại và lỗi khởi tạo có chủ đích. scripts/package.ps1 chạy lại cả hai chế độ trước phát hành.

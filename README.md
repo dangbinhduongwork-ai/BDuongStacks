@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.16.1 · Đo độ trễ chuột và phát hiện dồn gói
+
+- **Theo dõi** hiển thị thời gian chờ giao diện, chờ hàng gửi, ghi socket và tổng từ lúc ứng dụng nhận chuyển động chuột tới khi hoàn tất ghi trên PC.
+- Hiển thị p50, p95 và p99 khi đủ 100 mẫu cho p99. CSV giữ nguyên cột cũ và bổ sung 20 cột. Có thống kê số gói chuột tối đa trong một nhịp và số nhịp chờ giao diện quá một chu kỳ.
+- Khi khóa chuột bằng F1, so sánh hai chế độ chiếu ở cùng cấu hình. Dùng Ctrl + Shift + L trên nút tĩnh để đo riêng phản hồi đổi màu.
+
 ## v0.16.0 · Cửa sổ chiếu tích hợp Direct3D 11
 
 - Bật **Hình và tiếng → Cửa sổ tích hợp · thử nghiệm** khi dùng bộ phím BDuongStacks. Cửa sổ mới chứa video scrcpy, hiển thị FPS, hỗ trợ F11 và căn lớp phím theo vùng ảnh. Thu nhỏ hoặc mất focus sẽ nhả thao tác.
