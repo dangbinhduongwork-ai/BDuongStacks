@@ -2,11 +2,11 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <!-- The desktop is blurred by DWM. Only translucent tints and specular edges are drawn here. -->
   <LinearGradientBrush x:Key="GlassEdge" StartPoint="0,0" EndPoint=".65,1">
-    <GradientStop Color="#C8F4FAFF"/>
+    <GradientStop Color="#87F4FAFF"/>
     <GradientStop Offset=".21" Color="#4FECF1FF"/>
     <GradientStop Offset=".48" Color="#2564B1CF"/>
     <GradientStop Offset=".87" Color="#55B4E9FA"/>
-    <GradientStop Offset="1" Color="#97FFFFFF"/>
+    <GradientStop Offset="1" Color="#63FFFFFF"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="GlassTint" StartPoint=".05,0" EndPoint=".98,.45">
     <GradientStop Color="#91363066"/>
@@ -15,27 +15,27 @@
     <GradientStop Offset="1" Color="#9B232F51"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="GlassLight" StartPoint=".5,0" EndPoint=".5,1">
-    <GradientStop Color="#40F1FFFF"/>
-    <GradientStop Offset=".13" Color="#18DFFAFF"/>
+    <GradientStop Color="#2BF1FFFF"/>
+    <GradientStop Offset=".13" Color="#11DFFAFF"/>
     <GradientStop Offset=".47" Color="#04C0E4FF"/>
     <GradientStop Offset=".8" Color="#0D141E45"/>
     <GradientStop Offset="1" Color="#26BBEAFF"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="WaterEdge" StartPoint=".17,0" EndPoint=".7,1">
-    <GradientStop Color="#F2FFFFFF"/>
-    <GradientStop Offset=".28" Color="#A0ADFFFD"/>
+    <GradientStop Color="#AAFFFFFF"/>
+    <GradientStop Offset=".28" Color="#74ADFFFD"/>
     <GradientStop Offset=".6" Color="#4886E3FE"/>
-    <GradientStop Offset="1" Color="#B99CFFEA"/>
+    <GradientStop Offset="1" Color="#869CFFEA"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="WaterFill" StartPoint=".45,0" EndPoint=".55,1">
-    <GradientStop Color="#B883F6F2"/>
-    <GradientStop Offset=".19" Color="#8833C2CD"/>
+    <GradientStop Color="#8983F6F2"/>
+    <GradientStop Offset=".19" Color="#7133C2CD"/>
     <GradientStop Offset=".63" Color="#72318EB4"/>
-    <GradientStop Offset="1" Color="#9636D1C6"/>
+    <GradientStop Offset="1" Color="#7936D1C6"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="Glint">
     <GradientStop Color="#00FFFFFF"/>
-    <GradientStop Offset=".4" Color="#E5FFFFFF"/>
+    <GradientStop Offset=".4" Color="#95FFFFFF"/>
     <GradientStop Offset="1" Color="#00FFFFFF"/>
   </LinearGradientBrush>
   <Style x:Key="GlassTab" TargetType="ListBoxItem">

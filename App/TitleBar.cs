@@ -25,11 +25,10 @@ public partial class MainWindow
         PositionDrop(false);
     }
 
-    static bool AllowMotion => SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && !SystemParameters.IsRemoteSession;
 
     void ReflectLight(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (!AllowMotion || TabLens.ActualWidth < 1 || TabLens.ActualHeight < 1) return;
+        if (!Glass.Motion || TabLens.ActualWidth < 1 || TabLens.ActualHeight < 1) return;
         SetReflection(e.GetPosition(TabLens));
     }
 
@@ -49,7 +48,7 @@ public partial class MainWindow
         if (Nav.SelectedItem is not ListBoxItem tab || tab.ActualWidth <= 0) return;
         double left = tab.TranslatePoint(new Point(), TabTrack).X;
         Reflection.Opacity = 0;
-        bool motion = animate && !smoke && IsLoaded && AllowMotion && TabLens.ActualWidth > 0;
+        bool motion = animate && !smoke && IsLoaded && Glass.Motion && TabLens.ActualWidth > 0;
         Set(Canvas.LeftProperty, left);
         Set(WidthProperty, tab.ActualWidth);
 
