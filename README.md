@@ -2,7 +2,7 @@
 
 Ứng dụng Windows x64 chiếu Android thật và chuyển chuột, bàn phím thành thao tác chạm qua scrcpy 5.1. Game chạy trên điện thoại. Không yêu cầu root, tài khoản hay cài APK cố định.
 
-**[Tải bản thử nghiệm cho Windows](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases)** · [Kiến trúc](docs/ARCHITECTURE.md) · [Tình trạng kiểm thử](docs/STATUS.md) · [Thành phần mã nguồn mở](THIRD-PARTY.md)
+**[Tải bản mới nhất cho Windows](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest)** · [Kiến trúc](docs/ARCHITECTURE.md) · [Tình trạng kiểm thử](docs/STATUS.md) · [Thành phần mã nguồn mở](THIRD-PARTY.md)
 
 ![Kết nối Android](docs/images/connect.png)
 
@@ -12,11 +12,25 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 
 ## Bắt đầu
 
-1. Chạy bản Setup cho người dùng hiện tại hoặc giải nén toàn bộ ZIP rồi mở BDuongStacks.exe. Để nguyên thư mục engine. Bản tự chạy đã gồm .NET Desktop và scrcpy. Bản Preview chưa ký số, có thể kiểm tra SHA-256 trên trang phát hành.
+1. Chạy bản Setup cho người dùng hiện tại hoặc giải nén toàn bộ ZIP rồi mở BDuongStacks.exe. Để nguyên thư mục engine. Bản tự chạy đã gồm .NET Desktop và scrcpy. Từ 0.4.0, danh sách SHA-256 có chữ ký riêng của dự án. Bộ cài chưa có chữ ký Authenticode của Windows.
 2. Trên Android, mở Thông tin điện thoại, chạm Số bản dựng 7 lần. Bật **Gỡ lỗi USB** trong Tùy chọn nhà phát triển. Dùng cáp truyền dữ liệu, mở khóa và chỉ cho phép máy tính tin cậy. Một số máy Xiaomi cần thêm Gỡ lỗi USB (Cài đặt bảo mật) và khởi động lại.
 3. Chọn điện thoại ở trang **Kết nối**. Nếu đã ghép đôi ADB qua Wi-Fi, mở Wi-Fi ADB và nhập IP riêng cùng cổng gỡ lỗi đang hiển thị trên máy. Bản này chưa ghép đôi bằng mã. Ưu tiên USB khi chơi.
 4. Trong **Hình và tiếng**, dùng Auto để ưu tiên 120 FPS. Chọn 120 thủ công để giữ trần này, không tự hạ theo tải. Để H.264 và giải mã GPU mặc định cho lần thử đầu.
 5. Bấm **Bắt đầu chiếu**. Chuyển về trang **Theo dõi** để xem FPS, khung bỏ, độ phân giải, giải mã, nhiệt độ pin và lưu ảnh. Dùng **Xuất CSV** để lưu tối đa 21.600 mẫu gần nhất của phiên trước khi bắt đầu phiên kế tiếp. Tệp có thời gian UTC, FPS hiển thị, khung bỏ, trần FPS, kích thước ảnh, bitrate yêu cầu, codec và nhiệt độ pin. Khi ghi hình, video MKV nằm trong Videos/BDuongStacks. Dừng phiên trước khi đổi cấu hình.
+
+## Cập nhật
+
+Từ v0.4.0, dừng chiếu rồi bấm **Cập nhật** ở cạnh dưới. Ứng dụng chỉ truy vấn GitHub khi bấm nút. Nếu có bản mới, xác nhận để tải xuống. Ứng dụng kiểm tra chữ ký ECDSA và SHA-256 rồi mới mở trình cài đặt. Bản ZIP mở thư mục chứa tệp đã kiểm tra để bạn giải nén vào thư mục mới. Cả hai cách đều giữ hồ sơ phím theo tài khoản Windows.
+
+v0.1.0–v0.3.0 chưa có nút này. Hãy tải một lần từ [GitHub Releases](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest). Các bản Pre-release không được chọn làm bản cập nhật.
+
+## Đo trên điện thoại
+
+![Đo hiệu năng](docs/images/diagnostics.png)
+
+- **Theo dõi → Đo 15 giây** mở cửa sổ scrcpy chỉ đọc. Chọn **Tự mở cửa sổ đo** để tự chạy một lần mỗi khi cắm một máy USB đã cấp quyền trong lúc BDuongStacks mở. Mặc định tắt với tài khoản Windows mới vì màn hình điện thoại sẽ hiện trên PC. Có thể dừng giữa chừng. Không tự ghi video, phát tiếng, đánh thức máy hay mô phỏng bấm phím.
+- Giữ cảnh chuyển động khi đo. Kết quả gồm model, thời gian, cạnh ảnh, codec, trần và FPS hiển thị trung bình, số khung bỏ, trung vị và p95 khứ hồi ADB. Phiên đủ mẫu gần nhất lưu ở %LOCALAPPDATA%/BDuongStacks/last-measurement.json. Khứ hồi là thời gian truyền gói đi và về, chưa tính thời gian xử lý game hay dựng hình.
+- **Ước tính bấm đến phản hồi** trong phiên chiếu thường có bộ phím. Mở khóa chuột. Trỏ vào một điểm tĩnh trên nút sẽ đổi màu, cách thanh trên ít nhất 64 đơn vị, nhấn **Ctrl + Shift + L**, đợi Sẵn sàng rồi bấm. Đọc HUD và nhật ký Theo dõi. Esc hủy. Công cụ chỉ đọc một điểm màu trong vùng chiếu khi có focus, không lưu ảnh. Đổi màu do hiệu ứng khác có thể làm sai số. Mốc đầu là lúc gửi chạm. Mốc cuối là lúc Windows đọc thấy thay đổi. Đo cả phím vật lý lẫn màn hình cần camera tốc độ cao.
 
 ## Chọn cách điều khiển
 
