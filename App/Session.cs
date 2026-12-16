@@ -71,8 +71,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     async Task<bool> Connected(CancellationToken token)
     {
         int current = ++generation;
-        var o = prefs.Options;
+        var o = await GameTuning.Resolve(device, phone, prefs.Options, token);
+        token.ThrowIfCancellationRequested();
         var plan = Plan.Pick(phone, o);
+        if (o.Suggestion != null)
+            note($"Cấu hình từ bài đo · trần {plan.Fps} FPS · {plan.Codec.ToUpperInvariant()} · {plan.Mbps} Mbps.");
         if (o.UseOverlay && phone.Width > 0)
         {
             var channel = new TouchLink(device.Serial, msg => ui.BeginInvoke(() =>
@@ -198,8 +201,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             recovered = true;
                             next = plan.Recover(phone with { BatteryC = temp }, o);
-                            prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
-                            save();
+                            if (o.Suggestion == null)
+                            {
+                                prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
+                                save();
+                            }
                             note($"Thiết bị ổn định. Thử lại {next.Fps} FPS, video sẽ mở lại.");
                         }
                     }
@@ -207,7 +213,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 bool thermal = policy.ThermalLimit && plan.Fps > 60;
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
-                if (!thermal && next.Fps < plan.Fps)
+                if (o.Suggestion == null && !thermal && next.Fps < plan.Fps)
                 {
                     prefs.Options = prefs.Options with { Learned = next.Fps };
                     save();
