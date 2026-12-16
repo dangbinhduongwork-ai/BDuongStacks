@@ -35,6 +35,7 @@ public partial class App : Application
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 var root = (FrameworkElement)window.Content;
                 root.UpdateLayout();
+                GlassSmoke.CheckButtons(root, i == 2);
                 var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 bitmap.Render(root);
                 if (i == 0)
@@ -55,6 +56,8 @@ public partial class App : Application
             if (e.Args.Length == 4) sample = BDuong.LayoutImport.Parse(File.ReadAllText(e.Args[3]));
             var review = new ImportReview(sample.Map) { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
             review.Show(); review.Rows.SelectedIndex = 1;
+            review.UpdateLayout();
+            GlassSmoke.CheckButtons(review);
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             var panel = review;
             panel.UpdateLayout();

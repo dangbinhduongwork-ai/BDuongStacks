@@ -48,7 +48,7 @@ public partial class MainWindow
             UpdateRing.StrokeDashOffset = circumference * (1 - (checking ? .32 : percent / 100d));
             if (checking && Glass.Motion)
                 RingAngle.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(-90, 270, TimeSpan.FromSeconds(1.05))
-                    { RepeatBehavior = RepeatBehavior.Forever });
+                { RepeatBehavior = RepeatBehavior.Forever });
         }
         if (phase == UpdatePhase.Current) updateFeedback.Start();
     }

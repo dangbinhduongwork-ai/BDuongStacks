@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
@@ -10,6 +11,57 @@ namespace BDuongStacks;
 // Render the same components as playback, with a bundled illustration instead of any user's screen.
 internal static class GlassSmoke
 {
+    static IEnumerable<Button> Buttons(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is Button button) yield return button;
+            else foreach (var nested in Buttons(child)) yield return nested;
+        }
+    }
+
+    static WaterFace Face(Button button) =>
+        button.Template.FindName("Drop", button) as WaterFace ?? throw new InvalidOperationException("Missing water button " + button.Name);
+
+    internal static void CheckButtons(FrameworkElement root, bool editor = false)
+    {
+        foreach (var button in Buttons(root).Where(b => b.IsVisible))
+            if (Face(button).IsHitTestVisible) throw new InvalidOperationException("Button face intercepts input");
+        if (!editor) return;
+        var tiles = Buttons(root).Where(b => b.IsVisible && b.Style == Glass.Style("ToolTile")).ToArray();
+        if (tiles.Length != 14 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
+            throw new InvalidOperationException("Tool palette unavailable");
+        Exercise(root, group, tiles[0], tiles[1]);
+        Exercise(root, group, tiles[1], tiles[3]);
+    }
+
+    static void Exercise(FrameworkElement root, WaterGroup group, Button first, Button next)
+    {
+        static Point Center(Button b, FrameworkElement parent) => b.TranslatePoint(new(b.ActualWidth / 2, b.ActualHeight / 2), parent);
+        static void Seek(AnimationClock clock, int ms) => clock.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(ms), TimeSeekOrigin.BeginTime);
+        var center = Center(next, root);
+        var face = Face(next);
+        double width = next.ActualWidth;
+        group.Move(Center(first, group), first.ActualHeight, false);
+        var bridge = group.Move(Center(next, group), next.ActualHeight, true)!;
+        Seek(bridge, 110);
+        Seek(face.Transition(false, true, true)!, 98);
+        Seek(face.Transition(true, true, true)!, 53);
+        root.UpdateLayout();
+        var hit = root.InputHitTest(center) as DependencyObject;
+        if (face.Wash is <= 0 or >= 1 || face.Depth is <= 0 or >= 1 ||
+            next.ActualWidth != width || Center(next, root) != center || hit == null || hit != next && !next.IsAncestorOf(hit))
+            throw new InvalidOperationException("Button moved or missed input while pressed");
+        double depth = face.Depth;
+        var release = face.Transition(true, false, true)!;
+        if (Math.Abs(face.Depth - depth) > 1e-9) throw new InvalidOperationException($"Interrupted press jumped {depth} to {face.Depth}");
+        Seek(release, 350);
+        Seek(bridge, 400);
+        if (face.Transition(false, false, false) != null || face.Depth != 0 || face.Wash != 0)
+            throw new InvalidOperationException("Water button did not settle");
+    }
+
     internal static async Task Check(string target)
     {
         int clicks = 0;
@@ -53,6 +105,8 @@ internal static class GlassSmoke
                 b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             }
             if (size.Width == 1120) Capture(scene, Path.Combine(target, "playback.png"));
+            Exercise(scene, rail.Group, buttons[0], buttons[1]);
+            Exercise(scene, rail.Group, buttons[4], buttons[3]);
             rail.Indicate(true, true, true); rail.Indicate(false, false, false);
         }
         host.Close();
@@ -62,6 +116,7 @@ internal static class GlassSmoke
         { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
         prompt.Show();
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        CheckButtons(prompt);
         if (!prompt.Cancel.IsCancel || !prompt.Accept.IsDefault || input.ActualWidth < 180)
             throw new InvalidOperationException("Rename action layout");
         Capture(prompt, Path.Combine(target, "dialog.png"));

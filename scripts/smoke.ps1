@@ -9,4 +9,4 @@ if ($proc.ExitCode -ne 0 -or !(Test-Path "$folder/titlebar.png") -or !(Test-Path
     if (Test-Path "$folder/error.log") {Get-Content "$folder/error.log"}
     throw "UI smoke failed for $AppPath"
 }
-Write-Host "PASS · 5 screens, liquid navigation at 8 widths, clock reversal, updater cancel, rail at 3 sizes, glass dialogs, FPS setting, keymap, engine version · $folder"
+Write-Host "PASS · 5 screens, water buttons, 14 tools, liquid navigation at 8 widths, icon progress and cancel, rail at 3 sizes, dialogs, FPS settings, engine · $folder"

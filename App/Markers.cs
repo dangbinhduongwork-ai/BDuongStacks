@@ -20,7 +20,7 @@ internal sealed partial class Surface
 
     // Animate the highlight in the retained drawing only. No callbacks on the input or video clocks.
     static AnimationClock Flash() => new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(265))
-        { FillBehavior = FillBehavior.Stop, DecelerationRatio = .75 }.CreateClock();
+    { FillBehavior = FillBehavior.Stop, DecelerationRatio = .75 }.CreateClock();
 
     static void Glint(DrawingContext g, Rect rect, AnimationClock? pulse = null)
     {
