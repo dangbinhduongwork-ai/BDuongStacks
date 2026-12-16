@@ -337,11 +337,12 @@ public partial class MainWindow : Window
         finally { if (probe == t) probe = null; t.Dispose(); }
     }
     readonly Queue<(DateTime Time, Live Value)> samples = new();
+    readonly Queue<int> recentFrames = new(60);
     void ChartSizeChanged(object sender, SizeChangedEventArgs e) => DrawChart();
     void DrawChart()
     {
         if (Chart == null || ChartInfo == null) return;
-        var recent = samples.TakeLast(60).Select(t => t.Value.Stats!.Rendered).ToArray();
+        var recent = recentFrames.ToArray();
         double top = Math.Max(120, recent.DefaultIfEmpty().Max());
         var points = new PointCollection();
         for (int i = 0; i < recent.Length; i++)
@@ -373,6 +374,8 @@ public partial class MainWindow : Window
         {
             if (samples.Count >= 21600) samples.Dequeue();
             samples.Enqueue((DateTime.UtcNow, l));
+            if (recentFrames.Count == 60) recentFrames.Dequeue();
+            recentFrames.Enqueue(l.Stats.Rendered);
             SaveCsv.IsEnabled = true;
             DrawChart();
         }
@@ -398,7 +401,7 @@ public partial class MainWindow : Window
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
         if (phone == null || device == null || updating != null || measurement != null) return;
         Save();
-        samples.Clear(); SaveCsv.IsEnabled = false; DrawChart();
+        samples.Clear(); recentFrames.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
