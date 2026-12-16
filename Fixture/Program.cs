@@ -90,6 +90,11 @@ try
             File.AppendAllText(file("packet.log"), summary + "\n");
         }
     }
+    if (File.Exists(file("reject-video-once")))
+    {
+        File.Delete(file("reject-video-once"));
+        return 1;
+    }
     using var client = new TcpClient();
     using var touch = new TcpClient();
     var tcp = int.Parse(File.ReadAllText(file("video-port")));

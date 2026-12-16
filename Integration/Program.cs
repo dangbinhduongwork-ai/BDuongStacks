@@ -400,6 +400,17 @@ internal static class Program
                 surface.Preview = false;
                 surface.Load(new Layout(), false);
                 await FocusPlayback();
+                Route(Key.W, true); Route(Key.F1, true);
+                if (!surface.Locked || surface.Engine.Count == 0) throw new Exception("Input before minimize");
+                player!.WindowState = WindowState.Minimized;
+                await Task.Delay(300);
+                if (overlay.HasInputFocus || surface.Locked || surface.Engine.Count != 0) throw new Exception("Minimized input");
+                player.WindowState = WindowState.Normal;
+                player.Activate();
+                await Task.Delay(300);
+                await FocusPlayback();
+                if (!player.Attached || surface.Engine.Count != 0) throw new Exception("Restore after minimize");
+                Console.WriteLine("PASS · minimize releases touch and pointer lock");
                 Route(Key.W, true); Route(Key.F1, true); overlay.RelativeMotion(3, 0);
                 overlay.Display(240, 480);
                 if (surface.Locked || surface.Engine.Count != 0) throw new Exception("Rotation retained input");
@@ -435,6 +446,28 @@ internal static class Program
         }
         if (!File.ReadAllText(Android.Tool("bridge.log")).Contains("forward --remove")) throw new Exception("cleanup");
         Console.WriteLine("PASS · scrcpy decoder, texture + FPS logs, overlay, multi-touch transport and cleanup");
+        if (integrated)
+        {
+            var messages = new List<string>();
+            var fallback = new TaskCompletionSource<Live>(TaskCreationOptions.RunContinuationsAsynchronously);
+            File.WriteAllText(Android.Tool("reject-video-once"), "1");
+            var retry = new Session(device, phone, prefs, () => { }, m => { Console.WriteLine(m); messages.Add(m); },
+                current => { if (current.Stats?.Rendered > 0) fallback.TrySetResult(current); });
+            var rerun = retry.Run();
+            try
+            {
+                await Task.WhenAny(rerun, fallback.Task).WaitAsync(TimeSpan.FromSeconds(20));
+                if (rerun.IsCompleted) await rerun;
+                if (!fallback.Task.IsCompletedSuccessfully || fallback.Task.Result.Mode.Integrated ||
+                    fallback.Task.Result.Plan != resourceProbe.Task.Result.Plan || !prefs.Options.Integrated ||
+                    !Application.Current.Windows.OfType<Overlay>().Any(w => w.IsVisible) ||
+                    Application.Current.Windows.OfType<PlayerWindow>().Any() ||
+                    messages.Count(m => m.Contains("Thử lại cửa sổ gốc")) != 1)
+                    throw new Exception("Standalone retry did not preserve settings and controls");
+                Console.WriteLine("PASS · failed startup retries once standalone with the same plan");
+            }
+            finally { retry.Stop(); await rerun.WaitAsync(TimeSpan.FromSeconds(9)); }
+        }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
         {
             var available = await Diagnostics.Encoders(device, default);
