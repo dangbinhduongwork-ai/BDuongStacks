@@ -57,7 +57,7 @@ internal sealed partial class Surface
         for (int i = 0; i < Map.Nodes.Count; i++)
         {
             Node n = Map.Nodes[i]; var p = Center(n); double x = p.X, y = p.Y, r = Radius(n);
-            if (n.Disabled && !Editing) continue;
+            if (!Editing && !Engine.Visible(n)) continue;
             bool picked = Editing && (selected == i || Highlight > 0 && n.SourceId == Highlight);
             g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
             if (picked) g.DrawEllipse(Ink("#5473F0E0"), new Pen(Mint, 2), p, r + 7, r + 7);
@@ -121,8 +121,21 @@ internal sealed partial class Surface
                 if (n.Disabled) Text("×", badge + new Vector(-15, -14), 17, Brushes.Orange);
                 if (n.Tool != "Tap")
                 {
-                    string shortName = n.Tool switch { "Repeat" => "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", "Drag" => "↗", "Sequence" => "×" + (n.Targets!.Length + 1), _ => "◎" };
+                    string shortName = n.Tool switch { "Repeat" => n.UntilUp ? "∞" : "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", "Drag" => "↗", "Sequence" => "×" + (n.Targets!.Length + 1), _ => "◎" };
                     var center = new Point(badge.X + 14, badge.Y - 15); g.DrawEllipse(Active, null, center, 11, 10); Text(shortName, center, 11, Brushes.White);
+                }
+            }
+            if (n.Layer > 0 || Map.Guidance && n.SourceId > 0)
+            {
+                var label = (n.Layer == 0 ? "" : Map.Layers[n.Layer - 1] + " + " + Caption(n.Key) + "  ") + (Map.Guidance && n.SourceId > 0 ? Map.Items[n.SourceId - 1].Label : "");
+                if (label.Length > 0)
+                {
+                    if (label.Length > 22) label = label[..21] + "…";
+                    var origin = badges.GetValueOrDefault(n, p);
+                    double w = Math.Min(ActualWidth, Math.Max(46, 8 * label.Length + 10));
+                    var pos = new Point(Math.Clamp(origin.X, w / 2, Math.Max(w / 2, ActualWidth - w / 2)), origin.Y > ActualHeight - 42 ? origin.Y - r - 13 : origin.Y + r + 13);
+                    g.DrawRoundedRectangle(Dark, null, new Rect(pos.X - w / 2, pos.Y - 10, w, 20), 6, 6);
+                    Text(label, pos, 11, Mint);
                 }
             }
             if (picked && Highlight == 0)

@@ -13,7 +13,7 @@ internal sealed class ToolsPanel : Border
 {
     static readonly (string Kind, string Label, string Help)[] tools = [
         ("Tap","Điểm chạm","Nhấn và giữ phím để chạm tại vị trí này."),
-        ("Repeat","Chạm lặp","Một lần nhấn thực hiện số lần chạm đã chọn."),
+        ("Repeat","Chạm lặp","Chọn lặp hữu hạn hoặc giữ để lặp. Nhịp tối thiểu 40 ms."),
         ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
         ("Look","Ngắm & lia","F1 để khóa chuột. Gán thêm điểm chạm LMB bằng F5."),
         ("Free","Nhìn tự do","Giữ phím và di chuột khi con trỏ mở."),
@@ -140,6 +140,24 @@ internal sealed class ToolsPanel : Border
         var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + target.Selected.Key);
         settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => Details();
         options.Children.Add(settings);
+        if (target.Map.Items.Count > 0)
+            Flag("Tên chức năng từ CFG", target.Map.Guidance, v => target.Map.Guidance = v);
+        for (int layer = 1; layer <= 2; layer++)
+        {
+            int number = layer;
+            string current = target.Map.Layers[layer - 1];
+            if (current.Length == 0) continue;
+            var picker = new ComboBox { ItemsSource = Layout.LayerKeys.Where(k => k == current || !target.Map.Uses(k)).ToArray(), SelectedItem = current };
+            picker.SelectionChanged += (_, _) =>
+            {
+                if (picker.SelectedItem is string key)
+                {
+                    target.Map.SetLayerKey(number, key);
+                    target.Change(); Palette();
+                }
+            };
+            options.Children.Add(Pair(Text("Giữ cho lớp " + number), picker));
+        }
     }
     void Range(string label, double value, double min, double max, double step, Action<double> set, string suffix = "")
     {
@@ -257,12 +275,34 @@ internal sealed class ToolsPanel : Border
         else
         {
             var assign = ButtonOf("Gán lại  ·  " + n.Key); assign.Click += (_, _) => target.Focus(); options.Children.Add(assign);
-            Explain("F5 / F6 / F7 · Chuột trái, phải, giữa.");
+            Explain("F5 / F6 / F7 · Chuột trái, phải, giữa. Bấm X1 hoặc X2 để gán nút phụ.");
+            if (n.SourceId > 0)
+            {
+                var item = map.Items[n.SourceId - 1];
+                Explain(item.Category + "  ·  " + item.Label + (n.Disabled ? "  ·  Đang tắt" : ""));
+            }
+            var row = new UniformGrid { Columns = 3 };
+            var info = Text(map.LayerName(n.Layer), 12);
+            for (int layer = 0; layer <= 2; layer++)
+            {
+                int number = layer;
+                var button = ButtonOf(layer == 0 ? "Gốc" : "Lớp " + layer);
+                button.Click += (_, _) =>
+                {
+                    try { map.ToLayer(map.Nodes.IndexOf(target.Selected!), number); target.Change(); Details(); }
+                    catch (System.IO.InvalidDataException ex) { info.Text = ex.Message; }
+                };
+                row.Children.Add(button);
+            }
+            options.Children.Add(row); options.Children.Add(info);
+            if (n.Tool == "Repeat") Flag("Lặp tới khi nhả", n.UntilUp, v => { target.Replace(target.Selected! with { UntilUp = v }); Details(); });
+            if (n.Tool == "Tap" && !n.Together) Flag("Chạm một lần (24 ms)", n.Pulse, v => target.Replace(target.Selected! with { Pulse = v }));
+            if (n.Tool == "Tap" && !n.Pulse) Explain("Mặc định giữ chạm đến khi nhả phím.");
         }
         Range("Vị trí X", n.X * 100, 0, 100, .1, v => target.Replace(target.Selected! with { X = v / 100 }), "%");
         Range("Vị trí Y", n.Y * 100, 0, 100, .1, v => target.Replace(target.Selected! with { Y = v / 100 }), "%");
         if (n.Tool is "WASD" or "Moba") Range("Vùng chết của cần", map.Deadzone * 100, 0, 50, 1, v => { map.Deadzone = v / 100; target.Change(); }, "%");
-        if (n.Tool is "Repeat") Range("Số lần", n.Count, 2, 20, 1, v => target.Replace(target.Selected! with { Count = (int)v }));
+        if (n.Tool is "Repeat" && !n.UntilUp) Range("Số lần", n.Count, 2, 20, 1, v => target.Replace(target.Selected! with { Count = (int)v }));
         if (n.Tool is "Drag" or "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat") Range(n.Tool == "Repeat" ? "Khoảng lặp" : "Thời gian", n.Duration, 40, 1500, 10, v => target.Replace(target.Selected! with { Duration = (int)v }), " ms");
         if (n.Tool is not ("Sequence" or "Drag" or "Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");
         if (n.Targets != null) Targets(n);
