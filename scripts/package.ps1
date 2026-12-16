@@ -19,8 +19,8 @@ try {
         $original=Join-Path "$PWD/.cache/scrcpy-win64-v5.1" $file.Name
         if((Get-FileHash $file.FullName).Hash -ne (Get-FileHash $original).Hash){throw "Engine mismatch"}
     }
-    Copy-Item licenses $out -Recurse
-    Copy-Item README.md,THIRD-PARTY.md $out
+    Copy-Item licenses,docs $out -Recurse
+    Copy-Item README.md,THIRD-PARTY.md,AGENTS.md $out
     & "$PSScriptRoot/smoke.ps1" -AppPath "$out/BDuongStacks.exe"
     [IO.Compression.ZipFile]::CreateFromDirectory($out,"$dist/$base.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
     & $Iscc /Qp "/DVersion=$version" "/DPayload=$out" "/O$dist" "$PSScriptRoot/installer.iss"
