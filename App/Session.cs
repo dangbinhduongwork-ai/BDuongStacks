@@ -7,13 +7,14 @@ using System.Windows.Threading;
 
 namespace BDuongStacks;
 
-internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder);
+internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
+    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report)
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly CancellationTokenSource lifetime = new();
-    readonly List<double> responseTimes = [];
+    readonly TimingWindow responseTimes = new();
     TouchLink? link;
     Overlay? overlay;
     Process? video;
@@ -109,7 +110,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         Sample? latest = null;
         void Publish()
         {
-            report(new(plan, latest, size, temp, decoder));
+            report(new(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
+                link?.QueueDelay.Snapshot(), responseTimes.Snapshot()));
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
         void Line(object sender, DataReceivedEventArgs e)
@@ -190,9 +192,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                             overlay.RequestStop += Stop;
                             overlay.ResponseMeasured += ms =>
                             {
-                                if (responseTimes.Count >= 100) responseTimes.RemoveAt(0);
-                                responseTimes.Add(ms);
-                                note($"Gửi chạm → đổi màu ≈ {ms:0.#} ms · {Latency.Measure(responseTimes)}");
+                                responseTimes.Observe(ms);
+                                note($"Gửi chạm → đổi màu ≈ {ms:0.#} ms · {responseTimes.Snapshot()}");
                             };
                             overlay.Display(tw, th);
                         }

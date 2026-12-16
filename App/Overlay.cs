@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -214,7 +215,7 @@ internal partial class Overlay : Window
     {
         bool on = surface.Locked;
         clock?.Dispose(); clock = null;
-        frames.Clear();
+        frames.Clear(); motionStart = 0;
         if (clipped) { Unclip(0); clipped = false; }
         bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
         if (on)
@@ -226,8 +227,11 @@ internal partial class Overlay : Window
     }
     // A single dispatch can start ten contacts or move the stick from its center.
     // Send them in one write immediately, without waiting for a mouse frame.
+    internal readonly TimingWindow KeyTime = new(), MouseTime = new();
+    long motionStart;
     void DispatchKey(string key, bool down)
     {
+        long start = Stopwatch.GetTimestamp();
         if (!HasInputFocus)
         {
             if (!down) surface.Engine.Key(key, false);
@@ -237,6 +241,7 @@ internal partial class Overlay : Window
         try { surface.Engine.Key(key, down); }
         finally { batching = false; }
         SendBatch();
+        KeyTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
     void SendBatch()
     {
@@ -257,9 +262,13 @@ internal partial class Overlay : Window
     {
         if (!surface.Locked || !HasInputFocus) { surface.Release(); return; }
         batching = true; batchLength = 0;
+        long start = motionStart;
+        motionStart = 0;
         try { frames.Flush(surface.Engine); }
         finally { batching = false; }
+        bool sent = batchLength > 0;
         SendBatch();
+        if (sent && start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
     {
@@ -282,6 +291,7 @@ internal partial class Overlay : Window
     void AccumulateMotion(int dx, int dy)
     {
         if (dx == 0 && dy == 0) return;
+        if (motionStart == 0) motionStart = Stopwatch.GetTimestamp();
         frames.Add(dx, dy);
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
     }

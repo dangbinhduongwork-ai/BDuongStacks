@@ -108,7 +108,9 @@ internal static class Android
 internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
-    readonly Channel<byte[]> frames = Channel.CreateBounded<byte[]>(256);
+    readonly record struct Queued(byte[] Data, long At);
+    readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
+    internal readonly TimingWindow QueueDelay = new();
     readonly CancellationTokenSource life = new();
     TcpClient? socket;
     Process? server;
@@ -178,16 +180,22 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
             while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
             {
                 if (!pending.TryRead(out var first)) continue;
-                if (!pending.TryPeek(out _)) { await stream.WriteAsync(first, life.Token).ConfigureAwait(false); continue; }
-                // Drain only packets already in the queue. A key press never waits for a frame.
-                first.CopyTo(buffer, 0);
-                int length = first.Length;
-                while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
+                ReadOnlyMemory<byte> output = first.Data;
+                // Drain only packets already waiting. Time the oldest packet in each write.
+                if (pending.TryPeek(out _) && first.Data.Length <= buffer.Length)
                 {
-                    next.CopyTo(buffer, length);
-                    length += next.Length;
+                    first.Data.CopyTo(buffer, 0);
+                    int length = first.Data.Length;
+                    while (pending.TryPeek(out var peek) && length + peek.Data.Length <= buffer.Length && pending.TryRead(out var next))
+                    {
+                        next.Data.CopyTo(buffer, length);
+                        length += next.Data.Length;
+                    }
+                    output = buffer.AsMemory(0, length);
                 }
-                await stream.WriteAsync(buffer.AsMemory(0, length), life.Token).ConfigureAwait(false);
+                var wait = Stopwatch.GetElapsedTime(first.At);
+                await stream.WriteAsync(output, life.Token).ConfigureAwait(false);
+                QueueDelay.Observe(wait.TotalMilliseconds);
             }
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
@@ -197,7 +205,7 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
     {
         // Signal overload before filling the channel so teardown can enqueue all ten UPs.
         if (Volatile.Read(ref failed) != 0 && data is not [2, 1, ..]) return;
-        if (!frames.Writer.TryWrite(data) || frames.Reader.Count >= 240) Fail("Kênh cảm ứng bị nghẽn.");
+        if (!frames.Writer.TryWrite(new(data, Stopwatch.GetTimestamp())) || frames.Reader.Count >= 240) Fail("Kênh cảm ứng bị nghẽn.");
     }
     public async ValueTask DisposeAsync()
     {
