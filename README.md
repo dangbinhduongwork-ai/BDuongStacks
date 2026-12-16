@@ -4,6 +4,8 @@
 
 **[Tải bản thử nghiệm cho Windows](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases)** · [Kiến trúc](docs/ARCHITECTURE.md) · [Tình trạng kiểm thử](docs/STATUS.md) · [Thành phần mã nguồn mở](THIRD-PARTY.md)
 
+![Kết nối Android](docs/images/connect.png)
+
 ## Bắt đầu
 
 1. Chạy bản Setup cho người dùng hiện tại hoặc giải nén toàn bộ ZIP rồi mở BDuongStacks.exe. Để nguyên thư mục engine. Bản tự chạy đã gồm .NET Desktop và scrcpy. Bản Preview chưa ký số, có thể kiểm tra SHA-256 trên trang phát hành.
@@ -13,6 +15,8 @@
 5. Bấm **Bắt đầu chiếu**. Chuyển về trang **Theo dõi** để xem FPS, khung bỏ, độ phân giải, giải mã, nhiệt độ pin và lưu ảnh. Dùng **Xuất CSV** để lưu tối đa 21.600 mẫu gần nhất của phiên trước khi bắt đầu phiên kế tiếp. Tệp có thời gian UTC, FPS hiển thị, khung bỏ, trần FPS, kích thước ảnh, bitrate yêu cầu, codec và nhiệt độ pin. Khi ghi hình, video MKV nằm trong Videos/BDuongStacks. Dừng phiên trước khi đổi cấu hình.
 
 ## Bộ phím
+
+![Trình sửa bộ phím](docs/images/editor.png)
 
 - Mặc định chuột trái chạm hoặc kéo trực tiếp. Nhấn F1 để điều khiển góc nhìn bằng chuột và dùng các nút được gán. WASD điều khiển cần ảo. Kéo điểm điều khiển trùng vị trí nút cảm ứng trong game trước khi chơi.
 - F2 mở hoặc đóng chỉnh sửa ngay trên hình. Bấm vào chỗ trống rồi nhấn phím. Chọn điểm để đổi phím, kéo để di chuyển, chuột phải hoặc Delete để xóa. Trong chế độ sửa, F5/F6/F7 gán chuột trái/phải/giữa.
