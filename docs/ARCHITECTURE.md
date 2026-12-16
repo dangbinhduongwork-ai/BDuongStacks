@@ -152,3 +152,9 @@ Overlay.AccumulateMotion dùng cùng một mốc Stopwatch cho LookFrames.AddTim
 Core/FpsControls.cs giữ tỷ lệ chuột phải, từng lớp, phím chuyển bù DPI và hệ số đi bộ. Phím đổi bù DPI không can thiệp driver. Bộ lọc hai nhịp trong LookFrames luôn trả phần còn lại trước thao tác phím liên quan. Mất focus hủy mọi phần chuyển động. Core/PointTimers.cs dùng cùng đồng hồ Advance với cử chỉ. Khi nhả không có thời gian riêng, chạm 32 ms cho chế độ Release. Release toàn bộ xóa lịch hẹn, không giả lập nhả phím thật. Các sự kiện vẫn đi qua cửa sổ có focus.
 
 Ctrl hoặc Alt có thể được chọn làm phím giữ lớp, hai lớp cùng giữ ưu tiên lớp 2. Chọn nhiều nút bằng Shift và bấm. Layout.Paste kiểm tra bản sao trước khi cập nhật, giữ các liên kết trong nhóm, bỏ SourceId và cấp phím trống. Không sao chép D-pad, F1 và nút tắt. Khi di chuyển nhãn macro, giữ nguyên tọa độ thao tác trong macro. CFG xuất bỏ qua quy tắc chạm riêng.
+
+## v0.14.0 · Theo dõi FPS, độ trễ và tải máy
+
+Core/AndroidFrames.cs dùng thời điểm FrameCompleted của từng khung hợp lệ cùng cửa sổ. FramePacing bỏ qua khoảng cắt bởi hàng lỗi, tính 1% Low bằng 1000 chia cho trung bình của 1% khoảng dài nhất theo ms, làm tròn số khoảng lên. Tối thiểu 100 khoảng, giữ tối đa 120 khung. Không lưu mốc thời gian thô. Không suy ra 1% Low từ log FPS mỗi giây.
+
+App/PcSampler.cs chạy ngoài luồng giao diện, đọc mức CPU hai tiến trình theo số bộ xử lý logic và bộ đếm Windows PDH của GPU. Cộng đúng hai PID trên cùng engine rồi lấy giá trị cao nhất, bỏ qua giá trị thiếu. Với bài so sánh, lấy trung bình các mẫu tải trong 5 giây cuối mỗi lượt. Thu thập không cần quyền quản trị. Phiên chiếu dùng cửa sổ tối đa 60 mẫu sau mỗi lần nhận kích thước mới. Dữ liệu CSV khứ hồi là giá trị gần nhất có thể lặp trên nhiều dòng. Đọc usb_age_seconds để xác định tuổi mẫu. Khi chọn đo trong phiên, chỉ khởi chạy probe mới lúc overlay rảnh. Hủy khi phiên kết thúc. Mỗi luồng mới đặt lại bộ đếm thời gian hàng đợi và đổi màu.

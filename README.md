@@ -6,6 +6,14 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.14.0 · Theo dõi FPS, độ trễ và tải máy
+
+- Trang **Theo dõi** hiển thị FPS trung bình, p10 của các mẫu FPS theo giây, số và tỷ lệ khung bỏ, thay đổi nhiệt độ pin trong tối đa 60 mẫu gần nhất. Số liệu được tách theo luồng khi đổi cấu hình hay kết nối lại.
+- Đo CPU và GPU của BDuongStacks cùng scrcpy trong phiên chiếu, bài đo codec và từng lượt so sánh hiệu ứng. GPU hiển thị mức sử dụng cao nhất giữa các bộ phận xử lý GPU có dữ liệu. Nếu thiếu bộ đếm, ứng dụng hiện dấu gạch ngang.
+- Có thể bật **Đo thêm khứ hồi USB khi rảnh tay** để lấy 31 mẫu trong mỗi lượt cách nhau ít nhất 30 giây. Tùy chọn này mặc định tắt. Bài tự đo khi cắm máy vẫn có phép đo khứ hồi riêng. CSV bổ sung các cột CPU, GPU, khứ hồi và tuổi mẫu USB.
+- Khi Android cung cấp dữ liệu từng khung HWUI, báo cáo thêm thời gian giữa các lần hoàn tất khung, trung vị, p95, khoảng dài nhất và 1% Low khi có từ 100 khoảng. Chỉ số này mô tả giao diện Android. FPS hiển thị trên PC và FPS trong game cần đánh giá riêng.
+- Xem độ trễ xử lý phím, lia chuột và hàng đợi. Dùng **Ctrl + Shift + L** trên vùng tĩnh rồi bấm để ước tính thời gian từ gửi chạm tới đổi màu. Ứng dụng nhắc số lần còn thiếu để có 30 mẫu.
+
 ## v0.13.0 · Điều khiển FPS và chỉnh nhóm phím
 
 - Trong **Bộ phím** hoặc F2, chỉnh F1 để xem đồ thị tăng tốc, đặt hệ số khi giữ chuột phải hoặc lớp 1, 2 và chọn phím chuyển giữa hai mức bù DPI. Mức bù chỉ áp dụng trong phần mềm. Làm mượt mặc định tắt, có thể chia một phần chuyển động sang nhịp tiếp theo.

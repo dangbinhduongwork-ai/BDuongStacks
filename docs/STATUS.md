@@ -1,4 +1,10 @@
-# Bàn giao v0.13.0 · 17/12/2026
+# Bàn giao v0.14.0 · 17/12/2026
+
+- v0.12.1 và v0.13.0 đã xác minh tải Setup và ZIP qua --verify-latest. v0.14.0 bổ sung thống kê 60 mẫu, 1% Low có điều kiện cho HWUI, CPU/GPU, khứ hồi USB khi rảnh và CSV mở rộng. Không dùng số liệu HWUI để khẳng định FPS của game.
+- Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 534 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Kiểm tra giao diện dữ liệu mẫu, CPU, bộ đếm GPU, 31 mẫu echo qua cầu thử, đọc hình scrcpy, 4 lượt hiệu ứng và nhả toàn bộ điểm. Phát hành theo RELEASE.md.
+- Chưa có dữ liệu điện thoại thật trong đợt phát triển. Cần đối chiếu báo cáo cùng RunId, so v0.12.0 và v0.14.0 trên cùng thiết bị, thử 30–60 phút, so camera tốc độ cao với ước tính đổi màu. Tiếp theo chỉ hiệu chỉnh ngưỡng Auto khi có dữ liệu đủ.
+
+## Lịch sử v0.13.0
 
 - Bổ sung thời gian từng điểm, lớp giữ Ctrl/Shift/Alt, bù DPI thứ hai, đi bộ, độ nhạy theo lớp, đồ thị, bộ lọc tùy chọn, chỉnh nhiều nút và kiểm tra trước khi lưu. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 523 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Đã kiểm tra Ctrl qua cửa sổ thật với cầu thử, thời gian chạm, đổi DPI, làm mượt và nhả khi mất focus. Đã xác minh --verify-latest v0.12.1.
 - Tiếp theo bổ sung số liệu tải máy và nhịp khung hình. Cần kiểm tra trên Android thật, nhất là giữ nhiều nút và phím Alt ở các bố cục bàn phím khác nhau. Quy trình phát hành theo RELEASE.md.

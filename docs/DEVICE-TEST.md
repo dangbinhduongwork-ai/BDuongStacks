@@ -61,3 +61,7 @@ Dùng cùng một khoảng rê tay ở 800 và 1600 DPI. Giữ DPI gốc 800 và
 ## Từ v0.13.0
 
 Tạo nhóm ba điểm cho X2, lần lượt chạm theo phím, chạm 100 ms và chạm khi nhả. Thử nhấn đôi và giữ đủ lâu, mất focus và rút cáp giữa chừng. Khi giữ W, đổi đi bộ, đổi lớp và giữ chuột phải trong khi lia. Kiểm tra bù DPI, thử mức làm mượt 0 và 25%. Thử chọn nhóm, căn lưới, dán, hủy và lưu qua F2.
+
+## Từ v0.14.0
+
+Giữ nguyên tải và bối cảnh. Đối chiếu CPU và GPU của ứng dụng cùng scrcpy với Task Manager. So trước và sau khi bật đo USB trong phiên, chú ý usb_age_seconds và các khoảng giữ chuột. Đổi cấu hình để kiểm tra số liệu được đặt lại. So HWUI ở ứng dụng có và thiếu framestats. Kiểm tra giá trị 1% Low chỉ xuất hiện từ 100 khoảng liên tiếp hợp lệ trở lên. Đừng lấy khoảng HWUI thay cho nhịp hiển thị game. Đo 30 mẫu đổi màu với thao tác thật trên cùng nút. Dùng cùng RunId để ghép các báo cáo tự đo.
