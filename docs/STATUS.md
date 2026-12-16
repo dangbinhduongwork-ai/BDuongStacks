@@ -1,4 +1,10 @@
-# Bàn giao v0.10.2 · 16/12/2026
+# Bàn giao v0.11.0 · 16/12/2026
+
+- Có hiệu chỉnh DPI thủ công, đường cong tăng tốc, X/Y bước 0,01, tùy chọn giữ tâm và báo hết chỗ D-pad. Đã thêm chọn nhiều bộ CFG, sao lưu thư viện JSON, gắn ứng dụng và xuất CFG giới hạn.
+- Đã chạy Tests (446 kiểm tra), --cfg, dotnet format whitespace, build Release và smoke WPF gồm bộ chọn thư viện. Với mẫu riêng, 25 điều khiển cơ bản nhập lại được, bỏ qua 7 điểm tắt. Bốn script không chạy. Phiên bản trước đã qua --verify-latest v0.10.2. Quy trình phát hành theo RELEASE.md.
+- Chưa xác nhận nhập ngược bằng chính BlueStacks. Chưa có Android thật để đo. Tiếp theo là đánh giá codec và đề xuất cấu hình cụ thể từ bài đo chuyên sâu.
+
+## Lịch sử v0.10.2
 
 - Đã tối ưu gói chạm, thêm khôi phục kết nối và tiếp tục tải cập nhật. Chạy dotnet format whitespace, build Release --warnaserror, Tests (429 kiểm tra), --cfg và scripts/integration.ps1. Xác nhận xoay, rớt luồng, mở lại phiên trắng và nhả đa điểm bằng scrcpy với dữ liệu tổng hợp.
 - Tái hiện delta hai trục ở 2.000, 4.000 và 8.000 Hz với nhịp 60, 90 và 120. Đây là kiểm thử số học. Cần chuột tốc độ cao và điện thoại thật để đo độ trễ, FPS, nhiệt và cắm lại USB. Quy trình phát hành theo RELEASE.md.

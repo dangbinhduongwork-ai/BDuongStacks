@@ -43,3 +43,7 @@ Khi so đối thủ phải giữ nguyên điện thoại, game, cảnh, cáp, m�
 ## Từ v0.10.2
 
 Giữ hai hướng, lia rồi xoay màn hình. Với phiên không ghi, rút cáp rồi cắm lại cùng điện thoại trong 20 giây. Kiểm tra cửa sổ mới không còn phím giữ hoặc macro cũ. Thử Dừng chiếu khi chờ, cắm thiết bị khác và thử ngắt lần hai. Đo trên chuột 2.000–8.000 Hz thật nếu có.
+
+## Từ v0.11.0
+
+Dùng cùng một khoảng rê tay ở 800 và 1600 DPI. Giữ DPI gốc 800 và đổi DPI chuột tương ứng. Thử lia chậm khi bật và tắt tăng tốc. Đổi hướng A/D nhanh, kiểm tra vị trí trung tâm và trường hợp đang giữ 10 điểm chạm. Lưu, khởi động lại rồi kiểm tra cả trình sửa F2. Thử xuất trên bản sao CFG, kiểm tra bằng BlueStacks trên máy phù hợp. Không dùng tệp CFG để thay bản sao lưu JSON.

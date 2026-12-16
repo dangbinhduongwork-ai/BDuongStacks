@@ -129,3 +129,9 @@ Overlay.DrainLook chuyển delta đang chờ vào cùng lô trước cạnh nh�
 TouchLink thuê vùng nhớ từ ArrayPool cho gói chạm, giữ Length riêng để tránh gửi vượt dữ liệu thực và trả mảng sau khi ghi hoặc loại bỏ. Overlay chỉ gọi Schedule khi bắt đầu tích lũy delta. Session tách các lượt Connected bằng generation, chỉ nối lại một lần khi video đã mở và mã thoát 2. Chỉ nhận cùng Device trực tuyến và đọc lại Phone. Stop hủy thời gian chờ. Mã lỗi codec và dừng chủ động không kích hoạt nối lại.
 
 UpdateClient lưu phần dở theo phiên bản, tên tệp và hash lấy từ bảng có chữ ký. Yêu cầu Range sau byte đã lưu, kiểm tra Content-Range, ghi lại từ đầu khi nhận 200 thay vì 206. Nếu số liệu sai, từ chối và xóa tệp hỏng. Không mở phần chưa xác minh.
+
+## v0.11.0 · Hiệu chỉnh chuột và thư viện bộ phím
+
+TouchEngine nhân delta hai trục với ReferenceDpi / MouseDpi trước khi tính tốc độ. Hệ số tăng là 1 + Boost × t mũ Curve với t giới hạn từ 0 tới 1. Độ nhạy từng trục áp dụng sau đó. Mặc định 800/800, Curve 1 và Boost 0. KeepPadCenter giữ ID khi tổng vector các phím bằng 0 mà vẫn giữ hướng. Không thay đổi Release khi mất focus.
+
+SchemeFile xử lý tệp đơn và danh sách từ ControlSchemes hoặc BDuongStacks/Layouts/1. Tối đa 128 bộ và 8 MB mỗi tệp. Đọc trước, xem lại CFG theo từng bộ, kiểm tra các bản sao trước khi thêm. Sao lưu không chứa AppMaps hay tùy chọn thiết bị. ExportCfg tạo CFG giới hạn, chỉ nhận các trường cơ bản, kiểm tra lại từng nút bằng trình nhập nội bộ. Script CFG chỉ là văn bản trong phần xem lại.

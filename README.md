@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.11.0 · Hiệu chỉnh chuột và thư viện bộ phím
+
+- Trong **Bộ phím**, chọn điểm F1 và mở tùy chỉnh. Bấm vào số để nhập độ nhạy X/Y đến 0,01, DPI gốc, DPI chuột hiện tại và đường cong tăng tốc. Hai mức DPI bằng nhau giữ hành vi cũ. Bản này không tự đọc DPI phần cứng.
+- **Giữ tâm khi ngược hướng** giữ cùng một điểm chạm khi đổi nhanh A sang D hoặc W sang S. Tắt tùy chọn này để nhả cần khi hai phím triệt tiêu nhau. D-pad báo thiếu chỗ khi đã giữ cả 10 điểm.
+- **Nhập** cho chọn nhiều bộ trong CFG. Bản sao có tên riêng và không ghi đè bộ đã có. **Xuất** cho chọn JSON đầy đủ hoặc CFG cơ bản. CFG chỉ chuyển Tap, TapRepeat, Dpad và Pan phù hợp trên lớp gốc. Xem cảnh báo trước khi lưu. Không chuyển nhóm đa điểm, nút tắt, macro, script, lớp phụ hoặc hiệu chỉnh DPI.
+- Trong menu **•••**, có thể gắn bộ với ứng dụng đang mở trên điện thoại và sao lưu cả thư viện JSON. Tệp sao lưu chứa các bộ phím, không kèm thông tin thiết bị hay liên kết ứng dụng.
+
 ## v0.10.2 · Chuột tần số cao và khôi phục kết nối
 
 - Gộp chuyển động chuột theo nhịp phiên chiếu, tái sử dụng bộ nhớ cho các gói chạm và giữ đúng thứ tự thao tác khi lia rồi bấm.
