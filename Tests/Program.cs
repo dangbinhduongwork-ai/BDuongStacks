@@ -728,4 +728,11 @@ foreach (var padKeys in new[] { new[] { "W", "A", "S", "D" }, new[] { "I", "J", 
 var noStick = new TouchEngine(new Layout{Nodes = [new("W",.2,.3),new("Look",.6,.5)]}, _=>{});
 noStick.Key("W",true); noStick.ReleaseForLookToggle(); noStick.Key("W",true);
 Check(noStick.Count == 1, "standalone W is never retained as a stick");
+var inGame = new MonitorPolicy();
+for (int i=0; i<8; i++) inGame.Observe(new(80,40), 35, TimeSpan.FromMinutes(1), 120);
+Check(inGame.DeferRestart(true,true,120) && !inGame.DeferRestart(true,false,120) && !inGame.DeferRestart(false,true,120),
+    "defer overload while playing only");
+Check(inGame.Observe(new(119,0),35,TimeSpan.FromMinutes(1),120)==null, "discard stale overload after unlock");
+for (int i=0; i<15; i++) inGame.Observe(new(120,0), 45, TimeSpan.FromMinutes(1),120);
+Check(!inGame.DeferRestart(true,true,120) && inGame.ThermalLimit,"thermal response takes priority over F1");
 Console.WriteLine($"PASS · {checks} assertions");

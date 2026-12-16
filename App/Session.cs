@@ -104,7 +104,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         using var p = Android.Start("scrcpy", plan.Arguments(device.Serial, o, path));
         video = p;
         tw = th = 0; size = decoder = lastError = "";
-        bool visible = false;
+        bool visible = false, warned = false;
         var watch = Stopwatch.StartNew();
         var policy = new MonitorPolicy();
         Sample? latest = null;
@@ -139,6 +139,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps);
+                // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
+                if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps))
+                {
+                    if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
+                    return;
+                }
+                warned = false;
                 if (reason == null)
                 {
                     if (!recovered && policy.CanRecover)
@@ -147,8 +154,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         if (upper.Fps > plan.Fps)
                         {
                             recovered = true;
-                            int higher = plan.Fps switch { 30 => 45, 45 => 60, 60 => 90, _ => 120 };
-                            next = Plan.Pick(phone with { BatteryC = temp }, o with { Fps = Math.Min(higher, upper.Fps) });
+                            next = plan.Recover(phone with { BatteryC = temp }, o);
                             prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
                             save();
                             note($"Thiết bị ổn định. Thử lại {next.Fps} FPS, video sẽ mở lại.");
@@ -156,13 +162,16 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     }
                     return;
                 }
-                next = plan.Lower(o);
-                if (reason.StartsWith("Bỏ"))
+                bool thermal = policy.ThermalLimit && plan.Fps > 60;
+                next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
+                if (!thermal && next.Fps < plan.Fps)
                 {
                     prefs.Options = prefs.Options with { Learned = next.Fps };
                     save();
                 }
-                note($"{reason}. Đang khởi động lại video ở {next.Fps} FPS.");
+                string target = next.Fps == plan.Fps ? $"giảm cạnh dài xuống {next.Size} px, giữ trần {next.Fps} FPS" :
+                    $"giảm trần xuống {next.Fps} FPS";
+                note($"{reason}. Auto sẽ {target} và mở lại video.");
             });
         }
         p.OutputDataReceived += Line;

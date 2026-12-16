@@ -103,6 +103,8 @@ public class MonitorPolicy
     int bad, hot, stable;
     public bool CanRecover => stable >= 90;
     public bool ThermalLimit => hot >= 15;
+    public bool DeferRestart(bool game, bool busy, int cap) =>
+        game && busy && !(ThermalLimit && cap > 60);
     public void Reset() => bad = hot = stable = 0;
     public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap)
     {
