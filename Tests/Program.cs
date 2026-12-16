@@ -226,5 +226,13 @@ try
     Check(store.Load("a").Options.Learned == 0 && Directory.GetFiles(folder, "*.bak").Length == 1, "corrupt profile backup");
 }
 finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+var latency = Latency.Measure([double.NaN, 1, 2, 3, -4, 4, 5, 6, double.PositiveInfinity]);
+Check(latency == new Latency(6, 3.5, 6) && Latency.Measure([]) == null, "median and nearest-rank p95");
+Check(Latency.Measure(Enumerable.Range(1, 100).Select(n => (double)n))!.P95 == 95, "latency p95");
+var bench = Benchmark.From(new("demo", "demo", "device"), target, "1920x864", TimeSpan.FromSeconds(15),
+    Enumerable.Repeat(new Sample(70, 2), 14), latency, true);
+Check(bench.Completed && bench.MeanFps == 70 && bench.Skipped == 28 && !bench.Summary().Contains("demo"), "measured FPS and no serial");
+Check(Benchmark.From(new("test", "Test", "device"), target, "—", TimeSpan.FromSeconds(1), [], null, false)
+    is { Completed: false, MeanFps: null }, "no invented measurements");
 await UpdateChecks.Run(Check);
 Console.WriteLine($"PASS · {checks} assertions");
