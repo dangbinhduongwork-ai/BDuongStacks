@@ -9,7 +9,7 @@ using BDuong;
 
 namespace BDuongStacks;
 
-internal class Overlay : Window
+internal partial class Overlay : Window
 {
     [StructLayout(LayoutKind.Sequential)] struct RectI { public int L, T, R, B; }
     [StructLayout(LayoutKind.Sequential)] struct XY { public int X, Y; }
@@ -54,9 +54,9 @@ internal class Overlay : Window
     string message = "", metrics = "";
     public event Action? RequestStop;
 
-    public Overlay(nint target, Phone device, Layout layout, TouchLink channel, bool fill, Action save)
+    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save)
     {
-        video = target; phone = device; link = channel; stretch = fill;
+        profiles=prefs;persist=save;video = target; phone = device; link = channel; stretch = fill;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         ResizeMode = ResizeMode.NoResize;
@@ -64,12 +64,12 @@ internal class Overlay : Window
         Background = Brushes.Transparent;
         Width = 10; Height = 10;
         Title = "BDuongStacks • Điều khiển";
-        host.Children.Add(surface); host.Children.Add(badge);
+        host.Children.Add(surface); host.Children.Add(badge);AddRail();
         Content = host;
         var interop = new WindowInteropHelper(this) { Owner = target };
         handle = interop.EnsureHandle();
         HwndSource.FromHwnd(handle)?.AddHook(Raw);
-        surface.Load(layout, false);
+        surface.Load(prefs.Active, false);
         surface.Changed += save;
         surface.Note += Notify;
         surface.LockChanged += Lock;
@@ -115,6 +115,7 @@ internal class Overlay : Window
         wasActive = fg == video;
         if (surface.Locked && fg == handle) SetCursorPos(p.X + w / 2, p.Y + h / 2);
         if (ending) return;
+        rail.Visibility=hidden||surface.Locked||surface.Editing?Visibility.Collapsed:Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :
             hidden ? "" : metrics + (surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   F2 sửa");
@@ -126,14 +127,16 @@ internal class Overlay : Window
     void Shortcut(object sender, KeyEventArgs e)
     {
         if (e.IsRepeat) return;
+        if(EditorChord(e)){TogglePanel();e.Handled=true;return;}
+        if(e.Key==Key.Q && Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift)){NextProfile();e.Handled=true;return;}
         switch (e.Key)
         {
             case Key.F1: surface.ToggleLook(); break;
-            case Key.F2: surface.Edit(!surface.Editing); until = DateTime.MinValue; break;
+            case Key.F2: TogglePanel(); break;
             case Key.F3: hidden = !hidden; surface.Labels = !hidden; surface.Redraw(); until = DateTime.MinValue; break;
             case Key.F11: Full(); break;
             case Key.Escape:
-                if (surface.Editing) surface.Edit(false);
+                if (surface.Editing) ClosePanel(false);
                 else if (surface.Locked) surface.ToggleLook();
                 else if (fullscreen) Full();
                 else { link.Queue(Back(0)); link.Queue(Back(1)); }
@@ -185,6 +188,7 @@ internal class Overlay : Window
     {
         if (ending) return;
         ending = true;
+        ClosePanel(true);
         tracker.Stop();
         surface.Release();
         if (fullscreen) Full();
