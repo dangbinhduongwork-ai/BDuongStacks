@@ -1,0 +1,185 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using BDuong;
+
+namespace BDuongStacks;
+
+internal class Overlay:Window
+{
+    [StructLayout(LayoutKind.Sequential)] struct RectI { public int L,T,R,B; }
+    [StructLayout(LayoutKind.Sequential)] struct XY { public int X,Y; }
+    [StructLayout(LayoutKind.Sequential)] struct RawDevice { public ushort Page,Usage; public uint Flags; public nint Target; }
+    [StructLayout(LayoutKind.Sequential)] struct Monitor { public int Size; public RectI Bounds,Work; public int Flags; }
+    [DllImport("user32")] static extern bool GetClientRect(nint hwnd,out RectI r);
+    [DllImport("user32")] static extern bool GetWindowRect(nint hwnd,out RectI r);
+    [DllImport("user32")] static extern bool ClientToScreen(nint hwnd,ref XY p);
+    [DllImport("user32")] static extern bool SetWindowPos(nint hwnd,nint after,int x,int y,int w,int h,uint flags);
+    [DllImport("user32")] static extern nint GetForegroundWindow();
+    [DllImport("user32")] static extern bool IsIconic(nint hwnd);
+    [DllImport("user32")] static extern bool RegisterRawInputDevices(RawDevice[] devices,uint count,int size);
+    [DllImport("user32")] static extern uint GetRawInputData(nint raw,uint command,byte[] data,ref uint size,uint header);
+    [DllImport("user32")] static extern bool SetCursorPos(int x,int y);
+    [DllImport("user32")] static extern int GetWindowLongW(nint hwnd,int index);
+    [DllImport("user32")] static extern int SetWindowLongW(nint hwnd,int index,int value);
+    [DllImport("user32")] static extern nint MonitorFromWindow(nint hwnd,uint flags);
+    [DllImport("user32")] static extern bool GetMonitorInfoW(nint monitor,ref Monitor data);
+    readonly nint video, handle;
+    readonly Surface surface=new();
+    readonly DispatcherTimer tracker=new(){Interval=TimeSpan.FromMilliseconds(33)};
+    readonly TextBlock badge=new(){Foreground=Brushes.White,FontSize=12,Padding=new Thickness(10,5,10,5),
+        Background=new SolidColorBrush(Color.FromArgb(205,14,23,36)),HorizontalAlignment=HorizontalAlignment.Left,
+        VerticalAlignment=VerticalAlignment.Top,IsHitTestVisible=false,TextWrapping=TextWrapping.Wrap};
+    readonly Grid host=new();
+    readonly Phone phone;
+    readonly TouchLink link;
+    readonly bool stretch;
+    readonly byte[] rawData=new byte[64];
+    int width,height,style;
+    RectI original,last;
+    bool fullscreen,hidden,ending,wasActive;
+    DateTime until;
+    string message="",metrics="";
+    public event Action? RequestStop;
+
+    public Overlay(nint target,Phone device,Layout layout,TouchLink channel,bool fill,Action save)
+    {
+        video=target;phone=device;link=channel;stretch=fill;
+        WindowStyle=WindowStyle.None;
+        AllowsTransparency=true;
+        ResizeMode=ResizeMode.NoResize;
+        ShowInTaskbar=false;
+        Background=Brushes.Transparent;
+        Width=10;Height=10;
+        Title="BDuongStacks • Điều khiển";
+        host.Children.Add(surface);host.Children.Add(badge);
+        Content=host;
+        var interop=new WindowInteropHelper(this){Owner=target};
+        handle=interop.EnsureHandle();
+        HwndSource.FromHwnd(handle)?.AddHook(Raw);
+        surface.Load(layout,false);
+        surface.Changed+=save;
+        surface.Note+=Notify;
+        surface.LockChanged+=Lock;
+        surface.Send+=c=>{if(width>0)link.Queue(c.Packet(width,height));};
+        Deactivated+=(_,_)=>surface.Release();
+        Activated+=(_,_)=>surface.Focus();
+        PreviewKeyDown+=Shortcut;
+        tracker.Tick+=(_,_)=>Follow();
+        Closing+=(_,e)=>{if(!ending){e.Cancel=true;Dispatcher.BeginInvoke(()=>RequestStop?.Invoke());}};
+        Closed+=(_,_)=>{tracker.Stop();surface.Release();};
+        Notify("F1 khóa chuột  ·  F2 sửa phím  ·  F3 ẩn HUD  ·  F11 toàn màn hình");
+    }
+
+    public void Display(int w,int h)
+    {
+        surface.Release();
+        (width,height)=phone.Oriented(w,h);
+        if(width==0)return;
+        last=default;
+        Follow();
+        if(!IsVisible){Show();Activate();surface.Focus();tracker.Start();}
+    }
+    void Follow()
+    {
+        if(ending || width==0 || !GetClientRect(video,out var r) || IsIconic(video))return;
+        XY p=new();
+        if(!ClientToScreen(video,ref p))return;
+        int w=r.R,h=r.B;
+        if(w<=0||h<=0)return;
+        if(!stretch)
+        {
+            double factor=Math.Min(w/(double)width,h/(double)height);
+            int a=(int)Math.Round(width*factor),b=(int)Math.Round(height*factor);
+            p.X+=(w-a)/2;p.Y+=(h-b)/2;w=a;h=b;
+        }
+        if(last.L!=p.X || last.T!=p.Y || last.R!=w || last.B!=h)
+        {
+            last=new(){L=p.X,T=p.Y,R=w,B=h};
+            SetWindowPos(handle,0,p.X,p.Y,w,h,0x14);
+        }
+        var fg=GetForegroundWindow();
+        if(fg==video && !wasActive) Activate();
+        wasActive=fg==video;
+        if(surface.Locked && fg==handle) SetCursorPos(p.X+w/2,p.Y+h/2);
+        if(ending)return;
+        var text=DateTime.UtcNow<until?message:surface.Editing?
+            "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu":
+            hidden?"":metrics+(surface.Locked?"   •   F1 mở chuột":"   •   F1 khóa chuột   F2 sửa");
+        if(badge.Text!=text){badge.Text=text;badge.Visibility=text==""?Visibility.Collapsed:Visibility.Visible;}
+    }
+
+    public void Stats(string value)=>metrics=value;
+    void Notify(string value){message=value;until=DateTime.UtcNow.AddSeconds(4);}
+    void Shortcut(object sender,KeyEventArgs e)
+    {
+        if(e.IsRepeat)return;
+        switch(e.Key)
+        {
+            case Key.F1:surface.ToggleLook();break;
+            case Key.F2:surface.Edit(!surface.Editing);until=DateTime.MinValue;break;
+            case Key.F3:hidden=!hidden;surface.Labels=!hidden;surface.Redraw();until=DateTime.MinValue;break;
+            case Key.F11:Full();break;
+            case Key.Escape:
+                if(surface.Editing)surface.Edit(false);
+                else if(surface.Locked)surface.ToggleLook();
+                else if(fullscreen)Full();
+                else {link.Queue(Back(0));link.Queue(Back(1));}
+                break;
+            default:return;
+        }
+        e.Handled=true;
+    }
+    static byte[] Back(byte action)=>[0,action,0,0,0,4,0,0,0,0,0,0,0,0];
+    void Lock()
+    {
+        bool on=surface.Locked;
+        if(!RegisterRawInputDevices([new(){Page=1,Usage=2,Flags=on?0u:1u,Target=on?handle:0}],1,Marshal.SizeOf<RawDevice>()) && on)
+        {
+            surface.Release();
+            Notify("Không bật được Raw Input.");
+        }
+        surface.Redraw();
+    }
+    nint Raw(nint h,int message,nint w,nint data,ref bool handled)
+    {
+        // x64 RAWINPUTHEADER = 24 bytes; RAWMOUSE.lLastX and lLastY are at offsets 12 and 16.
+        if(message==0xff && surface.Locked && IsActive && GetForegroundWindow()==handle)
+        {
+            uint n=(uint)rawData.Length;
+            uint got=GetRawInputData(data,0x10000003,rawData,ref n,24);
+            if(got is >=48 and <=64 && BitConverter.ToInt32(rawData)==0 && (rawData[24]&1)==0)
+                surface.Engine.Look(BitConverter.ToInt32(rawData,36)/1920d,BitConverter.ToInt32(rawData,40)/1080d);
+        }
+        return 0;
+    }
+    void Full()
+    {
+        RectI bounds;
+        if(!fullscreen)
+        {
+            Monitor m=new(){Size=Marshal.SizeOf<Monitor>()};
+            if(!GetMonitorInfoW(MonitorFromWindow(video,2),ref m)||!GetWindowRect(video,out original))return;
+            bounds=m.Bounds;
+            style=GetWindowLongW(video,-16);
+            SetWindowLongW(video,-16,style&~0x00CF0000);
+        }
+        else {bounds=original;SetWindowLongW(video,-16,style);}
+        SetWindowPos(video,0,bounds.L,bounds.T,bounds.R-bounds.L,bounds.B-bounds.T,0x34);
+        fullscreen=!fullscreen;
+        Follow();
+    }
+    public void Finish()
+    {
+        if(ending)return;
+        ending=true;
+        tracker.Stop();
+        surface.Release();
+        if(fullscreen)Full();
+        Close();
+    }
+}
