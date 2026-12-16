@@ -1105,4 +1105,27 @@ try
     Check(!File.Exists(savedPath), "clear current game archive");
 }
 finally { if (Directory.Exists(archiveRoot)) Directory.Delete(archiveRoot, true); }
+var dockOptions = gameOptions with { Integrated = true, VideoBuffer = 8 };
+var dock = PlayerMode.Pick(dockOptions);
+Check(dock == new PlayerMode(true, 8) && PlayerMode.Pick(gameOptions) == default, "opt-in player");
+Check(PlayerMode.Pick(dockOptions with { VideoBuffer = 2000 }).BufferMs == 0, "buffer allowlist");
+Check(PlayerMode.Pick(dockOptions, false) == default && PlayerMode.Pick(dockOptions with { Record = true }) == default &&
+    PlayerMode.Pick(dockOptions with { Uhid = true }) == default && PlayerMode.Pick(dockOptions with { Mapped = false }) == default, "classic fallback");
+foreach (bool stretchVideo in new[] { true, false })
+{
+    var opt = dockOptions with { Stretch = stretchVideo };
+    var flags = dock.Launch(stablePlan, "fixture", opt, null);
+    Check(flags.Contains("--render-driver=direct3d11") && flags.Contains("--video-buffer=8") &&
+        flags.Count(f => f == "--no-window-aspect-ratio-lock") == 1, "integrated driver, buffer and aspect");
+    Check(default(PlayerMode).Launch(stablePlan, "fixture", opt, null).SequenceEqual(stablePlan.Arguments("fixture", opt, null)) &&
+        dock.Launch(stablePlan, "fixture", opt, "a.mkv").SequenceEqual(stablePlan.Arguments("fixture", opt, "a.mkv")), "preserve standalone args");
+}
+Check(PlayPolicy.Choose(phone, dockOptions, playRuns, nowHistory).Settings == dockOptions, "keep classic data separate");
+var dockRuns = playRuns.Select(r => r with { Mode = dock }).ToArray();
+Check(Plan.Pick(phone, PlayPolicy.Choose(phone, dockOptions, dockRuns, nowHistory).Settings) == stablePlan &&
+    PlayPolicy.Choose(phone, dockOptions with { VideoBuffer = 0 }, dockRuns, nowHistory).Settings.Suggestion == null, "learn within one buffer");
+Check(FrameArea.Fit(0, 1, 100, 100, false) == default && FrameArea.Fit(1919, 1080, 0, 1, true) == default, "empty surfaces");
+Check(FrameArea.Fit(1000, 900, 480, 240, false) == new FrameArea(0, 200, 1000, 500) &&
+    FrameArea.Fit(1001, 800, 240, 480, false) == new FrameArea(300, 0, 400, 800) &&
+    FrameArea.Fit(1000, 900, 480, 240, true) == new FrameArea(0, 0, 1000, 900), "letterbox, portrait and stretch");
 Console.WriteLine($"PASS · {checks} assertions");

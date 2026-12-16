@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace BDuong;
 
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
-    string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response)
+    string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
     [JsonIgnore]
     public bool Useful => SessionId != Guid.Empty && Device != null && Video != null && Stats != null &&
@@ -17,7 +17,7 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         Stats.P10Fps >= .8 * Video.Fps && Stats.LossPercent <= 2;
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
-    public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps";
+    public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
     public string Summary() => $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
         (Response is { Count: >= 30 } r ? $" · chạm đến đổi màu p95 {r.P95:0.#} ms" : "");
@@ -44,7 +44,8 @@ public static class PlayPolicy
         if (!o.UseHistory || o.Record || !o.FpsGame || o.Fps != 0 || !PerformanceStudy.Cool(phone.BatteryC))
             return (o, "");
         var requested = Plan.Pick(phone, o);
-        var rows = history.Where(r => r.Matches(phone, o.MonitorHz) && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
+        var mode = PlayerMode.Pick(o);
+        var rows = history.Where(r => r.Mode == mode && r.Matches(phone, o.MonitorHz) && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
                 (measured == null || r.Ended > measured) && r.Video.Hardware == requested.Hardware &&
                 r.Video.Audio == requested.Audio && PerformanceStudy.Cool(r.PeakC))
             .OrderByDescending(r => r.Ended).DistinctBy(r => (r.SessionId, r.Video)).ToArray();

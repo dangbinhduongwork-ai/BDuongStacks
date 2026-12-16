@@ -6,6 +6,8 @@ public record Options
     public int Fps { get; init; } // 0 = adaptive
     public bool UseHistory { get; init; } = true;
     public bool LimitDisplay { get; init; }
+    public bool Integrated { get; init; }
+    public int VideoBuffer { get; init; }
     public bool Competition { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public int MonitorHz { get; init; }
