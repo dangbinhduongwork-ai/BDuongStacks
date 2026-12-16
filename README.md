@@ -18,23 +18,37 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 4. Trong **Hình và tiếng**, dùng Auto để ưu tiên 120 FPS. Chọn 120 thủ công để giữ trần này, không tự hạ theo tải. Để H.264 và giải mã GPU mặc định cho lần thử đầu.
 5. Bấm **Bắt đầu chiếu**. Chuyển về trang **Theo dõi** để xem FPS, khung bỏ, độ phân giải, giải mã, nhiệt độ pin và lưu ảnh. Dùng **Xuất CSV** để lưu tối đa 21.600 mẫu gần nhất của phiên trước khi bắt đầu phiên kế tiếp. Tệp có thời gian UTC, FPS hiển thị, khung bỏ, trần FPS, kích thước ảnh, bitrate yêu cầu, codec và nhiệt độ pin. Khi ghi hình, video MKV nằm trong Videos/BDuongStacks. Dừng phiên trước khi đổi cấu hình.
 
+## Chọn cách điều khiển
+
+Trước khi chiếu, mở **Hình và tiếng → Điều khiển**.
+
+| Chế độ | Khi nên dùng |
+| --- | --- |
+| Bộ phím BDuongStacks | Game dùng cảm ứng. Hỗ trợ đa điểm, chỉnh trực tiếp, tự đổi bộ phím và gõ chữ. |
+| scrcpy gốc | Điều khiển Android thông thường và dùng phím tắt của scrcpy. |
+| UHID | Ứng dụng nhận [bàn phím](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/keyboard.md) và [chuột ngoài](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/mouse.md). Nhấn Alt để thả hoặc bắt chuột. Cần thiết bị hỗ trợ UHID, có thể phải chỉnh bố cục bàn phím vật lý trong Android. |
+
+Hai chế độ scrcpy dùng trực tiếp cửa sổ video. Các phím tắt dưới đây dành cho chế độ Bộ phím BDuongStacks.
+
 ## Bộ phím
 
 ![Trình sửa bộ phím](docs/images/editor.png)
 
 - Mặc định chuột trái chạm hoặc kéo trực tiếp. Nhấn F1 để điều khiển góc nhìn bằng chuột và dùng các nút được gán. WASD điều khiển cần ảo. Kéo điểm điều khiển trùng vị trí nút cảm ứng trong game trước khi chơi.
+- **F4** chuyển sang gõ chữ. Bấm vào ô nhập rồi gõ, dùng Esc để trở về bộ phím. Nếu bộ phím đã dùng F4 hoặc có phím chuyển riêng, dùng **Ctrl + Shift + T** hoặc biểu tượng chữ trên thanh bên. Khả năng nhập ký tự có dấu phụ thuộc Android và ứng dụng. BDuongStacks không đọc clipboard để nhập chữ.
 - **F2** hoặc **Ctrl + Shift + A** mở bảng chỉnh phím. Có thể bấm biểu tượng bàn phím ở thanh bên phải khi chưa khóa chuột. Kéo công cụ từ bảng vào hình, chọn nút và nhấn phím để gán. Bấm vào chỗ trống rồi nhấn phím để thêm nhanh.
+- **Đổi theo ứng dụng**. Mở game trên Android, nhấn F2, chọn bộ phím rồi bấm **Gắn với** tên gói và **Lưu**. Mở lại F2 để bỏ liên kết. Khi có liên kết, ứng dụng kiểm tra cửa sổ Android khoảng 2 giây một lần trong lúc chơi. Đổi thủ công được giữ đến khi chuyển ứng dụng. Nếu thiết bị không trả tên gói, dùng Ctrl + Shift + Q.
 - **Chuột phải** hoặc bánh răng mở thuộc tính. Delete xóa nút. Chọn từng hướng trên D-pad để đổi phím, dùng con lăn trên D-pad để chỉnh bán kính. F5/F6/F7 gán chuột trái/phải/giữa cho điểm chạm. Gán con lăn bằng cách cuộn khi đã chọn một điểm.
 - Ctrl + Z và Ctrl + Y để hoàn tác/làm lại khi đang chọn trên màn hình. Thay đổi tự lưu theo hồ sơ. **Lưu** đặt mốc hoàn nguyên. **Hoàn nguyên** quay về mốc gần nhất trong lần mở bộ phím này. Trên cửa sổ chiếu, F2 áp dụng, Esc hoàn nguyên khi đang sửa. Có thể kéo tiêu đề bảng điều khiển để tránh che hình.
 - Ctrl + Shift + Q chuyển bộ phím. Menu ••• có đổi tên, nhân bản, đặt lại và xóa. F3 ẩn nhãn và HUD, F11 toàn màn hình. Esc thả chuột, thoát toàn màn hình hoặc gửi Quay lại tùy trạng thái. Nếu tắt tùy chọn bộ phím, dùng [phím tắt scrcpy](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/shortcuts.md).
 - Chỉnh độ rõ từng bộ phím ở cuối bảng. Dùng **Thử phím** để xem các điểm chạm trên nền mẫu. Chế độ này không gửi thao tác tới điện thoại.
 - Có thể thử phím khi chưa cắm máy. Thiết bị mới kế thừa mẫu offline lần đầu. Cấu hình lưu trong %LOCALAPPDATA%/BDuongStacks/profiles theo mã băm của định danh ADB. USB và Wi-Fi có thể tạo hai hồ sơ khác nhau.
-- Xuất JSON BDuongStacks để sao lưu. Nhập được một phần QtScrcpy JSON và BlueStacks CFG dạng JSON. Chuyển các nút chạm, chạm lặp, D-pad và vùng nhìn tương thích của bố cục được chọn. Kiểm tra lại độ nhạy và vị trí sau khi nhập. Không chạy script.
+- Xuất JSON BDuongStacks để sao lưu. Nhập được một phần QtScrcpy JSON và BlueStacks CFG dạng JSON. Chuyển các nút chạm, chạm lặp, D-pad và vùng nhìn tương thích của bố cục được chọn. Với QtScrcpy có thêm KMT_CLICK_MULTI, KMT_DRAG và switchKey tương thích. Tốc độ kéo và bán kính cần là giá trị quy đổi gần đúng. Kiểm tra lại độ nhạy và vị trí sau khi nhập. Không chạy script.
 - Tôn trọng điều khoản của game. Không có cam kết về phân phòng hay trạng thái tài khoản.
 
 ### Bảng điều khiển
 
-![Thuộc tính vuốt](docs/images/inspector.png)
+![Thuộc tính chuỗi chạm](docs/images/inspector.png)
 
 | Công cụ | Thao tác |
 | --- | --- |
@@ -43,9 +57,11 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 | Nhìn tự do, D-pad MOBA, Kỹ năng | Giữ phím và di con trỏ từ tâm trong phạm vi đã chọn. Nhả phím để kết thúc. |
 | Vuốt, Cuộn | Chỉnh quãng đường, hướng và thời gian. |
 | Thu phóng, Xoay | Chạm hai ngón hoặc kéo nửa vòng theo chiều đã chọn. |
+| Kéo giữ | Chọn Đặt điểm đích rồi bấm trên hình. Giữ phím để kéo, nhả để kết thúc. |
+| Chuỗi chạm | Chọn + Điểm, bấm vị trí mới, chỉnh thời gian chờ từng bước. Tối đa 20 điểm, chờ tối đa 5 giây mỗi bước. |
 | Cuộn cạnh | Giữ phím rồi đưa con trỏ về mép màn hình để kéo theo hướng ngược lại. |
 
-Các công cụ dựa trên con trỏ cần mở khóa chuột. Phiên bản này không giả lập cảm biến nghiêng, không chạy script hoặc hỗ trợ tay cầm. Bảng phím tham khảo [Controls Editor của BlueStacks](https://support.bluestacks.com/hc/en-us/articles/360058928871-How-to-create-and-edit-controls-in-BlueStacks-5). Thiết kế, biểu tượng và hành vi cảm ứng được triển khai riêng.
+Khi mở khóa chuột, con lăn chưa gán thực hiện vuốt dọc tại con trỏ. Các công cụ dựa trên con trỏ cần mở khóa chuột. Phiên bản này không giả lập cảm biến nghiêng, không chạy script hoặc hỗ trợ tay cầm. Bảng phím tham khảo [Controls Editor của BlueStacks](https://support.bluestacks.com/hc/en-us/articles/360058928871-How-to-create-and-edit-controls-in-BlueStacks-5). Thiết kế, biểu tượng và hành vi cảm ứng được triển khai riêng.
 
 ## Hiệu năng và giới hạn
 
