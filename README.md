@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.13.0 · Điều khiển FPS và chỉnh nhóm phím
+
+- Trong **Bộ phím** hoặc F2, chỉnh F1 để xem đồ thị tăng tốc, đặt hệ số khi giữ chuột phải hoặc lớp 1, 2 và chọn phím chuyển giữa hai mức bù DPI. Mức bù chỉ áp dụng trong phần mềm. Làm mượt mặc định tắt, có thể chia một phần chuyển động sang nhịp tiếp theo.
+- Chọn D-pad để gán phím đi bộ và tỷ lệ so với bán kính chạy. Chuyển một nút sang lớp 1 hoặc 2 rồi chọn phím giữ lớp trong bảng công cụ. Có thể dùng Ctrl, Shift hoặc Alt. Ưu tiên để trống tổ hợp của Windows.
+- Mỗi điểm có thể kích hoạt khi nhấn, giữ đủ lâu, nhả hoặc nhấn đôi, với thời gian chạm riêng. Các số trên nhóm cho biết thứ tự điểm, các điểm cùng điều kiện có thể chạm đồng thời. Dùng JSON để lưu đầy đủ.
+- Shift + bấm để chọn nhiều nút, kéo cả nhóm, Ctrl+C rồi Ctrl+V để dán với các phím trống. Bấm chỗ trống trước khi dán để chọn vị trí. Có tùy chọn căn lưới, cảnh báo gần trùng vị trí, Ctrl+Z và Ctrl+Y.
+
 ## v0.12.1 · Lia chuột ổn định khi bấm nút
 
 - Tính tăng tốc theo thời điểm nhận chuyển động chuột. Khi bấm hoặc nhả giữa lúc lia, phần chuyển động đã nhận được gửi trước phím, giữ lịch sử vận tốc cho lượt tiếp theo.

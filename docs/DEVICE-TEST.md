@@ -57,3 +57,7 @@ Dùng cùng một khoảng rê tay ở 800 và 1600 DPI. Giữ DPI gốc 800 và
 ## Từ v0.12.1
 
 Ở 60, 90 và 120 Hz, thử lia chậm và nhanh cùng quãng đường có và không bấm giữa nhịp, bật và tắt tăng tốc. Kiểm tra nhịp đầu sau nghỉ, đổi hướng tại mép, mở khóa và mất focus khi giữ nhiều điểm.
+
+## Từ v0.13.0
+
+Tạo nhóm ba điểm cho X2, lần lượt chạm theo phím, chạm 100 ms và chạm khi nhả. Thử nhấn đôi và giữ đủ lâu, mất focus và rút cáp giữa chừng. Khi giữ W, đổi đi bộ, đổi lớp và giữ chuột phải trong khi lia. Kiểm tra bù DPI, thử mức làm mượt 0 và 25%. Thử chọn nhóm, căn lưới, dán, hủy và lưu qua F2.

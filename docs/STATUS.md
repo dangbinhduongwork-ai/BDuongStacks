@@ -1,4 +1,9 @@
-# Bàn giao v0.12.1 · 17/12/2026
+# Bàn giao v0.13.0 · 17/12/2026
+
+- Bổ sung thời gian từng điểm, lớp giữ Ctrl/Shift/Alt, bù DPI thứ hai, đi bộ, độ nhạy theo lớp, đồ thị, bộ lọc tùy chọn, chỉnh nhiều nút và kiểm tra trước khi lưu. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 523 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Đã kiểm tra Ctrl qua cửa sổ thật với cầu thử, thời gian chạm, đổi DPI, làm mượt và nhả khi mất focus. Đã xác minh --verify-latest v0.12.1.
+- Tiếp theo bổ sung số liệu tải máy và nhịp khung hình. Cần kiểm tra trên Android thật, nhất là giữ nhiều nút và phím Alt ở các bố cục bàn phím khác nhau. Quy trình phát hành theo RELEASE.md.
+
+## Lịch sử v0.12.1
 
 - Đã đổi cách tính tăng tốc chuột và xử lý góc vùng xoay. Đã chạy build Release --warnaserror, Tests 501 kiểm tra, --cfg với mẫu riêng. Kiểm tra cấp phát chỉ bao phủ vòng lặp Core đã làm nóng. v0.12.0 đã xác minh qua --verify-latest. Quy trình đóng gói, smoke và xác minh theo RELEASE.md.
 - Chưa có báo cáo Android thật. Tiếp theo kiểm tra đường lia có bấm xen kẽ cùng DPI trên thiết bị và mở rộng chỉnh điều khiển FPS.

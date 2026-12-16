@@ -146,3 +146,9 @@ SchemeFile xử lý tệp đơn và danh sách từ ControlSchemes hoặc BDuong
 ## v0.12.1 · Lia chuột ổn định khi bấm nút
 
 Overlay.AccumulateMotion dùng cùng một mốc Stopwatch cho LookFrames.AddTimed và thống kê chờ. Tính tốc độ ở từng gói trước khi cộng delta, chuẩn hóa về 1/120 giây, dùng bộ nhớ suy giảm theo khoảng thời gian. Sau khoảng nghỉ trên 4/120 giây, gói đầu giữ tuyến tính. Flush chỉ lấy quãng đường, Clear xóa cả lịch sử. Look trong thử nghiệm không dấu thời gian vẫn nhận tốc độ danh định. Khi bước đầu tại gốc vùng xoay tự chọn vượt mép, dời riêng trục thiếu khoảng trống vào trong vùng.
+
+## v0.13.0 · Điều khiển FPS và chỉnh nhóm phím
+
+Core/FpsControls.cs giữ tỷ lệ chuột phải, từng lớp, phím chuyển bù DPI và hệ số đi bộ. Phím đổi bù DPI không can thiệp driver. Bộ lọc hai nhịp trong LookFrames luôn trả phần còn lại trước thao tác phím liên quan. Mất focus hủy mọi phần chuyển động. Core/PointTimers.cs dùng cùng đồng hồ Advance với cử chỉ. Khi nhả không có thời gian riêng, chạm 32 ms cho chế độ Release. Release toàn bộ xóa lịch hẹn, không giả lập nhả phím thật. Các sự kiện vẫn đi qua cửa sổ có focus.
+
+Ctrl hoặc Alt có thể được chọn làm phím giữ lớp, hai lớp cùng giữ ưu tiên lớp 2. Chọn nhiều nút bằng Shift và bấm. Layout.Paste kiểm tra bản sao trước khi cập nhật, giữ các liên kết trong nhóm, bỏ SourceId và cấp phím trống. Không sao chép D-pad, F1 và nút tắt. Khi di chuyển nhãn macro, giữ nguyên tọa độ thao tác trong macro. CFG xuất bỏ qua quy tắc chạm riêng.
