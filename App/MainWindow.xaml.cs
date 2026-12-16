@@ -142,6 +142,7 @@ public partial class MainWindow : Window
         Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
         Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
         LoadMap(); loading = false;
+        if (!smoke && store.Warning is string warning) { MapTip.Text = warning; Note(warning); }
         Summary();
     }
     void ChangeRatio(object sender, SelectionChangedEventArgs e) => UpdateRatio();
@@ -448,6 +449,25 @@ public partial class MainWindow : Window
         if (!GlassDialog.Confirm(this, "Xóa bộ phím", $"Xóa bộ “{prefs.Selected}” và các liên kết ứng dụng của bộ này?", "Xóa bộ", true)) return;
         prefs.UpdateLinks(prefs.Selected, null);
         prefs.Maps.Remove(prefs.Selected); prefs.Selected = prefs.Maps.Keys.First(); LoadMap(); Save();
+    }
+    void RestoreMaps(object sender, RoutedEventArgs e)
+    {
+        if (session != null || smoke || measurement != null) return;
+        try
+        {
+            var previous = store.Previous(serial);
+            if (previous == null) { MapTip.Text = "Chưa có bản sao hợp lệ cho thiết bị này."; return; }
+            string owner = serial;
+            if (!GlassDialog.Confirm(this, "Khôi phục bộ phím", $"Khôi phục {previous.Maps.Count} bộ phím cùng liên kết ứng dụng từ bản trước? Cấu hình video giữ nguyên.", "Khôi phục", true)
+                || owner != serial || measurement != null || session != null) return;
+            previous.Options = prefs.Options;
+            store.Save(serial,previous);
+            saveTimer.Stop();
+            prefs = previous;
+            LoadMap();
+            MapTip.Text = "Đã khôi phục bộ phím và liên kết ứng dụng.";
+        }
+        catch (Exception ex) { Note("Không thể khôi phục. " + ex.Message); }
     }
     void ReviewMap(object sender, RoutedEventArgs e)
     {
