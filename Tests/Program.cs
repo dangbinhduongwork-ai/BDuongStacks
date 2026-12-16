@@ -216,4 +216,5 @@ try
     Check(store.Load("a").Options.Learned == 0 && Directory.GetFiles(folder, "*.bak").Length == 1, "corrupt profile backup");
 }
 finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+await UpdateChecks.Run(Check);
 Console.WriteLine($"PASS · {checks} assertions");
