@@ -11,11 +11,14 @@ public record GestureTarget(double X, double Y, int Delay = 0)
 public record Binding(string Key, double X, double Y, string Kind = "Tap", double Distance = .16,
     double Angle = 0, int Duration = 200, int Count = 3, int StartDelay = 0, GestureTarget[]? Targets = null)
 {
+    public int SourceId { get; init; }
+    public bool Disabled { get; init; }
+    public bool Together { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public string Tool => Key switch { "Look" or "WASD" => Key, _ => Kind };
 }
 
-public record Layout
+public partial record Layout
 {
     public string SwitchKey { get; set; } = "";
     public double Visibility { get; set; } = .75;
@@ -25,6 +28,7 @@ public record Layout
     public bool Uses(string key) => SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
+        Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
         SwitchKey = other.SwitchKey; Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
     }
@@ -49,7 +53,7 @@ public record Layout
             || l.SwitchKey == null || l.SwitchKey.Length > 18 || !l.SwitchKey.All(char.IsAsciiLetterOrDigit)
             || Reserved.Contains(l.SwitchKey) || l.SwitchKey is "Look" or "WASD"
             || l.Visibility is < 0 or > 1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
-            string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || Reserved.Contains(b.Key)
+            string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || l.Blocked(b.Key) && !(b.Disabled && b.Key == "LeftAlt")
             || b.StartDelay is < 0 or > 5000
             || b.Tool == "Drag" && b.Targets is not { Length: 1 }
             || b.Tool == "Sequence" && b.Targets == null
@@ -57,15 +61,15 @@ public record Layout
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
-            || l.Nodes.DistinctBy(b => b.Key).Count() != l.Nodes.Count
+            || !l.ValidImport()
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
-            || (l.Has("WASD") && l.Nodes.Any(b => l.Pad.Contains(b.Key))))
+            || (l.Has("WASD") && l.Nodes.Any(b => !b.Disabled && l.Pad.Contains(b.Key))))
             throw new InvalidDataException("Bố cục không hợp lệ hoặc trùng phím.");
         return l;
     }
     public static readonly string[] Directions = ["W", "A", "S", "D"];
-    public bool Has(string key) => Nodes.Any(b => b.Key == key);
+    public bool Has(string key) => Nodes.Any(b => !b.Disabled && b.Key == key);
     public string Export() => JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
 }
 
@@ -100,6 +104,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     static long lastId;
     readonly Dictionary<string, Contact> active = [];
     readonly HashSet<string> pressed = [];
+    readonly Dictionary<string, string[]> groups = [];
     public double Aspect { get; set; } = 16d / 9;
     public int Count => active.Count;
     public void Move(string name, double x, double y)
@@ -117,7 +122,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     }
     public void Release()
     {
-        motions.Clear();
+        motions.Clear(); groups.Clear();
         pressed.Clear();
         foreach (var key in active.Keys.ToArray()) Up(key);
     }
@@ -133,10 +138,19 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         }
         else if (!down)
         {
+            if (groups.Remove(name, out var ids)) foreach (string id in ids) Up(id);
             if (motions.TryGetValue(name, out var motion) && motion.Node.Tool == "Drag") motions.Remove(name);
             if (!motions.ContainsKey(name)) Up(name);
         }
-        else if (layout.Nodes.Find(n => n.Key == name) is { } node) Begin(node);
+        else if (layout.Nodes.Find(n => !n.Disabled && n.Key == name) is { } node)
+        {
+            if (!node.Together) { Begin(node); return; }
+            var members = layout.Nodes.Where(n => !n.Disabled && n.Key == name).ToArray();
+            if (Count + members.Length > 10) return;
+            string[] ids = groups[name] = new string[members.Length];
+            for (int i = 0; i < members.Length; i++)
+                Move(ids[i] = name + "#tap" + i, members[i].X, members[i].Y);
+        }
     }
 
     void Steer(Binding stick, double dx, double dy)
