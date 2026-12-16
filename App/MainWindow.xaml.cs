@@ -33,7 +33,8 @@ public partial class MainWindow : Window
         this.smoke = smoke;
         InitializeComponent();
         saveTimer.Tick += (_, _) => Save();
-        updateFeedback.Tick += (_, _) => SetUpdateAction("Cập nhật");
+        SetUpdateAction();
+        updateFeedback.Tick += (_, _) => SetUpdateAction();
         SourceInitialized += (_, _) => Glass.Enable(this);
         StateChanged += (_, _) => UpdateCaption();
         Nav.SizeChanged += (_, _) => PositionDrop(false);

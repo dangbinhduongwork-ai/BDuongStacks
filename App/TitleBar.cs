@@ -18,8 +18,8 @@ public partial class MainWindow
         if (!e.WidthChanged) return;
         // Keep the tab names and the update action visible at the minimum window size.
         var width = e.NewSize.Width;
-        Wordmark.Visibility = width < 1010 ? Visibility.Collapsed : Visibility.Visible;
-        double inset = width < 1100 ? 8 : width < 1300 ? 15 : 20;
+        Wordmark.Visibility = width < 890 ? Visibility.Collapsed : Visibility.Visible;
+        double inset = width < 970 ? 6 : width < 1070 ? 11 : width < 1300 ? 15 : 20;
         foreach (ListBoxItem item in Nav.Items) item.Padding = new Thickness(inset, 0, inset, 0);
         PositionDrop(false);
     }

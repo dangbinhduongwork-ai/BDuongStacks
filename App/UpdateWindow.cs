@@ -3,6 +3,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace BDuongStacks;
 
@@ -13,12 +16,41 @@ public partial class MainWindow
 
     readonly System.Windows.Threading.DispatcherTimer updateFeedback = new() { Interval = TimeSpan.FromSeconds(4) };
 
-    void SetUpdateAction(string text, string? state = null)
+    enum UpdatePhase { Idle, Checking, Downloading, Current }
+    static readonly Geometry DownloadIcon = Geometry.Parse("M10 2V12 M5.8 7.8L10 12L14.2 7.8 M3 12V15Q3 17 5 17H15Q17 17 17 15V12");
+    static readonly Geometry StopIcon = Geometry.Parse("M7 6H13Q14 6 14 7V13Q14 14 13 14H7Q6 14 6 13V7Q6 6 7 6Z");
+    static readonly Geometry CurrentIcon = Geometry.Parse("M3 10L8 15L17 5");
+
+    void SetUpdateAction(UpdatePhase phase = UpdatePhase.Idle, int percent = 0)
     {
         updateFeedback.Stop();
-        UpdateButton.Tag = state;
-        UpdateButton.Content = text;
-        if (state == "Current") updateFeedback.Start();
+        percent = Math.Clamp(percent, 0, 100);
+        bool checking = phase == UpdatePhase.Checking;
+        bool busy = checking || phase == UpdatePhase.Downloading;
+        string hint = phase switch
+        {
+            UpdatePhase.Checking => "Đang kiểm tra bản mới · Bấm để hủy",
+            UpdatePhase.Downloading => $"Đang tải {percent}% · Bấm để hủy",
+            UpdatePhase.Current => "Bạn đang dùng bản mới nhất · Bấm để kiểm tra lại",
+            _ => "Kiểm tra cập nhật trên GitHub"
+        };
+        AutomationProperties.SetName(UpdateButton, hint);
+        UpdateSymbol.Data = busy ? StopIcon : phase == UpdatePhase.Current ? CurrentIcon : DownloadIcon;
+        UpdateSymbol.Fill = busy ? UpdateSymbol.Stroke : null;
+        UpdateRing.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        RingAngle.BeginAnimation(RotateTransform.AngleProperty, null);
+        if (busy)
+        {
+            // WPF measures dash lengths in multiples of stroke thickness.
+            double stroke = UpdateRing.StrokeThickness;
+            double circumference = Math.PI * (UpdateRing.Width - stroke) / stroke;
+            UpdateRing.StrokeDashArray = new DoubleCollection { circumference, circumference };
+            UpdateRing.StrokeDashOffset = circumference * (1 - (checking ? .32 : percent / 100d));
+            if (checking && Glass.Motion)
+                RingAngle.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(-90, 270, TimeSpan.FromSeconds(1.05))
+                    { RepeatBehavior = RepeatBehavior.Forever });
+        }
+        if (phase == UpdatePhase.Current) updateFeedback.Start();
     }
 
     async void UpdateClick(object sender, RoutedEventArgs e)
@@ -30,7 +62,7 @@ public partial class MainWindow
         var token = lifetime.Token;
         lifetime.CancelAfter(TimeSpan.FromSeconds(25));
         Start.IsEnabled = MeasureButton.IsEnabled = false;
-        SetUpdateAction("Hủy kiểm tra", "Cancel");
+        SetUpdateAction(UpdatePhase.Checking);
         bool currentVersion = false;
         var current = typeof(MainWindow).Assembly.GetName().Version!;
         try
@@ -51,11 +83,11 @@ public partial class MainWindow
                 "BDuongStacks", "updates", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, release.Asset(zip));
-            SetUpdateAction("Hủy tải", "Cancel");
+            SetUpdateAction(UpdatePhase.Downloading);
             Note($"Đang tải và xác minh {release.Tag}…");
             var progress = new Progress<int>(n =>
             {
-                if (updating == lifetime && !closing) SetUpdateAction($"Hủy tải · {n}%", "Cancel");
+                if (updating == lifetime && !closing) SetUpdateAction(UpdatePhase.Downloading, n);
             });
             await client.Download(release, zip, path, progress, token);
             token.ThrowIfCancellationRequested();
@@ -81,8 +113,7 @@ public partial class MainWindow
             updating = null;
             if (!closing)
             {
-                if (currentVersion) SetUpdateAction("Bản mới nhất", "Current");
-                else SetUpdateAction("Cập nhật");
+                SetUpdateAction(currentVersion ? UpdatePhase.Current : UpdatePhase.Idle);
                 Start.IsEnabled = MeasureButton.IsEnabled = session == null && phone != null;
             }
         }

@@ -46,23 +46,31 @@ public partial class MainWindow
             TabLens.Reflect(new Point(-1, 0));
             Check(TabLens.LightStrength == 0, "Lingering reflection");
 
-            foreach (string label in new[] { "Cập nhật", "Hủy kiểm tra", "Hủy tải · 100%", "Bản mới nhất" })
+            foreach (var phase in Enum.GetValues<UpdatePhase>())
             {
-                SetUpdateAction(label, label.StartsWith("Hủy") ? "Cancel" : label == "Bản mới nhất" ? "Current" : null);
+                SetUpdateAction(phase, 63);
                 TitleBar.UpdateLayout();
                 CheckHit(UpdateButton);
                 CheckHit(MaxButton);
-                var symbol = (FrameworkElement)UpdateButton.Template.FindName("Symbol", UpdateButton);
-                var line = (StackPanel)VisualTreeHelper.GetParent(symbol);
-                Check(line.ActualWidth <= UpdateButton.ActualWidth - 6, "Clipped updater label");
+                var hint = System.Windows.Automation.AutomationProperties.GetName(UpdateButton);
+                Check(UpdateButton.ActualWidth == 34 && UpdateButton.Content is Grid && UpdateSymbol.Data != null &&
+                      !string.IsNullOrEmpty(hint) && Equals(UpdateButton.ToolTip, hint), "Missing compact updater or label");
+                Check(UpdateRing.IsVisible == (phase is UpdatePhase.Checking or UpdatePhase.Downloading), "Updater ring state");
+                if (phase == UpdatePhase.Downloading)
+                {
+                    Check(hint.Contains("63%") && UpdateRing.StrokeDashOffset > 0, "Missing download progress");
+                    SetUpdateAction(phase, 100);
+                    Check(UpdateRing.StrokeDashOffset == 0, "Incomplete progress circle");
+                }
             }
         }
         using var test = new CancellationTokenSource();
         updating = test;
+        SetUpdateAction(UpdatePhase.Checking);
         UpdateButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Check(test.IsCancellationRequested, "Cannot cancel from caption");
         updating = null;
-        SetUpdateAction("Cập nhật");
+        SetUpdateAction();
         Width = originalWidth;
         Nav.SelectedIndex = originalPage;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

@@ -52,8 +52,15 @@
         </ListBox>
       </Grid>
       <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-        <Button Name="UpdateButton" Click="UpdateClick" Style="{StaticResource UpdateAction}" Content="Cập nhật"
-                WindowChrome.IsHitTestVisibleInChrome="True"/>
+        <Button Name="UpdateButton" Click="UpdateClick" Style="{StaticResource UpdateAction}" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Grid Width="28" Height="28" IsHitTestVisible="False">
+            <Ellipse Name="UpdateRing" Width="28" Height="28" Visibility="Collapsed" Stroke="#B5FFF5" StrokeThickness="2" RenderTransformOrigin=".5,.5">
+              <Ellipse.RenderTransform><RotateTransform x:Name="RingAngle" Angle="-90"/></Ellipse.RenderTransform>
+            </Ellipse>
+            <Path Name="UpdateSymbol" Width="20" Height="20" Stroke="#BCFFF4" StrokeThickness="1.75"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          </Grid>
+        </Button>
         <Border Margin="14,0,10,0" Height="22" Width="1" Background="#4AC6F4FF"/>
         <StackPanel Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
           <Button Style="{StaticResource WindowAction}" Click="Min" Content="&#xE921;" ToolTip="Thu nhỏ"/>
