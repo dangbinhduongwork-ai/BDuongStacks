@@ -9,6 +9,9 @@ public record Suggestion(int Fps, int Size, int Mbps);
 
 public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, TierRun[] Levels, CodecTry[] Alternatives)
 {
+    public string[] Advertised { get; init; } = [];
+    public double EndC { get; init; }
+
     public static bool Stable(Benchmark b) =>
         PerformanceStudy.Moving(b) && b.P10Fps >= .80 * b.Cap && b.MeanFps >= .90 * b.Cap &&
         b.Skipped >= 0 && b.Skipped <= .02 * (b.MeanFps * b.Samples + b.Skipped);
@@ -49,6 +52,20 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
                 !PerformanceStudy.Cool(t.BatteryC) || !PerformanceStudy.Moving(t.Video) ||
                 t.Video.Texture != Levels[0].Video.Texture || t.Video.Model != Levels[0].Video.Model)) return false;
         return true;
+    }
+
+    public string Summary()
+    {
+        var b = Baseline;
+        static string Row(Benchmark v) =>
+            $"{v.Codec.ToUpperInvariant()} · {v.Decoder ?? "chưa rõ giải mã"} · {v.MeanFps:0.#} FPS · p10 {v.P10Fps} · bỏ {v.Skipped} · ADB p95 {v.Transport!.P95:0.00} ms";
+        var rows = Alternatives.Select(t => Comparable(t) ? Row(t.Video!) : $"{t.Codec.ToUpperInvariant()} · chưa đủ mẫu cùng cấu hình");
+        string result = $"{Captured.LocalDateTime:dd/MM HH:mm} · {b.Model} · {Device.Hz} Hz · {b.Texture} · {Tested.Mbps} Mbps · trần {b.Cap} FPS";
+        if (EndC > 0) result += $" · pin {Device.BatteryC:0.#} → {EndC:0.#} °C";
+        result += "\n" + string.Join("\n", new[] { Row(b) }.Concat(rows));
+        if (b.Transport!.P95 - b.Transport.Median > 5)
+            result += "\nKhứ hồi ADB dao động trên 5 ms giữa trung vị và p95. Thử đo lại qua cổng USB trực tiếp.";
+        return result;
     }
 
     public Suggestion? Suggest(TuneMode mode, bool switchCodec)
