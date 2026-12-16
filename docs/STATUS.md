@@ -1,4 +1,11 @@
-# Bàn giao v0.7.0 · 16/12/2026
+# Bàn giao v0.7.1 · 16/12/2026
+
+- Thanh điều hướng kính mờ, dấu chọn trượt và vệt sáng theo con trỏ. Nút Cập nhật đã chuyển từ chân cửa sổ lên thanh trên. Nút này hiển thị tiến độ, cho phép hủy và báo khi đang dùng bản mới nhất.
+- Đã chạy dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (257 kiểm tra), dotnet format whitespace BDuongStacks.slnx --no-restore và chế độ --smoke. Smoke kiểm tra vùng bấm, căn dấu chọn trên năm tab và trạng thái cập nhật ở 8 chiều rộng từ 938 đến 1600 DIP. Ảnh dùng dữ liệu mặc định trong chế độ thử.
+- Kiểm tra phát hành qua scripts/package.ps1, scripts/smoke.ps1 cho ZIP và bản cài, sau đó --verify-latest v0.7.1 theo RELEASE.md. v0.7.0 đã được kiểm tra qua cả hai gói công khai.
+- Ảnh kết xuất WPF không ghi lại nền desktop do DWM dựng. Cần đối chiếu độ mờ trên nhiều cấu hình Windows, màn hình khác DPI và chế độ tương phản cao. Bản này giữ nguyên luồng video và điều khiển Android.
+
+## Lịch sử v0.7.0
 
 Đã hoàn thành lớp phím, giữ lặp, nhãn có bản dịch, chọn tỉ lệ, đề xuất chuyển chuỗi hữu hạn và kiểm tra lại siêu dữ liệu GitHub. v0.5.0 và v0.6.0 đều đã xác minh chữ ký bản tải công khai. Tài liệu lịch sử bên dưới chỉ mô tả từng mốc.
 
