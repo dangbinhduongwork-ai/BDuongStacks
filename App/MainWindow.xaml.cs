@@ -429,12 +429,7 @@ public partial class MainWindow : Window
     void RenameMap(object sender, RoutedEventArgs e)
     {
         var input = new TextBox { Text = prefs.Selected, MaxLength = 45, Padding = new Thickness(10), FontSize = 15 };
-        var panel = new StackPanel { Margin = new Thickness(20) };
-        var ok = new Button { Content = "Lưu tên", IsDefault = true, Margin = new Thickness(0, 14, 0, 0) };
-        var dialog = new Window { Owner = this, Title = "Đổi tên bộ phím", Content = panel, Width = 370, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner };
-        panel.Children.Add(input); panel.Children.Add(ok);
-        ok.Click += (_, _) => dialog.DialogResult = true;
-        dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
+        var dialog = new GlassDialog("Đổi tên bộ phím","Tên hiển thị trong danh sách bộ phím","Lưu tên",input){Owner=this};
         if (dialog.ShowDialog() != true) return;
         string name = input.Text.Trim();
         if (name == prefs.Selected) return;
@@ -449,7 +444,7 @@ public partial class MainWindow : Window
     void RemoveMap(object sender, RoutedEventArgs e)
     {
         if (prefs.Maps.Count < 2) { MapTip.Text = "Cần giữ lại ít nhất một bộ phím."; return; }
-        if (MessageBox.Show(this, "Xóa bộ " + prefs.Selected + "?", "Bộ phím", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (!GlassDialog.Confirm(this, "Xóa bộ phím", $"Xóa bộ “{prefs.Selected}” và các liên kết ứng dụng của bộ này?", "Xóa bộ", true)) return;
         prefs.UpdateLinks(prefs.Selected, null);
         prefs.Maps.Remove(prefs.Selected); prefs.Selected = prefs.Maps.Keys.First(); LoadMap(); Save();
     }
@@ -482,7 +477,7 @@ public partial class MainWindow : Window
     }
     void ResetMap(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, "Khôi phục bố cục mặc định cho bộ phím này?", "Bộ phím", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (!GlassDialog.Confirm(this, "Đặt lại bộ phím", $"Khôi phục bố cục mặc định cho “{prefs.Selected}”? Các chỉnh sửa của bộ này sẽ mất.", "Đặt lại", true)) return;
         prefs.Maps[prefs.Selected] = new(); LoadMap(); Save();
     }
     void TestMap(object sender, RoutedEventArgs e)

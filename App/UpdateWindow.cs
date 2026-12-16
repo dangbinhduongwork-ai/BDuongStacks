@@ -44,8 +44,7 @@ public partial class MainWindow
             bool zip = !Directory.EnumerateFiles(AppContext.BaseDirectory, "unins*.exe").Any();
             string action = zip ? "Tải ZIP đã xác minh và mở thư mục chứa bản mới?" :
                 "Tải và xác minh bộ cài? BDuongStacks sẽ đóng khi trình cài đặt mở. Bộ phím được giữ lại.";
-            if (MessageBox.Show(this, $"BDuongStacks v{current.ToString(3)} → {release.Tag}\n\n{action}",
-                "Đã có bản cập nhật", MessageBoxButton.YesNo, MessageBoxImage.Information) != MessageBoxResult.Yes)
+            if (!GlassDialog.Confirm(this,"Đã có bản cập nhật",$"BDuongStacks v{current.ToString(3)} → {release.Tag}\n\n{action}",zip ? "Tải ZIP" : "Tải bộ cài"))
             { Note("Đã hoãn cập nhật."); return; }
             lifetime.CancelAfter(TimeSpan.FromMinutes(8));
             string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
