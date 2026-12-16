@@ -80,21 +80,6 @@
       </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
-  <Style TargetType="ListBoxItem">
-    <Setter Property="Foreground" Value="#C2C7E6"/><Setter Property="Cursor" Value="Hand"/>
-    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-      <Border x:Name="Box" CornerRadius="9" Padding="13,10" Margin="2,0" Background="Transparent">
-        <StackPanel Orientation="Horizontal">
-          <TextBlock FontFamily="Segoe MDL2 Assets" Text="{TemplateBinding Tag}" Margin="0,0,8,0" FontSize="16" VerticalAlignment="Center"/>
-          <ContentPresenter/>
-        </StackPanel>
-      </Border>
-      <ControlTemplate.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#239CA9F2"/></Trigger>
-        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Box" Property="Background" Value="#3643D5CF"/><Setter Property="Foreground" Value="{StaticResource Accent}"/></Trigger>
-      </ControlTemplate.Triggers>
-    </ControlTemplate></Setter.Value></Setter>
-  </Style>
   <Style TargetType="ScrollBar">
     <Setter Property="Width" Value="10"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
@@ -117,9 +102,6 @@
         </Track>
       </Grid>
     </ControlTemplate></Setter.Value></Setter>
-  </Style>
-  <Style x:Key="ChromeButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-   <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="12"/><Setter Property="Width" Value="36"/><Setter Property="Padding" Value="8"/><Setter Property="Background" Value="Transparent"/>
   </Style>
   <Style x:Key="Card" TargetType="Border">
     <Setter Property="Padding" Value="21,18"/><Setter Property="Background" Value="#651B223C"/>

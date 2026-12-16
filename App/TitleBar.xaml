@@ -1,0 +1,169 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- The desktop is blurred by DWM. Only translucent tints and specular edges are drawn here. -->
+  <LinearGradientBrush x:Key="GlassEdge" StartPoint="0,0" EndPoint=".65,1">
+    <GradientStop Color="#C8F4FAFF"/>
+    <GradientStop Offset=".21" Color="#4FECF1FF"/>
+    <GradientStop Offset=".48" Color="#2564B1CF"/>
+    <GradientStop Offset=".87" Color="#55B4E9FA"/>
+    <GradientStop Offset="1" Color="#97FFFFFF"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="GlassTint" StartPoint=".05,0" EndPoint=".98,.45">
+    <GradientStop Color="#91363066"/>
+    <GradientStop Offset=".42" Color="#A0151F43"/>
+    <GradientStop Offset=".82" Color="#A4152947"/>
+    <GradientStop Offset="1" Color="#9B232F51"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="GlassLight" StartPoint=".5,0" EndPoint=".5,1">
+    <GradientStop Color="#40F1FFFF"/>
+    <GradientStop Offset=".13" Color="#18DFFAFF"/>
+    <GradientStop Offset=".47" Color="#04C0E4FF"/>
+    <GradientStop Offset=".8" Color="#0D141E45"/>
+    <GradientStop Offset="1" Color="#26BBEAFF"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="WaterEdge" StartPoint=".17,0" EndPoint=".7,1">
+    <GradientStop Color="#F2FFFFFF"/>
+    <GradientStop Offset=".28" Color="#A0ADFFFD"/>
+    <GradientStop Offset=".6" Color="#4886E3FE"/>
+    <GradientStop Offset="1" Color="#B99CFFEA"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="WaterFill" StartPoint=".45,0" EndPoint=".55,1">
+    <GradientStop Color="#B883F6F2"/>
+    <GradientStop Offset=".19" Color="#8833C2CD"/>
+    <GradientStop Offset=".63" Color="#72318EB4"/>
+    <GradientStop Offset="1" Color="#9636D1C6"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Glint">
+    <GradientStop Color="#00FFFFFF"/>
+    <GradientStop Offset=".4" Color="#E5FFFFFF"/>
+    <GradientStop Offset="1" Color="#00FFFFFF"/>
+  </LinearGradientBrush>
+  <Style x:Key="GlassTab" TargetType="ListBoxItem">
+    <Setter Property="Foreground" Value="#E0E8FC"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Height" Value="40"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Padding" Value="15,0"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Hot" CornerRadius="20" Background="Transparent" BorderBrush="Transparent"
+                  BorderThickness="1" Padding="{TemplateBinding Padding}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Path Width="17" Height="17" Margin="0,0,8,0" Stretch="Uniform"
+                    Stroke="{TemplateBinding Foreground}" StrokeThickness="1.55"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                    Data="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Hot" Property="Background" Value="#1EE4FAFF"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Hot" Property="Background" Value="Transparent"/>
+              <Setter Property="Foreground" Value="#F0FFFF"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Hot" Property="BorderBrush" Value="White"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="WindowAction" TargetType="Button">
+    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="Foreground" Value="#F2F6FF"/>
+    <Setter Property="Width" Value="32"/>
+    <Setter Property="Height" Value="32"/>
+    <Setter Property="Margin" Value="2,0"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Background" Value="#0EE4F7FF"/>
+    <Setter Property="BorderBrush" Value="#1CE5F5FF"/>
+    <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Circle" CornerRadius="16" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Circle" Property="Background" Value="#39D9F6FF"/>
+              <Setter TargetName="Circle" Property="BorderBrush" Value="#76D9F6FF"/>
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsMouseOver" Value="True"/>
+                <Condition Property="Tag" Value="Close"/>
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Circle" Property="Background" Value="#D84359"/>
+              <Setter TargetName="Circle" Property="BorderBrush" Value="#FF94A3"/>
+            </MultiTrigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Circle" Property="Opacity" Value=".63"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Circle" Property="BorderBrush" Value="White"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="UpdateAction" TargetType="Button">
+    <Setter Property="Width" Value="136"/>
+    <Setter Property="Height" Value="38"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="#A0FFEB"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="ToolTip" Value="Kiểm tra GitHub Releases và xác minh bản cập nhật"/>
+    <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid>
+            <Border x:Name="Outline" BorderThickness="1" BorderBrush="{StaticResource WaterEdge}" CornerRadius="19">
+              <Border.Background>
+                <LinearGradientBrush StartPoint=".56,0" EndPoint=".45,1">
+                  <GradientStop Color="#604DCAC4"/>
+                  <GradientStop Offset=".65" Color="#78134D60"/>
+                  <GradientStop Offset="1" Color="#6B227B83"/>
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Border x:Name="Shine" Margin="1" Background="{StaticResource GlassLight}" CornerRadius="18"/>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+              <Path x:Name="Symbol" Data="M8 1 V11 M4 7 L8 11 12 7 M1 11 V14 Q1 15 2 15 H14 Q15 15 15 14 V11"
+                    Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeLineJoin="Round"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Width="16" Height="16" Margin="0,0,8,0"/>
+              <ContentPresenter VerticalAlignment="Center"/>
+            </StackPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="Cancel">
+              <Setter TargetName="Symbol" Property="Data" Value="M3 3 L13 13 M13 3 L3 13"/>
+              <Setter TargetName="Symbol" Property="Width" Value="12"/>
+              <Setter TargetName="Symbol" Property="Height" Value="12"/>
+              <Setter Property="Foreground" Value="#FFFFFF"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Shine" Property="Background" Value="#3861F4DE"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Shine" Property="Background" Value="#45001B36"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outline" Property="BorderBrush" Value="White"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value=".58"/>
+              <Setter Property="ToolTip" Value="Dừng chiếu hoặc đo trước khi cập nhật"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

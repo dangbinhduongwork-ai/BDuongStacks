@@ -34,7 +34,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         saveTimer.Tick += (_, _) => Save();
         SourceInitialized += (_, _) => Glass.Enable(this);
-        StateChanged += (_, _) => Shell.Margin = WindowState == WindowState.Maximized ? new Thickness(8) : new Thickness(0);
+        StateChanged += (_, _) => UpdateCaption();
+        Nav.SizeChanged += (_, _) => PositionDrop(false);
+        Loaded += (_, _) => PositionDrop(false);
         Scroll.SizeChanged += (_, _) => MapPage.Height = Math.Max(348, Scroll.ActualHeight - 2);
         Editor.Preview = true;
         SampleRatio.ItemsSource = new[] { "16 ∶ 9", "20 ∶ 9", "Máy thật" };
@@ -86,6 +88,7 @@ public partial class MainWindow : Window
     {
         if (Nav.SelectedIndex < 0) return;
         int index = Nav.SelectedIndex;
+        PositionDrop(true);
         TitleText.Text = index == 2 ? "Trình chỉnh sửa điều khiển" : titles[index]; Subtitle.Text = descriptions[index];
         for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
