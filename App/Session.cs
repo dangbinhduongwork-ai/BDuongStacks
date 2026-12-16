@@ -211,7 +211,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
-            if (pulse == null && overlay?.EditorVisible != true && (!mode.Integrated || player != null)) journal?.Add(value, watch.Elapsed.TotalSeconds);
+            if (pulse != null || overlay?.EditorVisible == true) journal?.Interrupt();
+            else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
             report(value);
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
@@ -244,9 +245,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (o.Fps != 0 || o.Record || fallback) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); return; }
-                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps);
+                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps) || (pulse != null && !policy.ThermalLimit))
+                if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps))
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;

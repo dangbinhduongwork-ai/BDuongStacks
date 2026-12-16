@@ -130,14 +130,14 @@ public class MonitorPolicy
     public bool DeferRestart(bool game, bool busy, int cap) =>
         game && busy && !(ThermalLimit && cap > 60);
     public void Reset() => bad = hot = stable = 0;
-    public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap)
+    public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.
         int total = sample.Rendered + sample.Skipped;
-        bad = total >= 20 && sample.Skipped >= total * .10 ? bad + 1 : 0;
+        bad = !probing && total >= 20 && sample.Skipped >= total * .10 ? bad + 1 : 0;
         hot = temp >= 44 ? hot + 1 : 0;
         // Retry at most once per session and only with sustained motion and thermal headroom.
-        stable = sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
+        stable = !probing && sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
         if (ThermalLimit && cap > 60) return "Nhiệt độ pin cao";
         return bad >= 8 ? "Bỏ khung hình kéo dài" : null;

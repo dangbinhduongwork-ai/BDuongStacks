@@ -18,6 +18,12 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     double? echo;
     bool mixed;
 
+    internal void Interrupt()
+    {
+        CloseSegment();
+        mixed = true;
+    }
+
     internal void Observe(string? app, int refresh)
     {
         if (app == package && refresh == hz) return;

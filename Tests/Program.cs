@@ -1235,4 +1235,9 @@ for (int second = 0; second <= 3600; second++)
 Check(summary18 is { Count: 3601, Seconds: 3600, Change: -12, PeakC: 41, Dips: 120 } &&
     summary18.Summary().Contains("đủ 60 phút"), "simulated hour, degradation and heat trend");
 Check(soak18.Add(3650, new Sample(0, 0), 0) is { Count: 1, Seconds: 0, Change: null, LostPercent: null }, "stream gaps restart trend");
+var q18 = new MonitorPolicy();
+for (int i = 0; i < 15; i++) q18.Observe(new(95, 25), 35, TimeSpan.FromSeconds(100), 120, probing: true);
+Check(q18.Observe(new(95, 25), 35, TimeSpan.FromSeconds(101), 120) == null, "no restart from a contaminated capture window");
+for (int i = 0; i < 15; i++) q18.Observe(new(95, 25), 45, TimeSpan.FromSeconds(102), 120, probing: true);
+Check(q18.ThermalLimit && !q18.DeferRestart(true, true, 120), "thermal protection during a probe");
 Console.WriteLine($"PASS · {checks} assertions");
