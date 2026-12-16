@@ -28,6 +28,13 @@ public partial record Layout
         if (layer != 0 && Layers[layer - 1] == "")
             SetLayerKey(layer, LayerKeys.FirstOrDefault(k => k != n.Key && !Uses(k)) ?? throw new InvalidDataException("Hết phím giữ."));
         Nodes[index] = n with { Layer = layer, Disabled = false, Together = false };
+        FreeEmptyLayers();
+    }
+
+    public void FreeEmptyLayers()
+    {
+        for (int i = 0; i < Layers.Length; i++)
+            if (!Nodes.Any(n => n.Layer == i + 1)) Layers[i] = "";
     }
 
     public string LayerName(int layer) => layer == 0 ? "Gốc" : $"Lớp {layer} · {Layers[layer - 1]}";

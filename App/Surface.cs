@@ -162,7 +162,7 @@ internal sealed partial class Surface : Canvas
     internal void Remove()
     {
         if (!Editing || Selected == null) return;
-        picking = false; Map.Nodes.RemoveAt(selected); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
+        picking = false; Map.Nodes.RemoveAt(selected); Map.FreeEmptyLayers(); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
     }
     internal void ArmPad(int index) { padIndex = index; Focus(); Note?.Invoke("Nhấn phím mới cho hướng đã chọn."); }
     protected override void OnDragOver(DragEventArgs e)
