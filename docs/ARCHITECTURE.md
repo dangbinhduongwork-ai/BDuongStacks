@@ -99,3 +99,9 @@ Surface.EditAt nhận vị trí trống, chọn điểm hoặc nghe nút chuột
 LeftWhileUnlocked lưu tùy chọn theo bộ phím. Giá trị null giữ hành vi bấm trực tiếp của cấu hình cũ có vùng ngắm và một điểm LMB. Gán rõ ràng chuột trái thì bật. Khi gõ chữ, tạm thả chuột hoặc dùng Ctrl chưa gán để bấm trực tiếp, không đưa chuột trái vào nhóm. Vẫn kiểm tra focus trước khi gửi.
 
 Kiểm thử hồi quy phải đi qua cả trình chỉnh và đường gửi sự kiện. GlassSmoke.MouseGroups thử dấu +, hàng năm nút, Gán lại, hoàn tác và làm lại. Integration mở bảng trong phiên chiếu, phát sự kiện WPF cục bộ và đọc gói từ cầu kiểm thử. Không lấy kết quả giao thức làm số đo thiết bị thật.
+
+## v0.9.2 · Sửa thao tác, sao lưu và kiểm tra phép đo
+
+Surface dùng cùng điều kiện chuột trái cho cả hai giao diện. TouchEngine.InsufficientContacts phát thông tin khi thiếu chỗ. Không phát một phần nhóm. LivePanel chỉ sao chép các bộ đã mở vào drafts, giữ riêng lựa chọn và liên kết tới lúc áp dụng. Surface lưu lịch sử theo tham chiếu bố cục. Finish hủy phiên sửa còn mở. Ngoại tuyến vẫn tự lưu.
+
+Profiles.Parse đọc từng bộ độc lập. Chuyển bản tốt sang .previous khi thay đổi bộ hoặc liên kết. Khi đọc lỗi, ưu tiên cứu bộ cùng tên từ bản trước và giữ .bak theo nội dung. Không thay hồ sơ hợp lệ nếu cấu hình mới chưa qua kiểm tra. Tệp attempt-effects.json và attempt-measurement.json dành cho lần thử gần nhất. Chỉ cập nhật last-effects.json và last-measurement.json khi Completed đúng. SamplesComplete chưa đủ để kết luận ảnh hưởng của chuyển động.

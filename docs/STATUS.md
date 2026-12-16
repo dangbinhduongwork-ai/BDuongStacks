@@ -1,4 +1,10 @@
-# Bàn giao v0.9.1 · 16/12/2026
+# Bàn giao v0.9.2 · 16/12/2026
+
+- Đã xử lý năm phát hiện của đợt rà soát v0.9.1. Đồng bộ chuột trái, tách bản nháp nhiều bộ, phục hồi hồ sơ, thông báo thiếu chỗ chạm và phân loại báo cáo đủ điều kiện. Xem ARCHITECTURE.md.
+- Đã chạy dotnet format whitespace, build Release --warnaserror, Tests (366 kiểm tra), scripts/integration.ps1 với hai phiên mô phỏng cho chuột trái và bản nháp. Kiểm tra phát hành bằng scripts/package.ps1, smoke.ps1, release.ps1 và --verify-latest theo RELEASE.md.
+- Không có đo Android thật tại thời điểm soạn. Cần kiểm tra thao tác chuột và các cấu hình đã lưu trên thiết bị. Theo dõi tiếp nhịp khung và độ trễ trước khi chọn ngưỡng Auto mới.
+
+## Lịch sử v0.9.1
 
 - Đã sửa lỗi trình chỉnh từ chối gán cùng phím vào vị trí mới hoặc điểm có sẵn mặc dù lõi đã hỗ trợ đa chạm. Nút bấm chuột trái, phải, giữa, X1 và X2 có trong cả hai trình chỉnh. Đã sửa lỗi gán chuột trái chỉ hoạt động khi bật F1 trong phiên chiếu.
 - Chọn điểm nhập từ CFG rồi bấm Ghép cả nhóm để bật rõ ràng các điểm trùng trong cùng lớp. Không sửa tệp gốc. Giữ riêng phím điều hướng và phím hệ thống, báo đúng lý do xung đột.
