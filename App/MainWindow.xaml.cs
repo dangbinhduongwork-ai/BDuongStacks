@@ -32,9 +32,10 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
+        saveTimer.Tick+=(_,_)=>Save();
         SourceInitialized+=(_,_)=>Glass.Enable(this);
         StateChanged+=(_,_)=>Shell.Margin=WindowState==WindowState.Maximized?new Thickness(8):new Thickness(0);
-        Scroll.SizeChanged+=(_,_)=>MapPage.Height=Math.Max(510,Scroll.ActualHeight-2);
+        Scroll.SizeChanged+=(_,_)=>MapPage.Height=Math.Max(348,Scroll.ActualHeight-2);
         Editor.Preview=true;
         Palette.Attach(Editor);
         Palette.Saved+=()=>{Save();MapTip.Text="Đã lưu bộ phím.";};
@@ -45,7 +46,7 @@ public partial class MainWindow : Window
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
         Editor.Note += s => MapTip.Text = s;
-        Editor.Changed += Save;
+        Editor.Changed += QueueSave;
         Nav.SelectedIndex = 0;
         LoadProfile("default");
         Empty();
@@ -53,6 +54,7 @@ public partial class MainWindow : Window
         timer.Tick += async (_, _) => await RefreshList(false);
         Closing += (_, e) =>
         {
+            if(saveTimer.IsEnabled)Save();
             closing = true;
             timer.Stop();
             life.Cancel(); probe?.Cancel();
@@ -90,8 +92,15 @@ public partial class MainWindow : Window
         if (Log.Text.Length > 12000) Log.Text = Log.Text[^8000..];
         Log.ScrollToEnd();
     }
+    readonly DispatcherTimer saveTimer=new(){Interval=TimeSpan.FromMilliseconds(260)};
+    void QueueSave()
+    {
+        if(loading||smoke)return;
+        saveTimer.Stop(); saveTimer.Start();
+    }
     void Save()
     {
+        saveTimer.Stop();
         if (loading || smoke) return;
         try { store.Save(serial, prefs); }
         catch (Exception e) { Note("Không thể lưu cấu hình. " + e.Message); }
@@ -99,6 +108,7 @@ public partial class MainWindow : Window
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
     void LoadProfile(string id)
     {
+        if(saveTimer.IsEnabled)Save();
         loading = true;
         serial = id;
         try
@@ -332,12 +342,13 @@ public partial class MainWindow : Window
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
-        session = new(device, phone, prefs, Save, Note, LiveData);
+        session = new(device, phone, prefs, QueueSave, Note, LiveData);
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
         catch (Exception ex) { Note(ex.Message); }
         finally
         {
+            if(saveTimer.IsEnabled)Save();
             session = null;
             Running(false);
             LoadMap(); Summary();

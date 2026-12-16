@@ -115,7 +115,7 @@
           </StackPanel>
         </Border>
       </StackPanel>
-      <Grid Name="MapPage" Visibility="Collapsed" MinHeight="510">
+      <Grid Name="MapPage" Visibility="Collapsed" MinHeight="348">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="302"/></Grid.ColumnDefinitions>
         <Grid Margin="0,0,16,0">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

@@ -14,7 +14,7 @@ internal sealed class ToolsPanel:Border
     static readonly (string Kind,string Label,string Help)[] tools=[
         ("Tap","Điểm chạm","Nhấn và giữ phím để chạm tại vị trí này."),
         ("Repeat","Chạm lặp","Một lần nhấn thực hiện số lần chạm đã chọn."),
-        ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo."),
+        ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
         ("Look","Ngắm & lia","F1 để khóa chuột. Gán thêm điểm chạm LMB bằng F5."),
         ("Free","Nhìn tự do","Giữ phím và di chuột khi con trỏ mở."),
         ("Swipe","Vuốt","Vuốt theo góc và khoảng cách đã chọn."),
@@ -84,7 +84,7 @@ internal sealed class ToolsPanel:Border
     }
     void Explain(string value)
     {
-        var t=Text(value,12);t.Foreground=Ink("#C7D2F0");t.LineHeight=18;t.Margin=new(2,4,0,9);options.Children.Add(t);
+        var t=Text(value,12);t.Foreground=Ink("#C7D2F0");t.LineHeight=17;t.Margin=new(2,4,0,7);options.Children.Add(t);
     }
     static UIElement Icon(string kind)
     {
@@ -138,7 +138,7 @@ internal sealed class ToolsPanel:Border
     void Range(string label,double value,double min,double max,double step,Action<double> set,string suffix="")
     {
         var readout=Text("",12);readout.Foreground=Ink("#89F1D9");
-        var slider=new Slider{Minimum=min,Maximum=max,Value=value,TickFrequency=step,IsSnapToTickEnabled=true,Margin=new(0,6,0,10)};
+        var slider=new Slider{Minimum=min,Maximum=max,Value=value,TickFrequency=step,IsSnapToTickEnabled=true,Margin=new(0,3,0,5)};
         void Show()=>readout.Text=$"{slider.Value:0.##}{suffix}";
         Show();
         slider.ValueChanged+=(_,_)=>{Show();set(slider.Value);};
