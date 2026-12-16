@@ -9,7 +9,7 @@ namespace BDuongStacks;
 
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
     Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
-    PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null);
+    PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
@@ -172,7 +172,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         using var p = Android.Start("scrcpy", mode.Launch(plan, device.Serial, o, path));
         await using var pc = new PcSampler(p.Id);
         responseTimes.Reset();
-        link?.QueueDelay.Reset();
+        link?.ResetTiming();
         video = p;
         tw = th = 0; size = decoder = lastError = "";
         bool visible = false, warned = false;
@@ -188,7 +188,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
-                player == null ? default : mode, renderer, readyMs);
+                player == null ? default : mode, renderer, readyMs, overlay?.InputStats());
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
             if (overlay?.EditorVisible != true && (!mode.Integrated || player != null)) journal?.Add(value, watch.Elapsed.TotalSeconds);
             report(value);

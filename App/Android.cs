@@ -109,7 +109,7 @@ internal static class Android
 internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
-    readonly record struct Queued(byte[] Data, int Length, long At, bool Pooled)
+    readonly record struct Queued(byte[] Data, int Length, long At, bool Pooled, long Raw = 0)
     {
         internal ReadOnlyMemory<byte> Bytes => Data.AsMemory(0, Length);
         internal void Return()
@@ -118,7 +118,11 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
         }
     }
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
-    internal readonly TimingWindow QueueDelay = new();
+    internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();
+    internal void ResetTiming()
+    {
+        QueueDelay.Reset(); WriteTime.Reset(); RawToWrite.Reset();
+    }
     readonly CancellationTokenSource life = new();
     TcpClient? socket;
     Process? server;
@@ -190,6 +194,7 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
                 if (!pending.TryRead(out var first)) continue;
                 try
                 {
+                    long raw = first.Raw;
                     ReadOnlyMemory<byte> output = first.Bytes;
                     if (pending.TryPeek(out _) && first.Length <= buffer.Length)
                     {
@@ -197,14 +202,18 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
                         int length = first.Length;
                         while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
+                            if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try { next.Bytes.CopyTo(buffer.AsMemory(length)); length += next.Length; }
                             finally { next.Return(); }
                         }
                         output = buffer.AsMemory(0, length);
                     }
-                    var wait = Stopwatch.GetElapsedTime(first.At);
+                    long begin = Stopwatch.GetTimestamp();
                     await stream.WriteAsync(output, life.Token).ConfigureAwait(false);
-                    QueueDelay.Observe(wait.TotalMilliseconds);
+                    long end = Stopwatch.GetTimestamp();
+                    QueueDelay.Observe(Stopwatch.GetElapsedTime(first.At, begin).TotalMilliseconds);
+                    WriteTime.Observe(Stopwatch.GetElapsedTime(begin, end).TotalMilliseconds);
+                    if (raw != 0) RawToWrite.Observe(Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds);
                 }
                 finally { first.Return(); }
             }
@@ -218,11 +227,11 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
         }
     }
     public void Queue(byte[] data) => Enqueue(new(data, data.Length, Stopwatch.GetTimestamp(), false));
-    public void QueueContacts(ReadOnlySpan<byte> bytes)
+    public void QueueContacts(ReadOnlySpan<byte> bytes, long raw = 0)
     {
         var buffer = ArrayPool<byte>.Shared.Rent(bytes.Length);
         bytes.CopyTo(buffer);
-        Enqueue(new(buffer, bytes.Length, Stopwatch.GetTimestamp(), true));
+        Enqueue(new(buffer, bytes.Length, Stopwatch.GetTimestamp(), true, raw));
     }
     void Enqueue(Queued item)
     {

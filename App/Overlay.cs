@@ -230,12 +230,12 @@ internal partial class Overlay : Window
     {
         bool on = surface.Locked;
         clock?.Dispose(); clock = null;
-        frames.Clear(); motionStart = tailStart = 0;
+        frames.Clear(); motionStart = tailStart = 0; burst = 0;
         if (clipped) { Unclip(0); clipped = false; }
         bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
         if (on)
         {
-            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail);
+            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail) { OnDispatch = MeasureUi };
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
         surface.Redraw();
@@ -243,7 +243,17 @@ internal partial class Overlay : Window
     // A single dispatch can start ten contacts or move the stick from its center.
     // Send them in one write immediately, without waiting for a mouse frame.
     internal readonly TimingWindow KeyTime = new(), MouseTime = new();
-    long motionStart, tailStart;
+    long motionStart, tailStart, late, ticks;
+    int peakBurst, burst;
+    readonly TimingWindow uiTime = new();
+    internal InputHealth InputStats() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
+        frames.Rate, peakBurst, late, ticks);
+    void MeasureUi(double ms)
+    {
+        uiTime.Observe(ms);
+        ticks++;
+        if (InputHealth.Late(ms, frames.Rate)) late++;
+    }
     void DispatchKey(string key, bool down)
     {
         long start = Stopwatch.GetTimestamp();
@@ -265,14 +275,14 @@ internal partial class Overlay : Window
                 Notify($"Bù DPI · {surface.Engine.EffectiveDpi}");
         }
         finally { batching = false; }
-        SendBatch();
+        SendBatch(motion);
         long queued = Stopwatch.GetTimestamp();
         KeyTime.Observe(Stopwatch.GetElapsedTime(start, queued).TotalMilliseconds);
         if (motion != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(motion, queued).TotalMilliseconds);
     }
-    void SendBatch()
+    void SendBatch(long raw = 0)
     {
-        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength));
+        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength), raw);
         batchLength = 0;
     }
     // The pointer, active swipes and macro transitions share one tick. Check foreground
@@ -289,6 +299,8 @@ internal partial class Overlay : Window
     {
         long start = tailStart != 0 ? tailStart : motionStart;
         long current = motionStart;
+        peakBurst = Math.Max(peakBurst, burst);
+        burst = 0;
         motionStart = tailStart = 0;
         frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Smooth : 0);
         if (frames.HasTail)
@@ -305,7 +317,7 @@ internal partial class Overlay : Window
         long start;
         try { start = DrainLook(true); }
         finally { batching = false; }
-        SendBatch();
+        SendBatch(start);
         if (start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
@@ -330,6 +342,7 @@ internal partial class Overlay : Window
     {
         if (dx == 0 && dy == 0) return;
         long now = Stopwatch.GetTimestamp();
+        burst++;
         frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi);
         if (motionStart != 0) return;
         motionStart = now;

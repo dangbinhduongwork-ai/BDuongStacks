@@ -30,6 +30,13 @@ internal sealed class LookClock : IDisposable
     readonly Dispatcher dispatcher;
     readonly Action flush;
     bool scheduled, disposed;
+    long posted;
+    internal Action<double>? OnDispatch { get; init; }
+    void Post()
+    {
+        Volatile.Write(ref posted, Stopwatch.GetTimestamp());
+        dispatcher.BeginInvoke(DispatcherPriority.Input, flush);
+    }
     public LookClock(int rate, Dispatcher ui, Action tick, Func<bool>? hasWork = null)
     {
         this.tick = tick;
@@ -39,7 +46,7 @@ internal sealed class LookClock : IDisposable
         cadence = new(rate, Stopwatch.Frequency);
         if (!timer.SafeWaitHandle.IsInvalid)
             registration = ThreadPool.RegisterWaitForSingleObject(timer, (_, _) =>
-                ui.BeginInvoke(DispatcherPriority.Input, flush), null, Timeout.Infinite, false);
+                Post(), null, Timeout.Infinite, false);
     }
 
     public bool Schedule()
@@ -50,7 +57,7 @@ internal sealed class LookClock : IDisposable
         if (remaining == 0)
         {
             scheduled = true;
-            dispatcher.BeginInvoke(DispatcherPriority.Input, flush);
+            Post();
             return true;
         }
         long due = -Math.Max(1, remaining * TimeSpan.TicksPerSecond / Stopwatch.Frequency);
@@ -63,7 +70,9 @@ internal sealed class LookClock : IDisposable
         scheduled = false;
         // A button edge can consume all queued movement before this wake-up.
         if (hasWork?.Invoke() == false) return;
-        cadence.OnTick(Stopwatch.GetTimestamp());
+        long now = Stopwatch.GetTimestamp();
+        OnDispatch?.Invoke(Stopwatch.GetElapsedTime(Volatile.Read(ref posted), now).TotalMilliseconds);
+        cadence.OnTick(now);
         tick();
     }
 
