@@ -22,16 +22,34 @@ public partial class MainWindow
         Wordmark.Visibility = width < 1010 ? Visibility.Collapsed : Visibility.Visible;
         double inset = width < 1100 ? 8 : width < 1300 ? 15 : 20;
         foreach (ListBoxItem item in Nav.Items) item.Padding = new Thickness(inset, 0, inset, 0);
-        Nav.UpdateLayout();
         PositionDrop(false);
     }
+
+    static bool AllowMotion => SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && !SystemParameters.IsRemoteSession;
+
+    void ReflectLight(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!AllowMotion || TabLens.ActualWidth < 1 || TabLens.ActualHeight < 1) return;
+        SetReflection(e.GetPosition(TabLens));
+    }
+
+    void SetReflection(Point p)
+    {
+        var x = p.X / TabLens.ActualWidth;
+        // The reflection fades at both ends. No polling or animation runs while idle.
+        Reflection.Opacity = Math.Clamp(Math.Min(x, 1 - x) * 6, 0, 1);
+        if (Reflection.Opacity > 0)
+            LensLight.Center = LensLight.GradientOrigin = new Point(x, .12 + .35 * p.Y / TabLens.ActualHeight);
+    }
+
+    void ClearReflection(object sender, System.Windows.Input.MouseEventArgs e) => Reflection.Opacity = 0;
 
     void PositionDrop(bool animate)
     {
         if (Nav.SelectedItem is not ListBoxItem tab || tab.ActualWidth <= 0) return;
         double left = tab.TranslatePoint(new Point(), TabTrack).X;
-        bool motion = animate && !smoke && IsLoaded && SystemParameters.ClientAreaAnimation &&
-            !SystemParameters.HighContrast && !SystemParameters.IsRemoteSession && TabLens.ActualWidth > 0;
+        Reflection.Opacity = 0;
+        bool motion = animate && !smoke && IsLoaded && AllowMotion && TabLens.ActualWidth > 0;
         Set(Canvas.LeftProperty, left);
         Set(WidthProperty, tab.ActualWidth);
 
