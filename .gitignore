@@ -1,0 +1,10 @@
+.cache/
+**/bin/
+**/obj/
+.vs/
+*.user
+artifacts/
+*.log
+.env
+*.pfx
+.empty-git-backup/
