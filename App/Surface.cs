@@ -35,6 +35,7 @@ internal sealed partial class Surface : Canvas
     }
     internal event Action<Contact>? Send;
     internal Action<string, bool>? DispatchKey;
+    internal Action? DispatchFrame;
     internal event Action<string>? Note;
     internal event Action? Changed, LockChanged, Inspect;
     internal event Action? SelectionChanged;
@@ -332,6 +333,11 @@ internal sealed partial class Surface : Canvas
     void MotionTick()
     {
         if (!IsKeyboardFocusWithin || Editing) { Release(); return; }
+        if (DispatchFrame != null) DispatchFrame();
+        else AdvanceFrame();
+    }
+    internal void AdvanceFrame()
+    {
         FlushPointer();
         if (Engine.Moving)
         {

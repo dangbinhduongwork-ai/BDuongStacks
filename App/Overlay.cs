@@ -79,12 +79,14 @@ internal partial class Overlay : Window
         };
         var contacts = new ContactGate();
         surface.DispatchKey = DispatchKey;
+        surface.DispatchFrame = DispatchFrame;
         surface.Send += c =>
         {
             if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
             if (c.Action == 0 && response is { State: ProbeState.Ready or ProbeState.Settling })
                 response.Press(responseWatch.Elapsed.TotalMilliseconds);
             if (!batching) { link.Queue(c.Packet(width, height)); return; }
+            if (batchLength == batch.Length) SendBatch();
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;
         };
@@ -234,7 +236,22 @@ internal partial class Overlay : Window
         batching = true; batchLength = 0;
         try { surface.Engine.Key(key, down); }
         finally { batching = false; }
+        SendBatch();
+    }
+    void SendBatch()
+    {
         if (batchLength > 0) link.Queue(batch[..batchLength]);
+        batchLength = 0;
+    }
+    // The pointer, active swipes and macro transitions share one tick. Check foreground
+    // before advancing any of them. Release outside the batch when focus has changed.
+    void DispatchFrame()
+    {
+        if (!HasInputFocus) { surface.Release(); return; }
+        batching = true; batchLength = 0;
+        try { surface.AdvanceFrame(); }
+        finally { batching = false; }
+        SendBatch();
     }
     void FlushLook()
     {
@@ -242,7 +259,7 @@ internal partial class Overlay : Window
         batching = true; batchLength = 0;
         try { frames.Flush(surface.Engine); }
         finally { batching = false; }
-        if (batchLength > 0) link.Queue(batch[..batchLength]);
+        SendBatch();
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
     {
