@@ -13,6 +13,8 @@ public partial class ImportReview : Window
     internal ImportReview(Layout map)
     {
         InitializeComponent();
+        SourceInitialized+=(_,_)=>Glass.Enable(this);
+        StateChanged+=(_,_)=>PaneRoot.Margin=new Thickness(WindowState==WindowState.Maximized?8:0);
         draft = map;
         Units.ItemsSource = new[] { "Chọn đơn vị WAIT", "Mili giây", "Giây" };
         Heading.Text = string.IsNullOrWhiteSpace(map.Scheme) ? "Xem trước bộ phím" : map.Scheme;
@@ -150,6 +152,7 @@ public partial class ImportReview : Window
         try { draft.Resolve(Target(item), (string)((Button)sender).Tag, Keys.SelectedItem as string ?? ""); Refresh(); }
         catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
+    void Dismiss(object sender,RoutedEventArgs e)=>Close();
     void Save(object sender, RoutedEventArgs e)
     {
         try { Layout.Read(draft.Export()); DialogResult = true; }
