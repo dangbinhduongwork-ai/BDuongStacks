@@ -95,18 +95,18 @@ public partial class ImportReview : Window
         ZoneOptions.Visibility = item?.Type == "Pan" && Points(item).Any(n => n.Key == "Look") ? Visibility.Visible : Visibility.Collapsed;
         Diagram.Highlight = item?.Id ?? 0; Diagram.Redraw();
         Actions.Visibility = Remap.Visibility = item != null && Target(item) >= 0 ? Visibility.Visible : Visibility.Collapsed;
-        ActionTarget.Visibility=Visibility.Collapsed;
-        if(item!=null && Target(item) is int index && index>=0)
+        ActionTarget.Visibility = Visibility.Collapsed;
+        if (item != null && Target(item) is int index && index >= 0)
         {
-            var target=draft.Nodes[index];
-            if(item.Type=="Pan")
+            var target = draft.Nodes[index];
+            if (item.Type == "Pan")
             {
-                ActionTarget.Visibility=Visibility.Visible;
-                ActionTarget.Text="Các nút dưới đây chỉnh riêng điểm bấm "+target.Key;
+                ActionTarget.Visibility = Visibility.Visible;
+                ActionTarget.Text = "Các nút dưới đây chỉnh riêng điểm bấm " + target.Key;
             }
-            bool conflict=draft.Nodes.Any(n=>!ReferenceEquals(n,target) && n.Key==target.Key && n.Layer==target.Layer && !n.Disabled);
-            Only.IsEnabled=!draft.Blocked(target.Key) && (conflict || target.Disabled);
-            Simultaneous.IsEnabled=conflict && target.Tool=="Tap" && !target.Pulse;
+            bool conflict = draft.Nodes.Any(n => !ReferenceEquals(n, target) && n.Key == target.Key && n.Layer == target.Layer && !n.Disabled);
+            Only.IsEnabled = !draft.Blocked(target.Key) && (conflict || target.Disabled);
+            Simultaneous.IsEnabled = conflict && target.Tool == "Tap" && !target.Pulse;
         }
         LayerChoices.Visibility = AssignKey.Visibility = Actions.Visibility;
         LayerOne.Content = draft.Layers[0] == "" ? "Lớp 1" : draft.LayerName(1);
