@@ -7,7 +7,13 @@ if (args is ["--verify-latest", var tag])
     var updater = new UpdateClient(http);
     using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6));
     var version = await updater.Check(new Version(0, 0, 0), deadline.Token);
-    if (version == null || tag != version.Tag) throw new Exception("Unexpected Latest release");
+    // A just-published tag may take a few seconds to become Latest on all GitHub edges.
+    for (int attempt = 1; attempt <= 4 && version?.Tag != tag; attempt++)
+    {
+        await Task.Delay(TimeSpan.FromSeconds(3 * attempt), deadline.Token);
+        version = await updater.Check(new Version(0, 0, 0), deadline.Token);
+    }
+    if (version == null || tag != version.Tag) throw new Exception($"Expected {tag} as Latest, received {version?.Tag}");
     if (await updater.Check(version.Version, deadline.Token) != null) throw new Exception("Offered the same version");
     var verifyDir = Directory.CreateTempSubdirectory("BDuong-verify-");
     try

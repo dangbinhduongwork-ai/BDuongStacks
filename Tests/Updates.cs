@@ -9,6 +9,7 @@ internal sealed class UpdateChecks : HttpMessageHandler
     {
         if (request.RequestUri is not { Scheme: "https", Host: "github.com" or "api.github.com" } uri ||
             !uri.AbsolutePath.Contains("/dangbinhduongwork-ai/BDuongStacks/releases/")) throw new Exception("Unexpected update origin");
+        if (uri.Host == "api.github.com" && request.Headers.CacheControl?.NoCache != true) throw new Exception("Stale release metadata");
         return Task.FromResult(new HttpResponseMessage { Content = new ByteArrayContent(files[uri.Segments[^1]]) });
     }
 

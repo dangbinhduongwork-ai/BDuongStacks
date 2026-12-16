@@ -67,6 +67,8 @@ public sealed class UpdateClient(HttpClient http)
     async Task Transfer(string url, Stream output, int limit, IProgress<int>? progress, CancellationToken token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (request.RequestUri?.Host == "api.github.com")
+            request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("BDuongStacks", "1"));
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
