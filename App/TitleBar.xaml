@@ -27,12 +27,6 @@
     <GradientStop Offset=".6" Color="#4886E3FE"/>
     <GradientStop Offset="1" Color="#869CFFEA"/>
   </LinearGradientBrush>
-  <LinearGradientBrush x:Key="WaterFill" StartPoint=".45,0" EndPoint=".55,1">
-    <GradientStop Color="#8983F6F2"/>
-    <GradientStop Offset=".19" Color="#7133C2CD"/>
-    <GradientStop Offset=".63" Color="#72318EB4"/>
-    <GradientStop Offset="1" Color="#7936D1C6"/>
-  </LinearGradientBrush>
   <LinearGradientBrush x:Key="Glint">
     <GradientStop Color="#00FFFFFF"/>
     <GradientStop Offset=".4" Color="#95FFFFFF"/>
@@ -45,14 +39,28 @@
     <Setter Property="Height" Value="40"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Padding" Value="15,0"/>
-    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <!-- WPF shows this focus cue only for keyboard navigation. -->
+    <Setter Property="FocusVisualStyle">
+      <Setter.Value>
+        <Style TargetType="Control">
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate>
+                <Border Height="2" Width="26" CornerRadius="1" VerticalAlignment="Bottom" Margin="0,0,0,5"
+                        Background="#D2FFF8" IsHitTestVisible="False"/>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ListBoxItem">
           <Border x:Name="Hot" CornerRadius="20" Background="Transparent" BorderBrush="Transparent"
                   BorderThickness="1" Padding="{TemplateBinding Padding}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Path Width="17" Height="17" Margin="0,0,8,0" Stretch="Uniform"
+              <Path x:Name="TabIcon" Width="17" Height="17" Margin="0,0,8,0" Stretch="Uniform"
                     Stroke="{TemplateBinding Foreground}" StrokeThickness="1.55"
                     StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                     Data="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
@@ -61,15 +69,13 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Hot" Property="Background" Value="#1EE4FAFF"/>
+              <Setter TargetName="Hot" Property="Background" Value="#12E4FAFF"/>
               <Setter Property="Foreground" Value="White"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
               <Setter TargetName="Hot" Property="Background" Value="Transparent"/>
-              <Setter Property="Foreground" Value="#F0FFFF"/>
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Hot" Property="BorderBrush" Value="White"/>
+              <Setter TargetName="TabIcon" Property="Stroke" Value="#A9FFF1"/>
+              <Setter Property="Foreground" Value="White"/>
             </Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>

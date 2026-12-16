@@ -38,23 +38,7 @@
         <TextBlock Name="Wordmark" Margin="9,0,0,1" FontSize="18" FontWeight="Bold" VerticalAlignment="Center">BDuong<Run Foreground="#96FFEA">Stacks</Run></TextBlock>
       </StackPanel>
       <Grid Name="TabTrack" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Height="40">
-        <Canvas IsHitTestVisible="False">
-          <Grid Name="TabLens" Height="40" Canvas.Left="0">
-            <Border Margin="0,2,0,-2" Background="#44020A20" CornerRadius="20"/>
-            <Border CornerRadius="20" Background="{StaticResource WaterFill}" BorderBrush="{StaticResource WaterEdge}" BorderThickness="1"/>
-            <Border CornerRadius="19" Margin="1" Background="{StaticResource GlassLight}"/>
-            <Border x:Name="Reflection" IsHitTestVisible="False" Opacity="0" CornerRadius="19" Margin="1">
-              <Border.Background>
-                <RadialGradientBrush x:Name="LensLight" RadiusX=".48" RadiusY=".98">
-                  <GradientStop Color="#53E5FFFF"/>
-                  <GradientStop Offset="1" Color="#00ACFFFF"/>
-                </RadialGradientBrush>
-              </Border.Background>
-            </Border>
-            <Border Height="2" CornerRadius="1" VerticalAlignment="Top" Margin="10,1,26,0" Background="{StaticResource Glint}"/>
-            <Border Height="2" CornerRadius="1" VerticalAlignment="Bottom" Margin="31,1,8,1" Opacity=".6" Background="{StaticResource Glint}"/>
-          </Grid>
-        </Canvas>
+        <local:WaterLens x:Name="TabLens" IsHitTestVisible="False"/>
         <ListBox Name="Nav" MouseMove="ReflectLight" MouseLeave="ClearReflection" SelectionChanged="PageChanged" ItemContainerStyle="{StaticResource GlassTab}"
                  WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="Điều hướng"
                  KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Once">

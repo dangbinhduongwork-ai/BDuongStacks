@@ -32,15 +32,15 @@ public partial class MainWindow
                 TitleBar.UpdateLayout();
                 var tab = (ListBoxItem)Nav.Items[i];
                 Check(tab.ActualWidth > 40 && LeftOf(tab) + tab.ActualWidth <= LeftOf(Actions), "Clipped tab");
-                Check(Math.Abs(LeftOf(tab) - LeftOf(TabLens)) < 1.1 &&
-                      Math.Abs(tab.ActualWidth - TabLens.ActualWidth) < 1.1, "Wrong tab highlight");
+                Check(Math.Abs(LeftOf(tab) - LeftOf(TabLens) - TabLens.Shape.Left) < 1.1 &&
+                      Math.Abs(tab.ActualWidth - TabLens.Shape.Width) < 1.1, "Wrong tab highlight");
                 Check(Pages.Children[i].Visibility == Visibility.Visible, "Wrong page");
                 CheckHit(tab);
             }
-            SetReflection(new Point(TabLens.ActualWidth / 2, 5));
-            Check(Reflection.Opacity > 0, "Missing reflection");
-            SetReflection(new Point(-1, 0));
-            Check(Reflection.Opacity == 0, "Lingering reflection");
+            TabLens.Reflect(new Point(TabLens.Shape.Center, 5));
+            Check(TabLens.LightStrength > 0, "Missing reflection");
+            TabLens.Reflect(new Point(-1, 0));
+            Check(TabLens.LightStrength == 0, "Lingering reflection");
 
             foreach (string label in new[] { "Cập nhật", "Hủy kiểm tra", "Hủy tải · 100%", "Bản mới nhất" })
             {

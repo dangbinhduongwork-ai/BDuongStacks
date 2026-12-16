@@ -1,6 +1,5 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media.Animation;
 
 namespace BDuongStacks;
 
@@ -25,44 +24,17 @@ public partial class MainWindow
         PositionDrop(false);
     }
 
-
     void ReflectLight(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (!Glass.Motion || TabLens.ActualWidth < 1 || TabLens.ActualHeight < 1) return;
-        SetReflection(e.GetPosition(TabLens));
+        if (Glass.Motion) TabLens.Reflect(e.GetPosition(TabLens));
     }
 
-    void SetReflection(Point p)
-    {
-        var x = p.X / TabLens.ActualWidth;
-        // The reflection fades at both ends. No polling or animation runs while idle.
-        Reflection.Opacity = Math.Clamp(Math.Min(x, 1 - x) * 6, 0, 1);
-        if (Reflection.Opacity > 0)
-            LensLight.Center = LensLight.GradientOrigin = new Point(x, .12 + .35 * p.Y / TabLens.ActualHeight);
-    }
-
-    void ClearReflection(object sender, System.Windows.Input.MouseEventArgs e) => Reflection.Opacity = 0;
+    void ClearReflection(object sender, System.Windows.Input.MouseEventArgs e) => TabLens.Reflect(null);
 
     void PositionDrop(bool animate)
     {
         if (Nav.SelectedItem is not ListBoxItem tab || tab.ActualWidth <= 0) return;
         double left = tab.TranslatePoint(new Point(), TabTrack).X;
-        Reflection.Opacity = 0;
-        bool motion = animate && !smoke && IsLoaded && Glass.Motion && TabLens.ActualWidth > 0;
-        Set(Canvas.LeftProperty, left);
-        Set(WidthProperty, tab.ActualWidth);
-
-        void Set(DependencyProperty property, double target)
-        {
-            double start = (double)TabLens.GetValue(property);
-            TabLens.BeginAnimation(property, null);
-            TabLens.SetValue(property, target);
-            if (!motion || !double.IsFinite(start) || Math.Abs(start - target) < 1) return;
-            TabLens.BeginAnimation(property, new DoubleAnimation(start, target, TimeSpan.FromMilliseconds(205))
-            {
-                FillBehavior = FillBehavior.Stop,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            });
-        }
+        TabLens.MoveTo(new(left, left + tab.ActualWidth), animate && !smoke && IsLoaded && Glass.Motion);
     }
 }
