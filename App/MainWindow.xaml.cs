@@ -137,6 +137,7 @@ public partial class MainWindow : Window
         catch (Exception e) { Note(e.Message); prefs = new(); }
         var o = prefs.Options;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
+        FpsGame.IsChecked = o.FpsGame;
         Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
         Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
         Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
@@ -192,6 +193,7 @@ public partial class MainWindow : Window
         if (loading) return;
         prefs.Options = prefs.Options with
         {
+            FpsGame = FpsGame.IsChecked == true,
             Fps = Caps[Fps.SelectedIndex],
             Size = Sizes[Resolution.SelectedIndex],
             Mbps = Bitrates[Rate.SelectedIndex],
@@ -214,8 +216,13 @@ public partial class MainWindow : Window
         P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
         P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";
         P3.Text = Codec.SelectedIndex switch { 1 => "H.265", 2 => "AV1", _ => "H.264" };
-        Learned.Text = o.Learned > 0 ? $"Auto đã lưu mức {o.Learned} FPS do khung hình bị bỏ. Bấm đánh giá lại để thử mức cao hơn." :
-           "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể khởi động lại ở mức thấp hơn. FPS thực tùy game và điện thoại.";
+        string mode = o.FpsGame && o.Size == 0 ? "Từ 90 FPS, Auto ưu tiên cạnh dài 1600 px. " : "";
+        if (o.FpsGame && o.UseOverlay) mode += "F1 ẩn nhãn phím khi khóa chuột. ";
+        string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Tốc độ thực tùy game và thiết bị." :
+            o.Learned > 0 ? $"Auto đã lưu trần {o.Learned} FPS. Đánh giá lại để thử mức cao hơn." :
+            o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :
+            "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
+        Learned.Text = mode + detail;
     }
     void Forget(object sender, RoutedEventArgs e)
     {
@@ -540,6 +547,14 @@ public partial class MainWindow : Window
     internal async Task Exercise()
     {
         Nav.SelectedIndex = 1; Fps.SelectedIndex = 5;
+        if (FpsGame.IsChecked != true) throw new InvalidOperationException("Game mode default");
+        var priorOptions = prefs.Options;
+        FpsGame.IsChecked = false;
+        FpsGame.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options != (priorOptions with { FpsGame = false })) throw new InvalidOperationException("Mode changed user options");
+        FpsGame.IsChecked = true;
+        FpsGame.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options != priorOptions) throw new InvalidOperationException("Mode did not restore");
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
         InputMode.SelectedIndex = 2;
         if (!prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("UHID");
