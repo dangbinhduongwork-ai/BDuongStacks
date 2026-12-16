@@ -522,6 +522,10 @@ internal static class Program
                 diagnostic.Texture != "480x240" || !File.ReadAllText(Android.Tool("bridge.log")).Contains("control=false"))
                 throw new Exception("Read-only benchmark failed · " + diagnostic.Summary());
             Console.WriteLine("PASS · 15-second read-only benchmark, 31 echoes, p10 FPS and decoder · " + diagnostic.Decoder);
+            var cpuTrial = await Diagnostics.Run(device, phone, prefs.Options with { Hardware = false }, default);
+            if (!cpuTrial.Completed || cpuTrial.Texture != diagnostic.Texture || cpuTrial.Cap != diagnostic.Cap ||
+                cpuTrial.Codec != diagnostic.Codec || cpuTrial.Decoder == "d3d11va") throw new Exception("CPU decoder control trial");
+            Console.WriteLine("PASS · controlled software decode at same size, codec and cap · " + cpuTrial.Decoder);
             if (Glass.Motion)
             {
                 var before = File.ReadAllLines(Android.Tool("packet.log")).Length;

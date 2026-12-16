@@ -11,6 +11,7 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
 {
     public Guid RunId { get; init; }
     public string[] Advertised { get; init; } = [];
+    public DecodeTrial? Decode { get; init; }
     public double EndC { get; init; }
 
     public static bool Stable(Benchmark b) =>
@@ -65,6 +66,7 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
         string result = $"{Captured.LocalDateTime:dd/MM HH:mm} · {b.Model} · {Device.Hz} Hz · {b.Texture} · {Tested.Mbps} Mbps · trần {b.Cap} FPS";
         if (EndC > 0) result += $" · pin {Device.BatteryC:0.#} → {EndC:0.#} °C";
         result += "\n" + string.Join("\n", new[] { Row(b) }.Concat(rows));
+        if (Decode != null) result += "\n" + Decode.Compare(b, Tested.Hardware);
         if (b.Transport!.P95 - b.Transport.Median > 5)
             result += "\nKhứ hồi ADB dao động trên 5 ms giữa trung vị và p95. Thử đo lại qua cổng USB trực tiếp.";
         return result;

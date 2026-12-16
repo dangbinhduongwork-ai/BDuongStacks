@@ -100,8 +100,9 @@ public partial class MainWindow
         var advertised = await Diagnostics.Encoders(d, token);
         var options = plan.ForTrial(settings, reference.Cap);
         List<CodecTry> alternatives = [];
+        DecodeTrial? decode = null;
         TuneReport Report() => new(DateTimeOffset.UtcNow, info, plan with { Audio = false }, study.Runs, [.. alternatives])
-        { RunId = runId, Advertised = advertised, EndC = temp };
+        { RunId = runId, Advertised = advertised, EndC = temp, Decode = decode };
         foreach (var codec in Codecs.Where(c => c != reference.Codec && (advertised.Length == 0 || advertised.Contains(c))))
         {
             if (!await Ready()) return;
@@ -117,6 +118,15 @@ public partial class MainWindow
         }
         if (!await Ready()) return;
         token.ThrowIfCancellationRequested();
+        StudyResult.Text = study.Summary() + $"\nĐối chiếu giải mã {(settings.Hardware ? "CPU" : "GPU tự chọn")} · {reference.Cap} FPS · 15 giây.";
+        Benchmark? other = null;
+        double beforeDecode = temp;
+        try { other = await Diagnostics.Run(d, info, options with { Hardware = !settings.Hardware }, token); }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or TimeoutException) { }
+        token.ThrowIfCancellationRequested();
+        decode = new(other == null ? null : other with { RunId = runId, PhysicalUsb = true }, beforeDecode);
+        if (!await Ready()) return;
         var result = Report();
         StudyResult.Text = study.Summary();
         if (!result.Matches(info))

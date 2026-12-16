@@ -1203,4 +1203,9 @@ Check(observed18.Finish() == null && new WindowTicks().Finish() == null, "reject
 var probe18 = new WindowTicks();
 for (int i = 1; i < 200; i++) probe18.Observe(i * 40000);
 Check(probe18.Finish() == null, "no results below one second");
+var hw18 = lab.Baseline with { RunId = Guid.NewGuid(), Decoder = "d3d11va" };
+var sw18 = new DecodeTrial(hw18 with { Decoder = "software" }, 37);
+Check(sw18.Compare(hw18, true).Contains("Hai đường") && sw18.Compare(hw18 with { RunId = Guid.NewGuid() }, true).StartsWith("Chưa đủ") &&
+    sw18.Compare(hw18 with { Decoder = "software" }, true).StartsWith("Chưa xác nhận"), "decoder trials isolate run and fallback");
+Check(sw18.Compare(hw18 with { Cap = 60 }, true).StartsWith("Chưa đủ") && (sw18 with { BatteryC = 44 }).Compare(hw18, true).StartsWith("Chưa đủ"), "decoder comparison rejects mismatched cap and heat");
 Console.WriteLine($"PASS · {checks} assertions");
