@@ -11,7 +11,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        bool smoke = e.Args is ["--smoke", _];
+        bool smoke = e.Args is ["--smoke", _] or ["--smoke", _, "--cfg", _];
         try
         {
             var window = new MainWindow(smoke);
@@ -40,7 +40,8 @@ public partial class App : Application
                 using var file = File.Create(Path.Combine(target, (i < 5 ? "page-" + i : i == 5 ? "inspector" : "compact") + ".png"));
                 image.Save(file);
             }
-            var sample = BDuong.LayoutImport.Parse("""{"ControlSchemes":[{"Name":"Bộ phím mẫu","GameControls":[{"Type":"Tap","Key":"MouseXButton1","X":24,"Y":80},{"Type":"Tap","Key":"MouseXButton1","X":78,"Y":51},{"Type":"Pan","X":64,"Y":35},{"Type":"Script","Key":"Tab","Commands":["loop"]}]}]}""");
+            var sample = BDuong.LayoutImport.Parse("""{"ControlSchemes":[{"Name":"Bộ phím mẫu","GameControls":[{"Type":"Tap","Key":"MouseXButton1","X":24,"Y":80},{"Type":"Tap","Key":"MouseXButton1","X":78,"Y":51},{"Type":"Pan","X":64,"Y":35},{"Type":"Script","Key":"Tab","Commands":["loop"]},{"Type":"Script","Key":"7","Commands":["tap 4 9","WAIT 0.2","TAP 80 56"]}]}]}""");
+            if(e.Args.Length==4) sample=BDuong.LayoutImport.Parse(File.ReadAllText(e.Args[3]));
             var review = new ImportReview(sample.Map) { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
             review.Show(); review.Rows.SelectedIndex = 1;
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
@@ -50,6 +51,17 @@ public partial class App : Application
             shot.Render(panel);
             var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(shot));
             using (var file = File.Create(Path.Combine(target, "review.png"))) encoder.Save(file);
+            if(e.Args.Length==2)
+            {
+                review.LayerOne.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                if(sample.Map.Nodes[1].Layer!=1)throw new Exception("Missing second layer");
+                review.Rows.SelectedIndex=4;
+                review.Units.SelectedIndex=2;
+                if(!review.ConvertSteps.IsEnabled)throw new Exception("Sequence proposal missing");
+                review.ConvertSteps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                if(sample.Map.Nodes.Last().Tool!="Sequence")throw new Exception("Missing confirmed sequence");
+            }
+            for(int row=0;row<review.Rows.Items.Count;row++){review.Rows.SelectedIndex=row;review.UpdateLayout();}
             review.Close();
             await window.Exercise();
             Shutdown(0);
