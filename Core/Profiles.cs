@@ -8,6 +8,7 @@ public sealed class Profiles(string folder)
 {
     public static string Key(string serial) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(serial)))[..20];
     string PathFor(string serial) => Path.Combine(folder,Key(serial)+".json");
+    public bool Exists(string id)=>File.Exists(PathFor(id));
     public Preferences Load(string serial)
     {
         var path = PathFor(serial);
@@ -44,3 +45,4 @@ public sealed class Preferences
     [System.Text.Json.Serialization.JsonIgnore]
     public Layout Active => Maps[Selected];
 }
+
