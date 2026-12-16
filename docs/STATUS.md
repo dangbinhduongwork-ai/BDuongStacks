@@ -1,4 +1,9 @@
-# Bàn giao v0.14.0 · 17/12/2026
+# Bàn giao v0.15.0 · 17/12/2026
+
+- Đã thêm lịch sử cục bộ, so sánh hai lượt, Auto theo nhiều phiên, tùy chọn Hz PC và giảm hiệu ứng, cảnh báo ADB. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 557 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Cầu thử tách số liệu hai ứng dụng cùng phiên và đọc cấu hình màn hình Windows 165 Hz.
+- Chưa có điện thoại thật để kiểm chứng ngưỡng. Cần chơi nhiều phiên cùng cảnh và đối chiếu đo USB. Tiếp theo thử cửa sổ video tích hợp, giữ đường chiếu cũ để dự phòng.
+
+## Lịch sử v0.14.0
 
 - v0.12.1 và v0.13.0 đã xác minh tải Setup và ZIP qua --verify-latest. v0.14.0 bổ sung thống kê 60 mẫu, 1% Low có điều kiện cho HWUI, CPU/GPU, khứ hồi USB khi rảnh và CSV mở rộng. Không dùng số liệu HWUI để khẳng định FPS của game.
 - Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 534 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Kiểm tra giao diện dữ liệu mẫu, CPU, bộ đếm GPU, 31 mẫu echo qua cầu thử, đọc hình scrcpy, 4 lượt hiệu ứng và nhả toàn bộ điểm. Phát hành theo RELEASE.md.

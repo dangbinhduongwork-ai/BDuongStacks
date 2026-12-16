@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.15.0 · Tối ưu theo lịch sử từng game
+
+- Vào **Theo dõi → Lịch sử chơi** để so sánh hai lượt theo FPS trung bình, p10, khung bỏ, nhiệt pin và các mẫu trễ sẵn có. Lịch sử USB lưu trên PC, tối đa 24 lượt mỗi game và điện thoại. Có thể xóa riêng hoặc tắt lưu trong **Hình và tiếng**.
+- Auto cho game FPS xem xét hai phiên độc lập cùng cấu hình có tỷ lệ bỏ khung từ 5%. Ưu tiên trần FPS, cân nhắc giảm kích thước ảnh và chỉ gợi ý đổi codec. Giữ lựa chọn thủ công.
+- Có tùy chọn giới hạn Auto theo Hz màn hình PC và giảm chuyển động giao diện khi thi đấu. Cảnh báo khi thời gian khứ hồi ADB dao động mạnh.
+
 ## v0.14.0 · Theo dõi FPS, độ trễ và tải máy
 
 - Trang **Theo dõi** hiển thị FPS trung bình, p10 của các mẫu FPS theo giây, số và tỷ lệ khung bỏ, thay đổi nhiệt độ pin trong tối đa 60 mẫu gần nhất. Số liệu được tách theo luồng khi đổi cấu hình hay kết nối lại.

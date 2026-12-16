@@ -65,3 +65,7 @@ Tạo nhóm ba điểm cho X2, lần lượt chạm theo phím, chạm 100 ms v�
 ## Từ v0.14.0
 
 Giữ nguyên tải và bối cảnh. Đối chiếu CPU và GPU của ứng dụng cùng scrcpy với Task Manager. So trước và sau khi bật đo USB trong phiên, chú ý usb_age_seconds và các khoảng giữ chuột. Đổi cấu hình để kiểm tra số liệu được đặt lại. So HWUI ở ứng dụng có và thiếu framestats. Kiểm tra giá trị 1% Low chỉ xuất hiện từ 100 khoảng liên tiếp hợp lệ trở lên. Đừng lấy khoảng HWUI thay cho nhịp hiển thị game. Đo 30 mẫu đổi màu với thao tác thật trên cùng nút. Dùng cùng RunId để ghép các báo cáo tự đo.
+
+## Từ v0.15.0 · Kiểm tra theo phiên
+
+Chơi cùng cảnh qua USB ít nhất hai phiên độc lập mỗi cấu hình, mỗi phiên đủ 30 mẫu chuyển động. Giữ cùng vị trí màn hình và ghi Hz PC, nhiệt pin, codec, kích thước ảnh, FPS trung bình và khung bỏ. So sánh trong Theo dõi. Kiểm tra đổi game không gộp số liệu, xóa riêng lịch sử vẫn giữ bộ phím và cấu hình đo. Thử cả Auto và trần đặt tay trên các màn hình khác Hz.
