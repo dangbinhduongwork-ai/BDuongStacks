@@ -55,7 +55,10 @@ public partial record Layout
 
     public static Layout Read(string json)
     {
-        var l = JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException();
+        return Validate(JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException());
+    }
+    internal static Layout Validate(Layout l)
+    {
         if (l.Pad is not { Length: 4 } || l.Pad.Distinct().Count() != 4 ||
             l.Pad.Any(k => string.IsNullOrEmpty(k) || k.Length > 18 || !k.All(char.IsAsciiLetterOrDigit) || Reserved.Contains(k) || k is "Look" or "WASD")
             || l.SwitchKey == null || l.SwitchKey.Length > 18 || !l.SwitchKey.All(char.IsAsciiLetterOrDigit)

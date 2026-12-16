@@ -385,8 +385,35 @@ try
     Check(restored.AppMaps["demo.example"] == "Renamed", "preserve app link on rename");
     restored.UpdateLinks("Renamed", null);
     Check(restored.AppMaps.Count == 0, "unlink deleted profile");
-    File.WriteAllText(Directory.GetFiles(folder).Single(), "{");
+    File.WriteAllText(Directory.GetFiles(folder,"*.json").Single(), "{");
     Check(store.Load("a").Options.Learned == 0 && Directory.GetFiles(folder, "*.bak").Length == 1, "corrupt profile backup");
+    var healthy = new Preferences();
+    healthy.Maps.Add("Good",new Layout {SensitivityY=2});
+    healthy.AppMaps.Add("demo.example","Good");
+    healthy.Selected = "Good";
+    store.Save("sample",healthy);
+    var savedPath = Path.Combine(folder,Profiles.Key("sample")+".json");
+    var badMap = new Layout { Nodes=[new("Y",.2,.2),new("Y",.3,.3)] };
+    healthy.Maps["Bad"] = badMap;
+    try { store.Save("sample", healthy); throw new Exception("Saved invalid layout"); }
+    catch (InvalidDataException) { Check(store.Load("sample").Maps.Count==2,"reject bad write"); }
+    File.WriteAllText(savedPath,System.Text.Json.JsonSerializer.Serialize(healthy));
+    var good = store.Load("sample");
+    Check(good.Maps.Count==2 && good.Active.SensitivityY==2 && good.AppMaps["demo.example"]=="Good" && store.Warning!.Contains("Bad"),"isolate malformed map");
+    store.Save("sample",good);
+    good.Active.SensitivityY=3; store.Save("sample",good);
+    Check(store.Previous("sample")!.Active.SensitivityY==2,"rotate last valid profile");
+    good.Options = new Options { Fps = 60 };store.Save("sample",good);
+    Check(store.Previous("sample")!.Active.SensitivityY==2,"options do not evict map backup");
+    good.Maps["Good"]=badMap; good.Maps["Extra"]=new();
+    File.WriteAllText(savedPath,System.Text.Json.JsonSerializer.Serialize(good));
+    var repaired=store.Load("sample");
+    Check(repaired.Active.SensitivityY==2 && repaired.Maps.ContainsKey("Extra"),"restore one damaged map without undoing a new map");
+    File.WriteAllText(savedPath,"{");
+    Check(store.Load("sample").Active.SensitivityY==2 && store.Warning!=null,"whole file fallback");
+    int backups=Directory.GetFiles(folder,"*.bak").Length;
+    store.Load("sample");
+    Check(Directory.GetFiles(folder,"*.bak").Length==backups,"do not multiply same backup");
 }
 finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
 var latency = Latency.Measure([double.NaN, 1, 2, 3, -4, 4, 5, 6, double.PositiveInfinity]);
