@@ -13,7 +13,7 @@ public partial class MainWindow
     readonly HashSet<string> measured = [];
     CancellationTokenSource? measurement;
     bool Compare => CompareEffects.IsChecked == true;
-    string MeasureLabel => Compare ? "Đo 4 lượt" : "Đo 15 giây";
+    string MeasureLabel => Extended ? "Đo chuyên sâu" : Compare ? "Đo 4 lượt" : "Đo 15 giây";
 
     void LoadMeasurements()
     {
@@ -23,6 +23,7 @@ public partial class MainWindow
             static bool Enabled(string file) => File.Exists(file) && File.ReadAllText(file).Trim() == "on";
             AutoMeasure.IsChecked = Enabled(MeasurePreference);
             CompareEffects.IsChecked = Enabled(ComparePreference);
+            ExtendedStudy.IsChecked = Enabled(StudyPreference);
             ShowLastResult();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -32,6 +33,7 @@ public partial class MainWindow
     void ShowLastResult()
     {
         MeasureButton.Content = MeasureLabel;
+        LoadStudy();
         FrameChart.Visibility = Visibility.Collapsed;
         FrameInfo.Text = "";
         MeasureResult.Text = Compare ? "Kết nối Android qua USB để so sánh chuyển động của thanh công cụ." :
@@ -59,6 +61,7 @@ public partial class MainWindow
             Directory.CreateDirectory(DataDirectory);
             File.WriteAllText(MeasurePreference, AutoMeasure.IsChecked == true ? "on" : "off");
             File.WriteAllText(ComparePreference, Compare ? "on" : "off");
+            File.WriteAllText(StudyPreference, Extended ? "on" : "off");
             ShowLastResult();
             Note(AutoMeasure.IsChecked == true ? "Tự đo khi kết nối một điện thoại USB · " + MeasureLabel : "Đã tắt tự đo USB.");
         }
@@ -94,9 +97,10 @@ public partial class MainWindow
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         measurement = cts;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;
-        AutoMeasure.IsEnabled = CompareEffects.IsEnabled = false;
+        AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = false;
         FrameChart.Visibility = Visibility.Collapsed;
         FrameInfo.Text = "";
+        StudyResult.Text = "";
         MeasureButton.Content = "Dừng đo";
         Nav.SelectedIndex = 3;
         State.Text = "Đang đo";
@@ -105,9 +109,12 @@ public partial class MainWindow
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
-            if ((automatic || Compare) && !await Diagnostics.PhysicalPhone(d, cts.Token))
+            if ((automatic || Compare || Extended) && !await Diagnostics.PhysicalPhone(d, cts.Token))
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
+            if (Extended) info = info with { BatteryC = await Battery(d, cts.Token) };
             var baseline = await FrameStats.Read(d, cts.Token);
+            EffectsReport? first = null;
+            bool moving;
             bool complete;
             if (Compare && Glass.Motion)
             {
@@ -115,7 +122,8 @@ public partial class MainWindow
                 cts.Token.ThrowIfCancellationRequested();
                 report = report with { Hwui = await ShowFrames(d, baseline, cts.Token) };
                 MeasureResult.Text = report.Summary();
-                complete = report.Completed;
+                first = report;
+                moving = complete = report.Completed;
                 StoreResult("attempt-effects.json", report);
                 if (complete) StoreResult("last-effects.json", report);
             }
@@ -127,9 +135,17 @@ public partial class MainWindow
                 result = result with { Hwui = await ShowFrames(d, baseline, cts.Token) };
                 MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
                 complete = result.Completed;
+                moving = PerformanceStudy.Moving(result);
                 StoreResult("attempt-measurement.json", result);
                 if (complete) StoreResult("last-measurement.json", result);
             }
+            if (Extended && moving)
+            {
+                try { await RunStudy(d, info, prefs.Options, first, cts.Token); }
+                catch (OperationCanceledException) { StudyResult.Text = "Đã dừng đo chuyên sâu. Giữ kết quả lượt đầu."; return; }
+                catch (Exception) { StudyResult.Text = "Đo chuyên sâu bị gián đoạn. Giữ kết quả lượt đầu."; return; }
+            }
+            else if (Extended) StudyResult.Text = "Bỏ qua đo thêm. Cần đủ mẫu và giữ cùng một cảnh chuyển động.";
             Note(complete ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ điều kiện. Xem lý do trong Theo dõi. Đã giữ kết quả hợp lệ gần nhất.");
         }
         catch (OperationCanceledException) { MeasureResult.Text = "Đã dừng hoặc hết thời gian đo."; Note(MeasureResult.Text); }
@@ -142,7 +158,7 @@ public partial class MainWindow
         {
             measurement = null;
             ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = true;
-            AutoMeasure.IsEnabled = CompareEffects.IsEnabled = true;
+            AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = true;
             MeasureButton.Content = MeasureLabel;
             State.Text = "Sẵn sàng";
             Start.IsEnabled = phone != null;
