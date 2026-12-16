@@ -25,7 +25,7 @@ internal sealed class ToolsPanel : Border
         ("Skill","Kỹ năng","Giữ để kéo về phía con trỏ, nhả phím để kết thúc."),
         ("Edge","Cuộn cạnh","Giữ phím và đưa con trỏ ra mép để kéo bản đồ."),
         ("Drag","Kéo giữ","Giữ phím để kéo tới đích, nhả phím để kết thúc."),
-        ("Sequence","Chuỗi chạm","Chạm lần lượt từng điểm. Độ trễ tính từ lúc nhả điểm trước.")
+        ("Sequence","Chuỗi chạm","Thời gian chờ tính từ lúc nhả điểm trước.")
     ];
     readonly StackPanel options = new();
     readonly TextBlock title = Text("Điều khiển", 16);
@@ -121,7 +121,7 @@ internal sealed class ToolsPanel : Border
         foreach (var t in tools)
         {
             var b = ButtonOf(""); b.Padding = new(1, 6, 1, 6);
-            var p = new StackPanel { Height = 50 };
+            var p = new StackPanel { Height = 46 };
             var symbol = Icon(t.Kind);
             p.Children.Add(symbol); var caption = Text(t.Label, 11); caption.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(caption);
             b.Content = p; b.ToolTip = t.Help; b.Background = Ink("#38A1B2EF"); b.IsEnabled = target.Editing;
@@ -138,7 +138,7 @@ internal sealed class ToolsPanel : Border
         }
         options.Children.Add(tiles);
         var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + target.Selected.Key);
-        settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 10, 2, 4); settings.Click += (_, _) => Details();
+        settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => Details();
         options.Children.Add(settings);
     }
     void Range(string label, double value, double min, double max, double step, Action<double> set, string suffix = "")
@@ -216,7 +216,7 @@ internal sealed class ToolsPanel : Border
         else
         {
             var assign = ButtonOf("Gán lại  ·  " + n.Key); assign.Click += (_, _) => target.Focus(); options.Children.Add(assign);
-            Explain("Nhấn phím trên khung hình. F5, F6, F7 gán chuột trái, phải, giữa.");
+            Explain("F5 / F6 / F7 · Chuột trái, phải, giữa.");
         }
         Range("Vị trí X", n.X * 100, 0, 100, .1, v => target.Replace(target.Selected! with { X = v / 100 }), "%");
         Range("Vị trí Y", n.Y * 100, 0, 100, .1, v => target.Replace(target.Selected! with { Y = v / 100 }), "%");
