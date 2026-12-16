@@ -14,6 +14,7 @@ public partial class ImportReview : Window
     {
         InitializeComponent();
         draft = map;
+        Units.ItemsSource = new[] { "Chọn đơn vị WAIT", "Mili giây", "Giây" };
         Heading.Text = string.IsNullOrWhiteSpace(map.Scheme) ? "Xem trước bộ phím" : map.Scheme;
         Diagram.Preview = true; Diagram.Load(map, true);
         Filter.ItemsSource = States; Filter.SelectedIndex = 0;
@@ -27,7 +28,8 @@ public partial class ImportReview : Window
     int Status(CfgItem item)
     {
         var nodes = Points(item);
-        return nodes.Length == 0 ? 3 : item.Note != "" || nodes.Any(n => n.Disabled || draft.Near(n)) ? 2 : 1;
+        if (item.Type == "Script" && nodes.Length == 0 && SequenceImport.Propose(item, false).Length > 0) return 2;
+        return nodes.Length == 0 ? 3 : item.Type != "Script" && item.Note != "" || nodes.Any(n => n.Disabled || draft.Near(n)) ? 2 : 1;
     }
     CfgItem? Current => (Rows.SelectedItem as TextBlock)?.Tag as CfgItem;
     void Refresh()
@@ -42,7 +44,7 @@ public partial class ImportReview : Window
             int status = Status(item);
             counts[status]++;
             if (Filter.SelectedIndex > 0 && status != Filter.SelectedIndex) continue;
-            string key = nodes.Length > 0 ? string.Join(" + ", nodes.Select(n => n.Key)) : item.Key;
+            string key = nodes.Length > 0 ? string.Join(" + ", nodes.Select(n => n.Layer == 0 ? n.Key : draft.Layers[n.Layer - 1] + "+" + n.Key)) : item.Key;
             string caption = item.Label.Length > 0 ? item.Label : item.Type;
             var row = new TextBlock
             {
@@ -61,6 +63,26 @@ public partial class ImportReview : Window
         Describe();
     }
     int Target(CfgItem i) => draft.Nodes.FindIndex(n => n.SourceId == i.Id && n.Tool is not ("WASD" or "Look"));
+    void PickLayer(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } item || Target(item) < 0) return;
+        try { draft.ToLayer(Target(item), int.Parse((string)((Button)sender).Tag)); Refresh(); }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; }
+    }
+    void ShowSteps(object sender, SelectionChangedEventArgs e)
+    {
+        if (Current is not { } item || item.Type != "Script") return;
+        var points = SequenceImport.Propose(item, Units.SelectedIndex == 2);
+        ConvertSteps.IsEnabled = Units.SelectedIndex > 0 && points.Length > 0;
+        Steps.Text = Units.SelectedIndex < 1 ? "Xác nhận đơn vị trước khi chuyển. Chạm giữ tối thiểu 20 ms." : points.Length == 0 ? "Giá trị chờ ngoài phạm vi 0–5000 ms." :
+            string.Join("\n", points.Select((p, i) => $"{i + 1:00}    Chờ {p.Delay} ms    •    {p.X:P2} × {p.Y:P2}"));
+    }
+    void MakeSequence(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } item || Units.SelectedIndex < 1 || Keys.SelectedItem is not string key) return;
+        try { draft.ConvertToSequence(item.Id, key, Units.SelectedIndex == 2); Refresh(); }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; }
+    }
     void PickAim(object sender, RoutedEventArgs e)
     {
         draft.Aim = ((Button)sender).Tag == null ? draft.Aim with { UseZone = false } : draft.Aim.Balanced();
@@ -72,6 +94,10 @@ public partial class ImportReview : Window
         ZoneOptions.Visibility = item?.Type == "Pan" && Points(item).Any(n => n.Key == "Look") ? Visibility.Visible : Visibility.Collapsed;
         Diagram.Highlight = item?.Id ?? 0; Diagram.Redraw();
         Actions.Visibility = Remap.Visibility = item != null && Target(item) >= 0 ? Visibility.Visible : Visibility.Collapsed;
+        LayerChoices.Visibility = AssignKey.Visibility = Actions.Visibility;
+        LayerOne.Content = draft.Layers[0] == "" ? "Lớp 1" : draft.LayerName(1);
+        LayerTwo.Content = draft.Layers[1] == "" ? "Lớp 2" : draft.LayerName(2);
+        Proposal.Visibility = ConvertSteps.Visibility = Visibility.Collapsed;
         Warning.Text = Detail.Text = "";
         TitleLine.Text = "Không có mục phù hợp.";
         if (item == null) return;
@@ -83,11 +109,26 @@ public partial class ImportReview : Window
         if (nodes.Length == 0 && item.X != null) lines.Add($"Vị trí gốc   {item.X:P2} × {item.Y:P2}");
         if (item.Alternate != "") lines.Add($"Tham khảo tay cầm    {item.Alternate}");
         if (item.Type == "Pan") lines.Add((draft.Aim.UseZone ? "Đã chọn vùng lia" : "Dùng điểm gốc") + " • Số lần nhả mô phỏng ← → ↑ ↓   " + string.Join(" / ", draft.Trial()));
-        if (item.Note != "") lines.Add(item.Note);
+        if (item.Type == "Script")
+        {
+            if (nodes.Length > 0) lines.Add("Đã chuyển sang chuỗi chạm. Sửa từng bước trên sơ đồ.");
+            else if (SequenceImport.Propose(item, false).Length > 0)
+            {
+                Proposal.Visibility = ConvertSteps.Visibility = Remap.Visibility = Visibility.Visible;
+                Units.SelectedIndex = -1; Units.SelectedIndex = 0;
+                lines.Add("Chưa bật. Chỉ chuyển TAP và WAIT hữu hạn.");
+                lines.Add(string.Join("  ·  ", item.Commands));
+            }
+            else lines.Add("Tạm tắt. Không chuyển vòng lặp, lệnh lạ hoặc dữ liệu vượt giới hạn.");
+        }
+        else if (item.Note != "") lines.Add(item.Note);
+        foreach (var n in nodes.Where(n => n.Layer > 0)) lines.Add(draft.LayerName(n.Layer));
+        foreach (var n in nodes.Where(n => n.Tool == "Repeat")) lines.Add((n.UntilUp ? "Giữ để lặp" : $"{n.Count} lần") + $" · {n.Duration} ms");
         if (nodes.Any(n => n.Disabled)) lines.Add("Phím trùng hoặc dành cho Windows. Hãy chọn điểm chính hoặc gán phím khác.");
         if (nodes.Any(draft.Near)) lines.Add("Hai điểm rất gần nhau. Kiểm tra trên HUD trước khi chơi.");
         Detail.Text = string.Join("    ·    ", lines);
-        Keys.SelectedItem = Keys.Items.Cast<string>().FirstOrDefault(k => !draft.Uses(k));
+        string preferred = item.Key switch { "CapsLock" => "Capital", _ => item.Key.Length == 1 && char.IsAsciiDigit(item.Key[0]) ? "D" + item.Key : item.Key };
+        Keys.SelectedItem = Keys.Items.Contains(preferred) && !draft.Uses(preferred) ? preferred : Keys.Items.Cast<string>().FirstOrDefault(k => !draft.Uses(k));
     }
     void Resolve(object sender, RoutedEventArgs e)
     {

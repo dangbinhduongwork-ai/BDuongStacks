@@ -20,7 +20,16 @@
       <TextBlock x:Name="Detail" Margin="0,4,0,8" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
       <WrapPanel Name="ZoneOptions"><Button Content="Dùng điểm gốc" Click="PickAim"/><Button Content="Vùng cân bằng" Tag="auto" Click="PickAim" Margin="6,0"/></WrapPanel>
       <WrapPanel Name="Actions"><Button Content="Chỉ điểm này" Click="Resolve" Tag="only" Margin="0,0,6,6"/><Button Content="Chạm đồng thời" Click="Resolve" Tag="group" Margin="0,0,6,6"/><Button Content="Tạm tắt" Click="Resolve" Tag="off" Margin="0,0,6,6"/></WrapPanel>
-      <WrapPanel Name="Remap"><ComboBox x:Name="Keys" Width="135"/><Button Content="Gán phím khác" Margin="6,0" Click="Resolve" Tag="assign"/></WrapPanel>
+      <WrapPanel Name="LayerChoices" Margin="0,0,0,6">
+       <Button Content="Gốc" Tag="0" Click="PickLayer"/>
+       <Button Name="LayerOne" Tag="1" Click="PickLayer" Margin="6,0"/>
+       <Button Name="LayerTwo" Tag="2" Click="PickLayer"/>
+      </WrapPanel>
+      <StackPanel Name="Proposal">
+       <ComboBox Name="Units" Margin="0,0,0,6" SelectionChanged="ShowSteps"/>
+       <TextBlock Name="Steps" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,8"/>
+      </StackPanel>
+      <WrapPanel Name="Remap"><ComboBox x:Name="Keys" Width="135"/><Button Name="AssignKey" Content="Gán phím khác" Margin="6,0" Click="Resolve" Tag="assign"/><Button Name="ConvertSteps" Content="Xác nhận tạo chuỗi" Click="MakeSequence" Margin="6,0"/></WrapPanel>
       <TextBlock x:Name="Warning" Foreground="#FFCD8A" TextWrapping="Wrap" Margin="0,5,0,0"/>
      </StackPanel>
     </ScrollViewer>
