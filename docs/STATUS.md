@@ -1,4 +1,13 @@
-# Bàn giao v0.8.2 · 16/12/2026
+# Bàn giao v0.9.0 · 16/12/2026
+
+- Một phím giữ nhiều điểm ngay trong cả hai trình chỉnh, giới hạn chung 10 điểm. Gộp các gói chạm của một lần bấm, nhả hoặc một nhịp cử chỉ. Giữ cơ chế nhả khi mất focus. Chưa có số đo cải thiện độ trễ trên điện thoại.
+- Đã thêm công cụ Macro với ghi và thử trên khung mẫu, tap, wait, swipe, lặp hữu hạn, tốc độ, phím dừng và Esc. Trình nhập CFG cần xem lại, sửa lệnh nếu cần rồi xác nhận. Đã chạy Tests với --cfg trên tệp người dùng, đọc 35 mục, 32 nút, 25 nút bật, 4 Script chưa chạy và 3 đề xuất chuyển chuỗi. Không lưu tệp cá nhân vào Git.
+- Theo dõi có so sánh chuyển động thanh công cụ qua 4 lượt chỉ đọc. Tùy chọn tự đo USB chạy một lần mỗi lần cắm khi đang mở ứng dụng. Đã sửa trường hợp bỏ lỡ sau khi cập nhật hoặc khi chỉ còn một máy. Lưu kết quả đủ mẫu vào last-effects.json, bài 15 giây giữ last-measurement.json. Chi tiết ở ARCHITECTURE.md.
+- Đã chạy dotnet format whitespace, dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (302 kiểm tra), --smoke và scripts/integration.ps1. Hai phiên scrcpy với cầu kiểm thử bao gồm thứ tự ba điểm nhấn và nhả, dừng macro, phiên đo 15 giây và bốn lượt với thanh công cụ không gửi gói chạm. Ảnh giao diện lấy từ khung mẫu.
+- Quy trình đóng gói và kiểm tra theo RELEASE.md dùng scripts/package.ps1, scripts/smoke.ps1 cho ZIP và bản cài, scripts/release.ps1 rồi --verify-latest v0.9.0. Hai gói v0.8.2 đã được kiểm chứng công khai.
+- Chưa có số đo thực tế từ điện thoại cho bản này. Tiếp theo chạy DEVICE-TEST.md, kiểm tra lần cắm USB, đo lại cùng cảnh khi có cảnh báo, thử Ctrl + Shift + L, nhiều DPI, Alt + Tab và rút cáp giữa macro. Chưa hỗ trợ mọi lệnh Script của BlueStacks.
+
+## Lịch sử v0.8.2
 
 - Hoàn tất giao diện nút giọt nước, chuyển động giữa các nút gần nhau, công cụ chỉnh phím khi chiếu và ngoại tuyến, ánh phản chiếu trên nhãn phím. Nút cập nhật 34 × 34 DIP dùng biểu tượng tải, dừng và dấu tích. Phần trăm nằm trong chú thích và tên truy cập. Giữ nguyên cách xác minh gói.
 - Đã chạy dotnet format whitespace, dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (257 kiểm tra) và --smoke. Kiểm tra năm trang, 14 ô công cụ, các trạng thái nút cập nhật ở tám chiều rộng, nhấn nhả giữa chuyển động và vùng bấm thanh dọc ở ba kích thước. Ảnh controls.gif dựng từ hai bảng WPF, dùng nền minh họa.
