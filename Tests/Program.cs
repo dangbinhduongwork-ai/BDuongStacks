@@ -34,6 +34,15 @@ if (args is ["--cfg", var path])
         var original = importedCfg with { Aim = importedCfg.Aim with { UseZone = false } };
         Console.WriteLine($"Lifts L R U D · original {string.Join(" ", original.Trial())} · imported {string.Join(" ", importedCfg.Trial())}");
     }
+    var proposals = importedCfg.Items.Where(i => SequenceImport.Propose(i, true).Length > 0).ToArray();
+    Console.WriteLine($"CFG review · {proposals.Length} finite proposals, {importedCfg.Nodes.Count(n => n.UntilUp)} hold repeats, {importedCfg.Items.Count(i => i.Label.Length > 0)} labels");
+    foreach (var item in proposals)
+    {
+        var clone = Layout.Read(importedCfg.Export());
+        var unused = Layout.LayerKeys.First(k => !clone.Uses(k));
+        clone.ConvertToSequence(item.Id, unused, true);
+        if (Layout.Read(clone.Export()).Nodes.Last().Tool != "Sequence") throw new Exception("Finite conversion");
+    }
     foreach (var key in importedCfg.Nodes.Select(n => n.Key).Distinct().Concat(importedCfg.Pad))
     {
         var activeIds = new HashSet<long>();
@@ -42,7 +51,10 @@ if (args is ["--cfg", var path])
             if (c.Action == 0 && !activeIds.Add(c.Id) || c.Action == 1 && !activeIds.Remove(c.Id) || c.Action == 2 && !activeIds.Contains(c.Id)) throw new Exception("Contact lifetime");
         });
         engine.Key(key, true); engine.Key(key, true);
-        engine.Advance(45); engine.Key(key, false); engine.Release();
+        for (int frame = 0; frame < 120; frame++) engine.Advance(1000d / 120);
+        engine.Key(key, false);
+        if (importedCfg.Nodes.Any(n => n.Key == key && n.UntilUp) && (engine.Moving || engine.Count != 0)) throw new Exception("Hold did not stop");
+        engine.Release();
         if (activeIds.Count != 0 || engine.Moving) throw new Exception("Stuck touch");
     }
     return;
@@ -187,6 +199,49 @@ Invalid("""{"Nodes":[{"Key":"WASD"},{"Key":"W"}]}""");
 Invalid("""{"Nodes":[{"Key":"F2"}]}""");
 Invalid("""{"Nodes":[{"Key":"Z"},{"Key":"Z"}]}""");
 Invalid("""{"Nodes":null}""");
+var layered = new Layout { Nodes = [new("F", .1, .1), new("F", .2, .2) { Disabled = true }, new("F", .3, .3) { Disabled = true }, new("G", .4, .4)] };
+layered.ToLayer(1, 1); layered.ToLayer(2, 2);
+layered = Layout.Read(layered.Export());
+var actions = new List<Contact>();
+var layerEngine = new TouchEngine(layered, actions.Add);
+layerEngine.Key(layered.Layers[0], true);
+layerEngine.Key("F", true);
+Check(actions.Single().X == .2 && layerEngine.Layer == 1, "select hold layer");
+layerEngine.Key(layered.Layers[1], true);
+layerEngine.Key(layered.Layers[0], false);
+Check(layerEngine.Visible(layered.Nodes[1]) && !layerEngine.Visible(layered.Nodes[2]), "remember original press across layer change");
+layerEngine.Key("F", false);
+Check(actions[1].Action == 1 && actions[1].Id == actions[0].Id, "release original press");
+layerEngine.Key("F", true); layerEngine.Key("G", true);
+Check(actions[^2].X == .3 && actions.Last().X == .4, "layer two and fallback");
+layerEngine.Release();
+Check(layerEngine.Count == 0 && layerEngine.Layer == 0, "release modifier on focus loss");
+Invalid("""{"Layers":["F8","F8"]}""");
+Invalid("""{"Nodes":[{"Key":"G","Layer":2}]}""");
+Invalid("""{"Nodes":[{"Key":"G","UntilUp":true}]}""");
+var timed = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"TapRepeat","Key":"F2","X":25,"Y":45,"RepeatUntilKeyUp":true,"Delay":0,"Count":900},{"Type":"Script","Key":"9","Commands":["TAP 40 30","wait 0.02","tap 50 55"]},{"Type":"Script","Commands":["tap 9 9","loop","tap 8 8"]}]}]}""").Map;
+Check(timed.Nodes.Single() is { UntilUp: true, Duration: 40 } && timed.Items[0].Delay == 0, "bound held repeat while retaining requested values");
+var ticks = new List<Contact>();
+var repeating = new TouchEngine(timed, ticks.Add);
+repeating.Key("F2", true);
+for (int i = 0; i < 200; i++) repeating.Advance(5);
+Check(ticks.Count(c => c.Action == 0) == 26, "held repeat continues past finite cap");
+repeating.Key("F2", false);
+int stopped = ticks.Count; repeating.Advance(2000);
+Check(!repeating.Moving && repeating.Count == 0 && stopped == ticks.Count, "held repeat stops on key up");
+repeating.Key("F2", true); repeating.Advance(5000);
+Check(ticks.Count - stopped == 3, "one period at most after slow frame");
+repeating.Release();
+Check(!repeating.Moving && repeating.Count == 0, "cancel held repeat");
+timed.Nodes.Add(new("U", .8, .4) { Pulse = true });
+repeating.Key("U", true); repeating.Advance(24);
+Check(!repeating.Moving && repeating.Count == 0, "one shot while held");
+Check(SequenceImport.Propose(timed.Items[1], true).Last().Delay == 20 && SequenceImport.Propose(timed.Items[1], false).Last().Delay == 1, "review WAIT units first");
+foreach (var lines in new string[][] { ["tap 99 12", "unknown"], ["tap 10 20", "wait 1"], ["tap NaN 8"], ["tap 102 7"], ["wait 8000", "tap 1 1"], ["loop", "tap 1 1"], Enumerable.Repeat("tap 2 3", 21).ToArray() })
+    Check(SequenceImport.Propose(timed.Items[1] with { Commands = lines }, false).Length == 0, "reject unsupported script in full");
+Check(SequenceImport.Propose(timed.Items[2], false).Length == 0 && !timed.Has("D9"), "never execute imported commands");
+timed.ConvertToSequence(2, "D9", true);
+Check(Layout.Read(timed.Export()).Nodes.Last() is { Tool: "Sequence", Targets: [{ Delay: 20 }] }, "create confirmed sequence");
 var nearEdge = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Pan","X":98,"Y":97,"IsCrosshairEnabled":true,"CrosshairX":48,"CrosshairY":51,"CrosshairOpacity":60}]}]}""").Map;
 Check(nearEdge.Aim.UseZone && nearEdge.Aim.Cross && nearEdge.Aim.X == .48 && nearEdge.Aim.Opacity == .6, "independent crosshair");
 Check(nearEdge.Trial().Sum() < (nearEdge with { Aim = new() }).Trial().Sum(), "balanced zone reduces lifts");
