@@ -128,6 +128,36 @@ Check(cfg.Map.Nodes.Count == 4 && cfg.Ignored == 1 && cfg.Map.Has("D2") && cfg.M
 Check(cfg.Map.Nodes[0].X == .21 && cfg.Map.Nodes[0].Y == .44, "convert percentages");
 var qt = LayoutImport.Parse("""{"keyMapNodes":[{"type":"KMT_CLICK","key":"Key_R","pos":{"x":0.8,"y":0.2}}],"mouseMoveMap":{"startPos":{"x":0.5,"y":0.3}}}""");
 Check(qt.Map.Has("R") && qt.Map.Has("Look"), "import QtScrcpy");
+var multi = LayoutImport.Parse("""
+    {"switchKey":"Key_QuoteLeft","keyMapNodes":[
+      {"type":"KMT_CLICK_MULTI","key":"Key_Q","clickNodes":[{"delay":30,"pos":{"x":0.2,"y":0.8}},{"delay":60,"pos":{"x":0.8,"y":0.1}}]},
+      {"type":"KMT_DRAG","key":"Key_E","startPos":{"x":0.25,"y":0.8},"endPos":{"x":0.75,"y":0.3},"startDelay":10,"dragSpeed":1},
+      {"type":"KMT_STEER_WHEEL","upKey":"Key_Up","leftKey":"Key_Left","downKey":"Key_Down","rightKey":"Key_Right","upOffset":0.2,"centerPos":{"x":0.1,"y":0.6}},
+      {"type":"KMT_DRAG","key":"Key_F","startPos":{"x":0.5,"y":0.5}},
+      {"type":"KMT_CLICK_MULTI","key":"Key_J","clickNodes":[{"delay":60000,"pos":{"x":0.1,"y":0.2}}]}
+    ]}
+    """);
+Check(multi.Ignored == 2 && multi.Map.Nodes.Count == 3 && multi.Map.SwitchKey == "Oem3", "Qt nodes and switchKey");
+Check(multi.Map.Pad[0] == "Up" && multi.Map.Radius == .2, "Qt steering settings");
+var importedEngine = new TouchEngine(Layout.Read(multi.Map.Export()), output.Add);
+output.Clear();
+importedEngine.Key("Q", true); importedEngine.Key("Q", false); importedEngine.Advance(29);
+Check(output.Count == 0, "sequence initial wait");
+importedEngine.Advance(1); importedEngine.Advance(20); importedEngine.Advance(59);
+Check(output.Count == 2 && output[^1].X == .2, "sequence releases first point");
+importedEngine.Advance(1); importedEngine.Advance(20);
+Check(output.Count == 4 && output[^1].X == .8 && output[^1].Action == 1 && !importedEngine.Moving, "sequence second point");
+importedEngine.Key("E", true); importedEngine.Advance(50);
+Check(output[^1].X == .5 && output[^1].Action == 2, "drag halfway");
+importedEngine.Advance(40);
+Check(output[^1].X == .75 && importedEngine.Count == 1 && !importedEngine.Moving, "hold drag endpoint");
+importedEngine.Key("E", false);
+Check(output[^1].Action == 1 && importedEngine.Count == 0, "drag released");
+importedEngine.Key("Q", true); importedEngine.Advance(30); importedEngine.Release();
+int cancelled = output.Count; importedEngine.Advance(500);
+Check(cancelled == output.Count && output[^1].Action == 1, "interrupted sequence never resumes");
+Invalid("""{"Nodes":[{"Key":"H","Kind":"Drag","Targets":[]}]}""");
+Invalid("""{"Nodes":[{"Key":"H","Kind":"Sequence","Targets":[null]}]}""");
 try { LayoutImport.Parse("{}"); throw new Exception("unknown format"); } catch (InvalidDataException) { checks++; }
 Check(LocalEndpoint.TryParse("192.168.8.2:43101", out var printed) && printed == "192.168.8.2:43101", "Wi-Fi target");
 foreach (var invalid in new[] { "example.com:5222", "1.1.1.1:80", "172.34.5.2:8000", "10.0.0.5:0", "10.0.0.5:70000", "10.20.0.1:5555 extra" })

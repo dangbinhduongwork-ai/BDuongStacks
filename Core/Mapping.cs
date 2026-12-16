@@ -3,8 +3,13 @@ using System.Text.Json;
 
 namespace BDuong;
 
+public record GestureTarget(double X, double Y, int Delay = 0)
+{
+    public bool Valid() => X is >= 0 and <= 1 && Y is >= 0 and <= 1 && Delay is >= 0 and <= 5000;
+}
+
 public record Binding(string Key, double X, double Y, string Kind = "Tap", double Distance = .16,
-    double Angle = 0, int Duration = 200, int Count = 3)
+    double Angle = 0, int Duration = 200, int Count = 3, int StartDelay = 0, GestureTarget[]? Targets = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public string Tool => Key switch { "Look" or "WASD" => Key, _ => Kind };
@@ -16,7 +21,7 @@ public record Layout
     public double Visibility { get; set; } = .75;
     public bool ShowKeys { get; set; } = true;
     public string[] Pad { get; set; } = ["W", "A", "S", "D"];
-    public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge"];
+    public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge", "Sequence", "Drag"];
     public bool Uses(string key) => SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
@@ -45,6 +50,10 @@ public record Layout
             || Reserved.Contains(l.SwitchKey) || l.SwitchKey is "Look" or "WASD"
             || l.Visibility is < 0 or > 1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || Reserved.Contains(b.Key)
+            || b.StartDelay is < 0 or > 5000
+            || b.Tool == "Drag" && b.Targets is not { Length: 1 }
+            || b.Tool == "Sequence" && b.Targets == null
+            || b.Targets != null && (b.Tool is not ("Sequence" or "Drag") || b.Targets.Length > 19 || b.Targets.Any(t => t == null || !t.Valid()))
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
@@ -123,6 +132,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         }
         else if (!down)
         {
+            if (motions.TryGetValue(name, out var motion) && motion.Node.Tool == "Drag") motions.Remove(name);
             if (!motions.ContainsKey(name)) Up(name);
         }
         else if (layout.Nodes.Find(n => n.Key == name) is { } node) Begin(node);

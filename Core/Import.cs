@@ -38,14 +38,14 @@ public static class LayoutImport
         if (root.Child("Nodes").ValueKind == JsonValueKind.Array) return new(Layout.Read(text), 0, "BDuongStacks");
         Layout result = new() { Nodes = [] };
         int ignored = 0;
-        void Add(string key, double x, double y, string kind = "Tap", int count = 3, int delay = 200)
+        void Add(string key, double x, double y, string kind = "Tap", int count = 3, int delay = 200, int startDelay = 0, GestureTarget[]? targets = null)
         {
             if (key.Length == 0 || result.Has(key) || !double.IsFinite(x) || !double.IsFinite(y) ||
                 x is < 0 or > 1 || y is < 0 or > 1 || result.Nodes.Count >= 64 ||
                 (result.Has("WASD") && result.Pad.Contains(key)) ||
                 (key == "WASD" && result.Pad.Any(result.Has)))
             { ignored++; return; }
-            result.Nodes.Add(new(key, x, y, kind, Count: count, Duration: delay));
+            result.Nodes.Add(new(key, x, y, kind, Count: count, Duration: delay, StartDelay: startDelay, Targets: targets));
         }
         var schemes = root.Child("ControlSchemes");
         var qt = root.Child("keyMapNodes");
@@ -92,7 +92,38 @@ public static class LayoutImport
             if (look.ValueKind == JsonValueKind.Object) Add("Look", look.Number("x"), look.Number("y"));
             foreach (var c in qt.EnumerateArray())
             {
-                bool stick = c.Child("type").ToString() == "KMT_STEER_WHEEL";
+                string type = c.Child("type").ToString();
+                string key = Name(c.Child("key").ToString());
+                if (type == "KMT_CLICK_MULTI")
+                {
+                    var list = c.Child("clickNodes");
+                    if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 1 or > 20) { ignored++; continue; }
+                    var points = list.EnumerateArray().Select(n => new GestureTarget(n.Child("pos").Number("x"),
+                        n.Child("pos").Number("y"), (int)n.Number("delay", 0))).ToArray();
+                    if (points.Any(p => !p.Valid())) { ignored++; continue; }
+                    Add(key, points[0].X, points[0].Y, "Sequence", startDelay: points[0].Delay, targets: points[1..]);
+                    continue;
+                }
+                if (type == "KMT_DRAG")
+                {
+                    var start = c.Child("startPos");
+                    var end = c.Child("endPos");
+                    var target = new GestureTarget(end.Number("x"), end.Number("y"));
+                    int wait = (int)c.Number("startDelay", 0);
+                    if (!target.Valid() || wait is < 0 or > 5000) { ignored++; continue; }
+                    int duration = (int)Math.Round(80 + (1 - Math.Clamp(c.Number("dragSpeed", 1), 0, 1)) * 920);
+                    Add(key, start.Number("x"), start.Number("y"), "Drag", delay: duration, startDelay: wait, targets: [target]);
+                    continue;
+                }
+                bool stick = type == "KMT_STEER_WHEEL";
+                if (stick && !result.Has("WASD"))
+                {
+                    string[] fields = ["up", "left", "down", "right"];
+                    var pad = fields.Select(s => Name(c.Child(s + "Key").ToString())).ToArray();
+                    if (pad.All(k => k.Length > 0) && pad.Distinct().Count() == 4) result.Pad = pad;
+                    double radius = fields.Select(s => c.Number(s + "Offset", 0)).Where(r => r > 0).DefaultIfEmpty(result.Radius).Average();
+                    result.Radius = Math.Clamp(radius, .03, .30);
+                }
                 bool twice = c.Child("type").ToString() == "KMT_CLICK_TWICE";
                 if (!stick && !twice && c.Child("type").ToString() != "KMT_CLICK") { ignored++; continue; }
                 var pos = c.Child(stick ? "centerPos" : "pos");

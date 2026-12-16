@@ -7,6 +7,8 @@ public sealed partial class TouchEngine
     {
         public double Milliseconds;
         public int Taps = 1;
+        public int Step;
+        public bool Down;
     }
     readonly Dictionary<string, Motion> motions = [];
     public bool Moving => motions.Count > 0;
@@ -16,12 +18,45 @@ public sealed partial class TouchEngine
         if (motions.ContainsKey(node.Key)) return;
         bool two = node.Tool == "Zoom";
         if (Count + (two ? 2 : 1) > 10) return;
+        if (node.Tool == "Sequence")
+        {
+            var motion = new Motion(node);
+            motions[node.Key] = motion;
+            Sequence(motion);
+            return;
+        }
+        if (node.Tool == "Drag")
+        {
+            motions[node.Key] = new(node);
+            Move(node.Key, node.X, node.Y);
+            return;
+        }
         if (node.Tool is "Repeat" or "Swipe" or "Zoom" or "Rotate" or "Scroll")
         {
             motions[node.Key] = new(node);
             Animate(node, 0);
         }
         else Move(node.Key, node.X, node.Y);
+    }
+
+    // Each step waits for its own delay, presses for at least 20 ms, then releases.
+    void Sequence(Motion motion)
+    {
+        var n = motion.Node;
+        if (motion.Down)
+        {
+            if (motion.Milliseconds < 20) return;
+            Up(n.Key);
+            motion.Down = false;
+            motion.Milliseconds = 0;
+            if (++motion.Step > n.Targets!.Length) { motions.Remove(n.Key); return; }
+        }
+        var point = motion.Step == 0 ? new GestureTarget(n.X, n.Y, n.StartDelay) : n.Targets![motion.Step - 1];
+        if (motion.Milliseconds < point.Delay) return;
+        if (Count >= 10) { motions.Remove(n.Key); return; }
+        Move(n.Key, point.X, point.Y);
+        motion.Down = true;
+        motion.Milliseconds = 0;
     }
 
     public void Advance(double ms)
@@ -31,6 +66,16 @@ public sealed partial class TouchEngine
         {
             var n = motion.Node;
             motion.Milliseconds += ms;
+            if (n.Tool == "Sequence") { Sequence(motion); continue; }
+            if (n.Tool == "Drag")
+            {
+                if (motion.Milliseconds <= n.StartDelay) continue;
+                var end = n.Targets![0];
+                double ratio = Math.Min(1, (motion.Milliseconds - n.StartDelay) / n.Duration);
+                Move(n.Key, n.X + (end.X - n.X) * ratio, n.Y + (end.Y - n.Y) * ratio);
+                if (ratio == 1) motions.Remove(n.Key); // Hold endpoint until key up.
+                continue;
+            }
             double t = Math.Min(1, motion.Milliseconds / n.Duration);
             if (n.Tool == "Repeat")
             {
