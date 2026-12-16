@@ -25,7 +25,8 @@ internal sealed class ToolsPanel : Border
         ("Skill","Kỹ năng","Giữ để kéo về phía con trỏ, nhả phím để kết thúc."),
         ("Edge","Cuộn cạnh","Giữ phím và đưa con trỏ ra mép để kéo bản đồ."),
         ("Drag","Kéo giữ","Giữ phím để kéo tới đích, nhả phím để kết thúc."),
-        ("Sequence","Chuỗi chạm","Thời gian chờ tính từ lúc nhả điểm trước.")
+        ("Sequence","Chuỗi chạm","Thời gian chờ tính từ lúc nhả điểm trước."),
+        ("Macro","Macro","Bấm phím để chạy, bấm lại để dừng. Esc dừng mọi macro. Kéo nhãn để đổi vị trí hiển thị, sửa thao tác trong kịch bản.")
     ];
     readonly StackPanel options = new();
     readonly TextBlock title = Text("Điều khiển", 16);
@@ -115,6 +116,7 @@ internal sealed class ToolsPanel : Border
             "Free" => "M2 12Q12 -2 22 12Q12 26 2 12Z M12 8A4 4 0 1 1 11.99 8",
             "Swipe" => "M4 18Q6 6 20 5L16 2 M20 5L17 10 M5 16A3 3 0 1 1 4.99 16",
             "Drag" => "M5 19L19 5 M10 5H19V14 M8 18A3 3 0 1 1 7.99 18",
+            "Macro" => "M12 2A10 10 0 1 1 11.99 2 M9 7L17 12L9 17Z",
             "Sequence" => "M7 17A3 3 0 1 1 6.99 17 M20 6A3 3 0 1 1 19.99 6 M7 16L14 8 M8 8L14 8L14 14",
             "Zoom" => "M10 2A8 8 0 1 1 9.99 2 M16 16L22 22 M10 6V14 M6 10H14",
             "Rotate" => "M4 10A8 8 0 1 1 6 18 M4 4V10H10 M12 10A2 2 0 1 1 11.99 10",
@@ -149,7 +151,8 @@ internal sealed class ToolsPanel : Border
                 if (!b.IsPressed || e.LeftButton != MouseButtonState.Pressed || (e.GetPosition(this) - start).Length < 6) return;
                 b.ReleaseMouseCapture(); DragDrop.DoDragDrop(b, new DataObject(Surface.Format, t.Kind), DragDropEffects.Copy);
             };
-            b.Click += (_, _) => target.Place(t.Kind, .5 + ((target.Map.Nodes.Count % 5) - 2) * .069, .35 + (target.Map.Nodes.Count % 3) * .12);
+            if (t.Kind == "Macro") b.Click += (_, _) => EditMacro(null);
+            else b.Click += (_, _) => target.Place(t.Kind, .5 + ((target.Map.Nodes.Count % 5) - 2) * .069, .35 + (target.Map.Nodes.Count % 3) * .12);
             tiles.Children.Add(b);
         }
         options.Children.Add(new WaterGroup { Child = tiles });
@@ -263,6 +266,14 @@ internal sealed class ToolsPanel : Border
         Range("Tâm X", m.Aim.X * 100, 0, 100, .05, v => Apply(m.Aim with { X = v / 100 }), "%");
         Range("Tâm Y", m.Aim.Y * 100, 0, 100, .05, v => Apply(m.Aim with { Y = v / 100 }), "%");
     }
+    void EditMacro(MacroPlan? initial)
+    {
+        var dialog = new MacroDialog(initial, aspect: target.Engine.Aspect) { Owner = Window.GetWindow(this) };
+        if (dialog.ShowDialog() != true || dialog.Plan is not { } plan || !target.Editing) return;
+        if (initial == null) target.Place("Macro", plan.Steps[0].X, plan.Steps[0].Y, plan);
+        else if (target.Selected is { Macro: not null } n) { target.Replace(n with { Macro = plan }); Details(); }
+        target.Focus();
+    }
     void Details()
     {
         if (target.Selected is not { } n) return;
@@ -293,6 +304,13 @@ internal sealed class ToolsPanel : Border
         {
             var assign = ButtonOf("Gán lại  ·  " + n.Key); assign.Click += (_, _) => target.Focus(); options.Children.Add(assign);
             Explain("F5 / F6 / F7 · Chuột trái, phải, giữa. Bấm X1 hoặc X2 để gán nút phụ.");
+            if (n.Macro is { } macro)
+            {
+                var edit = ButtonOf("Sửa / ghi macro");
+                edit.Click += (_, _) => EditMacro(macro);
+                options.Children.Add(edit);
+                Explain($"{macro.Name} · {macro.Steps.Length} bước · {macro.Repeat} lượt · {macro.Speed:0.##}×");
+            }
             if (n.SourceId > 0)
             {
                 var item = map.Items[n.SourceId - 1];
@@ -334,7 +352,7 @@ internal sealed class ToolsPanel : Border
         if (n.Tool is "WASD" or "Moba") Range("Vùng chết của cần", map.Deadzone * 100, 0, 50, 1, v => { map.Deadzone = v / 100; target.Change(); }, "%");
         if (n.Tool is "Repeat" && !n.UntilUp) Range("Số lần", n.Count, 2, 20, 1, v => target.Replace(target.Selected! with { Count = (int)v }));
         if (n.Tool is "Drag" or "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat") Range(n.Tool == "Repeat" ? "Khoảng lặp" : "Thời gian", n.Duration, 40, 1500, 10, v => target.Replace(target.Selected! with { Duration = (int)v }), " ms");
-        if (n.Tool is not ("Sequence" or "Drag" or "Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");
+        if (n.Tool is not ("Macro" or "Sequence" or "Drag" or "Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");
         if (n.Targets != null) Targets(n);
         if (n.Tool == "Swipe") Range("Góc vuốt", n.Angle, 0, 360, 5, v => target.Replace(target.Selected! with { Angle = v }), "°");
         if (n.Tool is "Zoom" or "Scroll" or "Rotate")

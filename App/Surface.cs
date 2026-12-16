@@ -164,7 +164,7 @@ internal sealed partial class Surface : Canvas
         if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
         Cursor = Locked ? Cursors.None : Editing ? Cursors.Cross : Cursors.Arrow; InvalidateVisual();
     }
-    internal void Place(string tool, double x = .5, double y = .5)
+    internal void Place(string tool, double x = .5, double y = .5, MacroPlan? macro = null)
     {
         if (!Editing || !Layout.Tools.Contains(tool)) return;
         if (tool is "WASD" or "Look" && Map.Has(tool))
@@ -178,9 +178,9 @@ internal sealed partial class Surface : Canvas
             .Concat("QERTYUIOPFGHJKLZXCVBNMWASD".Select(c => c.ToString())).Concat(Enumerable.Range(0, 10).Select(i => "D" + i))
             .FirstOrDefault(k => !Map.Uses(k)) ?? "";
         if (key.Length == 0) { Note?.Invoke("Hết phím gợi ý. Hãy gán phím thủ công."); return; }
-        Add(key, x, y, tool);
+        Add(key, x, y, tool, macro);
     }
-    internal void Add(string key, double x = .5, double y = .5, string tool = "Tap")
+    internal void Add(string key, double x = .5, double y = .5, string tool = "Tap", MacroPlan? macro = null)
     {
         if (!Editing) return;
         if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Uses))) { Note?.Invoke("Phím đã dùng. Đổi phím cũ trước."); return; }
@@ -188,7 +188,8 @@ internal sealed partial class Surface : Canvas
         picking = false;
         GestureTarget[]? points = tool is "Drag" or "Sequence"
             ? [new GestureTarget(x > .75 ? x - .18 : x + .18, Math.Clamp(y, .01, .99), tool == "Sequence" ? 180 : 0)] : null;
-        Map.Nodes.Add(new(key, Math.Clamp(x, .01, .99), Math.Clamp(y, .01, .99), tool, Targets: points));
+        if (tool == "Macro") macro ??= new("Macro " + key, [new(Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1), 0, 60)]);
+        Map.Nodes.Add(new(key, Math.Clamp(x, .01, .99), Math.Clamp(y, .01, .99), tool, Targets: points) { Macro = macro });
         selected = Map.Nodes.Count - 1; padIndex = -1; pending = null; SelectionChanged?.Invoke(); Change(); Focus();
         Note?.Invoke("Nhấn phím để gán · chuột phải để điều chỉnh · Delete để xóa.");
     }
@@ -377,6 +378,7 @@ internal sealed partial class Surface : Canvas
     static string KeyName(Key key) => key switch { Key.Oem3 => "Oem3", Key.CapsLock => "Capital", Key.Return => "Return", _ => key.ToString() };
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (!Editing && e.Key == Key.Escape && Engine.StopMacros()) { e.Handled = true; return; }
         if (Editing && e.Key == Key.Escape && CancelPlacement()) { e.Handled = true; return; }
         if (Typing)
         {

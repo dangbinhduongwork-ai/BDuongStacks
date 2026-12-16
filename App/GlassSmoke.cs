@@ -30,7 +30,7 @@ internal static class GlassSmoke
             if (Face(button).IsHitTestVisible) throw new InvalidOperationException("Button face intercepts input");
         if (!editor) return;
         var tiles = Buttons(root).Where(b => b.IsVisible && b.Style == Glass.Style("ToolTile")).ToArray();
-        if (tiles.Length != 14 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
+        if (tiles.Length != 15 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
             throw new InvalidOperationException("Tool palette unavailable");
         Exercise(root, group, tiles[0], tiles[1]);
         Exercise(root, group, tiles[1], tiles[3]);
@@ -121,6 +121,24 @@ internal static class GlassSmoke
             throw new InvalidOperationException("Rename action layout");
         Capture(prompt, Path.Combine(target, "dialog.png"));
         prompt.Close();
+        var macro = new MacroDialog { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
+        macro.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        macro.Code.Text = "loop 50";
+        if (macro.Accept.IsEnabled || macro.TryAction.IsEnabled) throw new InvalidOperationException("Invalid macro accepted");
+        macro.Code.Clear();
+        macro.Append(new(.18,.65,0,90));
+        macro.Append(new(.52,.7,200,450,.84,.26));
+        macro.MacroName.Text = "Thao tác mẫu";
+        macro.UpdateLayout();
+        CheckButtons(macro);
+        if (!macro.Accept.IsEnabled || macro.Plan?.Steps.Length != 2) throw new InvalidOperationException("Macro editor");
+        Capture(macro, Path.Combine(target,"macro.png"));
+        macro.TryAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (macro.Accept.IsEnabled || !macro.Code.IsReadOnly) throw new InvalidOperationException("Macro local preview");
+        macro.TryAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!macro.Accept.IsEnabled || macro.Code.IsReadOnly) throw new InvalidOperationException("Macro preview stop");
+        macro.Close();
         var destructive = new GlassDialog("Đặt lại", "Xác nhận đặt lại?", "Đặt lại", destructive: true);
         if (destructive.Accept.IsDefault || !destructive.Cancel.IsCancel) throw new InvalidOperationException("Unsafe default action");
         destructive.Close();

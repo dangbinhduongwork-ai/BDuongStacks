@@ -187,6 +187,7 @@ internal partial class Overlay : Window
             case Key.F11: Full(); break;
             case Key.Escape:
                 if (surface.Editing) { if (!surface.CancelPlacement()) ClosePanel(false); }
+                else if (surface.Engine.StopMacros()) Notify("Đã dừng macro.");
                 else if (surface.Typing) ToggleTyping();
                 else if (surface.Locked || surface.Suspended) surface.ToggleLook();
                 else if (fullscreen) Full();

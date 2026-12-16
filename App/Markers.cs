@@ -175,7 +175,7 @@ internal sealed partial class Surface
                 if (n.Disabled) Text("×", badge + new Vector(-15, -14), 17, Brushes.Orange);
                 if (n.Tool != "Tap")
                 {
-                    string shortName = n.Tool switch { "Repeat" => n.UntilUp ? "∞" : "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", "Drag" => "↗", "Sequence" => "×" + (n.Targets!.Length + 1), _ => "◎" };
+                    string shortName = n.Tool switch { "Repeat" => n.UntilUp ? "∞" : "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", "Drag" => "↗", "Macro" => "▶", "Sequence" => "×" + (n.Targets!.Length + 1), _ => "◎" };
                     var center = new Point(badge.X + 14, badge.Y - 15); g.DrawEllipse(Active, null, center, 11, 10); Text(shortName, center, 11, Brushes.White);
                 }
             }
