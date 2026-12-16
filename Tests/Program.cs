@@ -1225,4 +1225,14 @@ foreach (var style18 in Enum.GetValues<VideoPreset>().Skip(1))
 }
 Check(Plan.Pick(phone, match18 with { Preset = VideoPreset.Light }).Fps == 60 &&
     Plan.Pick(phone with { BatteryC = 44 }, match18).Fps == 60, "light and high battery temperature cap");
+var soak18 = new Stability();
+StabilitySnapshot? summary18 = null;
+for (int second = 0; second <= 3600; second++)
+{
+    summary18 = soak18.Add(second, second <= 3480 ? new Sample(120, 0) : new Sample(108, 12), second > 1799 ? 41 : 36);
+    if (second == 1800) Check(summary18.Summary().Contains("đủ 30 phút") && summary18.Change == 0, "30 min milestone");
+}
+Check(summary18 is { Count: 3601, Seconds: 3600, Change: -12, PeakC: 41, Dips: 120 } &&
+    summary18.Summary().Contains("đủ 60 phút"), "simulated hour, degradation and heat trend");
+Check(soak18.Add(3650, new Sample(0, 0), 0) is { Count: 1, Seconds: 0, Change: null, LostPercent: null }, "stream gaps restart trend");
 Console.WriteLine($"PASS · {checks} assertions");

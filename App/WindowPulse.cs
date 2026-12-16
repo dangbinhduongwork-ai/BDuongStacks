@@ -17,7 +17,8 @@ internal static class WindowPulse
 
     [DllImport("user32")] static extern uint GetWindowThreadProcessId(nint hwnd, out int id);
     [DllImport("user32")] static extern bool IsIconic(nint hwnd);
-    [DllImport("d3d11")] static extern int D3D11CreateDevice(nint adapter, uint type, nint software, uint flags,
+    [DllImport("d3d11")]
+    static extern int D3D11CreateDevice(nint adapter, uint type, nint software, uint flags,
         nint levels, int count, uint version, out nint device, out int level, nint context);
     [DllImport("d3d11")] static extern int CreateDirect3D11DeviceFromDXGIDevice(nint dxgi, out nint device);
 

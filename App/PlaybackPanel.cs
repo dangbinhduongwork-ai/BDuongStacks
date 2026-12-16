@@ -88,6 +88,7 @@ public partial class MainWindow
             string heat = window.Count >= 10 && window.DeltaC is double delta ? $" · Δ nhiệt pin {delta:+0.0;-0.0;0.0} °C" : "";
             WindowStats.Text = $"{window.Count} mẫu · TB {window.MeanFps:0.#} FPS{p10} · bỏ {window.Skipped} khung{loss}{heat}";
         }
+        TrendStats.Text = value.Trend?.Summary() ?? "";
         VideoStats.Text = value.ReadyMs is long ms ?
             $"{value.Mode.Label()} · {(value.Renderer.Length == 0 ? "SDL" : value.Renderer)} · mở cửa sổ {ms} ms" : "";
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");
