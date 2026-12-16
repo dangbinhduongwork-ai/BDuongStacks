@@ -73,3 +73,11 @@ GlassSmoke.cs dựng nền minh họa bằng Landscape trong cửa sổ kiểm t
 WaterLens.cs vẽ một đường bao bằng StreamGeometry phía sau Nav và bỏ qua hit test. TitleBar.cs lấy tọa độ thật của mục trên TabTrack. DropShape.Towards tính hai mép, độ thắt và hướng của ánh phản chiếu từ một giá trị tiến độ. Giới hạn độ giãn khi đi xa. Chỉ thuộc tính vẽ thay đổi theo nhịp, không đổi kích thước bố cục. Đồng hồ dừng khi chuyển xong.
 
 Khi đổi hướng, MoveTo lấy hình dạng đang hiển thị trước khi thay AnimationClock. SeekAlignedToLastTick đặt tiến độ về 0 ngay để tránh dùng nhầm tiến độ cũ trong khung đầu tiên. Đổi kích thước hoặc tắt chuyển động sẽ đặt thẳng dấu chọn vào mục mới. TitleBarSmoke kiểm tra 20 hướng chuyển ở tám chiều rộng và tua đồng hồ WPF để kiểm tra đảo chiều mà không phụ thuộc tốc độ màn hình.
+
+## v0.8.2 · Nút điều khiển
+
+GlassTheme.xaml dùng chung WaterFace cho nút thường, nút chính, các ô công cụ, nút cửa sổ và cập nhật. Ô chọn và công tắc cũng dùng lớp phản sáng. WaterFace lấy vị trí chuột khi con trỏ ở trên nút. Mỗi hiệu ứng có đồng hồ riêng, khởi động từ giá trị hiện tại. Lớp vẽ nằm dưới nội dung và không nhận thao tác. Giữ nguyên kích thước bố cục và vùng bấm khi chuyển động.
+
+Bọc Panel chứa các nút liền nhau bằng WaterGroup để nối phản sáng khi rê chuột. WaterGroup vẽ theo trục nối hai tâm, dùng lại đường bao của WaterLens. Không nối khi kéo chuột, khi hai nút quá xa hoặc khi Windows giảm chuyển động. ToolsPanel dùng chung lưới này khi sửa trên màn hình mẫu và khi mở từ phiên chiếu. PlaybackToolbar.Actions cho phép kiểm thử ngay cả khi thay cách sắp xếp. Markers chỉ vẽ ánh sáng trên nhãn, với thời lượng ngắn sau khi chọn hoặc nhấn. Surface giữ nguyên cách gửi thao tác và xóa hiệu ứng phím khi nhả.
+
+SetUpdateAction dùng UpdatePhase để đồng bộ biểu tượng, vòng tiến độ và tên truy cập đọc bằng trình đọc màn hình. Khi kiểm tra hoặc tải, bấm nút lần nữa để hủy. TitleBarSmoke kiểm tra cả bốn trạng thái và thao tác hủy cục bộ. GlassSmoke kiểm tra vùng bấm trong lúc chuyển động, đảo nhịp nhấn và chế độ chuyển tức thì. Các ảnh động trong docs/images dựng từ thành phần WPF với dữ liệu mẫu.

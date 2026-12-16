@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.8.2 · Nút giọt nước trong suốt
+
+Rê chuột qua các nút gần nhau trong bộ phím và thanh công cụ khi chiếu để thấy giọt nước chuyển theo chiều ngang, dọc hoặc chéo. Nút sáng theo điểm con trỏ đi vào, lún nhẹ khi nhấn rồi trở về vị trí cũ khi nhả. Vùng bấm giữ nguyên. Windows có thể tắt chuyển động trong phần Trợ năng.
+
+[Xem ảnh động các nút trên nền minh họa](docs/images/controls.gif) · [Xem biểu tượng cập nhật trên thanh trên](docs/images/titlebar.png)
+
 ## v0.8.1 · Giọt nước trên thanh điều hướng
 
 Khi chọn một mục, bạn vẫn thấy nền thanh qua phần giữa của giọt nước. Khi chuyển mục, mép trước vươn sang mục mới rồi phần đuôi thu theo. Bạn có thể đổi hướng ngay cả khi giọt nước đang di chuyển. Nếu tắt chuyển động trong Windows, dấu chọn đổi vị trí ngay.
@@ -58,7 +64,7 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 
 ## Cập nhật
 
-Dừng chiếu hoặc đo hiệu năng rồi bấm **Cập nhật** ở góc trên bên phải. Với v0.4.0 đến v0.7.0, nút này nằm ở cạnh dưới. Trong lúc tải, nút hiển thị phần trăm và cho phép hủy. Ứng dụng chỉ truy vấn GitHub khi bấm nút. Nếu có bản mới, xác nhận để tải xuống. Ứng dụng kiểm tra chữ ký ECDSA và SHA-256 rồi mới mở trình cài đặt. Bản ZIP mở thư mục chứa tệp đã kiểm tra để bạn giải nén vào thư mục mới. Cả hai cách đều giữ hồ sơ phím theo tài khoản Windows.
+Dừng chiếu hoặc đo hiệu năng rồi bấm **biểu tượng tải xuống** ngay bên trái nhóm nút thu nhỏ, phóng to và đóng. Vòng sáng cho biết tiến độ. Rê chuột lên nút để xem phần trăm, bấm biểu tượng hình vuông để hủy. Dấu tích cho biết bạn đang dùng bản mới nhất. Từ v0.7.1 đến v0.8.1, nút có chữ **Cập nhật** ở góc trên bên phải. Từ v0.4.0 đến v0.7.0, nút này nằm ở cạnh dưới. Ứng dụng chỉ truy vấn GitHub khi bấm nút. Nếu có bản mới, xác nhận để tải xuống. Ứng dụng kiểm tra chữ ký ECDSA và SHA-256 rồi mới mở trình cài đặt. Bản ZIP mở thư mục chứa tệp đã kiểm tra để bạn giải nén vào thư mục mới. Cả hai cách đều giữ hồ sơ phím theo tài khoản Windows.
 
 v0.1.0–v0.3.0 chưa có nút này. Hãy tải một lần từ [GitHub Releases](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest). Các bản Pre-release không được chọn làm bản cập nhật.
 
