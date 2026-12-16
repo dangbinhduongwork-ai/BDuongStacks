@@ -642,4 +642,19 @@ Check(AndroidFrames.Read("permission denied").Durations.Length == 0 &&
     AndroidFrames.Read("Flags,IntendedVsync\n0,4").Durations.Length == 0, "no frame times from missing data");
 var manyUi = AndroidFrames.Read("Flags,IntendedVsync,FrameCompleted\n" + string.Join("\n", Enumerable.Range(1, 200).Select(i => $"0,{i},{i + 1000000 * i}")));
 Check(manyUi.Durations is [81, .., 200] && manyUi.Durations.Length == 120, "bounded Android frame history");
+Check(PerformanceStudy.Levels(phone, new()).SequenceEqual([60, 90, 120]) &&
+    PerformanceStudy.Levels(phone with { Hz = 89 }, new()).SequenceEqual([60, 90]), "eligible frame tiers");
+Check(PerformanceStudy.Levels(phone with { Hz = 0 }, new()).Length == 0 &&
+    PerformanceStudy.Levels(phone with { BatteryC = 43 }, new()).Length == 0 &&
+    PerformanceStudy.Levels(phone with { BatteryC = 0 }, new()).Length == 0, "study stops for heat or unknown data");
+Check(PerformanceStudy.Levels(phone, new() { Fps = 60 }).SequenceEqual([60]) &&
+    PerformanceStudy.Levels(phone, new() { Learned = 60 }).SequenceEqual([60]) &&
+    PerformanceStudy.Levels(phone with { RamMb = 2048 }, new() { Fps = 120 }).SequenceEqual([60]), "manual and device tier limits");
+var trial = new PerformanceStudy(34, 120, 40, [60, 90, 120], [report, report, report],
+    [.. new[] { 60, 90, 120 }.Select(cap => new TierRun(bench with { Cap = cap, Codec = "h264" }, 37))], 36, 38);
+Check(trial.Completed && trial.Summary().Contains("3 lần") && (trial with { Effects = [] }).Completed, "comparable runs with and without motion");
+Check(!(trial with { Effects = [report, report] }).Completed && !(trial with { Effects = [report, uneven, report] }).Completed &&
+    !(trial with { Runs = [trial.Runs[1]] }).Completed && !(trial with { EndC = 44 }).Completed, "no partial or overheated study");
+Check(!PerformanceStudy.Moving(bench with { MeanFps = 1, Skipped = 0 }) &&
+    !PerformanceStudy.Moving(bench with { Texture = "1920x864 / 864x1920" }), "static or rotated measurements stay out of study");
 Console.WriteLine($"PASS · {checks} assertions");
