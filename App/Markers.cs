@@ -6,7 +6,25 @@ namespace BDuongStacks;
 
 internal sealed partial class Surface
 {
-    static readonly Brush Mint = Ink("#73F0E0"), Lavender = Ink("#CEC2FF"), Dark = Ink("#D0181A38"), Active = Ink("#EA6550D7");
+    static readonly Brush Mint = Ink("#96FBE8");
+    static readonly Brush Dark = Tint("#D34C5A80", "#D114203D", "#D02C445E");
+    static readonly Brush Active = Tint("#F05FCBBF", "#ED24657A", "#F03D8F98");
+    static readonly Brush Ring = Tint("#8C586F98", "#95142543", "#AD244968");
+    static readonly Pen Rim = Outline(Tint("#F2EDFCFF", "#86ABC8FF", "#B3A5E9FF"),1.25);
+    static readonly Pen SelectedRim = Outline(Mint,2);
+    static readonly Pen ReflectionLine = Outline(Ink("#5AE1FFFF"),1);
+    static readonly Brush KeyShadow = Ink("#3D081020");
+    static Brush Tint(string top,string center,string bottom)
+    {
+        var paint = new LinearGradientBrush {StartPoint=new(.44,0),EndPoint=new(.56,1)};
+        void Stop(string value,double position)=>paint.GradientStops.Add(new((Color)ColorConverter.ConvertFromString(value),position));
+        Stop(top,0);Stop(center,.48);Stop(bottom,1);
+        paint.Freeze();return paint;
+    }
+    static Pen Outline(Brush brush,double width)
+    {
+        var pen=new Pen(brush,width);pen.Freeze();return pen;
+    }
     static readonly Typeface Face = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     internal static Brush Ink(string hex) { var v = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); v.Freeze(); return v; }
     Point Center(Node n) => new(n.X * ActualWidth, n.Y * ActualHeight);
@@ -49,7 +67,12 @@ internal sealed partial class Surface
             string caption = Caption(key);
             var w = Math.Max(size, caption.Length * 7 + 16);
             var rect = new Rect(pt.X - w / 2d, pt.Y - size / 2d, w, size);
-            g.DrawRoundedRectangle(held.Contains(key) ? Active : Dark, new Pen(selectedKey ? Mint : Lavender, selectedKey ? 2 : 1.4), rect, 12, 12);
+            bool down=held.Contains(key);
+            var shadow=rect; shadow.Offset(0,2);
+            double radius=size*.5;
+            g.DrawRoundedRectangle(KeyShadow,null,shadow,radius,radius);
+            g.DrawRoundedRectangle(down ? Active : Dark, selectedKey || down ? SelectedRim : Rim, rect, radius,radius);
+            g.DrawLine(ReflectionLine,new Point(pt.X-w*.14,rect.Top+2),new Point(pt.X+w*.14,rect.Top+2));
             Text(caption, pt, 13, Brushes.White);
         }
         badges.Clear();
@@ -61,10 +84,10 @@ internal sealed partial class Surface
             bool picked = Editing && (selected == i || Highlight > 0 && n.SourceId == Highlight);
             g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
             if (picked) g.DrawEllipse(Ink("#5473F0E0"), new Pen(Mint, 2), p, r + 7, r + 7);
-            var pen = new Pen(picked ? Mint : Lavender, 1.6);
+            var pen = picked ? SelectedRim : Rim;
             if (n.Key == "WASD")
             {
-                g.DrawEllipse(Ink("#75171E3C"), pen, p, r, r);
+                g.DrawEllipse(Ring, pen, p, r, r);
                 g.DrawEllipse(Dark, pen, p, 10, 10);
                 var pts = PadPoints(n);
                 for (int j = 0; j < 4; j++) Keycap(Map.Pad[j], pts[j], picked && padIndex == j, 26);
@@ -78,7 +101,7 @@ internal sealed partial class Surface
                     badges[n] = p = bounded;
                     occupied.Add(p);
                 }
-                g.DrawEllipse(Dark, pen, p, r, r);
+                g.DrawEllipse(Ring, pen, p, r, r);
                 g.DrawEllipse(null, new Pen(Mint, 1.4), p, 18, 18);
                 for (int k = 0; k < 4; k++)
                 {
@@ -141,7 +164,7 @@ internal sealed partial class Surface
                     var origin = badges.GetValueOrDefault(n, p);
                     double w = Math.Min(ActualWidth, Math.Max(46, 8 * label.Length + 10));
                     var pos = new Point(Math.Clamp(origin.X, w / 2, Math.Max(w / 2, ActualWidth - w / 2)), origin.Y > ActualHeight - 42 ? origin.Y - r - 13 : origin.Y + r + 13);
-                    g.DrawRoundedRectangle(Dark, null, new Rect(pos.X - w / 2, pos.Y - 10, w, 20), 6, 6);
+                    g.DrawRoundedRectangle(Dark, null, new Rect(pos.X - w / 2, pos.Y - 10, w, 20), 10, 10);
                     Text(label, pos, 11, Mint);
                 }
             }
