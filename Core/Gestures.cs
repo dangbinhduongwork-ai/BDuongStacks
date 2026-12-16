@@ -1,0 +1,97 @@
+namespace BDuong;
+
+// Deterministic, bounded gestures. Only the focused WPF surface advances time.
+public sealed partial class TouchEngine
+{
+    sealed record Motion(Binding Node)
+    {
+        public double Milliseconds;
+        public int Taps=1;
+    }
+    readonly Dictionary<string,Motion> motions=[];
+    public bool Moving => motions.Count>0;
+
+    void Begin(Binding node)
+    {
+        if(motions.ContainsKey(node.Key))return;
+        bool two=node.Tool=="Zoom";
+        if(Count+(two?2:1)>10)return;
+        if(node.Tool is "Repeat" or "Swipe" or "Zoom" or "Rotate" or "Scroll")
+        {
+            motions[node.Key]=new(node);
+            Animate(node,0);
+        }
+        else Move(node.Key,node.X,node.Y);
+    }
+
+    public void Advance(double ms)
+    {
+        if(!double.IsFinite(ms)||ms<=0)return;
+        foreach(var motion in motions.Values.ToArray())
+        {
+            var n=motion.Node;
+            motion.Milliseconds+=ms;
+            double t=Math.Min(1,motion.Milliseconds/n.Duration);
+            if(n.Tool=="Repeat")
+            {
+                if(t>=.45)Up(n.Key);
+                if(t==1 && motion.Taps<n.Count)
+                {
+                    motion.Milliseconds=0;
+                    motion.Taps++;
+                    Animate(n,0);
+                    continue;
+                }
+            }
+            else Animate(n,t);
+            if(t==1)
+            {
+                Up(n.Key+"#2"); Up(n.Key);
+                motions.Remove(n.Key);
+            }
+        }
+    }
+
+    void Animate(Binding n,double t)
+    {
+        var angle=n.Angle*Math.PI/180d;
+        double r=n.Distance;
+        if(n.Tool=="Zoom")
+        {
+            double spread=r*(.1+.9*(n.Angle>=180?1-t:t))/Aspect;
+            Move(n.Key,n.X-spread,n.Y);
+            Move(n.Key+"#2",n.X+spread,n.Y);
+        }
+        else if(n.Tool=="Rotate")
+        {
+            angle=t*Math.PI*(n.Angle>=180?-1:1);
+            Move(n.Key,n.X+Math.Cos(angle)*r/Aspect,n.Y+Math.Sin(angle)*r);
+        }
+        else
+        {
+            if(n.Tool=="Scroll")angle=n.Angle>=180?Math.PI/2:-Math.PI/2;
+            Move(n.Key,n.X+t*r*Math.Cos(angle)/Aspect,n.Y+t*r*Math.Sin(angle));
+        }
+    }
+
+    // Absolute pointer movement relative to the virtual pad or skill anchor.
+    public void Pointer(double x,double y)
+    {
+        foreach(string key in pressed)
+        {
+            var n=layout.Nodes.Find(b=>b.Key==key);
+            if(n==null || n.Tool is not ("Moba" or "Skill" or "Free" or "Edge"))continue;
+            double dx=(x-n.X)*Aspect,dy=y-n.Y;
+            if(n.Tool=="Edge")
+            {
+                dx=x<.05?1:x>.95?-1:0;
+                dy=y<.05?1:y>.95?-1:0;
+                if(dx==0 && dy==0){Up(key);continue;}
+                if(!active.ContainsKey(key))Move(key,n.X,n.Y);
+            }
+            var magnitude=Math.Sqrt(dx*dx+dy*dy);
+            double scale=magnitude>0 ? Math.Min(1,n.Distance/magnitude):0;
+            Move(key,n.X+dx*scale/Aspect,n.Y+dy*scale);
+        }
+    }
+}

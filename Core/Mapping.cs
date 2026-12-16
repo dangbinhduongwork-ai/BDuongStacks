@@ -3,10 +3,25 @@ using System.Text.Json;
 
 namespace BDuong;
 
-public record Binding(string Key, double X, double Y);
+public record Binding(string Key, double X, double Y, string Kind = "Tap", double Distance = .16,
+    double Angle = 0, int Duration = 200, int Count = 3)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Tool => Key switch { "Look" or "WASD" => Key, _ => Kind };
+}
 
 public record Layout
 {
+    public double Visibility {get;set;} = .75;
+    public bool ShowKeys {get;set;} = true;
+    public string[] Pad {get;set;} = ["W","A","S","D"];
+    public static readonly string[] Tools = ["Tap","Repeat","WASD","Look","Free","Swipe","Zoom","Rotate","Scroll","Moba","Skill","Edge"];
+    public bool Uses(string key) => Has(key) || (Has("WASD") && Pad.Contains(key));
+    public void CopyFrom(Layout other)
+    {
+        Radius=other.Radius; SensitivityX=other.SensitivityX; SensitivityY=other.SensitivityY;
+        Visibility=other.Visibility; ShowKeys=other.ShowKeys; Pad=[..other.Pad]; Nodes=[..other.Nodes];
+    }
     public double Radius { get; set; } = .115;
     public double SensitivityX { get; set; } = 1;
     public double SensitivityY { get; set; } = 1;
@@ -22,12 +37,16 @@ public record Layout
     public static Layout Read(string json)
     {
         var l = JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException();
-        if (l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
+        if (l.Pad is not {Length:4} || l.Pad.Distinct().Count()!=4 ||
+            l.Pad.Any(k=>string.IsNullOrEmpty(k)||k.Length>18||!k.All(char.IsAsciiLetterOrDigit)||Reserved.Contains(k)||k is "Look" or "WASD")
+            || l.Visibility is <0 or >1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || Reserved.Contains(b.Key)
+            || !Tools.Contains(b.Tool) || b.Distance is <.02 or >.48 || b.Angle is <0 or >360
+            || b.Duration is <40 or >1500 || b.Count is <2 or >20 || (b.Tool is "WASD" or "Look" && b.Key!=b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
             || l.Nodes.DistinctBy(b => b.Key).Count() != l.Nodes.Count
             || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
-            || (l.Has("WASD") && l.Nodes.Any(b => Directions.Contains(b.Key))))
+            || (l.Has("WASD") && l.Nodes.Any(b => l.Pad.Contains(b.Key))))
             throw new InvalidDataException("Bố cục không hợp lệ hoặc trùng phím.");
         return l;
     }
@@ -54,7 +73,7 @@ public record struct Contact(int Id, byte Action, double X, double Y)
     }
 }
 
-public sealed class TouchEngine(Layout layout, Action<Contact> emit)
+public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
 {
     readonly Dictionary<string, Contact> active = [];
     readonly HashSet<string> pressed = [];
@@ -75,24 +94,28 @@ public sealed class TouchEngine(Layout layout, Action<Contact> emit)
     }
     public void Release()
     {
+        motions.Clear();
         pressed.Clear();
         foreach (var key in active.Keys.ToArray()) Up(key);
     }
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
-        if (Layout.Directions.Contains(name) && layout.Nodes.Find(n => n.Key == "WASD") is { } stick)
+        if (layout.Pad.Contains(name) && layout.Nodes.Find(n => n.Key == "WASD") is { } stick)
         {
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
-            var dx = Held("D") - Held("A");
-            var dy = Held("S") - Held("W");
+            var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
+            var dy = Held(layout.Pad[2]) - Held(layout.Pad[0]);
             if (dx == 0 && dy == 0) { Up("WASD"); return; }
             if (!active.ContainsKey("WASD")) Move("WASD", stick.X, stick.Y);
             var r = layout.Radius / Math.Sqrt(dx * dx + dy * dy);
             Move("WASD", stick.X + dx * r / Aspect, stick.Y + dy * r);
         }
-        else if (!down) Up(name);
-        else if (layout.Nodes.Find(n => n.Key == name) is { } node) Move(name, node.X, node.Y);
+        else if (!down)
+        {
+            if (!motions.ContainsKey(name)) Up(name);
+        }
+        else if (layout.Nodes.Find(n => n.Key == name) is { } node) Begin(node);
     }
 
     public void Look(double dx, double dy)
