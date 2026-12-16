@@ -123,6 +123,42 @@ public partial class MainWindow : Window
         prefs.Options=prefs.Options with {Learned=0};Save();Summary();
         if(device!=null)_=Choose(device);
     }
+    void Wifi(object sender,RoutedEventArgs e)
+    {
+        WifiPanel.Visibility=WifiPanel.IsVisible?Visibility.Collapsed:Visibility.Visible;
+        if(WifiPanel.IsVisible)Endpoint.Focus();
+    }
+    async void ConnectWifi(object sender,RoutedEventArgs e)
+    {
+        if(!LocalEndpoint.TryParse(Endpoint.Text.Trim(),out var endpoint))
+        {
+            Note("Nhập IPv4 riêng và cổng ADB, ví dụ 192.168.1.10:37001.");return;
+        }
+        WifiButton.IsEnabled=false;
+        try
+        {
+            string result=await Android.Adb(life.Token,"connect",endpoint);
+            Note(result);
+            await RefreshList(true);
+        }
+        catch(Exception ex){Note(ex.Message);}
+        finally{WifiButton.IsEnabled=true;}
+    }
+
+    async void Capture(object sender,RoutedEventArgs e)
+    {
+        if(device is not {Online:true} d)return;
+        var dialog=new SaveFileDialog{FileName="BDuongStacks-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),Filter="PNG|*.png"};
+        if(dialog.ShowDialog(this)!=true)return;
+        Shot.IsEnabled=false;
+        try
+        {
+            await Android.Screenshot(d.Serial,dialog.FileName,life.Token);
+            Note("Đã lưu ảnh chụp màn hình.");
+        }
+        catch(Exception ex){Note("Không chụp được ảnh. "+ex.Message);}
+        finally{Shot.IsEnabled=session!=null;}
+    }
     void Settings(object sender,RoutedEventArgs e)=>Nav.SelectedIndex=1;
     void Guide(object sender,RoutedEventArgs e)=>Nav.SelectedIndex=4;
     async void Scan(object sender,RoutedEventArgs e)=>await RefreshList(true);
@@ -206,6 +242,7 @@ public partial class MainWindow : Window
     }
     void Running(bool on)
     {
+        Shot.IsEnabled=on;
         Start.Content=on?"Dừng chiếu":"Bắt đầu chiếu";
         Start.IsEnabled=true;
         Start.Background=on?Brushes.LightSalmon:(Brush)FindResource("Accent");

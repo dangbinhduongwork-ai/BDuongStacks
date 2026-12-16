@@ -62,7 +62,17 @@
         <Border Style="{StaticResource Card}" Margin="0,16,0,0">
           <StackPanel>
             <TextBlock Style="{StaticResource Heading}" Text="Thiết bị Android"/>
-            <ComboBox Name="Devices" SelectionChanged="SelectDevice" ToolTip="Chọn một thiết bị ADB đã được cấp quyền"/>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="Wi-Fi ADB" Click="Wifi" Margin="10,0,0,0"/>
+              <ComboBox Name="Devices" SelectionChanged="SelectDevice" ToolTip="Chọn một thiết bị ADB đã được cấp quyền"/>
+            </DockPanel>
+            <StackPanel Name="WifiPanel" Visibility="Collapsed" Margin="0,12,0,0">
+              <TextBlock Style="{StaticResource Label}" Text="Thiết bị đã ghép đôi · nhập IP và cổng gỡ lỗi trong cùng mạng, ví dụ 192.168.1.10:37001"/>
+              <DockPanel>
+                <Button Name="WifiButton" Content="Kết nối Wi-Fi" Click="ConnectWifi" DockPanel.Dock="Right" Margin="10,0,0,0"/>
+                <TextBox Name="Endpoint" MaxLength="21" VerticalContentAlignment="Center" Padding="10,5" Background="#101925" Foreground="White" BorderBrush="#354357"/>
+              </DockPanel>
+            </StackPanel>
             <TextBlock Name="Help" Style="{StaticResource Meta}" Margin="0,11,0,0" Text="Đang kiểm tra kết nối…"/>
           </StackPanel>
         </Border>
@@ -99,7 +109,7 @@
       <StackPanel Name="MapPage" Visibility="Collapsed">
         <DockPanel Margin="0,0,0,12">
           <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-            <Button Click="AddMap" Content="+ Bộ mới" Margin="8,0,0,0"/><Button Click="Import" Content="Nhập" Margin="8,0,0,0"/><Button Click="Export" Content="Xuất" Margin="8,0,0,0"/><Button Click="RemoveMap" Content="Xóa bộ" Margin="8,0,0,0"/>
+            <Button Click="AddMap" Content="+ Bộ mới" Margin="8,0,0,0"/><Button Click="Import" ToolTip="BDuongStacks JSON, QtScrcpy JSON hoặc BlueStacks CFG" Content="Nhập" Margin="8,0,0,0"/><Button Click="Export" Content="Xuất" Margin="8,0,0,0"/><Button Click="RemoveMap" Content="Xóa bộ" Margin="8,0,0,0"/>
           </StackPanel>
           <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
         </DockPanel>
@@ -127,7 +137,7 @@
       <StackPanel Visibility="Collapsed">
         <Border Style="{StaticResource Card}">
           <StackPanel>
-            <TextBlock Style="{StaticResource Heading}" Text="Chỉ số phiên chiếu"/>
+            <DockPanel><Button Padding="12,6" Name="Shot" DockPanel.Dock="Right" Click="Capture" Content="Chụp màn hình" IsEnabled="False"/><TextBlock Style="{StaticResource Heading}" Text="Chỉ số phiên chiếu"/></DockPanel>
             <UniformGrid Columns="3">
               <StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>
             </UniformGrid>
