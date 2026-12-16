@@ -172,8 +172,22 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
     {
         try
         {
-            await foreach (var b in frames.Reader.ReadAllAsync(life.Token).ConfigureAwait(false))
-                await stream.WriteAsync(b, life.Token).ConfigureAwait(false);
+            var buffer = new byte[4096];
+            var pending = frames.Reader;
+            while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
+            {
+                if (!pending.TryRead(out var first)) continue;
+                if (!pending.TryPeek(out _)) { await stream.WriteAsync(first, life.Token).ConfigureAwait(false); continue; }
+                // Drain only packets already in the queue. A key press never waits for a frame.
+                first.CopyTo(buffer, 0);
+                int length = first.Length;
+                while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
+                {
+                    next.CopyTo(buffer, length);
+                    length += next.Length;
+                }
+                await stream.WriteAsync(buffer.AsMemory(0, length), life.Token).ConfigureAwait(false);
+            }
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
         { Fail("Không gửi được thao tác chạm."); }
