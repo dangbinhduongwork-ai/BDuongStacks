@@ -14,6 +14,33 @@ public partial class MainWindow
             Value(v.Usb?.Median), Value(v.Usb?.P95), Value(v.UsbAge));
     }
 
+    internal void ExerciseStats(string folder)
+    {
+        if (!smoke) return;
+        Nav.SelectedIndex = 3;
+        LiveUsb.IsChecked = true;
+        var test = samples.Last().Value with
+        {
+            Size = "Dữ liệu thử",
+            Stats = new(118, 1),
+            Pc = new(7, 12, 1),
+            Usb = new(31, 1, 2),
+            UsbAge = 4,
+            MouseTime = new(50, 1.1, 4),
+            KeyTime = new(32, .2, .5),
+            QueueTime = new(60, .05, .2),
+            ResponseTime = new(20, 33.4, 41.7)
+        };
+        LiveData(test);
+        Status.Text = "Kiểm tra giao diện với dữ liệu mô phỏng";
+        UpdateLayout();
+        Scroll.ScrollToVerticalOffset(M0.TranslatePoint(new Point(), Pages).Y - 100);
+        UpdateLayout();
+        if (!PcStats.Text.Contains("12%") || !UsbStats.IsVisible || !InputSummary.Text.Contains("thêm 10"))
+            throw new InvalidOperationException("Incomplete performance summary");
+        GlassSmoke.Capture((FrameworkElement)Content, System.IO.Path.Combine(folder, "metrics.png"));
+    }
+
     void ShowPerformance(Live value)
     {
         if (value.Stats == null)
@@ -28,7 +55,7 @@ public partial class MainWindow
             var window = PlaybackStats.Calculate(performance.Select(v => v.Stats!), performance.Peek().Temp, value.Temp)!;
             string p10 = window.P10Fps is int f ? $" · p10 {f}" : "";
             string loss = window.LossPercent is double drop ? $" ({drop:0.00}%)" : "";
-            string heat = window.Count >= 10 && window.DeltaC is double delta ? $" · pin {delta:+0.0;-0.0;0.0} °C" : "";
+            string heat = window.Count >= 10 && window.DeltaC is double delta ? $" · Δ nhiệt pin {delta:+0.0;-0.0;0.0} °C" : "";
             WindowStats.Text = $"{window.Count} mẫu · TB {window.MeanFps:0.#} FPS{p10} · bỏ {window.Skipped} khung{loss}{heat}";
         }
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");

@@ -84,6 +84,7 @@ public partial class App : Application
             review.Close();
             window.ExerciseTuning(target);
             await window.Exercise();
+            window.ExerciseStats(target);
             Shutdown(0);
         }
         catch (Exception ex)

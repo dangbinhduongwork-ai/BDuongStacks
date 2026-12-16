@@ -1051,7 +1051,7 @@ Check(AndroidFrames.Read(pacingDump).Pacing is { LowFps: 100, Intervals: 112 } &
 Check(PcLoad.Mean([]) == null && PcLoad.Mean([new(10, null, 1), new(20, 48, 1)]) is { Cpu: 15, Gpu: 48, Samples: 2 } &&
     PcLoad.Mean([new(10, null, 1)])?.Gpu == null, "unavailable GPU samples never appear as zero");
 Check(PlaybackStats.Calculate(Enumerable.Repeat(new Sample(99, 1), 30), 34, 37) is
-    { Count: 30, MeanFps: 99, P10Fps: 99, Skipped: 30, LossPercent: 1, DeltaC: 3 },
+{ Count: 30, MeanFps: 99, P10Fps: 99, Skipped: 30, LossPercent: 1, DeltaC: 3 },
     "playback average, weighted skipped fraction and thermal delta");
 Check(PlaybackStats.Calculate([new(0, 0)], 0, 0) is { DeltaC: null, P10Fps: null, LossPercent: null }, "unknown thermal and empty stream fields");
 var sessionReset = new TimingWindow();
