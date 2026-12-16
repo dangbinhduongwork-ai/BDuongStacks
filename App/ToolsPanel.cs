@@ -402,6 +402,24 @@ internal sealed partial class ToolsPanel : Border
         }
         else if (n.Tool == "Look")
         {
+            var calibrate = ButtonOf("Hiệu chỉnh chuột");
+            calibrate.Style = Glass.Style("Action");
+            calibrate.Click += (_, _) =>
+            {
+                var dialog = new CalibrationDialog(map, target.LastTurn) { Owner = Window.GetWindow(this) };
+                if (dialog.ShowDialog() != true || dialog.Result is not { } result || !target.Editing || !ReferenceEquals(target.Map, map)) return;
+                result.Apply(map);
+                target.Change(); Details(); target.FocusBoard();
+            };
+            var swap = ButtonOf("Đổi A/B");
+            swap.IsEnabled = map.PreviousMouse != null;
+            swap.ToolTip = "Đổi với thiết lập trước lần áp dụng gần nhất";
+            swap.Click += (_, _) =>
+            {
+                map.PreviousMouse?.Apply(map);
+                target.Change(); Details(); target.FocusBoard();
+            };
+            options.Children.Add(Pair(calibrate, swap));
             Range("Độ nhạy X", map.SensitivityX, .1, 5, .01, v => { map.SensitivityX = v; target.Change(); }, "×");
             Range("Độ nhạy Y", map.SensitivityY, .1, 5, .01, v => { map.SensitivityY = v; target.Change(); }, "×");
             Camera(map);

@@ -1,0 +1,176 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using BDuong;
+
+namespace BDuongStacks;
+
+public partial class CalibrationDialog : Window
+{
+    readonly Layout map;
+    readonly MousePreset original;
+    readonly TurnSummary? turn;
+    bool fast, updating;
+    internal MousePreset? Result { get; private set; }
+
+    internal CalibrationDialog(Layout source, TurnSummary? recent)
+    {
+        InitializeComponent();
+        var area = SystemParameters.WorkArea;
+        MinHeight = Math.Min(MinHeight, Math.Max(320, area.Height - 12));
+        MinWidth = Math.Min(MinWidth, Math.Max(620, area.Width - 12));
+        Height = Math.Min(Height, Math.Max(MinHeight, area.Height - 12));
+        Width = Math.Min(Width, Math.Max(MinWidth, area.Width - 12));
+        SourceInitialized += (_, _) => Glass.Enable(this);
+        map = source;
+        original = MousePreset.From(map);
+        turn = recent?.Setup == MouseSetup.From(map) ? recent : null;
+        Mode.Text = $"{original.Feel}   ·   {(original.Rate == 0 ? "Auto" : original.Rate + " Hz")}";
+        UseTurn.IsEnabled = Estimate.IsEnabled = turn?.Usable == true;
+        Guide.Text = turn?.Usable == true ?
+            $"Lượt F1 vừa rồi có {turn.Counts:N0} đơn vị ngang. Chỉ dùng nếu đã quay đúng một vòng trong game." :
+            "Đo bằng thước hoặc bấm F1 khi chiếu, rê ngang đủ một vòng rồi bấm F1 lần nữa. Giữ nguyên DPI.";
+        ShowHealth(turn?.Health);
+        foreach (var field in new[] { Dpi, AxisX, AxisY, RightScale, Layer1, Layer2, Measured, Desired })
+            field.TextChanged += (_, _) => { if (!updating) UpdatePreview(); };
+        ResetClick(this, new());
+    }
+    static double Number(TextBox box) => double.TryParse(box.Text.Trim().Replace(',', '.'),
+        NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double v) ? v : double.NaN;
+    static string Format(double value) => value.ToString("0.##########", CultureInfo.InvariantCulture);
+    static void Put(TextBox box, double v) => box.Text = Format(v);
+    MousePreset? Read()
+    {
+        var dpi = Number(Dpi);
+        if (dpi is not (>= 100 and <= 32000) || dpi != Math.Truncate(dpi)) return null;
+        var aim = Balance.IsChecked == true ? original.Aim.Balanced() : original.Aim;
+        var draft = original with
+        {
+            Aim = aim with { MouseDpi = (int)dpi },
+            X = Number(AxisX),
+            Y = Number(AxisY),
+            Right = Number(RightScale),
+            One = Number(Layer1),
+            Two = Number(Layer2)
+        };
+        return draft.Valid() ? draft : null;
+    }
+    void ResetClick(object sender, RoutedEventArgs args)
+    {
+        updating = true;
+        Balance.IsChecked = false;
+        Put(Dpi, original.Aim.MouseDpi);
+        Put(AxisX, original.X); Put(AxisY, original.Y);
+        Put(RightScale, original.Right); Put(Layer1, original.One); Put(Layer2, original.Two);
+        Measured.Clear(); Desired.Clear(); Both.IsChecked = true;
+        updating = false;
+        UpdatePreview();
+    }
+    void ReadTurn(object sender, RoutedEventArgs args)
+    {
+        if (turn?.Usable != true || Read() is not { } draft) return;
+        double cm = turn.Centimeters(draft.Aim.MouseDpi);
+        if (cm is < 1 or > 250)
+        {
+            Tip.Text = "Khoảng rê ngoài 1–250 cm. Kiểm tra DPI và đo lại.";
+            return;
+        }
+        Put(Measured, Math.Round(cm, 3));
+        Desired.Focus();
+    }
+    void EstimateClick(object sender, RoutedEventArgs args)
+    {
+        if (turn?.Usable == true && Calibration.EstimateDpi(turn.Counts, Number(Measured)) is int dpi)
+            Put(Dpi, dpi);
+        else Tip.Text = "Nhập khoảng rê đo bằng thước (1–250 cm) để ước tính DPI.";
+    }
+    void CalculateClick(object sender, RoutedEventArgs args)
+    {
+        if (Read() is not { } draft) return;
+        var result = Calibration.Rescale(original, draft, Number(Measured), Number(Desired), Both.IsChecked == true);
+        if (result == null)
+        {
+            Tip.Text = "Nhập hai khoảng từ 1 tới 250 cm. Kết quả độ nhạy phải từ 0,1 tới 5.";
+            return;
+        }
+        updating = true;
+        Put(AxisX, result.X); Put(AxisY, result.Y);
+        updating = false;
+        UpdatePreview();
+    }
+    void BalanceClick(object sender, RoutedEventArgs args) => UpdatePreview();
+    void TraceClick(object sender, RoutedEventArgs args) { fast = sender == Fast; UpdatePreview(); }
+    void ApplyClick(object sender, RoutedEventArgs args)
+    {
+        if (Read() is not { } result) return;
+        Result = result;
+        DialogResult = true;
+    }
+    void UpdatePreview()
+    {
+        var draft = Read();
+        Accept.IsEnabled = draft != null && draft != original;
+        Calculate.IsEnabled = draft != null;
+        UseTurn.IsEnabled = draft != null && turn?.Usable == true;
+        Micro.Style = fast ? (Style)FindResource(typeof(Button)) : Glass.Style("Action");
+        Fast.Style = !fast ? (Style)FindResource(typeof(Button)) : Glass.Style("Action");
+        if (draft == null)
+        {
+            Tip.Text = "DPI từ 100 tới 32.000. X/Y từ 0,1 tới 5. Hệ số giữ từ 0,1 tới 3.";
+            LineB.Points.Clear(); ValueB.Text = ""; Lifts.Text = "";
+            return;
+        }
+        Tip.Text = Number(Desired) is >= 1 and <= 250 ?
+            $"Mục tiêu ≈ {Number(Desired) * draft.Aim.MouseDpi / 2.54:N0} đơn vị chuột. Đo lại trong game sau khi chỉnh." :
+            "Dùng cùng tốc độ khi đo lại. Đường cong tăng tốc và chế độ thích ứng có thể làm thay đổi kết quả.";
+        var a = Calibration.Trace(map, original, fast);
+        var b = Calibration.Trace(map, draft, fast);
+        double min = Math.Min(a.Min(), b.Min()), max = Math.Max(a.Max(), b.Max());
+        PointCollection Points(double[] data) => new(data.Select((v, i) =>
+            new Point(362d * i / (data.Length - 1), 94 - 88 * (v - min) / Math.Max(.01, max - min))));
+        LineA.Points = Points(a);
+        LineB.Points = Points(b);
+        ValueA.Text = $"┄  A   {original.X:0.###}×";
+        ValueB.Text = $"━  B   {draft.X:0.###}×";
+        var copy = map with { };
+        draft.Apply(copy);
+        int lifts = copy.Trial().Sum();
+        int balanced = (copy with { Aim = copy.Aim.Balanced() }).Trial().Sum();
+        Lifts.Text = $"Nhả chạm khi thử 4 hướng · B {lifts} lần · cân bằng {balanced} lần." +
+            (balanced < lifts ? " Nên thử vùng cân bằng." : "");
+    }
+
+    void ShowHealth(InputHealth? health)
+    {
+        if (health?.RawToWrite is not { } t)
+        {
+            Stats.Text = "Chưa có số đo cho cấu hình A. Lia chuột trong phiên chiếu rồi mở khóa bằng F1.";
+            Stability.Text = "Mở lại bảng này trong phiên chiếu để xem p95 và p99 từ Raw Input tới khi ghi xong socket.";
+            return;
+        }
+        Stats.Text = $"A · Raw Input → ghi socket · {t.Count} mẫu gần đây";
+        double high = Math.Max(1000d / health.Rate, t.P99 ?? t.P95);
+        void AddBar(string label, double value, string color)
+        {
+            var row = new DockPanel { Margin = new(0, 2, 0, 2) };
+            var readout = new TextBlock { Text = $"{value:0.00} ms", Width = 80, TextAlignment = TextAlignment.Right };
+            DockPanel.SetDock(readout, Dock.Right);
+            row.Children.Add(readout);
+            row.Children.Add(new TextBlock { Text = label, Width = 36 });
+            var bar = new Grid { Height = 7, VerticalAlignment = VerticalAlignment.Center };
+            bar.ColumnDefinitions.Add(new() { Width = new GridLength(value, GridUnitType.Star) });
+            bar.ColumnDefinitions.Add(new() { Width = new GridLength(Math.Max(0, high - value), GridUnitType.Star) });
+            var track = new Border { CornerRadius = new(4), Background = Surface.Ink("#243D5163") };
+            Grid.SetColumnSpan(track, 2);
+            bar.Children.Add(track);
+            bar.Children.Add(new Border { CornerRadius = new(4), Background = Surface.Ink(color) });
+            row.Children.Add(bar); Bars.Children.Add(row);
+        }
+        AddBar("p95", t.P95, "#78F4D2");
+        if (t.P99 is double tail) AddBar("p99", tail, "#B8B3FF");
+        Stability.Text = $"{health.LateFrames}/{health.Frames} nhịp giao diện trễ." +
+            (t.P99 == null ? " Cần 100 mẫu để tính p99." : "") +
+            " Chưa bao gồm thời gian Android xử lý và hiện hình.";
+    }
+}
