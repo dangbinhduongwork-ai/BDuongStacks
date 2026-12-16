@@ -267,7 +267,8 @@ public partial class MainWindow : Window
         try
         {
             var seen = Device.Parse(await Android.Adb(life.Token, "devices", "-l"));
-            if (closing || session != null || measurement != null || !force && list.SequenceEqual(seen)) return;
+            if (closing || session != null || measurement != null) return;
+            if (!force && list.SequenceEqual(seen)) { await TryAutoMeasure(); return; }
             measured.RemoveWhere(id => !seen.Any(d => d.Online && d.Serial == id));
             list = seen;
             var active = seen.FirstOrDefault(x => x.Serial == device?.Serial && x.Online) ?? seen.FirstOrDefault();
@@ -276,7 +277,7 @@ public partial class MainWindow : Window
             Devices.SelectedIndex = active == null ? 0 : seen.IndexOf(active);
             Devices.IsEnabled = seen.Count > 0;
             loading = false;
-            if (!force && active == device && phone != null) return;
+            if (!force && active == device && phone != null) { await TryAutoMeasure(); return; }
             await Choose(active);
         }
         catch (OperationCanceledException) { }
@@ -328,8 +329,7 @@ public partial class MainWindow : Window
             Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
             Start.IsEnabled = MeasureButton.IsEnabled = updating == null;
             Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
-            if (AutoMeasure.IsChecked == true && Diagnostics.IsUsb(d) && list.Count(x => x.Online) == 1 &&
-                updating == null && measured.Add(d.Serial)) await MeasureNow();
+            await TryAutoMeasure();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { if (!t.IsCancellationRequested) { Note(ex.Message); State.Text = "Lỗi kết nối"; Specs.Text = "Kiểm tra cáp và quyền USB rồi bấm Tìm thiết bị."; } }

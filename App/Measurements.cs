@@ -9,18 +9,39 @@ public partial class MainWindow
 {
     static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks");
     static string MeasurePreference => Path.Combine(DataDirectory, "auto-measure-usb.txt");
+    static string ComparePreference => Path.Combine(DataDirectory, "compare-effects.txt");
     readonly HashSet<string> measured = [];
     CancellationTokenSource? measurement;
+    bool Compare => CompareEffects.IsChecked == true;
+    string MeasureLabel => Compare ? "Đo 4 lượt" : "Đo 15 giây";
 
     void LoadMeasurements()
     {
         if (smoke) return;
         try
         {
-            AutoMeasure.IsChecked = File.Exists(MeasurePreference) && File.ReadAllText(MeasurePreference).Trim() == "on";
-            string path = Path.Combine(DataDirectory, "last-measurement.json");
-            if (File.Exists(path) && JsonSerializer.Deserialize<Benchmark>(File.ReadAllText(path)) is { } last)
-                MeasureResult.Text = $"Lần trước · {File.GetLastWriteTime(path):dd/MM HH:mm}\n{last.Summary()}";
+            static bool Enabled(string file) => File.Exists(file) && File.ReadAllText(file).Trim() == "on";
+            AutoMeasure.IsChecked = Enabled(MeasurePreference);
+            CompareEffects.IsChecked = Enabled(ComparePreference);
+            ShowLastResult();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { MeasureResult.Text = "Chưa đọc được tùy chọn đo."; }
+    }
+
+    void ShowLastResult()
+    {
+        MeasureButton.Content = MeasureLabel;
+        MeasureResult.Text = Compare ? "Kết nối Android qua USB để so sánh chuyển động của thanh công cụ." :
+            "Kết nối Android để đo FPS hiển thị và độ trễ đường truyền.";
+        string path = Path.Combine(DataDirectory, Compare ? "last-effects.json" : "last-measurement.json");
+        if (!File.Exists(path)) return;
+        try
+        {
+            string json = File.ReadAllText(path);
+            string? result = Compare ? JsonSerializer.Deserialize<EffectsReport>(json)?.Summary() :
+                JsonSerializer.Deserialize<Benchmark>(json)?.Summary();
+            if (result != null) MeasureResult.Text = $"Lần trước · {File.GetLastWriteTime(path):dd/MM HH:mm}\n{result}";
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         { MeasureResult.Text = "Chưa đọc được báo cáo lần trước."; }
@@ -33,50 +54,85 @@ public partial class MainWindow
         {
             Directory.CreateDirectory(DataDirectory);
             File.WriteAllText(MeasurePreference, AutoMeasure.IsChecked == true ? "on" : "off");
-            Note(AutoMeasure.IsChecked == true ? "Khi cắm một điện thoại USB, cửa sổ đo sẽ hiển thị màn hình máy trong 15 giây." : "Đã tắt tự đo USB.");
+            File.WriteAllText(ComparePreference, Compare ? "on" : "off");
+            ShowLastResult();
+            Note(AutoMeasure.IsChecked == true ? "Tự đo khi kết nối một điện thoại USB · " + MeasureLabel : "Đã tắt tự đo USB.");
         }
         catch (Exception ex) { Note("Không lưu được tùy chọn đo. " + ex.Message); }
+    }
+
+    async Task TryAutoMeasure()
+    {
+        if (smoke || closing || updating != null || session != null || measurement != null || phone == null ||
+            AutoMeasure.IsChecked != true || device is not { Online: true } d || !Diagnostics.IsUsb(d) ||
+            list.Count(x => x.Online) != 1 || !measured.Add(d.Serial)) return;
+        await MeasureNow(true);
     }
 
     async void MeasureClick(object sender, RoutedEventArgs e)
     {
         if (measurement != null) { measurement.Cancel(); return; }
-        await MeasureNow();
+        await MeasureNow(false);
     }
 
-    async Task MeasureNow()
+    static void StoreResult<T>(string name, T result)
+    {
+        Directory.CreateDirectory(DataDirectory);
+        string path = Path.Combine(DataDirectory, name);
+        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
+        File.Move(path + ".tmp", path, true);
+    }
+
+    async Task MeasureNow(bool automatic)
     {
         if (measurement != null || session != null || updating != null || closing ||
             phone is not { } info || device is not { Online: true } d) return;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         measurement = cts;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;
+        AutoMeasure.IsEnabled = CompareEffects.IsEnabled = false;
         MeasureButton.Content = "Dừng đo";
         Nav.SelectedIndex = 3;
         State.Text = "Đang đo";
-        MeasureResult.Text = "Đang đo trong 15 giây. Giữ hình chuyển động trên điện thoại để đánh giá FPS.";
+        MeasureResult.Text = Compare ? "Đang so sánh 4 lượt. Giữ nguyên cửa sổ chiếu và cùng cảnh chuyển động trên điện thoại." :
+            "Đang đo trong 15 giây. Giữ hình chuyển động trên điện thoại để đánh giá FPS.";
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
-            var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
-            cts.Token.ThrowIfCancellationRequested();
-            MeasureResult.Text = result.Summary();
-            Note(result.Completed ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ dữ liệu. Kiểm tra kết nối, codec và thử lại.");
-            if (result.Completed)
+            if ((automatic || Compare) && !await Diagnostics.PhysicalPhone(d, cts.Token))
+            { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
+            bool complete;
+            if (Compare && Glass.Motion)
             {
-                Directory.CreateDirectory(DataDirectory);
-                string path = Path.Combine(DataDirectory, "last-measurement.json");
-                File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
-                File.Move(path + ".tmp", path, true);
+                var report = await EffectsProbe.Run(d, info, prefs.Options, cts.Token);
+                cts.Token.ThrowIfCancellationRequested();
+                MeasureResult.Text = report.Summary();
+                complete = report.Completed;
+                if (complete) StoreResult("last-effects.json", report);
             }
+            else
+            {
+                if (Compare) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
+                var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
+                cts.Token.ThrowIfCancellationRequested();
+                MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
+                complete = result.Completed;
+                if (complete) StoreResult("last-measurement.json", result);
+            }
+            Note(complete ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ dữ liệu. Kiểm tra kết nối và thử lại.");
         }
         catch (OperationCanceledException) { MeasureResult.Text = "Đã dừng hoặc hết thời gian đo."; Note(MeasureResult.Text); }
-        catch (Exception ex) { Note("Không hoàn tất bài đo. " + ex.Message); MeasureResult.Text = "Kiểm tra kết nối và thử lại."; }
+        catch (Exception ex)
+        {
+            MeasureResult.Text = "Không hoàn tất bài đo. " + ex.Message.Replace(d.Serial, "Android", StringComparison.Ordinal);
+            Note(MeasureResult.Text);
+        }
         finally
         {
             measurement = null;
             ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = true;
-            MeasureButton.Content = "Đo 15 giây";
+            AutoMeasure.IsEnabled = CompareEffects.IsEnabled = true;
+            MeasureButton.Content = MeasureLabel;
             State.Text = "Sẵn sàng";
             Start.IsEnabled = phone != null;
             if (closing) Close();
