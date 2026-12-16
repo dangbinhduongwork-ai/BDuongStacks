@@ -237,6 +237,24 @@ internal sealed class ToolsPanel : Border
         var readout = Text("", 12); readout.Foreground = Ink("#89F1D9");
         var slider = new Slider { Minimum = min, Maximum = max, Value = value, TickFrequency = step, IsSnapToTickEnabled = true, Margin = new(0, 3, 0, 5) };
         void Show() => readout.Text = $"{slider.Value:0.##}{suffix}";
+        if (label is "DPI gốc" or "DPI chuột" or "Độ nhạy X" or "Độ nhạy Y" or "Đường cong")
+        {
+            readout.Cursor = Cursors.Hand;
+            readout.ToolTip = "Bấm để nhập giá trị chính xác";
+            readout.MouseLeftButtonUp += (_, e) =>
+            {
+                e.Handled = true;
+                var field = new TextBox { Text = slider.Value.ToString("0.##"), MaxLength = 8, Padding = new Thickness(10) };
+                var dialog = new GlassDialog(label, $"Nhập giá trị từ {min} đến {max}.", "Áp dụng", field) { Owner = Window.GetWindow(this) };
+                double number = 0;
+                void Validate() => dialog.Accept.IsEnabled =
+                    double.TryParse(field.Text.Trim().Replace(',', '.'), System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out number) &&
+                    number >= min && number <= max && (step >= 1 ? Math.Truncate(number) == number : Math.Round(number, 2) == number);
+                field.TextChanged += (_, _) => Validate(); Validate();
+                if (dialog.ShowDialog() == true) slider.Value = number;
+            };
+        }
         Show();
         slider.ValueChanged += (_, _) => { Show(); set(slider.Value); };
         options.Children.Add(Pair(Text(label), readout)); options.Children.Add(slider);
@@ -305,7 +323,7 @@ internal sealed class ToolsPanel : Border
         Flag("Giữ Ctrl để thả chuột", m.Aim.Suspend, on => Apply(m.Aim with { Suspend = on }));
         Range("DPI gốc", m.Aim.ReferenceDpi, 100, 32000, 50, v => Apply(m.Aim with { ReferenceDpi = (int)v }), "");
         Range("DPI chuột", m.Aim.MouseDpi, 100, 32000, 50, v => Apply(m.Aim with { MouseDpi = (int)v }), "");
-        Explain("Nhập DPI khi tạo bộ và DPI hiện tại để giữ quãng lia. Đặt hai giá trị bằng nhau để dùng trực tiếp.");
+        Explain("Bấm vào số để nhập chính xác. DPI gốc là mức khi tạo bộ. Đặt hai số bằng nhau để dùng trực tiếp.");
         Range("Đường cong", m.Aim.Curve, .5, 3, .05, v => Apply(m.Aim with { Curve = v }), "×");
         Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 1, v => Apply(m.Aim with { Boost = v / 100 }), "%");
         Explain("0% giữ tốc độ tuyến tính. Đường cong trên 1 dồn tăng tốc vào các cú lia nhanh.");
