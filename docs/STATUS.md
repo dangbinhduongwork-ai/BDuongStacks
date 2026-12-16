@@ -1,6 +1,7 @@
 # Bàn giao v0.18.0 · 17/12/2026
 
-- v0.16.1 và v0.17.0 đã xác minh chữ ký và SHA-256 bằng --verify-latest. v0.18.0 bổ sung cấu hình video, nhịp cửa sổ, đối chiếu giải mã và theo dõi phiên dài. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 637 kiểm tra, --cfg, smoke WPF. scripts/integration.ps1 -Cases 1 đã lấy được mốc khung từ cửa sổ tích hợp với luồng giả lập 480 × 240. Quy trình package kiểm tra lại cả hai chế độ và giải mã phần mềm.
+- v0.16.1 và v0.17.0 đã xác minh chữ ký và SHA-256 bằng --verify-latest. v0.18.0 bổ sung cấu hình video, nhịp cửa sổ, đối chiếu giải mã và theo dõi phiên dài. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 640 kiểm tra, --cfg, smoke WPF. scripts/integration.ps1 -Cases 1 đã lấy được mốc khung từ cửa sổ tích hợp với luồng giả lập 480 × 240. Quy trình package kiểm tra lại cả hai chế độ và giải mã phần mềm.
+- Lần package đầu dừng do Windows cấp kích thước khung cửa sổ gốc khác kích thước khai báo. Đã sửa bằng cách so kích thước nội dung kể từ khung đầu thực nhận. Đã chạy lại scripts/integration.ps1 -Cases 0, xác nhận mốc thời gian, giải mã d3d11va và software cùng cấu hình, bốn lượt hiệu ứng chỉ đọc. Có thêm kiểm tra CSV PresentMon bằng dữ liệu tổng hợp.
 - Mốc 30/60 phút đã kiểm tra bằng dữ liệu mô phỏng. Chưa kết nối Android thật, chưa đánh giá mức 120 FPS hay độ trễ thực. Tiếp theo kiểm tra trên USB theo DEVICE-TEST.md. Cần ghi rõ khi không có dữ liệu GPU hoặc bộ giải mã thực tế trùng nhau.
 
 ## Lịch sử v0.17.0
