@@ -213,6 +213,10 @@ internal sealed partial class ToolsPanel : Border
         if (target.Selected != null) { settings.Background = Glass.Brush("Choice"); Glass.SetIcon(settings, Geometry.Parse("M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12")); }
         settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => { scroller.ScrollToTop(); Details(); };
         options.Children.Add(settings);
+        Flag("Căn lưới khi kéo", target.Map.Fps.Snap, on => target.Map.Fps = target.Map.Fps with { Snap = on });
+        Explain("Shift + bấm để chọn nhiều nút. Ctrl+C / Ctrl+V sao chép và dán. Ctrl+Z / Ctrl+Y hoàn tác và làm lại.");
+        int near = target.Map.Nodes.Count(n => !n.Disabled && target.Map.Near(n));
+        if (near > 0) Explain($"{near} nút gần trùng vị trí. Kiểm tra trước khi lưu.");
         if (target.Map.Items.Count > 0)
             Flag("Tên chức năng từ CFG", target.Map.Guidance, v => target.Map.Guidance = v);
         for (int layer = 1; layer <= 2; layer++)

@@ -104,6 +104,7 @@ internal sealed partial class Surface : Canvas
         addingTouch = false;
         try
         {
+            selection.Clear();
             selected = Map.AddTouch(selected, x, y);
             pending = null;
             Change();
@@ -148,8 +149,9 @@ internal sealed partial class Surface : Canvas
             if (zoneStart != null) { choosingZone = false; zoneStart = null; zoneDraft = null; Redraw(); }
             pointer = null;
             Engine.Up("direct");
-            if (!Editing && !Locked)
-                foreach (var key in held.Where(k => k.StartsWith("Mouse")).ToArray()) Handle(key, false);
+            // Capture can be lost without a real mouse-up. Never trigger a release action.
+            if (!Editing && !Locked && held.Any(k => k.StartsWith("Mouse", StringComparison.Ordinal)))
+                Release();
         };
     }
     internal void Load(Layout map, bool editing)
@@ -167,6 +169,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Edit(bool editing)
     {
+        selection.Clear();
         Release(); Typing = false; listening = addingTouch = picking = false; Editing = editing; pending = null; selected = padIndex = -1;
         if (editing) Engine.BeginEdit(); else Engine.PreparePlayback();
         SelectionChanged?.Invoke(); Redraw();
@@ -195,9 +198,10 @@ internal sealed partial class Surface : Canvas
     }
     public void Release()
     {
+        held.Clear();
         suspending.Clear(); choosingZone = false; zoneStart = null; zoneDraft = null;
         if (IsMouseCaptured) ReleaseMouseCapture();
-        StopAnimation(); Engine.Release(); held.Clear(); keyLights.Clear();
+        StopAnimation(); Engine.Release(); keyLights.Clear();
         if (Locked) { Locked = false; LockChanged?.Invoke(); }
         Redraw();
     }
@@ -206,6 +210,7 @@ internal sealed partial class Surface : Canvas
         if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
         if (Suspended) { suspending.Clear(); Redraw(); return; }
+        held.RemoveWhere(static k => k.StartsWith("Mouse", StringComparison.Ordinal));
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation();
         Engine.ReleaseForLookToggle();
@@ -222,6 +227,7 @@ internal sealed partial class Surface : Canvas
     internal void Place(string tool, double x = .5, double y = .5, MacroPlan? macro = null)
     {
         if (!Editing || !Layout.Tools.Contains(tool)) return;
+        selection.Clear();
         if (tool is "WASD" or "Look" && Map.Has(tool))
         {
             selected = Map.Nodes.FindIndex(n => n.Key == tool);
@@ -238,6 +244,7 @@ internal sealed partial class Surface : Canvas
     internal void Add(string key, double x = .5, double y = .5, string tool = "Tap", MacroPlan? macro = null)
     {
         if (!Editing) return;
+        selection.Clear();
         if (tool == "Tap")
         {
             try { selected = Map.PlaceTouch(key, x, y); }
@@ -260,7 +267,9 @@ internal sealed partial class Surface : Canvas
     internal void Remove()
     {
         if (!Editing || Selected == null) return;
-        picking = false; Map.Nodes.RemoveAt(selected); Map.FreeEmptyLayers(); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
+        picking = false;
+        foreach (int index in Chosen().Reverse()) Map.Nodes.RemoveAt(index);
+        selection.Clear(); Map.FreeEmptyLayers(); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
     }
     internal void ArmPad(int index) { padIndex = index; FocusBoard(); Note?.Invoke("Nhấn phím mới cho hướng đã chọn."); }
     protected override void OnDragOver(DragEventArgs e)
@@ -304,8 +313,15 @@ internal sealed partial class Surface : Canvas
             }
         }
         if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
-        selected = Map.Nodes.FindLastIndex(n => badges.TryGetValue(n, out var badge) && (pos - badge).Length <= 17);
-        if (selected < 0) selected = Map.Nodes.FindLastIndex(n => Hit(n, pos));
+        int hit = Map.Nodes.FindLastIndex(n => badges.TryGetValue(n, out var badge) && (pos - badge).Length <= 17);
+        if (hit < 0) hit = Map.Nodes.FindLastIndex(n => Hit(n, pos));
+        if (button == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.Shift && hit >= 0)
+        {
+            SelectGroup(hit, true); pending = null; padIndex = -1;
+            SelectionChanged?.Invoke(); Redraw(); return;
+        }
+        if (selection.Contains(hit)) selected = hit;
+        else SelectGroup(hit, false);
         padIndex = -1;
         pending = selected < 0 ? pos : null;
         SelectionChanged?.Invoke();
@@ -346,7 +362,7 @@ internal sealed partial class Surface : Canvas
         { zoneDraft = new Rect(from, new Point(Math.Clamp(p.X, 0, ActualWidth), Math.Clamp(p.Y, 0, ActualHeight))); Redraw(); return; }
         if (Editing && dragging && Selected is { } n)
         {
-            Map.Nodes[selected] = n with { X = Math.Clamp((p.X - offset.X) / ActualWidth, .01, .99), Y = Math.Clamp((p.Y - offset.Y) / ActualHeight, .01, .99) };
+            DragSelection((p.X - offset.X) / ActualWidth, (p.Y - offset.Y) / ActualHeight);
             Redraw();
         }
         else if (!Editing && ActualWidth > 0 && ActualHeight > 0)
@@ -503,9 +519,11 @@ internal sealed partial class Surface : Canvas
             e.Key is Key.F2 or Key.F3 && (Editing || !Map.GameFunctions)) return;
         e.Handled = true; if (e.IsRepeat) return;
         if (!Editing) { if (!SuspendLook(e.Key, true)) Handle(KeyName(e.Key), true); return; }
-        if (e.Key is Key.LeftCtrl or Key.RightCtrl) return;
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl || !listening && e.Key is Key.LeftShift or Key.RightShift) return;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
+            if (e.Key == Key.C) CopySelection();
+            if (e.Key == Key.V) PasteSelection();
             if (e.Key == Key.Z) History(false);
             if (e.Key == Key.Y) History(true);
             if (e.Key == Key.S)

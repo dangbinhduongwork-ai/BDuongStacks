@@ -67,6 +67,16 @@ internal sealed partial class Surface
     protected override void OnRender(DrawingContext g)
     {
         base.OnRender(g);
+        if (Editing && Map.Fps.Snap)
+        {
+            var grid = new Pen(Ink("#2695ECFF"), 1);
+            for (int j = 1; j < 40; j++)
+            {
+                double gx = j * ActualWidth / 40, gy = j * ActualHeight / 40;
+                g.DrawLine(grid, new(gx, 0), new(gx, ActualHeight));
+                g.DrawLine(grid, new(0, gy), new(ActualWidth, gy));
+            }
+        }
         DrawZone(g); DrawCross(g);
         if (Preview && !Editing)
         {
@@ -103,7 +113,7 @@ internal sealed partial class Surface
         {
             Node n = Map.Nodes[i]; var p = Center(n); double x = p.X, y = p.Y, r = Radius(n);
             if (!Editing && !Engine.Visible(n)) continue;
-            bool picked = Editing && (selected == i || Highlight > 0 && n.SourceId == Highlight);
+            bool picked = Editing && (selected == i || selection.Contains(i) || Highlight > 0 && n.SourceId == Highlight);
             g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
             if (picked) g.DrawEllipse(FocusHalo, SelectedRim, p, r + 7, r + 7);
             var pen = picked ? SelectedRim : Rim;
@@ -178,7 +188,8 @@ internal sealed partial class Surface
                 {
                     var countAt = badge + new Vector(-15, -12);
                     g.DrawEllipse(Mint, null, countAt, 9, 9);
-                    Text(Map.TouchCount(n).ToString(), countAt, 11, Dark);
+                    int order = Map.Nodes.Take(i + 1).Count(item => item.Together && item.Key == n.Key && item.Layer == n.Layer);
+                    Text(order.ToString(), countAt, 11, Dark);
                 }
                 if (n.Disabled) Text("×", badge + new Vector(-15, -14), 17, Brushes.Orange);
                 if (n.Tool != "Tap")

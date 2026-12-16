@@ -1028,4 +1028,12 @@ Check(!filt.HasTail && Math.Abs(modPoints.Last().X - .615 - 8d / 1920) < 1e-9, "
 Invalid("""{"Fps":{"WalkKey":"F8","DpiKey":"F8"}}""");
 Invalid("""{"Fps":{"Smooth":0.9}}""");
 Invalid("""{"Fps":{"DpiKey":"Mouse5"},"Nodes":[{"Key":"Mouse5","X":0.1,"Y":0.2}]}""");
+var pastedLayout = Layout.Read(timerLayout.Export());
+var cloned = pastedLayout.Paste(pastedLayout.Nodes.Take(3).ToArray(), .4, .5);
+Check(cloned.Length == 3 && pastedLayout.Nodes[cloned[0]].Key != "Q" && pastedLayout.TouchCount(pastedLayout.Nodes[cloned[0]]) == 3 &&
+    pastedLayout.Nodes[cloned[2]].When == TapMode.Release && pastedLayout.Nodes[cloned[1]].ContactMs == 200,
+    "group clone assigns fresh key and keeps per-point timing");
+var priorPaste = pastedLayout.Export();
+try { pastedLayout.Paste([new("Look", .5, .4)]); } catch (InvalidDataException) { }
+Check(priorPaste == pastedLayout.Export(), "invalid paste does not touch existing group");
 Console.WriteLine($"PASS · {checks} assertions");

@@ -599,7 +599,8 @@ public partial class MainWindow : Window
         SampleRatio.SelectedIndex = 0;
         if (Math.Abs(SampleScreen.Height - 506.25) > .01) throw new InvalidOperationException("Aspect preview");
         SampleRatio.SelectedIndex = 2; SampleRatio.SelectedIndex = 1;
-        Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX = 1.5; Editor.Change();
+        Nav.SelectedIndex = 2; UpdateLayout(); Editor.ExerciseGroup();
+        Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX = 1.5; Editor.Change();
         Editor.AddLinkedTouch(.2, .7);
         if (Editor.Map.TouchCount(Editor.Selected!) != 2) throw new InvalidOperationException("Link touches");
         Editor.History(false);
