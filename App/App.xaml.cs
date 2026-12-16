@@ -25,6 +25,7 @@ public partial class App : Application
             window.WindowStartupLocation = WindowStartupLocation.Manual;
             window.Show();
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+            await window.ExerciseTitleBar();
             for (int i = 0; i < 7; i++)
             {
                 window.Nav.SelectedIndex = i < 5 ? i : 2;
@@ -35,6 +36,15 @@ public partial class App : Application
                 root.UpdateLayout();
                 var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 bitmap.Render(root);
+                if (i == 0)
+                {
+                    var header = new RenderTargetBitmap(bitmap.PixelWidth, 84, 96, 96, PixelFormats.Pbgra32);
+                    header.Render(root);
+                    var preview = new PngBitmapEncoder();
+                    preview.Frames.Add(BitmapFrame.Create(header));
+                    using var capture = File.Create(Path.Combine(target, "titlebar.png"));
+                    preview.Save(capture);
+                }
                 var image = new PngBitmapEncoder();
                 image.Frames.Add(BitmapFrame.Create(bitmap));
                 using var file = File.Create(Path.Combine(target, (i < 5 ? "page-" + i : i == 5 ? "inspector" : "compact") + ".png"));
