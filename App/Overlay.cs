@@ -30,7 +30,8 @@ internal partial class Overlay : Window
     [DllImport("user32")] static extern int SetWindowLongW(nint hwnd, int index, int value);
     [DllImport("user32")] static extern nint MonitorFromWindow(nint hwnd, uint flags);
     [DllImport("user32")] static extern bool GetMonitorInfoW(nint monitor, ref Monitor data);
-    readonly nint video, handle;
+    readonly nint video, handle, owner;
+    readonly PlayerWindow? player;
     readonly Surface surface = new();
     readonly DispatcherTimer tracker = new() { Interval = TimeSpan.FromMilliseconds(33) };
     readonly PlaybackBadge badge = new();
@@ -51,7 +52,7 @@ internal partial class Overlay : Window
     string message = "", metrics = "";
     public event Action? RequestStop;
 
-    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps)
+    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps, PlayerWindow? player = null)
     {
         frames = new(fps);
         surface.MotionRate = frames.Rate;
@@ -66,7 +67,9 @@ internal partial class Overlay : Window
         Title = "BDuongStacks • Điều khiển";
         host.Children.Add(surface); host.Children.Add(badge); rail = CreateToolbar(); host.Children.Add(rail);
         Content = host;
-        var interop = new WindowInteropHelper(this) { Owner = target };
+        this.player = player;
+        owner = player?.Handle ?? target;
+        var interop = new WindowInteropHelper(this) { Owner = owner };
         handle = interop.EnsureHandle();
         HwndSource.FromHwnd(handle)?.AddHook(Raw);
         surface.Load(prefs.Active, false);
@@ -101,6 +104,7 @@ internal partial class Overlay : Window
         Deactivated += (_, _) => { EndResponse(); surface.Release(); };
         Activated += (_, _) => surface.Focus();
         PreviewKeyDown += Shortcut;
+        if (player != null) player.LayoutReady += Follow;
         tracker.Tick += (_, _) => Follow();
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
         Closed += (_, _) => { tracker.Stop(); EndResponse(); surface.Release(); };
@@ -111,6 +115,7 @@ internal partial class Overlay : Window
     {
         EndResponse(); surface.Release();
         (width, height) = phone.Oriented(w, h);
+        player?.Display(w, h);
         if (width == 0) return;
         last = default;
         Follow();
@@ -119,12 +124,12 @@ internal partial class Overlay : Window
     void Follow()
     {
         if (ending || width == 0) return;
-        if (!GetClientRect(video, out var r) || IsIconic(video)) { if (surface.Locked) surface.Release(); return; }
+        if (!GetClientRect(video, out var r) || IsIconic(owner)) { if (Busy) surface.Release(); return; }
         XY p = new();
         if (!ClientToScreen(video, ref p)) { if (surface.Locked) surface.Release(); return; }
         int w = r.R, h = r.B;
         if (w <= 0 || h <= 0) return;
-        if (!stretch)
+        if (player == null && !stretch)
         {
             double factor = Math.Min(w / (double)width, h / (double)height);
             int a = (int)Math.Round(width * factor), b = (int)Math.Round(height * factor);
@@ -137,8 +142,9 @@ internal partial class Overlay : Window
             if (surface.Locked && !Confine()) surface.Release();
         }
         var fg = GetForegroundWindow();
-        if (IsVisible && fg == video && !wasActive) Activate();
-        wasActive = fg == video;
+        bool reclaim = fg == owner && (player == null || Mouse.LeftButton != MouseButtonState.Pressed);
+        if (IsVisible && reclaim && !wasActive) Activate();
+        wasActive = reclaim;
         if (surface.Locked && fg != handle) surface.Release();
         if (ending) return;
         rail.Indicate(surface.Typing, !surface.Labels, fullscreen);
@@ -209,7 +215,7 @@ internal partial class Overlay : Window
         }
         e.Handled = true;
     }
-    internal string FocusOwner => GetForegroundWindow() switch { 0 => "none", var fg when fg == video => "video", var fg when fg == handle => "controls", _ => "other" };
+    internal string FocusOwner => GetForegroundWindow() switch { 0 => "none", var fg when fg == owner => "video", var fg when fg == handle => "controls", _ => "other" };
     internal bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
 
     bool Confine()
@@ -331,6 +337,13 @@ internal partial class Overlay : Window
     }
     void Full()
     {
+        if (player != null)
+        {
+            player.ToggleFullscreen();
+            fullscreen = player.Fullscreen;
+            Follow();
+            return;
+        }
         RectI bounds;
         if (!fullscreen)
         {
@@ -352,7 +365,8 @@ internal partial class Overlay : Window
         EndResponse(); ClosePanel(false);
         tracker.Stop();
         surface.Release();
-        if (fullscreen) Full();
+        if (player != null) player.LayoutReady -= Follow;
+        else if (fullscreen) Full();
         Close();
     }
 }

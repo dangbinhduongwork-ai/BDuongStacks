@@ -4,7 +4,7 @@ using System.IO;
 namespace BDuongStacks;
 
 // One collector per video stream. Never attribute a whole stream to the app that happens to be open at exit.
-internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display)
+internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display, PlayerMode mode = default)
 {
     internal static readonly PlayHistory Store = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
@@ -51,7 +51,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         {
             var stats = PlaybackStats.Calculate(samples, first, last)!;
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
-                texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response);
+                texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode);
             if (run.Useful)
             {
                 if (ready.Count == 24) ready.RemoveAt(0);

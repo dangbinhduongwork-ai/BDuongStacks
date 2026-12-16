@@ -8,7 +8,8 @@ using System.Windows.Threading;
 namespace BDuongStacks;
 
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
-    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null);
+    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
+    PlayerMode Mode = default, string Renderer = "");
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
@@ -17,6 +18,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     readonly TimingWindow responseTimes = new();
     TouchLink? link;
     Overlay? overlay;
+    PlayerWindow? player;
+    bool classic;
     Process? video;
     Plan? next;
     bool stopping, recovered, channelBroken;
@@ -112,9 +115,17 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             while (!token.IsCancellationRequested)
             {
                 next = null;
-                var (code, started) = await Play(plan, o, token, fallback);
+                var mode = PlayerMode.Pick(o, !classic && !fallback && link != null && !channelBroken);
+                if (o.Integrated && !mode.Integrated && !classic) note("Chiếu cửa sổ gốc · chế độ tích hợp cần bộ phím và phiên không ghi hình.");
+                var (code, started) = await Play(plan, o, token, fallback, mode);
                 if (token.IsCancellationRequested) break;
                 if (next != null) { plan = next; continue; }
+                if (!started && mode.Integrated && code == 1)
+                {
+                    classic = true;
+                    note("Không mở được cửa sổ tích hợp. Thử lại cửa sổ gốc với cùng cấu hình video.");
+                    continue;
+                }
                 if (code == 0) break;
                 if (started && code == 2) return true;
                 if (!started && o.Uhid && code == 1)
@@ -142,8 +153,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         return false;
     }
-    void Detach() { overlay?.Finish(); overlay = null; }
-    async Task<(int, bool)> Play(Plan plan, Options o, CancellationToken token, bool fallback)
+    void Detach()
+    {
+        overlay?.Finish(); overlay = null;
+        player?.Finish(); player = null;
+    }
+    async Task<(int, bool)> Play(Plan plan, Options o, CancellationToken token, bool fallback, PlayerMode mode)
     {
         string? path = null;
         if (o.Record)
@@ -152,7 +167,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             Directory.CreateDirectory(folder);
             path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".mkv");
         }
-        using var p = Android.Start("scrcpy", plan.Arguments(device.Serial, o, path));
+        using var p = Android.Start("scrcpy", mode.Launch(plan, device.Serial, o, path));
         await using var pc = new PcSampler(p.Id);
         responseTimes.Reset();
         link?.QueueDelay.Reset();
@@ -161,7 +176,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         bool visible = false, warned = false;
         var watch = Stopwatch.StartNew();
         nint displayWindow = 0;
-        var journal = choice is { Track: true } && !fallback ? new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz) : null;
+        PlayJournal? journal = null;
+        string renderer = "";
         var policy = new MonitorPolicy();
         Sample? latest = null;
         Latency? latestUsb = null;
@@ -170,15 +186,17 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         {
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
-                latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt));
-            if (overlay?.EditorVisible != true) journal?.Add(value, watch.Elapsed.TotalSeconds);
+                latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
+                player == null ? default : mode, renderer);
+            player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
+            if (overlay?.EditorVisible != true && (!mode.Integrated || player != null)) journal?.Add(value, watch.Elapsed.TotalSeconds);
             report(value);
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
         void Line(object sender, DataReceivedEventArgs e)
         {
             if (e.Data is not { } s ||
-                !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Video decoding:") || s.Contains("ERROR:"))) return;
+                !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Renderer:") || s.Contains("Video decoding:") || s.Contains("ERROR:"))) return;
             var fps = s.Contains(" fps") ? Sample.Parse(s) : null;
             // Stream statistics must not jump ahead of input or the pending mouse timer.
             var priority = fps == null ? DispatcherPriority.Normal : DispatcherPriority.Background;
@@ -186,6 +204,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             {
                 if (video != p || stopping || next != null) return;
                 if (s.Contains("ERROR:")) lastError = s;
+                if (s.Contains("Renderer:") && Regex.Match(s, @"Renderer:\s*([A-Za-z0-9_-]{1,32})") is { Success: true } rm)
+                    renderer = rm.Groups[1].Value;
                 if (s.Contains("Video decoding:")) decoder = s.Split(':').Last().Trim();
                 if (s.Contains("Texture") && Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+)x(\d+)") is { Success: true } m)
                 {
@@ -262,11 +282,20 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     var hwnd = p.MainWindowHandle;
                     if (hwnd != 0 && tw > 0)
                     {
+                        if (mode.Integrated)
+                        {
+                            if (link == null || channelBroken) return (1, false);
+                            player = new PlayerWindow(Stop);
+                            if (!player.Attach(hwnd, p.Id, tw, th, o.Stretch)) return (1, false);
+                            note(mode.Label() + " · F11 toàn màn hình.");
+                        }
                         visible = true;
-                        displayWindow = hwnd;
+                        displayWindow = player?.Handle ?? hwnd;
+                        if (choice is { Track: true } && !fallback)
+                            journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode);
                         if (link != null && !channelBroken)
                         {
-                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps);
+                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);
                             overlay.RequestStop += Stop;
                             overlay.ResponseMeasured += ms =>
                             {
@@ -274,11 +303,16 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                                 note($"Gửi chạm → đổi màu ≈ {ms:0.#} ms · {responseTimes.Snapshot()}");
                             };
                             overlay.Display(tw, th);
+                            player?.UpdateStats(null, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
                         }
                     }
                     if (watch.Elapsed.TotalSeconds > 25 && !visible)
+                    {
+                        if (mode.Integrated) return (1, false);
                         throw new IOException("Không nhận được hình sau 25 giây. Kiểm tra Android hoặc đổi cấu hình video.");
+                    }
                 }
+                else player?.ArrangeVideo();
                 if (focus is { IsCompleted: true })
                 {
                     var active = focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null;
