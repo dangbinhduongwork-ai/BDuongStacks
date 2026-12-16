@@ -113,7 +113,13 @@ internal static class Program
                 for (int i = 0; i < 80; i++) overlay.RelativeMotion(1, 0);
                 await Task.Delay(100);
                 if (surface.Engine.Count != 1) throw new Exception("No look flush");
+                surface.Engine.Key("W", true);
+                if (!surface.SuspendLook(Key.LeftCtrl, true) || surface.Locked || surface.Engine.Count != 1) throw new Exception("Suspend should only lift camera");
+                if (!surface.SuspendLook(Key.LeftCtrl, false) || !surface.Locked) throw new Exception("Failed to resume look");
+                surface.Engine.Key("W", false);
+                surface.SuspendLook(Key.LeftCtrl, true);
                 surface.ToggleTyping();
+                if (surface.SuspendLook(Key.LeftCtrl, false) || surface.Locked) throw new Exception("Unexpected recapture after typing");
                 if (surface.Locked || !surface.Typing || surface.Engine.Count != 0) throw new Exception("Typing release");
                 var keyboard = Keyboard.PrimaryDevice;
                 void Press(Key key) => surface.RaiseEvent(new KeyEventArgs(keyboard, PresentationSource.FromVisual(surface), 0, key)

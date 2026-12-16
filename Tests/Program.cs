@@ -29,6 +29,11 @@ if (args is ["--cfg", var path])
     var restored = Layout.Read(importedCfg.Export());
     if (importedCfg.Items.Count == 0 || restored.Export() != importedCfg.Export()) throw new Exception("CFG round trip");
     Console.WriteLine($"PASS · CFG {importedCfg.Items.Count} items, {importedCfg.Nodes.Count} nodes, {importedCfg.Nodes.Count(n => !n.Disabled)} active, {importedCfg.Nodes.Count(importedCfg.Near)} nearby, {importedCfg.Items.Count(i => i.Type == "Script")} inert scripts");
+    if (importedCfg.Has("Look"))
+    {
+        var original = importedCfg with { Aim = importedCfg.Aim with { UseZone = false } };
+        Console.WriteLine($"Lifts L R U D · original {string.Join(" ", original.Trial())} · imported {string.Join(" ", importedCfg.Trial())}");
+    }
     foreach (var key in importedCfg.Nodes.Select(n => n.Key).Distinct().Concat(importedCfg.Pad))
     {
         var activeIds = new HashSet<long>();
@@ -182,6 +187,26 @@ Invalid("""{"Nodes":[{"Key":"WASD"},{"Key":"W"}]}""");
 Invalid("""{"Nodes":[{"Key":"F2"}]}""");
 Invalid("""{"Nodes":[{"Key":"Z"},{"Key":"Z"}]}""");
 Invalid("""{"Nodes":null}""");
+var nearEdge = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Pan","X":98,"Y":97,"IsCrosshairEnabled":true,"CrosshairX":48,"CrosshairY":51,"CrosshairOpacity":60}]}]}""").Map;
+Check(nearEdge.Aim.UseZone && nearEdge.Aim.Cross && nearEdge.Aim.X == .48 && nearEdge.Aim.Opacity == .6, "independent crosshair");
+Check(nearEdge.Trial().Sum() < (nearEdge with { Aim = new() }).Trial().Sum(), "balanced zone reduces lifts");
+var zonePoints = new List<Contact>(); var zoneEngine = new TouchEngine(nearEdge, zonePoints.Add);
+zoneEngine.Look(100, -20);
+Check(zonePoints.Count <= 24 && zonePoints.All(p => nearEdge.Aim.Contains(p.X, p.Y)), "bounded zone batch");
+zoneEngine.Release();
+Check(zoneEngine.Count == 0 && nearEdge.Nodes[0].X == .98, "retain original anchor");
+foreach (var fps in new[] { 60, 90, 120 })
+{
+    var accelerated = nearEdge with { Aim = nearEdge.Aim with { Boost = .5 } };
+    var eventsForRate = new List<Contact>();
+    var rateEngine = new TouchEngine(accelerated, eventsForRate.Add);
+    rateEngine.Look(1 / 1920d, 0, fps);
+    Check(Math.Abs(eventsForRate.Last().X - accelerated.Aim.OriginX - 1 / 1920d) < 1e-10, "precise small motion under acceleration");
+    rateEngine.Look(80 / 1920d, 0, fps);
+    Check(eventsForRate.Last().X > accelerated.Aim.OriginX + 81 / 1920d, "optional boost");
+}
+Invalid("""{"Aim":{"Color":"file"}}""");
+Invalid("""{"Aim":{"Left":0.99}}""");
 var draft = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Tap","Key":"MouseXButton2","X":16,"Y":20},{"Type":"Tap","Key":"MouseXButton2","X":17,"Y":24},{"Type":"Tap","Key":"Alt","X":19,"Y":24},{"Type":"Tap","Key":"Oem3","X":29,"Y":28},{"Type":"Tap","Key":"F2","X":29,"Y":28},{"Type":"Script","Commands":["loop"]}]}]}""").Map;
 Check(draft.Items.Count == 6 && draft.Has("F2") && draft.Has("Oem3") && draft.Has("Mouse5") && draft.Nodes[1].Disabled && !draft.Has("LeftAlt"), "CFG keeps inactive slots");
 Check(draft.Near(draft.Nodes[3]) && draft.Items.Last().Commands.Single() == "loop", "nearby positions and inert text");
