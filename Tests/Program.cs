@@ -420,7 +420,9 @@ var latency = Latency.Measure([double.NaN, 1, 2, 3, -4, 4, 5, 6, double.Positive
 Check(latency == new Latency(6, 3.5, 6) && Latency.Measure([]) == null, "median and nearest-rank p95");
 Check(Latency.Measure(Enumerable.Range(1, 100).Select(n => (double)n))!.P95 == 95, "latency p95");
 var bench = Benchmark.From(new("demo", "demo", "device"), target, "1920x864", TimeSpan.FromSeconds(15),
-    Enumerable.Repeat(new Sample(70, 2), 14), latency, true);
+    Enumerable.Repeat(new Sample(70, 2), 14), new Latency(31, 1, 3), true);
+Check(!(bench with {Transport=null}).Completed && !(bench with {Transport=latency}).Completed, "15s requires complete RTT");
+Check(!(bench with {Finished=false}).Completed && !(bench with {Samples=5}).Completed,"15s requires stream and FPS");
 Check(bench.Completed && bench.MeanFps == 70 && bench.Skipped == 28 && !bench.Summary().Contains("demo"), "measured FPS and no serial");
 Check(Benchmark.From(new("test", "Test", "device"), target, "—", TimeSpan.FromSeconds(1), [], null, false)
     is { Completed: false, MeanFps: null }, "no invented measurements");
@@ -518,6 +520,10 @@ Check(report.Completed && report.Assessment().Contains("Chưa thấy") && report
 var lower = report with { Periods = [Period(false), Period(true, 101, 9), Period(true, 103, 7), Period(false)] };
 Check(lower.Assessment().Contains("thấp hơn") && lower.Summary().Contains("-7"), "ABBA lower displayed rate for both pairs");
 var uneven = report with { Periods = [Period(false), Period(true, 75), Period(true, 84), Period(false)] };
+Check(!uneven.Completed && uneven.SamplesComplete && !uneven.Summary().Contains("Bật trừ tắt"), "reject unstable comparison");
+var hiddenTest = report with {Periods=[Period(false),Period(true) with {Visible=false},Period(true),Period(false)]};
+Check(hiddenTest.SamplesComplete && !hiddenTest.Completed && hiddenTest.Summary().Contains("Cửa sổ"), "hidden is an attempt only");
+Check(!(report with {Periods=[Period(false,2),Period(true),Period(true),Period(false)]}).Completed, "static cannot overwrite previous result");
 Check(uneven.Assessment().Contains("đầu vào"), "avoid unequal source inference");
 Check((report with { Periods = [Period(false, 2), Period(true), Period(true), Period(false)] }).Assessment().Contains("Cảnh"), "skip static content");
 Check(!(report with { Periods = [Period(false), Period(true) with { Rtt = null }, Period(true), Period(false)] }).Completed, "require all echoes");

@@ -2,6 +2,8 @@ namespace BDuong;
 
 public record Latency(int Count, double Median, double P95)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool ValidProbe => Count == 31 && double.IsFinite(Median) && Median >= 0 && double.IsFinite(P95) && P95 >= Median;
     public static Latency? Measure(IEnumerable<double> times)
     {
         var values = times.Where(x => double.IsFinite(x) && x >= 0).Order().ToArray();
@@ -12,22 +14,25 @@ public record Latency(int Count, double Median, double P95)
 }
 
 public record Benchmark(string Model, string Texture, string Codec, int Cap, double Seconds,
-    int Samples, double? MeanFps, int Skipped, Latency? Transport, bool Completed)
+    int Samples, double? MeanFps, int Skipped, Latency? Transport, bool? Finished = null)
 {
+    public bool EnoughFrames => Seconds >= 13 && Samples >= 10 && MeanFps is >= 0 && !string.IsNullOrEmpty(Texture) && Texture != "—";
+    public bool EnoughEchoes => Transport?.ValidProbe == true;
+    public bool Completed => Finished != false && EnoughFrames && EnoughEchoes;
     public static Benchmark From(Device device, Plan plan, string texture, TimeSpan duration,
         IEnumerable<Sample> frames, Latency? transport, bool complete)
     {
         var values = frames.ToArray();
         return new(device.Model == device.Serial ? "Android" : device.Model, texture, plan.Codec, plan.Fps, duration.TotalSeconds,
             values.Length, values.Length == 0 ? null : values.Average(v => v.Rendered),
-            values.Sum(v => v.Skipped), transport, complete && duration.TotalSeconds >= 13 && values.Length >= 10);
+            values.Sum(v => v.Skipped), transport, complete);
     }
 
     public string Summary()
     {
         string fps = MeanFps.HasValue ? $"{MeanFps:0.#} FPS · bỏ {Skipped} khung" : "Chưa đo được FPS";
         string latency = Transport?.ToString() ?? "không có dữ liệu";
-        string state = Completed ? "" : "Chưa đủ mẫu · ";
+        string state = Completed ? "" : !EnoughFrames ? "Chưa đủ mẫu FPS · " : !EnoughEchoes ? "Thiếu mẫu khứ hồi ADB · " : "Đã ngắt · ";
         return $"{state}{Model} · {Seconds:0.#} giây · {Texture} · {Codec.ToUpperInvariant()} · trần {Cap} FPS\n" +
             $"{fps} · {Samples} mẫu\nKhứ hồi ADB · {latency}";
     }

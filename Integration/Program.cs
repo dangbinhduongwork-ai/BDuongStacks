@@ -295,7 +295,7 @@ internal static class Program
             {
                 var before = File.ReadAllLines(Android.Tool("packet.log")).Length;
                 var effect = await EffectsProbe.Run(device, phone, prefs.Options, default);
-                if (!effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
+                if (!effect.SamplesComplete || effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
                     File.ReadAllLines(Android.Tool("packet.log")).Length != before)
                     throw new Exception("Read-only comparison failed " + string.Join(", ", effect.Periods.Select(p => $"{p.Samples}/{p.Rtt?.Count}/{p.Animations}")));
                 Console.WriteLine("PASS · four read-only phases with the actual toolbar, no touch packets");

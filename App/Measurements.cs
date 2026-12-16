@@ -108,6 +108,7 @@ public partial class MainWindow
                 cts.Token.ThrowIfCancellationRequested();
                 MeasureResult.Text = report.Summary();
                 complete = report.Completed;
+                StoreResult("attempt-effects.json", report);
                 if (complete) StoreResult("last-effects.json", report);
             }
             else
@@ -117,9 +118,10 @@ public partial class MainWindow
                 cts.Token.ThrowIfCancellationRequested();
                 MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
                 complete = result.Completed;
+                StoreResult("attempt-measurement.json", result);
                 if (complete) StoreResult("last-measurement.json", result);
             }
-            Note(complete ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ dữ liệu. Kiểm tra kết nối và thử lại.");
+            Note(complete ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ điều kiện. Xem lý do trong Theo dõi. Đã giữ kết quả hợp lệ gần nhất.");
         }
         catch (OperationCanceledException) { MeasureResult.Text = "Đã dừng hoặc hết thời gian đo."; Note(MeasureResult.Text); }
         catch (Exception ex)
