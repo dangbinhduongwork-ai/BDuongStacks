@@ -9,7 +9,7 @@ using static BDuongStacks.Surface;
 namespace BDuongStacks;
 
 // Shared by the standalone editor and the live dock.
-internal sealed class ToolsPanel : Border
+internal sealed partial class ToolsPanel : Border
 {
     static readonly (string Kind, string Label, string Help)[] tools = [
         ("Tap","Điểm chạm","Gán cùng phím cho nhiều điểm để giữ đồng thời."),
@@ -237,7 +237,7 @@ internal sealed class ToolsPanel : Border
         var readout = Text("", 12); readout.Foreground = Ink("#89F1D9");
         var slider = new Slider { Minimum = min, Maximum = max, Value = value, TickFrequency = step, IsSnapToTickEnabled = true, Margin = new(0, 3, 0, 5) };
         void Show() => readout.Text = $"{slider.Value:0.##}{suffix}";
-        if (label is "DPI gốc" or "DPI chuột" or "Độ nhạy X" or "Độ nhạy Y" or "Đường cong")
+        if (label is "DPI gốc" or "DPI chuột" or "DPI thứ hai" or "Thời gian chạm" or "Độ nhạy X" or "Độ nhạy Y" or "Đường cong")
         {
             readout.Cursor = Cursors.Hand;
             readout.ToolTip = "Bấm để nhập giá trị chính xác";
@@ -305,7 +305,15 @@ internal sealed class ToolsPanel : Border
     }
     void Camera(Layout m)
     {
-        void Apply(Aim a) { m.Aim = a; target.Change(); }
+        var line = new System.Windows.Shapes.Polyline { Stroke = Ink("#7FF4D2"), StrokeThickness = 2 };
+        void Chart()
+        {
+            var points = new PointCollection();
+            for (int i = 0; i <= 48; i++) points.Add(new(i * 4, 55 - 50 * (m.Aim.Gain(i) - 1)));
+            line.Points = points;
+        }
+        void Apply(Aim a) { m.Aim = a; target.Change(); Chart(); }
+        Chart();
         var area = ButtonOf("Vẽ vùng lia"); area.Click += (_, _) => target.ArmZone();
         var reset = ButtonOf("Điểm gốc"); reset.Click += (_, _) => { Apply(m.Aim with { UseZone = false }); Details(); };
         var auto = ButtonOf("Cân bằng"); auto.Click += (_, _) => { Apply(m.Aim.Balanced()); Details(); };
@@ -326,7 +334,12 @@ internal sealed class ToolsPanel : Border
         Explain("Bấm vào số để nhập chính xác. DPI gốc là mức khi tạo bộ. Đặt hai số bằng nhau để dùng trực tiếp.");
         Range("Đường cong", m.Aim.Curve, .5, 3, .05, v => Apply(m.Aim with { Curve = v }), "×");
         Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 1, v => Apply(m.Aim with { Boost = v / 100 }), "%");
+        var chart = new Canvas { Width = 192, Height = 60, Background = Ink("#23080F22"), ToolTip = "Ngang · tốc độ lia     Dọc · hệ số từ 1× đến 2×" };
+        chart.Children.Add(line);
+        options.Children.Add(new Viewbox { Child = chart, MaxHeight = 86, Margin = new(3, 4, 3, 4) });
+        Explain("Chậm  →  Nhanh     ·     Hệ số 1× đến 2×");
         Explain("0% giữ tốc độ tuyến tính. Đường cong trên 1 dồn tăng tốc vào các cú lia nhanh.");
+        GameCamera(m);
         Flag("Hiện tâm ngắm", m.Aim.Cross, on => Apply(m.Aim with { Cross = on }));
         Flag("Cả khi mở chuột", m.Aim.Always, on => Apply(m.Aim with { Always = on }));
         var colors = new UniformGrid { Columns = 5 };
@@ -368,6 +381,8 @@ internal sealed class ToolsPanel : Border
             }
             options.Children.Add(new WaterGroup { Child = grid });
             Flag("Giữ tâm khi ngược hướng", map.KeepPadCenter, on => map.KeepPadCenter = on);
+            ChooseShortcut("Giữ để đi bộ", map.Fps.WalkKey, key => map.Fps = map.Fps with { WalkKey = key });
+            Range("Đi bộ / chạy", map.Fps.WalkScale * 100, 10, 100, 1, v => { map.Fps = map.Fps with { WalkScale = v / 100 }; target.Change(); }, "%");
             Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
         }
         else if (n.Tool == "Look")
@@ -414,7 +429,8 @@ internal sealed class ToolsPanel : Border
             }
             options.Children.Add(new WaterGroup { Child = row }); options.Children.Add(info);
             if (n.Tool == "Repeat") Flag("Lặp tới khi nhả", n.UntilUp, v => { target.Replace(target.Selected! with { UntilUp = v }); Details(); });
-            if (n.Tool == "Tap" && !n.Together) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
+            if (n.Tool == "Tap" && !n.Pulse && !n.Disabled) PointTiming(n);
+            if (n.Tool == "Tap" && !n.Together && n.When == TapMode.Press && n.ContactMs == 0) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
             {
                 target.Replace(target.Selected! with { Pulse = v });
                 Details();
