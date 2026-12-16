@@ -325,12 +325,13 @@ internal static class Program
             Console.WriteLine("PASS · modifier and release timers, DPI switch, filtered relative motion and cleanup");
 
             // Do not yield between input edges. Both deltas would otherwise still be in the next timer tick.
-            surface.Load(new Layout(), false);
+            surface.Load(new Layout { Fps = new() { Feel = MouseFeel.Competitive, LookHz = 240, LastDirection = true } }, false);
             await FocusPlayback();
             await Task.Delay(120);
             int beforeAim = File.ReadAllLines(Android.Tool("packet.log")).Length;
             Route(Key.W, true);
             Route(Key.F1, true);
+            if (overlay.InputStats().Rate != 240) throw new Exception("Look rate still follows video");
             if (!surface.Locked || surface.Engine.Count != 1 || surface.ShowLabels || !overlay.Busy) throw new Exception("F1 lost movement or HUD mode");
             overlay.RelativeMotion(6, 0);
             MouseEdge(MouseButton.Left, true);

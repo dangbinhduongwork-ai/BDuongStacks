@@ -13,13 +13,14 @@ namespace BDuongStacks;
 // Render the same components as playback, with a bundled illustration instead of any user's screen.
 internal static class GlassSmoke
 {
-    static IEnumerable<Button> Buttons(DependencyObject root)
+    static IEnumerable<Button> Buttons(DependencyObject root) => Controls<Button>(root);
+    static IEnumerable<T> Controls<T>(DependencyObject root) where T : DependencyObject
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
         {
             var child = VisualTreeHelper.GetChild(root, i);
-            if (child is Button button) yield return button;
-            else foreach (var nested in Buttons(child)) yield return nested;
+            if (child is T control) yield return control;
+            else foreach (var nested in Controls<T>(child)) yield return nested;
         }
     }
 
@@ -190,6 +191,23 @@ internal static class GlassSmoke
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         root.UpdateLayout(); CheckButtons(root);
         Capture(root, Path.Combine(folder, "multitouch.png"));
+        editor.Load(new Layout { Nodes = [] }, true);
+        editor.Place("Look", .58, .5);
+        editor.ShowInspector();
+        ComboBox Picker(string label)
+        {
+            root.UpdateLayout();
+            return Controls<ComboBox>(window.Palette).Single(box => Equals(box.ToolTip, label));
+        }
+        foreach (var feel in Enum.GetValues<MouseFeel>())
+        {
+            Picker("Chế độ chuột").SelectedIndex = (int)feel;
+            if (editor.Map.Fps.Feel != feel) throw new InvalidOperationException("Mouse feel picker");
+        }
+        Picker("Nhịp gửi chuyển động khi khóa F1").SelectedIndex = 5;
+        if (editor.Map.Fps.LookHz != 240) throw new InvalidOperationException("Independent mouse rate");
+        root.UpdateLayout();
+        Capture(root, Path.Combine(folder, "mouse-feel.png"));
         editor.Load(original, true);
     }
 
