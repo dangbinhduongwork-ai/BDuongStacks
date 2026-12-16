@@ -55,6 +55,22 @@ internal static class Diagnostics
         return hw.Length > 0 && hw is not ("ranchu" or "goldfish" or "vbox86" or "cuttlefish");
     }
 
+    internal static async Task<string[]> Encoders(Device device, CancellationToken token)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+        limit.CancelAfter(TimeSpan.FromSeconds(12));
+        using var list = Android.Start("scrcpy", [$"--serial={device.Serial}", "--no-control", "--no-power-on", "--list-encoders"]);
+        var stdout = list.StandardOutput.ReadToEndAsync();
+        var stderr = list.StandardError.ReadToEndAsync();
+        try
+        {
+            await list.WaitForExitAsync(limit.Token);
+            return list.ExitCode == 0 ? Benchmark.Encoders(await stdout + "\n" + await stderr) : [];
+        }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested) { return []; }
+        finally { if (!list.HasExited) await Android.Stop(list); }
+    }
+
     public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token)
     {
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
@@ -65,21 +81,32 @@ internal static class Diagnostics
         using var video = Android.Start("scrcpy", [..args, "--no-control", "--no-power-on", "--time-limit=15",
             "--window-title=BDuongStacks · Đo FPS trong 15 giây"]);
         var watch = Stopwatch.StartNew();
+        var streaming = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var records = new System.Collections.Concurrent.ConcurrentQueue<(TimeSpan At, string Line)>();
         void Read(object sender, DataReceivedEventArgs e)
         {
             if (e.Data is string line && (line.Contains("Texture") || line.Contains(" fps") || line.Contains("Video decoding:")))
+            {
                 records.Enqueue((watch.Elapsed, line));
+                if (line.Contains("Texture")) streaming.TrySetResult(true);
+            }
         }
         video.OutputDataReceived += Read;
         video.ErrorDataReceived += Read;
         video.BeginOutputReadLine();
         video.BeginErrorReadLine();
-        var roundTrip = Echo(device.Serial, limit.Token);
+        async Task<Latency?> UnderLoad()
+        {
+            if (!await streaming.Task.ConfigureAwait(false)) return null;
+            await Task.Delay(1000, limit.Token).ConfigureAwait(false);
+            return video.HasExited ? null : await Echo(device.Serial, limit.Token).ConfigureAwait(false);
+        }
+        var roundTrip = UnderLoad();
         try
         {
             await video.WaitForExitAsync(limit.Token).ConfigureAwait(false);
             watch.Stop();
+            streaming.TrySetResult(false);
             var started = records.FirstOrDefault(r => r.Line.Contains("Texture")).At;
             var lines = records.Select(r => r.Line).ToArray();
             var samples = lines.Select(Sample.Parse).OfType<Sample>().ToArray();
@@ -94,6 +121,7 @@ internal static class Diagnostics
         }
         finally
         {
+            streaming.TrySetCanceled();
             limit.Cancel();
             if (!video.HasExited) await Android.Stop(video).ConfigureAwait(false);
             await ((Task)roundTrip).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);

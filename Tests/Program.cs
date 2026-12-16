@@ -890,4 +890,7 @@ try
     Check(tuningStore.Resolve(secretDevice, titleId, phone) == null, "corrupt profile cannot block playback");
 }
 finally { if (Directory.Exists(tuneRoot)) Directory.Delete(tuneRoot, true); }
+Check(Benchmark.Encoders("  --video-codec=h264 --video-encoder=X\n--video-codec=h264 --video-encoder=Y\n" +
+    "--video-codec=h265 --video-encoder=Z\n--video-codec=av1 --audio-codec=aac").SequenceEqual(["h264", "h265", "av1"]) &&
+    Benchmark.Encoders("--video-codec=h264test --audio-codec=av1").Length == 0, "scrcpy codec flags only, deduplicate and discard encoder names");
 Console.WriteLine($"PASS · {checks} assertions");

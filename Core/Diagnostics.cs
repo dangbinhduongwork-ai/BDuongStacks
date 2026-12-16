@@ -22,6 +22,10 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
     public bool EnoughFrames => Seconds >= 13 && Samples >= 10 && MeanFps is >= 0 && !string.IsNullOrEmpty(Texture) && Texture != "—";
     public bool EnoughEchoes => Transport?.ValidProbe == true;
     public bool Completed => Finished != false && EnoughFrames && EnoughEchoes;
+    public static string[] Encoders(string text) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(text, @"--video-codec=(h264|h265|av1)(?=\s|$)")
+            .Select(m => m.Groups[1].Value).Distinct()];
+
     public static Benchmark From(Device device, Plan plan, string texture, TimeSpan duration,
         IEnumerable<Sample> frames, Latency? transport, bool complete)
     {

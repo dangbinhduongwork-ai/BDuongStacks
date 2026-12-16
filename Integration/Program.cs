@@ -362,6 +362,10 @@ internal static class Program
         Console.WriteLine("PASS · scrcpy decoder, texture + FPS logs, overlay, multi-touch transport and cleanup");
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
         {
+            var available = await Diagnostics.Encoders(device, default);
+            if (!available.SequenceEqual(["h264", "h265"]) || await GameTuning.Focus(device, default) != "demo.example")
+                throw new Exception("Encoder discovery or foreground detection failed");
+            Console.WriteLine("PASS · scoped encoder listing and Android foreground package");
             var diagnostic = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true }, default);
             if (!diagnostic.Completed || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
                 diagnostic.P10Fps == null || string.IsNullOrWhiteSpace(diagnostic.Decoder) ||
