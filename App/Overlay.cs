@@ -148,8 +148,12 @@ internal partial class Overlay : Window
     void Notify(string value) { message = value; until = DateTime.UtcNow.AddSeconds(4); }
     string TypingShortcut => surface.Map.SwitchKey switch
     {
-        "Oem3" => "`", "Mouse1" => "Chuột trái", "Mouse2" => "Chuột phải", "Mouse3" => "Chuột giữa",
-        "" => surface.Map.Uses("F4") ? "Ctrl + Shift + T" : "F4", var key => key
+        "Oem3" => "`",
+        "Mouse1" => "Chuột trái",
+        "Mouse2" => "Chuột phải",
+        "Mouse3" => "Chuột giữa",
+        "" => surface.Map.Uses("F4") ? "Ctrl + Shift + T" : "F4",
+        var key => key
     };
     void ToggleTyping()
     {

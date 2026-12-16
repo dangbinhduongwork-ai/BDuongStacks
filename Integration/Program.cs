@@ -91,7 +91,7 @@ internal static class Program
                 if (surface.Locked || !surface.Typing || surface.Engine.Count != 0) throw new Exception("Typing release");
                 var keyboard = Keyboard.PrimaryDevice;
                 void Press(Key key) => surface.RaiseEvent(new KeyEventArgs(keyboard, PresentationSource.FromVisual(surface), 0, key)
-                    { RoutedEvent = Keyboard.KeyDownEvent });
+                { RoutedEvent = Keyboard.KeyDownEvent });
                 Press(Key.W);
                 if (surface.Engine.Count != 0) throw new Exception("Typing leaked to map");
                 var composition = new TextComposition(InputManager.Current, surface, "w");

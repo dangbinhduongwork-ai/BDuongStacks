@@ -273,9 +273,18 @@ internal sealed partial class Surface : Canvas
         {
             int code = e.Key switch
             {
-                Key.Return => 66, Key.Back => 67, Key.Delete => 112, Key.Tab => 61,
-                Key.Left => 21, Key.Right => 22, Key.Up => 19, Key.Down => 20,
-                Key.Home => 122, Key.End => 123, Key.Space => 62, _ => 0
+                Key.Return => 66,
+                Key.Back => 67,
+                Key.Delete => 112,
+                Key.Tab => 61,
+                Key.Left => 21,
+                Key.Right => 22,
+                Key.Up => 19,
+                Key.Down => 20,
+                Key.Home => 122,
+                Key.End => 123,
+                Key.Space => 62,
+                _ => 0
             };
             if (code != 0 && IsKeyboardFocused) { Control?.Invoke(ControlMessages.Press(code)); e.Handled = true; }
             return;
