@@ -4,9 +4,9 @@ namespace BDuong;
 
 public static partial class LayoutImport
 {
-    static Imported ParseBlue(JsonElement root, JsonElement schemes)
+    internal static Imported ParseBlue(JsonElement root, JsonElement schemes, int? index = null)
     {
-        var scheme = schemes.EnumerateArray().FirstOrDefault(s => s.Child("Selected").ValueKind == JsonValueKind.True);
+        var scheme = index.HasValue ? schemes[index.Value] : schemes.EnumerateArray().FirstOrDefault(s => s.Child("Selected").ValueKind == JsonValueKind.True);
         if (scheme.ValueKind == JsonValueKind.Undefined) scheme = schemes[0];
         var controls = scheme.Child("GameControls");
         if (controls.ValueKind != JsonValueKind.Array || controls.GetArrayLength() is 0 or > 128)
