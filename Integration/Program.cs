@@ -4,9 +4,30 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 
 internal static class Program
 {
+    [StructLayout(LayoutKind.Sequential)] struct Pixel { public int X, Y; }
+    [DllImport("user32")] static extern nint WindowFromPoint(Pixel point);
+    [DllImport("user32")] static extern nint GetDC(nint window);
+    [DllImport("user32")] static extern int ReleaseDC(nint window, nint dc);
+    [DllImport("gdi32")] static extern uint GetPixel(nint dc, int x, int y);
+
+    // Only the synthetic, solid-color test video under our own foreground overlay.
+    static uint FixtureColor(Overlay window)
+    {
+        if (!File.Exists(Android.Tool("fixture-only")) || !window.HasInputFocus) throw new Exception("Fixture focus");
+        var p = window.PointToScreen(new Point(window.ActualWidth * .36, window.ActualHeight * .57));
+        var pixel = new Pixel { X = (int)p.X, Y = (int)p.Y };
+        if (WindowFromPoint(pixel) != new WindowInteropHelper(window).Handle) throw new Exception("Fixture covered");
+        var dc = GetDC(0);
+        if (dc == 0) throw new Exception("Missing fixture surface");
+        try { return GetPixel(dc, pixel.X, pixel.Y); }
+        finally { ReleaseDC(0, dc); }
+    }
+
     [STAThread]
     public static int Main()
     {
@@ -65,6 +86,7 @@ internal static class Program
             if (l.Stats?.Rendered > 0 && l.Size == "480 × 240" && l.Plan.Fps == 120) done.TrySetResult(true);
             if (l is { Pc.Cpu: >= 0 and <= 100, Usb.ValidProbe: true }) resourceProbe.TrySetResult(l);
         }, () => true);
+        uint? integratedColor = null;
         var run = session.Run();
         try
         {
@@ -76,6 +98,8 @@ internal static class Program
             Console.WriteLine("PASS · background CPU, optional GPU and idle USB echo · " + loads.Pc?.Summary());
             var overlay = Application.Current.Windows.OfType<Overlay>().Single();
             Console.WriteLine($"Monitor rate · {MonitorRate.Current(overlay)} Hz");
+            if (loads.ReadyMs is not > 0 || (integrated && loads.Renderer != "direct3d11"))
+                throw new Exception("Missing startup timing or expected renderer");
             var player = Application.Current.Windows.OfType<PlayerWindow>().SingleOrDefault();
             Console.WriteLine($"Player · {loads.Mode.Label()} · {loads.Renderer}");
             if (integrated != (player is { IsVisible: true, Attached: true }) || loads.Mode != PlayerMode.Pick(prefs.Options))
@@ -226,9 +250,13 @@ internal static class Program
                 player.Width = 827; player.Height = 580;
                 await Task.Delay(300);
                 Aligned();
+                await FocusPlayback();
+                integratedColor = FixtureColor(overlay);
                 Route(Key.F11, true); Route(Key.F11, false);
                 await Task.Delay(350);
                 if (!player.Fullscreen || player.Caption.IsVisible) throw new Exception("Missing fullscreen");
+                await FocusPlayback();
+                if (FixtureColor(overlay) != integratedColor) throw new Exception("Fullscreen video changed");
                 Aligned();
                 Route(Key.F11, true); Route(Key.F11, false);
                 await Task.Delay(350);
@@ -464,6 +492,13 @@ internal static class Program
                     Application.Current.Windows.OfType<PlayerWindow>().Any() ||
                     messages.Count(m => m.Contains("Thử lại cửa sổ gốc")) != 1)
                     throw new Exception("Standalone retry did not preserve settings and controls");
+                var classic = Application.Current.Windows.OfType<Overlay>().Single();
+                classic.Activate();
+                await Task.Delay(300);
+                uint pixel = FixtureColor(classic);
+                if (pixel is 0 or uint.MaxValue || pixel != integratedColor)
+                    throw new Exception("Unexpected synthetic video color in classic mode");
+                Console.WriteLine("PASS · same test video visible through classic, resized and fullscreen players");
                 Console.WriteLine("PASS · failed startup retries once standalone with the same plan");
             }
             finally { retry.Stop(); await rerun.WaitAsync(TimeSpan.FromSeconds(9)); }
