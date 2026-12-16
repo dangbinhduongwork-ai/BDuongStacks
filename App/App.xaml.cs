@@ -82,6 +82,7 @@ public partial class App : Application
             }
             for (int row = 0; row < review.Rows.Items.Count; row++) { review.Rows.SelectedIndex = row; review.UpdateLayout(); }
             review.Close();
+            window.ExerciseTuning(target);
             await window.Exercise();
             Shutdown(0);
         }

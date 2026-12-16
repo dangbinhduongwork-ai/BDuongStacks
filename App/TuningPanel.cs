@@ -72,6 +72,46 @@ public partial class MainWindow
         return enabled ? profile : null;
     }
 
+    internal void ExerciseTuning(string folder)
+    {
+        if (!smoke) return;
+        var saved = prefs.Options;
+        Nav.SelectedIndex = 3;
+        phone = new Phone(34, 1080, 2400, 120, 8192, 36);
+        prefs.Options = new();
+        var video = new Benchmark("Dữ liệu thử", "1600x720", "h264", 120, 15, 14, 114, 3, new(31, 1.2, 2), true)
+            { P10Fps = 104, Decoder = "d3d11va" };
+        var hevc = video with { P10Fps = 112, MeanFps = 116, Codec = "h265" };
+        var report = new TuneReport(DateTimeOffset.UtcNow, phone, Plan.Pick(phone, prefs.Options),
+            [new(video, 36)], [new("h265", hevc, 37), new("av1", null, 38)]) { EndC = 38 };
+        PresentTuning("demo.example", new(report, TuneMode.Auto));
+        if (!SaveGameTune.IsEnabled || !TuneDetails.Text.Contains("AV1") || TuneCodec.Visibility != Visibility.Visible)
+            throw new InvalidOperationException("Missing scoped codec comparison");
+        TuneCodec.IsChecked = true;
+        foreach (TuneMode mode in Enum.GetValues<TuneMode>())
+        {
+            TunePicker.SelectedIndex = (int)mode;
+            if (!SavePhoneTune.IsEnabled || !TunePreview.Text.Contains(mode == TuneMode.Off ? "H264" : "H265"))
+                throw new InvalidOperationException("Preset preview " + mode);
+        }
+        prefs.Options = new() { Fps = 60, Size = 1280, Mbps = 15 };
+        TunePicker.SelectedIndex = (int)TuneMode.Quality;
+        if (!TunePreview.Text.Contains("60 FPS · tối đa 1280 px · 15 Mbps"))
+            throw new InvalidOperationException("Manual settings lost");
+        prefs.Options = new();
+        TunePicker.SelectedIndex = (int)TuneMode.Competitive;
+        UpdateLayout();
+        GlassSmoke.CheckButtons(TunePanel);
+        Scroll.ScrollToVerticalOffset(TunePanel.TranslatePoint(new Point(), Pages).Y - 12);
+        UpdateLayout();
+        GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(folder, "tuning.png"));
+        PresentTuning(null, new(report, TuneMode.Off));
+        if (SaveGameTune.IsEnabled || !SavePhoneTune.IsEnabled) throw new InvalidOperationException("Unidentified game");
+        phone = null;
+        prefs.Options = saved;
+        PresentTuning(null, null);
+    }
+
     void SaveAdvice(object sender, RoutedEventArgs e)
     {
         if (smoke || device == null || phone == null || updating != null || measurement != null || session != null ||

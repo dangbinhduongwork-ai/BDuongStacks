@@ -193,7 +193,7 @@ internal static class GlassSmoke
         editor.Load(original, true);
     }
 
-    static void Capture(FrameworkElement root, string file)
+    internal static void Capture(FrameworkElement root, string file)
     {
         var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(root);
