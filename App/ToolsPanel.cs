@@ -303,8 +303,12 @@ internal sealed class ToolsPanel : Border
         var output = Text("", 12); options.Children.Add(output);
         trial.Click += (_, _) => output.Text = "Số lần nhả mô phỏng\n←  →  ↑  ↓     " + string.Join(" / ", m.Trial());
         Flag("Giữ Ctrl để thả chuột", m.Aim.Suspend, on => Apply(m.Aim with { Suspend = on }));
-        Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 5, v => Apply(m.Aim with { Boost = v / 100 }), "%");
-        Explain("0% là tuyến tính. Mức cao hơn tăng độ nhạy khi rê nhanh.");
+        Range("DPI gốc", m.Aim.ReferenceDpi, 100, 32000, 50, v => Apply(m.Aim with { ReferenceDpi = (int)v }), "");
+        Range("DPI chuột", m.Aim.MouseDpi, 100, 32000, 50, v => Apply(m.Aim with { MouseDpi = (int)v }), "");
+        Explain("Nhập DPI khi tạo bộ và DPI hiện tại để giữ quãng lia. Đặt hai giá trị bằng nhau để dùng trực tiếp.");
+        Range("Đường cong", m.Aim.Curve, .5, 3, .05, v => Apply(m.Aim with { Curve = v }), "×");
+        Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 1, v => Apply(m.Aim with { Boost = v / 100 }), "%");
+        Explain("0% giữ tốc độ tuyến tính. Đường cong trên 1 dồn tăng tốc vào các cú lia nhanh.");
         Flag("Hiện tâm ngắm", m.Aim.Cross, on => Apply(m.Aim with { Cross = on }));
         Flag("Cả khi mở chuột", m.Aim.Always, on => Apply(m.Aim with { Always = on }));
         var colors = new UniformGrid { Columns = 5 };
@@ -345,12 +349,13 @@ internal sealed class ToolsPanel : Border
                 int index = i; var key = ButtonOf(new[] { "↑", "←", "↓", "→" }[i] + "  " + map.Pad[i]); key.Click += (_, _) => target.ArmPad(index); grid.Children.Add(key);
             }
             options.Children.Add(new WaterGroup { Child = grid });
+            Flag("Giữ tâm khi ngược hướng", map.KeepPadCenter, on => map.KeepPadCenter = on);
             Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
         }
         else if (n.Tool == "Look")
         {
-            Range("Độ nhạy X", map.SensitivityX, .1, 5, .05, v => { map.SensitivityX = v; target.Change(); }, "×");
-            Range("Độ nhạy Y", map.SensitivityY, .1, 5, .05, v => { map.SensitivityY = v; target.Change(); }, "×");
+            Range("Độ nhạy X", map.SensitivityX, .1, 5, .01, v => { map.SensitivityX = v; target.Change(); }, "×");
+            Range("Độ nhạy Y", map.SensitivityY, .1, 5, .01, v => { map.SensitivityY = v; target.Change(); }, "×");
             Camera(map);
         }
         else
