@@ -159,12 +159,13 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     void Release(bool keepPad)
     {
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
-        if (!keepPad) Alternate = false;
+        if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
         if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
         else pressed.Clear();
         foreach (var key in active.Keys.ToArray())
             if (!keepPad || key != "WASD") Up(key);
     }
+    int lastHorizontal, lastVertical;
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
@@ -185,6 +186,18 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
             var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
             var dy = Held(layout.Pad[2]) - Held(layout.Pad[0]);
+            if (layout.Fps.LastDirection)
+            {
+                if (down)
+                {
+                    if (name == layout.Pad[1]) lastHorizontal = -1;
+                    if (name == layout.Pad[3]) lastHorizontal = 1;
+                    if (name == layout.Pad[0]) lastVertical = -1;
+                    if (name == layout.Pad[2]) lastVertical = 1;
+                }
+                if (dx == 0 && Held(layout.Pad[1]) != 0) dx = lastHorizontal;
+                if (dy == 0 && Held(layout.Pad[0]) != 0) dy = lastVertical;
+            }
             // Keep one contact at the center while opposite keys cancel each other.
             if (layout.KeepPadCenter && dx == 0 && dy == 0 && (Held(layout.Pad[0]) != 0 || Held(layout.Pad[1]) != 0))
             {
@@ -258,14 +271,19 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double scale = a.ReferenceDpi / (double)EffectiveDpi;
         dx *= scale;
         dy *= scale;
-        double gain = accelerated || a.Boost == 0 ? 1 :
-            a.Gain(Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120);
+        double gain = accelerated ? 1 : FpsControls.Factor(layout.Fps.Feel, a,
+            Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 240) / 120);
         gain *= LookMultiplier;
         dx *= layout.SensitivityX * gain;
         dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
+        double left = a.UseZone ? a.Left : 0, right = a.UseZone ? a.Right : 1;
+        double top = a.UseZone ? a.Top : 0, bottom = a.UseZone ? a.Bottom : 1;
+        // Preserve more travel in small look zones, within a bounded packet budget.
+        double spans = Math.Max(Math.Abs(dx) / (right - left), Math.Abs(dy) / (bottom - top));
+        steps = Math.Max(steps, (int)Math.Min(8, Math.Ceiling(spans / .8)));
         for (int i = 0; i < steps; i++)
         {
             if (!active.TryGetValue("Look", out var p) ||
@@ -275,14 +293,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 Up("Look");
                 double startX = a.UseZone ? a.OriginX : anchor.X;
                 double startY = a.UseZone ? a.OriginY : anchor.Y;
-                // Keep a custom anchor unless even the first substep would clip.
-                if (a.UseZone && !a.Contains(startX + dx / steps, startY + dy / steps))
-                {
-                    if (startX + dx / steps < a.Left || startX + dx / steps > a.Right)
-                        startX = dx > 0 ? a.Left + (a.Right - a.Left) * .1 : a.Right - (a.Right - a.Left) * .1;
-                    if (startY + dy / steps < a.Top || startY + dy / steps > a.Bottom)
-                        startY = dy > 0 ? a.Top + (a.Bottom - a.Top) * .1 : a.Bottom - (a.Bottom - a.Top) * .1;
-                }
+                // Only shift an axis that would run out of space again in this same batch.
+                double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
+                if (a.UseZone && (startX + remainingX < left || startX + remainingX > right))
+                    startX = dx > 0 ? left + (right - left) * .1 : right - (right - left) * .1;
+                if (a.UseZone && (startY + remainingY < top || startY + remainingY > bottom))
+                    startY = dy > 0 ? top + (bottom - top) * .1 : bottom - (bottom - top) * .1;
                 Move("Look", startX, startY);
                 if (!active.TryGetValue("Look", out p)) return;
             }

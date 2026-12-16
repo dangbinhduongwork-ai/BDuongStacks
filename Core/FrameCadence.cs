@@ -3,7 +3,7 @@ namespace BDuong;
 // Keep the time base independent of dispatcher jitter. Never replay a backlog.
 public sealed class FrameCadence(int fps, long frequency)
 {
-    public long Interval { get; } = Math.Max(1, (long)Math.Round(frequency / (double)Math.Clamp(fps, 60, 120)));
+    public long Interval { get; } = Math.Max(1, (long)Math.Round(frequency / (double)Math.Clamp(fps, 60, 240)));
     long next;
     public long Delay(long now) => Math.Max(0, next - now);
 

@@ -238,7 +238,7 @@ Check(cadence.Delay(101100) == 900, "small dispatch jitter does not compound");
 cadence.OnTick(130000);
 Check(cadence.Delay(130000) == 1000 && cadence.Delay(131001) == 0, "no catch-up burst");
 var frames = new LookFrames(240);
-Check(frames.Rate == 120 && new LookFrames(30).Rate == 60 && new LookFrames(90).Rate == 90, "bounded frame rates");
+Check(frames.Rate == 240 && new LookFrames(30).Rate == 60 && new LookFrames(90).Rate == 90, "bounded frame rates");
 output.Clear();
 for (int i = 0; i < 80; i++) frames.Add(1, -1);
 Check(output.Count == 0, "no per-report injection");
@@ -1134,4 +1134,61 @@ var stressMetrics = new InputHealth(null, percentiles, null, 120, 15, 1, 10);
 Check(stressMetrics.Csv(percentiles, null, null, null).Split(',').Length == InputHealth.Header.Split(',').Length &&
     stressMetrics.Csv(percentiles, null, null, null).Contains("100,50.5000,95.0000,99.0000"), "input timings CSV");
 Check(InputHealth.Late(9, 120) && !InputHealth.Late(8, 120) && !InputHealth.Late(9, 60), "late UI tick by target rate");
+Invalid("""{"Fps":{"LookHz":8000}}""");
+Invalid("""{"Fps":{"Feel":88}}""");
+var fps17 = new FpsControls { Feel = MouseFeel.Competitive };
+Check(fps17.ResolveHz(60) == 120 && new FpsControls().ResolveHz(240) == 120 &&
+    (fps17 with { LookHz = 240 }).ResolveHz(60) == 240, "explicit look cadence independent of the stream");
+Check(FpsControls.Factor(MouseFeel.Precision, new(), 1) == .6 &&
+    FpsControls.Factor(MouseFeel.Precision, new(), 48) == 1 &&
+    FpsControls.Factor(MouseFeel.Raw, new(Boost: 1), 48) == 1, "precision control and raw bypass");
+foreach (int lookRate in new[] { 60, 90, 120, 144, 240 })
+{
+    var tick = new FrameCadence(lookRate, 720000);
+    Check(tick.Interval == 720000 / lookRate, "independent frame interval");
+    foreach (int reports in new[] { 125, 250, 500, 1000, 2000, 4000, 8000 })
+    {
+        var settings = new Layout { Fps = new() { Feel = MouseFeel.Raw, LookHz = lookRate }, Aim = new(Boost: 1) };
+        var contacts17 = new List<Contact>();
+        var engine17 = new TouchEngine(settings, contacts17.Add);
+        var stream17 = new LookFrames(lookRate, 720000);
+        int step = 720000 / reports;
+        for (int i = 0; i < reports; i++)
+        {
+            int sign = (i & 1) == 0 ? 1 : -1;
+            stream17.AddTimed(2 + sign, -sign, settings.Aim, step * (long)i, 800, settings.Fps.Feel);
+            if (tick.Delay(i * (long)step) == 0 || i % 41 == 0)
+            {
+                stream17.Flush(engine17);
+                tick.OnTick(i * (long)step);
+            }
+        }
+        stream17.Flush(engine17);
+        engine17.Release();
+        double total = 0;
+        for (int i = 1; i < contacts17.Count; i++)
+            if (contacts17[i].Action == 2) total += contacts17[i].X - contacts17[i - 1].X;
+        Check(Math.Abs(total * 1920 - 2 * reports - reports % 2) < 1e-6 && engine17.Count == 0, $"raw displacement {reports}/{lookRate}");
+    }
+}
+var reversed17 = new List<Contact>();
+var smooth17 = new LookFrames(120);
+var smoothEngine17 = new TouchEngine(new(), reversed17.Add);
+smooth17.Add(10, 0); smooth17.Flush(smoothEngine17, .3);
+smooth17.Add(-10, 0); smooth17.Flush(smoothEngine17, .3);
+Check(!smooth17.HasTail && Math.Abs(reversed17[^1].X - reversed17[0].X) < 1e-9, "reverse direction drains old tail");
+var last17 = new Layout { Fps = fps17 with { LastDirection = true, LookHz = 144 } };
+var stick17 = new List<Contact>();
+var control17 = new TouchEngine(last17, stick17.Add);
+control17.Key("A", true); double left17 = stick17[^1].X;
+control17.Key("D", true); double right17 = stick17[^1].X;
+control17.Key("D", false); control17.Key("A", false);
+Check(left17 < right17 && stick17[^1].X == left17 && stick17.Select(c => c.Id).Distinct().Count() == 1 &&
+    stick17[^1].Action == 1, "last direction wins and releasing it resumes held direction");
+Check(Layout.Read(last17.Export()).Fps == last17.Fps, "mouse mode round trip");
+var narrow17 = new Layout { Aim = new(Left: .35, Right: .42, Top: .25, Bottom: .36, UseZone: true, StartX: .41) };
+var sweep17 = new List<Contact>();
+new TouchEngine(narrow17, sweep17.Add).Look(.2, 0);
+Check(sweep17.Count <= 24 && sweep17.All(c => narrow17.Aim.Contains(c.X, c.Y)) &&
+    sweep17.Count(c => c.Action == 1) <= 4, "bounded re-anchors in a narrow look zone");
 Console.WriteLine($"PASS · {checks} assertions");

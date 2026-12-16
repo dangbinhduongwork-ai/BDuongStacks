@@ -1,8 +1,23 @@
 namespace BDuong;
 
+public enum MouseFeel { Custom, Raw, Precision, Smooth, Competitive }
+
 public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer2 = 1, double Smooth = 0,
     string DpiKey = "", int AlternateDpi = 1600, string WalkKey = "", double WalkScale = .5, bool Snap = false)
 {
+    public MouseFeel Feel { get; init; }
+    public int LookHz { get; init; }
+    public bool LastDirection { get; init; }
+    public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];
+    public int ResolveHz(int video) => LookHz != 0 && Rates.Contains(LookHz) ? LookHz :
+        Feel == MouseFeel.Competitive ? 120 : Math.Clamp(video, 60, 120);
+    public double Filter() => Feel switch { MouseFeel.Smooth => .30, MouseFeel.Custom => Smooth, _ => 0 };
+    public static double Factor(MouseFeel feel, Aim aim, double speed) => feel switch
+    {
+        MouseFeel.Custom => aim.Gain(speed),
+        MouseFeel.Precision => .6 + .4 * Math.Clamp((speed - 3) / 25, 0, 1),
+        _ => 1
+    };
     public static readonly string[] Keys = ["F8", "F9", "F10", "F12", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "V", "B", "N", "K", "L", "Mouse4", "Mouse5"];
     public bool Takes(string key) => !string.IsNullOrEmpty(key) && (key == DpiKey || key == WalkKey);
 
@@ -10,7 +25,7 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     {
         bool Available(string k) => k == "" || Keys.Contains(k) && !l.Modifier(k) && !l.Has(k) &&
             l.SwitchKey != k && !(l.Has("WASD") && l.Pad.Contains(k));
-        return RightScale is >= .1 and <= 3 && Layer1 is >= .1 and <= 3 && Layer2 is >= .1 and <= 3 &&
+        return Enum.IsDefined(Feel) && Rates.Contains(LookHz) && RightScale is >= .1 and <= 3 && Layer1 is >= .1 and <= 3 && Layer2 is >= .1 and <= 3 &&
             Smooth is >= 0 and <= .5 && WalkScale is >= .1 and <= 1 && AlternateDpi is >= 100 and <= 32000 &&
             Available(WalkKey) && Available(DpiKey) && (DpiKey == "" || DpiKey != WalkKey);
     }
