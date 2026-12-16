@@ -190,9 +190,21 @@ try
 {
     var store = new Profiles(folder);
     var profile = new Preferences { Options = new() { Learned = 90 } };
+    Check(ForegroundApp.Parse("  mCurrentFocus=Window{24a123 u10 com.example.game/.MainActivity}") == "com.example.game", "foreground component");
+    Check(ForegroundApp.Parse("mCurrentFocus=null\nmFocusedApp=ActivityRecord{a u0 com.example.game/.Other}") == null, "no focus");
+    Check(ForegroundApp.Parse("mCurrentFocus=Window{d u0 spoof.example;cmd/.Main}") == null, "invalid package");
+    profile.AppMaps["demo.example"] = profile.Selected;
+    profile.AppMaps["bad data"] = profile.Selected;
+    profile.AppMaps["unknown.example"] = "Missing";
     profile.Active.SensitivityY = 1.5;
     store.Save("a", profile); store.Save("a", profile);
     Check(store.Load("a").Active.SensitivityY == 1.5 && store.Load("b").Options.Learned == 0, "isolated device settings");
+    var restored = store.Load("a");
+    Check(restored.AppMaps.Count == 1 && restored.AppMaps["demo.example"] == restored.Selected && store.Load("b").AppMaps.Count == 0, "isolated app profiles");
+    restored.UpdateLinks(restored.Selected, "Renamed");
+    Check(restored.AppMaps["demo.example"] == "Renamed", "preserve app link on rename");
+    restored.UpdateLinks("Renamed", null);
+    Check(restored.AppMaps.Count == 0, "unlink deleted profile");
     File.WriteAllText(Directory.GetFiles(folder).Single(), "{");
     Check(store.Load("a").Options.Learned == 0 && Directory.GetFiles(folder, "*.bak").Length == 1, "corrupt profile backup");
 }

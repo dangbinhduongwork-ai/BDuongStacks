@@ -398,6 +398,7 @@ public partial class MainWindow : Window
         if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || prefs.Maps.ContainsKey(name))
         { MapTip.Text = "Tên không hợp lệ hoặc đã tồn tại."; return; }
         var original = prefs.Active;
+        prefs.UpdateLinks(prefs.Selected, name);
         prefs.Maps.Remove(prefs.Selected);
         Insert(original, name);
     }
@@ -406,6 +407,7 @@ public partial class MainWindow : Window
     {
         if (prefs.Maps.Count < 2) { MapTip.Text = "Cần giữ lại ít nhất một bộ phím."; return; }
         if (MessageBox.Show(this, "Xóa bộ " + prefs.Selected + "?", "Bộ phím", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        prefs.UpdateLinks(prefs.Selected, null);
         prefs.Maps.Remove(prefs.Selected); prefs.Selected = prefs.Maps.Keys.First(); LoadMap(); Save();
     }
     void Import(object sender, RoutedEventArgs e)

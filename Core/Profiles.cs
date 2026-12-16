@@ -18,6 +18,9 @@ public sealed class Profiles(string folder)
             var data = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path)) ?? throw new JsonException();
             if (data.Options == null || data.Maps == null || data.Maps.Count == 0 || data.Maps.Values.Any(l => l == null)) throw new JsonException();
             foreach (var map in data.Maps.Values) Layout.Read(map.Export());
+            data.AppMaps ??= [];
+            foreach (var pair in data.AppMaps.ToArray())
+                if (!ForegroundApp.Valid(pair.Key) || pair.Value == null || !data.Maps.ContainsKey(pair.Value)) data.AppMaps.Remove(pair.Key);
             if (!data.Maps.ContainsKey(data.Selected)) data.Selected = data.Maps.Keys.First();
             return data;
         }
@@ -40,6 +43,15 @@ public sealed class Profiles(string folder)
 public sealed class Preferences
 {
     public Options Options { get; set; } = new();
+    public Dictionary<string, string> AppMaps { get; set; } = new();
+    public void UpdateLinks(string name, string? replacement)
+    {
+        foreach (string package in AppMaps.Where(p => p.Value == name).Select(p => p.Key).ToList())
+        {
+            if (replacement == null) AppMaps.Remove(package);
+            else AppMaps[package] = replacement;
+        }
+    }
     public string Selected { get; set; } = "Mặc định";
     public Dictionary<string, Layout> Maps { get; set; } = new() { ["Mặc định"] = new() };
     [System.Text.Json.Serialization.JsonIgnore]
