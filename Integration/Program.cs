@@ -248,6 +248,28 @@ internal static class Program
                 aimPackets[2][4..20] != aimPackets[7][4..20] || aimPackets[4][4..20] != aimPackets[6][4..20] ||
                 surface.Engine.Count != 0 || overlay.Busy) throw new Exception("Out of order look/button packets " + aimPackets.Length);
             Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
+            int startBlur = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            Route(Key.F1, true);
+            Route(Key.W, true); Route(Key.D, true); Route(Key.W, false);
+            overlay.RelativeMotion(-3, 2);
+            Route(Key.E, true);
+            MouseEdge(MouseButton.Right, true);
+            if (surface.Engine.Count != 4) throw new Exception("Movement and bound actions not concurrent");
+            overlay.RelativeMotion(80, -10);
+            Keyboard.ClearFocus();
+            if (overlay.HasInputFocus || surface.Locked || surface.Engine.Count != 0 || overlay.Busy)
+                throw new Exception("Blur left controls active");
+            overlay.RelativeMotion(1, 0);
+            await Task.Delay(150);
+            var blurPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(startBlur).ToArray();
+            if (blurPackets.Length != 12 ||
+                !blurPackets.Take(8).Select(p => p[..4]).SequenceEqual(["0200","0202","0202","0202","0200","0202","0200","0200"]) ||
+                !blurPackets.TakeLast(4).All(p=>p.StartsWith("0201")) ||
+                !blurPackets.Where(p=>p.StartsWith("0200")).Select(p=>p[4..20]).Order()
+                .SequenceEqual(blurPackets.TakeLast(4).Select(p=>p[4..20]).Order()))
+                throw new Exception("Pending movement or stuck IDs after blur " + blurPackets.Length);
+            Console.WriteLine("PASS · direction change, keyboard and mouse action ordering, four exact releases on blur");
+            await FocusPlayback();
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);

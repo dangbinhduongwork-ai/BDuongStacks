@@ -245,8 +245,8 @@ internal partial class Overlay : Window
         try
         {
             // Drain pre-click movement in the SAME write. WASD never forces an extra camera tick.
-            if (motionStart != 0 && surface.Locked &&
-                (key.StartsWith("Mouse", StringComparison.Ordinal) || key.StartsWith("Wheel", StringComparison.Ordinal)))
+            if (motionStart != 0 && surface.Locked && !surface.Map.Modifier(key) &&
+                !(surface.Engine.Uses("WASD") && surface.Map.Pad.Contains(key)))
                 motion = DrainLook();
             surface.Engine.Key(key, down);
         }
