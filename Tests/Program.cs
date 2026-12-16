@@ -868,4 +868,26 @@ Check(unevenVideo.Best == null && unevenVideo.Suggest(TuneMode.Auto, false) == n
     unevenVideo.Suggest(TuneMode.Light, false) == new Suggestion(45, 960, 8), "no automatic change on weak data, optional light template");
 Check(!System.Text.Json.JsonSerializer.Serialize(tuned).Contains("Suggestion") &&
     !lab.Matches(phone with { Width = 720 }) && !(lab with { Levels = [] }).Matches(phone), "session-only settings, validate saved hardware and required data");
+var tuneRoot = Path.Combine(Path.GetTempPath(), "bd-tune-" + Guid.NewGuid());
+try
+{
+    var tuningStore = new TuningStore(tuneRoot);
+    const string secretDevice = "private-android", titleId = "example.game";
+    Check(!tuningStore.HasDevice(secretDevice), "skip foreground probe on untuned devices");
+    tuningStore.Save(secretDevice, null, recommendation);
+    var gameOnly = recommendation with { Mode = TuneMode.Competitive, UseCodec = true };
+    tuningStore.Save(secretDevice, titleId, gameOnly);
+    Check(tuningStore.HasDevice(secretDevice) && tuningStore.Resolve(secretDevice, titleId, phone)?.Apply(phone, auto).Codec == "h265" &&
+        tuningStore.Resolve(secretDevice, "example.other", phone)?.Mode == TuneMode.Auto &&
+        tuningStore.Resolve("another", titleId, phone) == null, "specific game over fallback, no cross-device tuning");
+    tuningStore.Save(secretDevice, titleId, gameOnly with { Mode = TuneMode.Off });
+    Check(tuningStore.Resolve(secretDevice, titleId, phone)?.Apply(phone, auto) == auto &&
+        tuningStore.Resolve(secretDevice, null, phone with { Api = 31 }) == null, "game opt-out and API invalidation");
+    var tuneFiles = Directory.GetFiles(tuneRoot, "*", SearchOption.AllDirectories);
+    Check(tuneFiles.Length == 2 && tuneFiles.All(f => new[] { f, File.ReadAllText(f) }.All(s => !s.Contains(secretDevice) && !s.Contains(titleId))),
+        "only hashed identifiers in tuning storage, no temporary files left");
+    foreach (var f in tuneFiles) File.WriteAllText(f, "{\"Report\":{},\"Mode\":1}");
+    Check(tuningStore.Resolve(secretDevice, titleId, phone) == null, "corrupt profile cannot block playback");
+}
+finally { if (Directory.Exists(tuneRoot)) Directory.Delete(tuneRoot, true); }
 Console.WriteLine($"PASS · {checks} assertions");
