@@ -57,6 +57,7 @@ if (args is ["--cfg", var path])
         if (copy.Has("WASD") && copy.Pad.Contains(set.Key.Key)) continue;
         copy.JoinAllTouches(copy.Nodes.IndexOf(set.First()));
         var replay = new TouchEngine(Layout.Read(copy.Export()), _ => { });
+        replay.PreparePlayback();
         if (set.Key.Layer > 0) replay.Key(copy.Layers[set.Key.Layer - 1], true);
         replay.Key(set.Key.Key, true);
         if (replay.Count != set.Count()) throw new Exception("CFG mouse grouping");
@@ -71,6 +72,8 @@ if (args is ["--cfg", var path])
         {
             if (c.Action == 0 && !activeIds.Add(c.Id) || c.Action == 1 && !activeIds.Remove(c.Id) || c.Action == 2 && !activeIds.Contains(c.Id)) throw new Exception("Contact lifetime");
         });
+        engine.PreparePlayback();
+        if (engine.Uses(key) != importedCfg.Uses(key)) throw new Exception("CFG playback index");
         engine.Key(key, true); engine.Key(key, true);
         for (int frame = 0; frame < 120; frame++) engine.Advance(1000d / 120);
         engine.Key(key, false);
