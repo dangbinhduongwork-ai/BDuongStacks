@@ -44,7 +44,13 @@ internal sealed partial class Surface : Canvas
     readonly DispatcherTimer animation = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(12) };
     readonly Stopwatch elapsed = new();
     int selected = -1, padIndex = -1;
-    bool dragging;
+    bool dragging, picking;
+    int targetIndex;
+    internal void PickTarget(int index)
+    {
+        targetIndex = index; picking = true;
+        Focus(); Note?.Invoke("Bấm trên khung hình để đặt điểm đích.");
+    }
     Point? pending;
     Point offset;
     string checkpoint = "", baseline = "";
@@ -75,7 +81,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Edit(bool editing)
     {
-        Release(); Typing = false; Editing = editing; pending = null; selected = padIndex = -1;
+        Release(); Typing = false; picking = false; Editing = editing; pending = null; selected = padIndex = -1;
         SelectionChanged?.Invoke(); Redraw();
     }
     internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
@@ -138,7 +144,10 @@ internal sealed partial class Surface : Canvas
         if (!Editing) return;
         if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Has))) { Note?.Invoke("Phím đã dùng. Đổi phím cũ trước."); return; }
         if (Map.Nodes.Count >= 64) { Note?.Invoke("Tối đa 64 nút."); return; }
-        Map.Nodes.Add(new(key, Math.Clamp(x, .01, .99), Math.Clamp(y, .01, .99), tool));
+        picking = false;
+        GestureTarget[]? points = tool is "Drag" or "Sequence"
+            ? [new GestureTarget(x > .75 ? x - .18 : x + .18, Math.Clamp(y, .01, .99), tool == "Sequence" ? 180 : 0)] : null;
+        Map.Nodes.Add(new(key, Math.Clamp(x, .01, .99), Math.Clamp(y, .01, .99), tool, Targets: points));
         selected = Map.Nodes.Count - 1; padIndex = -1; pending = null; SelectionChanged?.Invoke(); Change(); Focus();
         Note?.Invoke("Nhấn phím để gán · chuột phải để điều chỉnh · Delete để xóa.");
     }
@@ -146,7 +155,7 @@ internal sealed partial class Surface : Canvas
     internal void Remove()
     {
         if (!Editing || Selected == null) return;
-        Map.Nodes.RemoveAt(selected); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
+        picking = false; Map.Nodes.RemoveAt(selected); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
     }
     internal void ArmPad(int index) { padIndex = index; Focus(); Note?.Invoke("Nhấn phím mới cho hướng đã chọn."); }
     protected override void OnDragOver(DragEventArgs e)
@@ -164,6 +173,17 @@ internal sealed partial class Surface : Canvas
         Focus(); var pos = e.GetPosition(this); e.Handled = true;
         if (Editing)
         {
+            if (picking)
+            {
+                picking = false;
+                if (Selected is { Targets: { } points } picked && targetIndex < points.Length)
+                {
+                    var updated = points.ToArray();
+                    updated[targetIndex] = updated[targetIndex] with { X = Math.Clamp(pos.X / ActualWidth, 0, 1), Y = Math.Clamp(pos.Y / ActualHeight, 0, 1) };
+                    Replace(picked with { Targets = updated });
+                    Inspect?.Invoke(); Note?.Invoke("Đã đặt điểm đích."); return;
+                }
+            }
             if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
             selected = Map.Nodes.FindLastIndex(n => Hit(n, pos)); padIndex = -1;
             pending = selected < 0 ? pos : null;

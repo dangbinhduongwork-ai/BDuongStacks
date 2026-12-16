@@ -23,7 +23,9 @@ internal sealed class ToolsPanel : Border
         ("Scroll","Cuộn","Vuốt dọc màn hình bằng phím hoặc con lăn."),
         ("Moba","D-pad MOBA","Giữ phím và di chuột để điều hướng quanh tâm."),
         ("Skill","Kỹ năng","Giữ để kéo về phía con trỏ, nhả phím để kết thúc."),
-        ("Edge","Cuộn cạnh","Giữ phím và đưa con trỏ ra mép để kéo bản đồ.")
+        ("Edge","Cuộn cạnh","Giữ phím và đưa con trỏ ra mép để kéo bản đồ."),
+        ("Drag","Kéo giữ","Giữ phím để kéo tới đích, nhả phím để kết thúc."),
+        ("Sequence","Chuỗi chạm","Chạm lần lượt từng điểm. Độ trễ tính từ lúc nhả điểm trước.")
     ];
     readonly StackPanel options = new();
     readonly TextBlock title = Text("Điều khiển", 16);
@@ -96,6 +98,8 @@ internal sealed class ToolsPanel : Border
             "WASD" => "M9 3H15V9H21V15H15V21H9V15H3V9H9Z M11 12H13",
             "Free" => "M2 12Q12 -2 22 12Q12 26 2 12Z M12 8A4 4 0 1 1 11.99 8",
             "Swipe" => "M4 18Q6 6 20 5L16 2 M20 5L17 10 M5 16A3 3 0 1 1 4.99 16",
+            "Drag" => "M5 19L19 5 M10 5H19V14 M8 18A3 3 0 1 1 7.99 18",
+            "Sequence" => "M7 17A3 3 0 1 1 6.99 17 M20 6A3 3 0 1 1 19.99 6 M7 16L14 8 M8 8L14 8L14 14",
             "Zoom" => "M10 2A8 8 0 1 1 9.99 2 M16 16L22 22 M10 6V14 M6 10H14",
             "Rotate" => "M4 10A8 8 0 1 1 6 18 M4 4V10H10 M12 10A2 2 0 1 1 11.99 10",
             "Scroll" => "M12 2V22 M7 7L12 2L17 7 M7 17L12 22L17 17",
@@ -146,6 +150,44 @@ internal sealed class ToolsPanel : Border
         slider.ValueChanged += (_, _) => { Show(); set(slider.Value); };
         options.Children.Add(Pair(Text(label), readout)); options.Children.Add(slider);
     }
+    void Targets(BDuong.Binding n)
+    {
+        Range("Chờ ban đầu", n.StartDelay, 0, 5000, 10, v => target.Replace(target.Selected! with { StartDelay = (int)v }), " ms");
+        bool multi = n.Tool == "Sequence";
+        for (int i = 0; i < n.Targets!.Length; i++)
+        {
+            int index = i;
+            var point = n.Targets[i];
+            var choose = ButtonOf(multi ? $"Đặt điểm {i + 2}" : "Đặt điểm đích");
+            choose.Click += (_, _) => target.PickTarget(index);
+            options.Children.Add(Pair(choose, Text($"{point.X:P0} · {point.Y:P0}", 12)));
+            if (multi)
+            {
+                Range("Chờ", point.Delay, 0, 5000, 10, v =>
+                {
+                    var selected = target.Selected!;
+                    var items = selected.Targets!.ToArray();
+                    items[index] = items[index] with { Delay = (int)v };
+                    target.Replace(selected with { Targets = items });
+                }, " ms");
+            }
+        }
+        if (!multi) return;
+        var add = ButtonOf("+ Điểm"); var remove = ButtonOf("Bỏ điểm cuối");
+        add.IsEnabled = n.Targets.Length < 19; remove.IsEnabled = n.Targets.Length > 0;
+        add.Click += (_, _) =>
+        {
+            var selected = target.Selected!;
+            target.Replace(selected with { Targets = [.. selected.Targets!, new GestureTarget(.5, .5, 180)] });
+            Details(); target.PickTarget(selected.Targets!.Length);
+        };
+        remove.Click += (_, _) =>
+        {
+            var selected = target.Selected!;
+            target.Replace(selected with { Targets = selected.Targets![..^1] }); Details();
+        };
+        options.Children.Add(Pair(add, remove));
+    }
     void Details()
     {
         if (target.Selected is not { } n) return;
@@ -180,8 +222,9 @@ internal sealed class ToolsPanel : Border
         Range("Vị trí Y", n.Y * 100, 0, 100, .1, v => target.Replace(target.Selected! with { Y = v / 100 }), "%");
         if (n.Tool is "WASD" or "Moba") Range("Vùng chết của cần", map.Deadzone * 100, 0, 50, 1, v => { map.Deadzone = v / 100; target.Change(); }, "%");
         if (n.Tool is "Repeat") Range("Số lần", n.Count, 2, 20, 1, v => target.Replace(target.Selected! with { Count = (int)v }));
-        if (n.Tool is "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat") Range(n.Tool == "Repeat" ? "Khoảng lặp" : "Thời gian", n.Duration, 40, 1500, 10, v => target.Replace(target.Selected! with { Duration = (int)v }), " ms");
-        if (n.Tool is not ("Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");
+        if (n.Tool is "Drag" or "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat") Range(n.Tool == "Repeat" ? "Khoảng lặp" : "Thời gian", n.Duration, 40, 1500, 10, v => target.Replace(target.Selected! with { Duration = (int)v }), " ms");
+        if (n.Tool is not ("Sequence" or "Drag" or "Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");
+        if (n.Targets != null) Targets(n);
         if (n.Tool == "Swipe") Range("Góc vuốt", n.Angle, 0, 360, 5, v => target.Replace(target.Selected! with { Angle = v }), "°");
         if (n.Tool is "Zoom" or "Scroll" or "Rotate")
         {

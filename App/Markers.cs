@@ -84,10 +84,22 @@ internal sealed partial class Surface
                     var tip = new Vector(-vec.Y, vec.X) * 5;
                     g.DrawLine(pen, end, end - vec * 9 + tip); g.DrawLine(pen, end, end - vec * 9 - tip);
                 }
+                if (Editing && n.Targets != null)
+                {
+                    var prev = p; int index = 1;
+                    foreach (var item in n.Targets)
+                    {
+                        var next = new Point(item.X * ActualWidth, item.Y * ActualHeight);
+                        g.DrawLine(pen, prev, next);
+                        g.DrawEllipse(Dark, pen, next, 11, 11);
+                        Text((++index).ToString(), next, 11, Mint);
+                        prev = next;
+                    }
+                }
                 Keycap(n.Key, p, picked, 34);
                 if (n.Tool != "Tap")
                 {
-                    string shortName = n.Tool switch { "Repeat" => "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", _ => "◎" };
+                    string shortName = n.Tool switch { "Repeat" => "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", "Drag" => "↗", "Sequence" => "×" + (n.Targets!.Length + 1), _ => "◎" };
                     var center = new Point(x + 14, y - 15); g.DrawEllipse(Active, null, center, 11, 10); Text(shortName, center, 11, Brushes.White);
                 }
             }
