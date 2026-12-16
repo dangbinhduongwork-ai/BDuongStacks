@@ -13,13 +13,18 @@ try {
     if((git status --porcelain) -or (Get-Content "$dir/../revision.txt") -ne $commit){throw 'Package the clean release revision first.'}
     if((git rev-parse origin/main) -ne $commit -or (git branch --show-current) -ne 'main'){throw 'Push main first.'}
     $notes=Get-Content "docs/releases/$tag.md" -Raw
-    $files=@(Get-ChildItem $dir -File)
     $base="BDuongStacks-$version-win-x64"
-    if ($files.Count -ne 3) { throw 'Unexpected package directory' }
+    $allowed=@("$base.zip","$base-Setup.exe","SHA256SUMS.txt","SHA256SUMS.sig")
+    if (Get-ChildItem $dir -File | Where-Object { $_.Name -cnotin $allowed }) { throw 'Unexpected package file' }
+    $sums=@(Get-Content -LiteralPath "$dir/SHA256SUMS.txt")
+    if ($sums.Count -ne 2) {throw 'Unexpected checksums'}
     foreach($name in "$base.zip","$base-Setup.exe"){
         $hash=(Get-FileHash "$dir/$name").Hash
-        if((Get-Content "$dir/SHA256SUMS.txt") -notcontains "$hash  $name"){ throw "Checksum mismatch $name" }
+        if($sums -notcontains "$hash  $name"){ throw "Checksum mismatch $name" }
     }
+    & "$PSScriptRoot/sign.ps1" -Directory $dir
+    $files=@(Get-ChildItem $dir -File)
+    if ($files.Count -ne 4) {throw 'Incomplete release'}
     if(!$Publish){Write-Host "Checked $tag at $commit. Use -Publish only when authorized.";return}
     $api="https://api.github.com/repos/$repo/releases"
     $token=$env:GH_TOKEN
@@ -38,7 +43,7 @@ try {
     if(!$draft){
         $refs=git ls-remote --tags origin "refs/tags/$tag"
         if($LASTEXITCODE -or $refs){throw 'Refusing to reuse a remote tag'}
-        $body=@{tag_name=$tag;target_commitish=$commit;name="BDuongStacks $version · Windows x64 Preview";body=$notes;draft=$true;prerelease=$true} | ConvertTo-Json
+        $body=@{tag_name=$tag;target_commitish=$commit;name="BDuongStacks $version · Windows x64";body=$notes;draft=$true;prerelease=$true} | ConvertTo-Json
         $draft=Invoke-RestMethod -Headers $headers -Uri $api -Method Post -Body $body -ContentType 'application/json; charset=utf-8'
     }
     foreach($file in $files){
@@ -51,7 +56,10 @@ try {
         if($asset.digest -ne $digest -or $asset.size -ne $file.Length){throw "Upload mismatch $($file.Name)"}
         Write-Host "Verified $($file.Name)"
     }
-    $result=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)" -Method Patch -ContentType 'application/json' -Body '{"draft":false,"prerelease":true}'
+    $uploaded=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)"
+    if(!$uploaded.draft -or $uploaded.assets.Count -ne 4 -or $uploaded.target_commitish -ne $commit) {throw 'Unexpected draft state'}
+    $result=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)" -Method Patch -ContentType 'application/json' -Body '{"draft":false,"prerelease":false,"make_latest":"true"}'
+    if($result.draft -or $result.prerelease -or $result.tag_name -ne $tag){throw 'Release did not publish as requested'}
     Write-Host $result.html_url
 } finally { $token=$null;$headers=$null;$auth=$null;Pop-Location }
 
