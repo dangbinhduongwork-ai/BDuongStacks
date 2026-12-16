@@ -12,7 +12,7 @@ namespace BDuongStacks;
 internal sealed class ToolsPanel : Border
 {
     static readonly (string Kind, string Label, string Help)[] tools = [
-        ("Tap","Điểm chạm","Nhấn và giữ phím để chạm tại vị trí này."),
+        ("Tap","Điểm chạm","Gán cùng phím cho nhiều điểm để giữ đồng thời."),
         ("Repeat","Chạm lặp","Chọn lặp hữu hạn hoặc giữ để lặp. Nhịp tối thiểu 40 ms."),
         ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
         ("Look","Ngắm & lia","F1 để khóa chuột. Gán thêm điểm chạm LMB bằng F5."),
@@ -29,6 +29,7 @@ internal sealed class ToolsPanel : Border
         ("Macro","Macro","Bấm phím để chạy, bấm lại để dừng. Esc dừng mọi macro. Kéo nhãn để đổi vị trí hiển thị, sửa thao tác trong kịch bản.")
     ];
     readonly StackPanel options = new();
+    readonly ScrollViewer scroller = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new(0, 6, 0, 0) };
     readonly TextBlock title = Text("Điều khiển", 16);
     readonly Button undo = ButtonOf(""), redo = ButtonOf("");
     readonly Slider opacity = new() { Minimum = 0, Maximum = 100, VerticalAlignment = VerticalAlignment.Center };
@@ -85,7 +86,8 @@ internal sealed class ToolsPanel : Border
         save.Click += (_, _) => { target.SavePoint(); Saved?.Invoke(); };
         cancel.Click += (_, _) => { target.Revert(); Cancelled?.Invoke(); };
         actions.Children.Add(cancel); actions.Children.Add(save); footer.Children.Add(new WaterGroup { Child = actions });
-        body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options, Margin = new(0, 6, 0, 0) });
+        scroller.Content = options;
+        body.Children.Add(scroller);
     }
     internal void Detach() { target.SelectionChanged -= Palette; target.Inspect -= Details; target.Changed -= Sync; }
     internal void Attach(Surface s)
@@ -128,13 +130,52 @@ internal sealed class ToolsPanel : Border
         var icon = new System.Windows.Shapes.Path { Stroke = Ink("#ADF4E7"), StrokeThickness = 1.65, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = Geometry.Parse(d), Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 3, 0, 5) };
         return icon;
     }
+    void MouseButtons()
+    {
+        if (!target.CanAssign) return;
+        var row = new UniformGrid { Columns = 5, Margin = new(0,0,0,4) };
+        foreach (var (button, label) in new[] { (MouseButton.Left, "Trái"), (MouseButton.Right, "Phải"),
+            (MouseButton.Middle, "Giữa"), (MouseButton.XButton1, "X1"), (MouseButton.XButton2, "X2") })
+        {
+            string key = MouseName(button);
+            var choice = ButtonOf(label);
+            choice.Padding = new(1,5,1,5);
+            choice.MinHeight = 32;
+            choice.FontSize = 12;
+            choice.Tag = key;
+            choice.IsTabStop = true;
+            choice.ToolTip = $"Gán chuột {label} · {Caption(key)}";
+            System.Windows.Automation.AutomationProperties.SetName(choice, (string)choice.ToolTip);
+            if (target.Selected is { Disabled:false } n && n.Key == key) choice.Style = Glass.Style("Action");
+            choice.Click += (_, _) => { target.Assign(key); target.FocusBoard(); };
+            row.Children.Add(choice);
+        }
+        options.Children.Add(new WaterGroup { Child = row });
+    }
     void Palette()
     {
         Sync();
+        scroller.ScrollToTop();
         if (inspecting && target.Selected != null) { Details(); return; }
         inspecting = false; options.Children.Clear();
         title.Text = "Điều khiển";
-        Explain("Kéo vào màn hình hoặc bấm để thêm.");
+        if (target.CanAssign)
+        {
+            var point = target.Selected;
+            string current = point == null ? "Điểm mới" : Caption(point.Key) + (point.Disabled ? " · Đang tắt" :
+                point.Together ? $" · {target.Map.TouchCount(point)} điểm" : "");
+            title.Text = current;
+            Explain("Nhấn phím hoặc chọn nút chuột để gán.");
+            MouseButtons();
+            if (point is { Tool: "Tap", Disabled:false, Pulse:false })
+            {
+                var more = ButtonOf($"+ Điểm cùng phím   {target.Map.TouchCount(point)}/10");
+                more.IsEnabled = target.Map.TouchCount(point) < 10 && target.Map.Nodes.Count < 64;
+                more.Click += (_, _) => target.ArmTouch();
+                options.Children.Add(more);
+            }
+        }
+        else Explain("Kéo vào màn hình hoặc bấm để thêm.");
         var tiles = new UniformGrid { Columns = 3 };
         foreach (var t in tools)
         {
@@ -156,9 +197,9 @@ internal sealed class ToolsPanel : Border
             tiles.Children.Add(b);
         }
         options.Children.Add(new WaterGroup { Child = tiles });
-        var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + target.Selected.Key);
+        var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + Caption(target.Selected.Key));
         if (target.Selected != null) { settings.Background = Glass.Brush("Choice"); Glass.SetIcon(settings, Geometry.Parse("M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12")); }
-        settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => Details();
+        settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => { scroller.ScrollToTop(); Details(); };
         options.Children.Add(settings);
         if (target.Map.Items.Count > 0)
             Flag("Tên chức năng từ CFG", target.Map.Guidance, v => target.Map.Guidance = v);
@@ -302,8 +343,13 @@ internal sealed class ToolsPanel : Border
         }
         else
         {
-            var assign = ButtonOf("Gán lại  ·  " + n.Key); assign.Click += (_, _) => target.Focus(); options.Children.Add(assign);
-            Explain("F5 / F6 / F7 · Chuột trái, phải, giữa. Bấm X1 hoặc X2 để gán nút phụ.");
+            var assign = ButtonOf("Gán lại  ·  " + Caption(n.Key));
+            assign.Click += (_, _) => target.ListenForButton();
+            options.Children.Add(assign);
+            MouseButtons();
+            if (n.Key == "Mouse1" && !n.Disabled)
+                Flag("Dùng chuột trái khi chưa khóa", map.MapsFreeLeft(), v => map.LeftWhileUnlocked = v);
+            Explain("Chọn ở trên hoặc bấm Gán lại rồi nhấn phím hay nút chuột trong khung hình.");
             if (n.Macro is { } macro)
             {
                 var edit = ButtonOf("Sửa / ghi macro");

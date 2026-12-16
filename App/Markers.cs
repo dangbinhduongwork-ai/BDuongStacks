@@ -61,7 +61,7 @@ internal sealed partial class Surface
         var p = Center(n); double r = Radius(n) * .76;
         return [new(p.X, p.Y - r), new(p.X - r, p.Y), new(p.X, p.Y + r), new(p.X + r, p.Y)];
     }
-    static string Caption(string key) => key switch { "Oem3" => "` ~", "LeftAlt" => "Alt", "Capital" => "Caps", "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "X1", "Mouse5" => "X2", "WheelUp" => "↑", "WheelDown" => "↓", "LeftShift" => "Shift", "LeftCtrl" => "Ctrl", _ => key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]) ? key[1..] : key };
+    internal static string Caption(string key) => key switch { "Oem3" => "` ~", "LeftAlt" => "Alt", "Capital" => "Caps", "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "X1", "Mouse5" => "X2", "WheelUp" => "↑", "WheelDown" => "↓", "LeftShift" => "Shift", "LeftCtrl" => "Ctrl", _ => key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]) ? key[1..] : key };
     readonly Dictionary<Node, Point> badges = new(ReferenceEqualityComparer.Instance);
     bool Hit(Node n, Point p) => badges.TryGetValue(n, out var badge) && (p - badge).Length < 18 || Math.Abs(Center(n).X - p.X) <= Math.Max(Radius(n) + 6, Caption(n.Key).Length * 4 + 7) && Math.Abs(Center(n).Y - p.Y) <= Radius(n) + 6;
     protected override void OnRender(DrawingContext g)
@@ -171,7 +171,15 @@ internal sealed partial class Surface
                     occupied.Add(badge); badges[n] = badge;
                     if ((badge - p).Length > 5) { g.DrawLine(pen, p, badge); g.DrawEllipse(Mint, null, p, 3, 3); }
                 }
-                Keycap(n.Key, badge, picked, 34);
+                bool sameGroup = Editing && n.Together && Selected is { Together: true } other &&
+                    other.Key == n.Key && other.Layer == n.Layer;
+                Keycap(n.Key, badge, picked || sameGroup, 34);
+                if (Editing && n.Together)
+                {
+                    var countAt = badge + new Vector(-15, -12);
+                    g.DrawEllipse(Mint, null, countAt, 9, 9);
+                    Text(Map.TouchCount(n).ToString(), countAt, 11, Dark);
+                }
                 if (n.Disabled) Text("×", badge + new Vector(-15, -14), 17, Brushes.Orange);
                 if (n.Tool != "Tap")
                 {
@@ -206,6 +214,12 @@ internal sealed partial class Surface
             Text(Highlight.ToString(), origin, 14, Mint);
         }
         if (Editing && pending is Point q) { g.DrawEllipse(Dark, new Pen(Mint, 1), q, 14, 14); Text("+", q, 19, Mint); }
+        if (Editing && listening)
+        {
+            var tip = new Point(ActualWidth / 2, 27);
+            g.DrawRoundedRectangle(Dark, Rim, new Rect(tip.X - 126, 10, 252, 34), 17, 17);
+            Text("Bấm phím hoặc nút chuột · Esc hủy", tip, 13, Mint);
+        }
         g.Pop();
     }
 }

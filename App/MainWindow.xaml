@@ -181,7 +181,7 @@
           <DockPanel Grid.Row="2" Margin="0,12,0,0">
             <Button DockPanel.Dock="Right" Click="TestMap" local:Glass.Icon="M1 8Q8 -2 15 8Q8 18 1 8ZM6 8A2 2 0 1 0 10 8A2 2 0 1 0 6 8" Name="TestButton" Content="Thử phím"/>
             <ComboBox Name="SampleRatio" DockPanel.Dock="Right" Width="109" ToolTip="Tỉ lệ khung hình mẫu" Margin="0,0,7,0" SelectionChanged="ChangeRatio"/>
-            <TextBlock Name="MapTip" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="0,0,12,0" Text="Chọn nút rồi nhấn phím để gán. Chuột phải để tùy chỉnh."/>
+            <TextBlock Name="MapTip" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="0,0,12,0" Text="Bấm vị trí rồi gán phím hoặc nút chuột. Gán cùng phím để ghép điểm."/>
           </DockPanel>
         </Grid>
         <local:ToolsPanel x:Name="Palette" Grid.Column="1"/>
