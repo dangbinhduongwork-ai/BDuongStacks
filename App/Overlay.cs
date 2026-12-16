@@ -87,7 +87,13 @@ internal partial class Overlay : Window
             if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
             if (c.Action == 0 && response is { State: ProbeState.Ready or ProbeState.Settling })
                 response.Press(responseWatch.Elapsed.TotalMilliseconds);
-            if (!batching) { link.Queue(c.Packet(width, height)); return; }
+            if (!batching)
+            {
+                Span<byte> packet = stackalloc byte[32];
+                c.Write(packet, width, height);
+                link.QueueContacts(packet);
+                return;
+            }
             if (batchLength == batch.Length) SendBatch();
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;
@@ -258,7 +264,7 @@ internal partial class Overlay : Window
     }
     void SendBatch()
     {
-        if (batchLength > 0) link.Queue(batch[..batchLength]);
+        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength));
         batchLength = 0;
     }
     // The pointer, active swipes and macro transitions share one tick. Check foreground
@@ -309,8 +315,9 @@ internal partial class Overlay : Window
     void AccumulateMotion(int dx, int dy)
     {
         if (dx == 0 && dy == 0) return;
-        if (motionStart == 0) motionStart = Stopwatch.GetTimestamp();
         frames.Add(dx, dy);
+        if (motionStart != 0) return;
+        motionStart = Stopwatch.GetTimestamp();
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
     }
     void Full()

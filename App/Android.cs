@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
@@ -108,7 +109,14 @@ internal static class Android
 internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
-    readonly record struct Queued(byte[] Data, long At);
+    readonly record struct Queued(byte[] Data, int Length, long At, bool Pooled)
+    {
+        internal ReadOnlyMemory<byte> Bytes => Data.AsMemory(0, Length);
+        internal void Return()
+        {
+            if (Pooled) ArrayPool<byte>.Shared.Return(Data, clearArray: true);
+        }
+    }
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
     internal readonly TimingWindow QueueDelay = new();
     readonly CancellationTokenSource life = new();
@@ -180,32 +188,52 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
             while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
             {
                 if (!pending.TryRead(out var first)) continue;
-                ReadOnlyMemory<byte> output = first.Data;
-                // Drain only packets already waiting. Time the oldest packet in each write.
-                if (pending.TryPeek(out _) && first.Data.Length <= buffer.Length)
+                try
                 {
-                    first.Data.CopyTo(buffer, 0);
-                    int length = first.Data.Length;
-                    while (pending.TryPeek(out var peek) && length + peek.Data.Length <= buffer.Length && pending.TryRead(out var next))
+                    ReadOnlyMemory<byte> output = first.Bytes;
+                    if (pending.TryPeek(out _) && first.Length <= buffer.Length)
                     {
-                        next.Data.CopyTo(buffer, length);
-                        length += next.Data.Length;
+                        first.Bytes.CopyTo(buffer);
+                        int length = first.Length;
+                        while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
+                        {
+                            try { next.Bytes.CopyTo(buffer.AsMemory(length)); length += next.Length; }
+                            finally { next.Return(); }
+                        }
+                        output = buffer.AsMemory(0, length);
                     }
-                    output = buffer.AsMemory(0, length);
+                    var wait = Stopwatch.GetElapsedTime(first.At);
+                    await stream.WriteAsync(output, life.Token).ConfigureAwait(false);
+                    QueueDelay.Observe(wait.TotalMilliseconds);
                 }
-                var wait = Stopwatch.GetElapsedTime(first.At);
-                await stream.WriteAsync(output, life.Token).ConfigureAwait(false);
-                QueueDelay.Observe(wait.TotalMilliseconds);
+                finally { first.Return(); }
             }
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
         { Fail("Không gửi được thao tác chạm."); }
+        finally
+        {
+            frames.Writer.TryComplete();
+            while (frames.Reader.TryRead(out var item)) item.Return();
+        }
     }
-    public void Queue(byte[] data)
+    public void Queue(byte[] data) => Enqueue(new(data, data.Length, Stopwatch.GetTimestamp(), false));
+    public void QueueContacts(ReadOnlySpan<byte> bytes)
     {
-        // Signal overload before filling the channel so teardown can enqueue all ten UPs.
-        if (Volatile.Read(ref failed) != 0 && data is not [2, 1, ..]) return;
-        if (!frames.Writer.TryWrite(new(data, Stopwatch.GetTimestamp())) || frames.Reader.Count >= 240) Fail("Kênh cảm ứng bị nghẽn.");
+        var buffer = ArrayPool<byte>.Shared.Rent(bytes.Length);
+        bytes.CopyTo(buffer);
+        Enqueue(new(buffer, bytes.Length, Stopwatch.GetTimestamp(), true));
+    }
+    void Enqueue(Queued item)
+    {
+        // Reserve room for all ten contact releases if the writer stalls.
+        if (Volatile.Read(ref failed) != 0 && item.Bytes.Span is not [2, 1, ..]) { item.Return(); return; }
+        if (!frames.Writer.TryWrite(item))
+        {
+            item.Return();
+            Fail("Kênh cảm ứng bị nghẽn.");
+        }
+        else if (frames.Reader.Count >= 240) Fail("Kênh cảm ứng bị nghẽn.");
     }
     public async ValueTask DisposeAsync()
     {
