@@ -364,9 +364,10 @@ internal static class Program
         {
             var diagnostic = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true }, default);
             if (!diagnostic.Completed || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
+                diagnostic.P10Fps == null || string.IsNullOrWhiteSpace(diagnostic.Decoder) ||
                 diagnostic.Texture != "480x240" || !File.ReadAllText(Android.Tool("bridge.log")).Contains("control=false"))
                 throw new Exception("Read-only benchmark failed · " + diagnostic.Summary());
-            Console.WriteLine("PASS · 15-second read-only benchmark, 31 echoes and decoded FPS samples");
+            Console.WriteLine("PASS · 15-second read-only benchmark, 31 echoes, p10 FPS and decoder · " + diagnostic.Decoder);
             if (Glass.Motion)
             {
                 var before = File.ReadAllLines(Android.Tool("packet.log")).Length;

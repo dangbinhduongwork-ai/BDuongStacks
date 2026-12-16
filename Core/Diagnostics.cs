@@ -17,6 +17,8 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
     int Samples, double? MeanFps, int Skipped, Latency? Transport, bool? Finished = null)
 {
     public Latency? Hwui { get; init; }
+    public int? P10Fps { get; init; }
+    public string? Decoder { get; init; }
     public bool EnoughFrames => Seconds >= 13 && Samples >= 10 && MeanFps is >= 0 && !string.IsNullOrEmpty(Texture) && Texture != "—";
     public bool EnoughEchoes => Transport?.ValidProbe == true;
     public bool Completed => Finished != false && EnoughFrames && EnoughEchoes;
@@ -26,12 +28,18 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
         var values = frames.ToArray();
         return new(device.Model == device.Serial ? "Android" : device.Model, texture, plan.Codec, plan.Fps, duration.TotalSeconds,
             values.Length, values.Length == 0 ? null : values.Average(v => v.Rendered),
-            values.Sum(v => v.Skipped), transport, complete);
+            values.Sum(v => v.Skipped), transport, complete)
+        {
+            // Lower tenth percentile of scrcpy's per-second samples, not per-frame timings.
+            P10Fps = values.Length < 10 ? null : values.Select(v => v.Rendered).Order().ElementAt((values.Length - 1) / 10)
+        };
     }
 
     public string Summary()
     {
         string fps = MeanFps.HasValue ? $"{MeanFps:0.#} FPS · bỏ {Skipped} khung" : "Chưa đo được FPS";
+        if (P10Fps != null) fps += $" · p10 {P10Fps} FPS";
+        if (!string.IsNullOrEmpty(Decoder)) fps += " · " + Decoder;
         string latency = Transport?.ToString() ?? "không có dữ liệu";
         string state = Completed ? "" : !EnoughFrames ? "Chưa đủ mẫu FPS · " : !EnoughEchoes ? "Thiếu mẫu khứ hồi ADB · " : "Đã ngắt · ";
         return $"{state}{Model} · {Seconds:0.#} giây · {Texture} · {Codec.ToUpperInvariant()} · trần {Cap} FPS\n" +

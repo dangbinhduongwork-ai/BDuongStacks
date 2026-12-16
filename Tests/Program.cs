@@ -828,4 +828,9 @@ var groupedCfg = new Layout { Nodes = [new("Mouse1", .1, .1), new("E", .2, .2)] 
 groupedCfg.AddTouch(0, .8, .8);
 var simpleGroup = LayoutImport.ExportCfg(groupedCfg, "Group");
 Check(simpleGroup is { Skipped: 2, Written: 1 } && !LayoutImport.Parse(simpleGroup.Text).Map.Has("Mouse1"), "never export a partial group");
+var shortDips = Benchmark.From(new("demo", "Android", "device"), target, "1600x720", TimeSpan.FromSeconds(15),
+    Enumerable.Range(1, 15).Select(i => new Sample(i switch { 8 => 14, 12 => 57, _ => 120 }, 0)), new(31, 1, 2), true);
+Check(shortDips.P10Fps == 57 && shortDips.MeanFps > 100 && bench.P10Fps == 70, "nearest-rank p10 per second includes short drops");
+Check(Benchmark.From(new("a", "b", "device"), target, "—", TimeSpan.Zero, [new(30, 0)], null, false).P10Fps == null,
+    "no p10 reported below ten samples");
 Console.WriteLine($"PASS · {checks} assertions");

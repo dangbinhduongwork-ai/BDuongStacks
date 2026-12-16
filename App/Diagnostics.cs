@@ -68,7 +68,7 @@ internal static class Diagnostics
         var records = new System.Collections.Concurrent.ConcurrentQueue<(TimeSpan At, string Line)>();
         void Read(object sender, DataReceivedEventArgs e)
         {
-            if (e.Data is string line && (line.Contains("Texture") || line.Contains(" fps")))
+            if (e.Data is string line && (line.Contains("Texture") || line.Contains(" fps") || line.Contains("Video decoding:")))
                 records.Enqueue((watch.Elapsed, line));
         }
         video.OutputDataReceived += Read;
@@ -87,7 +87,10 @@ internal static class Diagnostics
                 .Where(m => m.Success).Select(m => m.Groups[1].Value).Distinct().ToArray();
             string size = sizes.Length == 0 ? "—" : string.Join(" / ", sizes);
             return Benchmark.From(device, plan, size, watch.Elapsed - started,
-                samples, await roundTrip.ConfigureAwait(false), video.ExitCode == 0 && sizes.Length > 0);
+                samples, await roundTrip.ConfigureAwait(false), video.ExitCode == 0 && sizes.Length > 0) with
+            {
+                Decoder = lines.LastOrDefault(s => s.Contains("Video decoding:"))?.Split(':').Last().Trim()
+            };
         }
         finally
         {
