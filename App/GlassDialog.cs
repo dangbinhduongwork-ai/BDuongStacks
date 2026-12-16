@@ -8,7 +8,7 @@ namespace BDuongStacks;
 internal sealed class GlassDialog : Window
 {
     internal readonly Button Accept, Cancel;
-    internal GlassDialog(string title, string message, string submit, TextBox? input = null, bool destructive = false)
+    internal GlassDialog(string title, string message, string submit, TextBox? input = null, bool destructive = false, UIElement? extra = null)
     {
         Title = title;
         WindowStyle = WindowStyle.None;
@@ -24,6 +24,7 @@ internal sealed class GlassDialog : Window
         Content = new Border { Background = Glass.Brush("Pane"), BorderBrush = Glass.Brush("Rim"), BorderThickness = new Thickness(1), Child = body };
         body.Children.Add(new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 20, FontWeight = FontWeights.SemiBold });
         body.Children.Add(new TextBlock { Text = message, Foreground = Glass.Brush("Dim"), FontSize = 14, TextWrapping = TextWrapping.Wrap, LineHeight = 22, Margin = new Thickness(0, 10, 0, 0) });
+        if (extra != null) body.Children.Add(extra);
         if (input != null)
         {
             input.Margin = new Thickness(0, 14, 0, 0);

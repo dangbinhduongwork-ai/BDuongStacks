@@ -518,20 +518,47 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         try
         {
-            if (new FileInfo(dialog.FileName).Length > 2_000_000) throw new InvalidDataException("Tệp quá lớn.");
-            var imported = LayoutImport.Parse(File.ReadAllText(dialog.FileName));
-            if (imported.Map.Items.Count > 0 && new ImportReview(imported.Map) { Owner = this }.ShowDialog() != true) return;
-            Insert(imported.Map, Path.GetFileNameWithoutExtension(dialog.FileName));
-            MapTip.Text = imported.Map.Items.Count > 0 ? $"Đã lưu {imported.Map.Items.Count} mục. Dùng Thử phím để kiểm tra hoặc … để xem lại CFG." : $"{imported.Source} · {imported.Map.Nodes.Count} điểm chạm · bỏ qua {imported.Ignored} mục. Hãy kiểm tra tọa độ và độ nhạy.";
+            if (new FileInfo(dialog.FileName).Length > SchemeFile.MaxBytes) throw new InvalidDataException("Tệp vượt 8 MB.");
+            var source = new SchemeFile(File.ReadAllText(dialog.FileName), Path.GetFileNameWithoutExtension(dialog.FileName));
+            var selected = PickSchemes(this,source);
+            if (selected.Count == 0) return;
+            var chosen = new List<(string, Layout, bool)>();
+            int skipped = 0;
+            foreach(var choice in selected)
+            {
+                var imported=source.Read(choice.Index);
+                if (imported.Source == "BlueStacks" && imported.Map.Items.Count > 0 && new ImportReview(imported.Map) { Owner = this }.ShowDialog() != true) return;
+                chosen.Add((choice.Name, imported.Map, choice.Selected));
+                skipped += imported.Ignored;
+            }
+            SchemeFile.AddCopies(prefs,chosen);
+            LoadMap(); Save();
+            MapTip.Text = $"Đã nhập {chosen.Count} bộ · {skipped} mục chưa chuyển. Dùng Thử phím để kiểm tra.";
         }
         catch (Exception ex) { MapTip.Text = "Không nhập được. " + ex.Message; }
     }
     void Export(object sender, RoutedEventArgs e)
     {
-        var d = new SaveFileDialog { FileName = prefs.Selected, Filter = "BDuongStacks (*.json)|*.json" };
-        if (d.ShowDialog(this) == true)
-            try { File.WriteAllText(d.FileName, prefs.Active.Export()); MapTip.Text = "Đã xuất bộ phím."; }
-            catch (Exception ex) { MapTip.Text = ex.Message; }
+        var safe = new string(prefs.Selected.Select(c=>Path.GetInvalidFileNameChars().Contains(c)?'_':c).ToArray());
+        var d = new SaveFileDialog { FileName = safe+"-export", Filter = "BDuongStacks đầy đủ (*.json)|*.json|CFG cơ bản · thử nghiệm (*.cfg)|*.cfg" };
+        if (d.ShowDialog(this) != true) return;
+        try
+        {
+            bool cfg = d.FilterIndex == 2;
+            if (!d.FileName.EndsWith(cfg?".cfg":".json",StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Đuôi tệp phải khớp với định dạng đã chọn.");
+            string output;
+            if (cfg)
+            {
+                var preview=LayoutImport.ExportCfg(prefs.Active,prefs.Selected);
+                if (!GlassDialog.Confirm(this,"Xuất CFG cơ bản",preview.Message,"Xuất CFG")) return;
+                output=preview.Text;
+            }
+            else output=prefs.Active.Export();
+            File.WriteAllText(d.FileName,output);
+            MapTip.Text=cfg?"Đã xuất CFG và kiểm tra nhập lại trong BDuongStacks.":"Đã xuất bộ phím.";
+        }
+        catch (Exception ex) { MapTip.Text = ex.Message; }
     }
     void ResetMap(object sender, RoutedEventArgs e)
     {
@@ -589,6 +616,14 @@ public partial class MainWindow : Window
         if (PlotFrames([1, 2, 3])?.P95 != 3 || FrameLine.Points.Count != 3 || PlotFrames([]) != null ||
             FrameChart.Visibility != Visibility.Collapsed) throw new InvalidOperationException("HWUI chart");
         FrameInfo.Text = "";
+        var collection=new SchemeFile(SchemeFile.Backup(prefs),"Collection");
+        var (choose,checks) = BuildPicker(this,collection);
+        if(checks.Count < 2 || checks.Count(c=>c.IsChecked==true)!=1 || !choose.Accept.IsEnabled)
+            throw new InvalidOperationException("Backup picker");
+        foreach(var option in checks) option.IsChecked=false;
+        checks[0].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (choose.Accept.IsEnabled) throw new InvalidOperationException("Empty import");
+        choose.Close();
         var preview = samples.Last().Value with { KeyTime = new(32, 0.025, 0.08), MouseTime = new(215, 4.7, 8.3), QueueTime = new(256, 0.09, 0.25) };
         if (!TimingCsv(preview).EndsWith("256,0.0900,0.2500,,,") || TimingCsv(preview).Split(',').Length != 12 ||
             !TimingText(preview).Contains("p95")) throw new InvalidOperationException("Timing report");

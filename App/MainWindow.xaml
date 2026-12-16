@@ -163,9 +163,9 @@
             <local:WaterGroup DockPanel.Dock="Right"><StackPanel Orientation="Horizontal">
               <Button Click="AddMap" local:Glass.Icon="M2 8H14M8 2V14" Content="Bộ mới" Margin="8,0,0,0" Padding="11,7"/>
               <Button Click="Import" local:Glass.Icon="M8 0V10 M4 6L8 10 12 6M1 10V15H15V10" Content="Nhập" Margin="6,0,0,0" ToolTip="JSON hoặc CFG" Padding="11,7"/>
-              <Button Click="Export" local:Glass.Icon="M8 10V0 M4 4L8 0 12 4M1 10V15H15V10" Content="Xuất" Margin="6,0,0,0" Padding="11,7"/>
+              <Button Click="Export" ToolTip="JSON đầy đủ hoặc CFG cơ bản" local:Glass.Icon="M8 10V0 M4 4L8 0 12 4M1 10V15H15V10" Content="Xuất" Margin="6,0,0,0" Padding="11,7"/>
               <Button Click="Manage" Content="•••" Name="ManageButton" Margin="6,0,0,0" ToolTip="Đổi tên, nhân bản, đặt lại hoặc xóa" Padding="11,7">
-                <Button.ContextMenu><ContextMenu Style="{StaticResource MapMenu}"><MenuItem Header="Xem lại CFG…" Click="ReviewMap"/><MenuItem Header="Đổi tên" Click="RenameMap"/><MenuItem Header="Nhân bản" Click="CloneMap"/><MenuItem Header="Khôi phục bản trước…" Click="RestoreMaps"/><MenuItem Header="Đặt lại" Click="ResetMap"/><MenuItem Foreground="#FFBEBE" Header="Xóa bộ" Click="RemoveMap"/></ContextMenu></Button.ContextMenu>
+                <Button.ContextMenu><ContextMenu Style="{StaticResource MapMenu}"><MenuItem Header="Gắn hoặc bỏ gắn ứng dụng đang mở…" Click="LinkActive"/><MenuItem Header="Sao lưu tất cả bộ phím…" Click="BackupMaps"/><MenuItem Header="Xem lại CFG…" Click="ReviewMap"/><MenuItem Header="Đổi tên" Click="RenameMap"/><MenuItem Header="Nhân bản" Click="CloneMap"/><MenuItem Header="Khôi phục bản trước…" Click="RestoreMaps"/><MenuItem Header="Đặt lại" Click="ResetMap"/><MenuItem Foreground="#FFBEBE" Header="Xóa bộ" Click="RemoveMap"/></ContextMenu></Button.ContextMenu>
               </Button>
             </StackPanel></local:WaterGroup>
             <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
