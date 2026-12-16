@@ -190,3 +190,9 @@ Stability tính theo thời gian thực của luồng, khởi động lại khi 
 ## v0.18.1 · Lia nhanh qua vùng hẹp và xử lý nghẽn
 
 LookFrames truyền dịch chuyển đã bù tốc độ vào TouchEngine, giới hạn 32 bước cho một nhịp Raw Input, 8 bước cho lời gọi trực tiếp. Bước dài nhất bằng 80% vùng theo từng trục. Nếu vượt giới hạn, giảm đều cả hai trục và đếm ClippedSweeps. Không dồn phần dư sang sau cú nhấn. MovePressure chỉ xử lý tại luồng ghi khi còn ít nhất 4 gói và gói có dấu thời gian chuột đã chờ 8 ms. Giữ ít nhất một MOVE mỗi ba bước thẳng cùng ID trong từng gói. TimingWindow dùng bộ đệm trên stack cho tối đa 256 mẫu.
+
+## v0.19.0 · Chuột thích ứng và so sánh phiên USB
+
+MotionWorker chỉ tích lũy mẫu đã qua kiểm tra focus, đánh thức từ bốn mẫu, tối đa 64. Luồng UI có thể tiêu thụ trực tiếp khi đầy, đến nhịp hoặc trước cạnh nút. Chỉ luồng UI tạo điểm chạm. Bỏ hàng đợi và dừng luồng khi mở khóa. Adaptive điều chỉnh hệ số từ 0,72 đến 1 và phần lọc từ 32% về 0. Nhịp hoạt động bỏ khoảng nghỉ trên 25 ms ở Raw Input và trên ba chu kỳ ở bộ hẹn giờ.
+
+MousePolicy chỉ đọc lịch sử USB vật lý theo thiết bị, game, màn hình, cấu hình chuột, trình phát và video trong 30 ngày. Không ghi phím hay quỹ đạo. So hai phiên độc lập mỗi mức và từ 100 mẫu mỗi cửa sổ thời gian. Với trần 60, 90, 120 FPS lần lượt xét 60/90/120, 90/120/144 và 120/144/240 Hz. Mức đề xuất phải ổn định, đạt ít nhất 80% nhịp khi lia, không quá 2% nhịp giao diện muộn, p95 ghi ≤2 ms, p95 Raw tới ghi giảm trên 0,5 ms so với cả hai lượt gốc, p99 không tăng, FPS trung bình giảm tối đa 2%. Không áp khi đặt tay. Không tự tạo đầu vào để thử mức khác.

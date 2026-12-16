@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.19.0 · Chuột thích ứng và so sánh phiên USB
+
+- Trong **Bộ phím → Ngắm & lia**, chọn **Adaptive** để giảm độ nhạy khi lia chậm, tự giảm lọc khi lia nhanh và hủy phần chuyển động còn trễ trên trục đảo chiều. Bộ phím cũ giữ chế độ đã chọn.
+- **Thử luồng xử lý riêng** chuyển phần tích lũy chuyển động sang luồng phụ. Mặc định tắt. Hãy đối chiếu hai chế độ trên cùng máy.
+- **Học nhịp theo game USB** chỉ áp dụng khi chọn Auto và bật lịch sử. Thử tay từng mức trong các phiên chơi riêng rồi trở về Auto. Cần ít nhất hai phiên đạt điều kiện cho mỗi mức. Chỉ đổi lúc khóa F1 nếu p95 từ Raw Input tới ghi socket giảm, p99 không tăng và hình ảnh ổn định.
+- Theo dõi và CSV tách nhịp đặt, số gói di chuột và nhịp xử lý ước tính khi lia. Mục lịch sử so sánh hai lượt cùng cấu hình video.
+
 ## v0.18.1 · Lia nhanh qua vùng hẹp và xử lý nghẽn
 
 - Tăng giới hạn chia bước khi lia nhanh qua nhiều biên vùng chuột. Giữ tỉ lệ hai trục khi gặp chuyển động cực lớn.

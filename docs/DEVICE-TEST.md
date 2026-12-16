@@ -91,3 +91,7 @@ Khi chơi, bấm Đo nhịp cửa sổ 15 giây ở cả hai chế độ. Giữ 
 ## Từ v0.18.1 · Đo khi lia nhanh
 
 Giữ WASD, lia chéo và đảo nhanh trong vùng hẹp, lần lượt dùng chuột trái, phải, X1, X2 rồi chuyển cửa sổ. Kiểm tra nhả hết điểm, không phát lại chuyển động khi trở về. So p95, p99 Raw Input đến ghi socket, reduced_moves và clipped_sweeps cùng tải PC và FPS scrcpy.
+
+## Từ v0.19.0 · Học nhịp qua USB
+
+Giữ nguyên game, màn hình, độ nhạy, DPI, chế độ chuột, luồng xử lý, video và cảnh. Thử hai phiên mỗi nhịp từ 30 giây chuyển động, cần đủ 100 mẫu chuột và số đo nhiệt. Đối chiếu lịch sử p95/p99, FPS, p10, nhiệt, nhịp thực khi lia. Trở về Auto và bật học nhịp, khóa F1 khi đã nhận game. Xác nhận nhịp đặt tay luôn thắng và không tự đổi giữa lượt. Thử luồng phụ riêng.

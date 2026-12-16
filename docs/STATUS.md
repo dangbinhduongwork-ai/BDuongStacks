@@ -1,4 +1,9 @@
-# Bàn giao v0.18.1 · 17/12/2026
+# Bàn giao v0.19.0 · 17/12/2026
+
+- Đã xác minh hai tệp tải v0.18.1 qua --verify-latest. v0.19.0 đã chạy format, build Release --warnaserror, smoke WPF, Tests 670 kiểm tra và --cfg. Đã đối chiếu hai đường xử lý với 8.000 mẫu mỗi tốc độ mô phỏng từ 125 tới 8.000 gói/s. Bài tích hợp package kiểm tra nhả khi mất focus, lịch sử và hai chế độ chiếu.
+- Chưa có điện thoại thật. Chưa xác nhận lợi ích của luồng phụ, ngưỡng Auto hay 240 Hz trên phần cứng. Tiếp theo bổ sung hiệu chỉnh có hoàn tác.
+
+## Lịch sử v0.18.1
 
 - Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 646 kiểm tra và --cfg trên bản sao. Đã kiểm tra tổng quãng lia chéo, đảo hướng, giới hạn cực trị và CSV. Quy trình package chạy smoke và hai bài tích hợp trước khi đẩy.
 - Chưa có số liệu Android thật. Bước tiếp theo đối chiếu đường xử lý chuột và nhịp gửi trong cùng cấu hình.
