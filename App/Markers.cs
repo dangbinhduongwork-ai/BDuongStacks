@@ -53,7 +53,7 @@ internal sealed partial class Surface
             Text(caption, pt, 13, Brushes.White);
         }
         badges.Clear();
-        var occupied = new List<Point>();
+        var occupied = Map.Nodes.Where(n=>n.Key is "WASD" or "Look").Select(Center).ToList();
         for (int i = 0; i < Map.Nodes.Count; i++)
         {
             Node n = Map.Nodes[i]; var p = Center(n); double x = p.X, y = p.Y, r = Radius(n);
@@ -71,6 +71,13 @@ internal sealed partial class Surface
             }
             else if (n.Key == "Look")
             {
+                if(ActualWidth>2*r+4 && ActualHeight>2*r+4)
+                {
+                    var bounded=new Point(Math.Clamp(p.X,r+2,ActualWidth-r-2),Math.Clamp(p.Y,r+2,ActualHeight-r-2));
+                    if((bounded-p).Length>5){g.DrawLine(pen,p,bounded);g.DrawEllipse(Mint,null,p,3,3);}
+                    badges[n]=p=bounded;
+                    occupied.Add(p);
+                }
                 g.DrawEllipse(Dark, pen, p, r, r);
                 g.DrawEllipse(null, new Pen(Mint, 1.4), p, 18, 18);
                 for (int k = 0; k < 4; k++)
@@ -104,7 +111,7 @@ internal sealed partial class Surface
                     }
                 }
                 var badge = p;
-                if (Editing && ActualWidth > 60 && ActualHeight > 46)
+                if (ActualWidth > 60 && ActualHeight > 46)
                 {
                     var origin = new Point(Math.Clamp(x, 29, ActualWidth - 29), Math.Clamp(y, 21, ActualHeight - 21));
                     badge = origin;
@@ -143,6 +150,13 @@ internal sealed partial class Surface
                 var gp = Gear(n); g.DrawEllipse(Mint, null, gp, 10, 10); Text("⚙", gp, 13, Dark);
             }
             g.Pop();
+        }
+        if(Highlight>0 && Highlight<=Map.Items.Count && Map.Items[Highlight-1] is {X:double hx,Y:double hy}
+            && !Map.Nodes.Any(n=>n.SourceId==Highlight))
+        {
+            var origin=new Point(hx*ActualWidth,hy*ActualHeight);
+            g.DrawEllipse(Dark,new Pen(Mint,2),origin,20,20);
+            Text(Highlight.ToString(),origin,14,Mint);
         }
         if (Editing && pending is Point q) { g.DrawEllipse(Dark, new Pen(Mint, 1), q, 14, 14); Text("+", q, 19, Mint); }
         g.Pop();

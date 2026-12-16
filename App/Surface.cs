@@ -197,7 +197,9 @@ internal sealed partial class Surface : Canvas
                 }
             }
             if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
-            selected = Map.Nodes.FindLastIndex(n => Hit(n, pos)); padIndex = -1;
+            selected = Map.Nodes.FindLastIndex(n => badges.TryGetValue(n,out var badge) && (pos-badge).Length<=17);
+            if(selected<0)selected = Map.Nodes.FindLastIndex(n => Hit(n, pos));
+            padIndex = -1;
             pending = selected < 0 ? pos : null;
             SelectionChanged?.Invoke();
             if (Selected is { } n)
@@ -314,7 +316,11 @@ internal sealed partial class Surface : Canvas
     }
     internal void Assign(string key)
     {
-        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) || Map.Blocked(key) || Map.Uses(key)) { Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống."); return; }
+        bool taken=Map.Uses(key);
+        if (pending==null && Selected is {Key:not ("WASD" or "Look")} node)
+            taken=Map.Modifier(key) || Map.SwitchKey==key || Map.Has("WASD") && Map.Pad.Contains(key) ||
+                Map.Nodes.Any(b=>!b.Disabled && b.Key==key && b.Layer==node.Layer && !ReferenceEquals(b,node));
+        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) || Map.Blocked(key) || taken) { Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống."); return; }
         if (pending is Point p) Add(key, p.X / ActualWidth, p.Y / ActualHeight);
         else if (Selected is { Key: "WASD" } && padIndex >= 0) { Map.Pad[padIndex] = key; Change(); }
         else if (Selected is { } n && n.Key is not ("WASD" or "Look")) Replace(n with { Key = key, Disabled = false, Together = false });

@@ -9,22 +9,23 @@
   </StackPanel>
   <Grid Grid.Row="1">
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition Width="345"/></Grid.ColumnDefinitions>
-   <Grid.RowDefinitions><RowDefinition Height="3*"/><RowDefinition Height="2*" MinHeight="165"/></Grid.RowDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="1.35*"/><RowDefinition Height="1*" MinHeight="165"/></Grid.RowDefinitions>
    <Border Background="#090E1D" Padding="6" CornerRadius="12">
-    <Viewbox><Grid Width="900" Height="450"><local:Landscape/><Rectangle Fill="#65111632"/><local:Surface x:Name="Diagram" IsHitTestVisible="False"/></Grid></Viewbox>
+    <Viewbox><Grid Width="900" Height="405"><local:Landscape/><Rectangle Fill="#65111632"/><local:Surface x:Name="Diagram" IsHitTestVisible="False"/></Grid></Viewbox>
    </Border>
    <Border Grid.Row="1" CornerRadius="12" Background="#202940" Padding="16,10" Margin="0,12,0,0">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <ScrollViewer Name="SettingsScroll" VerticalScrollBarVisibility="Auto">
      <StackPanel>
       <TextBlock x:Name="TitleLine" FontWeight="SemiBold" FontSize="17" TextWrapping="Wrap"/>
       <TextBlock x:Name="Detail" Margin="0,4,0,8" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
       <WrapPanel Name="ZoneOptions"><Button Content="Dùng điểm gốc" Click="PickAim"/><Button Content="Vùng cân bằng" Tag="auto" Click="PickAim" Margin="6,0"/></WrapPanel>
-      <WrapPanel Name="Actions"><Button Content="Chỉ điểm này" Click="Resolve" Tag="only" Margin="0,0,6,6"/><Button Content="Chạm đồng thời" Click="Resolve" Tag="group" Margin="0,0,6,6"/><Button Content="Tạm tắt" Click="Resolve" Tag="off" Margin="0,0,6,6"/></WrapPanel>
+      <TextBlock Name="ActionTarget" Margin="0,0,0,6" Foreground="{StaticResource Accent}"/>
+      <WrapPanel><WrapPanel Name="Actions"><Button Name="Only" Content="Chỉ điểm này" Click="Resolve" Tag="only" Margin="0,0,6,6"/><Button Name="Simultaneous" Content="Chạm đồng thời" Click="Resolve" Tag="group" Margin="0,0,6,6"/><Button Content="Tạm tắt" Click="Resolve" Tag="off" Margin="0,0,6,6"/></WrapPanel>
       <WrapPanel Name="LayerChoices" Margin="0,0,0,6">
        <Button Content="Gốc" Tag="0" Click="PickLayer"/>
        <Button Name="LayerOne" Tag="1" Click="PickLayer" Margin="6,0"/>
        <Button Name="LayerTwo" Tag="2" Click="PickLayer"/>
-      </WrapPanel>
+      </WrapPanel></WrapPanel>
       <StackPanel Name="Proposal">
        <ComboBox Name="Units" Margin="0,0,0,6" SelectionChanged="ShowSteps"/>
        <TextBlock Name="Steps" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,8"/>

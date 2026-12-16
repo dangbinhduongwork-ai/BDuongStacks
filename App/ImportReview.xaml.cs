@@ -67,7 +67,7 @@ public partial class ImportReview : Window
     {
         if (Current is not { } item || Target(item) < 0) return;
         try { draft.ToLayer(Target(item), int.Parse((string)((Button)sender).Tag)); Refresh(); }
-        catch (InvalidDataException ex) { Warning.Text = ex.Message; }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
     void ShowSteps(object sender, SelectionChangedEventArgs e)
     {
@@ -81,7 +81,7 @@ public partial class ImportReview : Window
     {
         if (Current is not { } item || Units.SelectedIndex < 1 || Keys.SelectedItem is not string key) return;
         try { draft.ConvertToSequence(item.Id, key, Units.SelectedIndex == 2); Refresh(); }
-        catch (InvalidDataException ex) { Warning.Text = ex.Message; }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
     void PickAim(object sender, RoutedEventArgs e)
     {
@@ -90,10 +90,24 @@ public partial class ImportReview : Window
     }
     void Describe()
     {
+        SettingsScroll.ScrollToHome();
         var item = Current;
         ZoneOptions.Visibility = item?.Type == "Pan" && Points(item).Any(n => n.Key == "Look") ? Visibility.Visible : Visibility.Collapsed;
         Diagram.Highlight = item?.Id ?? 0; Diagram.Redraw();
         Actions.Visibility = Remap.Visibility = item != null && Target(item) >= 0 ? Visibility.Visible : Visibility.Collapsed;
+        ActionTarget.Visibility=Visibility.Collapsed;
+        if(item!=null && Target(item) is int index && index>=0)
+        {
+            var target=draft.Nodes[index];
+            if(item.Type=="Pan")
+            {
+                ActionTarget.Visibility=Visibility.Visible;
+                ActionTarget.Text="Các nút dưới đây chỉnh riêng điểm bấm "+target.Key;
+            }
+            bool conflict=draft.Nodes.Any(n=>!ReferenceEquals(n,target) && n.Key==target.Key && n.Layer==target.Layer && !n.Disabled);
+            Only.IsEnabled=!draft.Blocked(target.Key) && (conflict || target.Disabled);
+            Simultaneous.IsEnabled=conflict && target.Tool=="Tap" && !target.Pulse;
+        }
         LayerChoices.Visibility = AssignKey.Visibility = Actions.Visibility;
         LayerOne.Content = draft.Layers[0] == "" ? "Lớp 1" : draft.LayerName(1);
         LayerTwo.Content = draft.Layers[1] == "" ? "Lớp 2" : draft.LayerName(2);
@@ -134,7 +148,7 @@ public partial class ImportReview : Window
     {
         if (Current is not { } item || Target(item) < 0) return;
         try { draft.Resolve(Target(item), (string)((Button)sender).Tag, Keys.SelectedItem as string ?? ""); Refresh(); }
-        catch (InvalidDataException ex) { Warning.Text = ex.Message; }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
     void Save(object sender, RoutedEventArgs e)
     {
