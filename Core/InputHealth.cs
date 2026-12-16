@@ -3,11 +3,17 @@ namespace BDuong;
 // One sample per completed socket write. Merged moves share the oldest raw timestamp.
 public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrite, int Rate, int PeakBurst, long LateFrames, long Frames)
 {
+    public MouseSetup? Setup { get; init; }
+    public int DispatchHz { get; init; }
+    public int PacketHz { get; init; }
     public long ReducedMoves { get; init; }
     public long ClippedSweeps { get; init; }
     public static readonly string EmptyCsv = new(',', Header.Count(c => c == ','));
     public static bool Late(double ms, int rate) => rate > 0 && ms > 1000d / rate;
     public string Summary() => $"Chuột {Rate} Hz · tối đa {PeakBurst} gói/nhịp · {LateFrames}/{Frames} nhịp chờ giao diện quá một chu kỳ" +
+        (Setup == null ? "" : $" · {Setup.Feel} · {Setup.Dpi} DPI · {(Setup.Worker ? "luồng phụ" : "giao diện")}") +
+        (DispatchHz > 0 ? $" · ~{DispatchHz} nhịp/s khi lia" : "") +
+        (PacketHz > 0 ? $" · ~{PacketHz} gói/s khi lia" : "") +
         (ReducedMoves + ClippedSweeps == 0 ? "" : $" · gộp {ReducedMoves} bước cũ · giới hạn {ClippedSweeps} lượt lia");
     public string Csv(Latency? key, Latency? mouse, Latency? queue, Latency? response)
     {
@@ -15,9 +21,9 @@ public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrit
         static string Full(Latency? t) => t == null ? ",,," :
             FormattableString.Invariant($"{t.Count},{t.Median:F4},{t.P95:F4},{Tail(t)}");
         return string.Join(",", Tail(key), Tail(mouse), Tail(queue), Tail(response), Full(Ui), Full(Write), Full(RawToWrite),
-            Rate, PeakBurst, LateFrames, Frames, ReducedMoves, ClippedSweeps);
+            Rate, PeakBurst, LateFrames, Frames, ReducedMoves, ClippedSweeps, PacketHz, Setup?.Dpi, Setup?.Feel, Setup?.Worker, DispatchHz);
     }
     public const string Header = "dispatch_p99_ms,mouse_p99_ms,queue_p99_ms,response_p99_ms," +
         "ui_n,ui_p50_ms,ui_p95_ms,ui_p99_ms,write_n,write_p50_ms,write_p95_ms,write_p99_ms," +
-        "raw_write_n,raw_write_p50_ms,raw_write_p95_ms,raw_write_p99_ms,look_hz,peak_raw_packets,late_ui_frames,ui_frames,reduced_moves,clipped_sweeps";
+        "raw_write_n,raw_write_p50_ms,raw_write_p95_ms,raw_write_p99_ms,look_hz,peak_raw_packets,late_ui_frames,ui_frames,reduced_moves,clipped_sweeps,active_packets_sec,mouse_dpi,mouse_feel,mouse_worker,active_ticks_sec";
 }

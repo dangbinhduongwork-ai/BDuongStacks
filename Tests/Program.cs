@@ -1273,4 +1273,61 @@ Check(kept181 == 8 && moves181[..kept181].Select(c => c.Action).SequenceEqual(ne
     moves181[2].X == .4 && moves181[3].X == .2 && moves181[4].Y == .1, "preserve turn, reversal and all button edges under queue pressure");
 Contact[] mixed181 = [new(1, 2, .1, 0), new(2, 2, .2, 0), new(1, 2, .3, 0)];
 Check(MovePressure.Reduce(mixed181, 9, 80) == 3 && InputHealth.EmptyCsv.Length == InputHealth.Header.Count(c => c == ','), "multi touch barrier and CSV padding");
+foreach (int hz19 in new[] { 125, 500, 1000, 2000, 4000, 8000 })
+{
+    var direct19 = new LookFrames(144, hz19); var async19 = new LookFrames(144, hz19);
+    var p19 = new List<Contact>(); var q19 = new List<Contact>();
+    var aim19 = new Aim(Boost: .6);
+    var a19 = new TouchEngine(new(), p19.Add); var b19 = new TouchEngine(new(), q19.Add);
+    using (var worker19 = new MotionWorker(async19))
+    {
+        for (int i = 1; i <= 8000; i++)
+        {
+            int dx = i % 16 < 8 ? 2 : -2;
+            worker19.Add(dx, 1, aim19, i, 1200, MouseFeel.Custom);
+            direct19.AddTimed(dx, 1, aim19, i, 1200);
+            if (i % 107 == 0 || i % 1000 == 0)
+            {
+                worker19.Synchronize();
+                direct19.Flush(a19, .15); async19.Flush(b19, .15);
+            }
+        }
+        worker19.Add(1234, 5, aim19, 9000, 1200, MouseFeel.Custom);
+    }
+    async19.Flush(b19);
+    Check(!async19.HasTail && p19.Select(c => c with { Id = 0 }).SequenceEqual(q19.Select(c => c with { Id = 0 })), "worker parity and shutdown " + hz19);
+}
+var setup19 = new Layout { Fps = new() { Worker = true, LearnRate = true, Feel = MouseFeel.Adaptive } };
+var key19 = MouseSetup.From(setup19);
+Check(Layout.Read(setup19.Export()).Fps == setup19.Fps && key19 == MouseSetup.From(setup19 with { Fps = setup19.Fps with { LookHz = 240, LearnRate = false } }), "worker and adaptive setup persist, rates share identity");
+Check(MousePolicy.Candidates(60).SequenceEqual([60, 90, 120]) && MousePolicy.Candidates(90).SequenceEqual([90, 120, 144]) && MousePolicy.Candidates(120).SequenceEqual([120, 144, 240]), "candidate ceilings");
+var plan19 = stablePlan with { Fps = 120 };
+PlayRun Run19(int rate, double p95) => Past(plan19) with
+{
+    Mouse = new(new(256, .3, .6) { P99 = 1 }, new(256, .1, .2) { P99 = .8 }, new(256, 1, p95) { P99 = p95 + 2 }, rate, 10, 0, 400)
+    { Setup = key19, PacketHz = 980, DispatchHz = rate }
+};
+var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240, 4) };
+int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", history, nowHistory);
+Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
+var candidate19 = records19[^1];
+Check(Choose19(records19.Take(3).Append(candidate19 with { Mouse = candidate19.Mouse! with { DispatchHz = 130 } })) == 120,
+    "target Hz cannot substitute for active tick delivery");
+foreach (var mismatch in new[]{candidate19 with { PeakC=45 },candidate19 with { Texture="1920x1080" },candidate19 with { Ended=nowHistory.AddDays(-35) },
+candidate19 with { Mouse=null }, candidate19 with { Mouse=candidate19.Mouse! with { Setup=key19 with { Worker=false } } },
+candidate19 with { Mouse=candidate19.Mouse! with { PacketHz=120 } },candidate19 with { Mouse=candidate19.Mouse! with { ReducedMoves=1 } },
+candidate19 with { Mouse=candidate19.Mouse! with { LateFrames=30 } },candidate19 with { Mouse=candidate19.Mouse! with { RawToWrite=new(256,1,3){P99=12} } },
+candidate19 with { Stats=candidate19.Stats with { LossPercent=8 } }})
+    Check(Choose19(records19.Take(3).Append(mismatch)) == 120, "avoid unsafe auto rate");
+Check(PlayPolicy.Compare(records19[0], records19[3]).Contains("Raw") && candidate19.Summary().Contains("980"), "compare and display mouse profile history");
+var f19 = new LookFrames(120, 120);
+var points19 = new List<Contact>();
+var e19 = new TouchEngine(setup19, points19.Add);
+f19.AddTimed(2, 0, setup19.Aim, 1, 800, MouseFeel.Adaptive); f19.Flush(e19, .32);
+var prior19 = points19[^1].X;
+Check(f19.HasTail && prior19 - points19[0].X < 2 / 1920d, "micro adaptive filtering");
+f19.AddTimed(-1, 0, setup19.Aim, 2, 800, MouseFeel.Adaptive); f19.Flush(e19, .32);
+Check(!f19.HasTail && points19[^1].X < prior19, "no adaptive tail on reversal");
+f19.AddTimed(80, 0, setup19.Aim, 3, 800, MouseFeel.Adaptive); f19.Flush(e19, .32);
+Check(!f19.HasTail, "no adaptive delay on fast motion");
 Console.WriteLine($"PASS · {checks} assertions");

@@ -6,6 +6,7 @@ namespace BDuong;
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
+    public InputHealth? Mouse { get; init; }
     [JsonIgnore]
     public bool Useful => SessionId != Guid.Empty && Device != null && Video != null && Stats != null &&
         Texture is { Length: > 2 and < 32 } && Video.Fps is 30 or 45 or 60 or 90 or 120 or 144 or 165 or 240 &&
@@ -20,7 +21,9 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
     public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
     public string Summary() => $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
-        (Response is { Count: >= 30 } r ? $" · chạm đến đổi màu p95 {r.P95:0.#} ms" : "");
+        (Response is { Count: >= 30 } r ? $" · chạm đến đổi màu p95 {r.P95:0.#} ms" : "") +
+        (Mouse is { Setup: { } s, RawToWrite: { } t } m ?
+            $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "");
 }
 
 public static class PlayPolicy
@@ -31,10 +34,15 @@ public static class PlayPolicy
     {
         if (a == b) return "Chọn hai lượt khác nhau.";
         if (!a.Matches(b.Device, b.MonitorHz)) return "Màn hình hoặc phiên bản Android đã thay đổi. Không so trực tiếp.";
+        string mouse = "";
+        if (a.Mouse is { Setup: { } sa, RawToWrite: { } ma } && b.Mouse is { Setup: { } sb, RawToWrite: { } mb })
+            mouse = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode && sa.Key == sb.Key
+                ? $" · Raw → ghi p95 {ma.P95 - mb.P95:+0.00;-0.00;0} ms · p99 {ma.P99 - mb.P99:+0.00;-0.00;0} ms"
+                : " · Cấu hình khác nhau, bỏ so sánh chuột";
         string response = a.Response is { Count: >= 30 } ra && b.Response is { Count: >= 30 } rb ?
             $" · p95 đổi màu {ra.P95 - rb.P95:+0.0;-0.0;0} ms" : "";
         return $"A trừ B · {a.Stats.MeanFps - b.Stats.MeanFps:+0.0;-0.0;0} FPS · bỏ {a.Stats.LossPercent - b.Stats.LossPercent:+0.00;-0.00;0} điểm %"
-            + response + ". Đối chiếu cùng cảnh và tải.";
+            + response + mouse + ". Đối chiếu cùng cảnh và tải.";
     }
 
     // Each session gets one vote for each configuration even after reconnects or rotation.
