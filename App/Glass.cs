@@ -8,7 +8,8 @@ namespace BDuongStacks;
 
 public static class Glass
 {
-    public static bool Motion => SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && !SystemParameters.IsRemoteSession;
+    internal static bool QuietSession { get; set; }
+    public static bool Motion => !QuietSession && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && !SystemParameters.IsRemoteSession;
     public static Duration Fade => new(TimeSpan.FromMilliseconds(Motion ? 155 : 0));
     public static readonly DependencyProperty IconProperty = DependencyProperty.RegisterAttached(
         "Icon", typeof(Geometry), typeof(Glass), new PropertyMetadata(null));

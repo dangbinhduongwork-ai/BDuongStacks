@@ -1,0 +1,78 @@
+using BDuong;
+using System.IO;
+
+namespace BDuongStacks;
+
+// One collector per video stream. Never attribute a whole stream to the app that happens to be open at exit.
+internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display)
+{
+    internal static readonly PlayHistory Store = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
+    string? package = initial;
+    int hz = display;
+    string texture = "";
+    readonly List<Sample> samples = new(128);
+    readonly List<(string App, PlayRun Run)> ready = [];
+    double started, ended, peak, first, last;
+    Latency? response;
+    double? echo;
+    bool mixed;
+
+    internal void Observe(string? app, int refresh)
+    {
+        if (app == package && refresh == hz) return;
+        CloseSegment();
+        package = app; hz = refresh;
+        mixed = true;
+    }
+
+    internal void Add(Live value, double seconds)
+    {
+        if (value.Size != texture)
+        {
+            if (samples.Count > 0) { CloseSegment(); mixed = true; }
+            texture = value.Size;
+        }
+        if (package == null || value.Stats == null || value.Size.Length == 0) return;
+        if (samples.Count == 0) { started = seconds; first = value.Temp; }
+        samples.Add(value.Stats);
+        peak = Math.Max(peak, value.Temp);
+        last = value.Temp;
+        ended = seconds;
+        if (value.Usb is { ValidProbe: true } probe && value.UsbAge <= seconds - started)
+            echo = Math.Max(echo ?? 0, probe.P95);
+        if (!mixed) response = value.ResponseTime;
+        if (samples.Count >= 21600) CloseSegment();
+    }
+
+    void CloseSegment()
+    {
+        if (package != null && samples.Count >= 30)
+        {
+            var stats = PlaybackStats.Calculate(samples, first, last)!;
+            var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
+                texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response);
+            if (run.Useful)
+            {
+                if (ready.Count == 24) ready.RemoveAt(0);
+                ready.Add((package, run));
+            }
+        }
+        samples.Clear(); response = null; echo = null; peak = 0;
+    }
+
+    internal async Task Save(string serial, Action<string> note, PlayHistory? store = null)
+    {
+        CloseSegment();
+        if (ready.Count == 0) return;
+        try
+        {
+            await Task.Run(() =>
+            {
+                foreach (var item in ready) (store ?? Store).Append(serial, item.App, item.Run);
+            });
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        { note("Không lưu được lịch sử phiên này. Video và bộ phím không bị ảnh hưởng."); }
+    }
+}

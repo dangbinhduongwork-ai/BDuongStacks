@@ -23,11 +23,27 @@ internal static class GameTuning
         }
     }
 
-    internal static async Task<Options> Resolve(Device d, Phone phone, Options settings, CancellationToken token)
+    internal sealed record Choice(Options Settings, string? Package, bool Track, string Hint);
+
+    internal static async Task<Choice> Resolve(Device d, Phone phone, Options settings, CancellationToken token)
     {
-        if (settings.Record || !Store.HasDevice(d.Serial) || File.Exists(Android.Tool("fixture-only"))) return settings;
+        if (settings.Record || File.Exists(Android.Tool("fixture-only"))) return new(settings, null, false, "");
+        bool track = false;
+        if (settings.UseHistory && Diagnostics.IsUsb(d))
+        {
+            try { track = await Diagnostics.PhysicalPhone(d, token); }
+            catch (Exception e) when (e is IOException or TimeoutException) { }
+        }
+        if (!track && !Store.HasDevice(d.Serial)) return new(settings, null, false, "");
         string? package = await Focus(d, token);
         token.ThrowIfCancellationRequested();
-        return Store.Resolve(d.Serial, package, phone)?.Apply(phone, settings) ?? settings;
+        var profile = Store.Resolve(d.Serial, package, phone);
+        var options = profile?.Apply(phone, settings) ?? settings;
+        if (profile?.Mode == TuneMode.Competitive) options = options with { Competition = true };
+        if (!track || package == null || profile != null && profile.Mode != TuneMode.Auto)
+            return new(options, package, track, "");
+        var (adjusted, hint) = PlayPolicy.Choose(phone, options, PlayJournal.Store.Read(d.Serial, package),
+            DateTimeOffset.UtcNow, profile?.Report.Captured);
+        return new(adjusted, package, track, hint);
     }
 }

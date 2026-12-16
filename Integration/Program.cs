@@ -40,6 +40,18 @@ internal static class Program
         if (phone.Hz != 120 || phone.Width != 1080) throw new Exception("probe");
         if (await Diagnostics.Echo(device.Serial, default, 5) is not { Count: 5 }) throw new Exception("ADB RTT probe");
         Console.WriteLine("PASS · persistent echo probe and warmup exclusion");
+        var journalStore = new PlayHistory(Android.Tool("history-test"));
+        var tracked = new PlayJournal(Guid.NewGuid(), phone, Plan.Pick(phone, new()), "first.example", 144);
+        var observed = new Live(Plan.Pick(phone, new()), new(117, 0), "1600 × 720", 37, "test");
+        for (int i = 0; i < 40; i++) tracked.Add(observed, i);
+        tracked.Observe("second.example", 144);
+        for (int i = 40; i < 76; i++) tracked.Add(observed with { Stats = new(99, 1) }, i);
+        tracked.Observe(null, 144);
+        await tracked.Save(device.Serial, Console.WriteLine, journalStore);
+        if (journalStore.Read(device.Serial, "first.example").Single().Stats.MeanFps != 117 ||
+            journalStore.Read(device.Serial, "second.example").Single().Stats.MeanFps != 99)
+            throw new Exception("Mixed app session history");
+        Console.WriteLine("PASS · per-game segments use the same session ID and separate frame totals");
         var prefs = new Preferences { Options = new() { Audio = false } };
         var done = new TaskCompletionSource<bool>();
         var timed = new TaskCompletionSource<bool>();
@@ -62,6 +74,7 @@ internal static class Program
             if (loads.Pc?.Gpu is < 0 or > 100) throw new Exception("Invalid GPU counter");
             Console.WriteLine("PASS · background CPU, optional GPU and idle USB echo · " + loads.Pc?.Summary());
             var overlay = Application.Current.Windows.OfType<Overlay>().Single();
+            Console.WriteLine($"Monitor rate · {MonitorRate.Current(overlay)} Hz");
             var children = ((Grid)overlay.Content).Children;
             var surface = children.OfType<Surface>().Single();
             var rail = children.OfType<PlaybackToolbar>().Single();

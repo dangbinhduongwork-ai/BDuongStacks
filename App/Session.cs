@@ -29,6 +29,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         stopping = true;
         lifetime.Cancel();
     }
+    readonly Guid sessionId = Guid.NewGuid();
+    GameTuning.Choice? choice;
     int generation;
     public async Task Run()
     {
@@ -66,12 +68,17 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             note("Đã tìm lại điện thoại. Mở phiên mới, không phát lại thao tác cũ.");
             if (await Connected(token)) throw new IOException("Kết nối tiếp tục gián đoạn. Kiểm tra cáp và mở lại phiên.");
         }
-        finally { stopping = true; lifetime.Dispose(); }
+        finally { Glass.QuietSession = false; stopping = true; lifetime.Dispose(); }
     }
     async Task<bool> Connected(CancellationToken token)
     {
         int current = ++generation;
-        var o = await GameTuning.Resolve(device, phone, prefs.Options, token);
+        var display = MonitorRate.Current(Application.Current.MainWindow);
+        choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
+        var o = choice.Settings;
+        Glass.QuietSession = o.Competition;
+        if (choice.Hint.Length > 0) note(choice.Hint);
+        if (display > 0) note($"Màn hình Windows · {display} Hz" + (o.Competition ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
         var plan = Plan.Pick(phone, o);
         if (o.Suggestion != null)
@@ -153,15 +160,19 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         tw = th = 0; size = decoder = lastError = "";
         bool visible = false, warned = false;
         var watch = Stopwatch.StartNew();
+        nint displayWindow = 0;
+        var journal = choice is { Track: true } && !fallback ? new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz) : null;
         var policy = new MonitorPolicy();
         Sample? latest = null;
         Latency? latestUsb = null;
         double usbAt = 0;
         void Publish()
         {
-            report(new(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
+            var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
-                latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt)));
+                latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt));
+            if (overlay?.EditorVisible != true) journal?.Add(value, watch.Elapsed.TotalSeconds);
+            report(value);
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
         void Line(object sender, DataReceivedEventArgs e)
@@ -207,7 +218,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             recovered = true;
                             next = plan.Recover(phone with { BatteryC = temp }, o);
-                            if (o.Suggestion == null)
+                            if (o.Suggestion == null && journal == null)
                             {
                                 prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
                                 save();
@@ -219,7 +230,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 bool thermal = policy.ThermalLimit && plan.Fps > 60;
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
-                if (o.Suggestion == null && !thermal && next.Fps < plan.Fps)
+                if (o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
                 {
                     prefs.Options = prefs.Options with { Learned = next.Fps };
                     save();
@@ -252,6 +263,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (hwnd != 0 && tw > 0)
                     {
                         visible = true;
+                        displayWindow = hwnd;
                         if (link != null && !channelBroken)
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps);
@@ -269,13 +281,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 if (focus is { IsCompleted: true })
                 {
-                    if (overlay?.TrackPackage == true)
-                        overlay.ObservePackage(focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null);
+                    var active = focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null;
+                    if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
+                    if (journal != null && visible) journal.Observe(active, MonitorRate.Read(displayWindow));
                     _ = focus.Exception;
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
                 }
-                if (overlay?.TrackPackage == true && focus == null && watch.Elapsed >= readFocus)
+                if ((overlay?.TrackPackage == true || journal != null && visible) && focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 if (!checkUsb) latestUsb = null;
@@ -283,6 +296,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     latestUsb = checkUsb && echo.IsCompletedSuccessfully ? echo.Result : null;
                     usbAt = watch.Elapsed.TotalSeconds;
+                    if (PlayPolicy.Unsteady(latestUsb)) note("Khứ hồi USB dao động trên 5 ms giữa trung vị và p95. Thử lại với cổng USB trực tiếp.");
                     _ = echo.Exception;
                     echo = null;
                     nextProbe = watch.Elapsed + TimeSpan.FromSeconds(30);
@@ -313,6 +327,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             await p.WaitForExitAsync();
             await Dispatcher.Yield(DispatcherPriority.Background);
             video = null;
+            if (journal != null) await journal.Save(device.Serial, note);
         }
         return (p.ExitCode, visible);
     }
