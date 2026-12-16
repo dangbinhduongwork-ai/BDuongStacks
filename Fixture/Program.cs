@@ -28,6 +28,14 @@ if (command.Contains("forward tcp:0"))
     ephemeral.Stop();
 }
 if (command.Contains("dumpsys window")) Console.WriteLine("mCurrentFocus=Window{1a2b u0 demo.example/.Home}");
+if (command == "-s fixture-device shell dumpsys gfxinfo demo.example framestats")
+{
+    Console.WriteLine("Flags,IntendedVsync,FrameCompleted,");
+    Console.WriteLine("0,1000,4001000,");
+    if (File.Exists(file("hwui-read")))
+        Console.WriteLine("0,2000,8002000,\n0,3000,9003000,");
+    else File.WriteAllText(file("hwui-read"), "");
+}
 if (command == "-s fixture-device shell -T cat")
 {
     await Console.OpenStandardInput().CopyToAsync(Console.OpenStandardOutput());

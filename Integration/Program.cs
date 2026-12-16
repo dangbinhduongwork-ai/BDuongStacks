@@ -29,6 +29,13 @@ internal static class Program
             Diagnostics.IsUsb(new("demo._adb-tls-connect._tcp", "Demo", "device")) ||
             Diagnostics.IsUsb(new("127.0.0.1:1111", "Demo", "device")))
             throw new Exception("Non-USB or simulated connection allowed for automatic measurement");
+        var initialUi = await FrameStats.Read(device, default);
+        var currentUi = await FrameStats.Read(device, default, initialUi);
+        if (initialUi?.Data.Durations is not [4] || currentUi?.Data.Durations is not [8,9] ||
+            await FrameStats.Read(device, default, currentUi) != null ||
+            await FrameStats.Read(device, default, initialUi with { Package = "other.example" }) != null)
+            throw new Exception("Unexpected HWUI frames");
+        Console.WriteLine("PASS · HWUI samples exclude old frames and other packages");
         var phone = await Android.Probe(device.Serial, default);
         if (phone.Hz != 120 || phone.Width != 1080) throw new Exception("probe");
         if (await Diagnostics.Echo(device.Serial, default, 5) is not { Count: 5 }) throw new Exception("ADB RTT probe");
