@@ -33,6 +33,7 @@ public partial record Layout
     public bool Uses(string key) => Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
+        LeftWhileUnlocked = other.LeftWhileUnlocked;
         Layers = [.. other.Layers]; Guidance = other.Guidance;
         Aim = other.Aim;
         Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;

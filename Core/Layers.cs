@@ -23,11 +23,10 @@ public partial record Layout
         if (layer is < 0 or > 2 || n.Tool is "Look" or "WASD" || Modifier(n.Key) || Blocked(n.Key) ||
             SwitchKey == n.Key || Has("WASD") && Pad.Contains(n.Key))
             throw new InvalidDataException("Gán lại phím trước khi chuyển lớp.");
-        if (Nodes.Any(b => !ReferenceEquals(b, n) && !b.Disabled && b.Layer == layer && b.Key == n.Key))
-            throw new InvalidDataException("Lớp đã có phím này.");
+        if (!n.Disabled && n.Layer == layer) return;
         if (layer != 0 && Layers[layer - 1] == "")
             SetLayerKey(layer, LayerKeys.FirstOrDefault(k => k != n.Key && !Uses(k)) ?? throw new InvalidDataException("Hết phím giữ."));
-        Nodes[index] = n with { Layer = layer, Disabled = false, Together = false };
+        AssignPoint(index, n with { Layer = layer }, n.Key);
         FreeEmptyLayers();
     }
 

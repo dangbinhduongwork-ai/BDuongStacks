@@ -2,6 +2,56 @@ namespace BDuong;
 
 public partial record Layout
 {
+    // Existing single-button layouts keep free pointing until the user binds LMB explicitly.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? LeftWhileUnlocked { get; set; }
+    public bool MapsFreeLeft() => LeftWhileUnlocked ?? (!Has("Look") || Nodes.Any(n => n.Key == "Mouse1" && n.Together));
+
+    public void CheckTrigger(string key)
+    {
+        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit))
+            throw new InvalidDataException("Phím không hợp lệ.");
+        if (key is "WASD" or "Look" || Blocked(key))
+            throw new InvalidDataException($"{key} là phím điều khiển cửa sổ hoặc hệ thống.");
+        if (Modifier(key)) throw new InvalidDataException($"{key} đang dùng để giữ lớp. Đổi phím giữ lớp trước.");
+        if (SwitchKey == key) throw new InvalidDataException($"{key} đang dùng để chuyển chế độ gõ chữ.");
+        if (Has("WASD") && Pad.Contains(key))
+            throw new InvalidDataException($"{key} đang điều khiển D-pad. Đổi phím hướng trước.");
+    }
+
+    // A new point and a reassigned point follow the same grouping rules. All validation
+    // precedes mutation, so a failed assignment never leaves a placeholder in the layout.
+    public int PlaceTouch(string key, double x, double y, int layer = 0)
+    {
+        if (Nodes.Count >= 64) throw new InvalidDataException("Bộ phím đã đủ 64 nút.");
+        if (x is not (>= 0 and <= 1) || y is not (>= 0 and <= 1))
+            throw new InvalidDataException("Chọn vị trí trong khung hình.");
+        if (layer is < 0 or > 2 || layer > 0 && Layers[layer - 1] == "")
+            throw new InvalidDataException("Lớp này chưa có phím giữ.");
+        CheckTrigger(key);
+        if (Nodes.Any(n => !n.Disabled && n.Key == key && n.Layer == layer &&
+            Math.Abs(n.X - x) < .001 && Math.Abs(n.Y - y) < .001))
+            throw new InvalidDataException("Điểm này đã có trong nhóm.");
+        AssignPoint(Nodes.Count, new Binding(key, x, y) { Layer = layer }, key);
+        return Nodes.Count - 1;
+    }
+
+    void AssignPoint(int index, Binding node, string key)
+    {
+        var peers = Enumerable.Range(0, Nodes.Count).Where(i => i != index && !Nodes[i].Disabled &&
+            Nodes[i].Key == key && Nodes[i].Layer == node.Layer).ToArray();
+        bool group = peers.Length > 0;
+        if (group && (node.Tool != "Tap" || peers.Any(i => Nodes[i].Tool != "Tap")))
+            throw new InvalidDataException("Chỉ ghép được các Điểm chạm. Đổi phím của công cụ khác trước.");
+        if (peers.Length >= 10) throw new InvalidDataException("Phím này đã đủ 10 điểm chạm trong cùng lớp.");
+        foreach (int i in peers) Nodes[i] = Nodes[i] with { Together = true, Pulse = false };
+        var bound = node with { Key = key, Disabled = false, Together = group, Pulse = !group && node.Pulse };
+        if (index == Nodes.Count) Nodes.Add(bound);
+        else Nodes[index] = bound;
+        if (key == "Mouse1") LeftWhileUnlocked = true;
+        UngroupSingletons();
+    }
+
     public int TouchCount(Binding point)
     {
         int count = 0;
@@ -15,16 +65,7 @@ public partial record Layout
     {
         if ((uint)index >= Nodes.Count || Nodes[index] is not { Tool: "Tap", Disabled: false, Pulse: false } anchor)
             throw new InvalidDataException("Chọn một điểm chạm giữ đang bật.");
-        if (x is not (>= 0 and <= 1) || y is not (>= 0 and <= 1))
-            throw new InvalidDataException("Chọn vị trí trong khung hình.");
-        if (Nodes.Count >= 64 || TouchCount(anchor) >= 10)
-            throw new InvalidDataException("Tối đa 10 điểm cho một phím và 64 nút cho một bộ.");
-        if (Nodes.Any(n => !n.Disabled && n.Key == anchor.Key && n.Layer == anchor.Layer &&
-            Math.Abs(n.X - x) < .001 && Math.Abs(n.Y - y) < .001))
-            throw new InvalidDataException("Điểm này đã có trong nhóm.");
-        Nodes[index] = anchor with { Together = true };
-        Nodes.Add(new(anchor.Key, x, y) { Together = true, Layer = anchor.Layer });
-        return Nodes.Count - 1;
+        return PlaceTouch(anchor.Key, x, y, anchor.Layer);
     }
 
     public void UngroupSingletons()
