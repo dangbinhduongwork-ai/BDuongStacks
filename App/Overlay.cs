@@ -43,7 +43,7 @@ internal partial class Overlay : Window
     LookFrames frames;
     readonly int videoRate;
     LookClock? clock;
-    readonly Contact[] batch = new Contact[24 + 10]; // eight look steps, then a linked button group
+    readonly Contact[] batch = new Contact[96 + 10]; // up to 32 re-anchors followed by a linked button group
     int batchLength;
     bool batching, clipped;
     int width, height, style;

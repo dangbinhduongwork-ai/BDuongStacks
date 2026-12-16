@@ -130,6 +130,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     readonly Dictionary<string, string[]> groups = [];
     readonly Dictionary<string, string[]> groupSlots = [];
     public double Aspect { get; set; } = 16d / 9;
+    public long ClippedSweeps { get; private set; }
     public int Count => active.Count;
     public event Action<string, int, int>? InsufficientContacts;
     bool HasSlots(string key, int required)
@@ -281,9 +282,18 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
         double left = a.UseZone ? a.Left : 0, right = a.UseZone ? a.Right : 1;
         double top = a.UseZone ? a.Top : 0, bottom = a.UseZone ? a.Bottom : 1;
-        // Preserve more travel in small look zones, within a bounded packet budget.
+        // Timed mouse input can cross more than eight narrow zones in one tick.
+        // Bound pathological deltas without clipping each axis independently.
         double spans = Math.Max(Math.Abs(dx) / (right - left), Math.Abs(dy) / (bottom - top));
-        steps = Math.Max(steps, (int)Math.Min(8, Math.Ceiling(spans / .8)));
+        int budget = accelerated ? 32 : 8;
+        if (spans > .8 * budget)
+        {
+            double ratio = .8 * budget / spans;
+            dx *= ratio;
+            dy *= ratio;
+            ClippedSweeps++;
+        }
+        steps = Math.Max(steps, (int)Math.Min(budget, Math.Ceiling(spans / .8)));
         for (int i = 0; i < steps; i++)
         {
             if (!active.TryGetValue("Look", out var p) ||
@@ -295,9 +305,9 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 double startY = a.UseZone ? a.OriginY : anchor.Y;
                 // Only shift an axis that would run out of space again in this same batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
-                if (a.UseZone && (startX + remainingX < left || startX + remainingX > right))
+                if (startX + remainingX < left || startX + remainingX > right)
                     startX = dx > 0 ? left + (right - left) * .1 : right - (right - left) * .1;
-                if (a.UseZone && (startY + remainingY < top || startY + remainingY > bottom))
+                if (startY + remainingY < top || startY + remainingY > bottom)
                     startY = dy > 0 ? top + (bottom - top) * .1 : bottom - (bottom - top) * .1;
                 Move("Look", startX, startY);
                 if (!active.TryGetValue("Look", out p)) return;

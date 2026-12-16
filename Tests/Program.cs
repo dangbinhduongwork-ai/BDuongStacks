@@ -1250,4 +1250,19 @@ Check(PresentReport.Read(new StringReader(pm18.Replace("DisplayedTime", "MsBetwe
     PresentReport.Read(new StringReader(pm18.Replace("DisplayedTime", "FrameTime"))) == null, "only supported displayed frame columns");
 Check(PresentReport.Read(new StringReader(pm18 + "scrcpy.exe,50,0x5,10,0\n")) == null &&
     PresentReport.Read(new StringReader(pm18 + "scrcpy.exe,51,0x4,10,0\n")) == null, "do not silently combine swap chains or process IDs");
+var path181 = new List<Contact>();
+var engine181 = new TouchEngine(narrow17, path181.Add);
+var clock181 = new LookFrames(120);
+clock181.AddTimed(1920,-324,narrow17.Aim, 1); clock181.Flush(engine181);
+double tx181=0,ty181=0;
+for (int i=1;i<path181.Count;i++)
+    if(path181[i].Action==2){tx181+=path181[i].X-path181[i-1].X;ty181+=path181[i].Y-path181[i-1].Y;}
+Check(Math.Abs(tx181-1)<1e-10 && Math.Abs(ty181+.3)<1e-10 && engine181.ClippedSweeps==0 &&
+path181.All(c=>narrow17.Aim.Contains(c.X,c.Y)), "full diagonal mouse travel across 14 narrow zones");
+path181.Clear(); clock181.AddTimed(int.MinValue,int.MaxValue,narrow17.Aim, 2); clock181.Flush(engine181);
+Check(engine181.ClippedSweeps==1 && path181.Count<=96 && path181.All(c=>narrow17.Aim.Contains(c.X,c.Y)), "extreme mouse burst budget");
+engine181.Release();
+var window181 = new TimingWindow();
+for (int i=500;i>0;i--)window181.Observe(i);
+Check(window181.Snapshot()==Latency.Measure(Enumerable.Range(1,256).Select(i=>(double)i)), "rolling p99 after wrap");
 Console.WriteLine($"PASS · {checks} assertions");
