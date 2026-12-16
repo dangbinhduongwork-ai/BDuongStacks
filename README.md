@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.12.1 · Lia chuột ổn định khi bấm nút
+
+- Tính tăng tốc theo thời điểm nhận chuyển động chuột. Khi bấm hoặc nhả giữa lúc lia, phần chuyển động đã nhận được gửi trước phím, giữ lịch sử vận tốc cho lượt tiếp theo.
+- Bảo toàn chuyển động nhỏ ở mép vùng xoay tùy chỉnh. Khi mở khóa, xóa chuyển động đang chờ và lịch sử vận tốc.
+- Đã kiểm tra chuỗi đầu vào mô phỏng từ 125 đến 8.000 Hz ở các nhịp 60, 90 và 120 Hz, gồm cả đổi DPI và ngắt giữa nhịp.
+
 ## v0.12.0 · Tối ưu video theo điện thoại và ứng dụng
 
 - Trong **Theo dõi**, chọn **Đo chuyên sâu** và giữ cùng một cảnh chuyển động. Qua USB, ứng dụng thử các trần 60, 90, 120 FPS phù hợp và so sánh H.264, H.265, AV1 theo bộ mã hóa khả dụng. Khi bật so sánh chuyển động, cả đợt thường mất khoảng 3–4 phút. Có thể dừng bất kỳ lúc nào.

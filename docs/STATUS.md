@@ -1,4 +1,9 @@
-# Bàn giao v0.12.0 · 17/12/2026
+# Bàn giao v0.12.1 · 17/12/2026
+
+- Đã đổi cách tính tăng tốc chuột và xử lý góc vùng xoay. Đã chạy build Release --warnaserror, Tests 501 kiểm tra, --cfg với mẫu riêng. Kiểm tra cấp phát chỉ bao phủ vòng lặp Core đã làm nóng. v0.12.0 đã xác minh qua --verify-latest. Quy trình đóng gói, smoke và xác minh theo RELEASE.md.
+- Chưa có báo cáo Android thật. Tiếp theo kiểm tra đường lia có bấm xen kẽ cùng DPI trên thiết bị và mở rộng chỉnh điều khiển FPS.
+
+## Lịch sử v0.12.0
 
 - v0.10.2 và v0.11.0 đã phát hành, đã kiểm tra Setup và ZIP bằng --verify-latest cho từng bản. v0.12.0 thêm đo codec, p10, khứ hồi trong lúc phát video, mã đợt đo, hồ sơ theo thiết bị và ứng dụng, cùng bảng gợi ý trong Theo dõi.
 - Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 473 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Cầu thử xử lý danh sách encoder và lấy decoder, p10, 31 mẫu ADB. Thử nhả phím, xoay, ngắt, nối lại và so sánh hiệu ứng không phát gói chạm. Quy trình phát hành theo RELEASE.md.

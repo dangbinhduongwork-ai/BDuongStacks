@@ -53,3 +53,7 @@ Dùng cùng một khoảng rê tay ở 800 và 1600 DPI. Giữ DPI gốc 800 và
 1. Để một điện thoại USB đã cho phép kết nối với ứng dụng đang mở. Giữ cùng cảnh chuyển động và kiểm tra đủ lượt tắt, bật, bật, tắt, trần phù hợp, sau đó là codec ở cùng trần tham chiếu. So RunId trên last-effects.json hoặc last-measurement.json, last-study.json và last-tuning.json. Kiểm tra PhysicalUsb, thời lượng, chiều ảnh, bitrate yêu cầu, bộ giải mã, trung bình, p10, khung bỏ, khứ hồi và nhiệt độ. Bỏ qua attempt-*.
 2. Thử đổi ứng dụng, rút cáp, bấm Dừng đo, thiếu nhiệt độ hoặc thiếu codec. Không làm nóng máy để ép thử. Không tự thay hồ sơ ổn định khi thiếu dữ liệu. Kết quả lượt trước có thể còn trên đĩa, luôn so RunId.
 3. Lưu cấu hình riêng cho một game, lưu mức khác cho điện thoại rồi thử từng game khi mở phiên mới. Kiểm tra lựa chọn tắt, khóa FPS, đổi codec, ghi MKV, đổi độ phân giải, mở lại phiên và cắm lại. Đánh giá mỗi cấu hình dựng sẵn bằng bài đo riêng. Đo phản hồi thao tác theo phần trên.
+
+## Từ v0.12.1
+
+Ở 60, 90 và 120 Hz, thử lia chậm và nhanh cùng quãng đường có và không bấm giữa nhịp, bật và tắt tăng tốc. Kiểm tra nhịp đầu sau nghỉ, đổi hướng tại mép, mở khóa và mất focus khi giữ nhiều điểm.
