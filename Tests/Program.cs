@@ -74,6 +74,12 @@ Invalid("""{"Nodes":[{"Key":"WASD"},{"Key":"W"}]}""");
 Invalid("""{"Nodes":[{"Key":"F2"}]}""");
 Invalid("""{"Nodes":[{"Key":"Z"},{"Key":"Z"}]}""");
 Invalid("""{"Nodes":null}""");
+var cfg=LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Tap","X":21,"Y":44,"Key":"2"},{"Type":"Dpad","X":10,"Y":80},{"Type":"Pan","X":60,"Y":50,"LButtonX":86,"LButtonY":73,"IsShootOnClickEnabled":true},{"Type":"Script"}]}]}""");
+Check(cfg.Map.Nodes.Count==4 && cfg.Ignored==1 && cfg.Map.Has("D2") && cfg.Map.Has("Mouse1"),"import cfg");
+Check(cfg.Map.Nodes[0].X==.21 && cfg.Map.Nodes[0].Y==.44,"convert percentages");
+var qt=LayoutImport.Parse("""{"keyMapNodes":[{"type":"KMT_CLICK","key":"Key_R","pos":{"x":0.8,"y":0.2}}],"mouseMoveMap":{"startPos":{"x":0.5,"y":0.3}}}""");
+Check(qt.Map.Has("R") && qt.Map.Has("Look"),"import QtScrcpy");
+try {LayoutImport.Parse("{}");throw new Exception("unknown format");}catch(InvalidDataException){checks++;}
 var folder=Path.Combine(Path.GetTempPath(),"bduong-tests-"+Guid.NewGuid());
 try
 {

@@ -254,12 +254,14 @@ public partial class MainWindow : Window
     }
     void Import(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFileDialog{Filter="BDuongStacks (*.json)|*.json"};
+        var dialog=new OpenFileDialog{Filter="BDuongStacks, QtScrcpy, BlueStacks|*.json;*.cfg"};
         if(dialog.ShowDialog(this)!=true)return;
         try
         {
             if(new FileInfo(dialog.FileName).Length>100_000)throw new InvalidDataException("Tệp quá lớn.");
-            Insert(Layout.Read(File.ReadAllText(dialog.FileName)),Path.GetFileNameWithoutExtension(dialog.FileName));
+            var imported=LayoutImport.Parse(File.ReadAllText(dialog.FileName));
+            Insert(imported.Map,Path.GetFileNameWithoutExtension(dialog.FileName));
+            MapTip.Text=$"{imported.Source} · {imported.Map.Nodes.Count} điểm chạm · bỏ qua {imported.Ignored} mục. Hãy kiểm tra tọa độ và độ nhạy.";
         }
         catch(Exception ex){MapTip.Text="Không nhập được. "+ex.Message;}
     }
