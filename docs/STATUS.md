@@ -1,4 +1,11 @@
-# Bàn giao v0.8.0 · 16/12/2026
+# Bàn giao v0.8.1 · 16/12/2026
+
+- Dấu chọn trên thanh điều hướng có nền trong, viền phản sáng, đầu và đuôi di chuyển lệch nhịp. Giữ vùng bấm và bố cục riêng với đường bao đang chuyển động. Dấu báo tiêu điểm bàn phím tách khỏi trạng thái bấm chuột.
+- Đã phát hiện và sửa một bước nhảy khi thay đồng hồ giữa lúc đổi hướng. Đã chạy dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (257 kiểm tra), dotnet format whitespace và --smoke. Kiểm tra cả 20 hướng chuyển ở 8 chiều rộng, mỗi hướng lấy 65 mẫu hình dạng. Thử tua đồng hồ WPF để kiểm tra ngay lúc đảo chiều, lúc dừng và khi hủy chuyển động.
+- Ảnh động trong docs/images/navigation.gif dựng bằng WPF từ thanh điều hướng ở chế độ thử. Đây là hình minh họa, không dùng để đo FPS. Chưa đối chiếu trên nhiều màn hình vật lý khác DPI. Tiếp theo thử chuyển màn hình giữa lúc đổi tab, kiểm tra tương phản cao và giảm chuyển động trên máy khác.
+- Quy trình phát hành theo RELEASE.md dùng scripts/package.ps1, scripts/smoke.ps1 cho ZIP và bản cài, scripts/release.ps1 rồi --verify-latest v0.8.1. Bản v0.8.0 đã xác minh qua cả hai gói công khai.
+
+## Lịch sử v0.8.0
 
 - Đồng bộ kính mờ ở năm trang, bộ phím, bảng sửa trực tiếp, màn hình xem CFG và các hộp thoại của ứng dụng. Làm nhẹ chuyển động khi chuyển trang và đổi trạng thái nút. Thanh công cụ khi chiếu có năm nút tự thu theo chiều cao. Không đổi Core, giao thức, cấu hình lưu hay luồng video.
 - Đã chạy dotnet format whitespace BDuongStacks.slnx --no-restore, dotnet build App -c Release, dotnet run --project Tests -c Release (257 kiểm tra), --smoke và pwsh -File scripts/integration.ps1. Cả hai phiên scrcpy mô phỏng đã mở trình sửa từ thanh công cụ, kiểm tra lưu, hoàn nguyên, đổi bộ phím, nhập liệu và kết thúc phiên.
