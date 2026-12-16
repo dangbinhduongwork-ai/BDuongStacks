@@ -607,4 +607,8 @@ foreach (var rateHz in new[] { 60, 90, 120 })
         Check(Math.Abs(indexedEvents[^1].X - (.25 + pollHz / 1920d)) < 1e-9, $"look deltas preserved {pollHz} Hz into {rateHz} FPS");
         fast.Release();
     }
+var suspendedPolicy = new MonitorPolicy();
+for (int i = 0; i < 7; i++) suspendedPolicy.Observe(new(90, 30), 45, TimeSpan.FromMinutes(1), 120);
+suspendedPolicy.Reset();
+Check(suspendedPolicy.Observe(new(90, 30), 45, TimeSpan.FromMinutes(1), 120) == null, "editor resets drop streak before auto restart");
 Console.WriteLine($"PASS · {checks} assertions");

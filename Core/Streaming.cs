@@ -73,6 +73,7 @@ public class MonitorPolicy
 {
     int bad, hot, stable;
     public bool CanRecover => stable >= 90;
+    public void Reset() => bad = hot = stable = 0;
     public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.

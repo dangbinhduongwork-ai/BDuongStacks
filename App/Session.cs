@@ -114,7 +114,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         void Line(object sender, DataReceivedEventArgs e)
         {
-            if (e.Data is not { } s) return;
+            if (e.Data is not { } s ||
+                !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Video decoding:") || s.Contains("ERROR:"))) return;
             ui.BeginInvoke(() =>
             {
                 if (video != p || stopping || next != null) return;
@@ -133,6 +134,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 latest = sample;
                 Publish();
                 if (o.Fps != 0 || o.Record || fallback) return;
+                // A restart would dispose the editor and discard unsaved layouts.
+                if (overlay?.EditorVisible == true) { policy.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps);
                 if (reason == null)
                 {
