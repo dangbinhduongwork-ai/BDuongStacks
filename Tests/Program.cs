@@ -1,6 +1,28 @@
 using System.Buffers.Binary;
 using BDuong;
 
+if (args is ["--verify-latest", var tag])
+{
+    using var http = new HttpClient();
+    var updater = new UpdateClient(http);
+    using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6));
+    var version = await updater.Check(new Version(0, 0, 0), deadline.Token);
+    if (version == null || tag != version.Tag) throw new Exception("Unexpected Latest release");
+    if (await updater.Check(version.Version, deadline.Token) != null) throw new Exception("Offered the same version");
+    var verifyDir = Directory.CreateTempSubdirectory("BDuong-verify-");
+    try
+    {
+        foreach (bool portable in new[] { false, true })
+        {
+            var file = Path.Combine(verifyDir.FullName, version.Asset(portable));
+            await updater.Download(version, portable, file, null, deadline.Token);
+            Console.WriteLine($"PASS · verified live signature and SHA-256 for {version.Asset(portable)}");
+        }
+    }
+    finally { verifyDir.Delete(true); }
+    return;
+}
+
 int checks = 0;
 void Check(bool ok, string name)
 {
