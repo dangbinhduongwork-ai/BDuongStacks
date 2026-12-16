@@ -49,16 +49,20 @@ internal sealed class ToolsPanel : Border
         var body = new DockPanel();
         Child = body;
         var history = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (var button in new[]{undo,redo})
+        foreach (var button in new[] { undo, redo })
         {
-            button.Width=button.Height=32;
-            button.Padding=new(0);
-            button.Content=new System.Windows.Shapes.Path
+            button.Width = button.Height = 32;
+            button.Padding = new(0);
+            button.Content = new System.Windows.Shapes.Path
             {
-                Data=Geometry.Parse(button==undo ? "M6 3L1 8L6 13M1 8H10Q16 8 16 15" : "M11 3L16 8L11 13M16 8H7Q1 8 1 15"),
-                Stroke=Ink("#DBF4FF"),StrokeThickness=1.6,StrokeLineJoin=PenLineJoin.Round,Width=17,Height=17
+                Data = Geometry.Parse(button == undo ? "M6 3L1 8L6 13M1 8H10Q16 8 16 15" : "M11 3L16 8L11 13M16 8H7Q1 8 1 15"),
+                Stroke = Ink("#DBF4FF"),
+                StrokeThickness = 1.6,
+                StrokeLineJoin = PenLineJoin.Round,
+                Width = 17,
+                Height = 17
             };
-            System.Windows.Automation.AutomationProperties.SetName(button,button==undo?"Hoàn tác":"Làm lại");
+            System.Windows.Automation.AutomationProperties.SetName(button, button == undo ? "Hoàn tác" : "Làm lại");
         }
         undo.ToolTip = "Hoàn tác · Ctrl+Z"; redo.ToolTip = "Làm lại · Ctrl+Y";
         undo.Click += (_, _) => target.History(false); redo.Click += (_, _) => target.History(true);
@@ -74,9 +78,9 @@ internal sealed class ToolsPanel : Border
         opacity.ValueChanged += (_, _) => { if (!updating) { target.Map.Visibility = opacity.Value / 100; target.Change(); } };
         var actions = new UniformGrid { Columns = 2 };
         var cancel = ButtonOf("Hoàn nguyên"); var save = ButtonOf("Lưu");
-        save.Style=Glass.Style("Action");
-        Glass.SetIcon(save,Geometry.Parse("M1 8L6 13L15 3"));
-        save.MinHeight=cancel.MinHeight=35;
+        save.Style = Glass.Style("Action");
+        Glass.SetIcon(save, Geometry.Parse("M1 8L6 13L15 3"));
+        save.MinHeight = cancel.MinHeight = 35;
         save.Click += (_, _) => { target.SavePoint(); Saved?.Invoke(); };
         cancel.Click += (_, _) => { target.Revert(); Cancelled?.Invoke(); };
         actions.Children.Add(cancel); actions.Children.Add(save); footer.Children.Add(actions);
@@ -132,7 +136,7 @@ internal sealed class ToolsPanel : Border
         var tiles = new UniformGrid { Columns = 3 };
         foreach (var t in tools)
         {
-            var b = ButtonOf(""); b.Style = Glass.Style("ToolTile"); b.Padding = new(1, 5, 1, 5); b.Margin=new(3);
+            var b = ButtonOf(""); b.Style = Glass.Style("ToolTile"); b.Padding = new(1, 5, 1, 5); b.Margin = new(3);
             var p = new StackPanel { Height = 46 };
             var symbol = Icon(t.Kind);
             p.Children.Add(symbol); var caption = Text(t.Label, 11); caption.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(caption);
@@ -150,7 +154,7 @@ internal sealed class ToolsPanel : Border
         }
         options.Children.Add(tiles);
         var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + target.Selected.Key);
-        if(target.Selected!=null){settings.Background=Glass.Brush("Choice");Glass.SetIcon(settings,Geometry.Parse("M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12"));}
+        if (target.Selected != null) { settings.Background = Glass.Brush("Choice"); Glass.SetIcon(settings, Geometry.Parse("M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12")); }
         settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => Details();
         options.Children.Add(settings);
         if (target.Map.Items.Count > 0)
@@ -266,7 +270,7 @@ internal sealed class ToolsPanel : Border
         var t = tools.First(x => x.Kind == n.Tool);
         title.Text = t.Label;
         var back = ButtonOf("‹  Công cụ"); back.Click += (_, _) => { inspecting = false; Palette(); };
-        var del = ButtonOf("Xóa nút"); del.Background=Ink("#35F27795"); del.Foreground = Ink("#FFAFB4"); del.Click += (_, _) => target.Remove();
+        var del = ButtonOf("Xóa nút"); del.Background = Ink("#35F27795"); del.Foreground = Ink("#FFAFB4"); del.Click += (_, _) => target.Remove();
         options.Children.Add(Pair(back, del)); Explain(t.Help);
         var map = target.Map;
         if (n.Tool == "WASD")
@@ -300,7 +304,7 @@ internal sealed class ToolsPanel : Border
             {
                 int number = layer;
                 var button = ButtonOf(layer == 0 ? "Gốc" : "Lớp " + layer);
-                if (n.Layer==number) button.Background=Glass.Brush("Choice");
+                if (n.Layer == number) button.Background = Glass.Brush("Choice");
                 button.Click += (_, _) =>
                 {
                     try { map.ToLayer(map.Nodes.IndexOf(target.Selected!), number); target.Change(); Details(); }

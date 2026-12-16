@@ -429,7 +429,7 @@ public partial class MainWindow : Window
     void RenameMap(object sender, RoutedEventArgs e)
     {
         var input = new TextBox { Text = prefs.Selected, MaxLength = 45, Padding = new Thickness(10), FontSize = 15 };
-        var dialog = new GlassDialog("Đổi tên bộ phím","Tên hiển thị trong danh sách bộ phím","Lưu tên",input){Owner=this};
+        var dialog = new GlassDialog("Đổi tên bộ phím", "Tên hiển thị trong danh sách bộ phím", "Lưu tên", input) { Owner = this };
         if (dialog.ShowDialog() != true) return;
         string name = input.Text.Trim();
         if (name == prefs.Selected) return;

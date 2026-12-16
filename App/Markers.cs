@@ -10,20 +10,20 @@ internal sealed partial class Surface
     static readonly Brush Dark = Tint("#D34C5A80", "#D114203D", "#D02C445E");
     static readonly Brush Active = Tint("#F05FCBBF", "#ED24657A", "#F03D8F98");
     static readonly Brush Ring = Tint("#8C586F98", "#95142543", "#AD244968");
-    static readonly Pen Rim = Outline(Tint("#F2EDFCFF", "#86ABC8FF", "#B3A5E9FF"),1.25);
-    static readonly Pen SelectedRim = Outline(Mint,2);
-    static readonly Pen ReflectionLine = Outline(Ink("#5AE1FFFF"),1);
+    static readonly Pen Rim = Outline(Tint("#F2EDFCFF", "#86ABC8FF", "#B3A5E9FF"), 1.25);
+    static readonly Pen SelectedRim = Outline(Mint, 2);
+    static readonly Pen ReflectionLine = Outline(Ink("#5AE1FFFF"), 1);
     static readonly Brush KeyShadow = Ink("#3D081020");
-    static Brush Tint(string top,string center,string bottom)
+    static Brush Tint(string top, string center, string bottom)
     {
-        var paint = new LinearGradientBrush {StartPoint=new(.44,0),EndPoint=new(.56,1)};
-        void Stop(string value,double position)=>paint.GradientStops.Add(new((Color)ColorConverter.ConvertFromString(value),position));
-        Stop(top,0);Stop(center,.48);Stop(bottom,1);
-        paint.Freeze();return paint;
+        var paint = new LinearGradientBrush { StartPoint = new(.44, 0), EndPoint = new(.56, 1) };
+        void Stop(string value, double position) => paint.GradientStops.Add(new((Color)ColorConverter.ConvertFromString(value), position));
+        Stop(top, 0); Stop(center, .48); Stop(bottom, 1);
+        paint.Freeze(); return paint;
     }
-    static Pen Outline(Brush brush,double width)
+    static Pen Outline(Brush brush, double width)
     {
-        var pen=new Pen(brush,width);pen.Freeze();return pen;
+        var pen = new Pen(brush, width); pen.Freeze(); return pen;
     }
     static readonly Typeface Face = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
     internal static Brush Ink(string hex) { var v = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); v.Freeze(); return v; }
@@ -67,12 +67,12 @@ internal sealed partial class Surface
             string caption = Caption(key);
             var w = Math.Max(size, caption.Length * 7 + 16);
             var rect = new Rect(pt.X - w / 2d, pt.Y - size / 2d, w, size);
-            bool down=held.Contains(key);
-            var shadow=rect; shadow.Offset(0,2);
-            double radius=size*.5;
-            g.DrawRoundedRectangle(KeyShadow,null,shadow,radius,radius);
-            g.DrawRoundedRectangle(down ? Active : Dark, selectedKey || down ? SelectedRim : Rim, rect, radius,radius);
-            g.DrawLine(ReflectionLine,new Point(pt.X-w*.14,rect.Top+2),new Point(pt.X+w*.14,rect.Top+2));
+            bool down = held.Contains(key);
+            var shadow = rect; shadow.Offset(0, 2);
+            double radius = size * .5;
+            g.DrawRoundedRectangle(KeyShadow, null, shadow, radius, radius);
+            g.DrawRoundedRectangle(down ? Active : Dark, selectedKey || down ? SelectedRim : Rim, rect, radius, radius);
+            g.DrawLine(ReflectionLine, new Point(pt.X - w * .14, rect.Top + 2), new Point(pt.X + w * .14, rect.Top + 2));
             Text(caption, pt, 13, Brushes.White);
         }
         badges.Clear();

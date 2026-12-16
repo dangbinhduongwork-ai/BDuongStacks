@@ -94,9 +94,9 @@ internal partial class Overlay
         tools.Saved += () => ClosePanel(true);
         tools.Cancelled += () => ClosePanel(false);
         var root = new DockPanel { Background = Glass.Brush("Pane") };
-        tools.Margin=new Thickness(10,2,10,10);
+        tools.Margin = new Thickness(10, 2, 10, 10);
         var head = new TextBlock { Text = "Bộ phím", FontWeight = FontWeights.SemiBold, FontSize = 15, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
-        var close = new Button { Content = "×", Width = 32, Height = 32, Padding = new Thickness(0), FontSize = 17, ToolTip="Lưu và đóng" };
+        var close = new Button { Content = "×", Width = 32, Height = 32, Padding = new Thickness(0), FontSize = 17, ToolTip = "Lưu và đóng" };
         close.Click += (_, _) => ClosePanel(true);
         var bar = new DockPanel { Margin = new(19, 9, 12, 8), Height = 34 };
         DockPanel.SetDock(close, Dock.Right); bar.Children.Add(close); bar.Children.Add(head);
