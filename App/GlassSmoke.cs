@@ -193,6 +193,32 @@ internal static class GlassSmoke
         editor.Load(original, true);
     }
 
+    internal static void PlayerCaption(string folder)
+    {
+        var player = new PlayerWindow(() => { })
+        {
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -5000,
+            Top = -5000
+        };
+        try
+        {
+            player.Show();
+            player.UpdateStats(114, "Dữ liệu thử", "direct3d11", 0);
+            player.UpdateLayout();
+            CheckButtons(player.Caption);
+            Capture(player.Caption, Path.Combine(folder, "player.png"));
+            player.Width = 360;
+            player.UpdateLayout();
+            if (player.Rate.ActualWidth < 30 || player.MaxButton.ActualWidth < 28)
+                throw new InvalidOperationException("Narrow video caption");
+            Capture(player.Caption, Path.Combine(folder, "player-small.png"));
+        }
+        finally { player.Finish(); }
+    }
+
     internal static void Capture(FrameworkElement root, string file)
     {
         var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);

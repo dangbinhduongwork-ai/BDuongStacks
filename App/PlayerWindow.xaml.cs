@@ -46,6 +46,7 @@ internal partial class PlayerWindow : Window
         Closing += (_, e) => { if (!ending) { e.Cancel = true; stop(); } };
         StateChanged += (_, _) => MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
         Stage.SizeChanged += (_, _) => ArrangeVideo();
+        Caption.SizeChanged += (_, _) => Details.Visibility = Caption.ActualWidth < 455 ? Visibility.Collapsed : Visibility.Visible;
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(() => ArrangeVideo());
     }
 

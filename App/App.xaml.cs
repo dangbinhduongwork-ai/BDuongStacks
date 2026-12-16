@@ -27,6 +27,7 @@ public partial class App : Application
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             await window.ExerciseTitleBar();
             await GlassSmoke.Check(target);
+            GlassSmoke.PlayerCaption(target);
             for (int i = 0; i < 7; i++)
             {
                 window.Nav.SelectedIndex = i < 5 ? i : 2;
