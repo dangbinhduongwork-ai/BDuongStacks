@@ -1,4 +1,4 @@
-# Bàn giao v0.1.0 Preview · 16/12/2026
+# Bàn giao v0.2.0 Preview · 16/12/2026
 
 Đọc cùng README, ARCHITECTURE, RELEASE và AGENTS. Repo dangbinhduongwork-ai/BDuongStacks, nhánh main. Mọi thay đổi có ý nghĩa nên có commit riêng. Chủ dự án muốn phần mềm Windows tiếng Việt có thể phát hành, ưu tiên 120 FPS thích nghi, chỉnh bộ phím ngay trên hình và tài liệu đủ để AI khác tiếp quản.
 
@@ -9,11 +9,17 @@
 - Kênh control riêng, WASD, chuột tương đối, nút chạm đồng thời, kéo thả, nhiều cấu hình cục bộ, JSON, nhập một phần BlueStacks và QtScrcpy. Có chế độ điều khiển scrcpy gốc dự phòng.
 - Gói tự chạy và trình cài cá nhân. Quy trình phát hành có kiểm tra digest và chống dùng lại tag. Không ký số bản thử nghiệm.
 
+## Thay đổi trong 0.2.0
+
+- Nền Windows có kính mờ theo khả năng compositor, độ trong chỉnh riêng trong Hình và tiếng. Tab trên, thanh công cụ phải khi chiếu, editor dùng chung 12 loại điều khiển. Bộ phím 0.1 giữ mặc định cho các trường mới.
+- Ctrl + Shift + A hoặc F2 sửa trực tiếp. Ctrl + Shift + Q đổi bộ. Chuột phải mở thuộc tính, Delete xóa. Chỉnh tọa độ, hướng, bán kính, số lần và thời gian. Lịch sử 60 mốc cho mỗi lần nạp. Chỉ lưu trễ 260 ms khi tương tác liên tục, ghi ngay trước đổi thiết bị và khi đóng.
+- Các cử chỉ dựa trên con trỏ mô phỏng bằng chạm, cần kiểm tra trực tiếp trong ứng dụng đích. Không hỗ trợ đầy đủ toàn bộ định dạng CFG, không giả lập cảm biến hay máy ảo. Hiệu ứng kính thực tế phụ thuộc hệ điều hành.
+
 ## Phạm vi kiểm thử
 
 - Windows 10 x64, i7-10700F, RTX 3060, khoảng 32 GB, màn hình 1920 × 1080 165 Hz, SDK 10.0.404.
-- dotnet build -c Release, dotnet run --project Tests -c Release, scripts/smoke.ps1, scripts/integration.ps1, scripts/package.ps1. 110 xác nhận logic. Smoke kết xuất 5 trang không mở hồ sơ cá nhân, chỉnh FPS và phím, kiểm tra biểu đồ và phiên bản engine.
-- Integration dùng luồng tổng hợp H.264 480 × 240 qua scrcpy Windows thật, D3D11VA, thử gửi WASD cùng phím chạm qua socket, dừng chủ động và ngắt video. Đã phát hiện và sửa lỗi kích hoạt overlay trước Show, lỗi alpha 0 làm lọt chuột và xung đột ghi log của test. Fixture không phải Android, không chạy server Java trên điện thoại.
+- dotnet build -c Release, dotnet run --project Tests -c Release, scripts/smoke.ps1, scripts/integration.ps1, scripts/package.ps1. 146 xác nhận logic. Smoke kết xuất 5 trang không mở hồ sơ cá nhân, chỉnh FPS và phím, kiểm tra biểu đồ và phiên bản engine.
+- Integration dùng luồng tổng hợp H.264 480 × 240 qua scrcpy Windows thật, D3D11VA, thử gửi WASD cùng phím chạm qua socket, mở bảng live, lưu, hoàn nguyên, chuyển bộ, dừng chủ động và ngắt video. Đã phát hiện và sửa lỗi kích hoạt overlay trước Show, lỗi alpha 0 làm lọt chuột và xung đột ghi log của test. Fixture không phải Android, không chạy server Java trên điện thoại.
 - Chưa có điện thoại USB online khi phát triển. Chưa xác minh FPS 120, độ trễ, đồng bộ tiếng, nhiệt kéo dài, xử lý cảm ứng theo từng OEM, Wi-Fi thực, ghi MKV và ảnh trên máy thật. Chưa so hiệu năng trực tiếp với DarkStacks. Mức 144–240 chỉ là tùy chọn thử nghiệm.
 - Ảnh trong docs/images do smoke tạo khi không có thiết bị. Không đưa dữ liệu điện thoại của người dùng lên Git.
 

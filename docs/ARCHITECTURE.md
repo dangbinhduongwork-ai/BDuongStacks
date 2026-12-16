@@ -17,3 +17,10 @@ Mục tiêu của chủ dự án là một ứng dụng Windows tiếng Việt c
 ## Ranh giới bảo trì
 
 Khi đổi scrcpy kiểm tra lại server version, handshake, loại packet, byte order, log và kích thước ảnh. Không gộp chỉ số FPS hay độ trễ của các giai đoạn khác nhau. Chưa đo độ trễ bấm đến phản hồi trên máy thật. Không lưu log phím hay tải ảnh lên mạng. Giữ tính năng core chạy offline.
+
+## Giao diện 0.2.0
+
+- Glass.cs chọn DWM Acrylic trên Windows 11, blur hệ thống khi khả dụng trên Windows 10, nền tối dự phòng. Không bật blur trên video. MainWindow chứa giao diện tab và mức trong suốt. Surface không dùng nền alpha 0 cho hit test.
+- ToolsPanel.cs là bảng thả chung, có Attach và Detach. LivePanel.cs mở cửa sổ WPF có owner là Overlay. Khi đóng phiên, đóng cả bảng và nhả chạm. Ctrl + Shift + Q thay prefs.Selected, gọi Load và xóa lịch sử của bộ cũ.
+- Surface.cs xử lý chọn, kéo, gán, lưu mốc, hoàn nguyên và 60 bước undo. Markers.cs vẽ trực tiếp trên DrawingContext. Preview chỉ vẽ chỉ thị tiếp điểm, tuyệt đối không gọi transport.
+- Core/Gestures.cs nhận thời gian từ DispatcherTimer ưu tiên input. Chạm lặp 2–20 lần, khoảng 40–1500 ms. Release xóa cả cử chỉ chờ. Không dùng timer ở nền khi cửa sổ mất focus. D-pad nhận 4 phím theo thứ tự lên, trái, xuống, phải. Tọa độ và khoảng cách chuẩn hóa theo tỉ lệ ảnh.
