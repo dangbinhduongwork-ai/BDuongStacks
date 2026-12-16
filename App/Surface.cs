@@ -20,6 +20,7 @@ internal sealed partial class Surface : Canvas
         if (Editing || Preview) return;
         Release(); Typing = !Typing; Redraw();
     }
+    internal TurnSummary? LastTurn { get; set; }
     internal bool Locked { get; private set; }
     internal bool Labels = true;
     internal bool FpsGame { get; set; }

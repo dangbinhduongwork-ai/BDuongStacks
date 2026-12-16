@@ -354,6 +354,7 @@ internal static class Program
             MouseEdge(MouseButton.Left, false);
             Route(Key.F1, true);
             if (surface.Locked || surface.Engine.Count != 1 || !surface.ShowLabels || !overlay.Busy) throw new Exception("Unlock lost movement or labels");
+            if (surface.LastTurn is not { Counts: 12, Usable: false }) throw new Exception("Manual F1 totals");
             Route(Key.W, false);
             await Task.Delay(180);
             var aimPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(beforeAim).ToArray();
@@ -373,6 +374,7 @@ internal static class Program
             Keyboard.ClearFocus();
             if (overlay.HasInputFocus || surface.Locked || surface.Engine.Count != 0 || overlay.Busy)
                 throw new Exception("Blur left controls active");
+            if (surface.LastTurn != null) throw new Exception("Focus loss saved a partial turn");
             overlay.RelativeMotion(1, 0);
             await Task.Delay(150);
             var blurPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(startBlur).ToArray();
@@ -384,6 +386,12 @@ internal static class Program
                 throw new Exception("Pending movement or stuck IDs after blur " + blurPackets.Length);
             Console.WriteLine("PASS · direction change, keyboard and mouse action ordering, four exact releases on blur");
             await FocusPlayback();
+            Route(Key.F1, true);
+            for (int i = 0; i < 100; i++) overlay.RelativeMotion(2, 0);
+            Route(Key.F1, true);
+            if (surface.LastTurn is not { Counts: 200, Usable: true } || surface.Engine.Count != 0 || surface.Locked)
+                throw new Exception("Incomplete calibration at immediate F1 unlock");
+            Console.WriteLine("PASS · manual F1 captures all 100 pending packets, blur cancels the previous trial");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);

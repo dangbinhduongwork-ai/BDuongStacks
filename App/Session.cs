@@ -237,7 +237,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     StopProbe();
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
-                    if (size != $"{tw} × {th}") overlay?.ResetStudy();
+                    if (size != $"{tw} × {th}") { overlay?.ResetStudy(); overlay?.ClearTurn(); }
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     latest = null;
@@ -354,7 +354,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (journal != null && visible)
                     {
                         int refresh = MonitorRate.Read(displayWindow);
-                        if (rateMonitor != refresh || active != ratePackage) overlay?.ResetStudy();
+                        if (rateMonitor != refresh || active != ratePackage) { overlay?.ResetStudy(); overlay?.ClearTurn(); }
                         rateMonitor = refresh;
                         journal.Observe(active, rateMonitor);
                         if (active != ratePackage)

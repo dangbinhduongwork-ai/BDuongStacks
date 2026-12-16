@@ -44,6 +44,28 @@ internal partial class Overlay : Window
     MotionWorker? worker;
     internal Func<MouseSetup, int, int>? SelectRate;
     MouseSetup? setup;
+    TurnMeter? turn;
+    bool modified;
+    long clippedAtLock;
+    internal void ClearTurn() { turn = null; surface.LastTurn = null; }
+    void ToggleMeasuredLook()
+    {
+        if (surface.Locked && !surface.Suspended && HasInputFocus && turn != null && setup != null)
+        {
+            // On manual unlock only, account for unapplied movement before lifting.
+            if (motionStart != 0 || frames.HasTail)
+            {
+                batching = true; batchLength = 0;
+                long start;
+                try { start = DrainLook(); }
+                finally { batching = false; }
+                SendBatch(start);
+            }
+            surface.LastTurn = surface.Engine.ClippedSweeps == clippedAtLock ?
+                turn.Finish(setup, InputStats()) : null;
+        }
+        surface.ToggleLook();
+    }
     long previousRaw, activeTicks, rawIntervals;
     long lastDispatch, dispatchTicks, intervals;
     int DispatchHz => intervals < 100 || dispatchTicks <= 0 ? 0 :
@@ -206,7 +228,7 @@ internal partial class Overlay : Window
         if (e.Key == Key.Q && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) { NextProfile(); e.Handled = true; return; }
         switch (e.Key)
         {
-            case Key.F1: surface.ToggleLook(); break;
+            case Key.F1: ToggleMeasuredLook(); break;
             case Key.F2: TogglePanel(); break;
             case Key.H when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift):
             case Key.F3: hidden = !hidden; surface.Labels = !hidden; surface.Redraw(); until = DateTime.MinValue; break;
@@ -239,6 +261,7 @@ internal partial class Overlay : Window
         bool on = surface.Locked;
         clock?.Dispose(); clock = null;
         worker?.Dispose(); worker = null;
+        turn = null;
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
         if (clipped) { Unclip(0); clipped = false; }
@@ -258,6 +281,10 @@ internal partial class Overlay : Window
             }
             if (ok && Confine())
             {
+                surface.LastTurn = null;
+                turn = new();
+                modified = surface.Engine.ModifiedLook;
+                clippedAtLock = surface.Engine.ClippedSweeps;
                 if (config.Worker) worker = new(frames);
                 clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail) { OnDispatch = MeasureUi };
                 if (rate != config.ResolveHz(videoRate)) Notify($"Auto theo lịch sử game · chuột {rate} Hz");
@@ -312,6 +339,7 @@ internal partial class Overlay : Window
                 !(surface.Engine.Uses("WASD") && surface.Map.Pad.Contains(key)))
                 motion = DrainLook();
             surface.Engine.Key(key, down);
+            modified = surface.Engine.ModifiedLook;
             if (down && key == surface.Map.Fps.DpiKey)
                 Notify($"Bù DPI · {surface.Engine.EffectiveDpi}");
         }
@@ -385,6 +413,7 @@ internal partial class Overlay : Window
         if (dx == 0 && dy == 0) return;
         long now = Stopwatch.GetTimestamp();
         burst++;
+        turn?.Add(dx, dy, modified);
         if (previousRaw > 0 && now > previousRaw && now - previousRaw <= Stopwatch.Frequency / 40)
         {
             rawIntervals++;
