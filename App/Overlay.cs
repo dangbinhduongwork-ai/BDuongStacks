@@ -88,7 +88,7 @@ internal partial class Overlay : Window
         };
         surface.Send += c =>
         {
-            if (width <= 0) return;
+            if (width <= 0 || c.Action != 1 && !HasInputFocus) return;
             if (!batching) { link.Queue(c.Packet(width, height)); return; }
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;
@@ -116,7 +116,7 @@ internal partial class Overlay : Window
         if (ending || width == 0) return;
         if (!GetClientRect(video, out var r) || IsIconic(video)) { if (surface.Locked) surface.Release(); return; }
         XY p = new();
-        if (!ClientToScreen(video, ref p)) return;
+        if (!ClientToScreen(video, ref p)) { if (surface.Locked) surface.Release(); return; }
         int w = r.R, h = r.B;
         if (w <= 0 || h <= 0) return;
         if (!stretch)

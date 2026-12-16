@@ -142,7 +142,7 @@ internal sealed partial class Surface : Canvas
     internal void Add(string key, double x = .5, double y = .5, string tool = "Tap")
     {
         if (!Editing) return;
-        if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Has))) { Note?.Invoke("Phím đã dùng. Đổi phím cũ trước."); return; }
+        if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Uses))) { Note?.Invoke("Phím đã dùng. Đổi phím cũ trước."); return; }
         if (Map.Nodes.Count >= 64) { Note?.Invoke("Tối đa 64 nút."); return; }
         picking = false;
         GestureTarget[]? points = tool is "Drag" or "Sequence"
@@ -171,6 +171,7 @@ internal sealed partial class Surface : Canvas
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
         Focus(); var pos = e.GetPosition(this); e.Handled = true;
+        if (!Editing && !IsKeyboardFocused) return;
         if (Editing)
         {
             if (picking)
@@ -229,6 +230,7 @@ internal sealed partial class Surface : Canvas
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
+        if (!Editing && !IsKeyboardFocused) return;
         string name = e.Delta > 0 ? "WheelUp" : "WheelDown";
         if (Editing && Selected is { Key: "WASD" })
         {

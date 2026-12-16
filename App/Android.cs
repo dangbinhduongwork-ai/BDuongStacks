@@ -164,7 +164,7 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
     async Task ReadLoop(NetworkStream stream)
     {
         var buffer = new byte[256];
-        try { while (await stream.ReadAsync(buffer, life.Token) > 0) { } }
+        try { while (await stream.ReadAsync(buffer, life.Token).ConfigureAwait(false) > 0) { } }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
         Fail("Đã mất kênh cảm ứng.");
     }
@@ -172,15 +172,17 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
     {
         try
         {
-            await foreach (var b in frames.Reader.ReadAllAsync(life.Token))
-                await stream.WriteAsync(b, life.Token);
+            await foreach (var b in frames.Reader.ReadAllAsync(life.Token).ConfigureAwait(false))
+                await stream.WriteAsync(b, life.Token).ConfigureAwait(false);
         }
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException)
         { Fail("Không gửi được thao tác chạm."); }
     }
     public void Queue(byte[] data)
     {
-        if (!frames.Writer.TryWrite(data)) Fail("Kênh cảm ứng bị nghẽn.");
+        // Signal overload before filling the channel so teardown can enqueue all ten UPs.
+        if (Volatile.Read(ref failed) != 0 && data is not [2, 1, ..]) return;
+        if (!frames.Writer.TryWrite(data) || frames.Reader.Count >= 240) Fail("Kênh cảm ứng bị nghẽn.");
     }
     public async ValueTask DisposeAsync()
     {
