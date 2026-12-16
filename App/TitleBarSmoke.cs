@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Shell;
 using System.Windows.Threading;
 
@@ -26,6 +27,7 @@ public partial class MainWindow
             Check(WindowChrome.GetIsHitTestVisibleInChrome(UpdateButton), "Update swallowed by caption");
             Check(WindowChrome.GetIsHitTestVisibleInChrome(MaxButton), "Window controls swallowed by caption");
 
+            var targets = new List<DropShape>();
             for (int i = 0; i < Nav.Items.Count; i++)
             {
                 Nav.SelectedIndex = i;
@@ -36,7 +38,9 @@ public partial class MainWindow
                       Math.Abs(tab.ActualWidth - TabLens.Shape.Width) < 1.1, "Wrong tab highlight");
                 Check(Pages.Children[i].Visibility == Visibility.Visible, "Wrong page");
                 CheckHit(tab);
+                targets.Add(TabLens.Shape);
             }
+            CheckFlow(targets);
             TabLens.Reflect(new Point(TabLens.Shape.Center, 5));
             Check(TabLens.LightStrength > 0, "Missing reflection");
             TabLens.Reflect(new Point(-1, 0));
@@ -67,6 +71,36 @@ public partial class MainWindow
         void Check(bool valid, string message)
         {
             if (!valid) throw new InvalidOperationException($"{message} at {ActualWidth} DIP");
+        }
+        void CheckFlow(List<DropShape> tabs)
+        {
+            Check(!TabLens.IsHitTestVisible, "Drop intercepts clicks");
+            foreach (var start in tabs)
+                foreach (var end in tabs)
+                {
+                    if (start == end) continue;
+                    var middle = start.Towards(end, .43);
+                    Check(middle.Width > Math.Max(start.Width, end.Width) && middle.Neck > 8 &&
+                        Math.Sign(middle.Flow) == Math.Sign(end.Center - start.Center), "No liquid bridge");
+                    for (int step = 0; step <= 64; step++)
+                    {
+                        var s = start.Towards(end, step / 64d);
+                        Check(s.Left >= -2 && s.Right <= TabTrack.ActualWidth + 2 &&
+                            s.Width is > 40 and < 270 && s.Neck is >= 0 and < 14, "Invalid contour");
+                    }
+                }
+            // Seek the actual WPF clocks without sleeping or depending on the display refresh rate.
+            var origin = tabs[^1];
+            var move = TabLens.MoveTo(tabs[0], true)!;
+            move.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(158), TimeSeekOrigin.BeginTime);
+            var interrupted = TabLens.Shape;
+            Check(interrupted.Neck > 6, "No animation");
+            var turn = TabLens.MoveTo(origin, true)!;
+            Check(TabLens.Shape == interrupted, "Jump when reversing direction");
+            turn.Controller!.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(510), TimeSeekOrigin.BeginTime);
+            Check(TabLens.Shape == origin, "Drop did not settle");
+            TabLens.MoveTo(tabs[1], true);
+            Check(TabLens.MoveTo(origin, false) == null && TabLens.Shape == origin, "Resize or reduced motion did not snap");
         }
         void CheckHit(FrameworkElement e)
         {
