@@ -736,29 +736,29 @@ Check(inGame.Observe(new(119, 0), 35, TimeSpan.FromMinutes(1), 120) == null, "di
 for (int i = 0; i < 15; i++) inGame.Observe(new(120, 0), 45, TimeSpan.FromMinutes(1), 120);
 Check(!inGame.DeferRestart(true, true, 120) && inGame.ThermalLimit, "thermal response takes priority over F1");
 foreach (int hz in new[] { 2000, 4000, 8000 })
-foreach (int fpsCap in new[] { 60, 90, 120 })
-{
-    List<Contact> motionPoints = [];
-    var capture = new TouchEngine(new Layout { Nodes = [new("Look",.5,.5)] }, motionPoints.Add);
-    capture.PreparePlayback();
-    var input = new LookFrames(fpsCap);
-    int totalX = 0, totalY = 0, flushes = 0;
-    bool accurate = true;
-    for(int sample = 1; sample <= hz; sample++)
+    foreach (int fpsCap in new[] { 60, 90, 120 })
     {
-        int x = (sample-1)/(hz/20)%2 == 0 ? 1 : -1;
-        int y = sample % 4 == 0 ? x : 0;
-        input.Add(x,y);
-        totalX += x; totalY += y;
-        if (sample*fpsCap/hz == (sample-1)*fpsCap/hz) continue;
-        int before = motionPoints.Count;
-        input.Flush(capture); flushes++;
-        accurate &= motionPoints.Count - before <= 9 &&
-            Math.Abs(motionPoints[^1].X - (.5 + totalX/1920d))<1e-8 &&
-            Math.Abs(motionPoints[^1].Y - (.5 + totalY/1080d))<1e-8;
+        List<Contact> motionPoints = [];
+        var capture = new TouchEngine(new Layout { Nodes = [new("Look", .5, .5)] }, motionPoints.Add);
+        capture.PreparePlayback();
+        var input = new LookFrames(fpsCap);
+        int totalX = 0, totalY = 0, flushes = 0;
+        bool accurate = true;
+        for (int sample = 1; sample <= hz; sample++)
+        {
+            int x = (sample - 1) / (hz / 20) % 2 == 0 ? 1 : -1;
+            int y = sample % 4 == 0 ? x : 0;
+            input.Add(x, y);
+            totalX += x; totalY += y;
+            if (sample * fpsCap / hz == (sample - 1) * fpsCap / hz) continue;
+            int before = motionPoints.Count;
+            input.Flush(capture); flushes++;
+            accurate &= motionPoints.Count - before <= 9 &&
+                Math.Abs(motionPoints[^1].X - (.5 + totalX / 1920d)) < 1e-8 &&
+                Math.Abs(motionPoints[^1].Y - (.5 + totalY / 1080d)) < 1e-8;
+        }
+        capture.Release();
+        Check(accurate && flushes == fpsCap && motionPoints.Count(c => c.Action == 1) == 1,
+            $"fast polling preserves both axes at {hz} Hz / {fpsCap} FPS");
     }
-    capture.Release();
-    Check(accurate && flushes == fpsCap && motionPoints.Count(c => c.Action == 1) == 1,
-        $"fast polling preserves both axes at {hz} Hz / {fpsCap} FPS");
-}
 Console.WriteLine($"PASS · {checks} assertions");

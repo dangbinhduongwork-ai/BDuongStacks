@@ -27,7 +27,7 @@ internal sealed class UpdateChecks : HttpMessageHandler
             {
                 var partial = new ByteArrayContent(data[(int)from..]);
                 partial.Headers.ContentRange = new System.Net.Http.Headers.ContentRangeHeaderValue(
-                    badRange ? from-1 : from, data.Length-1, data.Length);
+                    badRange ? from - 1 : from, data.Length - 1, data.Length);
                 return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.PartialContent) { Content = partial });
             }
         }
@@ -74,23 +74,23 @@ internal sealed class UpdateChecks : HttpMessageHandler
             string zip = Path.Combine(dir.FullName, r.Asset(true));
             feed.files[r.Asset(true)] = payload;
             feed.interrupt = true;
-            await updates.DownloadTrusted(r,true,zip,null,key,default);
+            await updates.DownloadTrusted(r, true, zip, null, key, default);
             check(feed.resumed == 4 && File.ReadAllBytes(zip).SequenceEqual(payload), "resume network interruption from first missing byte");
             File.Delete(zip);
-            string part = zip+"."+hash+".part";
-            File.WriteAllBytes(part,payload[..3]);
+            string part = zip + "." + hash + ".part";
+            File.WriteAllBytes(part, payload[..3]);
             feed.ignoreRange = true;
-            await updates.DownloadTrusted(r,true,zip,null,key,default);
-            check(feed.resumed==3 && File.ReadAllBytes(zip).SequenceEqual(payload), "restart on a full 200 response to Range");
+            await updates.DownloadTrusted(r, true, zip, null, key, default);
+            check(feed.resumed == 3 && File.ReadAllBytes(zip).SequenceEqual(payload), "restart on a full 200 response to Range");
             File.Delete(zip);
             feed.ignoreRange = false; feed.badRange = true;
-            File.WriteAllBytes(part,payload[..4]);
-            try { await updates.DownloadTrusted(r,true,zip,null,key,default); throw new Exception("accepted mismatched range"); }
-            catch(InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "invalid resume offset rejected"); }
+            File.WriteAllBytes(part, payload[..4]);
+            try { await updates.DownloadTrusted(r, true, zip, null, key, default); throw new Exception("accepted mismatched range"); }
+            catch (InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "invalid resume offset rejected"); }
             feed.badRange = false;
-            File.WriteAllBytes(part,[0,1,2]);
-            try { await updates.DownloadTrusted(r,true,zip,null,key,default); throw new Exception("accepted damaged prefix"); }
-            catch(InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "signed digest covers resumed prefix"); }
+            File.WriteAllBytes(part, [0, 1, 2]);
+            try { await updates.DownloadTrusted(r, true, zip, null, key, default); throw new Exception("accepted damaged prefix"); }
+            catch (InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "signed digest covers resumed prefix"); }
             try { new ReleaseInfo(new(9, 0, 0)).VerifyManifest(sums, signature, false, key); throw new Exception("wrong release"); }
             catch (InvalidDataException) { check(true, "signature bound to version"); }
         }
