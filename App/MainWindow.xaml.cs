@@ -32,15 +32,15 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
-        saveTimer.Tick+=(_,_)=>Save();
-        SourceInitialized+=(_,_)=>Glass.Enable(this);
-        StateChanged+=(_,_)=>Shell.Margin=WindowState==WindowState.Maximized?new Thickness(8):new Thickness(0);
-        Scroll.SizeChanged+=(_,_)=>MapPage.Height=Math.Max(348,Scroll.ActualHeight-2);
-        Editor.Preview=true;
+        saveTimer.Tick += (_, _) => Save();
+        SourceInitialized += (_, _) => Glass.Enable(this);
+        StateChanged += (_, _) => Shell.Margin = WindowState == WindowState.Maximized ? new Thickness(8) : new Thickness(0);
+        Scroll.SizeChanged += (_, _) => MapPage.Height = Math.Max(348, Scroll.ActualHeight - 2);
+        Editor.Preview = true;
         Palette.Attach(Editor);
-        Palette.Saved+=()=>{Save();MapTip.Text="Đã lưu bộ phím.";};
-        Palette.Cancelled+=()=>MapTip.Text="Đã hoàn nguyên về lần lưu gần nhất.";
-        PreviewKeyDown+=MainShortcut;
+        Palette.Saved += () => { Save(); MapTip.Text = "Đã lưu bộ phím."; };
+        Palette.Cancelled += () => MapTip.Text = "Đã hoàn nguyên về lần lưu gần nhất.";
+        PreviewKeyDown += MainShortcut;
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
@@ -54,34 +54,34 @@ public partial class MainWindow : Window
         timer.Tick += async (_, _) => await RefreshList(false);
         Closing += (_, e) =>
         {
-            if(saveTimer.IsEnabled)Save();
+            if (saveTimer.IsEnabled) Save();
             closing = true;
             timer.Stop();
             life.Cancel(); probe?.Cancel();
             if (session != null) { e.Cancel = true; session.Stop(); }
         };
     }
-    void Min(object sender,RoutedEventArgs e)=>WindowState=WindowState.Minimized;
-    void Max(object sender,RoutedEventArgs e)=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
-    void ExitApp(object sender,RoutedEventArgs e)=>Close();
+    void Min(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    void Max(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    void ExitApp(object sender, RoutedEventArgs e) => Close();
     void MainShortcut(object sender, KeyEventArgs e)
     {
-        if(e.IsRepeat || session!=null || Keyboard.Modifiers!=(ModifierKeys.Control|ModifierKeys.Shift))return;
-        if(e.Key==Key.A){Nav.SelectedIndex=2;Editor.Focus();e.Handled=true;}
-        if(e.Key==Key.Q){Maps.SelectedIndex=(Maps.SelectedIndex+1)%Math.Max(1,Maps.Items.Count);e.Handled=true;}
+        if (e.IsRepeat || session != null || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift)) return;
+        if (e.Key == Key.A) { Nav.SelectedIndex = 2; Editor.Focus(); e.Handled = true; }
+        if (e.Key == Key.Q) { Maps.SelectedIndex = (Maps.SelectedIndex + 1) % Math.Max(1, Maps.Items.Count); e.Handled = true; }
     }
-    void Manage(object sender,RoutedEventArgs e)
+    void Manage(object sender, RoutedEventArgs e)
     {
-        ManageButton.ContextMenu.PlacementTarget=ManageButton;
-        ManageButton.ContextMenu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
-        ManageButton.ContextMenu.IsOpen=true;
+        ManageButton.ContextMenu.PlacementTarget = ManageButton;
+        ManageButton.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        ManageButton.ContextMenu.IsOpen = true;
     }
-    void CloneMap(object sender,RoutedEventArgs e)=>Insert(Layout.Read(prefs.Active.Export()),prefs.Selected+" · bản sao");
+    void CloneMap(object sender, RoutedEventArgs e) => Insert(Layout.Read(prefs.Active.Export()), prefs.Selected + " · bản sao");
     void PageChanged(object sender, SelectionChangedEventArgs e)
     {
         if (Nav.SelectedIndex < 0) return;
         int index = Nav.SelectedIndex;
-        TitleText.Text = index==2?"Trình chỉnh sửa điều khiển":titles[index]; Subtitle.Text = descriptions[index];
+        TitleText.Text = index == 2 ? "Trình chỉnh sửa điều khiển" : titles[index]; Subtitle.Text = descriptions[index];
         for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
     }
@@ -92,10 +92,10 @@ public partial class MainWindow : Window
         if (Log.Text.Length > 12000) Log.Text = Log.Text[^8000..];
         Log.ScrollToEnd();
     }
-    readonly DispatcherTimer saveTimer=new(){Interval=TimeSpan.FromMilliseconds(260)};
+    readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(260) };
     void QueueSave()
     {
-        if(loading||smoke)return;
+        if (loading || smoke) return;
         saveTimer.Stop(); saveTimer.Start();
     }
     void Save()
@@ -108,7 +108,7 @@ public partial class MainWindow : Window
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
     void LoadProfile(string id)
     {
-        if(saveTimer.IsEnabled)Save();
+        if (saveTimer.IsEnabled) Save();
         loading = true;
         serial = id;
         try
@@ -118,6 +118,7 @@ public partial class MainWindow : Window
         }
         catch (Exception e) { Note(e.Message); prefs = new(); }
         var o = prefs.Options;
+        GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
         Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
         Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; Mapped.IsChecked = o.Mapped;
@@ -134,6 +135,19 @@ public partial class MainWindow : Window
         Editor.Load(prefs.Active, true);
         TestButton.Content = "Thử phím";
         loading = old;
+    }
+    void ApplyGlass()
+    {
+        var amount = (int)GlassLevel.Value;
+        GlassValue.Text = amount + "%";
+        Shell.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * (100 - amount) / 100d), 11, 16, 39));
+    }
+    void ChangeGlass(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (loading) return;
+        ApplyGlass();
+        prefs.Options = prefs.Options with { Glass = (int)GlassLevel.Value };
+        QueueSave();
     }
     void Edited(object sender, RoutedEventArgs e)
     {
@@ -348,7 +362,7 @@ public partial class MainWindow : Window
         catch (Exception ex) { Note(ex.Message); }
         finally
         {
-            if(saveTimer.IsEnabled)Save();
+            if (saveTimer.IsEnabled) Save();
             session = null;
             Running(false);
             LoadMap(); Summary();
@@ -428,18 +442,18 @@ public partial class MainWindow : Window
     {
         Nav.SelectedIndex = 1; Fps.SelectedIndex = 5;
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
-        Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX=1.5;Editor.Change();
-        Editor.Place("Zoom",.5,.4);
+        Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX = 1.5; Editor.Change();
+        Editor.Place("Zoom", .5, .4);
         Editor.History(false);
-        if(Editor.Map.Nodes.Any(n=>n.Tool=="Zoom"))throw new InvalidOperationException("Undo");
+        if (Editor.Map.Nodes.Any(n => n.Tool == "Zoom")) throw new InvalidOperationException("Undo");
         Editor.History(true);
-        if(!Editor.Map.Nodes.Any(n=>n.Tool=="Zoom"))throw new InvalidOperationException("Redo");
+        if (!Editor.Map.Nodes.Any(n => n.Tool == "Zoom")) throw new InvalidOperationException("Redo");
         if (prefs.Active.SensitivityX != 1.5 || !prefs.Active.Has("Z")) throw new InvalidOperationException("Map");
         Editor.ShowInspector();
-        foreach(var tool in Layout.Tools)
+        foreach (var tool in Layout.Tools)
         {
-            Editor.Place(tool,.4,.5);
-            if(Editor.Selected?.Tool!=tool)throw new InvalidOperationException("Control: "+tool);
+            Editor.Place(tool, .4, .5);
+            if (Editor.Selected?.Tool != tool) throw new InvalidOperationException("Control: " + tool);
             Editor.ShowInspector();
         }
         Editor.Map.CopyFrom(Layout.Read(Editor.Map.Export()));

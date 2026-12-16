@@ -12,6 +12,7 @@ public record Options
     public bool ScreenOff { get; init; }
     public bool Record { get; init; }
     public bool Stretch { get; init; }
+    public int Glass { get; init; } = 31;
     public bool Mapped { get; init; } = true;
     public int Learned { get; init; }
 }
