@@ -32,6 +32,7 @@ public partial class MainWindow
             Mode = new(true, 8),
             Renderer = "direct3d11",
             ReadyMs = 1290,
+            Input = new(new(125, .1, .3), new(210, .04, .1), new(125, 3, 7) { P99 = 9 }, 120, 12, 1, 125),
             MouseTime = new(50, 1.1, 4),
             KeyTime = new(32, .2, .5),
             QueueTime = new(60, .05, .2),

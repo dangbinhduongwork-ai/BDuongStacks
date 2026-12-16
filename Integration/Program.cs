@@ -81,7 +81,7 @@ internal static class Program
         var session = new Session(device, phone, prefs, () => { }, Console.WriteLine, l =>
         {
             Console.WriteLine($"{l.Size} {l.Stats} {l.Decoder}");
-            if (l is { KeyTime.Count: > 0, MouseTime.Count: > 0, QueueTime.Count: > 0, ResponseTime: null })
+            if (l is { KeyTime.Count: > 0, MouseTime.Count: > 0, QueueTime.Count: > 0, Input: { RawToWrite.Count: > 0, Write.Count: > 0, Ui.Count: > 0, PeakBurst: > 0 }, ResponseTime: null })
                 timed.TrySetResult(true);
             if (l.Stats?.Rendered > 0 && l.Size == "480 × 240" && l.Plan.Fps == 120) done.TrySetResult(true);
             if (l is { Pc.Cpu: >= 0 and <= 100, Usb.ValidProbe: true }) resourceProbe.TrySetResult(l);
@@ -411,7 +411,7 @@ internal static class Program
                 throw new Exception("Unexpected mouse packet order · " + mousePackets.Length);
             Console.WriteLine("PASS · live remap, L/R/middle/X1/X2 and Q each send three down and three up");
             await timed.Task.WaitAsync(TimeSpan.FromSeconds(4));
-            Console.WriteLine("PASS · key handling, mouse frame and socket queue timings without synthetic response data");
+            Console.WriteLine("PASS · key handling, UI dispatch, raw-to-write, burst and queue timings without synthetic response data");
             foreach (bool mapped in new[] { false, true })
                 foreach (bool preview in new[] { true, false })
                 {
