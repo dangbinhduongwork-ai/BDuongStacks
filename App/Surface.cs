@@ -28,7 +28,8 @@ internal sealed class Surface : Canvas
     {
         ClipToBounds=true;
         Focusable=true;
-        Background=Brushes.Transparent;
+        // A layered Win32 window passes fully transparent pixels through to the player.
+        Background=new SolidColorBrush(Color.FromArgb(1,0,0,0));
         Engine=new(Map,c=>Send?.Invoke(c));
         SizeChanged+=(_,_)=>{Release();Redraw();};
         LostKeyboardFocus+=(_,_)=>Release();
@@ -96,7 +97,7 @@ internal sealed class Surface : Canvas
             var border=new Border{
                 Tag=i,Width=Math.Max(size,name.Length*7+10), Height=size,CornerRadius=new(size/2),
                 BorderBrush=ColorOf(i==selected?"#FFCF70":special?"#74F7CE":"#DDEAF7"),
-                Background=ColorOf(i==selected?"#C658431F":held.Contains(node.Key)?"#CB047858":"#90122234"),
+                Background=ColorOf(i==selected?"#C658431F":(held.Contains(node.Key) || node.Key=="WASD" && Layout.Directions.Any(held.Contains))?"#CB047858":"#90122234"),
                 BorderThickness=new(i==selected?2:1),Opacity=Editing?.98:.66,
                 IsHitTestVisible=Editing,
                 Child=new TextBlock{Text=name,TextAlignment=TextAlignment.Center,FontSize=12,
@@ -137,7 +138,7 @@ internal sealed class Surface : Canvas
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var p=e.GetPosition(this);
-        if(Editing && dragging && selected>=0)
+        if(Editing && dragging && selected>=0 && selected<Map.Nodes.Count)
         {
             Map.Nodes[selected]=Map.Nodes[selected] with{ X=Math.Clamp(p.X/ActualWidth,.01,.99),Y=Math.Clamp(p.Y/ActualHeight,.01,.99)};
             Redraw();
