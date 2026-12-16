@@ -1,0 +1,25 @@
+# Bàn giao v0.1.0 Preview · 16/12/2026
+
+Đọc cùng README, ARCHITECTURE, RELEASE và AGENTS. Repo dangbinhduongwork-ai/BDuongStacks, nhánh main. Mọi thay đổi có ý nghĩa nên có commit riêng. Chủ dự án muốn phần mềm Windows tiếng Việt có thể phát hành, ưu tiên 120 FPS thích nghi, chỉnh bộ phím ngay trên hình và tài liệu đủ để AI khác tiếp quản.
+
+## Đã triển khai
+
+- .NET 10 WPF, scrcpy 5.1 native, thiết bị thật qua USB hoặc Wi-Fi đã ghép đôi. Một phiên tại một thời điểm. Không cài APK lâu dài. Giao diện chọn máy, video và âm thanh, bộ phím, giám sát, trợ giúp.
+- Auto và tùy chỉnh trần 30 đến 240 FPS, H.264/HEVC/AV1, cạnh dài 960 đến 3840 px hoặc gốc, 3 đến 150 Mbps, giải mã phần cứng khi có, chỉnh tỉ lệ, tắt màn điện thoại, ghi MKV, lưu ảnh PNG và báo cáo CSV.
+- Kênh control riêng, WASD, chuột tương đối, nút chạm đồng thời, kéo thả, nhiều cấu hình cục bộ, JSON, nhập một phần BlueStacks và QtScrcpy. Có chế độ điều khiển scrcpy gốc dự phòng.
+- Gói tự chạy và trình cài cá nhân. Quy trình phát hành có kiểm tra digest và chống dùng lại tag. Không ký số bản thử nghiệm.
+
+## Phạm vi kiểm thử
+
+- Windows 10 x64, i7-10700F, RTX 3060, khoảng 32 GB, màn hình 1920 × 1080 165 Hz, SDK 10.0.404.
+- dotnet build -c Release, dotnet run --project Tests -c Release, scripts/smoke.ps1, scripts/integration.ps1, scripts/package.ps1. 110 xác nhận logic. Smoke kết xuất 5 trang không mở hồ sơ cá nhân, chỉnh FPS và phím, kiểm tra biểu đồ và phiên bản engine.
+- Integration dùng luồng tổng hợp H.264 480 × 240 qua scrcpy Windows thật, D3D11VA, thử gửi WASD cùng phím chạm qua socket, dừng chủ động và ngắt video. Đã phát hiện và sửa lỗi kích hoạt overlay trước Show, lỗi alpha 0 làm lọt chuột và xung đột ghi log của test. Fixture không phải Android, không chạy server Java trên điện thoại.
+- Chưa có điện thoại USB online khi phát triển. Chưa xác minh FPS 120, độ trễ, đồng bộ tiếng, nhiệt kéo dài, xử lý cảm ứng theo từng OEM, Wi-Fi thực, ghi MKV và ảnh trên máy thật. Chưa so hiệu năng trực tiếp với DarkStacks. Mức 144–240 chỉ là tùy chọn thử nghiệm.
+- Ảnh trong docs/images do smoke tạo khi không có thiết bị. Không đưa dữ liệu điện thoại của người dùng lên Git.
+
+## Việc tiếp theo theo thứ tự ưu tiên
+
+1. Chạy ma trận máy thật trong DEVICE-TEST.md. Kiểm tra quyền Android và vòng đời kết nối. Sửa lỗi tùy ROM trước khi mở rộng tính năng.
+2. Xác minh FPS với chuyển động liên tục, kiểm tra mức Auto thực tế, đo độ trễ bằng camera tốc độ cao. Chỉnh ngưỡng với dữ liệu.
+3. Nếu chạy được trên nhiều dòng máy, xem xét đổi FPS không cần khởi động lại video, nhiều phiên đồng thời, ghép đôi Wi-Fi, cải thiện trình chỉnh sửa, tay cầm và ngôn ngữ thứ hai.
+4. Chỉ thêm tự cập nhật sau khi có cơ chế ký và xác thực gói. Không có backend, đăng nhập, cấp phép thương mại, macro, mẫu riêng cho từng game hay cam kết ghép trận trong Preview.
