@@ -130,13 +130,21 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     {
         var anchor = layout.Nodes.Find(n => n.Key == "Look");
         if (anchor == null || dx == 0 && dy == 0) return;
-        if (active.TryGetValue("Look", out var point) && point.X is > .02 and < .98 && point.Y is > .02 and < .98)
+        dx *= layout.SensitivityX;
+        dy *= layout.SensitivityY;
+        if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
+        double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
+        int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
+        for (int i = 0; i < steps; i++)
         {
-            Move("Look", point.X + dx * layout.SensitivityX, point.Y + dy * layout.SensitivityY);
-            return;
+            if (!active.TryGetValue("Look", out var p) ||
+                p.X + dx / steps is < 0 or > 1 || p.Y + dy / steps is < 0 or > 1)
+            {
+                Up("Look");
+                Move("Look", anchor.X, anchor.Y);
+                if (!active.TryGetValue("Look", out p)) return;
+            }
+            Move("Look", p.X + dx / steps, p.Y + dy / steps);
         }
-        Up("Look");
-        Move("Look", anchor.X, anchor.Y);
-        Move("Look", anchor.X + dx * layout.SensitivityX, anchor.Y + dy * layout.SensitivityY);
     }
 }
