@@ -6,6 +6,14 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.8.0 · Kính mờ trên toàn ứng dụng
+
+- Năm trang dùng chung nền kính, nút bo tròn, công tắc và thanh trượt. Hộp thoại xác nhận, đổi tên, cập nhật và màn hình xem lại CFG cũng dùng giao diện mới. Khi tắt hiệu ứng chuyển động trong Windows, ứng dụng chuyển trang ngay.
+- Trình chỉnh bộ phím dùng chung 14 công cụ khi sửa trên màn hình mẫu hoặc trong phiên chiếu. Các nhãn phím và cụm WASD có viền sáng mảnh. Dùng **Độ rõ** để thay đổi độ trong suốt của nhãn.
+- Khi chiếu, thanh bên phải tự thu theo chiều cao cửa sổ. Từ trên xuống, năm nút dùng để **chỉnh bộ phím**, **gõ chữ**, **ẩn hoặc hiện nhãn**, **đổi bộ phím** và **bật hoặc tắt toàn màn hình**. Nền thanh bán trong suốt, giữ nguyên hình ảnh video bên dưới.
+
+![Thanh công cụ khi chiếu trên nền minh họa](docs/images/playback.png)
+
 ## v0.7.1 · Thanh điều hướng kính mờ
 
 Thanh trên có năm tab, hiệu ứng giọt nước trượt theo mục đang chọn và nút **Cập nhật** ở góc phải. Khi cửa sổ hẹp, logo thay cho tên ứng dụng để giữ đủ tên tab. Tắt hiệu ứng chuyển động trong Windows để đổi tab tức thì.

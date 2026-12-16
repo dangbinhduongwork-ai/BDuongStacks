@@ -59,3 +59,11 @@ Mỗi lần nhấn, TouchEngine chọn lớp 2, lớp 1 hoặc gốc theo phím 
 MainWindow.xaml giữ Nav và UpdateButton để dùng lại lệnh của cửa sổ chính. TitleBar.xaml chỉ chứa tài nguyên cho thanh trên. DWM tạo nền mờ cho cửa sổ qua Glass.Enable. Viền kính và phản chiếu là lớp vẽ WPF bán trong suốt. Không đọc điểm ảnh desktop hoặc áp bộ lọc lên luồng video. TitleBar.cs dùng kích thước thật của từng tab để đặt TabLens, tắt chuyển động khi hệ thống yêu cầu giảm hiệu ứng. Khu vực thương hiệu vẫn dùng làm vùng kéo cửa sổ. Các nút tương tác bật WindowChrome.IsHitTestVisibleInChrome.
 
 UpdateWindow.cs dùng chung quy trình kiểm tra, tải và xác minh. SetUpdateAction giữ chiều rộng nút khi đổi thông báo. TitleBarSmoke.cs chạy trong cửa sổ --smoke tách khỏi dữ liệu người dùng, dùng tác vụ hủy cục bộ để kiểm tra lệnh. Khi đổi kích thước thanh, kiểm tra lại vùng kéo, chiều cao WindowChrome, các điểm đổi bố cục và vị trí dấu chọn.
+
+## v0.8.0 · Giao diện kính mờ
+
+App.xaml và Integration/Program.cs cùng nạp GlassTheme.xaml. Thay đổi kiểu nút, thẻ, công tắc, ô nhập và thanh trượt tại đây. Glass.cs cung cấp biểu tượng vector, bán kính góc và tùy chọn chuyển động. Glass.Enable dùng DWM cho cửa sổ chính, bảng chỉnh phím trực tiếp và hộp thoại riêng, có nền thay thế khi hiệu ứng không khả dụng. GlassDialog giữ thao tác hủy bằng Esc và không chọn thao tác xóa làm mặc định. Hộp chọn tệp dùng giao diện Windows.
+
+ToolsPanel phục vụ cả trình chỉnh ngoại tuyến và LivePanel. Markers vẽ nhãn phím bằng cọ dùng lại. PlaybackChrome.cs chứa PlaybackToolbar và PlaybackBadge. Thanh công cụ tự thu nhỏ, các nút không nhận tiêu điểm bàn phím và nhãn trạng thái không chặn chuột. Lớp phủ vẽ nền bán trong suốt bằng WPF, không lấy mẫu khung hình scrcpy. Overlay vẫn quản lý tiêu điểm, trạng thái nhấn phím và nhả chạm.
+
+GlassSmoke.cs dựng nền minh họa bằng Landscape trong cửa sổ kiểm thử, kiểm tra vùng bấm, số sự kiện, bố cục đổi tên và mặc định hủy. Integration/Program.cs mở trình sửa từ nút trên thanh công cụ trong hai phiên scrcpy với thiết bị mô phỏng. Ảnh tài liệu lấy từ chế độ --smoke với dữ liệu mặc định, không dùng ảnh chụp desktop hay dữ liệu điện thoại.
