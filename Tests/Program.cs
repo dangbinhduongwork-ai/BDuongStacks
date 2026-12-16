@@ -49,6 +49,23 @@ if (args is ["--cfg", var path])
         clone.ConvertToSequence(item.Id, unused, true);
         if (Layout.Read(clone.Export()).Nodes.Last().Tool != "Sequence") throw new Exception("Finite conversion");
     }
+    foreach (var set in importedCfg.Nodes.Where(n => n.Tool == "Tap" && n.Key.StartsWith("Mouse"))
+        .GroupBy(n => (n.Key, n.Layer)).Where(g => g.Count() is >= 2 and <= 10))
+    {
+        var copy = Layout.Read(importedCfg.Export());
+        if (copy.Nodes.Any(n => n.Key == set.Key.Key && n.Layer == set.Key.Layer && !n.Disabled && n.Tool != "Tap")) continue;
+        if (copy.Has("WASD") && copy.Pad.Contains(set.Key.Key)) continue;
+        for (int i = 0; i < copy.Nodes.Count; i++)
+            if (copy.Nodes[i] is { Tool: "Tap" } n && n.Key == set.Key.Key && n.Layer == set.Key.Layer)
+                copy.Resolve(i, "assign", n.Key);
+        var replay = new TouchEngine(Layout.Read(copy.Export()), _ => { });
+        if (set.Key.Layer > 0) replay.Key(copy.Layers[set.Key.Layer-1], true);
+        replay.Key(set.Key.Key, true);
+        if (replay.Count != set.Count()) throw new Exception("CFG mouse grouping");
+        replay.Key(set.Key.Key, false);
+        if (replay.Count != 0) throw new Exception("CFG mouse release");
+        Console.WriteLine($"PASS · CFG {set.Key.Key} grouped and released {set.Count()} points on a copy");
+    }
     foreach (var key in importedCfg.Nodes.Select(n => n.Key).Distinct().Concat(importedCfg.Pad))
     {
         var activeIds = new HashSet<long>();
@@ -471,4 +488,46 @@ Check((report with { Periods = [Period(false), Period(true) with { Visible = fal
 Check(System.Text.Json.JsonSerializer.Deserialize<EffectsReport>(System.Text.Json.JsonSerializer.Serialize(report))!.Completed, "effects report roundtrip");
 Check(!(Period(true) with { Rtt = new Latency(31, 4, 2) }).Complete, "reject invalid RTT percentiles");
 Check(!(Period(true) with { Fps = double.PositiveInfinity }).Complete, "reject nonfinite FPS");
+foreach (var button in new[] { "Q", "Mouse1", "Mouse2", "Mouse3", "Mouse4", "Mouse5" })
+{
+    var repeated = new Layout { Nodes = [] };
+    for (int i = 0; i < 3; i++) repeated.PlaceTouch(button, .1 + i * .25, .2);
+    repeated.PlaceTouch("G", .1, .8);
+    repeated.Resolve(3, "assign", button);
+    repeated.Resolve(1, "assign", button);
+    Check(repeated.Nodes.All(n => n.Together && n.Key == button), "merge new and existing points " + button);
+    var multiPress = new TouchEngine(Layout.Read(repeated.Export()), _ => { });
+    multiPress.Key(button, true); multiPress.Key(button, true);
+    Check(multiPress.Count == 4, "press all exactly once " + button);
+    multiPress.Key(button, false);
+    Check(multiPress.Count == 0, "release entire group " + button);
+    for (int i = 0; i < 3; i++) repeated.Resolve(i, "assign", "H");
+    Check(!repeated.Nodes[3].Together && repeated.TouchCount(repeated.Nodes[0]) == 3, "move between groups " + button);
+    repeated.ToLayer(3,1);
+    repeated.Resolve(3, "assign", "H");
+    Check(!repeated.Nodes[3].Together && Layout.Read(repeated.Export()).Nodes.Count == 4, "separate layers " + button);
+    repeated.ToLayer(3,0);
+    Check(Layout.Read(repeated.Export()).Nodes.All(n=>n.Together), "rejoin original layer " + button);
+}
+var collisions = new Layout { Nodes = [new("T", .2,.2,"Repeat"), new("P", .4, .8) { Pulse=true },new("WASD",.3,.3)] };
+foreach (string blocked in new[]{"T", "F1","W","Tab","Look","System"})
+{
+    string before = collisions.Export();
+    try { collisions.PlaceTouch(blocked, .3,.7); throw new Exception("invalid trigger " + blocked); }
+    catch(InvalidDataException) { Check(collisions.Export() == before, "failed join leaves no stale point"); }
+}
+collisions.PlaceTouch("P",.3,.6);
+Check(Layout.Read(collisions.Export()).Nodes.Count(n=>n.Together&&!n.Pulse)==2, "a grouped pulse becomes a hold");
+var freeMouse = new Layout();
+Check(!freeMouse.MapsFreeLeft(),"legacy layout keeps direct pointer");
+freeMouse.PlaceTouch("Mouse1",.1,.9);
+Check(Layout.Read(freeMouse.Export()).MapsFreeLeft(),"explicit left group in unlocked mode");
+freeMouse.LeftWhileUnlocked=false;
+var restoredLeft = new Layout();
+restoredLeft.CopyFrom(Layout.Read(freeMouse.Export()));
+Check(!restoredLeft.MapsFreeLeft(),"respect direct pointer option across reload and undo");
+var aliases = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Tap","Key":"X1","X":10,"Y":10},{"Type":"Tap","Key":"MouseXButton1","X":20,"Y":20},{"Type":"Tap","Key":"XButton2","X":30,"Y":30}]}]}""").Map;
+Check(aliases.Has("Mouse4") && aliases.Has("Mouse5") && aliases.Nodes[1].Disabled,"mouse aliases preserve draft state");
+aliases.Resolve(1,"assign","Mouse4");
+Check(Layout.Read(aliases.Export()).Nodes[1] is {Disabled:false,Together:true,SourceId:2},"explicit rebind joins disabled import");
 Console.WriteLine($"PASS · {checks} assertions");

@@ -19,12 +19,12 @@ public static partial class LayoutImport
         if (key.Length == 1 && char.IsAsciiLetter(key[0])) return key.ToUpperInvariant();
         return key switch
         {
-            "LeftButton" or "MouseLButton" => "Mouse1",
-            "RightButton" or "MouseRButton" => "Mouse2",
-            "MiddleButton" or "MouseMButton" => "Mouse3",
+            "LeftButton" or "MouseLButton" or "Mouse1" or "LMB" => "Mouse1",
+            "RightButton" or "MouseRButton" or "Mouse2" or "RMB" => "Mouse2",
+            "MiddleButton" or "MouseMButton" or "Mouse3" or "MMB" => "Mouse3",
             "QuoteLeft" or "Oem3" => "Oem3",
-            "MouseXButton1" => "Mouse4",
-            "MouseXButton2" => "Mouse5",
+            "MouseXButton1" or "XButton1" or "X1" or "Mouse4" => "Mouse4",
+            "MouseXButton2" or "XButton2" or "X2" or "Mouse5" => "Mouse5",
             "CapsLock" => "Capital",
             "Shift" => "LeftShift",
             "Ctrl" or "Control" => "LeftCtrl",
