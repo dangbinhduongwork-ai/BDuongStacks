@@ -332,6 +332,7 @@ internal sealed partial class Surface : Canvas
     internal static string MouseName(MouseButton b) => b switch { MouseButton.Left => "Mouse1", MouseButton.Right => "Mouse2", MouseButton.Middle => "Mouse3", MouseButton.XButton1 => "Mouse4", _ => "Mouse5" };
     protected override void OnMouseMove(MouseEventArgs e)
     {
+        if (!Editing && (Locked || !IsKeyboardFocused || !(direct || Engine.NeedsPointer))) return;
         var p = e.GetPosition(this);
         if (Editing && choosingZone && zoneStart is Point from)
         { zoneDraft = new Rect(from, new Point(Math.Clamp(p.X, 0, ActualWidth), Math.Clamp(p.Y, 0, ActualHeight))); Redraw(); return; }
@@ -340,7 +341,7 @@ internal sealed partial class Surface : Canvas
             Map.Nodes[selected] = n with { X = Math.Clamp((p.X - offset.X) / ActualWidth, .01, .99), Y = Math.Clamp((p.Y - offset.Y) / ActualHeight, .01, .99) };
             Redraw();
         }
-        else if (!Editing && !Locked && IsKeyboardFocused && (direct || Engine.NeedsPointer) && ActualWidth > 0 && ActualHeight > 0)
+        else if (!Editing && ActualWidth > 0 && ActualHeight > 0)
         {
             pointer = new(p.X / ActualWidth, p.Y / ActualHeight);
             StartAnimation();
