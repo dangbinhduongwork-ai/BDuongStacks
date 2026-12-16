@@ -11,7 +11,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     long? previous;
     double distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
-    bool timed;
+    bool timed, adaptive;
+    double peakSpeed;
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
@@ -19,7 +20,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         if (dx == 0 && dy == 0) return;
         timed = true;
         double gain = 1;
-        if ((aim.Boost > 0 && feel == MouseFeel.Custom) || feel == MouseFeel.Precision)
+        if ((aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
         {
             double dt = previous.HasValue ? (ticks - previous.Value) * units : 0;
             previous = ticks;
@@ -33,8 +34,13 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 duration = duration * keep + dt;
             }
             double speed = duration > 0 ? distance / Math.Max(duration, .015) : Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
-            if (duration > 0 || feel == MouseFeel.Precision)
-                gain = FpsControls.Factor(feel, aim, speed * aim.ReferenceDpi / (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi));
+            if (duration > 0 || feel is MouseFeel.Precision or MouseFeel.Adaptive)
+            {
+                double reference = speed * aim.ReferenceDpi / (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi);
+                adaptive = feel == MouseFeel.Adaptive;
+                if (adaptive) peakSpeed = Math.Max(peakSpeed, reference);
+                gain = FpsControls.Factor(feel, aim, reference);
+            }
         }
         x += dx * gain;
         y += dy * gain;
@@ -43,7 +49,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public void Clear()
     {
         previous = null;
-        distance = duration = x = y = tailX = tailY = 0;
+        distance = duration = x = y = tailX = tailY = peakSpeed = 0;
+        adaptive = false;
         timed = false;
     }
 
@@ -53,7 +60,15 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         double weight = Math.Clamp(smooth, 0, .5);
         // On reversal spend the entire accumulated displacement now, so a stale tail
         // cannot add another frame of travel in the previous direction.
+        if (adaptive)
+        {
+            weight *= 1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1);
+            // The adaptive profile prioritizes the new direction over any delayed sub-step.
+            if (tailX * x < 0) { tailX = 0; weight = 0; }
+            if (tailY * y < 0) { tailY = 0; weight = 0; }
+        }
         if (tailX * x + tailY * y < 0) weight = 0;
+        peakSpeed = 0;
         bool scaled = timed || HasTail;
         double dx = tailX + x * (1 - weight), dy = tailY + y * (1 - weight);
         tailX = x * weight;

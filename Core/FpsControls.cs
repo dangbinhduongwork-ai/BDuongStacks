@@ -1,20 +1,23 @@
 namespace BDuong;
 
-public enum MouseFeel { Custom, Raw, Precision, Smooth, Competitive }
+public enum MouseFeel { Custom, Raw, Precision, Smooth, Competitive, Adaptive }
 
 public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer2 = 1, double Smooth = 0,
     string DpiKey = "", int AlternateDpi = 1600, string WalkKey = "", double WalkScale = .5, bool Snap = false)
 {
     public MouseFeel Feel { get; init; }
+    public bool Worker { get; init; }
+    public bool LearnRate { get; init; }
     public int LookHz { get; init; }
     public bool LastDirection { get; init; }
     public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];
     public int ResolveHz(int video) => LookHz != 0 && Rates.Contains(LookHz) ? LookHz :
         Feel == MouseFeel.Competitive ? 120 : Math.Clamp(video, 60, 120);
-    public double Filter() => Feel switch { MouseFeel.Smooth => .30, MouseFeel.Custom => Smooth, _ => 0 };
+    public double Filter() => Feel switch { MouseFeel.Smooth => .30, MouseFeel.Adaptive => .32, MouseFeel.Custom => Smooth, _ => 0 };
     public static double Factor(MouseFeel feel, Aim aim, double speed) => feel switch
     {
         MouseFeel.Custom => aim.Gain(speed),
+        MouseFeel.Adaptive => .72 + .28 * Math.Clamp((speed - 2) / 16, 0, 1),
         MouseFeel.Precision => .6 + .4 * Math.Clamp((speed - 3) / 25, 0, 1),
         _ => 1
     };
