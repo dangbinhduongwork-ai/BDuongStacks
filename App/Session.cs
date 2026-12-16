@@ -118,13 +118,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         {
             if (e.Data is not { } s ||
                 !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Video decoding:") || s.Contains("ERROR:"))) return;
-            ui.BeginInvoke(() =>
+            var fps = s.Contains(" fps") ? Sample.Parse(s) : null;
+            // Stream statistics must not jump ahead of input or the pending mouse timer.
+            var priority = fps == null ? DispatcherPriority.Normal : DispatcherPriority.Background;
+            ui.BeginInvoke(priority, () =>
             {
                 if (video != p || stopping || next != null) return;
                 if (s.Contains("ERROR:")) lastError = s;
                 if (s.Contains("Video decoding:")) decoder = s.Split(':').Last().Trim();
-                var m = Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+)x(\d+)");
-                if (m.Success)
+                if (s.Contains("Texture") && Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+)x(\d+)") is { Success: true } m)
                 {
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
                     size = $"{tw} × {th}";
@@ -132,7 +134,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     latest = null;
                     Publish();
                 }
-                if (Sample.Parse(s) is not { } sample) return;
+                if (fps is not { } sample) return;
                 latest = sample;
                 Publish();
                 if (o.Fps != 0 || o.Record || fallback) return;
