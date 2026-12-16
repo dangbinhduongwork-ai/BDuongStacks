@@ -94,6 +94,13 @@ public partial class MainWindow : Window
         TitleText.Text = index == 2 ? "Trình chỉnh sửa điều khiển" : titles[index]; Subtitle.Text = descriptions[index];
         for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
+        if (!smoke && IsLoaded && Glass.Motion)
+        {
+            var offset = new TranslateTransform();
+            Pages.RenderTransform = offset;
+            var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+            offset.BeginAnimation(TranslateTransform.YProperty, new System.Windows.Media.Animation.DoubleAnimation(5, 0, Glass.Fade) { EasingFunction = ease });
+        }
     }
     void Note(string s)
     {
@@ -169,7 +176,7 @@ public partial class MainWindow : Window
     {
         var amount = (int)GlassLevel.Value;
         GlassValue.Text = amount + "%";
-        Shell.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * (100 - amount) / 100d), 11, 16, 39));
+        Shell.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * (100 - amount) / 100d), 11, 20, 40));
     }
     void ChangeGlass(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -379,7 +386,8 @@ public partial class MainWindow : Window
         Shot.IsEnabled = on;
         Start.Content = on ? "Dừng chiếu" : "Bắt đầu chiếu";
         Start.IsEnabled = true;
-        Start.Background = on ? Brushes.LightSalmon : (Brush)FindResource("Accent");
+        Start.Background = Glass.Brush(on ? "Coral" : "Jade");
+        Glass.SetIcon(Start, Geometry.Parse(on ? "M2 2H14V14H2Z" : "M4 2Q4 1 5 1.5L15 8Q15.8 8.6 15 9L5 15.5Q4 16 4 15Z"));
         ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = !on;
         State.Text = on ? "Đang mở…" : "Sẵn sàng";
     }

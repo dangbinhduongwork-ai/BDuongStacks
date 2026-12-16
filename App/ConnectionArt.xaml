@@ -1,0 +1,71 @@
+<UserControl x:Class="BDuongStacks.ConnectionArt"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False" IsHitTestVisible="False">
+  <UserControl.Resources>
+    <LinearGradientBrush x:Key="Edge" StartPoint=".08,0" EndPoint=".83,1">
+      <GradientStop Color="#E6F9FF"/><GradientStop Offset=".37" Color="#6578B9"/>
+      <GradientStop Offset=".66" Color="#ACE9FB"/><GradientStop Offset="1" Color="#41547F"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Screen" StartPoint=".05,1" EndPoint=".88,0">
+      <GradientStop Color="#644BB0"/><GradientStop Offset=".4" Color="#385697"/>
+      <GradientStop Offset="1" Color="#37CFCC"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Ribbon" StartPoint=".18,.06" EndPoint=".69,.94">
+      <GradientStop Color="#C8C0FF"/><GradientStop Offset=".35" Color="#7E88F4"/>
+      <GradientStop Offset=".68" Color="#4EA5DD"/><GradientStop Offset="1" Color="#226495"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Surf" StartPoint="0,.13" EndPoint=".8,.92">
+      <GradientStop Color="#A3ECFF"/><GradientStop Offset=".52" Color="#6386DB"/>
+      <GradientStop Offset="1" Color="#273D80"/>
+    </LinearGradientBrush>
+    <RadialGradientBrush x:Key="Pearl" Center=".38,.3" GradientOrigin=".27,.2" RadiusX=".8" RadiusY=".8">
+      <GradientStop Color="#F7FFFFFF"/><GradientStop Offset=".15" Color="#67B4ECFC"/>
+      <GradientStop Offset=".65" Color="#136B8FD9"/><GradientStop Offset="1" Color="#8C73EEDC"/>
+    </RadialGradientBrush>
+    <ControlTemplate x:Key="Wallpaper" TargetType="ContentControl">
+    <Canvas Width="216" Height="117" Background="{StaticResource Screen}">
+      <Ellipse Canvas.Left="90" Canvas.Top="-45" Width="164" Height="148">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#ADA4FFEE"/><GradientStop Offset="1" Color="#0010ACA0"/></RadialGradientBrush></Ellipse.Fill>
+      </Ellipse>
+      <Path Fill="{StaticResource Ribbon}" Data="M0 15C72 8 43 121 148 82C178 70 182 21 216 24V117H0Z"/>
+      <Path Stroke="#90DDF8FF" StrokeThickness="1.1" Data="M0 15C72 8 43 121 148 82C178 70 182 21 216 24"/>
+      <Path Fill="{StaticResource Surf}" Data="M0 76C42 108 61 100 116 48C161 6 185 60 216 42V117H0Z"/>
+      <Path Stroke="#A9E5FFFF" StrokeThickness="1.2" Data="M0 76C42 108 61 100 116 48C161 6 185 60 216 42"/>
+      <Path Fill="{StaticResource Screen}" Opacity=".86" Data="M0 103C80 56 98 156 166 71Q187 44 216 56V117H0Z"/>
+      <Path Stroke="#8770FFEC" StrokeThickness="1.2" Data="M0 103C80 56 98 156 166 71Q187 44 216 56"/>
+    </Canvas>
+    </ControlTemplate>
+  </UserControl.Resources>
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="392" Height="190">
+      <Ellipse Width="392" Height="188">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#6976F4EB"/><GradientStop Offset="1" Color="#002F7ACF"/></RadialGradientBrush></Ellipse.Fill>
+      </Ellipse>
+      <Ellipse Canvas.Top="149" Canvas.Left="14" Width="350" Height="35">
+        <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#8C061332"/><GradientStop Offset="1" Color="#00122950"/></RadialGradientBrush></Ellipse.Fill>
+      </Ellipse>
+      <Ellipse Canvas.Left="40" Canvas.Top="19" Width="18" Height="18" Fill="{StaticResource Pearl}" Stroke="{StaticResource Rim}"/>
+      <Ellipse Canvas.Left="18" Canvas.Top="99" Width="32" Height="32" Fill="{StaticResource Pearl}" Stroke="{StaticResource Rim}"/>
+      <Ellipse Canvas.Left="341" Canvas.Top="33" Width="25" Height="25" Fill="{StaticResource Pearl}" Stroke="{StaticResource Rim}"/>
+      <Ellipse Canvas.Left="359" Canvas.Top="93" Width="10" Height="10" Fill="{StaticResource Pearl}" Stroke="{StaticResource Rim}"/>
+      <Rectangle Canvas.Left="70" Canvas.Top="24" Width="230" Height="133" RadiusX="11" RadiusY="11" Fill="#101A34" Stroke="{StaticResource Edge}" StrokeThickness="2"/>
+      <ContentControl Canvas.Left="77" Canvas.Top="31" Template="{StaticResource Wallpaper}">
+        <ContentControl.Clip><RectangleGeometry Rect="0,0,216,117" RadiusX="5" RadiusY="5"/></ContentControl.Clip>
+      </ContentControl>
+      <Path Fill="{StaticResource Edge}" Data="M49 154H321V157Q317 164 300 164H71Q54 164 49 157Z"/>
+      <Path Stroke="#BDD2E8" StrokeThickness="2" Data="M50 154H320"/>
+      <Path Fill="#475485" Data="M157 154H213Q213 158 204 158H166Q157 158 157 154Z"/>
+      <Rectangle Canvas.Left="260" Canvas.Top="51" Width="68" Height="126" RadiusX="14" RadiusY="14" Fill="#111E36" Stroke="{StaticResource Edge}" StrokeThickness="2.4"/>
+      <Canvas Canvas.Left="264" Canvas.Top="55" Width="60" Height="118">
+        <Canvas.Clip><RectangleGeometry Rect="0,0,60,118" RadiusX="10" RadiusY="10"/></Canvas.Clip>
+        <ContentControl Canvas.Left="-101" Template="{StaticResource Wallpaper}"/>
+        <Rectangle Width="60" Height="118" Fill="#32213F71"/>
+        <Rectangle Canvas.Left="20" Canvas.Top="4" Width="20" Height="5" RadiusX="3" RadiusY="3" Fill="#172134"/>
+        <Ellipse Canvas.Top="39" Canvas.Left="10" Width="40" Height="40" Fill="#5965FFE0" Stroke="#C8E1FFF5"/>
+        <Path Stroke="White" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M21 58H39L34 53M39 62H21L26 67"/>
+        <Rectangle Canvas.Left="21" Canvas.Top="113" Width="18" Height="2" RadiusX="1" RadiusY="1" Fill="#D7EDFF"/>
+      </Canvas>
+    </Canvas>
+  </Viewbox>
+</UserControl>

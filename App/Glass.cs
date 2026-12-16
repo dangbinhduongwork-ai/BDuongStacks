@@ -15,7 +15,7 @@ public static class Glass
     public static void SetIcon(DependencyObject element, Geometry? icon) => element.SetValue(IconProperty, icon);
     public static Geometry? GetIcon(DependencyObject element) => (Geometry?)element.GetValue(IconProperty);
     public static readonly DependencyProperty RadiusProperty = DependencyProperty.RegisterAttached(
-        "Radius", typeof(CornerRadius), typeof(Glass), new PropertyMetadata(new CornerRadius(30)));
+        "Radius", typeof(CornerRadius), typeof(Glass), new PropertyMetadata(new CornerRadius(18)));
     public static void SetRadius(DependencyObject element, CornerRadius value) => element.SetValue(RadiusProperty, value);
     public static CornerRadius GetRadius(DependencyObject element) => (CornerRadius)element.GetValue(RadiusProperty);
     internal static Brush Brush(string name) => (Brush)Application.Current.FindResource(name);
