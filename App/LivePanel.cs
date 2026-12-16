@@ -202,6 +202,7 @@ internal partial class Overlay
         surface.Edit(false);
         panel.Close();
         panel = null; tools = null; schemes = null; closingPanel = false;
+        wasActive = false; // Allow Follow to reclaim focus if Windows activates the video owner on close.
         if (!ending) { Activate(); surface.Focus(); Notify(apply ? "Đã áp dụng bộ phím." : "Đã hoàn nguyên bộ phím."); }
     }
 

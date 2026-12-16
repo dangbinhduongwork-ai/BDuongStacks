@@ -55,10 +55,20 @@ internal static class Program
             if (prefs.Selected != "Alt" || !prefs.Active.Nodes.Any(n => n.Tool == "Zoom")) throw new Exception("Live scheme save");
             overlay.NextProfile();
             Console.WriteLine("PASS · live controls, undo, save and scheme switch");
-            await Task.Delay(120);
-            overlay.Activate(); surface.Focus();
-            for (int i = 0; i < 20 && !overlay.HasInputFocus; i++) await Task.Delay(50);
-            if (!overlay.HasInputFocus) throw new Exception("Overlay was not focused after closing the editor");
+            async Task FocusPlayback()
+            {
+                // Let the native owner process its activation messages after each editor closure.
+                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                for (int attempt = 0; attempt < 4; attempt++)
+                {
+                    await Task.Delay(120);
+                    if (!overlay.HasInputFocus) { overlay.Activate(); surface.Focus(); }
+                    await Task.Delay(80);
+                    if (overlay.HasInputFocus) return;
+                }
+                throw new Exception("Overlay was not focused after closing the editor");
+            }
+            await FocusPlayback();
             surface.Engine.Key("W", true); surface.Engine.Key("Space", true);
             surface.Release();
             await Task.Delay(300);
@@ -80,7 +90,7 @@ internal static class Program
             overlay.ObservePackage("demo.example");
             if (prefs.Selected == "Alt") throw new Exception("Manual override");
             overlay.ObservePackage("other.example");
-            overlay.Activate(); surface.Focus();
+            await FocusPlayback();
             for (int i = 0; i < 45 && prefs.Selected != "Alt"; i++) await Task.Delay(100);
             if (prefs.Selected != "Alt") throw new Exception("Auto package switch, active=" + overlay.IsActive);
             Console.WriteLine("PASS · app links, rollback, manual override and focused app poll");
