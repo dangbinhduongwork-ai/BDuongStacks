@@ -17,6 +17,8 @@ public record Binding(string Key, double X, double Y, string Kind = "Tap", doubl
     public int SourceId { get; init; }
     public bool Disabled { get; init; }
     public bool Together { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MacroPlan? Macro { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public string Tool => Key switch { "Look" or "WASD" => Key, _ => Kind };
 }
@@ -27,7 +29,7 @@ public partial record Layout
     public double Visibility { get; set; } = .75;
     public bool ShowKeys { get; set; } = true;
     public string[] Pad { get; set; } = ["W", "A", "S", "D"];
-    public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge", "Sequence", "Drag"];
+    public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge", "Sequence", "Drag", "Macro"];
     public bool Uses(string key) => Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
@@ -61,6 +63,7 @@ public partial record Layout
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || l.Blocked(b.Key) && !(b.Disabled && b.Key == "LeftAlt")
             || b.UntilUp && b.Tool != "Repeat" || b.Pulse && (b.Tool != "Tap" || b.Together)
             || b.StartDelay is < 0 or > 5000
+            || (b.Tool == "Macro" ? b.Macro?.Valid() != true : b.Macro != null)
             || b.Tool == "Drag" && b.Targets is not { Length: 1 }
             || b.Tool == "Sequence" && b.Targets == null
             || b.Targets != null && (b.Tool is not ("Sequence" or "Drag") || b.Targets.Length > 19 || b.Targets.Any(t => t == null || !t.Valid()))
@@ -136,6 +139,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
+        if (down && motions.TryGetValue(name, out var running) && running.Node.Macro != null)
+        {
+            Up(name);
+            motions.Remove(name);
+            return;
+        }
         if (layout.Modifier(name)) return;
         if (layout.Pad.Contains(name) && layout.Nodes.Find(n => n.Key == "WASD") is { } stick)
         {

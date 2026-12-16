@@ -419,4 +419,39 @@ linked.ToLayer(0,1); linked.AddTouch(0, .8, .7);
 Check(Layout.Read(linked.Export()).Nodes.All(b => b.Layer == 1 && b.Together), "group respects layer");
 try { linked.AddTouch(1, .8, .7); throw new Exception("duplicate point"); }
 catch (InvalidDataException) { checks++; }
+var macro = MacroPlan.Parse("Vẽ thử", "# comment\ntap 20 30 60\nwait 120\nswipe 10 20 90 80 200", 2, 300, 2);
+Check(macro.TotalMs() == 680 && macro.Steps.Length == 2, "macro tempo and pause");
+Check(MacroPlan.Parse("Test", macro.Script()).Steps.SequenceEqual(macro.Steps), "macro text roundtrip");
+var macroLayout = new Layout { Nodes = [new("Q", .2, .3, "Macro") { Macro = macro }, new("F", .2, .1)] };
+var trail = new List<Contact>();
+var playback = new TouchEngine(Layout.Read(macroLayout.Export()), trail.Add);
+void TriggerMacro() { playback.Key("Q", true); playback.Key("Q", false); }
+TriggerMacro();
+Check(playback.RunningMacro && playback.Count == 1, "hotkey releases while finite macro runs");
+playback.Advance(30);
+playback.Advance(59);
+Check(playback.Count == 0 && trail.Count == 2, "wait begins on release");
+playback.Advance(1); playback.Advance(50);
+Check(trail[^1].Action == 2 && Math.Abs(trail[^1].X - .5) < 1e-6, "interpolated swipe");
+playback.Advance(50); playback.Advance(299);
+Check(playback.Count == 0 && playback.Moving && trail[^1] is { Action:1, X:.9, Y:.8 }, "interval follows final swipe");
+playback.Advance(1); playback.Advance(30); playback.Advance(60); playback.Advance(100);
+Check(!playback.Moving && playback.Count == 0 && trail.Count(c=>c.Action==1)==4, "finite repeat");
+TriggerMacro(); playback.Advance(9999);
+Check(playback.RunningMacro && playback.Count == 0, "stalled clock cannot replay backlog");
+TriggerMacro();
+Check(!playback.Moving, "hotkey cancels macro");
+TriggerMacro(); playback.Key("F", true);
+Check(playback.StopMacros() && playback.Count == 1 && !playback.Moving, "escape does not disturb other held keys");
+TriggerMacro(); playback.Advance(30); playback.Advance(60); playback.Release(); playback.Advance(500);
+Check(!playback.RunningMacro && playback.Count == 0 && trail.GroupBy(c=>c.Id).All(g=>g.First().Action==0 && g.Last().Action==1), "focus loss in swipe");
+foreach (var script in new[] { "", "wait 20", "tap -1 3", "tap 10 101", "tap 1 2 10", "swipe 0 0 15 15 20", "tap 1 2\nwait 2",
+    "tap 0 0\nloop 10", "wait 4999\nwait 2\ntap 1 2", "tap NaN 2", "keyDown Q", string.Concat(Enumerable.Repeat("tap 5 5\n",33)) })
+{
+    try { MacroPlan.Parse("M",script); throw new Exception("Accepted invalid script"); } catch(InvalidDataException) { checks++; }
+}
+Check(!(macro with { Repeat=11 }).Valid() && !(macro with { Speed=double.NaN }).Valid() &&
+    !(macro with { Repeat=10, Steps=[new(.1,.1,5000,5000)], Speed=.5 }).Valid(),"macro budgets");
+Invalid("""{"Nodes":[{"Key":"Q","Kind":"Macro","X":0,"Y":0}]}""");
+Invalid("""{"Nodes":[{"Key":"Q","Kind":"Tap","X":0,"Y":0,"Macro":{"Name":"A","Steps":[null]}}]}""");
 Console.WriteLine($"PASS · {checks} assertions");

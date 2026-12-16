@@ -20,6 +20,13 @@ public sealed partial class TouchEngine
         if (motions.ContainsKey(node.Key)) return;
         bool two = node.Tool == "Zoom";
         if (Count + (two ? 2 : 1) > 10) return;
+        if (node.Macro != null)
+        {
+            if (!node.Macro.Valid()) return;
+            var macro = motions[node.Key] = new Motion(node);
+            Play(macro);
+            return;
+        }
         if (node.Pulse)
         {
             motions[node.Key] = new(node); Move(node.Key, node.X, node.Y); return;
@@ -76,6 +83,7 @@ public sealed partial class TouchEngine
             if (!motions.TryGetValue(motion.Node.Key, out var running) || running != motion) continue;
             var n = motion.Node;
             motion.Milliseconds += ms;
+            if (n.Macro != null) { Play(motion); continue; }
             if (n.Pulse)
             {
                 if (motion.Milliseconds >= 24) { Up(n.Key); motions.Remove(n.Key); }
