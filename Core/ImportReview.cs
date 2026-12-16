@@ -19,7 +19,7 @@ public partial record Layout
                 || c.Commands is not { Length: <= 64 } || c.Commands.Any(s => s is not { Length: <= 160 })).Any()
             || Nodes.Any(b => b.SourceId < 0 || b.SourceId > Items.Count || b.Disabled && b.Key is "Look" or "WASD"
                 || b.Together && (b.Disabled || b.Tool != "Tap"))) return false;
-        return Nodes.Where(b => !b.Disabled).GroupBy(b => (b.Key,b.Layer))
+        return Nodes.Where(b => !b.Disabled).GroupBy(b => (b.Key, b.Layer))
             .All(g => g.Count() == 1 || g.Count() <= 10 && g.All(b => b.Together));
     }
 
@@ -35,9 +35,9 @@ public partial record Layout
         if (string.IsNullOrWhiteSpace(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) ||
             key is "WASD" or "Look" || Blocked(key) || Modifier(key) || SwitchKey == key || Has("WASD") && Pad.Contains(key))
             throw new InvalidDataException("Phím dành cho hệ thống hoặc điều hướng. Hãy gán phím khác.");
-        var peers = Enumerable.Range(0, Nodes.Count).Where(i => i != index && Nodes[i].Key == key && Nodes[i].Layer==node.Layer && !Nodes[i].Disabled).ToArray();
+        var peers = Enumerable.Range(0, Nodes.Count).Where(i => i != index && Nodes[i].Key == key && Nodes[i].Layer == node.Layer && !Nodes[i].Disabled).ToArray();
         if (mode == "assign" && peers.Length > 0) throw new InvalidDataException("Phím đã dùng. Hãy chọn phím khác.");
-        if (mode == "group" && (node.Tool != "Tap" || peers.Length is 0 or >= 10 || peers.Any(i => Nodes[i].Tool != "Tap")))
+        if (mode == "group" && (node.Tool != "Tap" || node.Pulse || peers.Length is 0 or >= 10 || peers.Any(i => Nodes[i].Tool != "Tap" || Nodes[i].Pulse)))
             throw new InvalidDataException("Cần một điểm chạm khác đang bật cùng phím. Tối đa 10 điểm.");
         if (mode is not ("group" or "assign" or "only")) throw new ArgumentException(nameof(mode));
         foreach (int i in peers) Nodes[i] = Nodes[i] with { Disabled = mode == "only", Together = mode == "group" };

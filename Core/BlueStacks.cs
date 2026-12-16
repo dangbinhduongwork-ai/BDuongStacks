@@ -57,9 +57,9 @@ public static partial class LayoutImport
                         if (type == "Tap") Add(new(key, x.Value, y.Value));
                         else
                         {
-                            Add(new(key, x.Value, y.Value, "Repeat", Count: Math.Clamp(count, 2, 20), Duration: Math.Clamp(delay, 40, 1500)));
-                            if (count is < 2 or > 20 || delay is < 40 or > 1500 || hold)
-                                note = $"Gốc {count} × {delay} ms{(hold ? " khi giữ" : "")} → {Math.Clamp(count, 2, 20)} × {Math.Clamp(delay, 40, 1500)} ms hữu hạn.";
+                            Add(new(key, x.Value, y.Value, "Repeat", Count: Math.Clamp(count, 2, 20), Duration: Math.Clamp(delay, 40, 1500)) { UntilUp = hold });
+                            if (!hold && count is < 2 or > 20 || delay is < 40 or > 1500)
+                                note = hold ? $"Giữ để lặp. Nhịp yêu cầu {delay} ms, áp dụng {Math.Clamp(delay, 40, 1500)} ms." : $"Gốc {count} × {delay} ms → {Math.Clamp(count, 2, 20)} × {Math.Clamp(delay, 40, 1500)} ms.";
                         }
                         break;
                     case "Dpad" or "DPad":

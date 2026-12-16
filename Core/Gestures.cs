@@ -18,6 +18,10 @@ public sealed partial class TouchEngine
         if (motions.ContainsKey(node.Key)) return;
         bool two = node.Tool == "Zoom";
         if (Count + (two ? 2 : 1) > 10) return;
+        if (node.Pulse)
+        {
+            motions[node.Key] = new(node); Move(node.Key, node.X, node.Y); return;
+        }
         if (node.Tool == "Moba") return; // Wait until the pointer exits the deadzone.
         if (node.Tool == "Sequence")
         {
@@ -67,6 +71,11 @@ public sealed partial class TouchEngine
         {
             var n = motion.Node;
             motion.Milliseconds += ms;
+            if (n.Pulse)
+            {
+                if (motion.Milliseconds >= 24) { Up(n.Key); motions.Remove(n.Key); }
+                continue;
+            }
             if (n.Tool == "Sequence") { Sequence(motion); continue; }
             if (n.Tool == "Drag")
             {
@@ -81,10 +90,12 @@ public sealed partial class TouchEngine
             if (n.Tool == "Repeat")
             {
                 if (t >= .45) Up(n.Key);
-                if (t == 1 && motion.Taps < n.Count)
+                if (t == 1 && (n.UntilUp || motion.Taps < n.Count))
                 {
-                    motion.Milliseconds = 0;
-                    motion.Taps++;
+                    if (Count >= 10) { motions.Remove(n.Key); continue; }
+                    // Keep small tick overshoot but never replay a backlog after a stall.
+                    motion.Milliseconds = Math.Min(motion.Milliseconds - n.Duration, n.Duration * .25);
+                    if (!n.UntilUp) motion.Taps++;
                     Animate(n, 0);
                     continue;
                 }
