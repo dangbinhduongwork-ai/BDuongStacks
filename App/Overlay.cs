@@ -253,7 +253,8 @@ internal partial class Overlay : Window
     int peakBurst, burst;
     readonly TimingWindow uiTime = new();
     internal InputHealth InputStats() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
-        frames.Rate, peakBurst, late, ticks);
+        frames.Rate, peakBurst, late, ticks)
+    { ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps };
     void MeasureUi(double ms)
     {
         uiTime.Observe(ms);

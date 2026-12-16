@@ -439,7 +439,7 @@ public partial class MainWindow : Window
             {
                 var v = item.Value;
                 string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)},{v.Input?.Csv(v.KeyTime, v.MouseTime, v.QueueTime, v.ResponseTime) ?? new string(',', 19)},{(v.Probing ? 1 : 0)},{v.Trend?.Seconds},{v.Trend?.Dips}";
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)},{v.Input?.Csv(v.KeyTime, v.MouseTime, v.QueueTime, v.ResponseTime) ?? InputHealth.EmptyCsv},{(v.Probing ? 1 : 0)},{v.Trend?.Seconds},{v.Trend?.Dips}";
             }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
             "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
             "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms," +

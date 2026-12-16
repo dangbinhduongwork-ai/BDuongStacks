@@ -1253,16 +1253,24 @@ Check(PresentReport.Read(new StringReader(pm18 + "scrcpy.exe,50,0x5,10,0\n")) ==
 var path181 = new List<Contact>();
 var engine181 = new TouchEngine(narrow17, path181.Add);
 var clock181 = new LookFrames(120);
-clock181.AddTimed(1920,-324,narrow17.Aim, 1); clock181.Flush(engine181);
-double tx181=0,ty181=0;
-for (int i=1;i<path181.Count;i++)
-    if(path181[i].Action==2){tx181+=path181[i].X-path181[i-1].X;ty181+=path181[i].Y-path181[i-1].Y;}
-Check(Math.Abs(tx181-1)<1e-10 && Math.Abs(ty181+.3)<1e-10 && engine181.ClippedSweeps==0 &&
-path181.All(c=>narrow17.Aim.Contains(c.X,c.Y)), "full diagonal mouse travel across 14 narrow zones");
-path181.Clear(); clock181.AddTimed(int.MinValue,int.MaxValue,narrow17.Aim, 2); clock181.Flush(engine181);
-Check(engine181.ClippedSweeps==1 && path181.Count<=96 && path181.All(c=>narrow17.Aim.Contains(c.X,c.Y)), "extreme mouse burst budget");
+clock181.AddTimed(1920, -324, narrow17.Aim, 1); clock181.Flush(engine181);
+double tx181 = 0, ty181 = 0;
+for (int i = 1; i < path181.Count; i++)
+    if (path181[i].Action == 2) { tx181 += path181[i].X - path181[i - 1].X; ty181 += path181[i].Y - path181[i - 1].Y; }
+Check(Math.Abs(tx181 - 1) < 1e-10 && Math.Abs(ty181 + .3) < 1e-10 && engine181.ClippedSweeps == 0 &&
+path181.All(c => narrow17.Aim.Contains(c.X, c.Y)), "full diagonal mouse travel across 14 narrow zones");
+path181.Clear(); clock181.AddTimed(int.MinValue, int.MaxValue, narrow17.Aim, 2); clock181.Flush(engine181);
+Check(engine181.ClippedSweeps == 1 && path181.Count <= 96 && path181.All(c => narrow17.Aim.Contains(c.X, c.Y)), "extreme mouse burst budget");
 engine181.Release();
 var window181 = new TimingWindow();
-for (int i=500;i>0;i--)window181.Observe(i);
-Check(window181.Snapshot()==Latency.Measure(Enumerable.Range(1,256).Select(i=>(double)i)), "rolling p99 after wrap");
+for (int i = 500; i > 0; i--) window181.Observe(i);
+Check(window181.Snapshot() == Latency.Measure(Enumerable.Range(1, 256).Select(i => (double)i)), "rolling p99 after wrap");
+Contact[] moves181 = [new(1,0,0,0),new(1,2,.1,0),new(1,2,.2,0),new(1,2,.3,0),new(1,2,.4,0),
+    new(1,2,.3,0),new(1,2,.2,0),new(1,2,.2,.1),new(1,1,.2,.1),new(2,0,.4,.4),new(2,1,.4,.4)];
+Check(MovePressure.Reduce(moves181, 3, 100) == 11 && MovePressure.Reduce(moves181, 12, 7.99) == 11, "no compression of current moves");
+int kept181 = MovePressure.Reduce(moves181, 4, 8);
+Check(kept181 == 8 && moves181[..kept181].Select(c => c.Action).SequenceEqual(new byte[] { 0, 2, 2, 2, 2, 1, 0, 1 }) &&
+    moves181[2].X == .4 && moves181[3].X == .2 && moves181[4].Y == .1, "preserve turn, reversal and all button edges under queue pressure");
+Contact[] mixed181 = [new(1, 2, .1, 0), new(2, 2, .2, 0), new(1, 2, .3, 0)];
+Check(MovePressure.Reduce(mixed181, 9, 80) == 3 && InputHealth.EmptyCsv.Length == InputHealth.Header.Count(c => c == ','), "multi touch barrier and CSV padding");
 Console.WriteLine($"PASS · {checks} assertions");

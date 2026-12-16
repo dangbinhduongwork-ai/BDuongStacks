@@ -115,10 +115,14 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
         int Width = 0, int Height = 0, long Raw = 0)
     {
         internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
-        internal void Write(Span<byte> output)
+        internal int Write(Span<byte> output, int backlog)
         {
-            if (Points == null) { Data.AsSpan().CopyTo(output); return; }
-            for (int i = 0; i < Length / 32; i++) Points[i].Write(output[(i * 32)..], Width, Height);
+            if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
+            int count = Length / 32;
+            if (Raw != 0 && backlog >= 4)
+                count = MovePressure.Reduce(Points.AsSpan(0, count), backlog, Stopwatch.GetElapsedTime(At).TotalMilliseconds);
+            for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
+            return count * 32;
         }
         internal void Return()
         {
@@ -127,9 +131,11 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
     }
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
     internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();
+    long reducedMoves;
+    internal long ReducedMoves => Interlocked.Read(ref reducedMoves);
     internal void ResetTiming()
     {
-        QueueDelay.Reset(); WriteTime.Reset(); RawToWrite.Reset();
+        QueueDelay.Reset(); WriteTime.Reset(); RawToWrite.Reset(); Interlocked.Exchange(ref reducedMoves, 0);
     }
     readonly CancellationTokenSource life = new();
     TcpClient? socket;
@@ -206,14 +212,21 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
                     ReadOnlyMemory<byte> output = first.Data;
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
-                        first.Write(buffer);
-                        int length = first.Length;
+                        int backlog = pending.Count;
+                        int length = first.Write(buffer, backlog);
+                        int saved = first.Length - length;
                         while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
-                            try { next.Write(buffer.AsSpan(length)); length += next.Length; }
+                            try
+                            {
+                                int size = next.Write(buffer.AsSpan(length), backlog);
+                                length += size;
+                                saved += next.Length - size;
+                            }
                             finally { next.Return(); }
                         }
+                        if (saved > 0) Interlocked.Add(ref reducedMoves, saved / 32);
                         output = buffer.AsMemory(0, length);
                     }
                     long begin = Stopwatch.GetTimestamp();
