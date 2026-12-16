@@ -142,6 +142,28 @@ internal static class Program
             if (extra.Length < 13 || !extra[0].StartsWith("0200") || !extra[^4].StartsWith("0201") ||
                 !extra.TakeLast(3).SequenceEqual(new[] { "text 1", "key 0", "key 1" })) throw new Exception("Look/text framing: " + extra.Length);
             Console.WriteLine("PASS · focused mouse timer, packet batching, typing and Android key pairs");
+            var imported = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"TapRepeat","Key":"F2","X":25,"Y":35,"RepeatUntilKeyUp":true,"Delay":0},{"Type":"Tap","Key":"Oem3","X":70,"Y":45},{"Type":"Tap","Key":"F3","X":60,"Y":10}]}]}""").Map;
+            surface.Load(imported, false);
+            await FocusPlayback();
+            void Route(Key key, bool down)
+            {
+                var args = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(surface), 0, key)
+                { RoutedEvent = down ? Keyboard.PreviewKeyDownEvent : Keyboard.PreviewKeyUpEvent };
+                surface.RaiseEvent(args);
+                if (args.Handled) return;
+                args.RoutedEvent = down ? Keyboard.KeyDownEvent : Keyboard.KeyUpEvent;
+                surface.RaiseEvent(args);
+            }
+            Route(Key.F2, true);
+            if (!surface.Engine.Moving || overlay.EditorVisible) throw new Exception("Mapped F2 lost to editor");
+            await Task.Delay(120);
+            Route(Key.F2, false);
+            if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Held repeat survived key release");
+            Route(Key.Oem3, true); Route(Key.F3, true);
+            if (surface.Engine.Count != 2 || !surface.Labels) throw new Exception("Mapped F3 or OEM key not routed");
+            Route(Key.Oem3, false); Route(Key.F3, false);
+            if (surface.Engine.Count != 0) throw new Exception("Mapped key stuck");
+            Console.WriteLine("PASS · routed function keys, OEM key and held repeat cutoff");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
                 File.WriteAllText(Android.Tool("drop-stream"), "1");
