@@ -12,15 +12,15 @@ public record Binding(string Key, double X, double Y, string Kind = "Tap", doubl
 
 public record Layout
 {
-    public double Visibility {get;set;} = .75;
-    public bool ShowKeys {get;set;} = true;
-    public string[] Pad {get;set;} = ["W","A","S","D"];
-    public static readonly string[] Tools = ["Tap","Repeat","WASD","Look","Free","Swipe","Zoom","Rotate","Scroll","Moba","Skill","Edge"];
+    public double Visibility { get; set; } = .75;
+    public bool ShowKeys { get; set; } = true;
+    public string[] Pad { get; set; } = ["W", "A", "S", "D"];
+    public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge"];
     public bool Uses(string key) => Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
-        Radius=other.Radius; SensitivityX=other.SensitivityX; SensitivityY=other.SensitivityY;
-        Visibility=other.Visibility; ShowKeys=other.ShowKeys; Pad=[..other.Pad]; Nodes=[..other.Nodes];
+        Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
+        Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
     }
     public double Radius { get; set; } = .115;
     public double SensitivityX { get; set; } = 1;
@@ -37,12 +37,12 @@ public record Layout
     public static Layout Read(string json)
     {
         var l = JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException();
-        if (l.Pad is not {Length:4} || l.Pad.Distinct().Count()!=4 ||
-            l.Pad.Any(k=>string.IsNullOrEmpty(k)||k.Length>18||!k.All(char.IsAsciiLetterOrDigit)||Reserved.Contains(k)||k is "Look" or "WASD")
-            || l.Visibility is <0 or >1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
+        if (l.Pad is not { Length: 4 } || l.Pad.Distinct().Count() != 4 ||
+            l.Pad.Any(k => string.IsNullOrEmpty(k) || k.Length > 18 || !k.All(char.IsAsciiLetterOrDigit) || Reserved.Contains(k) || k is "Look" or "WASD")
+            || l.Visibility is < 0 or > 1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || Reserved.Contains(b.Key)
-            || !Tools.Contains(b.Tool) || b.Distance is <.02 or >.48 || b.Angle is <0 or >360
-            || b.Duration is <40 or >1500 || b.Count is <2 or >20 || (b.Tool is "WASD" or "Look" && b.Key!=b.Tool)
+            || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
+            || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
             || l.Nodes.DistinctBy(b => b.Key).Count() != l.Nodes.Count
             || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5

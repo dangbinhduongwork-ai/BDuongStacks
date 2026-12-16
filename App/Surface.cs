@@ -5,240 +5,241 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using BDuong;
-using Node=BDuong.Binding;
+using Node = BDuong.Binding;
 
 namespace BDuongStacks;
 
-internal sealed partial class Surface:Canvas
+internal sealed partial class Surface : Canvas
 {
-    internal Layout Map {get;private set;}=new();
-    internal TouchEngine Engine {get;private set;}
-    internal bool Editing {get;private set;}
-    internal bool Locked {get;private set;}
-    internal bool Labels=true;
-    internal bool Preview {get;set;}
-    readonly Dictionary<int,Contact> indicators=[];
+    internal Layout Map { get; private set; } = new();
+    internal TouchEngine Engine { get; private set; }
+    internal bool Editing { get; private set; }
+    internal bool Locked { get; private set; }
+    internal bool Labels = true;
+    internal bool Preview { get; set; }
+    readonly Dictionary<int, Contact> indicators = [];
     void Output(Contact c)
     {
-        if(Preview)
+        if (Preview)
         {
-            if(c.Action==1)indicators.Remove(c.Id);else indicators[c.Id]=c;
+            if (c.Action == 1) indicators.Remove(c.Id); else indicators[c.Id] = c;
             InvalidateVisual();
         }
         else Send?.Invoke(c);
     }
     internal event Action<Contact>? Send;
     internal event Action<string>? Note;
-    internal event Action? Changed,LockChanged,Inspect;
+    internal event Action? Changed, LockChanged, Inspect;
     internal event Action? SelectionChanged;
-    internal const string Format="BDuongStacks.Control.v2";
-    readonly HashSet<string> held=[];
-    readonly List<string> undo=[],redo=[];
-    readonly DispatcherTimer animation=new(DispatcherPriority.Input){Interval=TimeSpan.FromMilliseconds(12)};
-    readonly Stopwatch elapsed=new();
-    int selected=-1,padIndex=-1;
+    internal const string Format = "BDuongStacks.Control.v2";
+    readonly HashSet<string> held = [];
+    readonly List<string> undo = [], redo = [];
+    readonly DispatcherTimer animation = new(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(12) };
+    readonly Stopwatch elapsed = new();
+    int selected = -1, padIndex = -1;
     bool dragging;
     Point? pending;
     Point offset;
-    string checkpoint="",baseline="";
-    internal Node? Selected => selected>=0 && selected<Map.Nodes.Count?Map.Nodes[selected]:null;
-    internal bool CanUndo=>undo.Count!=0;
-    internal bool CanRedo=>redo.Count!=0;
+    string checkpoint = "", baseline = "";
+    internal Node? Selected => selected >= 0 && selected < Map.Nodes.Count ? Map.Nodes[selected] : null;
+    internal bool CanUndo => undo.Count != 0;
+    internal bool CanRedo => redo.Count != 0;
     public Surface()
     {
-        Focusable=true;ClipToBounds=true;
-        Background=new SolidColorBrush(Color.FromArgb(1,0,0,0));
-        Engine=new(Map,Output);
-        AllowDrop=true;
-        SizeChanged+=(_,_)=>{Release();Redraw();};
-        LostKeyboardFocus+=(_,_)=>Release();
-        Unloaded+=(_,_)=>Release();
-        LostMouseCapture+=(_,_)=>{dragging=false;Engine.Up("direct");};
-        animation.Tick+=(_,_)=>{
-            if(!IsKeyboardFocusWithin || Editing){Release();return;}
-            Engine.Advance(elapsed.Elapsed.TotalMilliseconds);elapsed.Restart();
-            if(!Engine.Moving)animation.Stop();
+        Focusable = true; ClipToBounds = true;
+        Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
+        Engine = new(Map, Output);
+        AllowDrop = true;
+        SizeChanged += (_, _) => { Release(); Redraw(); };
+        LostKeyboardFocus += (_, _) => Release();
+        Unloaded += (_, _) => Release();
+        LostMouseCapture += (_, _) => { dragging = false; Engine.Up("direct"); };
+        animation.Tick += (_, _) =>
+        {
+            if (!IsKeyboardFocusWithin || Editing) { Release(); return; }
+            Engine.Advance(elapsed.Elapsed.TotalMilliseconds); elapsed.Restart();
+            if (!Engine.Moving) animation.Stop();
         };
     }
-    internal void Load(Layout map,bool editing)
+    internal void Load(Layout map, bool editing)
     {
-        Release();Map=map; Engine=new(map,Output);
-        undo.Clear();redo.Clear();baseline=checkpoint=Map.Export();Edit(editing);
+        Release(); Map = map; Engine = new(map, Output);
+        undo.Clear(); redo.Clear(); baseline = checkpoint = Map.Export(); Edit(editing);
     }
     internal void Edit(bool editing)
     {
-        Release();Editing=editing;pending=null;selected=padIndex=-1;
-        SelectionChanged?.Invoke();Redraw();
+        Release(); Editing = editing; pending = null; selected = padIndex = -1;
+        SelectionChanged?.Invoke(); Redraw();
     }
-    internal void SavePoint(){Change();baseline=checkpoint;Note?.Invoke("Đã lưu bộ phím.");}
-    internal void Revert(){Release();Map.CopyFrom(Layout.Read(baseline));Edit(true);Change();}
-    internal void ShowInspector(){if(Selected!=null)Inspect?.Invoke();}
+    internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
+    internal void Revert() { Release(); Map.CopyFrom(Layout.Read(baseline)); Edit(true); Change(); }
+    internal void ShowInspector() { if (Selected != null) Inspect?.Invoke(); }
     internal void Change()
     {
-        var value=Map.Export();
-        if(value!=checkpoint)
+        var value = Map.Export();
+        if (value != checkpoint)
         {
-            undo.Add(checkpoint);if(undo.Count>60)undo.RemoveAt(0);
-            redo.Clear();checkpoint=value;Changed?.Invoke();
+            undo.Add(checkpoint); if (undo.Count > 60) undo.RemoveAt(0);
+            redo.Clear(); checkpoint = value; Changed?.Invoke();
         }
         Redraw();
     }
     internal void History(bool forward)
     {
-        var from=forward?redo:undo;var to=forward?undo:redo;
-        if(!Editing||from.Count==0)return;
-        Release();to.Add(checkpoint);checkpoint=from[^1];from.RemoveAt(from.Count-1);
-        Map.CopyFrom(Layout.Read(checkpoint));Edit(true);Changed?.Invoke();Focus();
+        var from = forward ? redo : undo; var to = forward ? undo : redo;
+        if (!Editing || from.Count == 0) return;
+        Release(); to.Add(checkpoint); checkpoint = from[^1]; from.RemoveAt(from.Count - 1);
+        Map.CopyFrom(Layout.Read(checkpoint)); Edit(true); Changed?.Invoke(); Focus();
     }
     public void Release()
     {
-        if(IsMouseCaptured)ReleaseMouseCapture();
-        animation.Stop();Engine.Release();held.Clear();
-        if(Locked){Locked=false;LockChanged?.Invoke();}
+        if (IsMouseCaptured) ReleaseMouseCapture();
+        animation.Stop(); Engine.Release(); held.Clear();
+        if (Locked) { Locked = false; LockChanged?.Invoke(); }
         Redraw();
     }
     public void ToggleLook()
     {
-        if(Editing||!Map.Has("Look")){Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột.");return;}
-        ReleaseWithoutLock();Locked=!Locked;LockChanged?.Invoke();Redraw();
+        if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
+        ReleaseWithoutLock(); Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
-    void ReleaseWithoutLock(){Engine.Release();held.Clear();animation.Stop();}
+    void ReleaseWithoutLock() { Engine.Release(); held.Clear(); animation.Stop(); }
     internal void Redraw()
     {
-        if(ActualHeight>0)Engine.Aspect=ActualWidth/ActualHeight;
-        Cursor=Locked?Cursors.None:Editing?Cursors.Cross:Cursors.Arrow;InvalidateVisual();
+        if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
+        Cursor = Locked ? Cursors.None : Editing ? Cursors.Cross : Cursors.Arrow; InvalidateVisual();
     }
-    internal void Place(string tool,double x=.5,double y=.5)
+    internal void Place(string tool, double x = .5, double y = .5)
     {
-        if(!Editing || !Layout.Tools.Contains(tool))return;
-        if(tool is "WASD" or "Look" && Map.Has(tool))
+        if (!Editing || !Layout.Tools.Contains(tool)) return;
+        if (tool is "WASD" or "Look" && Map.Has(tool))
         {
-            selected=Map.Nodes.FindIndex(n=>n.Key==tool);
-            Map.Nodes[selected]=Map.Nodes[selected] with{X=x,Y=y};
-            pending=null;SelectionChanged?.Invoke();Change();Focus();return;
+            selected = Map.Nodes.FindIndex(n => n.Key == tool);
+            Map.Nodes[selected] = Map.Nodes[selected] with { X = x, Y = y };
+            pending = null; SelectionChanged?.Invoke(); Change(); Focus(); return;
         }
-        string key=tool is "WASD" or "Look"?tool:
-            new[]{tool switch{"Moba"=>"Mouse2","Zoom"=>"WheelUp","Scroll"=>"WheelDown","Free"=>"V","Repeat"=>"T","Swipe"=>"G","Skill"=>"Q","Edge"=>"B",_=>"Z"}}
-            .Concat("QERTYUIOPFGHJKLZXCVBNMWASD".Select(c=>c.ToString())).Concat(Enumerable.Range(0,10).Select(i=>"D"+i))
-            .FirstOrDefault(k=>!Map.Uses(k))??"";
-        if(key.Length==0){Note?.Invoke("Hết phím gợi ý. Hãy gán phím thủ công.");return;}
-        Add(key,x,y,tool);
+        string key = tool is "WASD" or "Look" ? tool :
+            new[] { tool switch { "Moba" => "Mouse2", "Zoom" => "WheelUp", "Scroll" => "WheelDown", "Free" => "V", "Repeat" => "T", "Swipe" => "G", "Skill" => "Q", "Edge" => "B", _ => "Z" } }
+            .Concat("QERTYUIOPFGHJKLZXCVBNMWASD".Select(c => c.ToString())).Concat(Enumerable.Range(0, 10).Select(i => "D" + i))
+            .FirstOrDefault(k => !Map.Uses(k)) ?? "";
+        if (key.Length == 0) { Note?.Invoke("Hết phím gợi ý. Hãy gán phím thủ công."); return; }
+        Add(key, x, y, tool);
     }
-    internal void Add(string key,double x=.5,double y=.5,string tool="Tap")
+    internal void Add(string key, double x = .5, double y = .5, string tool = "Tap")
     {
-        if(!Editing)return;
-        if(Map.Uses(key) || (key=="WASD" && Map.Pad.Any(Map.Has))){Note?.Invoke("Phím đã dùng. Đổi phím cũ trước.");return;}
-        if(Map.Nodes.Count>=64){Note?.Invoke("Tối đa 64 nút.");return;}
-        Map.Nodes.Add(new(key,Math.Clamp(x,.01,.99),Math.Clamp(y,.01,.99),tool));
-        selected=Map.Nodes.Count-1;padIndex=-1;pending=null;SelectionChanged?.Invoke();Change();Focus();
+        if (!Editing) return;
+        if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Has))) { Note?.Invoke("Phím đã dùng. Đổi phím cũ trước."); return; }
+        if (Map.Nodes.Count >= 64) { Note?.Invoke("Tối đa 64 nút."); return; }
+        Map.Nodes.Add(new(key, Math.Clamp(x, .01, .99), Math.Clamp(y, .01, .99), tool));
+        selected = Map.Nodes.Count - 1; padIndex = -1; pending = null; SelectionChanged?.Invoke(); Change(); Focus();
         Note?.Invoke("Nhấn phím để gán · chuột phải để điều chỉnh · Delete để xóa.");
     }
-    internal void Replace(Node node){if(Selected!=null){Map.Nodes[selected]=node;Change();}}
+    internal void Replace(Node node) { if (Selected != null) { Map.Nodes[selected] = node; Change(); } }
     internal void Remove()
     {
-        if(!Editing||Selected==null)return;
-        Map.Nodes.RemoveAt(selected);selected=padIndex=-1;SelectionChanged?.Invoke();Change();
+        if (!Editing || Selected == null) return;
+        Map.Nodes.RemoveAt(selected); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
     }
-    internal void ArmPad(int index){padIndex=index;Focus();Note?.Invoke("Nhấn phím mới cho hướng đã chọn.");}
+    internal void ArmPad(int index) { padIndex = index; Focus(); Note?.Invoke("Nhấn phím mới cho hướng đã chọn."); }
     protected override void OnDragOver(DragEventArgs e)
     {
-        e.Effects=Editing&&e.Data.GetDataPresent(Format)?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;
+        e.Effects = Editing && e.Data.GetDataPresent(Format) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true;
     }
     protected override void OnDrop(DragEventArgs e)
     {
-        var pos=e.GetPosition(this);
-        if(Editing&&e.Data.GetData(Format) is string kind)Place(kind,pos.X/ActualWidth,pos.Y/ActualHeight);
-        e.Handled=true;
+        var pos = e.GetPosition(this);
+        if (Editing && e.Data.GetData(Format) is string kind) Place(kind, pos.X / ActualWidth, pos.Y / ActualHeight);
+        e.Handled = true;
     }
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
-        Focus();var pos=e.GetPosition(this);e.Handled=true;
-        if(Editing)
+        Focus(); var pos = e.GetPosition(this); e.Handled = true;
+        if (Editing)
         {
-            if(Selected is {} prior && (pos-Gear(prior)).Length<12){Inspect?.Invoke();return;}
-            selected=Map.Nodes.FindLastIndex(n=>Hit(n,pos));padIndex=-1;
-            pending=selected<0?pos:null;
+            if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
+            selected = Map.Nodes.FindLastIndex(n => Hit(n, pos)); padIndex = -1;
+            pending = selected < 0 ? pos : null;
             SelectionChanged?.Invoke();
-            if(Selected is {} n)
+            if (Selected is { } n)
             {
-                if(e.ChangedButton==MouseButton.Right){Inspect?.Invoke();Redraw();return;}
-                if(n.Key=="WASD")padIndex=Array.FindIndex(PadPoints(n),pt=>(pos-pt).Length<15);
-                if(e.ChangedButton==MouseButton.Left){dragging=true;offset=(Point)(pos-Center(n));CaptureMouse();}
+                if (e.ChangedButton == MouseButton.Right) { Inspect?.Invoke(); Redraw(); return; }
+                if (n.Key == "WASD") padIndex = Array.FindIndex(PadPoints(n), pt => (pos - pt).Length < 15);
+                if (e.ChangedButton == MouseButton.Left) { dragging = true; offset = (Point)(pos - Center(n)); CaptureMouse(); }
             }
-            Note?.Invoke(selected<0?"Nhấn phím để thêm tại dấu +. F5 / F6 / F7 gán nút chuột.":"Kéo để di chuyển · chuột phải để chỉnh · Delete để xóa.");
-            Redraw();return;
+            Note?.Invoke(selected < 0 ? "Nhấn phím để thêm tại dấu +. F5 / F6 / F7 gán nút chuột." : "Kéo để di chuyển · chuột phải để chỉnh · Delete để xóa.");
+            Redraw(); return;
         }
-        if(Locked || Preview && Map.Has(MouseName(e.ChangedButton)) || e.ChangedButton!=MouseButton.Left)
+        if (Locked || Preview && Map.Has(MouseName(e.ChangedButton)) || e.ChangedButton != MouseButton.Left)
         {
-            Handle(MouseName(e.ChangedButton),true);
-            if(!Locked)CaptureMouse();
+            Handle(MouseName(e.ChangedButton), true);
+            if (!Locked) CaptureMouse();
         }
-        else {CaptureMouse();Engine.Move("direct",pos.X/ActualWidth,pos.Y/ActualHeight);}
+        else { CaptureMouse(); Engine.Move("direct", pos.X / ActualWidth, pos.Y / ActualHeight); }
     }
-    static string MouseName(MouseButton b)=>b switch {MouseButton.Left=>"Mouse1",MouseButton.Right=>"Mouse2",MouseButton.Middle=>"Mouse3",MouseButton.XButton1=>"Mouse4",_=>"Mouse5"};
+    static string MouseName(MouseButton b) => b switch { MouseButton.Left => "Mouse1", MouseButton.Right => "Mouse2", MouseButton.Middle => "Mouse3", MouseButton.XButton1 => "Mouse4", _ => "Mouse5" };
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        var p=e.GetPosition(this);
-        if(Editing && dragging && Selected is {} n)
+        var p = e.GetPosition(this);
+        if (Editing && dragging && Selected is { } n)
         {
-            Map.Nodes[selected]=n with{X=Math.Clamp((p.X-offset.X)/ActualWidth,.01,.99),Y=Math.Clamp((p.Y-offset.Y)/ActualHeight,.01,.99)};
+            Map.Nodes[selected] = n with { X = Math.Clamp((p.X - offset.X) / ActualWidth, .01, .99), Y = Math.Clamp((p.Y - offset.Y) / ActualHeight, .01, .99) };
             Redraw();
         }
-        else if(!Editing&&!Locked)
+        else if (!Editing && !Locked)
         {
-            if(IsMouseCaptured&&e.LeftButton==MouseButtonState.Pressed && !(Preview&&Map.Has("Mouse1")))Engine.Move("direct",p.X/ActualWidth,p.Y/ActualHeight);
-            Engine.Pointer(p.X/ActualWidth,p.Y/ActualHeight);
+            if (IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed && !(Preview && Map.Has("Mouse1"))) Engine.Move("direct", p.X / ActualWidth, p.Y / ActualHeight);
+            Engine.Pointer(p.X / ActualWidth, p.Y / ActualHeight);
         }
     }
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {
-        e.Handled=true;
-        if(Editing&&dragging){dragging=false;Change();SelectionChanged?.Invoke();}
-        if(!Editing){Handle(MouseName(e.ChangedButton),false);if(e.ChangedButton==MouseButton.Left)Engine.Up("direct");}
-        if(IsMouseCaptured && e.LeftButton==MouseButtonState.Released && e.RightButton==MouseButtonState.Released && e.MiddleButton==MouseButtonState.Released)ReleaseMouseCapture();
+        e.Handled = true;
+        if (Editing && dragging) { dragging = false; Change(); SelectionChanged?.Invoke(); }
+        if (!Editing) { Handle(MouseName(e.ChangedButton), false); if (e.ChangedButton == MouseButton.Left) Engine.Up("direct"); }
+        if (IsMouseCaptured && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released) ReleaseMouseCapture();
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
-        string name=e.Delta>0?"WheelUp":"WheelDown";
-        if(Editing && Selected is {Key:"WASD"})
+        string name = e.Delta > 0 ? "WheelUp" : "WheelDown";
+        if (Editing && Selected is { Key: "WASD" })
         {
-            Map.Radius=Math.Clamp(Map.Radius+Math.Sign(e.Delta)*.005,.03,.30);Change();SelectionChanged?.Invoke();
+            Map.Radius = Math.Clamp(Map.Radius + Math.Sign(e.Delta) * .005, .03, .30); Change(); SelectionChanged?.Invoke();
         }
-        else if(Editing && (Selected!=null||pending!=null))Assign(name);
-        else if(!Editing){Handle(name,true);Handle(name,false);}
+        else if (Editing && (Selected != null || pending != null)) Assign(name);
+        else if (!Editing) { Handle(name, true); Handle(name, false); }
         else return;
-        e.Handled=true;
+        e.Handled = true;
     }
-    void Handle(string key,bool down)
+    void Handle(string key, bool down)
     {
-        Engine.Key(key,down);
-        if(Engine.Moving&&!animation.IsEnabled){elapsed.Restart();animation.Start();}
-        if(down?held.Add(key):held.Remove(key))Redraw();
+        Engine.Key(key, down);
+        if (Engine.Moving && !animation.IsEnabled) { elapsed.Restart(); animation.Start(); }
+        if (down ? held.Add(key) : held.Remove(key)) Redraw();
     }
     internal void Assign(string key)
     {
-        if(string.IsNullOrEmpty(key)||key.Length>18||!key.All(char.IsAsciiLetterOrDigit)||Layout.Reserved.Contains(key)||Map.Uses(key)){Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống.");return;}
-        if(pending is Point p)Add(key,p.X/ActualWidth,p.Y/ActualHeight);
-        else if(Selected is {Key:"WASD"} && padIndex>=0){Map.Pad[padIndex]=key;Change();}
-        else if(Selected is {} n && n.Key is not ("WASD" or "Look"))Replace(n with{ Key=key });
+        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) || Layout.Reserved.Contains(key) || Map.Uses(key)) { Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống."); return; }
+        if (pending is Point p) Add(key, p.X / ActualWidth, p.Y / ActualHeight);
+        else if (Selected is { Key: "WASD" } && padIndex >= 0) { Map.Pad[padIndex] = key; Change(); }
+        else if (Selected is { } n && n.Key is not ("WASD" or "Look")) Replace(n with { Key = key });
         else return;
         SelectionChanged?.Invoke();
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if(e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F2 or Key.F3 or Key.F11)return;
-        e.Handled=true;if(e.IsRepeat)return;
-        if(!Editing){Handle(e.Key.ToString(),true);return;}
-        if(e.Key is Key.LeftCtrl or Key.RightCtrl)return;
-        if(Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        if (e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F2 or Key.F3 or Key.F11) return;
+        e.Handled = true; if (e.IsRepeat) return;
+        if (!Editing) { Handle(e.Key.ToString(), true); return; }
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl) return;
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
-            if(e.Key==Key.Z)History(false);
-            if(e.Key==Key.Y)History(true);
-            if(e.Key==Key.S)SavePoint();
+            if (e.Key == Key.Z) History(false);
+            if (e.Key == Key.Y) History(true);
+            if (e.Key == Key.S) SavePoint();
             return;
         }
-        if(e.Key==Key.Delete){Remove();return;}
-        Assign(e.Key switch{Key.F5=>"Mouse1",Key.F6=>"Mouse2",Key.F7=>"Mouse3",_=>e.Key.ToString()});
+        if (e.Key == Key.Delete) { Remove(); return; }
+        Assign(e.Key switch { Key.F5 => "Mouse1", Key.F6 => "Mouse2", Key.F7 => "Mouse3", _ => e.Key.ToString() });
     }
-    protected override void OnKeyUp(KeyEventArgs e){if(!Editing)Handle(e.Key.ToString(),false);}
+    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing) Handle(e.Key.ToString(), false); }
 }

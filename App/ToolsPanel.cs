@@ -9,9 +9,9 @@ using static BDuongStacks.Surface;
 namespace BDuongStacks;
 
 // Shared by the standalone editor and the live dock.
-internal sealed class ToolsPanel:Border
+internal sealed class ToolsPanel : Border
 {
-    static readonly (string Kind,string Label,string Help)[] tools=[
+    static readonly (string Kind, string Label, string Help)[] tools = [
         ("Tap","Điểm chạm","Nhấn và giữ phím để chạm tại vị trí này."),
         ("Repeat","Chạm lặp","Một lần nhấn thực hiện số lần chạm đã chọn."),
         ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
@@ -25,165 +25,167 @@ internal sealed class ToolsPanel:Border
         ("Skill","Kỹ năng","Giữ để kéo về phía con trỏ, nhả phím để kết thúc."),
         ("Edge","Cuộn cạnh","Giữ phím và đưa con trỏ ra mép để kéo bản đồ.")
     ];
-    readonly StackPanel options=new();
-    readonly TextBlock title=Text("Điều khiển",16);
-    readonly Button undo=ButtonOf("↶"),redo=ButtonOf("↷");
-    readonly Slider opacity=new(){Minimum=0,Maximum=100,VerticalAlignment=VerticalAlignment.Center};
-    readonly CheckBox labels=new(){Content="Hiện phím",VerticalAlignment=VerticalAlignment.Center};
-    readonly TextBlock percent=Text("",12);
-    Surface target=null!;
-    bool updating,inspecting;
-    internal event Action? Saved,Cancelled;
-    static TextBlock Text(string value,double font=13)=>new(){Text=value,FontSize=font,Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center,TextWrapping=TextWrapping.Wrap};
-    static Button ButtonOf(string value)=>new(){Content=value,Padding=new Thickness(8,6,8,6),Margin=new Thickness(2),FontSize=13,MinWidth=30};
-    static UIElement Pair(UIElement left,UIElement right)
+    readonly StackPanel options = new();
+    readonly TextBlock title = Text("Điều khiển", 16);
+    readonly Button undo = ButtonOf("↶"), redo = ButtonOf("↷");
+    readonly Slider opacity = new() { Minimum = 0, Maximum = 100, VerticalAlignment = VerticalAlignment.Center };
+    readonly CheckBox labels = new() { Content = "Hiện phím", VerticalAlignment = VerticalAlignment.Center };
+    readonly TextBlock percent = Text("", 12);
+    Surface target = null!;
+    bool updating, inspecting;
+    internal event Action? Saved, Cancelled;
+    static TextBlock Text(string value, double font = 13) => new() { Text = value, FontSize = font, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+    static Button ButtonOf(string value) => new() { Content = value, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(2), FontSize = 13, MinWidth = 30 };
+    static UIElement Pair(UIElement left, UIElement right)
     {
-        var g=new DockPanel();DockPanel.SetDock(right,Dock.Right);g.Children.Add(right);g.Children.Add(left);return g;
+        var g = new DockPanel(); DockPanel.SetDock(right, Dock.Right); g.Children.Add(right); g.Children.Add(left); return g;
     }
     public ToolsPanel()
     {
-        Background=Ink("#7718203B");BorderBrush=Ink("#48E1E7FF");BorderThickness=new(1);
-        Padding=new(13);CornerRadius=new(16);MinWidth=266;
-        var body=new DockPanel();
-        Child=body;
-        var history=new StackPanel{Orientation=Orientation.Horizontal};
-        undo.FontSize=redo.FontSize=17;
-        undo.ToolTip="Hoàn tác · Ctrl+Z";redo.ToolTip="Làm lại · Ctrl+Y";
-        undo.Click+=(_,_)=>target.History(false);redo.Click+=(_,_)=>target.History(true);
-        history.Children.Add(undo);history.Children.Add(redo);
-        title.FontWeight=FontWeights.SemiBold;
-        var header=Pair(title,history);DockPanel.SetDock(header,Dock.Top);body.Children.Add(header);
-        var footer=new StackPanel();
-        DockPanel.SetDock(footer,Dock.Bottom);body.Children.Add(footer);
-        var labelLine=Pair(labels,percent);
-        footer.Children.Add(labelLine);footer.Children.Add(opacity);
-        opacity.ToolTip="Độ mờ nhãn khi chơi";opacity.Margin=new(0,1,0,12);
-        labels.Click+=(_,_)=>{target.Map.ShowKeys=labels.IsChecked==true;target.Change();};
-        opacity.ValueChanged+=(_,_)=>{if(!updating){target.Map.Visibility=opacity.Value/100;target.Change();}};
-        var actions=new UniformGrid{Columns=2};
-        var cancel=ButtonOf("Hoàn nguyên");var save=ButtonOf("Lưu");
-        save.Background=Ink("#9AF1DD");save.Foreground=Ink("#0C2C34");
-        save.Click+=(_,_)=>{target.SavePoint();Saved?.Invoke();};
-        cancel.Click+=(_,_)=>{target.Revert();Cancelled?.Invoke();};
-        actions.Children.Add(cancel);actions.Children.Add(save);footer.Children.Add(actions);
-        body.Children.Add(new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Content=options,Margin=new(0,6,0,0)});
+        Background = Ink("#7718203B"); BorderBrush = Ink("#48E1E7FF"); BorderThickness = new(1);
+        Padding = new(13); CornerRadius = new(16); MinWidth = 266;
+        var body = new DockPanel();
+        Child = body;
+        var history = new StackPanel { Orientation = Orientation.Horizontal };
+        undo.FontSize = redo.FontSize = 17;
+        undo.ToolTip = "Hoàn tác · Ctrl+Z"; redo.ToolTip = "Làm lại · Ctrl+Y";
+        undo.Click += (_, _) => target.History(false); redo.Click += (_, _) => target.History(true);
+        history.Children.Add(undo); history.Children.Add(redo);
+        title.FontWeight = FontWeights.SemiBold;
+        var header = Pair(title, history); DockPanel.SetDock(header, Dock.Top); body.Children.Add(header);
+        var footer = new StackPanel();
+        DockPanel.SetDock(footer, Dock.Bottom); body.Children.Add(footer);
+        var labelLine = Pair(labels, percent);
+        footer.Children.Add(labelLine); footer.Children.Add(opacity);
+        opacity.ToolTip = "Độ mờ nhãn khi chơi"; opacity.Margin = new(0, 1, 0, 12);
+        labels.Click += (_, _) => { target.Map.ShowKeys = labels.IsChecked == true; target.Change(); };
+        opacity.ValueChanged += (_, _) => { if (!updating) { target.Map.Visibility = opacity.Value / 100; target.Change(); } };
+        var actions = new UniformGrid { Columns = 2 };
+        var cancel = ButtonOf("Hoàn nguyên"); var save = ButtonOf("Lưu");
+        save.Background = Ink("#9AF1DD"); save.Foreground = Ink("#0C2C34");
+        save.Click += (_, _) => { target.SavePoint(); Saved?.Invoke(); };
+        cancel.Click += (_, _) => { target.Revert(); Cancelled?.Invoke(); };
+        actions.Children.Add(cancel); actions.Children.Add(save); footer.Children.Add(actions);
+        body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options, Margin = new(0, 6, 0, 0) });
     }
-    internal void Detach(){target.SelectionChanged-=Palette;target.Inspect-=Details;target.Changed-=Sync;}
+    internal void Detach() { target.SelectionChanged -= Palette; target.Inspect -= Details; target.Changed -= Sync; }
     internal void Attach(Surface s)
     {
-        if(target!=null){target.SelectionChanged-=Palette;target.Inspect-=Details;target.Changed-=Sync;}
-        target=s;target.SelectionChanged+=Palette;target.Inspect+=Details;target.Changed+=Sync;Palette();
+        if (target != null) { target.SelectionChanged -= Palette; target.Inspect -= Details; target.Changed -= Sync; }
+        target = s; target.SelectionChanged += Palette; target.Inspect += Details; target.Changed += Sync; Palette();
     }
     void Sync()
     {
-        updating=true;
-        labels.IsChecked=target.Map.ShowKeys;opacity.Value=target.Map.Visibility*100;
-        percent.Text=$"Độ rõ {opacity.Value:0}%";
-        undo.IsEnabled=target.CanUndo && target.Editing;redo.IsEnabled=target.CanRedo && target.Editing;
-        updating=false;
+        updating = true;
+        labels.IsChecked = target.Map.ShowKeys; opacity.Value = target.Map.Visibility * 100;
+        percent.Text = $"Độ rõ {opacity.Value:0}%";
+        undo.IsEnabled = target.CanUndo && target.Editing; redo.IsEnabled = target.CanRedo && target.Editing;
+        updating = false;
     }
     void Explain(string value)
     {
-        var t=Text(value,12);t.Foreground=Ink("#C7D2F0");t.LineHeight=17;t.Margin=new(2,4,0,7);options.Children.Add(t);
+        var t = Text(value, 12); t.Foreground = Ink("#C7D2F0"); t.LineHeight = 17; t.Margin = new(2, 4, 0, 7); options.Children.Add(t);
     }
     static UIElement Icon(string kind)
     {
-        var d=kind switch{
-            "Look"=>"M2 12H8 M16 12H22 M12 2V8 M12 16V22 M12 4A8 8 0 1 1 11.99 4 M12 11V13",
-            "Tap"=>"M6 9A6 6 0 1 1 17 9 M9 15V7A2 2 0 0 1 13 7V12L18 13Q22 14 19 21H10L5 15Q4 12 9 15Z",
-            "Repeat"=>"M4 11V9Q4 6 8 6H20L17 3 M20 6L17 9 M20 13V15Q20 18 16 18H4L7 21 M4 18L7 15",
-            "WASD"=>"M9 3H15V9H21V15H15V21H9V15H3V9H9Z M11 12H13",
-            "Free"=>"M2 12Q12 -2 22 12Q12 26 2 12Z M12 8A4 4 0 1 1 11.99 8",
-            "Swipe"=>"M4 18Q6 6 20 5L16 2 M20 5L17 10 M5 16A3 3 0 1 1 4.99 16",
-            "Zoom"=>"M10 2A8 8 0 1 1 9.99 2 M16 16L22 22 M10 6V14 M6 10H14",
-            "Rotate"=>"M4 10A8 8 0 1 1 6 18 M4 4V10H10 M12 10A2 2 0 1 1 11.99 10",
-            "Scroll"=>"M12 2V22 M7 7L12 2L17 7 M7 17L12 22L17 17",
-            "Moba"=>"M5 17L8 14H16L20 17V21H5Z M12 14V8 M12 2A3 3 0 1 1 11.99 2",
-            "Skill"=>"M13 2L4 14H11L9 22 21 9H14L17 2Z",
-            _=>"M3 8V3H8 M16 3H21V8 M21 16V21H16 M8 21H3V16 M8 12H16 M12 8V16"
+        var d = kind switch
+        {
+            "Look" => "M2 12H8 M16 12H22 M12 2V8 M12 16V22 M12 4A8 8 0 1 1 11.99 4 M12 11V13",
+            "Tap" => "M6 9A6 6 0 1 1 17 9 M9 15V7A2 2 0 0 1 13 7V12L18 13Q22 14 19 21H10L5 15Q4 12 9 15Z",
+            "Repeat" => "M4 11V9Q4 6 8 6H20L17 3 M20 6L17 9 M20 13V15Q20 18 16 18H4L7 21 M4 18L7 15",
+            "WASD" => "M9 3H15V9H21V15H15V21H9V15H3V9H9Z M11 12H13",
+            "Free" => "M2 12Q12 -2 22 12Q12 26 2 12Z M12 8A4 4 0 1 1 11.99 8",
+            "Swipe" => "M4 18Q6 6 20 5L16 2 M20 5L17 10 M5 16A3 3 0 1 1 4.99 16",
+            "Zoom" => "M10 2A8 8 0 1 1 9.99 2 M16 16L22 22 M10 6V14 M6 10H14",
+            "Rotate" => "M4 10A8 8 0 1 1 6 18 M4 4V10H10 M12 10A2 2 0 1 1 11.99 10",
+            "Scroll" => "M12 2V22 M7 7L12 2L17 7 M7 17L12 22L17 17",
+            "Moba" => "M5 17L8 14H16L20 17V21H5Z M12 14V8 M12 2A3 3 0 1 1 11.99 2",
+            "Skill" => "M13 2L4 14H11L9 22 21 9H14L17 2Z",
+            _ => "M3 8V3H8 M16 3H21V8 M21 16V21H16 M8 21H3V16 M8 12H16 M12 8V16"
         };
-        var icon = new System.Windows.Shapes.Path{Stroke=Ink("#ADF4E7"),StrokeThickness=1.65,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Data=Geometry.Parse(d),Width=24,Height=24,HorizontalAlignment=HorizontalAlignment.Center,Margin=new(0,3,0,5)};
+        var icon = new System.Windows.Shapes.Path { Stroke = Ink("#ADF4E7"), StrokeThickness = 1.65, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = Geometry.Parse(d), Width = 24, Height = 24, HorizontalAlignment = HorizontalAlignment.Center, Margin = new(0, 3, 0, 5) };
         return icon;
     }
     void Palette()
     {
         Sync();
-        if(inspecting && target.Selected!=null){Details();return;}
-        inspecting=false;options.Children.Clear();
-        title.Text="Điều khiển";
+        if (inspecting && target.Selected != null) { Details(); return; }
+        inspecting = false; options.Children.Clear();
+        title.Text = "Điều khiển";
         Explain("Kéo vào màn hình hoặc bấm để thêm.");
-        var tiles=new UniformGrid{Columns=3};
-        foreach(var t in tools)
+        var tiles = new UniformGrid { Columns = 3 };
+        foreach (var t in tools)
         {
-            var b=ButtonOf("");b.Padding=new(1,6,1,6);
-            var p=new StackPanel{Height=50};
-            var symbol=Icon(t.Kind);
-            p.Children.Add(symbol);var caption=Text(t.Label,11);caption.HorizontalAlignment=HorizontalAlignment.Center;p.Children.Add(caption);
-            b.Content=p;b.ToolTip=t.Help;b.Background=Ink("#38A1B2EF");b.IsEnabled=target.Editing;
-            System.Windows.Automation.AutomationProperties.SetName(b,t.Label);
-            Point start=default;
-            b.PreviewMouseLeftButtonDown+=(_,e)=>start=e.GetPosition(this);
-            b.PreviewMouseMove+=(_,e)=>{
-                if(!b.IsPressed || e.LeftButton!=MouseButtonState.Pressed ||(e.GetPosition(this)-start).Length<6)return;
-                b.ReleaseMouseCapture();DragDrop.DoDragDrop(b,new DataObject(Surface.Format,t.Kind),DragDropEffects.Copy);
+            var b = ButtonOf(""); b.Padding = new(1, 6, 1, 6);
+            var p = new StackPanel { Height = 50 };
+            var symbol = Icon(t.Kind);
+            p.Children.Add(symbol); var caption = Text(t.Label, 11); caption.HorizontalAlignment = HorizontalAlignment.Center; p.Children.Add(caption);
+            b.Content = p; b.ToolTip = t.Help; b.Background = Ink("#38A1B2EF"); b.IsEnabled = target.Editing;
+            System.Windows.Automation.AutomationProperties.SetName(b, t.Label);
+            Point start = default;
+            b.PreviewMouseLeftButtonDown += (_, e) => start = e.GetPosition(this);
+            b.PreviewMouseMove += (_, e) =>
+            {
+                if (!b.IsPressed || e.LeftButton != MouseButtonState.Pressed || (e.GetPosition(this) - start).Length < 6) return;
+                b.ReleaseMouseCapture(); DragDrop.DoDragDrop(b, new DataObject(Surface.Format, t.Kind), DragDropEffects.Copy);
             };
-            b.Click+=(_,_)=>target.Place(t.Kind,.5+((target.Map.Nodes.Count%5)-2)*.069,.35+(target.Map.Nodes.Count%3)*.12);
+            b.Click += (_, _) => target.Place(t.Kind, .5 + ((target.Map.Nodes.Count % 5) - 2) * .069, .35 + (target.Map.Nodes.Count % 3) * .12);
             tiles.Children.Add(b);
         }
         options.Children.Add(tiles);
-        var settings=ButtonOf(target.Selected==null?"Chọn nút để tùy chỉnh":"Tùy chỉnh  ·  "+target.Selected.Key);
-        settings.IsEnabled=target.Selected!=null;settings.Margin=new(2,10,2,4);settings.Click+=(_,_)=>Details();
+        var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + target.Selected.Key);
+        settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 10, 2, 4); settings.Click += (_, _) => Details();
         options.Children.Add(settings);
     }
-    void Range(string label,double value,double min,double max,double step,Action<double> set,string suffix="")
+    void Range(string label, double value, double min, double max, double step, Action<double> set, string suffix = "")
     {
-        var readout=Text("",12);readout.Foreground=Ink("#89F1D9");
-        var slider=new Slider{Minimum=min,Maximum=max,Value=value,TickFrequency=step,IsSnapToTickEnabled=true,Margin=new(0,3,0,5)};
-        void Show()=>readout.Text=$"{slider.Value:0.##}{suffix}";
+        var readout = Text("", 12); readout.Foreground = Ink("#89F1D9");
+        var slider = new Slider { Minimum = min, Maximum = max, Value = value, TickFrequency = step, IsSnapToTickEnabled = true, Margin = new(0, 3, 0, 5) };
+        void Show() => readout.Text = $"{slider.Value:0.##}{suffix}";
         Show();
-        slider.ValueChanged+=(_,_)=>{Show();set(slider.Value);};
-        options.Children.Add(Pair(Text(label),readout));options.Children.Add(slider);
+        slider.ValueChanged += (_, _) => { Show(); set(slider.Value); };
+        options.Children.Add(Pair(Text(label), readout)); options.Children.Add(slider);
     }
     void Details()
     {
-        if(target.Selected is not {} n)return;
-        inspecting=true;options.Children.Clear();
-        var t=tools.First(x=>x.Kind==n.Tool);
-        title.Text=t.Label;
-        var back=ButtonOf("‹  Công cụ");back.Click+=(_,_)=>{inspecting=false;Palette();};
-        var del=ButtonOf("Xóa nút");del.Foreground=Ink("#FFAFB4");del.Click+=(_,_)=>target.Remove();
-        options.Children.Add(Pair(back,del));Explain(t.Help);
-        var map=target.Map;
-        if(n.Tool=="WASD")
+        if (target.Selected is not { } n) return;
+        inspecting = true; options.Children.Clear();
+        var t = tools.First(x => x.Kind == n.Tool);
+        title.Text = t.Label;
+        var back = ButtonOf("‹  Công cụ"); back.Click += (_, _) => { inspecting = false; Palette(); };
+        var del = ButtonOf("Xóa nút"); del.Foreground = Ink("#FFAFB4"); del.Click += (_, _) => target.Remove();
+        options.Children.Add(Pair(back, del)); Explain(t.Help);
+        var map = target.Map;
+        if (n.Tool == "WASD")
         {
-            var grid=new UniformGrid{Columns=2};
-            for(int i=0;i<4;i++)
+            var grid = new UniformGrid { Columns = 2 };
+            for (int i = 0; i < 4; i++)
             {
-                int index=i;var key=ButtonOf(new[]{"↑","←","↓","→"}[i]+"  "+map.Pad[i]);key.Click+=(_,_)=>target.ArmPad(index);grid.Children.Add(key);
+                int index = i; var key = ButtonOf(new[] { "↑", "←", "↓", "→" }[i] + "  " + map.Pad[i]); key.Click += (_, _) => target.ArmPad(index); grid.Children.Add(key);
             }
             options.Children.Add(grid);
-            Range("Bán kính",map.Radius*100,3,30,.5,v=>{map.Radius=v/100;target.Change();},"%");
+            Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
         }
-        else if(n.Tool=="Look")
+        else if (n.Tool == "Look")
         {
-            Range("Độ nhạy X",map.SensitivityX,.1,5,.05,v=>{map.SensitivityX=v;target.Change();},"×");
-            Range("Độ nhạy Y",map.SensitivityY,.1,5,.05,v=>{map.SensitivityY=v;target.Change();},"×");
+            Range("Độ nhạy X", map.SensitivityX, .1, 5, .05, v => { map.SensitivityX = v; target.Change(); }, "×");
+            Range("Độ nhạy Y", map.SensitivityY, .1, 5, .05, v => { map.SensitivityY = v; target.Change(); }, "×");
         }
         else
         {
-            var assign=ButtonOf("Gán lại  ·  "+n.Key);assign.Click+=(_,_)=>target.Focus();options.Children.Add(assign);
+            var assign = ButtonOf("Gán lại  ·  " + n.Key); assign.Click += (_, _) => target.Focus(); options.Children.Add(assign);
             Explain("Nhấn phím trên khung hình. F5, F6, F7 gán chuột trái, phải, giữa.");
         }
-        Range("Vị trí X",n.X*100,0,100,.1,v=>target.Replace(target.Selected! with{X=v/100}),"%");
-        Range("Vị trí Y",n.Y*100,0,100,.1,v=>target.Replace(target.Selected! with{Y=v/100}),"%");
-        if(n.Tool is "Repeat") Range("Số lần",n.Count,2,20,1,v=>target.Replace(target.Selected! with{Count=(int)v}));
-        if(n.Tool is "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat")Range(n.Tool=="Repeat"?"Khoảng lặp":"Thời gian",n.Duration,40,1500,10,v=>target.Replace(target.Selected! with{Duration=(int)v})," ms");
-        if(n.Tool is not ("Tap" or "Repeat" or "Look" or "WASD"))Range("Khoảng kéo",n.Distance*100,2,48,1,v=>target.Replace(target.Selected! with{Distance=v/100}),"%");
-        if(n.Tool=="Swipe")Range("Góc vuốt",n.Angle,0,360,5,v=>target.Replace(target.Selected! with{Angle=v}),"°");
-        if(n.Tool is "Zoom" or "Scroll" or "Rotate")
+        Range("Vị trí X", n.X * 100, 0, 100, .1, v => target.Replace(target.Selected! with { X = v / 100 }), "%");
+        Range("Vị trí Y", n.Y * 100, 0, 100, .1, v => target.Replace(target.Selected! with { Y = v / 100 }), "%");
+        if (n.Tool is "Repeat") Range("Số lần", n.Count, 2, 20, 1, v => target.Replace(target.Selected! with { Count = (int)v }));
+        if (n.Tool is "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat") Range(n.Tool == "Repeat" ? "Khoảng lặp" : "Thời gian", n.Duration, 40, 1500, 10, v => target.Replace(target.Selected! with { Duration = (int)v }), " ms");
+        if (n.Tool is not ("Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");
+        if (n.Tool == "Swipe") Range("Góc vuốt", n.Angle, 0, 360, 5, v => target.Replace(target.Selected! with { Angle = v }), "°");
+        if (n.Tool is "Zoom" or "Scroll" or "Rotate")
         {
-            var check=new CheckBox{IsChecked=n.Angle>=180,Content=n.Tool switch{"Zoom"=>"Thu nhỏ","Scroll"=>"Vuốt xuống",_=>"Ngược chiều kim đồng hồ"}};
-            check.Click+=(_,_)=>target.Replace(target.Selected! with{Angle=check.IsChecked==true?180:0});
+            var check = new CheckBox { IsChecked = n.Angle >= 180, Content = n.Tool switch { "Zoom" => "Thu nhỏ", "Scroll" => "Vuốt xuống", _ => "Ngược chiều kim đồng hồ" } };
+            check.Click += (_, _) => target.Replace(target.Selected! with { Angle = check.IsChecked == true ? 180 : 0 });
             options.Children.Add(check);
         }
         Sync();

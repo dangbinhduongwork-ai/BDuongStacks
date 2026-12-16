@@ -56,7 +56,7 @@ internal partial class Overlay : Window
 
     public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save)
     {
-        profiles=prefs;persist=save;video = target; phone = device; link = channel; stretch = fill;
+        profiles = prefs; persist = save; video = target; phone = device; link = channel; stretch = fill;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         ResizeMode = ResizeMode.NoResize;
@@ -64,7 +64,7 @@ internal partial class Overlay : Window
         Background = Brushes.Transparent;
         Width = 10; Height = 10;
         Title = "BDuongStacks • Điều khiển";
-        host.Children.Add(surface); host.Children.Add(badge);AddRail();
+        host.Children.Add(surface); host.Children.Add(badge); AddRail();
         Content = host;
         var interop = new WindowInteropHelper(this) { Owner = target };
         handle = interop.EnsureHandle();
@@ -115,7 +115,7 @@ internal partial class Overlay : Window
         wasActive = fg == video;
         if (surface.Locked && fg == handle) SetCursorPos(p.X + w / 2, p.Y + h / 2);
         if (ending) return;
-        rail.Visibility=hidden||surface.Locked||surface.Editing?Visibility.Collapsed:Visibility.Visible;
+        rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :
             hidden ? "" : metrics + (surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   F2 sửa");
@@ -127,8 +127,8 @@ internal partial class Overlay : Window
     void Shortcut(object sender, KeyEventArgs e)
     {
         if (e.IsRepeat) return;
-        if(EditorChord(e)){TogglePanel();e.Handled=true;return;}
-        if(e.Key==Key.Q && Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift)){NextProfile();e.Handled=true;return;}
+        if (EditorChord(e)) { TogglePanel(); e.Handled = true; return; }
+        if (e.Key == Key.Q && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) { NextProfile(); e.Handled = true; return; }
         switch (e.Key)
         {
             case Key.F1: surface.ToggleLook(); break;

@@ -90,29 +90,29 @@ try { LayoutImport.Parse("{}"); throw new Exception("unknown format"); } catch (
 Check(LocalEndpoint.TryParse("192.168.8.2:43101", out var printed) && printed == "192.168.8.2:43101", "Wi-Fi target");
 foreach (var invalid in new[] { "example.com:5222", "1.1.1.1:80", "172.34.5.2:8000", "10.0.0.5:0", "10.0.0.5:70000", "10.20.0.1:5555 extra" })
     Check(!LocalEndpoint.TryParse(invalid, out _), "reject invalid network endpoint");
-foreach(var kind in new[]{"Repeat","Swipe","Zoom","Rotate","Scroll","Free","Moba","Skill","Edge"})
+foreach (var kind in new[] { "Repeat", "Swipe", "Zoom", "Rotate", "Scroll", "Free", "Moba", "Skill", "Edge" })
 {
-    var settings=new Layout{Nodes=[new("Z",.5,.5,kind)]};
-    var hits=new List<Contact>();var gestures=new TouchEngine(settings,hits.Add);
-    gestures.Key("Z",true);gestures.Pointer(.99,.1);gestures.Key("Z",false);
-    for(int n=0;n<100;n++)gestures.Advance(20);
-    Check(gestures.Count==0 && !gestures.Moving && hits.First().Action==0 && hits.Last().Action==1,kind+" ends cleanly");
-    Check(hits.All(p=>p.X is >=0 and <=1 && p.Y is >=0 and <=1),kind+" bounds");
-    if(kind=="Repeat")Check(hits.Count(x=>x.Action==0)==3,"repeat count");
-    if(kind=="Zoom")Check(hits.Any(p=>p.Id==1),"two-finger zoom");
-    gestures.Key("Z",true);gestures.Release();int count=hits.Count;gestures.Advance(50);
-    Check(gestures.Count==0 && count==hits.Count,kind+" cancel");
+    var settings = new Layout { Nodes = [new("Z", .5, .5, kind)] };
+    var hits = new List<Contact>(); var gestures = new TouchEngine(settings, hits.Add);
+    gestures.Key("Z", true); gestures.Pointer(.99, .1); gestures.Key("Z", false);
+    for (int n = 0; n < 100; n++) gestures.Advance(20);
+    Check(gestures.Count == 0 && !gestures.Moving && hits.First().Action == 0 && hits.Last().Action == 1, kind + " ends cleanly");
+    Check(hits.All(p => p.X is >= 0 and <= 1 && p.Y is >= 0 and <= 1), kind + " bounds");
+    if (kind == "Repeat") Check(hits.Count(x => x.Action == 0) == 3, "repeat count");
+    if (kind == "Zoom") Check(hits.Any(p => p.Id == 1), "two-finger zoom");
+    gestures.Key("Z", true); gestures.Release(); int count = hits.Count; gestures.Advance(50);
+    Check(gestures.Count == 0 && count == hits.Count, kind + " cancel");
 }
 Invalid("""{"Pad":["A","A","Z","Q"]}""");
 Invalid("""{"Visibility":-1}""");
 Invalid("""{"Nodes":[{"Key":"R","Kind":"Script"}]}""");
-var custom=LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"DPad","X":23,"Y":60,"KeyUp":"Up","KeyDown":"Down","KeyLeft":"Left","KeyRight":"Right"},{"Type":"TapRepeat","X":60,"Y":30,"Key":"Z","Count":4,"Delay":120}]}]}""");
-Check(custom.Map.Nodes[1] is {Tool:"Repeat",Duration:120,Count:4},"repeated tap conversion");
-var remapped=new TouchEngine(custom.Map,_=>{});
-remapped.Key("Up",true);Check(remapped.Count==1,"custom pad directions");remapped.Key("Up",false);
-Check(remapped.Count==0,"custom pad release");
-var legacy=Layout.Read("""{"Nodes":[{"Key":"R","X":0.35,"Y":0.3}]}""");
-Check(legacy.Nodes[0].Tool=="Tap" && legacy.ShowKeys && legacy.Visibility>.5,"0.1 profile migration");
+var custom = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"DPad","X":23,"Y":60,"KeyUp":"Up","KeyDown":"Down","KeyLeft":"Left","KeyRight":"Right"},{"Type":"TapRepeat","X":60,"Y":30,"Key":"Z","Count":4,"Delay":120}]}]}""");
+Check(custom.Map.Nodes[1] is { Tool: "Repeat", Duration: 120, Count: 4 }, "repeated tap conversion");
+var remapped = new TouchEngine(custom.Map, _ => { });
+remapped.Key("Up", true); Check(remapped.Count == 1, "custom pad directions"); remapped.Key("Up", false);
+Check(remapped.Count == 0, "custom pad release");
+var legacy = Layout.Read("""{"Nodes":[{"Key":"R","X":0.35,"Y":0.3}]}""");
+Check(legacy.Nodes[0].Tool == "Tap" && legacy.ShowKeys && legacy.Visibility > .5, "0.1 profile migration");
 var folder = Path.Combine(Path.GetTempPath(), "bduong-tests-" + Guid.NewGuid());
 try
 {
