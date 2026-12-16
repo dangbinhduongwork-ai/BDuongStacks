@@ -4,6 +4,7 @@ namespace BDuong;
 public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
+    public bool FpsGame { get; init; } = true;
     public int Size { get; init; } // 0 = adaptive, -1 = native
     public int Mbps { get; init; }
     public string Codec { get; init; } = "h264";
@@ -30,13 +31,41 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
         if (o.Learned is 30 or 45 or 60 or 90) fps = Math.Min(fps, o.Learned);
         if (o.Fps is 30 or 45 or 60 or 90 or 120 or 144 or 165 or 240) fps = o.Fps;
-        int size = o.Size switch { -1 => 0, 960 or 1280 or 1600 or 1920 or 2560 or 3840 => o.Size, _ => limited ? 1280 : 1920 };
+        bool highRate = o.FpsGame && fps >= 90;
+        int size = o.Size switch { -1 => 0, 960 or 1280 or 1600 or 1920 or 2560 or 3840 => o.Size, _ => limited ? 1280 : highRate ? 1600 : 1920 };
         int rate = fps switch { <= 45 => 10, <= 60 => 18, <= 90 => 25, _ => 40 };
+        if (highRate && size == 1600) rate = fps <= 90 ? 20 : 30;
         if (size is > 0 and <= 1280) rate /= 2;
         if (size >= 2560 || size == 0 && Math.Max(p.Width, p.Height) >= 2560) rate *= 2;
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
             o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
     }
+
+    // Change only one video tier at a time. The caller owns the restart and the learned cap.
+    public Plan UnderLoad(Phone phone, Options o, bool heat)
+    {
+        if (o.Fps != 0 || o.Record) return this;
+        if (o.FpsGame && Fps > 60)
+        {
+            if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? 1280 : o.Size });
+            if (o.Size == 0 && Size > 1280 && Math.Max(phone.Width, phone.Height) > 1280)
+                return Pick(phone, o with { Fps = Fps, Size = 1280 });
+        }
+        return Lower(o);
+    }
+
+    public Plan Recover(Phone phone, Options o)
+    {
+        if (o.Fps != 0 || o.Record) return this;
+        int upper = Pick(phone, o with { Learned = 0 }).Fps;
+        if (upper <= Fps) return this;
+        int higher = Fps switch { 30 => 45, 45 => 60, 60 => 90, _ => 120 };
+        int size = o.FpsGame && o.Size == 0 && Size <= 1280 ? Size : o.Size;
+        return Pick(phone, o with { Fps = Math.Min(higher, upper), Size = size });
+    }
+
+    public Options ForTrial(Options settings, int cap) =>
+        settings with { Fps = cap, Size = Size == 0 ? -1 : Size, Mbps = Mbps };
 
     public Plan Lower(Options o) => this with
     {
@@ -73,6 +102,7 @@ public class MonitorPolicy
 {
     int bad, hot, stable;
     public bool CanRecover => stable >= 90;
+    public bool ThermalLimit => hot >= 15;
     public void Reset() => bad = hot = stable = 0;
     public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap)
     {
@@ -83,7 +113,7 @@ public class MonitorPolicy
         // Retry at most once per session and only with sustained motion and thermal headroom.
         stable = sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
-        if (hot >= 15 && cap > 60) return "Nhiệt độ pin cao";
+        if (ThermalLimit && cap > 60) return "Nhiệt độ pin cao";
         return bad >= 8 ? "Bỏ khung hình kéo dài" : null;
     }
 }

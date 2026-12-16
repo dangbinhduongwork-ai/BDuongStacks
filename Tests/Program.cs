@@ -139,7 +139,25 @@ Check(Phone.Temperature("status: 1") == 0, "no battery sensor");
 var auto = new Options();
 Plan Pick(Phone p) => Plan.Pick(p, auto);
 var target = Pick(phone);
-Check(target == new Plan(120, 1920, 40, "h264", true, true), "default");
+Check(target == new Plan(120, 1600, 30, "h264", true, true), "game default");
+Check(Plan.Pick(phone, auto with { FpsGame = false }) == new Plan(120, 1920, 40, "h264", true, true), "standard default");
+Check(Pick(phone with { Hz = 90 }) is { Size: 1600, Mbps: 20 }, "90 Hz game default");
+Check(Pick(phone with { Hz = 60 }) is { Size: 1920, Mbps: 18 }, "60 Hz retains image detail");
+var reduced = target.UnderLoad(phone, auto, false);
+Check(reduced is { Size: 1280, Fps: 120, Mbps: 20 } && reduced.UnderLoad(phone, auto, false).Fps == 90,
+    "reduce pixel load before game fps");
+Check(reduced.Lower(auto).Recover(phone, auto) == reduced, "recovery does not restore pixel load together with fps");
+Check(target.UnderLoad(phone, auto, true) is { Size: 1280, Fps: 60 }, "heat bypasses the pixel step");
+Check(target.UnderLoad(phone with { Width=720, Height=1280 }, auto, false).Fps == 90, "no redundant size drop for a small panel");
+var manualVideo = new Options { Size = 2560, Codec = "h265", Mbps = 50 };
+Check(Plan.Pick(phone,manualVideo).UnderLoad(phone, manualVideo,false) is { Size:2560, Mbps:50, Codec:"h265", Fps:90 },
+    "preserve explicit dimensions, rate and codec");
+Check(target.UnderLoad(phone,auto with { Fps=120 },false)==target && target.UnderLoad(phone,auto with { Record=true },true)==target,
+    "manual and recording bypass auto restarts");
+foreach (int cap in new[]{60,90,120})
+    Check(Plan.Pick(phone, target.ForTrial(auto,cap))==target with { Fps = cap }, "study varies only cap");
+var nativePlan = Plan.Pick(phone, auto with { Size=-1 });
+Check(Plan.Pick(phone,nativePlan.ForTrial(auto,60)).Size==0, "study preserves native size");
 foreach (var (hz, expected) in new[] { (30, 30), (60, 60), (90, 90), (119, 120), (144, 120), (0, 120) })
     Check(Pick(phone with { Hz = hz }).Fps == expected, $"refresh {hz}");
 Check(Pick(phone with { BatteryC = 45 }).Fps == 60, "hot start");

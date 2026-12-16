@@ -73,7 +73,7 @@ public partial class MainWindow
         {
             if (!await Ready()) return;
             StudyResult.Text = $"Đo trần {cap} FPS · {runs.Count + 1}/{caps.Length} · {temp:0.#} °C · Giữ cùng một cảnh chuyển động.";
-            var video = await Diagnostics.Run(d, info, settings with { Fps = cap, Mbps = plan.Mbps }, token);
+            var video = await Diagnostics.Run(d, info, plan.ForTrial(settings, cap), token);
             token.ThrowIfCancellationRequested();
             runs.Add(new(video, temp));
             if (!PerformanceStudy.Moving(video) || video.Texture != runs[0].Video.Texture ||
