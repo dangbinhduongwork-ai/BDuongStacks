@@ -245,6 +245,17 @@ internal static class Program
             if (mousePackets.Length != 36 || mousePackets.Where((p, i) => !p.StartsWith(i % 6 < 3 ? "0200" : "0201")).Any())
                 throw new Exception("Unexpected mouse packet order · " + mousePackets.Length);
             Console.WriteLine("PASS · live remap, L/R/middle/X1/X2 and Q each send three down and three up");
+            foreach (bool mapped in new[] { false, true })
+            foreach (bool preview in new[] { true, false })
+            {
+                surface.Preview = preview;
+                surface.Load(saved with { LeftWhileUnlocked = mapped }, false);
+                MouseEdge(MouseButton.Left, true);
+                if (surface.Engine.Count != (mapped ? 3 : 1)) throw new Exception("Free pointer mismatch");
+                MouseEdge(MouseButton.Left, false);
+                if (surface.Engine.Count != 0) throw new Exception("Free pointer stuck");
+            }
+            Console.WriteLine("PASS · unlocked left button follows the same choice in test and live modes");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
                 File.WriteAllText(Android.Tool("drop-stream"), "1");

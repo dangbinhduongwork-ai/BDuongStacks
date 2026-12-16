@@ -297,7 +297,7 @@ internal sealed partial class Surface : Canvas
         if (Editing) { EditAt(pos, e.ChangedButton); return; }
         if (!IsKeyboardFocused || (Typing && e.ChangedButton != MouseButton.Left)) return;
         bool freeLeft = e.ChangedButton == MouseButton.Left && !Locked && !Typing && !Suspended &&
-            Map.Uses("Mouse1") && (Preview || Map.MapsFreeLeft()) &&
+            Map.Uses("Mouse1") && Map.MapsFreeLeft() &&
             !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Map.Uses("LeftCtrl") && !Map.Uses("RightCtrl"));
         if (Locked || freeLeft || e.ChangedButton != MouseButton.Left)
         {
