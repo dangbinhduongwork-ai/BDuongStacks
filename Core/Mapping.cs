@@ -38,7 +38,7 @@ public partial record Layout
     {
         LeftWhileUnlocked = other.LeftWhileUnlocked;
         Layers = [.. other.Layers]; Guidance = other.Guidance;
-        Aim = other.Aim; Fps = other.Fps;
+        Aim = other.Aim; Fps = other.Fps; PreviousMouse = other.PreviousMouse;
         Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;
         KeepPadCenter = other.KeepPadCenter;
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
@@ -84,7 +84,7 @@ public partial record Layout
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
-            || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers() || l.Fps == null || !l.Fps.Valid(l)
+            || l.PreviousMouse?.Valid() == false || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers() || l.Fps == null || !l.Fps.Valid(l)
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
             || (l.Has("WASD") && l.Nodes.Any(b => !b.Disabled && l.Pad.Contains(b.Key))))

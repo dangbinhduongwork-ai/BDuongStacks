@@ -1330,4 +1330,32 @@ f19.AddTimed(-1, 0, setup19.Aim, 2, 800, MouseFeel.Adaptive); f19.Flush(e19, .32
 Check(!f19.HasTail && points19[^1].X < prior19, "no adaptive tail on reversal");
 f19.AddTimed(80, 0, setup19.Aim, 3, 800, MouseFeel.Adaptive); f19.Flush(e19, .32);
 Check(!f19.HasTail, "no adaptive delay on fast motion");
+var config191 = new Layout { Fps = new() { Worker = true, LearnRate = true, Feel = MouseFeel.Raw, WalkKey = "F9" } };
+var base191 = MousePreset.From(config191);
+var meter191 = new TurnMeter();
+for (int i = 0; i < 800; i++) meter191.Add(-10, 0, false);
+var summary191 = meter191.Finish(MouseSetup.From(config191), stressMetrics)!;
+Check(summary191.Usable && summary191.Centimeters(800) == 25.4 && Calibration.EstimateDpi(summary191.Counts, 25.4) == 800, "turn counts to cm and back");
+meter191.Add(4000, 1000, false);
+Check(!meter191.Finish(key19, stressMetrics)!.Usable && new TurnMeter().Finish(key19, stressMetrics) == null, "reject reversing and empty trials");
+var modified191 = new TurnMeter(); modified191.Add(8000, 0, true);
+Check(!modified191.Finish(key19, stressMetrics)!.Usable, "reject alternate DPI, layer and right scale");
+var changed191 = Calibration.Rescale(base191, base191 with { Right = .45, One = .7 }, 30, 20, true)!;
+Check(changed191 is { X: 1.5, Y: 1.5, Right: .45, One: .7 } && config191.SensitivityX == 1, "calibration draft does not mutate");
+Check(Calibration.Rescale(base191, base191 with { Aim = base191.Aim with { MouseDpi = 1600 } }, 20, 40, false) is { X: 1, Y: 1 } &&
+ Calibration.Rescale(base191, base191, 25, 20, false) is { X: 1.25, Y: 1 }, "DPI correction and unlocked axis");
+Check(Calibration.Rescale(base191, base191, 1, 200, false) == null && Calibration.Rescale(base191, base191, 30, 0, true) == null &&
+ Calibration.EstimateDpi(2000, double.NaN) == null && Calibration.Rescale(base191, base191, 10, double.NaN, false) == null, "reject impossible calibration");
+var traceSlow191 = Calibration.Trace(config191, base191, false);
+var traceFast191 = Calibration.Trace(config191, changed191, true);
+Check(Math.Abs(traceSlow191[14] - 14) < 1e-8 && Math.Abs(traceFast191[12] - 432) < 1e-8, "trace sums active moves excluding anchor lifts");
+changed191.Apply(config191);
+var saved191 = Layout.Read(config191.Export());
+Check(saved191.PreviousMouse == base191 && MousePreset.From(saved191) == changed191 && saved191.Fps.WalkKey == "F9", "A and B round trip without touching keys");
+saved191.PreviousMouse!.Apply(saved191);
+Check(MousePreset.From(saved191) == base191 && saved191.PreviousMouse == changed191, "quick swap restores A");
+config191.CopyFrom(saved191);
+Check(config191.PreviousMouse == changed191, "undo and copy keep backup");
+Invalid((config191 with { PreviousMouse = base191 with { X = 0 } }).Export());
+Invalid((config191 with { PreviousMouse = base191 with { Aim = null! } }).Export());
 Console.WriteLine($"PASS · {checks} assertions");

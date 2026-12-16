@@ -38,6 +38,7 @@ public sealed partial class TouchEngine
 {
     public bool Alternate { get; private set; }
     public int EffectiveDpi => Alternate ? layout.Fps.AlternateDpi : layout.Aim.MouseDpi;
+    public bool ModifiedLook => Alternate || Layer != 0 || pressed.Contains("Mouse2");
     double LookMultiplier => (pressed.Contains("Mouse2") ? layout.Fps.RightScale : 1) *
         (Layer switch { 1 => layout.Fps.Layer1, 2 => layout.Fps.Layer2, _ => 1 });
 }
