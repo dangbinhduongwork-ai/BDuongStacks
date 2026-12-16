@@ -14,6 +14,13 @@ internal sealed partial class Surface : Canvas
     internal Layout Map { get; private set; } = new();
     internal TouchEngine Engine { get; private set; }
     internal bool Editing { get; private set; }
+    internal bool Typing { get; private set; }
+    internal event Action<byte[]>? Control;
+    internal void ToggleTyping()
+    {
+        if (Editing || Preview) return;
+        Release(); Typing = !Typing; Redraw();
+    }
     internal bool Locked { get; private set; }
     internal bool Labels = true;
     internal bool Preview { get; set; }
@@ -68,7 +75,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Edit(bool editing)
     {
-        Release(); Editing = editing; pending = null; selected = padIndex = -1;
+        Release(); Typing = false; Editing = editing; pending = null; selected = padIndex = -1;
         SelectionChanged?.Invoke(); Redraw();
     }
     internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
@@ -100,6 +107,7 @@ internal sealed partial class Surface : Canvas
     }
     public void ToggleLook()
     {
+        if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
         ReleaseWithoutLock(); Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
@@ -169,6 +177,7 @@ internal sealed partial class Surface : Canvas
             Note?.Invoke(selected < 0 ? "Nhấn phím để thêm tại dấu +. F5 / F6 / F7 gán nút chuột." : "Kéo để di chuyển · chuột phải để chỉnh · Delete để xóa.");
             Redraw(); return;
         }
+        if (Typing && e.ChangedButton != MouseButton.Left) return;
         if (Locked || Preview && Map.Has(MouseName(e.ChangedButton)) || e.ChangedButton != MouseButton.Left)
         {
             Handle(MouseName(e.ChangedButton), true);
@@ -176,7 +185,7 @@ internal sealed partial class Surface : Canvas
         }
         else { CaptureMouse(); Engine.Move("direct", pos.X / ActualWidth, pos.Y / ActualHeight); }
     }
-    static string MouseName(MouseButton b) => b switch { MouseButton.Left => "Mouse1", MouseButton.Right => "Mouse2", MouseButton.Middle => "Mouse3", MouseButton.XButton1 => "Mouse4", _ => "Mouse5" };
+    internal static string MouseName(MouseButton b) => b switch { MouseButton.Left => "Mouse1", MouseButton.Right => "Mouse2", MouseButton.Middle => "Mouse3", MouseButton.XButton1 => "Mouse4", _ => "Mouse5" };
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var p = e.GetPosition(this);
@@ -206,7 +215,7 @@ internal sealed partial class Surface : Canvas
             Map.Radius = Math.Clamp(Map.Radius + Math.Sign(e.Delta) * .005, .03, .30); Change(); SelectionChanged?.Invoke();
         }
         else if (Editing && (Selected != null || pending != null)) Assign(name);
-        else if (!Editing && Map.Uses(name)) { Handle(name, true); Handle(name, false); }
+        else if (!Editing && !Typing && Map.Uses(name)) { Handle(name, true); Handle(name, false); }
         else if (!Editing && !Locked)
         {
             var p = e.GetPosition(this);
@@ -222,6 +231,7 @@ internal sealed partial class Surface : Canvas
     }
     void Handle(string key, bool down)
     {
+        if (Typing) return;
         Engine.Key(key, down);
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key)) Redraw();
@@ -237,6 +247,17 @@ internal sealed partial class Surface : Canvas
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        if (Typing)
+        {
+            int code = e.Key switch
+            {
+                Key.Return => 66, Key.Back => 67, Key.Delete => 112, Key.Tab => 61,
+                Key.Left => 21, Key.Right => 22, Key.Up => 19, Key.Down => 20,
+                Key.Home => 122, Key.End => 123, Key.Space => 62, _ => 0
+            };
+            if (code != 0 && IsKeyboardFocused) { Control?.Invoke(ControlMessages.Press(code)); e.Handled = true; }
+            return;
+        }
         if (e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F2 or Key.F3 or Key.F11) return;
         e.Handled = true; if (e.IsRepeat) return;
         if (!Editing) { Handle(e.Key.ToString(), true); return; }
@@ -250,6 +271,15 @@ internal sealed partial class Surface : Canvas
         }
         if (e.Key == Key.Delete) { Remove(); return; }
         Assign(e.Key switch { Key.F5 => "Mouse1", Key.F6 => "Mouse2", Key.F7 => "Mouse3", _ => e.Key.ToString() });
+    }
+    protected override void OnTextInput(TextCompositionEventArgs e)
+    {
+        if (!Typing || !IsKeyboardFocused || string.IsNullOrEmpty(e.Text)) return;
+        e.Handled = true;
+        if (e.Text.Any(char.IsControl)) return;
+        if (System.Text.Encoding.UTF8.GetByteCount(e.Text) > 300)
+        { Note?.Invoke("Đoạn nhập quá dài. Hãy chia nhỏ nội dung."); return; }
+        Control?.Invoke(ControlMessages.Text(e.Text));
     }
     protected override void OnKeyUp(KeyEventArgs e) { if (!Editing) Handle(e.Key.ToString(), false); }
 }

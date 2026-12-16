@@ -80,6 +80,12 @@ internal partial class Overlay : Window
         surface.Changed += save;
         surface.Note += Notify;
         surface.LockChanged += Lock;
+        surface.Control += data => { if (HasInputFocus) link.Queue(data); };
+        PreviewMouseDown += (_, e) =>
+        {
+            if (!surface.Editing && surface.IsMouseOver && surface.Map.SwitchKey == Surface.MouseName(e.ChangedButton))
+            { ToggleTyping(); e.Handled = true; }
+        };
         surface.Send += c =>
         {
             if (width <= 0) return;
@@ -93,7 +99,7 @@ internal partial class Overlay : Window
         tracker.Tick += (_, _) => Follow();
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
         Closed += (_, _) => { tracker.Stop(); surface.Release(); };
-        Notify("F1 khóa chuột  ·  F2 sửa phím  ·  F3 ẩn HUD  ·  F11 toàn màn hình");
+        Notify("F1 khóa chuột  ·  F2 sửa phím  ·  F3 ẩn HUD  ·  Ctrl + Shift + T gõ chữ");
     }
 
     public void Display(int w, int h)
@@ -133,14 +139,34 @@ internal partial class Overlay : Window
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :
+            surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
             hidden ? "" : metrics + (surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   F2 sửa");
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
     }
 
     public void Stats(string value) => metrics = value;
     void Notify(string value) { message = value; until = DateTime.UtcNow.AddSeconds(4); }
+    string TypingShortcut => surface.Map.SwitchKey switch
+    {
+        "Oem3" => "`", "Mouse1" => "Chuột trái", "Mouse2" => "Chuột phải", "Mouse3" => "Chuột giữa",
+        "" => surface.Map.Uses("F4") ? "Ctrl + Shift + T" : "F4", var key => key
+    };
+    void ToggleTyping()
+    {
+        surface.ToggleTyping();
+        surface.Focus();
+        until = DateTime.MinValue;
+        if (!surface.Typing) Notify("Đã bật lại bộ phím.");
+    }
     void Shortcut(object sender, KeyEventArgs e)
     {
+        string toggle = surface.Map.SwitchKey;
+        if (!surface.Editing && (e.Key == Key.T && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)
+            || Keyboard.Modifiers == ModifierKeys.None && (toggle.Length == 0 ?
+                e.Key == Key.F4 && !surface.Map.Uses("F4") : toggle == e.Key.ToString() || toggle == "Oem3" && e.Key == Key.Oem3)))
+        {
+            e.Handled = true; if (!e.IsRepeat) ToggleTyping(); return;
+        }
         if (e.IsRepeat) return;
         if (EditorChord(e)) { TogglePanel(); e.Handled = true; return; }
         if (e.Key == Key.Q && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) { NextProfile(); e.Handled = true; return; }
@@ -152,15 +178,15 @@ internal partial class Overlay : Window
             case Key.F11: Full(); break;
             case Key.Escape:
                 if (surface.Editing) ClosePanel(false);
+                else if (surface.Typing) ToggleTyping();
                 else if (surface.Locked) surface.ToggleLook();
                 else if (fullscreen) Full();
-                else { link.Queue(Back(0)); link.Queue(Back(1)); }
+                else if (HasInputFocus) link.Queue(ControlMessages.Press(4));
                 break;
             default: return;
         }
         e.Handled = true;
     }
-    static byte[] Back(byte action) => [0, action, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0];
     bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
 
     bool Confine()

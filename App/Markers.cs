@@ -35,7 +35,7 @@ internal sealed partial class Surface
                 g.DrawEllipse(Brushes.White, null, pt, 4, 4);
             }
         }
-        if (!Editing && (!Labels || !Map.ShowKeys || Map.Visibility == 0)) return;
+        if (!Editing && (Typing || !Labels || !Map.ShowKeys || Map.Visibility == 0)) return;
         g.PushOpacity(Editing ? Math.Max(.46, Map.Visibility + .2) : Map.Visibility);
         void Text(string label, Point at, double size, Brush brush)
         {
