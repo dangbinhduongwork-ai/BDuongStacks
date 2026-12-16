@@ -32,7 +32,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var token = lifetime.Token;
         var o = prefs.Options;
         var plan = Plan.Pick(phone, o);
-        if (o.Mapped && phone.Width > 0)
+        if (o.UseOverlay && phone.Width > 0)
         {
             var channel = new TouchLink(device.Serial, msg => ui.BeginInvoke(() =>
             {
@@ -54,7 +54,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (!token.IsCancellationRequested) note("Chuyển sang điều khiển gốc. " + e.Message);
             }
         }
-        else if (o.Mapped) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
+        else if (o.UseOverlay) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
         try
         {
             bool fallback = false;
@@ -65,6 +65,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (token.IsCancellationRequested) break;
                 if (next != null) { plan = next; continue; }
                 if (code == 0) break;
+                if (!started && o.Uhid && code == 1)
+                {
+                    o = o with { Uhid = false, Mapped = false };
+                    note("Không mở được phiên UHID. Thử lại với điều khiển gốc scrcpy.");
+                    continue;
+                }
                 if (!started && !fallback && code == 1)
                 {
                     fallback = true;

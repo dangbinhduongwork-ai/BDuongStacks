@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
+        InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
         Editor.Note += s => MapTip.Text = s;
         Editor.Changed += QueueSave;
@@ -121,7 +122,7 @@ public partial class MainWindow : Window
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
         Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
-        Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; Mapped.IsChecked = o.Mapped;
+        Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
         Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
         LoadMap(); loading = false;
         Summary();
@@ -163,7 +164,7 @@ public partial class MainWindow : Window
             ScreenOff = ScreenOff.IsChecked == true,
             Record = Record.IsChecked == true,
             Stretch = Stretch.IsChecked == true,
-            Mapped = Mapped.IsChecked == true
+            Mapped = InputMode.SelectedIndex == 0, Uhid = InputMode.SelectedIndex == 2
         };
         Save(); Summary();
     }

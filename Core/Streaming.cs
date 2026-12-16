@@ -14,6 +14,9 @@ public record Options
     public bool Stretch { get; init; }
     public int Glass { get; init; } = 31;
     public bool Mapped { get; init; } = true;
+    public bool Uhid { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool UseOverlay => Mapped && !Uhid;
     public int Learned { get; init; }
 }
 
@@ -47,6 +50,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         List<string> args = [$"--serial={serial}", "--window-title=BDuongStacks", "--print-fps",
             "--no-clipboard-autosync", $"--max-fps={Fps}", $"--video-codec={Codec}",
             $"--video-bit-rate={Mbps}M", Hardware ? "--hwdec=auto" : "--hwdec=disabled"];
+        if (o.Uhid) args.AddRange(["--keyboard=uhid", "--mouse=uhid"]);
         if (Size > 0) args.Add($"--max-size={Size}");
         if (!Audio) args.Add("--no-audio");
         if (o.ScreenOff) args.Add("--turn-screen-off");

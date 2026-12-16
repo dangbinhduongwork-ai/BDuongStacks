@@ -41,6 +41,10 @@ Check(cli.Contains("--record=a b.mkv") && cli.Contains("--serial=isolated") && c
 Check(Sample.Parse("INFO: 110 fps (+10 frames skipped)") == new Sample(110, 10), "skip parser");
 Check(Sample.Parse("INFO: 120 fps") == new Sample(120, 0), "fps parser");
 Check(Sample.Parse("no video") == null, "skip unknown log");
+var hid = auto with { Uhid = true };
+var hidArgs = target.Arguments("isolated", hid, null);
+Check(hidArgs.Contains("--keyboard=uhid") && hidArgs.Contains("--mouse=uhid") && !hid.UseOverlay, "exclusive UHID input");
+Check(!cli.Contains("--keyboard=uhid") && auto.UseOverlay && !(auto with { Mapped = false }).UseOverlay, "classic and touch modes");
 var policy = new MonitorPolicy();
 string? Step(int fps, int skip, int temp = 34, int sec = 42) => policy.Observe(new(fps, skip), temp, TimeSpan.FromSeconds(sec), 120);
 for (int i = 0; i < 30; i++) Check(Step(1, 0) == null, "static screen");
