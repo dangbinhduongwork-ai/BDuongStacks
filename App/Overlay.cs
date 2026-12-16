@@ -86,9 +86,10 @@ internal partial class Overlay : Window
             if (!surface.Editing && surface.IsMouseOver && surface.Map.SwitchKey == Surface.MouseName(e.ChangedButton))
             { ToggleTyping(); e.Handled = true; }
         };
+        var contacts = new ContactGate();
         surface.Send += c =>
         {
-            if (width <= 0 || c.Action != 1 && !HasInputFocus) return;
+            if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus)) return;
             if (!batching) { link.Queue(c.Packet(width, height)); return; }
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;
@@ -191,7 +192,7 @@ internal partial class Overlay : Window
         }
         e.Handled = true;
     }
-    bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
+    internal bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
 
     bool Confine()
     {

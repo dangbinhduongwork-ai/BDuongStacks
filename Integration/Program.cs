@@ -55,6 +55,10 @@ internal static class Program
             if (prefs.Selected != "Alt" || !prefs.Active.Nodes.Any(n => n.Tool == "Zoom")) throw new Exception("Live scheme save");
             overlay.NextProfile();
             Console.WriteLine("PASS · live controls, undo, save and scheme switch");
+            await Task.Delay(120);
+            overlay.Activate(); surface.Focus();
+            for (int i = 0; i < 20 && !overlay.HasInputFocus; i++) await Task.Delay(50);
+            if (!overlay.HasInputFocus) throw new Exception("Overlay was not focused after closing the editor");
             surface.Engine.Key("W", true); surface.Engine.Key("Space", true);
             surface.Release();
             await Task.Delay(300);

@@ -3,6 +3,19 @@ using System.Text;
 
 namespace BDuong;
 
+// Keep finishing touches through focus loss, but never release a suppressed DOWN.
+public sealed class ContactGate
+{
+    readonly HashSet<long> sent = [];
+    public bool Accept(Contact c, bool focused) => c.Action switch
+    {
+        0 => focused && sent.Add(c.Id),
+        2 => focused && sent.Contains(c.Id),
+        1 => sent.Remove(c.Id),
+        _ => false
+    };
+}
+
 public static class ControlMessages
 {
     // Two adjacent scrcpy INJECT_KEYCODE messages, dispatched as one write.

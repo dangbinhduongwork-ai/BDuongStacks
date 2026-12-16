@@ -45,6 +45,10 @@ var hid = auto with { Uhid = true };
 var hidArgs = target.Arguments("isolated", hid, null);
 Check(hidArgs.Contains("--keyboard=uhid") && hidArgs.Contains("--mouse=uhid") && !hid.UseOverlay, "exclusive UHID input");
 Check(!cli.Contains("--keyboard=uhid") && auto.UseOverlay && !(auto with { Mapped = false }).UseOverlay, "classic and touch modes");
+var gate = new ContactGate();
+Check(!gate.Accept(new(1, 0, .2, .3), false) && !gate.Accept(new(1, 2, .2, .3), true) && !gate.Accept(new(1, 1, .2, .3), true), "suppress whole unfocused lifecycle");
+Check(gate.Accept(new(2, 0, .2, .3), true) && !gate.Accept(new(2, 2, .3, .3), false) &&
+    gate.Accept(new(2, 1, .2, .3), false) && !gate.Accept(new(2, 1, .2, .3), false), "exactly one cleanup after focus loss");
 var keyMessage = ControlMessages.Press(67);
 Check(keyMessage.Length == 28 && keyMessage[1] == 0 && keyMessage[15] == 1 && keyMessage[5] == 67 && keyMessage[19] == 67, "key down up pair");
 var textMessage = ControlMessages.Text("áZ");
