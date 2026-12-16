@@ -1,0 +1,71 @@
+using BDuong;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace BDuongStacks;
+
+public partial class MainWindow
+{
+    PlayRun[] plays = [];
+    void ShowHistory(string? package, PlayRun[]? preview = null)
+    {
+        var items = preview ?? (package != null && !smoke && phone != null ?
+            PlayJournal.Store.Read(serial, package) : []);
+        HistoryRows.Visibility = items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        ClearPlays.Visibility = HistoryRows.Visibility;
+        ClearPlays.Content = "Xóa lịch sử game";
+        HistoryStatus.Text = items.Length == 0
+            ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Mỗi game giữ tối đa 24 lượt trên máy này." : "Đã tắt lưu và tối ưu theo lịch sử."
+            : $"{package} · {items.Length}/24 lượt" + (!prefs.Options.UseHistory ? " · Đã tắt tự học." : "");
+        plays = items;
+        if (items.Length == 0) return;
+        PreviousA.ItemsSource = items.Select(r => "A · " + r.Label()).ToArray();
+        PreviousB.ItemsSource = items.Select(r => "B · " + r.Label()).ToArray();
+        PreviousA.SelectedIndex = 0;
+        PreviousB.SelectedIndex = items.Length > 1 ? 1 : -1;
+        PreviousB.IsEnabled = items.Length > 1;
+    }
+
+    void CompareRuns(object sender, SelectionChangedEventArgs e)
+    {
+        if ((uint)PreviousA.SelectedIndex >= plays.Length) return;
+        var a = plays[PreviousA.SelectedIndex];
+        var b = (uint)PreviousB.SelectedIndex < plays.Length ? plays[PreviousB.SelectedIndex] : null;
+        string Describe(PlayRun run) => run.Summary() + (run.MonitorHz > 0 ? $" · PC {run.MonitorHz} Hz" : "");
+        HistoryDetail.Text = "A · " + Describe(a) + (b == null ? "" : "\nB · " + Describe(b));
+        HistoryDelta.Text = b == null ? "Chơi thêm một phiên để so sánh." : PlayPolicy.Compare(a, b);
+    }
+
+    void ClearHistory(object sender, RoutedEventArgs e)
+    {
+        if (smoke || tuningPackage == null || phone == null || session != null || measurement != null) return;
+        if (ClearPlays.Content as string != "Xác nhận xóa")
+        {
+            ClearPlays.Content = "Xác nhận xóa";
+            return;
+        }
+        try
+        {
+            PlayJournal.Store.Clear(serial, tuningPackage);
+            ShowHistory(tuningPackage);
+            Note("Đã xóa lịch sử game trên thiết bị này. Bộ phím và bài đo USB vẫn được giữ.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Note("Không xóa được lịch sử game."); }
+    }
+
+    internal void ExerciseHistory(string folder)
+    {
+        if (!smoke) return;
+        var now = DateTimeOffset.UtcNow;
+        var test = new PlayRun(Guid.NewGuid(), now, new(34, 1080, 2400, 120, 8000, 36), 144,
+            new(120, 1600, 30, "h264", true, true), "1600x720", 65, new(61, 115, 110, 4, .1, 1), 37, 3, null);
+        ShowHistory("Dữ liệu thử", [test, test with { SessionId = Guid.NewGuid(), Ended = now.AddDays(-1), Stats = new(61, 103, 95, 10, .3, 1) }]);
+        UpdateLayout();
+        Scroll.ScrollToVerticalOffset(HistoryCard.TranslatePoint(new Point(), Pages).Y - 65);
+        UpdateLayout();
+        if (!HistoryDelta.Text.Contains("+12")) throw new InvalidOperationException("Game history comparison");
+        GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(folder, "history.png"));
+        ShowHistory(null);
+    }
+}

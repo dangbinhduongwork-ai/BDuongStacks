@@ -144,6 +144,9 @@
             <UniformGrid Columns="2">
               <CheckBox Name="Gpu" Click="Edited" Content="Giải mã GPU nếu có"/><CheckBox Name="Audio" Click="Edited" Content="Âm thanh Android 11+"/><CheckBox Name="ScreenOff" Click="Edited" Content="Tắt màn hình điện thoại"/><CheckBox Name="Stretch" Click="Edited" Content="Kéo giãn để lấp cửa sổ"/><CheckBox Name="Record" Click="Edited" Content="Ghi video MKV"/>
             </UniformGrid>
+            <CheckBox Name="RememberPlays" Click="Edited" Content="Lưu và tối ưu theo lịch sử từng game qua USB" ToolTip="Chỉ lưu thống kê trên PC, tối đa 24 lượt mỗi game. Xem và xóa trong Theo dõi."/>
+            <CheckBox Name="CapDisplay" Click="Edited" Content="Giới hạn Auto theo màn hình PC" ToolTip="Theo màn hình đặt cửa sổ chính lúc mở phiên. FPS chỉnh tay được ưu tiên."/>
+            <CheckBox Name="QuietPlay" Click="Edited" Content="Thi đấu · giảm chuyển động giao diện trong lúc chơi"/>
             <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="Khi ghi video, Auto giữ cấu hình đầu phiên để tránh ngắt bản ghi. Video lưu tại Videos / BDuongStacks."/>
           </StackPanel>
         </Border>
@@ -231,6 +234,23 @@
               <TextBlock Name="TunePreview" TextWrapping="Wrap" Margin="0,7,0,4" Foreground="#B2F5E7" FontWeight="SemiBold"/>
               <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Áp dụng khi mở phiên. Giữ các mục đã chỉnh tay. Cấu hình ứng dụng ưu tiên hơn mặc định máy."/>
             </StackPanel>
+            <Border Name="HistoryCard" Background="{StaticResource Well}" CornerRadius="15" Padding="14,12" Margin="0,12,0,0">
+              <StackPanel>
+                <DockPanel>
+                  <Button Name="ClearPlays" Content="Xóa lịch sử game" DockPanel.Dock="Right" Padding="12,6" Click="ClearHistory" Visibility="Collapsed"/>
+                  <TextBlock Text="Lịch sử chơi" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Name="HistoryStatus" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <StackPanel Name="HistoryRows" Visibility="Collapsed">
+                  <UniformGrid Columns="2" Margin="0,10,0,5">
+                    <ComboBox Name="PreviousA" Margin="0,0,5,0" SelectionChanged="CompareRuns" ToolTip="Lượt A"/>
+                    <ComboBox Name="PreviousB" Margin="5,0,0,0" SelectionChanged="CompareRuns" ToolTip="Lượt B"/>
+                  </UniformGrid>
+                  <TextBlock Name="HistoryDetail" LineHeight="21" TextWrapping="Wrap"/>
+                  <TextBlock Name="HistoryDelta" Foreground="#94F0D8" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}" Margin="0,14,0,0">

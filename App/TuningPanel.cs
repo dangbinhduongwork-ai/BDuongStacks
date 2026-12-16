@@ -15,6 +15,7 @@ public partial class MainWindow
     {
         tuningRequest++;
         tuningPackage = package;
+        ShowHistory(package);
         displayedTuning = profile;
         ReloadTuning.IsEnabled = phone != null;
         TuneChoices.Visibility = profile == null ? Visibility.Collapsed : Visibility.Visible;
@@ -33,7 +34,7 @@ public partial class MainWindow
 
     async Task ReadTuning(Device d, Phone info, CancellationToken token)
     {
-        if (smoke || !GameTuning.Store.HasDevice(d.Serial)) { PresentTuning(null, null); return; }
+        if (smoke || !GameTuning.Store.HasDevice(d.Serial) && !PlayJournal.Store.Exists(d.Serial)) { PresentTuning(null, null); return; }
         int stamp = ++tuningRequest;
         string? package = await GameTuning.Focus(d, token);
         if (stamp != tuningRequest || token.IsCancellationRequested || d != device || phone != info ||
@@ -60,7 +61,7 @@ public partial class MainWindow
         bool enabled = off || candidate.Suggestion != null;
         SaveGameTune.IsEnabled = enabled && tuningPackage != null;
         SavePhoneTune.IsEnabled = enabled;
-        var plan = Plan.Pick(phone, candidate);
+        var plan = Plan.Pick(phone, candidate with { MonitorHz = MonitorRate.Current(this) });
         string size = plan.Size == 0 ? "ảnh gốc" : $"tối đa {plan.Size} px";
         string description = off ? "Dùng thiết lập Hình và tiếng" :
             profile.Mode == TuneMode.Auto ? "Theo bài đo" : "Gợi ý chưa đo riêng";

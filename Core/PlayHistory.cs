@@ -6,12 +6,14 @@ namespace BDuong;
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response)
 {
-    [JsonIgnore] public bool Useful => SessionId != Guid.Empty && Device != null && Video != null && Stats != null &&
+    [JsonIgnore]
+    public bool Useful => SessionId != Guid.Empty && Device != null && Video != null && Stats != null &&
         Texture is { Length: > 2 and < 32 } && Video.Fps is 30 or 45 or 60 or 90 or 120 or 144 or 165 or 240 &&
         Video.Codec is "h264" or "h265" or "av1" && Video.Size is 0 or 960 or 1280 or 1600 or 1920 or 2560 or 3840 &&
         Video.Mbps is >= 3 and <= 150 && Seconds >= 30 && Stats.Count >= 30 && Stats.P10Fps >= 0 &&
         Stats.MeanFps >= Video.Fps * .35 && Stats.LossPercent is >= 0 and <= 100;
-    [JsonIgnore] public bool Stable => Useful && PerformanceStudy.Cool(PeakC) && Stats.MeanFps >= .9 * Video.Fps &&
+    [JsonIgnore]
+    public bool Stable => Useful && PerformanceStudy.Cool(PeakC) && Stats.MeanFps >= .9 * Video.Fps &&
         Stats.P10Fps >= .8 * Video.Fps && Stats.LossPercent <= 2;
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;

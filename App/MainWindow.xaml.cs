@@ -38,7 +38,10 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => Glass.Enable(this);
         StateChanged += (_, _) => UpdateCaption();
         Nav.SizeChanged += (_, _) => PositionDrop(false);
-        Loaded += (_, _) => PositionDrop(false);
+        Loaded += (_, _) => { PositionDrop(false); Summary(); };
+        var screenChange = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(180) };
+        screenChange.Tick += (_, _) => { screenChange.Stop(); if (IsLoaded && !closing && !loading && session == null) Summary(); };
+        LocationChanged += (_, _) => { if (IsLoaded && !closing) { screenChange.Stop(); screenChange.Start(); } };
         Scroll.SizeChanged += (_, _) => MapPage.Height = Math.Max(348, Scroll.ActualHeight - 2);
         Editor.Preview = true;
         SampleRatio.ItemsSource = new[] { "16 ∶ 9", "20 ∶ 9", "Máy thật" };
@@ -139,6 +142,9 @@ public partial class MainWindow : Window
         var o = prefs.Options;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
+        RememberPlays.IsChecked = o.UseHistory;
+        CapDisplay.IsChecked = o.LimitDisplay;
+        QuietPlay.IsChecked = o.Competition;
         Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
         Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
         Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
@@ -195,6 +201,9 @@ public partial class MainWindow : Window
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
+            UseHistory = RememberPlays.IsChecked == true,
+            LimitDisplay = CapDisplay.IsChecked == true,
+            Competition = QuietPlay.IsChecked == true,
             Fps = Caps[Fps.SelectedIndex],
             Size = Sizes[Resolution.SelectedIndex],
             Mbps = Bitrates[Rate.SelectedIndex],
@@ -211,7 +220,8 @@ public partial class MainWindow : Window
     }
     void Summary()
     {
-        var o = prefs.Options;
+        var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
+        CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
         var p = phone == null ? null : Plan.Pick(phone, o);
         P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
         P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
@@ -462,6 +472,11 @@ public partial class MainWindow : Window
             session = null;
             Running(false);
             LoadMap(); Summary();
+            if (!closing && device != null && phone != null)
+            {
+                try { await ReadTuning(device, phone, life.Token); }
+                catch (OperationCanceledException) { }
+            }
             if (closing) Close(); else await RefreshList(false);
         }
     }
