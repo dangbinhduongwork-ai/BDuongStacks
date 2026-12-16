@@ -165,6 +165,7 @@ internal sealed partial class Surface : Canvas
     internal void Edit(bool editing)
     {
         Release(); Typing = false; listening = addingTouch = picking = false; Editing = editing; pending = null; selected = padIndex = -1;
+        if (editing) Engine.BeginEdit(); else Engine.PreparePlayback();
         SelectionChanged?.Invoke(); Redraw();
     }
     internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
@@ -315,8 +316,8 @@ internal sealed partial class Surface : Canvas
         if (Editing) { EditAt(pos, e.ChangedButton); return; }
         if (!IsKeyboardFocused || (Typing && e.ChangedButton != MouseButton.Left)) return;
         bool freeLeft = e.ChangedButton == MouseButton.Left && !Locked && !Typing && !Suspended &&
-            Map.Uses("Mouse1") && Map.MapsFreeLeft() &&
-            !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Map.Uses("LeftCtrl") && !Map.Uses("RightCtrl"));
+            Engine.Uses("Mouse1") && Engine.MapsFreeLeft &&
+            !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Engine.Uses("LeftCtrl") && !Engine.Uses("RightCtrl"));
         if (Locked || freeLeft || e.ChangedButton != MouseButton.Left)
         {
             Handle(MouseName(e.ChangedButton), true);
@@ -339,7 +340,7 @@ internal sealed partial class Surface : Canvas
             Map.Nodes[selected] = n with { X = Math.Clamp((p.X - offset.X) / ActualWidth, .01, .99), Y = Math.Clamp((p.Y - offset.Y) / ActualHeight, .01, .99) };
             Redraw();
         }
-        else if (!Editing && !Locked && IsKeyboardFocused && (direct || held.Count != 0) && ActualWidth > 0 && ActualHeight > 0)
+        else if (!Editing && !Locked && IsKeyboardFocused && (direct || Engine.NeedsPointer) && ActualWidth > 0 && ActualHeight > 0)
         {
             pointer = new(p.X / ActualWidth, p.Y / ActualHeight);
             StartAnimation();
@@ -367,7 +368,7 @@ internal sealed partial class Surface : Canvas
             Map.Radius = Math.Clamp(Map.Radius + Math.Sign(e.Delta) * .005, .03, .30); Change(); SelectionChanged?.Invoke();
         }
         else if (Editing && (Selected != null || pending != null)) Assign(name);
-        else if (!Editing && !Typing && Map.Uses(name)) { Handle(name, true); Handle(name, false); }
+        else if (!Editing && !Typing && Engine.Uses(name)) { Handle(name, true); Handle(name, false); }
         else if (!Editing && !Locked)
         {
             var p = e.GetPosition(this);
@@ -418,7 +419,7 @@ internal sealed partial class Surface : Canvas
     }
     void Handle(string key, bool down)
     {
-        if (Typing || !Map.Uses(key)) return;
+        if (Typing || !Engine.Uses(key)) return;
         if (!down) FlushPointer();
         if (DispatchKey != null) DispatchKey(key, down);
         else Engine.Key(key, down);
@@ -427,7 +428,7 @@ internal sealed partial class Surface : Canvas
         {
             if (down && Labels && Map.ShowKeys && Map.Visibility > 0 && Glass.Motion) keyLights[key] = Flash();
             else keyLights.Remove(key);
-            Redraw();
+            if (Labels && Map.ShowKeys && Map.Visibility > 0) Redraw();
         }
     }
     void AssignmentNote(string key)

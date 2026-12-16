@@ -150,7 +150,7 @@ internal partial class Overlay : Window
         "Mouse1" => "Chuột trái",
         "Mouse2" => "Chuột phải",
         "Mouse3" => "Chuột giữa",
-        "" => surface.Map.Uses("F4") ? "Ctrl + Shift + T" : "F4",
+        "" => surface.Engine.Uses("F4") ? "Ctrl + Shift + T" : "F4",
         var key => key
     };
     void ToggleTyping()
@@ -168,12 +168,12 @@ internal partial class Overlay : Window
             e.Handled = true; return;
         }
         if (response != null && e.Key == Key.Escape) { EndResponse("Đã hủy đo."); e.Handled = true; return; }
-        if (!surface.Editing && e.Key is Key.F2 or Key.F3 && surface.Map.GameFunctions && surface.Map.Uses(e.Key.ToString())) return;
+        if (!surface.Editing && e.Key is Key.F2 or Key.F3 && surface.Map.GameFunctions && surface.Engine.Uses(e.Key.ToString())) return;
         if (e.Key is Key.F1 or Key.F2 or Key.F3 or Key.F11) EndResponse();
         string toggle = surface.Map.SwitchKey;
         if (!surface.Editing && (e.Key == Key.T && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)
             || Keyboard.Modifiers == ModifierKeys.None && (toggle.Length == 0 ?
-                e.Key == Key.F4 && !surface.Map.Uses("F4") : toggle == e.Key.ToString() || toggle == "Oem3" && e.Key == Key.Oem3)))
+                e.Key == Key.F4 && !surface.Engine.Uses("F4") : toggle == e.Key.ToString() || toggle == "Oem3" && e.Key == Key.Oem3)))
         {
             e.Handled = true; if (!e.IsRepeat) ToggleTyping(); return;
         }
