@@ -164,7 +164,8 @@ public partial class MainWindow : Window
             ScreenOff = ScreenOff.IsChecked == true,
             Record = Record.IsChecked == true,
             Stretch = Stretch.IsChecked == true,
-            Mapped = InputMode.SelectedIndex == 0, Uhid = InputMode.SelectedIndex == 2
+            Mapped = InputMode.SelectedIndex == 0,
+            Uhid = InputMode.SelectedIndex == 2
         };
         Save(); Summary();
     }
@@ -445,6 +446,12 @@ public partial class MainWindow : Window
     {
         Nav.SelectedIndex = 1; Fps.SelectedIndex = 5;
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
+        InputMode.SelectedIndex = 2;
+        if (!prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("UHID");
+        InputMode.SelectedIndex = 1;
+        if (prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("SDK");
+        InputMode.SelectedIndex = 0;
+        if (!prefs.Options.UseOverlay) throw new InvalidOperationException("Touch");
         Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX = 1.5; Editor.Change();
         Editor.Place("Zoom", .5, .4);
         Editor.History(false);
