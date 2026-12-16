@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using BDuong;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -142,6 +144,53 @@ internal static class GlassSmoke
         var destructive = new GlassDialog("Đặt lại", "Xác nhận đặt lại?", "Đặt lại", destructive: true);
         if (destructive.Accept.IsDefault || !destructive.Cancel.IsCancel) throw new InvalidOperationException("Unsafe default action");
         destructive.Close();
+    }
+
+    internal static async Task MouseGroups(MainWindow window, string folder)
+    {
+        var editor = window.Editor;
+        var original = editor.Map;
+        window.Width = 1210; window.Height = 802;
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        var root = (FrameworkElement)window.Content;
+        root.UpdateLayout();
+        Point At(double x, double y) => new(editor.ActualWidth * x, editor.ActualHeight * y);
+        foreach (var button in new[] {MouseButton.Left, MouseButton.Right, MouseButton.Middle,
+            MouseButton.XButton1, MouseButton.XButton2})
+        {
+            var key = Surface.MouseName(button);
+            editor.Load(new Layout { Nodes = [] }, true);
+            var first = At(.25, .32);
+            editor.EditAt(first, MouseButton.Left);
+            editor.EditAt(first, button);
+            if (editor.Selected?.Key != key) throw new InvalidOperationException("Assign at + " + key);
+            editor.EditAt(At(.56, .49), MouseButton.Left);
+            root.UpdateLayout();
+            var buttons = Buttons(window.Palette).Where(b => b.Tag is string k && k.StartsWith("Mouse")).ToArray();
+            if (buttons.Length != 5 || buttons.Any(b => !b.IsVisible || !b.IsEnabled || b.ActualWidth < 32))
+                throw new InvalidOperationException("Mouse picker");
+            buttons.Single(b => Equals(b.Tag, key)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            editor.Place("Tap", .79, .22);
+            editor.ShowInspector(); root.UpdateLayout();
+            Buttons(window.Palette).Single(b => b.Content is string c && c.StartsWith("Gán lại")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            editor.EditAt(At(.1, .9), button);
+            if (editor.Map.Nodes.Count != 3 || editor.Map.Nodes.Any(n => n.Key != key || !n.Together) ||
+                editor.Selected?.X != .79) throw new InvalidOperationException("Rebind existing point " + key);
+            editor.History(false);
+            if (editor.Map.Nodes.Count(n => n.Together) != 2) throw new InvalidOperationException("Undo " + key);
+            editor.History(true);
+            if (editor.Map.Nodes.Count(n => n.Together) != 3) throw new InvalidOperationException("Redo " + key);
+        }
+        editor.Load(new Layout(), true);
+        editor.EditAt(At(.25, .32), MouseButton.Left);
+        editor.Assign("E");
+        editor.EditAt(At(.41, .59), MouseButton.Left);
+        editor.Assign("E");
+        if (editor.Map.Nodes.Count(n => n.Key == "E" && n.Together) != 3) throw new InvalidOperationException("Reusing default key");
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        root.UpdateLayout(); CheckButtons(root);
+        Capture(root, Path.Combine(folder, "multitouch.png"));
+        editor.Load(original, true);
     }
 
     static void Capture(FrameworkElement root, string file)

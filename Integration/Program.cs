@@ -196,6 +196,55 @@ internal static class Program
             Route(Key.Escape, true); Route(Key.Escape, false);
             if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Macro remained active");
             Console.WriteLine("PASS · linked down/up batch and focused macro cancellation");
+
+            void MouseEdge(MouseButton button, bool down)
+            {
+                surface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, button)
+                { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent });
+            }
+
+            // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
+            overlay.TogglePanel();
+            await Task.Delay(150);
+            surface.Load(new Layout { Nodes = [] }, true);
+            await FocusPlayback();
+            var buttons = new[] { MouseButton.Left, MouseButton.Right, MouseButton.Middle, MouseButton.XButton1, MouseButton.XButton2 };
+            foreach (var button in buttons)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    surface.Place("Tap", .2 + .28 * i, .15 + .13 * Array.IndexOf(buttons, button));
+                    surface.ListenForButton();
+                    MouseEdge(button, true); MouseEdge(button, false);
+                    if (surface.Selected?.Key != Surface.MouseName(button)) throw new Exception("Live binding " + button);
+                }
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                surface.EditAt(new Point(surface.ActualWidth * (.15 + .32 * i), surface.ActualHeight * .9), MouseButton.Left);
+                Route(Key.Q, true); Route(Key.Q, false);
+            }
+            var saved = Layout.Read(surface.Map.Export());
+            if (saved.Nodes.Count != 18 || saved.Nodes.Any(n => !n.Together)) throw new Exception("Live grouping");
+            overlay.ClosePanel(true);
+            surface.Load(saved, false);
+            await FocusPlayback();
+            int startMouse = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            foreach (var button in buttons)
+            {
+                MouseEdge(button, true);
+                if (surface.Engine.Count != 3) throw new Exception("Unlocked live press " + button + " · " + surface.Engine.Count);
+                MouseEdge(button, false);
+                if (surface.Engine.Count != 0) throw new Exception("Unlocked live release " + button);
+            }
+            Route(Key.Q, true);
+            if (surface.Engine.Count != 3) throw new Exception("Three points on the same keyboard key");
+            surface.Release();
+            await Task.Delay(250);
+            var mousePackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(startMouse).ToArray();
+            if (mousePackets.Length != 36 || mousePackets.Where((p, i) => !p.StartsWith(i % 6 < 3 ? "0200" : "0201")).Any())
+                throw new Exception("Unexpected mouse packet order · " + mousePackets.Length);
+            Console.WriteLine("PASS · live remap, L/R/middle/X1/X2 and Q each send three down and three up");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
                 File.WriteAllText(Android.Tool("drop-stream"), "1");

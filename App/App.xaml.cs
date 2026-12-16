@@ -52,6 +52,7 @@ public partial class App : Application
                 using var file = File.Create(Path.Combine(target, (i < 5 ? "page-" + i : i == 5 ? "inspector" : "compact") + ".png"));
                 image.Save(file);
             }
+            await GlassSmoke.MouseGroups(window, target);
             var sample = BDuong.LayoutImport.Parse("""{"ControlSchemes":[{"Name":"Bộ phím mẫu","GameControls":[{"Type":"Tap","Key":"MouseXButton1","X":24,"Y":80},{"Type":"Tap","Key":"MouseXButton1","X":78,"Y":51},{"Type":"Pan","X":64,"Y":35},{"Type":"Script","Key":"Tab","Commands":["loop"]},{"Type":"Script","Key":"7","Commands":["tap 4 9","WAIT 0.2","TAP 80 56"]}]}]}""");
             if (e.Args.Length == 4) sample = BDuong.LayoutImport.Parse(File.ReadAllText(e.Args[3]));
             var review = new ImportReview(sample.Map) { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
@@ -67,6 +68,9 @@ public partial class App : Application
             using (var file = File.Create(Path.Combine(target, "review.png"))) encoder.Save(file);
             if (e.Args.Length == 2)
             {
+                review.Simultaneous.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                if (sample.Map.Nodes.Count(n => n.Together && n.Key == "Mouse4") != 2) throw new Exception("Did not join both CFG points");
+                review.Rows.SelectedIndex = 1;
                 review.LayerOne.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 if (sample.Map.Nodes[1].Layer != 1) throw new Exception("Missing second layer");
                 review.Rows.SelectedIndex = 4;
