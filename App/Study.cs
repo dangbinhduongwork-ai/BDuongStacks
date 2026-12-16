@@ -101,7 +101,7 @@ public partial class MainWindow
         var options = plan.ForTrial(settings, reference.Cap);
         List<CodecTry> alternatives = [];
         TuneReport Report() => new(DateTimeOffset.UtcNow, info, plan with { Audio = false }, study.Runs, [.. alternatives])
-            { RunId = runId, Advertised = advertised, EndC = temp };
+        { RunId = runId, Advertised = advertised, EndC = temp };
         foreach (var codec in Codecs.Where(c => c != reference.Codec && (advertised.Length == 0 || advertised.Contains(c))))
         {
             if (!await Ready()) return;

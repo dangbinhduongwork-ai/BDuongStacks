@@ -80,10 +80,11 @@ public partial class MainWindow
         phone = new Phone(34, 1080, 2400, 120, 8192, 36);
         prefs.Options = new();
         var video = new Benchmark("Dữ liệu thử", "1600x720", "h264", 120, 15, 14, 114, 3, new(31, 1.2, 2), true)
-            { P10Fps = 104, Decoder = "d3d11va" };
+        { P10Fps = 104, Decoder = "d3d11va" };
         var hevc = video with { P10Fps = 112, MeanFps = 116, Codec = "h265" };
         var report = new TuneReport(DateTimeOffset.UtcNow, phone, Plan.Pick(phone, prefs.Options),
-            [new(video, 36)], [new("h265", hevc, 37), new("av1", null, 38)]) { EndC = 38 };
+            [new(video, 36)], [new("h265", hevc, 37), new("av1", null, 38)])
+        { EndC = 38 };
         PresentTuning("demo.example", new(report, TuneMode.Auto));
         if (!SaveGameTune.IsEnabled || !TuneDetails.Text.Contains("AV1") || TuneCodec.Visibility != Visibility.Visible)
             throw new InvalidOperationException("Missing scoped codec comparison");

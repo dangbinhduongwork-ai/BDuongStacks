@@ -836,7 +836,8 @@ Check(Benchmark.From(new("a", "b", "device"), target, "—", TimeSpan.Zero, [new
 TierRun TuneLevel(int cap, int bottom, int lost = 0) =>
     new(bench with { Cap = cap, MeanFps = cap - 1, P10Fps = bottom, Skipped = lost, Codec = "h264" }, 36);
 var lab = new TuneReport(DateTimeOffset.UtcNow, phone, Plan.Pick(phone, new()),
-    [TuneLevel(60, 57), TuneLevel(90, 81), TuneLevel(120, 85)], []) { EndC = 38 };
+    [TuneLevel(60, 57), TuneLevel(90, 81), TuneLevel(120, 85)], [])
+{ EndC = 38 };
 Check(lab.Matches(phone) && lab.Baseline.Cap == 90 && lab.Best?.Codec == "h264", "p10 rules out a fast but uneven 120 tier");
 Check(!TuneReport.Stable(TuneLevel(120, 118, 40).Video) && !TuneReport.Stable(bench with { P10Fps = null }) &&
     !TuneReport.Stable(TuneLevel(90, 90).Video with { MeanFps = 78 }), "reject drops, absent p10 or low mean");
