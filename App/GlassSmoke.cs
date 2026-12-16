@@ -42,8 +42,8 @@ internal static class GlassSmoke
             scene.Width = size.Width; scene.Height = size.Height;
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             scene.UpdateLayout();
-            var buttons = ((StackPanel)((Border)rail.Child).Child).Children.OfType<Button>().ToArray();
-            if (buttons.Length != 5 || badge.IsHitTestVisible) throw new InvalidOperationException("Playback chrome");
+            var buttons = rail.Actions;
+            if (buttons.Count != 5 || badge.IsHitTestVisible) throw new InvalidOperationException("Playback chrome");
             foreach (var b in buttons)
             {
                 Point center = b.TranslatePoint(new Point(b.ActualWidth / 2, b.ActualHeight / 2), scene);

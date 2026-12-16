@@ -48,8 +48,7 @@ internal static class Program
             var rail = children.OfType<PlaybackToolbar>().Single();
             if (!overlay.IsVisible || surface.ActualWidth < 100) throw new Exception("overlay dimensions");
             prefs.Maps["Alt"] = new Layout();
-            var strip = (StackPanel)((Border)rail.Child).Child;
-            var editAction = strip.Children.OfType<Button>().First();
+            var editAction = rail.Actions[0];
             if (editAction.Focusable || !editAction.IsVisible) throw new Exception("Edit button unavailable");
             editAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await Task.Delay(160);

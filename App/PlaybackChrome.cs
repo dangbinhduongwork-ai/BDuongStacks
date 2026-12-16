@@ -12,6 +12,8 @@ internal sealed class PlaybackToolbar : Viewbox
 {
     readonly Button[] buttons = new Button[5];
     readonly StackPanel stack = new();
+    internal IReadOnlyList<Button> Actions => buttons;
+    internal WaterGroup Group { get; } = new();
 
     internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full)
     {
@@ -20,6 +22,7 @@ internal sealed class PlaybackToolbar : Viewbox
         Stretch = Stretch.Uniform;
         StretchDirection = StretchDirection.DownOnly;
         Margin = new(0, 6, 8, 6);
+        Group.Child = stack;
         var glass = new Border
         {
             CornerRadius = new(26),
@@ -27,7 +30,7 @@ internal sealed class PlaybackToolbar : Viewbox
             BorderBrush = Glass.Brush("Rim"),
             Background = Glass.Brush("DeepGlass"),
             Padding = new(4, 6, 4, 6),
-            Child = stack
+            Child = Group
         };
         Child = glass;
         Add(0, "M2 4H18Q20 4 20 6V15Q20 17 18 17H2Q0 17 0 15V6Q0 4 2 4Z M4 8h.1 M8 8h.1 M12 8h.1 M16 8h.1 M4 11h.1 M8 11h.1 M12 11h.1 M16 11h.1 M7 14H13",
@@ -66,7 +69,7 @@ internal sealed class PlaybackToolbar : Viewbox
             Focusable = false,
             Content = icon,
             ToolTip = name,
-            Background = Glass.Brush("Frost")
+            Background = Glass.Brush("Well")
         };
         icon.SetBinding(Path.StrokeProperty, new System.Windows.Data.Binding("Foreground") { Source = button });
         AutomationProperties.SetName(button, name);
@@ -86,8 +89,8 @@ internal sealed class PlaybackToolbar : Viewbox
     void Mark(int index, bool selected)
     {
         var button = buttons[index];
-        button.Background = Glass.Brush(selected ? "Jade" : "Frost");
-        button.Foreground = selected ? Surface.Ink("#0E3044") : Brushes.White;
+        button.Background = Glass.Brush(selected ? "MintGlass" : "Well");
+        button.Foreground = selected ? Glass.Brush("Accent") : Brushes.White;
     }
 }
 
