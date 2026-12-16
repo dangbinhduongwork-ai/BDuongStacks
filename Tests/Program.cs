@@ -385,35 +385,35 @@ try
     Check(restored.AppMaps["demo.example"] == "Renamed", "preserve app link on rename");
     restored.UpdateLinks("Renamed", null);
     Check(restored.AppMaps.Count == 0, "unlink deleted profile");
-    File.WriteAllText(Directory.GetFiles(folder,"*.json").Single(), "{");
+    File.WriteAllText(Directory.GetFiles(folder, "*.json").Single(), "{");
     Check(store.Load("a").Options.Learned == 0 && Directory.GetFiles(folder, "*.bak").Length == 1, "corrupt profile backup");
     var healthy = new Preferences();
-    healthy.Maps.Add("Good",new Layout {SensitivityY=2});
-    healthy.AppMaps.Add("demo.example","Good");
+    healthy.Maps.Add("Good", new Layout { SensitivityY = 2 });
+    healthy.AppMaps.Add("demo.example", "Good");
     healthy.Selected = "Good";
-    store.Save("sample",healthy);
-    var savedPath = Path.Combine(folder,Profiles.Key("sample")+".json");
-    var badMap = new Layout { Nodes=[new("Y",.2,.2),new("Y",.3,.3)] };
+    store.Save("sample", healthy);
+    var savedPath = Path.Combine(folder, Profiles.Key("sample") + ".json");
+    var badMap = new Layout { Nodes = [new("Y", .2, .2), new("Y", .3, .3)] };
     healthy.Maps["Bad"] = badMap;
     try { store.Save("sample", healthy); throw new Exception("Saved invalid layout"); }
-    catch (InvalidDataException) { Check(store.Load("sample").Maps.Count==2,"reject bad write"); }
-    File.WriteAllText(savedPath,System.Text.Json.JsonSerializer.Serialize(healthy));
+    catch (InvalidDataException) { Check(store.Load("sample").Maps.Count == 2, "reject bad write"); }
+    File.WriteAllText(savedPath, System.Text.Json.JsonSerializer.Serialize(healthy));
     var good = store.Load("sample");
-    Check(good.Maps.Count==2 && good.Active.SensitivityY==2 && good.AppMaps["demo.example"]=="Good" && store.Warning!.Contains("Bad"),"isolate malformed map");
-    store.Save("sample",good);
-    good.Active.SensitivityY=3; store.Save("sample",good);
-    Check(store.Previous("sample")!.Active.SensitivityY==2,"rotate last valid profile");
-    good.Options = new Options { Fps = 60 };store.Save("sample",good);
-    Check(store.Previous("sample")!.Active.SensitivityY==2,"options do not evict map backup");
-    good.Maps["Good"]=badMap; good.Maps["Extra"]=new();
-    File.WriteAllText(savedPath,System.Text.Json.JsonSerializer.Serialize(good));
-    var repaired=store.Load("sample");
-    Check(repaired.Active.SensitivityY==2 && repaired.Maps.ContainsKey("Extra"),"restore one damaged map without undoing a new map");
-    File.WriteAllText(savedPath,"{");
-    Check(store.Load("sample").Active.SensitivityY==2 && store.Warning!=null,"whole file fallback");
-    int backups=Directory.GetFiles(folder,"*.bak").Length;
+    Check(good.Maps.Count == 2 && good.Active.SensitivityY == 2 && good.AppMaps["demo.example"] == "Good" && store.Warning!.Contains("Bad"), "isolate malformed map");
+    store.Save("sample", good);
+    good.Active.SensitivityY = 3; store.Save("sample", good);
+    Check(store.Previous("sample")!.Active.SensitivityY == 2, "rotate last valid profile");
+    good.Options = new Options { Fps = 60 }; store.Save("sample", good);
+    Check(store.Previous("sample")!.Active.SensitivityY == 2, "options do not evict map backup");
+    good.Maps["Good"] = badMap; good.Maps["Extra"] = new();
+    File.WriteAllText(savedPath, System.Text.Json.JsonSerializer.Serialize(good));
+    var repaired = store.Load("sample");
+    Check(repaired.Active.SensitivityY == 2 && repaired.Maps.ContainsKey("Extra"), "restore one damaged map without undoing a new map");
+    File.WriteAllText(savedPath, "{");
+    Check(store.Load("sample").Active.SensitivityY == 2 && store.Warning != null, "whole file fallback");
+    int backups = Directory.GetFiles(folder, "*.bak").Length;
     store.Load("sample");
-    Check(Directory.GetFiles(folder,"*.bak").Length==backups,"do not multiply same backup");
+    Check(Directory.GetFiles(folder, "*.bak").Length == backups, "do not multiply same backup");
 }
 finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
 var latency = Latency.Measure([double.NaN, 1, 2, 3, -4, 4, 5, 6, double.PositiveInfinity]);
@@ -421,8 +421,8 @@ Check(latency == new Latency(6, 3.5, 6) && Latency.Measure([]) == null, "median 
 Check(Latency.Measure(Enumerable.Range(1, 100).Select(n => (double)n))!.P95 == 95, "latency p95");
 var bench = Benchmark.From(new("demo", "demo", "device"), target, "1920x864", TimeSpan.FromSeconds(15),
     Enumerable.Repeat(new Sample(70, 2), 14), new Latency(31, 1, 3), true);
-Check(!(bench with {Transport=null}).Completed && !(bench with {Transport=latency}).Completed, "15s requires complete RTT");
-Check(!(bench with {Finished=false}).Completed && !(bench with {Samples=5}).Completed,"15s requires stream and FPS");
+Check(!(bench with { Transport = null }).Completed && !(bench with { Transport = latency }).Completed, "15s requires complete RTT");
+Check(!(bench with { Finished = false }).Completed && !(bench with { Samples = 5 }).Completed, "15s requires stream and FPS");
 Check(bench.Completed && bench.MeanFps == 70 && bench.Skipped == 28 && !bench.Summary().Contains("demo"), "measured FPS and no serial");
 Check(Benchmark.From(new("test", "Test", "device"), target, "—", TimeSpan.FromSeconds(1), [], null, false)
     is { Completed: false, MeanFps: null }, "no invented measurements");
@@ -447,14 +447,14 @@ for (int i = 1; i <= 3; i++) capacityMap.PlaceTouch("Mouse5", i * .2, .4);
 capacityMap.PlaceTouch("G", .2, .5);
 var capacityEngine = new TouchEngine(capacityMap, _ => { });
 var misses = new List<(string, int, int)>();
-capacityEngine.InsufficientContacts += (key,left,count) => misses.Add((key,left,count));
-for (int i = 0; i < 8; i++) capacityEngine.Move("held"+i,.4,.5);
-capacityEngine.Key("Mouse5",true); capacityEngine.Key("Mouse5",true);
-Check(capacityEngine.Count==8 && misses.SequenceEqual([("Mouse5",2,3)]), "single warning for rejected group");
-capacityEngine.Key("Mouse5",false); capacityEngine.Up("held0"); capacityEngine.Key("Mouse5",true);
-Check(capacityEngine.Count==10 && misses.Count==1,"retry after sufficient room");
-capacityEngine.Key("G",true);
-Check(misses.Last()==("G",0,1) && capacityEngine.Count==10,"occupied single slot");
+capacityEngine.InsufficientContacts += (key, left, count) => misses.Add((key, left, count));
+for (int i = 0; i < 8; i++) capacityEngine.Move("held" + i, .4, .5);
+capacityEngine.Key("Mouse5", true); capacityEngine.Key("Mouse5", true);
+Check(capacityEngine.Count == 8 && misses.SequenceEqual([("Mouse5", 2, 3)]), "single warning for rejected group");
+capacityEngine.Key("Mouse5", false); capacityEngine.Up("held0"); capacityEngine.Key("Mouse5", true);
+Check(capacityEngine.Count == 10 && misses.Count == 1, "retry after sufficient room");
+capacityEngine.Key("G", true);
+Check(misses.Last() == ("G", 0, 1) && capacityEngine.Count == 10, "occupied single slot");
 capacityEngine.Release();
 var linked = new Layout { Nodes = [new("Z", .1, .2)] };
 for (int i = 1; i < 10; i++) linked.AddTouch(0, i / 10d, .7);
@@ -521,9 +521,9 @@ var lower = report with { Periods = [Period(false), Period(true, 101, 9), Period
 Check(lower.Assessment().Contains("thấp hơn") && lower.Summary().Contains("-7"), "ABBA lower displayed rate for both pairs");
 var uneven = report with { Periods = [Period(false), Period(true, 75), Period(true, 84), Period(false)] };
 Check(!uneven.Completed && uneven.SamplesComplete && !uneven.Summary().Contains("Bật trừ tắt"), "reject unstable comparison");
-var hiddenTest = report with {Periods=[Period(false),Period(true) with {Visible=false},Period(true),Period(false)]};
+var hiddenTest = report with { Periods = [Period(false), Period(true) with { Visible = false }, Period(true), Period(false)] };
 Check(hiddenTest.SamplesComplete && !hiddenTest.Completed && hiddenTest.Summary().Contains("Cửa sổ"), "hidden is an attempt only");
-Check(!(report with {Periods=[Period(false,2),Period(true),Period(true),Period(false)]}).Completed, "static cannot overwrite previous result");
+Check(!(report with { Periods = [Period(false, 2), Period(true), Period(true), Period(false)] }).Completed, "static cannot overwrite previous result");
 Check(uneven.Assessment().Contains("đầu vào"), "avoid unequal source inference");
 Check((report with { Periods = [Period(false, 2), Period(true), Period(true), Period(false)] }).Assessment().Contains("Cảnh"), "skip static content");
 Check(!(report with { Periods = [Period(false), Period(true) with { Rtt = null }, Period(true), Period(false)] }).Completed, "require all echoes");

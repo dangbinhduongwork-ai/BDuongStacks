@@ -151,7 +151,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Load(Layout map, bool editing)
     {
-        if (Editing) histories.AddOrUpdate(Map, new(checkpoint, baseline, [..undo], [..redo]));
+        if (Editing) histories.AddOrUpdate(Map, new(checkpoint, baseline, [.. undo], [.. redo]));
         Release(); Map = map; Engine = CreateEngine();
         undo.Clear(); redo.Clear(); baseline = checkpoint = Map.Export();
         if (editing && histories.TryGetValue(map, out var history) && history.Checkpoint == checkpoint)

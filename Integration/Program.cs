@@ -64,18 +64,18 @@ internal static class Program
             overlay.NextProfile();
             if (!surface.CanUndo || !surface.Map.Nodes.Any(n => n.Tool == "Swipe")) throw new Exception("Missing draft history");
             surface.History(false);
-            if (surface.Map.Nodes.Any(n=>n.Tool=="Swipe")) throw new Exception("Undo after switching");
+            if (surface.Map.Nodes.Any(n => n.Tool == "Swipe")) throw new Exception("Undo after switching");
             surface.History(true);
             overlay.NextProfile();
-            if (prefs.Selected != initialName || prefs.Active.Nodes.Any(n=>n.Tool=="Swipe") ||
-                prefs.Maps["Alt"].Nodes.Any(n=>n.Tool=="Repeat")) throw new Exception("Draft leaked to active settings");
+            if (prefs.Selected != initialName || prefs.Active.Nodes.Any(n => n.Tool == "Swipe") ||
+                prefs.Maps["Alt"].Nodes.Any(n => n.Tool == "Repeat")) throw new Exception("Draft leaked to active settings");
             overlay.ClosePanel(false);
-            if (prefs.Selected != initialName || prefs.Maps["Alt"].Nodes.Any(n=>n.Tool=="Repeat")) throw new Exception("Cancel across schemes");
+            if (prefs.Selected != initialName || prefs.Maps["Alt"].Nodes.Any(n => n.Tool == "Repeat")) throw new Exception("Cancel across schemes");
             if (surface.Map.Nodes.Any(n => n.Tool == "Swipe") || overlay.EditorVisible || surface.Editing) throw new Exception("Live rollback");
             await Task.Delay(100);
             overlay.TogglePanel();
             await Task.Delay(120);
-            surface.Place("Tap", .44,.67);
+            surface.Place("Tap", .44, .67);
             overlay.NextProfile();
             surface.Place("Zoom", .5, .5);
             overlay.ClosePanel(true);
@@ -259,15 +259,15 @@ internal static class Program
                 throw new Exception("Unexpected mouse packet order · " + mousePackets.Length);
             Console.WriteLine("PASS · live remap, L/R/middle/X1/X2 and Q each send three down and three up");
             foreach (bool mapped in new[] { false, true })
-            foreach (bool preview in new[] { true, false })
-            {
-                surface.Preview = preview;
-                surface.Load(saved with { LeftWhileUnlocked = mapped }, false);
-                MouseEdge(MouseButton.Left, true);
-                if (surface.Engine.Count != (mapped ? 3 : 1)) throw new Exception("Free pointer mismatch");
-                MouseEdge(MouseButton.Left, false);
-                if (surface.Engine.Count != 0) throw new Exception("Free pointer stuck");
-            }
+                foreach (bool preview in new[] { true, false })
+                {
+                    surface.Preview = preview;
+                    surface.Load(saved with { LeftWhileUnlocked = mapped }, false);
+                    MouseEdge(MouseButton.Left, true);
+                    if (surface.Engine.Count != (mapped ? 3 : 1)) throw new Exception("Free pointer mismatch");
+                    MouseEdge(MouseButton.Left, false);
+                    if (surface.Engine.Count != 0) throw new Exception("Free pointer stuck");
+                }
             Console.WriteLine("PASS · unlocked left button follows the same choice in test and live modes");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {

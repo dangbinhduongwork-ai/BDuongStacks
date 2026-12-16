@@ -107,9 +107,9 @@ public sealed class Profiles(string folder)
                 rotate = issues.Count == 0 && (saved.Maps.Count != data.Maps.Count ||
                     saved.Maps.Any(p => !data.Maps.TryGetValue(p.Key, out var map) || map.Export() != p.Value.Export()) ||
                     saved.AppMaps.Count != data.AppMaps.Count || saved.AppMaps.Any(p => data.AppMaps.GetValueOrDefault(p.Key) != p.Value));
-                if (issues.Count > 0) Archive(target,old);
+                if (issues.Count > 0) Archive(target, old);
             }
-            catch (Exception e) when (BadData(e)) { Archive(target,old); }
+            catch (Exception e) when (BadData(e)) { Archive(target, old); }
         }
         string tmp = target + "." + Guid.NewGuid() + ".tmp";
         try
