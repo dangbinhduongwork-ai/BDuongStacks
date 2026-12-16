@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.7.1 · Thanh điều hướng kính mờ
+
+Thanh trên có năm tab, hiệu ứng giọt nước trượt theo mục đang chọn và nút **Cập nhật** ở góc phải. Khi cửa sổ hẹp, logo thay cho tên ứng dụng để giữ đủ tên tab. Tắt hiệu ứng chuyển động trong Windows để đổi tab tức thì.
+
 ## v0.5.0 · Xem trước bộ phím BlueStacks
 
 - Vào **Bộ phím → Nhập** rồi chọn CFG dạng JSON. Xem từng mục gốc, kể cả các điểm trùng phím và mục bị tắt. Dùng **… → Xem lại CFG** để điều chỉnh trên bản sao. Chỉ bật chạm đồng thời khi muốn nhấn nhiều vị trí cùng lúc.
@@ -40,7 +44,7 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 
 ## Cập nhật
 
-Từ v0.4.0, dừng chiếu rồi bấm **Cập nhật** ở cạnh dưới. Ứng dụng chỉ truy vấn GitHub khi bấm nút. Nếu có bản mới, xác nhận để tải xuống. Ứng dụng kiểm tra chữ ký ECDSA và SHA-256 rồi mới mở trình cài đặt. Bản ZIP mở thư mục chứa tệp đã kiểm tra để bạn giải nén vào thư mục mới. Cả hai cách đều giữ hồ sơ phím theo tài khoản Windows.
+Dừng chiếu hoặc đo hiệu năng rồi bấm **Cập nhật** ở góc trên bên phải. Với v0.4.0 đến v0.7.0, nút này nằm ở cạnh dưới. Trong lúc tải, nút hiển thị phần trăm và cho phép hủy. Ứng dụng chỉ truy vấn GitHub khi bấm nút. Nếu có bản mới, xác nhận để tải xuống. Ứng dụng kiểm tra chữ ký ECDSA và SHA-256 rồi mới mở trình cài đặt. Bản ZIP mở thư mục chứa tệp đã kiểm tra để bạn giải nén vào thư mục mới. Cả hai cách đều giữ hồ sơ phím theo tài khoản Windows.
 
 v0.1.0–v0.3.0 chưa có nút này. Hãy tải một lần từ [GitHub Releases](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest). Các bản Pre-release không được chọn làm bản cập nhật.
 
@@ -114,6 +118,6 @@ pwsh -File scripts/check.ps1
 pwsh -File scripts/package.ps1
 ~~~
 
-Setup tải scrcpy theo SHA-256 cố định vào .cache. Check chạy test lõi, render 5 trang WPF, kiểm tra cấu hình và chạy luồng H.264 tổng hợp qua scrcpy trong thư mục test cô lập. Có cửa sổ video kiểm thử ngắn. Không cần điện thoại cho bài kiểm tra này.
+Setup tải scrcpy theo SHA-256 cố định vào .cache. Check chạy test lõi, kiểm tra thanh trên ở tám chiều rộng, render 5 trang WPF, kiểm tra cấu hình và chạy luồng H.264 tổng hợp qua scrcpy trong thư mục test cô lập. Có cửa sổ video kiểm thử ngắn. Không cần điện thoại cho bài kiểm tra này.
 
 Package cần Inno Setup 6, có thể truyền -Iscc với đường dẫn ISCC.exe. Bản đóng gói nằm trong artifacts, xem artifacts/current-package.txt. Đọc [quy tắc bàn giao](AGENTS.md) và [quy trình phát hành](docs/RELEASE.md) trước khi sửa hoặc tạo tag. Chỉ dùng bản đã kiểm thử để phát hành.

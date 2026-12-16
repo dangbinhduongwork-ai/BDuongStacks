@@ -53,3 +53,9 @@ Aim lưu tọa độ chuẩn hóa. Khi vẽ hình chữ nhật, điểm khởi �
 ## v0.7.0 · Lớp phím, nhịp chạm và hướng dẫn trong game
 
 Mỗi lần nhấn, TouchEngine chọn lớp 2, lớp 1 hoặc gốc theo phím giữ hiện tại. Lớp đang chọn kế thừa điểm gốc nếu thiếu phím. latched giữ binding cho đến khi nhả. Tap mặc định giữ theo phím, Pulse nhả sau ít nhất 24 ms, Repeat.UntilUp hủy ngay khi nhả. Cử chỉ chỉ tiến theo đồng hồ của cửa sổ có tiêu điểm. Khi chậm nhịp không phát bù cả loạt. Layout.CopyFrom sao chép Layers, Guidance, Aim, Items. Script chỉ được SequenceImport.Propose đọc dưới dạng dữ liệu TAP và WAIT, tối đa 20 điểm và 5.000 ms mỗi khoảng chờ. Không thực thi câu lệnh. Chọn đơn vị trước khi chuyển, làm tròn chờ lên mili giây. Giao diện xem trước dùng tọa độ chuẩn hóa và chọn tỷ lệ ngang, kể cả khi điện thoại báo kích thước dọc.
+
+## v0.7.1 · Thanh điều hướng
+
+MainWindow.xaml giữ Nav và UpdateButton để dùng lại lệnh của cửa sổ chính. TitleBar.xaml chỉ chứa tài nguyên cho thanh trên. DWM tạo nền mờ cho cửa sổ qua Glass.Enable. Viền kính và phản chiếu là lớp vẽ WPF bán trong suốt. Không đọc điểm ảnh desktop hoặc áp bộ lọc lên luồng video. TitleBar.cs dùng kích thước thật của từng tab để đặt TabLens, tắt chuyển động khi hệ thống yêu cầu giảm hiệu ứng. Khu vực thương hiệu vẫn dùng làm vùng kéo cửa sổ. Các nút tương tác bật WindowChrome.IsHitTestVisibleInChrome.
+
+UpdateWindow.cs dùng chung quy trình kiểm tra, tải và xác minh. SetUpdateAction giữ chiều rộng nút khi đổi thông báo. TitleBarSmoke.cs chạy trong cửa sổ --smoke tách khỏi dữ liệu người dùng, dùng tác vụ hủy cục bộ để kiểm tra lệnh. Khi đổi kích thước thanh, kiểm tra lại vùng kéo, chiều cao WindowChrome, các điểm đổi bố cục và vị trí dấu chọn.
