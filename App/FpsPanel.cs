@@ -26,7 +26,7 @@ internal sealed partial class ToolsPanel
     {
         var preset = new ComboBox
         {
-            ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu" },
+            ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu", "Adaptive · Thích ứng" },
             SelectedIndex = (int)map.Fps.Feel,
             ToolTip = "Chế độ chuột"
         };
@@ -50,8 +50,14 @@ internal sealed partial class ToolsPanel
             target.Change(); target.FocusBoard();
         };
         options.Children.Add(Pair(Text("Nhịp lia"), hz));
+        Flag("Thử luồng xử lý riêng", map.Fps.Worker, on =>
+        { map.Fps = map.Fps with { Worker = on }; target.Change(); });
+        Flag("Học nhịp theo game USB", map.Fps.LearnRate, on =>
+        { map.Fps = map.Fps with { LearnRate = on }; target.Change(); });
+        Explain("Nhịp đặt tay được ưu tiên. Auto có thể dùng hai phiên cho mỗi mức đã thử nếu bật lưu lịch sử. Luồng phụ đang thử nghiệm.");
         Explain(map.Fps.Feel switch
         {
+            MouseFeel.Adaptive => "Lia chậm dùng từ 72% độ nhạy và làm mượt tối đa 32%. Lia nhanh bỏ lọc. Đảo hướng hủy phần trễ trên trục đổi chiều.",
             MouseFeel.Precision => "Giảm độ nhạy khi lia chậm. Tăng dần từ 60% lên 100% theo tốc độ.",
             MouseFeel.Smooth => "Chuyển 30% quãng lia sang nhịp sau. Khi đảo hướng, xử lý hết phần còn lại ngay.",
             MouseFeel.Raw => "Không lọc hoặc tăng tốc. Vẫn áp dụng độ nhạy và bù DPI.",

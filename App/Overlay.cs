@@ -41,6 +41,15 @@ internal partial class Overlay : Window
     readonly bool stretch;
     readonly byte[] rawData = new byte[64];
     LookFrames frames;
+    MotionWorker? worker;
+    internal Func<MouseSetup, int, int>? SelectRate;
+    MouseSetup? setup;
+    long previousRaw, activeTicks, rawIntervals;
+    long lastDispatch, dispatchTicks, intervals;
+    int DispatchHz => intervals < 100 || dispatchTicks <= 0 ? 0 :
+        (int)Math.Min(100000, Math.Round(intervals * (double)Stopwatch.Frequency / dispatchTicks));
+    int PacketHz => rawIntervals < 100 || activeTicks <= 0 ? 0 :
+        (int)Math.Min(100000, Math.Round(rawIntervals * (double)Stopwatch.Frequency / activeTicks));
     readonly int videoRate;
     LookClock? clock;
     readonly Contact[] batch = new Contact[96 + 10]; // up to 32 re-anchors followed by a linked button group
@@ -229,19 +238,30 @@ internal partial class Overlay : Window
     {
         bool on = surface.Locked;
         clock?.Dispose(); clock = null;
+        worker?.Dispose(); worker = null;
+        lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
         if (clipped) { Unclip(0); clipped = false; }
         bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
         if (on)
         {
-            int rate = surface.Map.Fps.ResolveHz(videoRate);
-            if (rate != frames.Rate)
+            var config = surface.Map.Fps;
+            int rate = config.ResolveHz(videoRate);
+            var current = MouseSetup.From(surface.Map);
+            if (config.LookHz == 0 && config.LearnRate && SelectRate != null)
+                rate = SelectRate(current, rate);
+            if (rate != frames.Rate || setup != current)
             {
+                setup = current;
                 frames = new(rate);
-                uiTime.Reset(); ticks = late = peakBurst = 0;
-                MouseTime.Reset(); link.RawToWrite.Reset();
+                ResetStudy();
             }
-            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail) { OnDispatch = MeasureUi };
+            if (ok && Confine())
+            {
+                if (config.Worker) worker = new(frames);
+                clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail) { OnDispatch = MeasureUi };
+                if (rate != config.ResolveHz(videoRate)) Notify($"Auto theo lịch sử game · chuột {rate} Hz");
+            }
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
         surface.Redraw();
@@ -254,9 +274,23 @@ internal partial class Overlay : Window
     readonly TimingWindow uiTime = new();
     internal InputHealth InputStats() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
         frames.Rate, peakBurst, late, ticks)
-    { ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps };
+    { ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps, Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
+    internal void ResetStudy()
+    {
+        uiTime.Reset(); ticks = late = peakBurst = 0;
+        MouseTime.Reset(); link.RawToWrite.Reset();
+        activeTicks = rawIntervals = previousRaw = 0;
+        lastDispatch = dispatchTicks = intervals = 0;
+    }
     void MeasureUi(double ms)
     {
+        long now = Stopwatch.GetTimestamp();
+        if (lastDispatch > 0 && now > lastDispatch && now - lastDispatch <= 3 * Stopwatch.Frequency / frames.Rate)
+        {
+            intervals++;
+            dispatchTicks += now - lastDispatch;
+        }
+        lastDispatch = now;
         uiTime.Observe(ms);
         ticks++;
         if (InputHealth.Late(ms, frames.Rate)) late++;
@@ -309,6 +343,7 @@ internal partial class Overlay : Window
         peakBurst = Math.Max(peakBurst, burst);
         burst = 0;
         motionStart = tailStart = 0;
+        worker?.Synchronize();
         frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Filter() : 0);
         if (frames.HasTail)
         {
@@ -350,7 +385,14 @@ internal partial class Overlay : Window
         if (dx == 0 && dy == 0) return;
         long now = Stopwatch.GetTimestamp();
         burst++;
-        frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
+        if (previousRaw > 0 && now > previousRaw && now - previousRaw <= Stopwatch.Frequency / 40)
+        {
+            rawIntervals++;
+            activeTicks += now - previousRaw;
+        }
+        previousRaw = now;
+        if (worker != null) worker.Add(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
+        else frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
         if (motionStart != 0) return;
         motionStart = now;
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
