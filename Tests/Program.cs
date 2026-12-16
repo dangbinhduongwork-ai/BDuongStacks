@@ -1191,4 +1191,16 @@ var sweep17 = new List<Contact>();
 new TouchEngine(narrow17, sweep17.Add).Look(.2, 0);
 Check(sweep17.Count <= 24 && sweep17.All(c => narrow17.Aim.Contains(c.X, c.Y)) &&
     sweep17.Count(c => c.Action == 1) <= 4, "bounded re-anchors in a narrow look zone");
+var observed18 = new WindowTicks();
+for (int i = 0; i <= 160; i++)
+{
+    long t = 1_000_000 + i * 80_000 + (i >= 100 ? 500_000 : 0);
+    observed18.Observe(t); observed18.Observe(t);
+}
+Check(observed18.Finish() is { LongGaps: 1, Interval: { Count: 160, Median: 8, P99: 8 }, MaxMs: 58 }, "PC cadence catches a single long gap even when p99 is good");
+observed18.Observe(10);
+Check(observed18.Finish() == null && new WindowTicks().Finish() == null, "reject discontinuous windows");
+var probe18 = new WindowTicks();
+for (int i = 1; i < 200; i++) probe18.Observe(i * 40000);
+Check(probe18.Finish() == null, "no results below one second");
 Console.WriteLine($"PASS · {checks} assertions");
