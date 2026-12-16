@@ -193,6 +193,7 @@ internal partial class Overlay : Window
         }
         e.Handled = true;
     }
+    internal string FocusOwner => GetForegroundWindow() switch { 0 => "none", var fg when fg == video => "video", var fg when fg == handle => "controls", _ => "other" };
     internal bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
 
     bool Confine()

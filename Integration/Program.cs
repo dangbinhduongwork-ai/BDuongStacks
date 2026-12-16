@@ -50,7 +50,9 @@ internal static class Program
             surface.Place("Swipe", .65, .25);
             overlay.ClosePanel(false);
             if (surface.Map.Nodes.Any(n => n.Tool == "Swipe") || overlay.EditorVisible) throw new Exception("Live rollback");
+            await Task.Delay(100);
             overlay.TogglePanel();
+            await Task.Delay(120);
             overlay.NextProfile();
             surface.Place("Zoom", .5, .5);
             overlay.ClosePanel(true);
@@ -61,10 +63,15 @@ internal static class Program
             {
                 // Let the native owner process its activation messages after each editor closure.
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                for (int attempt = 0; attempt < 4; attempt++)
+                for (int attempt = 0; attempt < 12; attempt++)
                 {
                     await Task.Delay(120);
-                    if (!overlay.HasInputFocus) { overlay.Activate(); surface.Focus(); }
+                    if (!overlay.HasInputFocus)
+                    {
+                        bool activated = overlay.Activate();
+                        bool focused = surface.Focus();
+                        Console.WriteLine($"Playback focus · activated {activated} · active {overlay.IsActive} · focused {focused} · visible {overlay.IsVisible} · owner {overlay.FocusOwner}");
+                    }
                     await Task.Delay(80);
                     if (overlay.HasInputFocus) return;
                 }
@@ -78,11 +85,14 @@ internal static class Program
             if (packets.Length != 5 || !packets[0].StartsWith("0200") || !packets[1].StartsWith("0202") ||
                 !packets[4].StartsWith("0201") || packets[0].Substring(36, 8) != "08700438") throw new Exception("touch");
             overlay.TogglePanel();
+            await Task.Delay(120);
             overlay.ObservePackage("demo.example");
             overlay.ToggleAppLink();
             overlay.ClosePanel(false);
             if (prefs.AppMaps.Count != 0) throw new Exception("Cancel package link");
+            await Task.Delay(100);
             overlay.TogglePanel();
+            await Task.Delay(120);
             overlay.NextProfile();
             overlay.ObservePackage("demo.example");
             overlay.ToggleAppLink();
@@ -136,5 +146,13 @@ internal static class Program
         }
         if (!File.ReadAllText(Android.Tool("bridge.log")).Contains("forward --remove")) throw new Exception("cleanup");
         Console.WriteLine("PASS · scrcpy decoder, texture + FPS logs, overlay, multi-touch transport and cleanup");
+        if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
+        {
+            var diagnostic = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true }, default);
+            if (!diagnostic.Completed || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
+                diagnostic.Texture != "480x240" || !File.ReadAllText(Android.Tool("bridge.log")).Contains("control=false"))
+                throw new Exception("Read-only benchmark failed · " + diagnostic.Summary());
+            Console.WriteLine("PASS · 15-second read-only benchmark, 31 echoes and decoded FPS samples");
+        }
     }
 }

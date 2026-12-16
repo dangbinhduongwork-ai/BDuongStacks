@@ -81,7 +81,7 @@ try
     using var touch = new TcpClient();
     var tcp = int.Parse(File.ReadAllText(file("video-port")));
     await client.ConnectAsync(IPAddress.Loopback, tcp, life.Token);
-    await touch.ConnectAsync(IPAddress.Loopback, tcp, life.Token);
+    if (!command.Contains("control=false")) await touch.ConnectAsync(IPAddress.Loopback, tcp, life.Token);
     var output = client.GetStream();
     byte[] device = new byte[64];
     "Test display"u8.CopyTo(device);
