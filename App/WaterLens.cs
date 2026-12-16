@@ -120,7 +120,12 @@ public sealed class WaterLens : FrameworkElement
     {
         var s = Shape;
         if (s.Width < 40 || ActualHeight <= 0) return;
-        double h = ActualHeight / 2;
+        DrawDrop(dc, s, ActualHeight, pointer, LightStrength);
+    }
+
+    internal static void DrawDrop(DrawingContext dc, DropShape s, double height, Point? pointer = null, double light = 0)
+    {
+        double h = height / 2;
         double r = h - .75;
         double a = s.Left + h, b = s.Right - h;
         double mid = s.Center - .085 * (b - a) * s.Flow;
@@ -160,17 +165,17 @@ public sealed class WaterLens : FrameworkElement
         dc.DrawEllipse(Halo, null, new(left, 1), 33, 10);
         dc.DrawEllipse(Gleam, null, new(left, 2.3), 19, 1.7);
         dc.DrawEllipse(Gleam, null, new(a - 11, 6.5), 3.6, 1.9);
-        dc.DrawEllipse(Halo, null, new(right, ActualHeight), 38, 9);
-        dc.DrawEllipse(Gleam, null, new(right, ActualHeight - 2.1), 19, 1.5);
+        dc.DrawEllipse(Halo, null, new(right, height), 38, 9);
+        dc.DrawEllipse(Gleam, null, new(right, height - 2.1), 19, 1.5);
         if (Math.Abs(s.Flow) > .001)
         {
             dc.PushOpacity(Math.Abs(s.Flow));
             dc.DrawEllipse(Halo, null, new(s.Center + s.Flow * s.Width * .42, h), 19, 25);
             dc.Pop();
         }
-        if (pointer is Point p && LightStrength > 0)
+        if (pointer is Point p && light > 0)
         {
-            dc.PushOpacity(LightStrength);
+            dc.PushOpacity(light);
             dc.DrawEllipse(Reflection, null, new(p.X, 3 + p.Y * .35), 42, 24);
             dc.Pop();
         }

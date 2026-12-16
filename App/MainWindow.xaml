@@ -62,11 +62,11 @@
           </Grid>
         </Button>
         <Border Margin="14,0,10,0" Height="22" Width="1" Background="#4AC6F4FF"/>
-        <StackPanel Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+        <local:WaterGroup WindowChrome.IsHitTestVisibleInChrome="True"><StackPanel Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
           <Button Style="{StaticResource WindowAction}" Click="Min" Content="&#xE921;" ToolTip="Thu nhỏ"/>
           <Button Style="{StaticResource WindowAction}" Name="MaxButton" Click="Max" Content="&#xE922;" ToolTip="Phóng to"/>
           <Button Style="{StaticResource WindowAction}" Click="ExitApp" Tag="Close" Content="&#xE8BB;" ToolTip="Đóng"/>
-        </StackPanel>
+        </StackPanel></local:WaterGroup>
       </StackPanel>
     </Grid>
   </Grid>
@@ -88,7 +88,7 @@
             <StackPanel VerticalAlignment="Center">
               <TextBlock Name="DeviceName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Text="Kết nối điện thoại Android"/>
               <TextBlock Name="Specs" Margin="0,10,0,15" TextWrapping="Wrap" Foreground="#D2E0F3" LineHeight="21" Text="Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại."/>
-              <WrapPanel><Button Name="Refresh" Style="{StaticResource Action}" Click="Scan" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10" Content="Tìm thiết bị"/><Button Margin="9,0,0,0" Click="Guide" local:Glass.Icon="M1 2Q5 1 8 4Q11 1 15 2V14Q11 13 8 16Q5 13 1 14Z M8 4V16" Content="Cách kết nối"/></WrapPanel>
+              <local:WaterGroup><WrapPanel><Button Name="Refresh" Style="{StaticResource Action}" Click="Scan" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10" Content="Tìm thiết bị"/><Button Margin="9,0,0,0" Click="Guide" local:Glass.Icon="M1 2Q5 1 8 4Q11 1 15 2V14Q11 13 8 16Q5 13 1 14Z M8 4V16" Content="Cách kết nối"/></WrapPanel></local:WaterGroup>
             </StackPanel>
             <local:ConnectionArt Grid.Column="1" MaxHeight="174" Margin="8,0,0,0"/>
           </Grid>
@@ -156,14 +156,14 @@
         <Grid Margin="0,0,16,0">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <DockPanel Margin="0,0,0,12">
-            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+            <local:WaterGroup DockPanel.Dock="Right"><StackPanel Orientation="Horizontal">
               <Button Click="AddMap" local:Glass.Icon="M2 8H14M8 2V14" Content="Bộ mới" Margin="8,0,0,0" Padding="11,7"/>
               <Button Click="Import" local:Glass.Icon="M8 0V10 M4 6L8 10 12 6M1 10V15H15V10" Content="Nhập" Margin="6,0,0,0" ToolTip="JSON hoặc CFG" Padding="11,7"/>
               <Button Click="Export" local:Glass.Icon="M8 10V0 M4 4L8 0 12 4M1 10V15H15V10" Content="Xuất" Margin="6,0,0,0" Padding="11,7"/>
               <Button Click="Manage" Content="•••" Name="ManageButton" Margin="6,0,0,0" ToolTip="Đổi tên, nhân bản, đặt lại hoặc xóa" Padding="11,7">
                 <Button.ContextMenu><ContextMenu Style="{StaticResource MapMenu}"><MenuItem Header="Xem lại CFG…" Click="ReviewMap"/><MenuItem Header="Đổi tên" Click="RenameMap"/><MenuItem Header="Nhân bản" Click="CloneMap"/><MenuItem Header="Đặt lại" Click="ResetMap"/><MenuItem Foreground="#FFBEBE" Header="Xóa bộ" Click="RemoveMap"/></ContextMenu></Button.ContextMenu>
               </Button>
-            </StackPanel>
+            </StackPanel></local:WaterGroup>
             <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
           </DockPanel>
           <Border Grid.Row="1" Style="{StaticResource Card}" Background="{StaticResource Well}" Padding="9">

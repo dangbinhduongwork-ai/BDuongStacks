@@ -40,7 +40,7 @@ internal sealed class ToolsPanel : Border
     static Button ButtonOf(string value) => new() { Content = value, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(2), FontSize = 13, MinWidth = 30 };
     static UIElement Pair(UIElement left, UIElement right)
     {
-        var g = new DockPanel(); DockPanel.SetDock(right, Dock.Right); g.Children.Add(right); g.Children.Add(left); return g;
+        var g = new DockPanel(); DockPanel.SetDock(right, Dock.Right); g.Children.Add(right); g.Children.Add(left); return left is Button && right is Button ? new WaterGroup { Child = g } : g;
     }
     public ToolsPanel()
     {
@@ -68,7 +68,7 @@ internal sealed class ToolsPanel : Border
         undo.Click += (_, _) => target.History(false); redo.Click += (_, _) => target.History(true);
         history.Children.Add(undo); history.Children.Add(redo);
         title.FontWeight = FontWeights.SemiBold;
-        var header = Pair(title, history); DockPanel.SetDock(header, Dock.Top); body.Children.Add(header);
+        var header = Pair(title, new WaterGroup { Child = history }); DockPanel.SetDock(header, Dock.Top); body.Children.Add(header);
         var footer = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
         DockPanel.SetDock(footer, Dock.Bottom); body.Children.Add(footer);
         var labelLine = Pair(labels, percent);
@@ -83,7 +83,7 @@ internal sealed class ToolsPanel : Border
         save.MinHeight = cancel.MinHeight = 35;
         save.Click += (_, _) => { target.SavePoint(); Saved?.Invoke(); };
         cancel.Click += (_, _) => { target.Revert(); Cancelled?.Invoke(); };
-        actions.Children.Add(cancel); actions.Children.Add(save); footer.Children.Add(actions);
+        actions.Children.Add(cancel); actions.Children.Add(save); footer.Children.Add(new WaterGroup { Child = actions });
         body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = options, Margin = new(0, 6, 0, 0) });
     }
     internal void Detach() { target.SelectionChanged -= Palette; target.Inspect -= Details; target.Changed -= Sync; }
@@ -152,7 +152,7 @@ internal sealed class ToolsPanel : Border
             b.Click += (_, _) => target.Place(t.Kind, .5 + ((target.Map.Nodes.Count % 5) - 2) * .069, .35 + (target.Map.Nodes.Count % 3) * .12);
             tiles.Children.Add(b);
         }
-        options.Children.Add(tiles);
+        options.Children.Add(new WaterGroup { Child = tiles });
         var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + target.Selected.Key);
         if (target.Selected != null) { settings.Background = Glass.Brush("Choice"); Glass.SetIcon(settings, Geometry.Parse("M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12")); }
         settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => Details();
@@ -257,7 +257,7 @@ internal sealed class ToolsPanel : Border
             var choice = ButtonOf("●"); choice.Foreground = Ink(hex); choice.ToolTip = hex;
             choice.Click += (_, _) => Apply(m.Aim with { Color = hex }); colors.Children.Add(choice);
         }
-        options.Children.Add(colors);
+        options.Children.Add(new WaterGroup { Child = colors });
         Range("Cỡ tâm", m.Aim.Size, .25, 4, .05, v => Apply(m.Aim with { Size = v }), "×");
         Range("Độ rõ tâm", m.Aim.Opacity * 100, 0, 100, 1, v => Apply(m.Aim with { Opacity = v / 100 }), "%");
         Range("Tâm X", m.Aim.X * 100, 0, 100, .05, v => Apply(m.Aim with { X = v / 100 }), "%");
@@ -280,7 +280,7 @@ internal sealed class ToolsPanel : Border
             {
                 int index = i; var key = ButtonOf(new[] { "↑", "←", "↓", "→" }[i] + "  " + map.Pad[i]); key.Click += (_, _) => target.ArmPad(index); grid.Children.Add(key);
             }
-            options.Children.Add(grid);
+            options.Children.Add(new WaterGroup { Child = grid });
             Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
         }
         else if (n.Tool == "Look")
@@ -312,7 +312,7 @@ internal sealed class ToolsPanel : Border
                 };
                 row.Children.Add(button);
             }
-            options.Children.Add(row); options.Children.Add(info);
+            options.Children.Add(new WaterGroup { Child = row }); options.Children.Add(info);
             if (n.Tool == "Repeat") Flag("Lặp tới khi nhả", n.UntilUp, v => { target.Replace(target.Selected! with { UntilUp = v }); Details(); });
             if (n.Tool == "Tap" && !n.Together) Flag("Chạm một lần (24 ms)", n.Pulse, v => target.Replace(target.Selected! with { Pulse = v }));
             if (n.Tool == "Tap" && !n.Pulse) Explain("Mặc định giữ chạm đến khi nhả phím.");

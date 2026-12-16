@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -32,6 +33,8 @@ public sealed class WaterFace : FrameworkElement
         var face = (WaterFace)obj;
         bool press = e.Property == PressedProperty;
         bool active = (bool)e.NewValue;
+        if (!press && face.TemplatedParent is Button { Parent: Panel { Parent: WaterGroup group } } button)
+            group.Hover(button, active);
         if (active && face.IsMouseOverButton() && Glass.Motion)
         {
             var pointer = Mouse.GetPosition(face);

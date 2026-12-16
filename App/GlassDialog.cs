@@ -35,7 +35,7 @@ internal sealed class GlassDialog : Window
         Accept = new Button { Content = submit, IsDefault = input != null, Style = Glass.Style("Action"), MinWidth = 110 };
         if (destructive) Accept.Background = Glass.Brush("Coral");
         Accept.Click += (_, _) => DialogResult = true;
-        actions.Children.Add(Cancel); actions.Children.Add(Accept); body.Children.Add(actions);
+        actions.Children.Add(Cancel); actions.Children.Add(Accept); body.Children.Add(new WaterGroup { Child = actions });
         if (input == null) Loaded += (_, _) => Cancel.Focus();
     }
     internal static bool Confirm(Window owner, string title, string message, string submit, bool destructive = false) =>
