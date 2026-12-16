@@ -22,6 +22,45 @@ internal sealed partial class ToolsPanel
         options.Children.Add(Pair(Text(label), combo));
     }
 
+    void MouseSettings(Layout map)
+    {
+        var preset = new ComboBox
+        {
+            ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu" },
+            SelectedIndex = (int)map.Fps.Feel,
+            ToolTip = "Chế độ chuột"
+        };
+        preset.SelectionChanged += (_, _) =>
+        {
+            if (preset.SelectedIndex < 0) return;
+            map.Fps = map.Fps with { Feel = (MouseFeel)preset.SelectedIndex };
+            target.Change(); Details(); target.FocusBoard();
+        };
+        options.Children.Add(preset);
+        var hz = new ComboBox
+        {
+            ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray(),
+            SelectedIndex = Array.IndexOf(FpsControls.Rates, map.Fps.LookHz),
+            ToolTip = "Nhịp gửi chuyển động khi khóa F1"
+        };
+        hz.SelectionChanged += (_, _) =>
+        {
+            if (hz.SelectedIndex < 0) return;
+            map.Fps = map.Fps with { LookHz = FpsControls.Rates[hz.SelectedIndex] };
+            target.Change(); target.FocusBoard();
+        };
+        options.Children.Add(Pair(Text("Nhịp lia"), hz));
+        Explain(map.Fps.Feel switch
+        {
+            MouseFeel.Precision => "Giảm độ nhạy khi lia chậm. Tăng dần từ 60% lên 100% theo tốc độ.",
+            MouseFeel.Smooth => "Chuyển 30% quãng lia sang nhịp sau. Khi đảo hướng, xử lý hết phần còn lại ngay.",
+            MouseFeel.Raw => "Không lọc hoặc tăng tốc. Vẫn áp dụng độ nhạy và bù DPI.",
+            MouseFeel.Competitive => "Tuyến tính, không thêm lọc. Auto dùng 120 Hz kể cả khi video 60 FPS.",
+            _ => "Giữ đường cong, tăng tốc và độ mượt đã chỉnh."
+        });
+        Explain("Auto thường theo trần video trong khoảng 60–120 Hz. 144 và 240 Hz là thử nghiệm, có thể tăng tải.");
+    }
+
     void GameCamera(Layout map)
     {
         void Apply(FpsControls value) { map.Fps = value; target.Change(); }
@@ -29,8 +68,11 @@ internal sealed partial class ToolsPanel
         Range("Giữ chuột phải", map.Fps.RightScale, .1, 3, .01, v => Apply(map.Fps with { RightScale = v }), "×");
         Range("Giữ lớp 1", map.Fps.Layer1, .1, 3, .01, v => Apply(map.Fps with { Layer1 = v }), "×");
         Range("Giữ lớp 2", map.Fps.Layer2, .1, 3, .01, v => Apply(map.Fps with { Layer2 = v }), "×");
-        Range("Làm mượt", map.Fps.Smooth * 100, 0, 50, 1, v => Apply(map.Fps with { Smooth = v / 100 }), "%");
-        Explain("0% phản hồi ngay. Tăng để chuyển một phần chuyển động sang nhịp kế tiếp.");
+        if (map.Fps.Feel == MouseFeel.Custom)
+        {
+            Range("Làm mượt", map.Fps.Smooth * 100, 0, 50, 1, v => Apply(map.Fps with { Smooth = v / 100 }), "%");
+            Explain("0% phản hồi ngay. Tăng để chuyển một phần chuyển động sang nhịp kế tiếp.");
+        }
         ChooseShortcut("Đổi bù DPI", map.Fps.DpiKey, key => map.Fps = map.Fps with { DpiKey = key });
         Range("DPI thứ hai", map.Fps.AlternateDpi, 100, 32000, 50, v => Apply(map.Fps with { AlternateDpi = (int)v }));
         Explain("Phím này chỉ đổi mức bù trong ứng dụng. Đổi DPI trên chuột riêng nếu cần.");

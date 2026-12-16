@@ -318,6 +318,7 @@ internal sealed partial class ToolsPanel : Border
         }
         void Apply(Aim a) { m.Aim = a; target.Change(); Chart(); }
         Chart();
+        MouseSettings(m);
         var area = ButtonOf("Vẽ vùng lia"); area.Click += (_, _) => target.ArmZone();
         var reset = ButtonOf("Điểm gốc"); reset.Click += (_, _) => { Apply(m.Aim with { UseZone = false }); Details(); };
         var auto = ButtonOf("Cân bằng"); auto.Click += (_, _) => { Apply(m.Aim.Balanced()); Details(); };
@@ -336,13 +337,16 @@ internal sealed partial class ToolsPanel : Border
         Range("DPI gốc", m.Aim.ReferenceDpi, 100, 32000, 50, v => Apply(m.Aim with { ReferenceDpi = (int)v }), "");
         Range("DPI chuột", m.Aim.MouseDpi, 100, 32000, 50, v => Apply(m.Aim with { MouseDpi = (int)v }), "");
         Explain("Bấm vào số để nhập chính xác. DPI gốc là mức khi tạo bộ. Đặt hai số bằng nhau để dùng trực tiếp.");
-        Range("Đường cong", m.Aim.Curve, .5, 3, .05, v => Apply(m.Aim with { Curve = v }), "×");
-        Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 1, v => Apply(m.Aim with { Boost = v / 100 }), "%");
-        var chart = new Canvas { Width = 192, Height = 60, Background = Ink("#23080F22"), ToolTip = "Ngang · tốc độ lia     Dọc · hệ số từ 1× đến 2×" };
-        chart.Children.Add(line);
-        options.Children.Add(new Viewbox { Child = chart, MaxHeight = 86, Margin = new(3, 4, 3, 4) });
-        Explain("Chậm  →  Nhanh     ·     Hệ số 1× đến 2×");
-        Explain("0% giữ tốc độ tuyến tính. Đường cong trên 1 dồn tăng tốc vào các cú lia nhanh.");
+        if (m.Fps.Feel == MouseFeel.Custom)
+        {
+            Range("Đường cong", m.Aim.Curve, .5, 3, .05, v => Apply(m.Aim with { Curve = v }), "×");
+            Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 1, v => Apply(m.Aim with { Boost = v / 100 }), "%");
+            var chart = new Canvas { Width = 192, Height = 60, Background = Ink("#23080F22"), ToolTip = "Ngang · tốc độ lia     Dọc · hệ số từ 1× đến 2×" };
+            chart.Children.Add(line);
+            options.Children.Add(new Viewbox { Child = chart, MaxHeight = 86, Margin = new(3, 4, 3, 4) });
+            Explain("Chậm  →  Nhanh     ·     Hệ số 1× đến 2×");
+            Explain("0% giữ tốc độ tuyến tính. Đường cong trên 1 dồn tăng tốc vào các cú lia nhanh.");
+        }
         GameCamera(m);
         Flag("Hiện tâm ngắm", m.Aim.Cross, on => Apply(m.Aim with { Cross = on }));
         Flag("Cả khi mở chuột", m.Aim.Always, on => Apply(m.Aim with { Always = on }));
@@ -384,7 +388,14 @@ internal sealed partial class ToolsPanel : Border
                 int index = i; var key = ButtonOf(new[] { "↑", "←", "↓", "→" }[i] + "  " + map.Pad[i]); key.Click += (_, _) => target.ArmPad(index); grid.Children.Add(key);
             }
             options.Children.Add(new WaterGroup { Child = grid });
-            Flag("Giữ tâm khi ngược hướng", map.KeepPadCenter, on => map.KeepPadCenter = on);
+            Flag("Ưu tiên hướng vừa nhấn", map.Fps.LastDirection, on =>
+            {
+                map.Fps = map.Fps with { LastDirection = on };
+                Details();
+            });
+            if (!map.Fps.LastDirection)
+                Flag("Giữ tâm khi ngược hướng", map.KeepPadCenter, on => map.KeepPadCenter = on);
+            else Explain("Giữ A rồi nhấn D để đổi hướng. Nhả D sẽ trở về A mà không nhấc điểm chạm.");
             ChooseShortcut("Giữ để đi bộ", map.Fps.WalkKey, key => map.Fps = map.Fps with { WalkKey = key });
             Range("Đi bộ / chạy", map.Fps.WalkScale * 100, 10, 100, 1, v => { map.Fps = map.Fps with { WalkScale = v / 100 }; target.Change(); }, "%");
             Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
