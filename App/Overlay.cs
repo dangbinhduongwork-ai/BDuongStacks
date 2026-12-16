@@ -32,17 +32,7 @@ internal partial class Overlay : Window
     readonly nint video, handle;
     readonly Surface surface = new();
     readonly DispatcherTimer tracker = new() { Interval = TimeSpan.FromMilliseconds(33) };
-    readonly TextBlock badge = new()
-    {
-        Foreground = Brushes.White,
-        FontSize = 12,
-        Padding = new Thickness(10, 5, 10, 5),
-        Background = new SolidColorBrush(Color.FromArgb(205, 14, 23, 36)),
-        HorizontalAlignment = HorizontalAlignment.Left,
-        VerticalAlignment = VerticalAlignment.Top,
-        IsHitTestVisible = false,
-        TextWrapping = TextWrapping.Wrap
-    };
+    readonly PlaybackBadge badge = new();
     readonly Grid host = new();
     readonly Phone phone;
     readonly TouchLink link;
@@ -72,7 +62,7 @@ internal partial class Overlay : Window
         Background = Brushes.Transparent;
         Width = 10; Height = 10;
         Title = "BDuongStacks • Điều khiển";
-        host.Children.Add(surface); host.Children.Add(badge); AddRail();
+        host.Children.Add(surface); host.Children.Add(badge); rail = CreateToolbar(); host.Children.Add(rail);
         Content = host;
         var interop = new WindowInteropHelper(this) { Owner = target };
         handle = interop.EnsureHandle();
@@ -143,6 +133,7 @@ internal partial class Overlay : Window
         wasActive = fg == video;
         if (surface.Locked && fg != handle) surface.Release();
         if (ending) return;
+        rail.Indicate(surface.Typing, !surface.Labels, fullscreen);
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :

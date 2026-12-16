@@ -12,7 +12,7 @@ internal partial class Overlay
 {
     readonly Preferences profiles;
     readonly Action persist;
-    readonly StackPanel rail = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+    readonly PlaybackToolbar rail;
     Window? panel;
     ToolsPanel? tools;
     ComboBox? schemes;
@@ -58,46 +58,12 @@ internal partial class Overlay
     }
     internal bool EditorVisible => panel?.IsVisible == true;
 
-    void AddRail()
+    PlaybackToolbar CreateToolbar()
     {
-        var stack = new StackPanel();
-        var frame = new Border
-        {
-            Background = Surface.Ink("#DC191C39"),
-            CornerRadius = new(11),
-            Padding = new(3),
-            BorderBrush = Surface.Ink("#55C1CFEF"),
-            BorderThickness = new(1),
-            Margin = new(0, 0, 6, 0),
-            Child = stack
-        };
-        rail.Children.Add(frame);
-        void Tool(string glyph, string title, Action run)
-        {
-            var b = new Button
-            {
-                FontFamily = new FontFamily("Segoe MDL2 Assets"),
-                FontSize = 16,
-                Padding = new Thickness(0),
-                Background = Brushes.Transparent,
-                Foreground = Brushes.White,
-                Width = 31,
-                Height = 33,
-                Margin = new(1),
-                Content = glyph,
-                ToolTip = title,
-                Focusable = false
-            };
-            b.Click += (_, _) => { run(); if (!ending) surface.Focus(); };
-            stack.Children.Add(b);
-            if (stack.Children.Count == 1) b.PreviewMouseRightButtonDown += (_, e) => { e.Handled = true; TogglePanel(); };
-        }
-        Tool("\uE765", "Trình điều khiển · Ctrl + Shift + A", TogglePanel);
-        Tool("\uE8D2", "Gõ chữ / chơi · Ctrl + Shift + T", ToggleTyping);
-        Tool("\uE7B3", "Ẩn hoặc hiện phím · Ctrl + Shift + H", () => { surface.Labels = !surface.Labels; surface.Redraw(); });
-        Tool("\uE8AB", "Đổi bộ phím · Ctrl + Shift + Q", NextProfile);
-        Tool("\uE740", "Toàn màn hình · F11", Full);
-        host.Children.Add(rail);
+        Action WithFocus(Action run) => () => { run(); if (!ending) surface.Focus(); };
+        return new(WithFocus(TogglePanel), WithFocus(ToggleTyping),
+            WithFocus(() => { surface.Labels = !surface.Labels; surface.Redraw(); }),
+            WithFocus(NextProfile), WithFocus(Full));
     }
 
     internal void NextProfile()
@@ -127,11 +93,12 @@ internal partial class Overlay
         tools.Attach(surface);
         tools.Saved += () => ClosePanel(true);
         tools.Cancelled += () => ClosePanel(false);
-        var root = new DockPanel { Background = Surface.Ink("#D019203C") };
+        var root = new DockPanel { Background = Glass.Brush("Pane") };
+        tools.Margin=new Thickness(10,2,10,10);
         var head = new TextBlock { Text = "Bộ phím", FontWeight = FontWeights.SemiBold, FontSize = 15, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
-        var close = new Button { Content = "×", Width = 32, Height = 30, Padding = new Thickness(0), FontSize = 17 };
+        var close = new Button { Content = "×", Width = 32, Height = 32, Padding = new Thickness(0), FontSize = 17, ToolTip="Lưu và đóng" };
         close.Click += (_, _) => ClosePanel(true);
-        var bar = new DockPanel { Margin = new(14, 5, 10, 4), Height = 34 };
+        var bar = new DockPanel { Margin = new(19, 9, 12, 8), Height = 34 };
         DockPanel.SetDock(close, Dock.Right); bar.Children.Add(close); bar.Children.Add(head);
         WindowChrome.SetIsHitTestVisibleInChrome(close, true);
         DockPanel.SetDock(bar, Dock.Top); root.Children.Add(bar);
@@ -152,12 +119,12 @@ internal partial class Overlay
             Title = "BDuongStacks • Bộ phím",
             Content = root,
             ShowInTaskbar = false,
-            Width = 310,
-            Height = 726,
+            Width = 336,
+            Height = 770,
             Background = Surface.Ink("#151830"),
             WindowStartupLocation = WindowStartupLocation.Manual
         };
-        WindowChrome.SetWindowChrome(panel, new WindowChrome { CaptionHeight = 40, ResizeBorderThickness = new(0), GlassFrameThickness = new(-1), UseAeroCaptionButtons = false });
+        WindowChrome.SetWindowChrome(panel, new WindowChrome { CaptionHeight = 45, ResizeBorderThickness = new(0), GlassFrameThickness = new(-1), UseAeroCaptionButtons = false });
         panel.SourceInitialized += (s, _) => Glass.Enable((Window)s!);
         panel.Closing += (_, e) =>
         {
@@ -176,6 +143,7 @@ internal partial class Overlay
         if (GetMonitorInfoW(MonitorFromWindow(video, 2), ref m))
             area = new Rect(m.Work.L / dpi.DpiScaleX, m.Work.T / dpi.DpiScaleY, (m.Work.R - m.Work.L) / dpi.DpiScaleX, (m.Work.B - m.Work.T) / dpi.DpiScaleY);
         panel.Height = Math.Min(panel.Height, area.Height - 12);
+        panel.Width = Math.Min(panel.Width, area.Width - 12);
         var right = (last.L + last.R) / dpi.DpiScaleX + 8;
         panel.Left = Math.Clamp(right, area.Left, Math.Max(area.Left, area.Right - panel.Width - 6));
         panel.Top = Math.Clamp(last.T / dpi.DpiScaleY, area.Top, Math.Max(area.Top, area.Bottom - panel.Height - 6));
