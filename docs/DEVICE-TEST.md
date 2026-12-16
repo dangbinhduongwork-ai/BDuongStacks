@@ -95,3 +95,7 @@ Giữ WASD, lia chéo và đảo nhanh trong vùng hẹp, lần lượt dùng ch
 ## Từ v0.19.0 · Học nhịp qua USB
 
 Giữ nguyên game, màn hình, độ nhạy, DPI, chế độ chuột, luồng xử lý, video và cảnh. Thử hai phiên mỗi nhịp từ 30 giây chuyển động, cần đủ 100 mẫu chuột và số đo nhiệt. Đối chiếu lịch sử p95/p99, FPS, p10, nhiệt, nhịp thực khi lia. Trở về Auto và bật học nhịp, khóa F1 khi đã nhận game. Xác nhận nhịp đặt tay luôn thắng và không tự đổi giữa lượt. Thử luồng phụ riêng.
+
+## Từ v0.19.1 · Hiệu chỉnh F1 và A/B
+
+Đo bằng thước với một vòng ngang F1, mở trình sửa trực tiếp và so số đếm với DPI chuột. Thử Alt-Tab, nhấn chuột phải, đổi lớp hoặc DPI trong lúc lia để xác nhận không dùng lượt đó. Thử khoảng cm và cả hai dấu thập phân. Bấm hủy để xác nhận không đổi cấu hình, sau đó áp dụng B và lưu. Mở lại, đổi A/B và xác nhận phím tắt cùng các điểm chạm giữ nguyên. Lặp lại cùng tốc độ, cùng game và cùng cảnh. Ghi riêng mô phỏng, p95/p99 Windows và kết quả trên điện thoại.

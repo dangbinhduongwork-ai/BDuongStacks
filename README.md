@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.19.1 · Hiệu chỉnh chuột và đổi nhanh A/B
+
+- Mở **Bộ phím → Ngắm & lia → Hiệu chỉnh chuột** trong trình chỉnh sửa hoặc khi đang chiếu bằng **Ctrl + Shift + A**. Chỉnh DPI, độ nhạy X/Y, hệ số giữ chuột phải và hai lớp.
+- Để đo một vòng, nhấn **F1**, rê ngang một hướng đến khi quay đúng 360° trong game rồi nhấn **F1** lần nữa. Mở bảng hiệu chỉnh trong phiên đó. Nếu biết DPI, chọn **Dùng lượt F1**. Nếu có thước, nhập số cm thực tế và có thể chọn **Ước tính DPI**. Nhập số cm mong muốn rồi chọn **Tính độ nhạy**. Ứng dụng không tự nhận biết góc xoay trong game.
+- So sánh quãng lia chậm và nhanh trên biểu đồ mô phỏng, xem số lần nhả qua biên vùng lia. Khi có mẫu, bảng riêng hiện p95, p99 và nhịp trễ phía Windows.
+- Chọn **Áp dụng B** rồi **Lưu**. Nút **Đổi A/B** chuyển qua lại với thiết lập trước lần áp dụng gần nhất. Bản dự phòng đi cùng bộ phím JSON.
+
 ## v0.19.0 · Chuột thích ứng và so sánh phiên USB
 
 - Trong **Bộ phím → Ngắm & lia**, chọn **Adaptive** để giảm độ nhạy khi lia chậm, tự giảm lọc khi lia nhanh và hủy phần chuyển động còn trễ trên trục đảo chiều. Bộ phím cũ giữ chế độ đã chọn.

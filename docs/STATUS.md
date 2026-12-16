@@ -1,4 +1,9 @@
-# Bàn giao v0.19.0 · 17/12/2026
+# Bàn giao v0.19.1 · 17/12/2026
+
+- V0.18.1 và v0.19.0 đã phát hành và chạy --verify-latest cho ZIP và Setup. v0.19.1 đã chạy dotnet format whitespace, build Release --warnaserror, Tests 682 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1 -Cases 1. Xác nhận 100 gói khi mở F1 ngay, hủy khi mất focus và nhả đủ điểm. Đã sửa tràn biểu đồ và kiểm tra lại ở 960 × 678, 850 × 555. Mọi mẫu biểu đồ trong smoke là dữ liệu thử. Package kiểm tra lại hai chế độ chiếu trước phát hành.
+- Chưa có điện thoại thật. Tự đo USB, so sánh hiệu ứng và đo chuyên sâu đã bật trên máy phát triển. Bước tiếp theo là đối chiếu FPS hiển thị, bỏ khung, khứ hồi, p95/p99 Raw Input và phản hồi thật trên từng máy. Cần thao tác F1 trực tiếp để đo chuột.
+
+## Lịch sử v0.19.0
 
 - Đã xác minh hai tệp tải v0.18.1 qua --verify-latest. v0.19.0 đã chạy format, build Release --warnaserror, smoke WPF, Tests 670 kiểm tra và --cfg. Đã đối chiếu hai đường xử lý với 8.000 mẫu mỗi tốc độ mô phỏng từ 125 tới 8.000 gói/s. Bài tích hợp package kiểm tra nhả khi mất focus, lịch sử và hai chế độ chiếu.
 - Chưa có điện thoại thật. Chưa xác nhận lợi ích của luồng phụ, ngưỡng Auto hay 240 Hz trên phần cứng. Tiếp theo bổ sung hiệu chỉnh có hoàn tác.
