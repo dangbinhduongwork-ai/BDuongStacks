@@ -245,8 +245,46 @@ public partial class MainWindow : Window
         catch (Exception ex) { if (!t.IsCancellationRequested) { Note(ex.Message); State.Text = "Lỗi kết nối"; Specs.Text = "Kiểm tra cáp và quyền USB rồi bấm Tìm thiết bị."; } }
         finally { if (probe == t) probe = null; t.Dispose(); }
     }
+    readonly Queue<(DateTime Time, Live Value)> samples = new();
+    void ChartSizeChanged(object sender, SizeChangedEventArgs e) => DrawChart();
+    void DrawChart()
+    {
+        if (Chart == null || ChartInfo == null) return;
+        var recent = samples.TakeLast(60).Select(t => t.Value.Stats!.Rendered).ToArray();
+        double top = Math.Max(120, recent.DefaultIfEmpty().Max());
+        var points = new PointCollection();
+        for (int i = 0; i < recent.Length; i++)
+            points.Add(new(i * Chart.ActualWidth / 59, 59 - recent[i] * 43 / top));
+        Chart.Points = points;
+        ChartInfo.Text = recent.Length == 0 ? "Chưa có dữ liệu" :
+            $"TB {recent.Average():0.#} FPS    ·    thấp nhất {recent.Min()}    ·    cao nhất {recent.Max()}";
+    }
+    async void SaveReport(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "BDuongStacks-FPS-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") };
+        if (dialog.ShowDialog(this) != true) return;
+        var snapshot = samples.ToArray();
+        try
+        {
+            await File.WriteAllLinesAsync(dialog.FileName, snapshot.Select(item =>
+            {
+                var v = item.Value;
+                string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp}";
+            }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c"));
+            Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
+        }
+        catch (Exception ex) { Note(ex.Message); }
+    }
     void LiveData(Live l)
     {
+        if (l.Stats != null)
+        {
+            if (samples.Count >= 21600) samples.Dequeue();
+            samples.Enqueue((DateTime.UtcNow, l));
+            SaveCsv.IsEnabled = true;
+            DrawChart();
+        }
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
         M4.Text = l.Decoder.Length > 0 ? l.Decoder : "—"; M5.Text = l.Plan.Fps.ToString();
@@ -266,6 +304,7 @@ public partial class MainWindow : Window
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
         if (phone == null || device == null) return;
         Save();
+        samples.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
@@ -293,6 +332,24 @@ public partial class MainWindow : Window
         for (int i = 2; prefs.Maps.ContainsKey(key); i++) key = name + " " + i;
         prefs.Maps[key] = layout; prefs.Selected = key;
         LoadMap(); Save();
+    }
+    void RenameMap(object sender, RoutedEventArgs e)
+    {
+        var input = new TextBox { Text = prefs.Selected, MaxLength = 45, Padding = new Thickness(10), FontSize = 15 };
+        var panel = new StackPanel { Margin = new Thickness(20) };
+        var ok = new Button { Content = "Lưu tên", IsDefault = true, Margin = new Thickness(0, 14, 0, 0) };
+        var dialog = new Window { Owner = this, Title = "Đổi tên bộ phím", Content = panel, Width = 370, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        panel.Children.Add(input); panel.Children.Add(ok);
+        ok.Click += (_, _) => dialog.DialogResult = true;
+        dialog.Loaded += (_, _) => { input.Focus(); input.SelectAll(); };
+        if (dialog.ShowDialog() != true) return;
+        string name = input.Text.Trim();
+        if (name == prefs.Selected) return;
+        if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || prefs.Maps.ContainsKey(name))
+        { MapTip.Text = "Tên không hợp lệ hoặc đã tồn tại."; return; }
+        var original = prefs.Active;
+        prefs.Maps.Remove(prefs.Selected);
+        Insert(original, name);
     }
     void AddMap(object sender, RoutedEventArgs e) => Insert(new(), "Bộ phím");
     void RemoveMap(object sender, RoutedEventArgs e)
@@ -351,6 +408,9 @@ public partial class MainWindow : Window
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
         Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); S0.Value = 1.5;
         if (prefs.Active.SensitivityX != 1.5 || !prefs.Active.Has("Z")) throw new InvalidOperationException("Map");
+        Nav.SelectedIndex = 3;
+        for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));
+        if (samples.Count != 65 || Chart.Points.Count != 60) throw new InvalidOperationException("Chart");
         await Task.Yield();
         using var proc = Android.Start("scrcpy", ["--version"]);
         var version = await proc.StandardOutput.ReadToEndAsync();

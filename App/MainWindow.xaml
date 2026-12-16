@@ -127,7 +127,7 @@
         </Border>
         <WrapPanel Margin="0,12">
           <Button Click="Stick" Content="+ WASD"/><Button Click="Look" Content="+ Vùng nhìn" Margin="8,0"/><Button Click="TestMap" Name="TestButton" Content="Thử phím"/>
-          <Button Click="ResetMap" Margin="8,0" Content="Đặt lại"/>
+          <Button Click="ResetMap" Margin="8,0" Content="Đặt lại"/><Button Click="RenameMap" Content="Đổi tên"/>
         </WrapPanel>
         <TextBlock Name="MapTip" Style="{StaticResource Meta}" Text="Bấm vị trí rồi nhấn phím. Kéo để di chuyển, chuột phải để xóa. F5 / F6 / F7 gán chuột trái / phải / giữa."/>
         <UniformGrid Columns="3" Margin="0,14,0,8">
@@ -139,14 +139,22 @@
           <StackPanel>
             <DockPanel><Button Padding="12,6" Name="Shot" DockPanel.Dock="Right" Click="Capture" Content="Chụp màn hình" IsEnabled="False"/><TextBlock Style="{StaticResource Heading}" Text="Chỉ số phiên chiếu"/></DockPanel>
             <UniformGrid Columns="3">
-              <StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>
+              <StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>
             </UniformGrid>
             <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="FPS hiển thị tính theo khung hình scrcpy dựng trên PC. Hình tĩnh có thể cho FPS thấp dù thiết bị hoạt động bình thường."/>
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}" Margin="0,16,0,0"><StackPanel>
-          <TextBlock Style="{StaticResource Heading}" Text="Nhật ký phiên"/>
-          <TextBox Name="Log" Background="Transparent" BorderThickness="0" Foreground="#BCD2E5" IsReadOnly="True" FontFamily="Consolas" FontSize="13" Height="176" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+          <DockPanel><Button Name="SaveCsv" Click="SaveReport" Content="Xuất CSV" DockPanel.Dock="Right" Padding="12,6" IsEnabled="False"/><TextBlock Style="{StaticResource Heading}" Text="FPS hiển thị · 60 mẫu gần nhất"/></DockPanel>
+          <Border Background="#0E1927" CornerRadius="7" Padding="6" Margin="0,8,0,6">
+            <Grid Height="60" ClipToBounds="True">
+              <Line Stroke="#304255" StrokeThickness="1" X2="2000" Y1="30" Y2="30"/>
+              <Polyline Name="Chart" StrokeThickness="2" Stroke="#65EDC0" StrokeLineJoin="Round" SizeChanged="ChartSizeChanged" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+              <TextBlock Name="ChartInfo" Foreground="#ADC6D8" VerticalAlignment="Top" Margin="6,0" FontSize="12" Text="Chưa có dữ liệu"/>
+            </Grid>
+          </Border>
+          <TextBlock Text="Nhật ký phiên" FontWeight="SemiBold" Margin="0,6,0,5"/>
+          <TextBox Name="Log" Background="Transparent" BorderThickness="0" Foreground="#BCD2E5" IsReadOnly="True" FontFamily="Consolas" FontSize="13" Height="62" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
         </StackPanel></Border>
       </StackPanel>
       <StackPanel Visibility="Collapsed">
