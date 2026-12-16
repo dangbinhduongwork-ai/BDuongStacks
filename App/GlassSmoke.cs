@@ -127,13 +127,13 @@ internal static class GlassSmoke
         macro.Code.Text = "loop 50";
         if (macro.Accept.IsEnabled || macro.TryAction.IsEnabled) throw new InvalidOperationException("Invalid macro accepted");
         macro.Code.Clear();
-        macro.Append(new(.18,.65,0,90));
-        macro.Append(new(.52,.7,200,450,.84,.26));
+        macro.Append(new(.18, .65, 0, 90));
+        macro.Append(new(.52, .7, 200, 450, .84, .26));
         macro.MacroName.Text = "Thao tác mẫu";
         macro.UpdateLayout();
         CheckButtons(macro);
         if (!macro.Accept.IsEnabled || macro.Plan?.Steps.Length != 2) throw new InvalidOperationException("Macro editor");
-        Capture(macro, Path.Combine(target,"macro.png"));
+        Capture(macro, Path.Combine(target, "macro.png"));
         macro.TryAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (macro.Accept.IsEnabled || !macro.Code.IsReadOnly) throw new InvalidOperationException("Macro local preview");
         macro.TryAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

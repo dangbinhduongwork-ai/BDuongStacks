@@ -413,9 +413,9 @@ linkedEngine.Key("Z", true); linkedEngine.Key("Z", true);
 Check(linkedEngine.Count == 10 && linkedOutput.Count == 12, "all ten on one press");
 linkedEngine.Release();
 Check(linkedEngine.Count == 0 && linkedOutput.GroupBy(c => c.Id).All(g => g.Count() == 2), "release group on blur");
-linked.Nodes.RemoveRange(1,9); linked.UngroupSingletons();
+linked.Nodes.RemoveRange(1, 9); linked.UngroupSingletons();
 Check(!linked.Nodes[0].Together, "last remaining point is editable as single");
-linked.ToLayer(0,1); linked.AddTouch(0, .8, .7);
+linked.ToLayer(0, 1); linked.AddTouch(0, .8, .7);
 Check(Layout.Read(linked.Export()).Nodes.All(b => b.Layer == 1 && b.Together), "group respects layer");
 try { linked.AddTouch(1, .8, .7); throw new Exception("duplicate point"); }
 catch (InvalidDataException) { checks++; }
@@ -434,9 +434,9 @@ Check(playback.Count == 0 && trail.Count == 2, "wait begins on release");
 playback.Advance(1); playback.Advance(50);
 Check(trail[^1].Action == 2 && Math.Abs(trail[^1].X - .5) < 1e-6, "interpolated swipe");
 playback.Advance(50); playback.Advance(299);
-Check(playback.Count == 0 && playback.Moving && trail[^1] is { Action:1, X:.9, Y:.8 }, "interval follows final swipe");
+Check(playback.Count == 0 && playback.Moving && trail[^1] is { Action: 1, X: .9, Y: .8 }, "interval follows final swipe");
 playback.Advance(1); playback.Advance(30); playback.Advance(60); playback.Advance(100);
-Check(!playback.Moving && playback.Count == 0 && trail.Count(c=>c.Action==1)==4, "finite repeat");
+Check(!playback.Moving && playback.Count == 0 && trail.Count(c => c.Action == 1) == 4, "finite repeat");
 TriggerMacro(); playback.Advance(9999);
 Check(playback.RunningMacro && playback.Count == 0, "stalled clock cannot replay backlog");
 TriggerMacro();
@@ -444,31 +444,31 @@ Check(!playback.Moving, "hotkey cancels macro");
 TriggerMacro(); playback.Key("F", true);
 Check(playback.StopMacros() && playback.Count == 1 && !playback.Moving, "escape does not disturb other held keys");
 TriggerMacro(); playback.Advance(30); playback.Advance(60); playback.Release(); playback.Advance(500);
-Check(!playback.RunningMacro && playback.Count == 0 && trail.GroupBy(c=>c.Id).All(g=>g.First().Action==0 && g.Last().Action==1), "focus loss in swipe");
+Check(!playback.RunningMacro && playback.Count == 0 && trail.GroupBy(c => c.Id).All(g => g.First().Action == 0 && g.Last().Action == 1), "focus loss in swipe");
 foreach (var script in new[] { "", "wait 20", "tap -1 3", "tap 10 101", "tap 1 2 10", "swipe 0 0 15 15 20", "tap 1 2\nwait 2",
     "tap 0 0\nloop 10", "wait 4999\nwait 2\ntap 1 2", "tap NaN 2", "keyDown Q", string.Concat(Enumerable.Repeat("tap 5 5\n",33)) })
 {
-    try { MacroPlan.Parse("M",script); throw new Exception("Accepted invalid script"); } catch(InvalidDataException) { checks++; }
+    try { MacroPlan.Parse("M", script); throw new Exception("Accepted invalid script"); } catch (InvalidDataException) { checks++; }
 }
-Check(!(macro with { Repeat=11 }).Valid() && !(macro with { Speed=double.NaN }).Valid() &&
-    !(macro with { Repeat=10, Steps=[new(.1,.1,5000,5000)], Speed=.5 }).Valid(),"macro budgets");
+Check(!(macro with { Repeat = 11 }).Valid() && !(macro with { Speed = double.NaN }).Valid() &&
+    !(macro with { Repeat = 10, Steps = [new(.1, .1, 5000, 5000)], Speed = .5 }).Valid(), "macro budgets");
 Invalid("""{"Nodes":[{"Key":"Q","Kind":"Macro","X":0,"Y":0}]}""");
 Invalid("""{"Nodes":[{"Key":"Q","Kind":"Tap","X":0,"Y":0,"Macro":{"Name":"A","Steps":[null]}}]}""");
-EffectPeriod Period(bool on, int fps=109, int skip=1) => EffectPeriod.From(on,8,
-    Enumerable.Repeat(new Sample(fps, skip),6),new Latency(31,1.1,2.2),on?22:0,true);
-var report = new EffectsReport("Android","1920x864","h264",120,32,
-    [Period(false),Period(true),Period(true),Period(false)]);
-Check(report.Completed && report.Assessment().Contains("Chưa thấy") && report.Mean(true)==109,"ABBA neutral");
-var lower = report with {Periods=[Period(false),Period(true,101,9),Period(true,103,7),Period(false)]};
-Check(lower.Assessment().Contains("thấp hơn") && lower.Summary().Contains("-7"),"ABBA lower displayed rate for both pairs");
-var uneven = report with {Periods=[Period(false),Period(true,75),Period(true,84),Period(false)]};
-Check(uneven.Assessment().Contains("đầu vào"),"avoid unequal source inference");
-Check((report with {Periods=[Period(false,2),Period(true),Period(true),Period(false)]}).Assessment().Contains("Cảnh"),"skip static content");
-Check(!(report with {Periods=[Period(false),Period(true) with {Rtt=null},Period(true),Period(false)]}).Completed,"require all echoes");
-Check(!(report with {Periods=[Period(false),Period(true) with {Animations=1},Period(true),Period(false)]}).Completed,"require actual animation workload");
-Check(!(report with {Periods=[Period(true),Period(false),Period(true),Period(false)]}).Completed,"reject invalid order");
-Check((report with {Periods=[Period(false),Period(true) with {Visible=false},Period(true),Period(false)]}).Assessment().Contains("Cửa sổ"),"do not infer while minimized");
-Check(System.Text.Json.JsonSerializer.Deserialize<EffectsReport>(System.Text.Json.JsonSerializer.Serialize(report))!.Completed,"effects report roundtrip");
-Check(!(Period(true) with {Rtt=new Latency(31,4,2)}).Complete,"reject invalid RTT percentiles");
-Check(!(Period(true) with {Fps=double.PositiveInfinity}).Complete,"reject nonfinite FPS");
+EffectPeriod Period(bool on, int fps = 109, int skip = 1) => EffectPeriod.From(on, 8,
+    Enumerable.Repeat(new Sample(fps, skip), 6), new Latency(31, 1.1, 2.2), on ? 22 : 0, true);
+var report = new EffectsReport("Android", "1920x864", "h264", 120, 32,
+    [Period(false), Period(true), Period(true), Period(false)]);
+Check(report.Completed && report.Assessment().Contains("Chưa thấy") && report.Mean(true) == 109, "ABBA neutral");
+var lower = report with { Periods = [Period(false), Period(true, 101, 9), Period(true, 103, 7), Period(false)] };
+Check(lower.Assessment().Contains("thấp hơn") && lower.Summary().Contains("-7"), "ABBA lower displayed rate for both pairs");
+var uneven = report with { Periods = [Period(false), Period(true, 75), Period(true, 84), Period(false)] };
+Check(uneven.Assessment().Contains("đầu vào"), "avoid unequal source inference");
+Check((report with { Periods = [Period(false, 2), Period(true), Period(true), Period(false)] }).Assessment().Contains("Cảnh"), "skip static content");
+Check(!(report with { Periods = [Period(false), Period(true) with { Rtt = null }, Period(true), Period(false)] }).Completed, "require all echoes");
+Check(!(report with { Periods = [Period(false), Period(true) with { Animations = 1 }, Period(true), Period(false)] }).Completed, "require actual animation workload");
+Check(!(report with { Periods = [Period(true), Period(false), Period(true), Period(false)] }).Completed, "reject invalid order");
+Check((report with { Periods = [Period(false), Period(true) with { Visible = false }, Period(true), Period(false)] }).Assessment().Contains("Cửa sổ"), "do not infer while minimized");
+Check(System.Text.Json.JsonSerializer.Deserialize<EffectsReport>(System.Text.Json.JsonSerializer.Serialize(report))!.Completed, "effects report roundtrip");
+Check(!(Period(true) with { Rtt = new Latency(31, 4, 2) }).Complete, "reject invalid RTT percentiles");
+Check(!(Period(true) with { Fps = double.PositiveInfinity }).Complete, "reject nonfinite FPS");
 Console.WriteLine($"PASS · {checks} assertions");

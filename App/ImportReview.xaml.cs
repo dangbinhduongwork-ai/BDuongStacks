@@ -33,7 +33,7 @@ public partial class ImportReview : Window
         if (item.Type == "Script" && nodes.Length == 0)
         {
             if (SequenceImport.Propose(item, false).Length > 0) return 2;
-            try { MacroPlan.Parse("CFG", string.Join("\n",item.Commands)); return 2; }
+            try { MacroPlan.Parse("CFG", string.Join("\n", item.Commands)); return 2; }
             catch (InvalidDataException) { return 3; }
         }
         return nodes.Length == 0 ? 3 : item.Type != "Script" && item.Note != "" || nodes.Any(n => n.Disabled || draft.Near(n)) ? 2 : 1;

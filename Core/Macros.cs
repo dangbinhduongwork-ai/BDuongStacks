@@ -66,8 +66,8 @@ public record MacroPlan(string Name, MacroStep[] Steps, int Repeat = 1, int Inte
     {
         string wait = s.Wait > 0 ? $"wait {s.Wait}\n" : "";
         return wait + (s.ToX == null
-            ? FormattableString.Invariant($"tap {100*s.X:0.####} {100*s.Y:0.####} {s.Hold}")
-            : FormattableString.Invariant($"swipe {100*s.X:0.####} {100*s.Y:0.####} {100*s.ToX:0.####} {100*s.ToY:0.####} {s.Hold}"));
+            ? FormattableString.Invariant($"tap {100 * s.X:0.####} {100 * s.Y:0.####} {s.Hold}")
+            : FormattableString.Invariant($"swipe {100 * s.X:0.####} {100 * s.Y:0.####} {100 * s.ToX:0.####} {100 * s.ToY:0.####} {s.Hold}"));
     }
 
     public string Script() => string.Join("\n", Steps.Select(Format));

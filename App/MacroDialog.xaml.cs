@@ -63,8 +63,15 @@ public partial class MacroDialog : Window
             foreach (var step in Plan.Steps)
             {
                 if (step.ToX is double end)
-                    Dots.Children.Add(new Line { X1 = step.X * Board.Width, Y1 = step.Y * Board.Height,
-                        X2 = end * Board.Width, Y2 = step.ToY!.Value * Board.Height, Stroke = Glass.Brush("Accent"), StrokeThickness = 4 });
+                    Dots.Children.Add(new Line
+                    {
+                        X1 = step.X * Board.Width,
+                        Y1 = step.Y * Board.Height,
+                        X2 = end * Board.Width,
+                        Y2 = step.ToY!.Value * Board.Height,
+                        Stroke = Glass.Brush("Accent"),
+                        StrokeThickness = 4
+                    });
                 Dot(Dots, step.X, step.Y, (++i).ToString());
             }
             Result.Foreground = Glass.Brush("Accent");
@@ -81,9 +88,16 @@ public partial class MacroDialog : Window
 
     void Dot(Canvas layer, double x, double y, string label)
     {
-        var dot = new Border { Width = 38, Height = 38, CornerRadius = new(19), BorderBrush = Brushes.White,
-            BorderThickness = new(2), Background = label == "" ? Glass.Brush("Jade") : Glass.Brush("DeepGlass"),
-            Child = new TextBlock { Text = label, Foreground = Brushes.White, FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+        var dot = new Border
+        {
+            Width = 38,
+            Height = 38,
+            CornerRadius = new(19),
+            BorderBrush = Brushes.White,
+            BorderThickness = new(2),
+            Background = label == "" ? Glass.Brush("Jade") : Glass.Brush("DeepGlass"),
+            Child = new TextBlock { Text = label, Foreground = Brushes.White, FontSize = 20, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+        };
         Canvas.SetLeft(dot, x * Board.Width - 19);
         Canvas.SetTop(dot, y * Board.Height - 19);
         layer.Children.Add(dot);

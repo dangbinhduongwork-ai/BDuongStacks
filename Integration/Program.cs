@@ -174,24 +174,27 @@ internal static class Program
             Route(Key.Oem3, false); Route(Key.F3, false);
             if (surface.Engine.Count != 0) throw new Exception("Mapped key stuck");
             Console.WriteLine("PASS · routed function keys, OEM key and held repeat cutoff");
-            var combined = new Layout { Nodes = [new("B", .23, .3),
-                new("V", .5, .5, "Macro") { Macro = MacroPlan.Parse("Fixture", "swipe 20 20 80 80 500") }] };
-            combined.AddTouch(0,.8,.5); combined.AddTouch(0,.6,.2);
-            surface.Load(combined,false);
+            var combined = new Layout
+            {
+                Nodes = [new("B", .23, .3),
+                new("V", .5, .5, "Macro") { Macro = MacroPlan.Parse("Fixture", "swipe 20 20 80 80 500") }]
+            };
+            combined.AddTouch(0, .8, .5); combined.AddTouch(0, .6, .2);
+            surface.Load(combined, false);
             await FocusPlayback();
             int countBefore = File.ReadAllLines(Android.Tool("packet.log")).Length;
-            Route(Key.B,true);
+            Route(Key.B, true);
             if (surface.Engine.Count != 3) throw new Exception("Linked press");
-            Route(Key.B,false);
+            Route(Key.B, false);
             await Task.Delay(140);
             var sent = File.ReadAllLines(Android.Tool("packet.log")).Skip(countBefore).ToArray();
-            if (sent.Length != 6 || sent.Take(3).Any(s=> !s.StartsWith("0200")) || sent.Skip(3).Any(s=> !s.StartsWith("0201")))
+            if (sent.Length != 6 || sent.Take(3).Any(s => !s.StartsWith("0200")) || sent.Skip(3).Any(s => !s.StartsWith("0201")))
                 throw new Exception("Linked transport order");
-            Route(Key.V,true); Route(Key.V,false);
+            Route(Key.V, true); Route(Key.V, false);
             await Task.Delay(80);
-            if (!surface.Engine.RunningMacro || surface.Engine.Count!=1) throw new Exception("Macro did not start");
-            Route(Key.Escape,true); Route(Key.Escape,false);
-            if (surface.Engine.Moving || surface.Engine.Count!=0) throw new Exception("Macro remained active");
+            if (!surface.Engine.RunningMacro || surface.Engine.Count != 1) throw new Exception("Macro did not start");
+            Route(Key.Escape, true); Route(Key.Escape, false);
+            if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Macro remained active");
             Console.WriteLine("PASS · linked down/up batch and focused macro cancellation");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
@@ -218,10 +221,10 @@ internal static class Program
             if (Glass.Motion)
             {
                 var before = File.ReadAllLines(Android.Tool("packet.log")).Length;
-                var effect = await EffectsProbe.Run(device,phone,prefs.Options,default);
+                var effect = await EffectsProbe.Run(device, phone, prefs.Options, default);
                 if (!effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
                     File.ReadAllLines(Android.Tool("packet.log")).Length != before)
-                    throw new Exception("Read-only comparison failed " + string.Join(", ",effect.Periods.Select(p=>$"{p.Samples}/{p.Rtt?.Count}/{p.Animations}")));
+                    throw new Exception("Read-only comparison failed " + string.Join(", ", effect.Periods.Select(p => $"{p.Samples}/{p.Rtt?.Count}/{p.Animations}")));
                 Console.WriteLine("PASS · four read-only phases with the actual toolbar, no touch packets");
             }
         }

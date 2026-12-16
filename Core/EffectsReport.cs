@@ -13,7 +13,8 @@ public record EffectPeriod(bool Motion, double Seconds, int Samples, double Fps,
     }
 
     [JsonIgnore] public double InputRate => Fps + Skipped / (double)Math.Max(Samples, 1);
-    [JsonIgnore] public bool Complete => Seconds is >= 7.9 and <= 9 && Samples is >= 5 and <= 7 &&
+    [JsonIgnore]
+    public bool Complete => Seconds is >= 7.9 and <= 9 && Samples is >= 5 and <= 7 &&
         double.IsFinite(Fps) && Fps >= 0 && Skipped >= 0 && Rtt is { Count: 31, Median: >= 0 } &&
         double.IsFinite(Rtt.P95) && Rtt.P95 >= Rtt.Median &&
         (Motion ? Animations >= 12 : Animations == 0);
@@ -48,7 +49,7 @@ public record EffectsReport(string Model, string Texture, string Codec, int Cap,
     {
         if (!Completed) return "Chưa đủ dữ liệu so sánh. Giữ video chuyển động và đo lại.";
         string head = $"{Model} · {Texture} · {Codec.ToUpperInvariant()} · trần {Cap} FPS · {Seconds:0.#} giây";
-        var lines = Periods.Select((p,i) => $"{i+1}. {(p.Motion ? "Bật" : "Tắt")} · {p.Fps:0.#} FPS · bỏ {p.Skipped} · RTT {p.Rtt!.Median:0.00} ms · p95 {p.Rtt.P95:0.00} ms");
-        return head + "\n" + string.Join("\n", lines) + $"\nBật trừ tắt {Mean(true)-Mean(false):+0.0;-0.0;0.0} FPS · " + Assessment();
+        var lines = Periods.Select((p, i) => $"{i + 1}. {(p.Motion ? "Bật" : "Tắt")} · {p.Fps:0.#} FPS · bỏ {p.Skipped} · RTT {p.Rtt!.Median:0.00} ms · p95 {p.Rtt.P95:0.00} ms");
+        return head + "\n" + string.Join("\n", lines) + $"\nBật trừ tắt {Mean(true) - Mean(false):+0.0;-0.0;0.0} FPS · " + Assessment();
     }
 }
