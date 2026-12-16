@@ -1,0 +1,89 @@
+using System.Buffers.Binary;
+using BDuong;
+
+int checks = 0;
+void Check(bool ok, string name)
+{
+    if (!ok) throw new Exception("FAIL: "+name);
+    checks++;
+}
+void Invalid(string json)
+{
+    try { Layout.Read(json); }
+    catch (Exception ex) when (ex is InvalidDataException or System.Text.Json.JsonException) { checks++; return; }
+    throw new Exception("Invalid layout accepted");
+}
+var d=Device.Parse("List of devices attached\nunknown unauthorized\nemu offline\nexample device product:foo model:Test_Phone usb:0\n");
+Check(d.Count==3 && d[0].Online && d[0].Model=="Test Phone","device order and model");
+Check(d.Skip(1).All(x=>!x.Online),"blocked devices");
+Check(Device.Parse("* daemon started successfully *\nList of devices attached\n").Count==0,"empty device list");
+var phone=Phone.Parse("34","Physical size: 1440x3200\nOverride size: 1080x2400",
+    "modes [{fps=59.94}, {fps=119.88}]","MemTotal: 8192000 kB","\n  temperature: 367\n");
+Check(phone==new Phone(34,1080,2400,120,8000,36.7),"device probe");
+Check(phone.Oriented(1920,864)==(2400,1080),"landscape transform");
+Check(phone.Oriented(864,1920)==(1080,2400),"portrait transform");
+Check(Phone.Temperature("status: 1")==0,"no battery sensor");
+var auto = new Options();
+Plan Pick(Phone p)=>Plan.Pick(p,auto);
+var target=Pick(phone);
+Check(target==new Plan(120,1920,40,"h264",true,true),"default");
+foreach(var (hz,expected) in new[]{(30,30),(60,60),(90,90),(119,120),(144,120),(0,120)})
+    Check(Pick(phone with {Hz=hz}).Fps==expected,$"refresh {hz}");
+Check(Pick(phone with{BatteryC=45}).Fps==60,"hot start");
+Check(Pick(phone with{RamMb=3000}) is {Fps:60,Size:1280},"low ram");
+Check(!Pick(phone with{Api=29}).Audio,"unsupported audio");
+Check(Plan.Pick(phone,new(){Learned=90}).Fps==90,"remember lower tier");
+Check(Plan.Pick(phone,new(){Learned=60,Fps=120}).Fps==120,"manual overrides");
+Check(Plan.Pick(phone,new(){Codec="unsupported",Size=-1,Mbps=150}) is {Codec:"h264",Size:0,Mbps:150},"native mode and codec validation");
+Check(target.Lower(auto).Lower(auto) is { Fps:60,Size:1280},"adaptive tiers");
+var cli=target.Arguments("isolated",new(){Stretch=true,ScreenOff=true},"a b.mkv");
+Check(cli.Contains("--record=a b.mkv") && cli.Contains("--serial=isolated") && cli.Contains("--max-fps=120") && cli.Contains("--no-clipboard-autosync"),"arguments");
+Check(Sample.Parse("INFO: 110 fps (+10 frames skipped)")==new Sample(110,10),"skip parser");
+Check(Sample.Parse("INFO: 120 fps")==new Sample(120,0),"fps parser");
+Check(Sample.Parse("no video")==null,"skip unknown log");
+var policy=new MonitorPolicy();
+string? Step(int fps,int skip,int temp=34,int sec=42)=>policy.Observe(new(fps,skip),temp,TimeSpan.FromSeconds(sec),120);
+for(int i=0;i<30;i++)Check(Step(1,0)==null,"static screen");
+for(int i=0;i<7;i++)Check(Step(75,25)==null,"transient skips");
+Check(Step(75,25)!=null,"sustained overload");
+policy=new();
+for(int i=0;i<14;i++)Check(Step(120,0,45)==null,"short heat spike");
+Check(Step(120,0,45)!=null,"sustained heat");
+var map=new Layout();
+var output=new List<Contact>();
+var touch=new TouchEngine(map,output.Add){Aspect=2};
+touch.Key("W",true);touch.Key("D",true);touch.Key("D",true);
+Check(output.Count==3 && output[0].Action==0 && output[1].Action==2,"press then drag and ignore repeats");
+Check(output[2].X>output[0].X && output[2].Y<output[0].Y,"diagonal");
+touch.Key("Space",true);
+Check(output.Last().Id!=output[0].Id,"multi-touch");
+touch.Look(.1,-.1);
+Check(touch.Count==3,"look, tap, movement");
+touch.Release();Check(touch.Count==0 && output.TakeLast(3).All(x=>x.Action==1),"release on focus loss");
+for(int i=0;i<20;i++)touch.Move(i.ToString(),.7,.6);
+Check(touch.Count==10,"pointer capacity");
+touch.Release();
+var b=new Contact(4,0,1,.25).Packet(2400,1080);
+Check(b.Length==32 && b[0]==2 && b[1]==0 && BinaryPrimitives.ReadInt64BigEndian(b.AsSpan(2))==4,"wire format");
+Check(BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(10))==2399 && BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(14))==270,"pixel clamp");
+Check(BinaryPrimitives.ReadUInt16BigEndian(b.AsSpan(18))==2400 && b[22]==255 && b[23]==255,"pressure and width");
+Check(new Contact(1,1,.5,.5).Packet(1080,1920)[22]==0,"up pressure");
+Check(Layout.Read(map.Export()).Nodes.SequenceEqual(map.Nodes),"layout round trip");
+Invalid("""{"Nodes":[{"Key":"R","X":2,"Y":0}]}""");
+Invalid("""{"Nodes":[{"Key":"WASD"},{"Key":"W"}]}""");
+Invalid("""{"Nodes":[{"Key":"F2"}]}""");
+Invalid("""{"Nodes":[{"Key":"Z"},{"Key":"Z"}]}""");
+Invalid("""{"Nodes":null}""");
+var folder=Path.Combine(Path.GetTempPath(),"bduong-tests-"+Guid.NewGuid());
+try
+{
+    var store=new Profiles(folder);
+    var profile=new Preferences{Options=new(){Learned=90}};
+    profile.Active.SensitivityY=1.5;
+    store.Save("a",profile);store.Save("a",profile);
+    Check(store.Load("a").Active.SensitivityY==1.5 && store.Load("b").Options.Learned==0,"isolated device settings");
+    File.WriteAllText(Directory.GetFiles(folder).Single(),"{");
+    Check(store.Load("a").Options.Learned==0 && Directory.GetFiles(folder,"*.bak").Length==1,"corrupt profile backup");
+}
+finally { if (Directory.Exists(folder)) Directory.Delete(folder,true); }
+Console.WriteLine($"PASS · {checks} assertions");
