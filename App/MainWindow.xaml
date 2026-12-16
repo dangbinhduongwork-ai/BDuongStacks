@@ -136,7 +136,7 @@
               <Button Click="Import" Content="Nhập" Margin="6,0,0,0" ToolTip="JSON hoặc CFG" Padding="11,7"/>
               <Button Click="Export" Content="Xuất" Margin="6,0,0,0" Padding="11,7"/>
               <Button Click="Manage" Content="•••" Name="ManageButton" Margin="6,0,0,0" ToolTip="Đổi tên, nhân bản, đặt lại hoặc xóa" Padding="11,7">
-                <Button.ContextMenu><ContextMenu><MenuItem Header="Đổi tên" Click="RenameMap"/><MenuItem Header="Nhân bản" Click="CloneMap"/><MenuItem Header="Đặt lại" Click="ResetMap"/><MenuItem Header="Xóa bộ" Click="RemoveMap"/></ContextMenu></Button.ContextMenu>
+                <Button.ContextMenu><ContextMenu><MenuItem Header="Xem lại CFG…" Click="ReviewMap"/><MenuItem Header="Đổi tên" Click="RenameMap"/><MenuItem Header="Nhân bản" Click="CloneMap"/><MenuItem Header="Đặt lại" Click="ResetMap"/><MenuItem Header="Xóa bộ" Click="RemoveMap"/></ContextMenu></Button.ContextMenu>
               </Button>
             </StackPanel>
             <ComboBox Name="Maps" SelectionChanged="SelectMap"/>

@@ -419,16 +419,23 @@ public partial class MainWindow : Window
         prefs.UpdateLinks(prefs.Selected, null);
         prefs.Maps.Remove(prefs.Selected); prefs.Selected = prefs.Maps.Keys.First(); LoadMap(); Save();
     }
+    void ReviewMap(object sender, RoutedEventArgs e)
+    {
+        var draft = Layout.Read(prefs.Active.Export());
+        if (draft.Items.Count == 0) { MapTip.Text = "Bộ phím này chưa có dữ liệu CFG."; return; }
+        if (new ImportReview(draft) { Owner = this }.ShowDialog() == true) Insert(draft, prefs.Selected + " · chỉnh sửa");
+    }
     void Import(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog { Filter = "BDuongStacks, QtScrcpy, BlueStacks|*.json;*.cfg" };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
-            if (new FileInfo(dialog.FileName).Length > 100_000) throw new InvalidDataException("Tệp quá lớn.");
+            if (new FileInfo(dialog.FileName).Length > 2_000_000) throw new InvalidDataException("Tệp quá lớn.");
             var imported = LayoutImport.Parse(File.ReadAllText(dialog.FileName));
+            if (imported.Map.Items.Count > 0 && new ImportReview(imported.Map) { Owner = this }.ShowDialog() != true) return;
             Insert(imported.Map, Path.GetFileNameWithoutExtension(dialog.FileName));
-            MapTip.Text = $"{imported.Source} · {imported.Map.Nodes.Count} điểm chạm · bỏ qua {imported.Ignored} mục. Hãy kiểm tra tọa độ và độ nhạy.";
+            MapTip.Text = imported.Map.Items.Count > 0 ? $"Đã lưu {imported.Map.Items.Count} mục. Dùng Thử phím để kiểm tra hoặc … để xem lại CFG." : $"{imported.Source} · {imported.Map.Nodes.Count} điểm chạm · bỏ qua {imported.Ignored} mục. Hãy kiểm tra tọa độ và độ nhạy.";
         }
         catch (Exception ex) { MapTip.Text = "Không nhập được. " + ex.Message; }
     }
