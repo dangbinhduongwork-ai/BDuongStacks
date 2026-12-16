@@ -1,0 +1,79 @@
+// Test double isolated in the Integration build. Never distributed with the app.
+using System.Buffers.Binary;
+using System.Net;
+using System.Net.Sockets;
+
+var dir=AppContext.BaseDirectory;
+string file(string name)=>Path.Combine(dir,name);
+if(!File.Exists(file("fixture-only")))return 4;
+var command=string.Join(" ",args);
+File.AppendAllText(file("bridge.log"),command+Environment.NewLine);
+if(command=="devices -l")
+{
+    Console.WriteLine("List of devices attached\nfixture-device\tdevice product:fixture model:Local_Display transport_id:1\n");
+    return 0;
+}
+if(command.Contains("reverse localabstract:"))File.WriteAllText(file("video-port"),args.Last()[4..]);
+if(command.Contains("forward tcp:0"))
+{
+    var ephemeral=new TcpListener(IPAddress.Loopback,0);
+    ephemeral.Start();
+    var port=((IPEndPoint)ephemeral.LocalEndpoint).Port;
+    File.WriteAllText(file("control-port"),port.ToString());
+    Console.WriteLine(port);
+    ephemeral.Stop();
+}
+if(command.Contains("getprop"))Console.WriteLine("34");
+if(command.Contains("wm size"))Console.WriteLine("Physical size: 1080x2160");
+if(command.Contains("dumpsys display"))Console.WriteLine("modes: [{fps=60}, {fps=120}]");
+if(command.Contains("meminfo"))Console.WriteLine("MemTotal: 8192000 kB");
+if(command.Contains("dumpsys battery"))Console.WriteLine("temperature: 360");
+if(!command.Contains("app_process"))return 0;
+using var life=new CancellationTokenSource(TimeSpan.FromSeconds(25));
+try
+{
+    if(command.Contains("video=false"))
+    {
+        var listener=new TcpListener(IPAddress.Loopback,int.Parse(File.ReadAllText(file("control-port"))));
+        listener.Start();
+        using var channel=await listener.AcceptTcpClientAsync(life.Token);
+        listener.Stop();
+        var stream=channel.GetStream();
+        stream.WriteByte(0);
+        var bytes=new byte[32];
+        while(true)
+        {
+            await stream.ReadExactlyAsync(bytes,life.Token);
+            File.AppendAllText(file("packet.log"),Convert.ToHexString(bytes)+"\n");
+        }
+    }
+    using var client=new TcpClient();
+    using var touch=new TcpClient();
+    var tcp=int.Parse(File.ReadAllText(file("video-port")));
+    await client.ConnectAsync(IPAddress.Loopback,tcp,life.Token);
+    await touch.ConnectAsync(IPAddress.Loopback,tcp,life.Token);
+    var output=client.GetStream();
+    byte[] device=new byte[64];
+    "Test display"u8.CopyTo(device);
+    output.Write(device);
+    output.Write("h264"u8);
+    byte[] header=new byte[12];
+    BinaryPrimitives.WriteUInt32BigEndian(header,0x80000000);
+    BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4),480);
+    BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(8),240);
+    output.Write(header);
+    // One synthetic solid-color 480x240 keyframe encoded with OpenH264.
+    byte[] data=Convert.FromBase64String("AAAAAWdCwBWMjUDw+YCA8IhGoAAAAAFozjyAAAAAAWW4AAQAABXiMUAAQf44ABaOAAIAsnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ1111111111111111111111111111114AAAAABZQeuAAEAAAV4jFAAEH+OAAWjgACALJycnJycnJycnJycnJycnJycnJycnJycnJycnJyddddddddddddddddddddddddddddddeAAAAABZQPLgABAAAFeIxQABB/jgAFo4AAgCycnJycnJycnJycnJycnJycnJycnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXgAAAABZQFq4AAQAABXiMUAAQf44ABaOAAIAsnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ1111111111111111111111111111114AAAABZQHi4AAQAABXiMUAAQf44ABaOAAIAsnJycnJycnJycnJycnJycnJycnJycnJycnJycnJ1111111111111111111111111111114AAAABZQCWuAAEAAAV4jFAAEH+OAAWjgACALJycnJycnJycnJycnJycnJycnJycnJycnJycnJyddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddeA==");
+    for(long i=0;!life.IsCancellationRequested;i++)
+    {
+        long meta=i==0?1L<<62:(1L<<61)|((i-1)*33333);
+        var packet=i==0?data[..27]:data[27..];
+        BinaryPrimitives.WriteInt64BigEndian(header,meta);
+        BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(8),packet.Length);
+        output.Write(header);
+        output.Write(packet);
+        if(i>0)await Task.Delay(32,life.Token);
+    }
+}
+catch(Exception e)when(e is IOException or OperationCanceledException){}
+return 0;
