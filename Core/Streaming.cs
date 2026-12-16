@@ -4,6 +4,11 @@ namespace BDuong;
 public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
+    public bool UseHistory { get; init; } = true;
+    public bool LimitDisplay { get; init; }
+    public bool Competition { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int MonitorHz { get; init; }
     public bool FpsGame { get; init; } = true;
     public int Size { get; init; } // 0 = adaptive, -1 = native
     public int Mbps { get; init; }
@@ -29,6 +34,8 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     {
         bool limited = p.RamMb is > 0 and < 3600 || p.Api is > 0 and < 29;
         var fps = p.Hz switch { 0 => 120, >= 119 => 120, >= 89 => 90, >= 59 => 60, _ => 30 };
+        if (o.LimitDisplay && o.MonitorHz > 0)
+            fps = Math.Min(fps, o.MonitorHz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 });
         if (limited) fps = Math.Min(fps, 60);
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
         if (o.Suggestion != null) fps = Math.Min(fps, o.Suggestion.Fps);

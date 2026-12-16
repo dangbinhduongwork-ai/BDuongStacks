@@ -1063,4 +1063,46 @@ Check(sessionReset.Snapshot() == new Latency(1, 1.5, 1.5), "first post-reset sam
 Check(PcLoad.Mean([new(5.5, 15.5, 1), new(13.5, 30, 1)]) == new PcLoad(9.5, 22.75, 2), "same window device load mean");
 Check(FramePacing.From(Enumerable.Range(1, 102).Select(i => i * 8_000_000L).Append(832_000_000L))
     is { Intervals: 102, LowFps: > 83.33 and < 83.34 }, "round slow bucket size up with two long intervals");
+var gameOptions = new Options { MonitorHz = 144 };
+var nowHistory = DateTimeOffset.UtcNow;
+var gamePlan = Plan.Pick(phone, gameOptions);
+PlayRun Past(Plan plan, double loss = 0, double? ms = null) => new(Guid.NewGuid(), nowHistory.AddHours(-2),
+    phone, 144, plan, plan.Size == 1280 ? "1280x576" : "1600x720", 64,
+    new(61, plan.Fps * (1 - loss / 100), (int)(plan.Fps * .92), 0, loss, 1), 39, 3,
+    ms.HasValue ? new Latency(30, 20, ms.Value) : null);
+var lostRun = Past(gamePlan, 8);
+var stablePlan = gamePlan with { Size = 1280, Mbps = 18 };
+var playRuns = new[] { lostRun, Past(gamePlan, 7), Past(stablePlan), Past(stablePlan) };
+Check(Plan.Pick(phone, PlayPolicy.Choose(phone, gameOptions, playRuns, nowHistory).Settings) == stablePlan, "keep 120 and use stable smaller stream");
+Check(PlayPolicy.Choose(phone, gameOptions, [lostRun, lostRun], nowHistory).Settings == gameOptions, "one vote across reconnects");
+Check(PlayPolicy.Choose(phone, gameOptions, [lostRun, lostRun with { SessionId = Guid.NewGuid(), PeakC = 44 }], nowHistory).Settings == gameOptions &&
+    PlayPolicy.Choose(phone, gameOptions, playRuns, nowHistory.AddDays(32)).Settings == gameOptions &&
+    PlayPolicy.Choose(phone, gameOptions, playRuns, nowHistory, nowHistory.AddHours(-1)).Settings == gameOptions, "heat, age and new study override old evidence");
+foreach (var locked in new[] { gameOptions with { UseHistory = false }, gameOptions with { Record = true }, gameOptions with { Fps = 120 },
+    gameOptions with { FpsGame = false }, gameOptions with { MonitorHz = 60 } })
+    Check(PlayPolicy.Choose(phone, locked, playRuns, nowHistory).Settings == locked, "history respects scope or manual override");
+var speedTrials = new[] { Past(gamePlan, 1, 45), Past(gamePlan, 1, 42), Past(gamePlan with { Codec = "h265" }, 1, 33), Past(gamePlan with { Codec = "h265" }, 1, 34) };
+var advice = PlayPolicy.Choose(phone, gameOptions, speedTrials, nowHistory);
+Check(advice.Settings.Codec == "h264" && advice.Hint.Contains("H265"), "observed faster response only recommends codec");
+Check(PlayPolicy.Unsteady(new(31, 1, 7)) && !PlayPolicy.Unsteady(new(7, 1, 7)), "complete USB probes only");
+foreach (var (hz, expected) in new[] { (59, 60), (90, 90), (119, 120), (144, 120), (165, 120), (240, 120), (0, 120) })
+    Check(Plan.Pick(phone, gameOptions with { LimitDisplay = true, MonitorHz = hz }).Fps == expected, "optional PC refresh ceiling");
+Check(Plan.Pick(phone, gameOptions with { Fps = 120, LimitDisplay = true, MonitorHz = 60 }).Fps == 120, "fixed cap wins over monitor setting");
+var archiveRoot = Path.Combine(Path.GetTempPath(), "bd-history-" + Guid.NewGuid());
+try
+{
+    var book = new PlayHistory(archiveRoot);
+    for (int i = 0; i < 27; i++) book.Append("secretPhone", "private.play", Past(gamePlan) with { Ended = nowHistory.AddMinutes(-i) });
+    var entries = book.Read("secretPhone", "private.play");
+    Check(entries.Length == 24 && entries[0].Ended == nowHistory && book.Read("secretPhone", "another.play").Length == 0, "only newest 24 per device and app");
+    string savedPath = Directory.GetFiles(archiveRoot, "*.json", SearchOption.AllDirectories).Single();
+    string savedData = savedPath + File.ReadAllText(savedPath);
+    Check(!savedData.Contains("private.play") && !savedData.Contains("secretPhone"), "no raw identifiers in session history");
+    Check(PlayPolicy.Compare(entries[0], entries[1]).Contains("A trừ B"), "compare recent runs");
+    File.WriteAllText(savedPath, "[null,{}]");
+    Check(book.Read("secretPhone", "private.play").Length == 0, "bad history never blocks startup");
+    book.Clear("secretPhone", "private.play");
+    Check(!File.Exists(savedPath), "clear current game archive");
+}
+finally { if (Directory.Exists(archiveRoot)) Directory.Delete(archiveRoot, true); }
 Console.WriteLine($"PASS · {checks} assertions");
