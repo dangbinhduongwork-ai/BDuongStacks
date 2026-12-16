@@ -55,26 +55,34 @@ public record Layout
     public string Export() => JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
 }
 
-public record struct Contact(int Id, byte Action, double X, double Y)
+public record struct Contact(long Id, byte Action, double X, double Y)
 {
     public byte[] Packet(int width, int height)
     {
         if (width is < 1 or > 65535 || height is < 1 or > 65535) throw new ArgumentOutOfRangeException();
         var bytes = new byte[32];
+        Write(bytes, width, height);
+        return bytes;
+    }
+    public void Write(Span<byte> bytes, int width, int height)
+    {
+        bytes = bytes[..32];
+        bytes.Clear();
         bytes[0] = 2;
         bytes[1] = Action;
-        BinaryPrimitives.WriteInt64BigEndian(bytes.AsSpan(2), Id);
-        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(10), Math.Clamp((int)(X * width), 0, width - 1));
-        BinaryPrimitives.WriteInt32BigEndian(bytes.AsSpan(14), Math.Clamp((int)(Y * height), 0, height - 1));
-        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(18), (ushort)width);
-        BinaryPrimitives.WriteUInt16BigEndian(bytes.AsSpan(20), (ushort)height);
+        BinaryPrimitives.WriteInt64BigEndian(bytes[2..], Id);
+        BinaryPrimitives.WriteInt32BigEndian(bytes[10..], Math.Clamp((int)(X * width), 0, width - 1));
+        BinaryPrimitives.WriteInt32BigEndian(bytes[14..], Math.Clamp((int)(Y * height), 0, height - 1));
+        BinaryPrimitives.WriteUInt16BigEndian(bytes[18..], (ushort)width);
+        BinaryPrimitives.WriteUInt16BigEndian(bytes[20..], (ushort)height);
         if (Action != 1) bytes[22] = bytes[23] = 255;
-        return bytes;
     }
 }
 
 public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
 {
+    // Protocol ids survive layout changes. Android assigns its own local slots.
+    static long lastId;
     readonly Dictionary<string, Contact> active = [];
     readonly HashSet<string> pressed = [];
     public double Aspect { get; set; } = 16d / 9;
@@ -83,7 +91,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     {
         bool moving = active.TryGetValue(name, out var old);
         if (!moving && Count >= 10) return;
-        int id = moving ? old.Id : Enumerable.Range(0, 10).First(i => active.Values.All(p => p.Id != i));
+        long id = moving ? old.Id : Interlocked.Increment(ref lastId);
         Contact point = new(id, (byte)(moving ? 2 : 0), Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
         active[name] = point;
         emit(point);

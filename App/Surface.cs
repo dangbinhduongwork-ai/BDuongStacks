@@ -17,7 +17,7 @@ internal sealed partial class Surface : Canvas
     internal bool Locked { get; private set; }
     internal bool Labels = true;
     internal bool Preview { get; set; }
-    readonly Dictionary<int, Contact> indicators = [];
+    readonly Dictionary<long, Contact> indicators = [];
     void Output(Contact c)
     {
         if (Preview)

@@ -70,6 +70,9 @@ touch.Release(); Check(touch.Count == 0 && output.TakeLast(3).All(x => x.Action 
 for (int i = 0; i < 20; i++) touch.Move(i.ToString(), .7, .6);
 Check(touch.Count == 10, "pointer capacity");
 touch.Release();
+var ids = output.Where(c => c.Action == 0).Select(c => c.Id).ToArray();
+Check(ids.Zip(ids.Skip(1)).All(p => p.First < p.Second), "monotonic pointer ids");
+Check(output.GroupBy(c => c.Id).All(g => g.First().Action == 0 && g.Last().Action == 1 && g.Count(c => c.Action == 1) == 1), "one up per pointer");
 var b = new Contact(4, 0, 1, .25).Packet(2400, 1080);
 Check(b.Length == 32 && b[0] == 2 && b[1] == 0 && BinaryPrimitives.ReadInt64BigEndian(b.AsSpan(2)) == 4, "wire format");
 Check(BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(10)) == 2399 && BinaryPrimitives.ReadInt32BigEndian(b.AsSpan(14)) == 270, "pixel clamp");
@@ -99,7 +102,7 @@ foreach (var kind in new[] { "Repeat", "Swipe", "Zoom", "Rotate", "Scroll", "Fre
     Check(gestures.Count == 0 && !gestures.Moving && hits.First().Action == 0 && hits.Last().Action == 1, kind + " ends cleanly");
     Check(hits.All(p => p.X is >= 0 and <= 1 && p.Y is >= 0 and <= 1), kind + " bounds");
     if (kind == "Repeat") Check(hits.Count(x => x.Action == 0) == 3, "repeat count");
-    if (kind == "Zoom") Check(hits.Any(p => p.Id == 1), "two-finger zoom");
+    if (kind == "Zoom") Check(hits.Select(p => p.Id).Distinct().Count() == 2, "two-finger zoom");
     gestures.Key("Z", true); gestures.Release(); int count = hits.Count; gestures.Advance(50);
     Check(gestures.Count == 0 && count == hits.Count, kind + " cancel");
 }
