@@ -10,7 +10,7 @@
 2. Trên Android, mở Thông tin điện thoại, chạm Số bản dựng 7 lần. Bật **Gỡ lỗi USB** trong Tùy chọn nhà phát triển. Dùng cáp truyền dữ liệu, mở khóa và chỉ cho phép máy tính tin cậy. Một số máy Xiaomi cần thêm Gỡ lỗi USB (Cài đặt bảo mật) và khởi động lại.
 3. Chọn điện thoại ở trang **Kết nối**. Nếu đã ghép đôi ADB qua Wi-Fi, mở Wi-Fi ADB và nhập IP riêng cùng cổng gỡ lỗi đang hiển thị trên máy. Bản này chưa ghép đôi bằng mã. Ưu tiên USB khi chơi.
 4. Trong **Hình và tiếng**, dùng Auto để ưu tiên 120 FPS. Chọn 120 thủ công để giữ trần này, không tự hạ theo tải. Để H.264 và giải mã GPU mặc định cho lần thử đầu.
-5. Bấm **Bắt đầu chiếu**. Chuyển về trang **Theo dõi** để xem FPS, khung bỏ, độ phân giải, giải mã, nhiệt độ pin và lưu ảnh. Khi ghi hình, video MKV nằm trong Videos/BDuongStacks. Dừng phiên trước khi đổi cấu hình.
+5. Bấm **Bắt đầu chiếu**. Chuyển về trang **Theo dõi** để xem FPS, khung bỏ, độ phân giải, giải mã, nhiệt độ pin và lưu ảnh. Dùng **Xuất CSV** để lưu tối đa 21.600 mẫu gần nhất của phiên trước khi bắt đầu phiên kế tiếp. Tệp có thời gian UTC, FPS hiển thị, khung bỏ, trần FPS, kích thước ảnh, bitrate yêu cầu, codec và nhiệt độ pin. Khi ghi hình, video MKV nằm trong Videos/BDuongStacks. Dừng phiên trước khi đổi cấu hình.
 
 ## Bộ phím
 
