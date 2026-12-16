@@ -313,7 +313,7 @@ internal sealed partial class Surface : Canvas
         else return;
         SelectionChanged?.Invoke();
     }
-    static string KeyName(Key key)=> key switch { Key.Oem3=>"Oem3", Key.CapsLock=>"Capital", Key.Return=>"Return",_=>key.ToString()};
+    static string KeyName(Key key) => key switch { Key.Oem3 => "Oem3", Key.CapsLock => "Capital", Key.Return => "Return", _ => key.ToString() };
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (Typing)

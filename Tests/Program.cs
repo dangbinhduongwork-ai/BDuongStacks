@@ -28,16 +28,17 @@ if (args is ["--cfg", var path])
     var importedCfg = LayoutImport.Parse(File.ReadAllText(path)).Map;
     var restored = Layout.Read(importedCfg.Export());
     if (importedCfg.Items.Count == 0 || restored.Export() != importedCfg.Export()) throw new Exception("CFG round trip");
-    Console.WriteLine($"PASS · CFG {importedCfg.Items.Count} items, {importedCfg.Nodes.Count} nodes, {importedCfg.Nodes.Count(n=>!n.Disabled)} active, {importedCfg.Nodes.Count(importedCfg.Near)} nearby, {importedCfg.Items.Count(i=>i.Type=="Script")} inert scripts");
-    foreach (var key in importedCfg.Nodes.Select(n=>n.Key).Distinct().Concat(importedCfg.Pad))
+    Console.WriteLine($"PASS · CFG {importedCfg.Items.Count} items, {importedCfg.Nodes.Count} nodes, {importedCfg.Nodes.Count(n => !n.Disabled)} active, {importedCfg.Nodes.Count(importedCfg.Near)} nearby, {importedCfg.Items.Count(i => i.Type == "Script")} inert scripts");
+    foreach (var key in importedCfg.Nodes.Select(n => n.Key).Distinct().Concat(importedCfg.Pad))
     {
         var activeIds = new HashSet<long>();
-        var engine = new TouchEngine(importedCfg,c=>{
-            if(c.Action==0 && !activeIds.Add(c.Id) || c.Action==1 && !activeIds.Remove(c.Id) || c.Action==2 && !activeIds.Contains(c.Id)) throw new Exception("Contact lifetime");
+        var engine = new TouchEngine(importedCfg, c =>
+        {
+            if (c.Action == 0 && !activeIds.Add(c.Id) || c.Action == 1 && !activeIds.Remove(c.Id) || c.Action == 2 && !activeIds.Contains(c.Id)) throw new Exception("Contact lifetime");
         });
-        engine.Key(key,true); engine.Key(key,true);
-        engine.Advance(45); engine.Key(key,false); engine.Release();
-        if(activeIds.Count!=0 || engine.Moving) throw new Exception("Stuck touch");
+        engine.Key(key, true); engine.Key(key, true);
+        engine.Advance(45); engine.Key(key, false); engine.Release();
+        if (activeIds.Count != 0 || engine.Moving) throw new Exception("Stuck touch");
     }
     return;
 }
@@ -182,20 +183,20 @@ Invalid("""{"Nodes":[{"Key":"F2"}]}""");
 Invalid("""{"Nodes":[{"Key":"Z"},{"Key":"Z"}]}""");
 Invalid("""{"Nodes":null}""");
 var draft = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Tap","Key":"MouseXButton2","X":16,"Y":20},{"Type":"Tap","Key":"MouseXButton2","X":17,"Y":24},{"Type":"Tap","Key":"Alt","X":19,"Y":24},{"Type":"Tap","Key":"Oem3","X":29,"Y":28},{"Type":"Tap","Key":"F2","X":29,"Y":28},{"Type":"Script","Commands":["loop"]}]}]}""").Map;
-Check(draft.Items.Count==6 && draft.Has("F2") && draft.Has("Oem3") && draft.Has("Mouse5") && draft.Nodes[1].Disabled && !draft.Has("LeftAlt"), "CFG keeps inactive slots");
-Check(draft.Near(draft.Nodes[3]) && draft.Items.Last().Commands.Single()=="loop","nearby positions and inert text");
-draft.Resolve(1,"only");
-Check(draft.Nodes[0].Disabled && !draft.Nodes[1].Disabled,"select primary");
-draft.Resolve(0,"group");
-draft.Resolve(2,"assign","Mouse4");
+Check(draft.Items.Count == 6 && draft.Has("F2") && draft.Has("Oem3") && draft.Has("Mouse5") && draft.Nodes[1].Disabled && !draft.Has("LeftAlt"), "CFG keeps inactive slots");
+Check(draft.Near(draft.Nodes[3]) && draft.Items.Last().Commands.Single() == "loop", "nearby positions and inert text");
+draft.Resolve(1, "only");
+Check(draft.Nodes[0].Disabled && !draft.Nodes[1].Disabled, "select primary");
+draft.Resolve(0, "group");
+draft.Resolve(2, "assign", "Mouse4");
 var groupEvents = new List<Contact>();
-var touchGroup = new TouchEngine(Layout.Read(draft.Export()),groupEvents.Add);
-touchGroup.Key("Mouse5",true); touchGroup.Key("Mouse5",true);
-Check(touchGroup.Count==2 && groupEvents.Count==2,"explicit simultaneous contacts");
-touchGroup.Key("Mouse5",false);
-Check(touchGroup.Count==0 && groupEvents.Count==4 && groupEvents.GroupBy(c=>c.Id).All(g=>g.Select(c=>c.Action).SequenceEqual(new byte[]{0,1})),"group release");
-touchGroup.Key("Mouse5",true); touchGroup.Release();
-Check(touchGroup.Count==0 && !touchGroup.Moving,"group focus loss");
+var touchGroup = new TouchEngine(Layout.Read(draft.Export()), groupEvents.Add);
+touchGroup.Key("Mouse5", true); touchGroup.Key("Mouse5", true);
+Check(touchGroup.Count == 2 && groupEvents.Count == 2, "explicit simultaneous contacts");
+touchGroup.Key("Mouse5", false);
+Check(touchGroup.Count == 0 && groupEvents.Count == 4 && groupEvents.GroupBy(c => c.Id).All(g => g.Select(c => c.Action).SequenceEqual(new byte[] { 0, 1 })), "group release");
+touchGroup.Key("Mouse5", true); touchGroup.Release();
+Check(touchGroup.Count == 0 && !touchGroup.Moving, "group focus loss");
 Invalid("""{"Items":[null]}""");
 Invalid("""{"Nodes":[{"Key":"Look","Disabled":true}]}""");
 var cfg = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Tap","X":21,"Y":44,"Key":"2"},{"Type":"Dpad","X":10,"Y":80},{"Type":"Pan","X":60,"Y":50,"LButtonX":86,"LButtonY":73,"IsShootOnClickEnabled":true},{"Type":"Script"}]}]}""");
