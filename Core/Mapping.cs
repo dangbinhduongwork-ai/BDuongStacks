@@ -232,8 +232,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double scale = a.ReferenceDpi / (double)a.MouseDpi;
         dx *= scale;
         dy *= scale;
-        double speed = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120;
-        double gain = accelerated ? 1 : a.Gain(speed);
+        double gain = accelerated || a.Boost == 0 ? 1 :
+            a.Gain(Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120);
         dx *= layout.SensitivityX * gain;
         dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
@@ -251,8 +251,6 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 // Keep a custom anchor unless even the first substep would clip.
                 if (a.UseZone && !a.Contains(startX + dx / steps, startY + dy / steps))
                 {
-                    startX = Math.Clamp(startX, a.Left, a.Right);
-                    startY = Math.Clamp(startY, a.Top, a.Bottom);
                     if (startX + dx / steps < a.Left || startX + dx / steps > a.Right)
                         startX = dx > 0 ? a.Left + (a.Right - a.Left) * .1 : a.Right - (a.Right - a.Left) * .1;
                     if (startY + dy / steps < a.Top || startY + dy / steps > a.Bottom)

@@ -948,4 +948,22 @@ var edgeTest = new TouchEngine(limitZone, edgeEvents.Add);
 edgeTest.Look(2d / 1920, -1d / 1080);
 Check(edgeEvents.Count == 2 && edgeEvents.All(c => limitZone.Aim.Contains(c.X, c.Y)) &&
     Math.Abs(edgeEvents[1].X - edgeEvents[0].X - 2d / 1920) < 1e-9, "custom anchor at boundary keeps small motion");
+var leanQueue = new LookFrames(120, 240000);
+var leanLayout = new Layout { Aim = new(Boost: .5) };
+var leanEngine = new TouchEngine(leanLayout, _ => { });
+leanEngine.PreparePlayback();
+void PumpRaw()
+{
+    for (int i = 0; i < 8000; i++)
+    {
+        leanQueue.AddTimed((i / 80 % 2 == 0) ? 1 : -1, 0, leanLayout.Aim, i * 30);
+        if (i % 66 == 0) leanQueue.Flush(leanEngine);
+    }
+    leanQueue.Flush(leanEngine);
+}
+PumpRaw();
+long beforePump = GC.GetAllocatedBytesForCurrentThread();
+PumpRaw();
+long pumpBytes = GC.GetAllocatedBytesForCurrentThread() - beforePump;
+Check(pumpBytes == 0, $"no managed allocation in hot Core mouse path, got {pumpBytes}");
 Console.WriteLine($"PASS · {checks} assertions");

@@ -32,7 +32,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 duration = duration * keep + dt;
             }
             if (duration > 0)
-                gain = aim.Gain(distance / duration * aim.ReferenceDpi / aim.MouseDpi);
+                gain = aim.Gain(distance / Math.Max(duration, .015) * aim.ReferenceDpi / aim.MouseDpi);
         }
         x += dx * gain;
         y += dy * gain;
