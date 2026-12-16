@@ -351,6 +351,23 @@ public partial class MainWindow : Window
         ChartInfo.Text = recent.Length == 0 ? "Chưa có dữ liệu" :
             $"TB {recent.Average():0.#} FPS    ·    thấp nhất {recent.Min()}    ·    cao nhất {recent.Max()}";
     }
+    internal static string TimingCsv(Live v)
+    {
+        static string Fields(Latency? t) => t == null ? ",," :
+            FormattableString.Invariant($"{t.Count},{t.Median:F4},{t.P95:F4}");
+        return string.Join(",", Fields(v.KeyTime), Fields(v.MouseTime), Fields(v.QueueTime), Fields(v.ResponseTime));
+    }
+
+    static string TimingText(Live v)
+    {
+        List<string> lines = [];
+        if (v.KeyTime != null) lines.Add("Xử lý phím · " + v.KeyTime);
+        if (v.MouseTime != null) lines.Add("Lia chuột → xếp hàng · " + v.MouseTime);
+        if (v.QueueTime != null) lines.Add("Chờ ghi kết nối · " + v.QueueTime);
+        if (v.ResponseTime != null) lines.Add("Gửi chạm → đổi màu ≈ " + v.ResponseTime);
+        return lines.Count == 0 ? "Khi điều khiển bằng bộ phím, thời gian xử lý trên PC sẽ hiện ở đây." : string.Join("\n", lines);
+    }
+
     async void SaveReport(object sender, RoutedEventArgs e)
     {
         var dialog = new SaveFileDialog { Filter = "CSV|*.csv", FileName = "BDuongStacks-FPS-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") };
@@ -362,8 +379,10 @@ public partial class MainWindow : Window
             {
                 var v = item.Value;
                 string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp}";
-            }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c"));
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)}";
+            }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
+            "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
+            "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms"));
             Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
         }
         catch (Exception ex) { Note(ex.Message); }
@@ -379,6 +398,7 @@ public partial class MainWindow : Window
             SaveCsv.IsEnabled = true;
             DrawChart();
         }
+        InputSummary.Text = TimingText(l);
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
         M4.Text = l.Decoder.Length > 0 ? l.Decoder : "—"; M5.Text = l.Plan.Fps.ToString();
@@ -544,6 +564,9 @@ public partial class MainWindow : Window
         Editor.Map.CopyFrom(Layout.Read(Editor.Map.Export()));
         Nav.SelectedIndex = 3;
         for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));
+        var preview = samples.Last().Value with { KeyTime = new(32, 0.025, 0.08), MouseTime = new(215, 4.7, 8.3), QueueTime = new(256, 0.09, 0.25) };
+        if (!TimingCsv(preview).EndsWith("256,0.0900,0.2500,,,") || TimingCsv(preview).Split(',').Length != 12 ||
+            !TimingText(preview).Contains("p95")) throw new InvalidOperationException("Timing report");
         if (samples.Count != 65 || Chart.Points.Count != 60) throw new InvalidOperationException("Chart");
         await Task.Yield();
         using var proc = Android.Start("scrcpy", ["--version"]);

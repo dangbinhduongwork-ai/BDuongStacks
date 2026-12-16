@@ -206,6 +206,7 @@
             <UniformGrid Columns="3">
               <StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>
             </UniformGrid>
+            <TextBlock Name="InputSummary" Foreground="#B2F5E7" FontSize="14" LineHeight="22" TextWrapping="Wrap" Text="Khi điều khiển bằng bộ phím, thời gian xử lý trên PC sẽ hiện ở đây."/>
             <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="FPS hiển thị tính theo khung hình scrcpy dựng trên PC. Hình tĩnh có thể cho FPS thấp dù thiết bị hoạt động bình thường."/>
           </StackPanel>
         </Border>
