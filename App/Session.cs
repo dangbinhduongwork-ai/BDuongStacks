@@ -8,7 +8,7 @@ using System.Windows.Threading;
 namespace BDuongStacks;
 
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
-    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null);
+    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
@@ -147,6 +147,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         using var p = Android.Start("scrcpy", plan.Arguments(device.Serial, o, path));
         await using var pc = new PcSampler(p.Id);
+        responseTimes.Reset();
+        link?.QueueDelay.Reset();
         video = p;
         tw = th = 0; size = decoder = lastError = "";
         bool visible = false, warned = false;
@@ -154,10 +156,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var policy = new MonitorPolicy();
         Sample? latest = null;
         Latency? latestUsb = null;
+        double usbAt = 0;
         void Publish()
         {
             report(new(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
-                link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb));
+                link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
+                latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt)));
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
         void Line(object sender, DataReceivedEventArgs e)
@@ -278,6 +282,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (echo is { IsCompleted: true })
                 {
                     latestUsb = checkUsb && echo.IsCompletedSuccessfully ? echo.Result : null;
+                    usbAt = watch.Elapsed.TotalSeconds;
                     _ = echo.Exception;
                     echo = null;
                     nextProbe = watch.Elapsed + TimeSpan.FromSeconds(30);

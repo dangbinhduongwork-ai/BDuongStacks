@@ -10,8 +10,8 @@ public partial class MainWindow
     static string ResourceCsv(Live v)
     {
         static string Value(double? d) => d?.ToString("0.000", CultureInfo.InvariantCulture) ?? "";
-        return string.Join(",", Value(v.Pc?.Cpu), Value(v.Pc?.Gpu), Value(v.Usb?.Count),
-            Value(v.Usb?.Median), Value(v.Usb?.P95));
+        return string.Join(",", Value(v.Pc?.Cpu), Value(v.Pc?.Gpu), v.Usb?.Count.ToString(CultureInfo.InvariantCulture) ?? "",
+            Value(v.Usb?.Median), Value(v.Usb?.P95), Value(v.UsbAge));
     }
 
     void ShowPerformance(Live value)
@@ -33,6 +33,6 @@ public partial class MainWindow
         }
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");
         UsbStats.Visibility = LiveUsb.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        UsbStats.Text = value.Usb == null ? "Đang chờ khoảng nghỉ và kết nối USB." : "Khứ hồi USB gần nhất · " + value.Usb;
+        UsbStats.Text = value.Usb == null ? "Đang chờ khoảng nghỉ và kết nối USB." : $"Khứ hồi USB cách đây {value.UsbAge:0} giây · {value.Usb}";
     }
 }

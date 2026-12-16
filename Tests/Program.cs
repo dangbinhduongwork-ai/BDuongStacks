@@ -1054,4 +1054,13 @@ Check(PlaybackStats.Calculate(Enumerable.Repeat(new Sample(99, 1), 30), 34, 37) 
     { Count: 30, MeanFps: 99, P10Fps: 99, Skipped: 30, LossPercent: 1, DeltaC: 3 },
     "playback average, weighted skipped fraction and thermal delta");
 Check(PlaybackStats.Calculate([new(0, 0)], 0, 0) is { DeltaC: null, P10Fps: null, LossPercent: null }, "unknown thermal and empty stream fields");
+var sessionReset = new TimingWindow();
+sessionReset.Observe(10); sessionReset.Observe(20); _ = sessionReset.Snapshot();
+sessionReset.Reset();
+Check(sessionReset.Snapshot() == null, "old queue or visual sample never crosses new stream");
+sessionReset.Observe(1.5);
+Check(sessionReset.Snapshot() == new Latency(1, 1.5, 1.5), "first post-reset sample stands alone");
+Check(PcLoad.Mean([new(5.5, 15.5, 1), new(13.5, 30, 1)]) == new PcLoad(9.5, 22.75, 2), "same window device load mean");
+Check(FramePacing.From(Enumerable.Range(1, 102).Select(i => i * 8_000_000L).Append(832_000_000L))
+    is { Intervals: 102, LowFps: > 83.33 and < 83.34 }, "round slow bucket size up with two long intervals");
 Console.WriteLine($"PASS · {checks} assertions");

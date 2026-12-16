@@ -384,7 +384,11 @@ public partial class MainWindow : Window
         if (v.KeyTime != null) lines.Add("Xử lý phím · " + v.KeyTime);
         if (v.MouseTime != null) lines.Add("Lia chuột → xếp hàng · " + v.MouseTime);
         if (v.QueueTime != null) lines.Add("Chờ ghi kết nối · " + v.QueueTime);
-        if (v.ResponseTime != null) lines.Add("Gửi chạm → đổi màu ≈ " + v.ResponseTime);
+        if (v.ResponseTime is { } response)
+        {
+            lines.Add("Gửi chạm → đổi màu ≈ " + response);
+            if (response.Count < 30) lines.Add($"Cần thêm {30 - response.Count} lần bấm cùng điều kiện để có 30 mẫu phản hồi.");
+        }
         return lines.Count == 0 ? "Khi điều khiển bằng bộ phím, thời gian xử lý trên PC sẽ hiện ở đây." : string.Join("\n", lines);
     }
 
@@ -403,7 +407,7 @@ public partial class MainWindow : Window
             }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
             "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
             "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms," +
-            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms"));
+            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds"));
             Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
         }
         catch (Exception ex) { Note(ex.Message); }
@@ -638,7 +642,7 @@ public partial class MainWindow : Window
         if (!TimingCsv(preview).EndsWith("256,0.0900,0.2500,,,") || TimingCsv(preview).Split(',').Length != 12 ||
             !TimingText(preview).Contains("p95")) throw new InvalidOperationException("Timing report");
         if (!WindowStats.Text.Contains("60 mẫu") || !WindowStats.Text.Contains("p10") ||
-            ResourceCsv(preview) != ",,,," || ResourceCsv(preview with { Pc = new(1.2, null, 1), Usb = new(31, 1, 3) }) != "1.200,,31.000,1.000,3.000")
+            ResourceCsv(preview) != ",,,,," || ResourceCsv(preview with { Pc = new(1.2, null, 1), Usb = new(31, 1, 3) }) != "1.200,,31,1.000,3.000,")
             throw new InvalidOperationException("Rolling range or resource CSV fields");
         if (samples.Count != 65 || Chart.Points.Count != 60) throw new InvalidOperationException("Chart");
         await Task.Yield();

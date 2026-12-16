@@ -8,6 +8,16 @@ public sealed class TimingWindow
     int next, count;
     Latency? previous;
     bool changed;
+    public void Reset()
+    {
+        lock (gate)
+        {
+            count = next = 0;
+            previous = null;
+            changed = false;
+        }
+    }
+
     public void Observe(double milliseconds)
     {
         if (!double.IsFinite(milliseconds) || milliseconds < 0) return;
