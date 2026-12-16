@@ -21,6 +21,7 @@ public static class LayoutImport
             "LeftButton" or "MouseLButton" => "Mouse1",
             "RightButton" or "MouseRButton" => "Mouse2",
             "MiddleButton" or "MouseMButton" => "Mouse3",
+            "QuoteLeft" => "Oem3",
             "Shift" => "LeftShift",
             "Ctrl" or "Control" => "LeftCtrl",
             "Enter" => "Return",
@@ -97,6 +98,9 @@ public static class LayoutImport
                 var pos = c.Child(stick ? "centerPos" : "pos");
                 Add(stick ? "WASD" : Name(c.Child("key").ToString()), pos.Number("x"), pos.Number("y"), twice ? "Repeat" : "Tap", twice ? 2 : 3);
             }
+            string toggle = Name(root.Child("switchKey").ToString());
+            if (toggle.Length > 0 && !result.Uses(toggle)) result.SwitchKey = toggle;
+            else if (root.Child("switchKey").ValueKind == JsonValueKind.String) ignored++;
         }
         else throw new InvalidDataException("Chọn JSON BDuongStacks, QtScrcpy hoặc CFG BlueStacks tương thích.");
         if (result.Nodes.Count == 0) throw new InvalidDataException("Không có điểm chạm tương thích.");

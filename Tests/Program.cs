@@ -45,6 +45,12 @@ var hid = auto with { Uhid = true };
 var hidArgs = target.Arguments("isolated", hid, null);
 Check(hidArgs.Contains("--keyboard=uhid") && hidArgs.Contains("--mouse=uhid") && !hid.UseOverlay, "exclusive UHID input");
 Check(!cli.Contains("--keyboard=uhid") && auto.UseOverlay && !(auto with { Mapped = false }).UseOverlay, "classic and touch modes");
+var keyMessage = ControlMessages.Press(67);
+Check(keyMessage.Length == 28 && keyMessage[1] == 0 && keyMessage[15] == 1 && keyMessage[5] == 67 && keyMessage[19] == 67, "key down up pair");
+var textMessage = ControlMessages.Text("áZ");
+Check(textMessage.SequenceEqual(new byte[] { 1, 0, 0, 0, 3, 195, 161, 90 }), "UTF8 text wire format");
+try { ControlMessages.Text(new string('á', 151)); throw new Exception("oversized text"); } catch (ArgumentOutOfRangeException) { checks++; }
+Invalid("""{"SwitchKey":"W"}""");
 var policy = new MonitorPolicy();
 string? Step(int fps, int skip, int temp = 34, int sec = 42) => policy.Observe(new(fps, skip), temp, TimeSpan.FromSeconds(sec), 120);
 for (int i = 0; i < 30; i++) Check(Step(1, 0) == null, "static screen");

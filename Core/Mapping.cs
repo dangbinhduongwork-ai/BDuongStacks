@@ -12,15 +12,16 @@ public record Binding(string Key, double X, double Y, string Kind = "Tap", doubl
 
 public record Layout
 {
+    public string SwitchKey { get; set; } = "";
     public double Visibility { get; set; } = .75;
     public bool ShowKeys { get; set; } = true;
     public string[] Pad { get; set; } = ["W", "A", "S", "D"];
     public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge"];
-    public bool Uses(string key) => Has(key) || (Has("WASD") && Pad.Contains(key));
+    public bool Uses(string key) => SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
-        Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
+        SwitchKey = other.SwitchKey; Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
     }
     public double Deadzone { get; set; } = .10;
     public double Radius { get; set; } = .115;
@@ -40,6 +41,8 @@ public record Layout
         var l = JsonSerializer.Deserialize<Layout>(json) ?? throw new JsonException();
         if (l.Pad is not { Length: 4 } || l.Pad.Distinct().Count() != 4 ||
             l.Pad.Any(k => string.IsNullOrEmpty(k) || k.Length > 18 || !k.All(char.IsAsciiLetterOrDigit) || Reserved.Contains(k) || k is "Look" or "WASD")
+            || l.SwitchKey == null || l.SwitchKey.Length > 18 || !l.SwitchKey.All(char.IsAsciiLetterOrDigit)
+            || Reserved.Contains(l.SwitchKey) || l.SwitchKey is "Look" or "WASD"
             || l.Visibility is < 0 or > 1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || Reserved.Contains(b.Key)
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
@@ -47,6 +50,7 @@ public record Layout
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
             || l.Nodes.DistinctBy(b => b.Key).Count() != l.Nodes.Count
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
+            || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
             || (l.Has("WASD") && l.Nodes.Any(b => l.Pad.Contains(b.Key))))
             throw new InvalidDataException("Bố cục không hợp lệ hoặc trùng phím.");
         return l;
