@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.10.2 · Chuột tần số cao và khôi phục kết nối
+
+- Gộp chuyển động chuột theo nhịp phiên chiếu, tái sử dụng bộ nhớ cho các gói chạm và giữ đúng thứ tự thao tác khi lia rồi bấm.
+- Khi scrcpy báo ngắt một phiên đang chiếu, ứng dụng đợi đúng điện thoại tối đa 20 giây và thử mở lại một lần. Bấm **Dừng chiếu** để hủy. Không phát lại thao tác cũ, không tự nối lại phiên ghi MKV.
+- Từ bản này, trình cập nhật tự thử lại sau lỗi mạng. Bấm cập nhật lại có thể tiếp tục phần đã tải của cùng gói. Trước khi mở, ứng dụng kiểm tra chữ ký và mã SHA-256 trên toàn tệp.
+
 ## v0.10.1 · Ưu tiên game FPS
 
 - Trong **Hình và tiếng**, **Ưu tiên game FPS** được bật mặc định. Với cấu hình Auto trên máy phù hợp, trần 120 FPS dùng cạnh dài tối đa 1600 px và 30 Mbps, trần 90 FPS dùng 1600 px và 20 Mbps. Có thể chọn độ phân giải hoặc bitrate riêng, hoặc tắt chế độ này để dùng cách chọn cũ.

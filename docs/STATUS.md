@@ -1,4 +1,10 @@
-# Bàn giao v0.10.1 · 16/12/2026
+# Bàn giao v0.10.2 · 16/12/2026
+
+- Đã tối ưu gói chạm, thêm khôi phục kết nối và tiếp tục tải cập nhật. Chạy dotnet format whitespace, build Release --warnaserror, Tests (429 kiểm tra), --cfg và scripts/integration.ps1. Xác nhận xoay, rớt luồng, mở lại phiên trắng và nhả đa điểm bằng scrcpy với dữ liệu tổng hợp.
+- Tái hiện delta hai trục ở 2.000, 4.000 và 8.000 Hz với nhịp 60, 90 và 120. Đây là kiểm thử số học. Cần chuột tốc độ cao và điện thoại thật để đo độ trễ, FPS, nhiệt và cắm lại USB. Quy trình phát hành theo RELEASE.md.
+- Tiếp theo là hiệu chỉnh chuột, nhập nhiều bộ và xuất phần CFG tương thích.
+
+## Lịch sử v0.10.1
 
 - Đã thêm tùy chọn Ưu tiên game FPS theo thiết bị, xử lý thứ tự lia và nút chạm, giữ hướng qua F1, giảm vẽ nhãn khi khóa và hoãn mở lại video khi đang điều khiển. Xem ARCHITECTURE.md.
 - Đã tái hiện chuỗi giữ W, F1, lia, nhấn, lia, thả, F1, nhả W trên cầu thử. Trước sửa thu 5 gói, sau sửa đủ 9 theo thứ tự. Đã kiểm tra mất focus khi có bốn điểm và delta chờ. Hai phiên scrcpy mô phỏng đều nhả đúng từng ID. Không dùng số liệu này để kết luận độ trễ trên điện thoại.

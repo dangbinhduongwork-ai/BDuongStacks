@@ -123,3 +123,9 @@ Options.FpsGame mặc định bật trên cả hồ sơ cũ chưa có trường 
 Session đặt việc xử lý mẫu FPS ở DispatcherPriority.Background, sau luồng input. MonitorPolicy.DeferRestart đợi khi Overlay.Busy trong chế độ FPS. Mỗi mẫu mới kiểm tra lại điều kiện, không áp dụng quyết định cũ sau mở khóa. Khi pin từ 44 °C trong 15 mẫu và qua 30 giây đầu, Auto ở trần trên 60 có thể về 60 ngay. Vẫn bảo vệ bản nháp, ghi hình, trần thủ công và phiên dự phòng.
 
 Overlay.DrainLook chuyển delta đang chờ vào cùng lô trước cạnh nhấn hoặc nhả nút đã gán, trừ cụm hướng và phím đổi lớp. Dự trữ 24 bản tin chuyển động và 10 bản tin chạm. LookClock bỏ qua lượt rỗng sau khi gửi sớm. F1 gọi ReleaseForLookToggle, chỉ duy trì trạng thái cụm hướng và ID của WASD. Mọi đường mất focus, dừng, đổi bộ và gõ chữ vẫn gọi Release đầy đủ. Khi khóa, Surface.ShowLabels tắt vẽ nhãn và tạo AnimationClock, DrawCross vẫn theo bố cục.
+
+## v0.10.2 · Chuột tần số cao và khôi phục kết nối
+
+TouchLink thuê vùng nhớ từ ArrayPool cho gói chạm, giữ Length riêng để tránh gửi vượt dữ liệu thực và trả mảng sau khi ghi hoặc loại bỏ. Overlay chỉ gọi Schedule khi bắt đầu tích lũy delta. Session tách các lượt Connected bằng generation, chỉ nối lại một lần khi video đã mở và mã thoát 2. Chỉ nhận cùng Device trực tuyến và đọc lại Phone. Stop hủy thời gian chờ. Mã lỗi codec và dừng chủ động không kích hoạt nối lại.
+
+UpdateClient lưu phần dở theo phiên bản, tên tệp và hash lấy từ bảng có chữ ký. Yêu cầu Range sau byte đã lưu, kiểm tra Content-Range, ghi lại từ đầu khi nhận 200 thay vì 206. Nếu số liệu sai, từ chối và xóa tệp hỏng. Không mở phần chưa xác minh.

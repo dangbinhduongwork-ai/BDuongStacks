@@ -39,3 +39,7 @@ Khi so đối thủ phải giữ nguyên điện thoại, game, cảnh, cáp, m�
 1. Dùng cùng điện thoại, cảnh chuyển động, cáp, màn hình, codec và nhiệt độ khởi đầu. Đo Auto với Ưu tiên game FPS bật rồi tắt. So sánh chi tiết nhỏ, khung bỏ, phản hồi và các lần mở lại video. Không nhầm với phép tắt bật hiệu ứng thanh công cụ. Khi so các trần, kiểm tra cả ba lượt có cùng kích thước và bitrate yêu cầu.
 2. Giữ W rồi D, nhấn F1, thả W khi vẫn giữ D và nhấn F1 lần nữa. Cần ảo duy trì cùng điểm chạm. Thử lại với cụm hướng tùy chỉnh, nhãn ẩn sẵn và tâm ngắm. Lia, nhấn và nhả chuột nhanh trong một nhịp rồi mở khóa. Thử cả các nút trên bàn phím, X1 và X2.
 3. Khi đang giữ hướng và nhiều nút, Alt + Tab hoặc ngắt cáp. Xác nhận tất cả điểm được nhả, không có delta cũ khi quay lại. Thử Auto khi khóa chuột và khi mở F2. Kiểm tra quyết định sau khi nhả dựa trên mẫu mới. Không làm nóng máy để ép thử nhiệt.
+
+## Từ v0.10.2
+
+Giữ hai hướng, lia rồi xoay màn hình. Với phiên không ghi, rút cáp rồi cắm lại cùng điện thoại trong 20 giây. Kiểm tra cửa sổ mới không còn phím giữ hoặc macro cũ. Thử Dừng chiếu khi chờ, cắm thiết bị khác và thử ngắt lần hai. Đo trên chuột 2.000–8.000 Hz thật nếu có.
