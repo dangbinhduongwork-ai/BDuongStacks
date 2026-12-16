@@ -11,6 +11,8 @@ public sealed partial class TouchEngine
         public bool Down, Midpoint;
     }
     readonly Dictionary<string, Motion> motions = [];
+    // Snapshot before iterating because completed gestures remove their own entry.
+    readonly List<Motion> frameMotions = new(10);
     public bool Moving => motions.Count > 0;
 
     void Begin(Binding node)
@@ -67,8 +69,11 @@ public sealed partial class TouchEngine
     public void Advance(double ms)
     {
         if (!double.IsFinite(ms) || ms <= 0) return;
-        foreach (var motion in motions.Values.ToArray())
+        frameMotions.Clear();
+        frameMotions.AddRange(motions.Values);
+        foreach (var motion in frameMotions)
         {
+            if (!motions.TryGetValue(motion.Node.Key, out var running) || running != motion) continue;
             var n = motion.Node;
             motion.Milliseconds += ms;
             if (n.Pulse)
