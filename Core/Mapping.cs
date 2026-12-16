@@ -11,6 +11,9 @@ public record GestureTarget(double X, double Y, int Delay = 0)
 public record Binding(string Key, double X, double Y, string Kind = "Tap", double Distance = .16,
     double Angle = 0, int Duration = 200, int Count = 3, int StartDelay = 0, GestureTarget[]? Targets = null)
 {
+    public TapMode When { get; init; }
+    public int ContactMs { get; init; }
+    public int TriggerMs { get; init; } = 250;
     public bool UntilUp { get; init; }
     public bool Pulse { get; init; }
     public int Layer { get; init; }
@@ -68,6 +71,9 @@ public partial record Layout
             || l.Visibility is < 0 or > 1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || l.Blocked(b.Key) && !(b.Disabled && b.Key == "LeftAlt")
             || b.UntilUp && b.Tool != "Repeat" || b.Pulse && (b.Tool != "Tap" || b.Together)
+            || !Enum.IsDefined(b.When) || b.TriggerMs is < 50 or > 1500 ||
+            b.ContactMs != 0 && b.ContactMs is < 16 or > 5000 ||
+            (b.When != TapMode.Press || b.ContactMs != 0) && (b.Tool != "Tap" || b.Pulse)
             || b.StartDelay is < 0 or > 5000
             || (b.Tool == "Macro" ? b.Macro?.Valid() != true : b.Macro != null)
             || b.Tool == "Drag" && b.Targets is not { Length: 1 }
@@ -150,7 +156,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void ReleaseForLookToggle() => Release(Match("WASD", 0) != null);
     void Release(bool keepPad)
     {
-        motions.Clear(); groups.Clear(); latched.Clear();
+        motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
         if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key));
         else pressed.Clear();
         foreach (var key in active.Keys.ToArray())
@@ -181,14 +187,26 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         else if (!down)
         {
             latched.Remove(name);
-            if (groups.Remove(name, out var ids)) foreach (string id in ids) Up(id);
+            if (groups.Remove(name, out var ids)) foreach (string id in ids) PointUp(id);
             if (motions.TryGetValue(name, out var motion) && (motion.Node.Tool == "Drag" || motion.Node.UntilUp)) motions.Remove(name);
-            if (!motions.ContainsKey(name)) Up(name);
+            if (!motions.ContainsKey(name)) PointUp(name);
         }
         else if (BindingFor(name) is { } node && !motions.ContainsKey(name))
         {
+            for (int i = pointTimers.Count - 1; i >= 0; i--)
+            {
+                var timer = pointTimers[i];
+                if (timer.Node.Key != name || timer.State == Phase.Second && timer.Node.Layer == node.Layer) continue;
+                if (timer.State == Phase.Active) Up(timer.Id);
+                pointTimers.RemoveAt(i);
+            }
             latched[name] = node;
-            if (!node.Together) { Begin(node); return; }
+            if (!node.Together)
+            {
+                if (node.When != TapMode.Press || node.ContactMs != 0) PointDown(node, name);
+                else Begin(node);
+                return;
+            }
             var members = playback?.Layers[node.Layer][name];
             int count = members?.Length ?? layout.TouchCount(node);
             if (!HasSlots(name, count)) return;
@@ -201,12 +219,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             int index = 0;
             if (members != null)
             {
-                foreach (var member in members) Move(ids[index++], member.X, member.Y);
+                foreach (var member in members) PointDown(member, ids[index++]);
                 return;
             }
             foreach (var member in layout.Nodes)
                 if (!member.Disabled && member.Key == name && member.Layer == node.Layer && member.Tool == "Tap")
-                    Move(ids[index++], member.X, member.Y);
+                    PointDown(member, ids[index++]);
         }
     }
 

@@ -966,4 +966,42 @@ long beforePump = GC.GetAllocatedBytesForCurrentThread();
 PumpRaw();
 long pumpBytes = GC.GetAllocatedBytesForCurrentThread() - beforePump;
 Check(pumpBytes == 0, $"no managed allocation in hot Core mouse path, got {pumpBytes}");
+var timerLog = new List<Contact>();
+var timerLayout = new Layout { Nodes = [
+    new("Q", .25, .5) { Together = true, ContactMs = 40 },
+    new("Q", .5, .5) { Together = true, ContactMs = 200 },
+    new("Q", .75, .5) { Together = true, When = TapMode.Release },
+    new("T", .25, .6) { When = TapMode.Hold, TriggerMs = 100 },
+    new("H", .5, .6) { When = TapMode.Double }
+] };
+var timerEngine = new TouchEngine(Layout.Read(timerLayout.Export()), timerLog.Add);
+timerEngine.PreparePlayback();
+timerEngine.Key("Q", true);
+Check(timerEngine.Count == 2 && timerLog[0].X == .25, "simultaneous timed contacts in layout order");
+timerEngine.Advance(40);
+Check(timerEngine.Count == 1 && timerLog.Last().Action == 1 && timerLog.Last().X == .25, "short contact releases independently");
+timerEngine.Key("Q", false);
+Check(timerEngine.Count == 2 && timerLog.Last().X == .75, "key up starts release-only contact");
+timerEngine.Advance(33);
+Check(timerEngine.Count == 1, "release tap default 32 ms");
+timerEngine.Advance(130);
+Check(!timerEngine.Moving && timerEngine.Count == 0, "longer point survives physical up");
+timerEngine.Key("T", true); timerEngine.Advance(99); timerEngine.Key("T", false);
+Check(!timerEngine.Moving && timerEngine.Count == 0, "hold does not fire early");
+timerEngine.Key("T", true); timerEngine.Advance(100);
+Check(timerEngine.Count == 1, "hold reached threshold");
+timerEngine.Key("T", false);
+timerEngine.Key("H", true); timerEngine.Key("H", false); timerEngine.Advance(251);
+timerEngine.Key("H", true); timerEngine.Key("H", true);
+Check(timerEngine.Count == 0, "expired double and OS repeat ignored");
+timerEngine.Key("H", false); timerEngine.Key("H", true);
+Check(timerEngine.Count == 1, "double press activated");
+timerEngine.Key("H", false);
+timerEngine.Key("Q", true); timerEngine.Release();
+var afterRelease = timerLog.Count;
+timerEngine.Advance(6000); timerEngine.Key("Q", false);
+Check(!timerEngine.Moving && timerEngine.Count == 0 && timerLog.Count == afterRelease && timerLog.Count(c => c.Action == 0 && c.X == .75) == 1,
+    "focus release never fires a release-only tap");
+Invalid("""{"Nodes":[{"Key":"Q","X":0.1,"Y":0.2,"When":6}]}""");
+Invalid("""{"Nodes":[{"Key":"Q","X":0.1,"Y":0.2,"ContactMs":5001}]}""");
 Console.WriteLine($"PASS · {checks} assertions");

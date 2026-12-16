@@ -33,7 +33,7 @@ public static partial class LayoutImport
         List<Binding> expected = [];
         foreach (var n in layout.Nodes)
         {
-            if (n.Disabled || n.Layer != 0 || n.Together || n.Pulse) continue;
+            if (n.Disabled || n.Layer != 0 || n.Together || n.Pulse || n.When != TapMode.Press || n.ContactMs != 0) continue;
             string type = n.Tool switch { "Tap" => "Tap", "WASD" => "Dpad", "Look" => "Pan", "Repeat" => "TapRepeat", _ => "" };
             if (type == "") continue;
             var c = new Dictionary<string, object>
