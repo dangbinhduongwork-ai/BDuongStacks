@@ -16,6 +16,17 @@ internal sealed partial class Surface:Canvas
     internal bool Editing {get;private set;}
     internal bool Locked {get;private set;}
     internal bool Labels=true;
+    internal bool Preview {get;set;}
+    readonly Dictionary<int,Contact> indicators=[];
+    void Output(Contact c)
+    {
+        if(Preview)
+        {
+            if(c.Action==1)indicators.Remove(c.Id);else indicators[c.Id]=c;
+            InvalidateVisual();
+        }
+        else Send?.Invoke(c);
+    }
     internal event Action<Contact>? Send;
     internal event Action<string>? Note;
     internal event Action? Changed,LockChanged,Inspect;
@@ -37,7 +48,7 @@ internal sealed partial class Surface:Canvas
     {
         Focusable=true;ClipToBounds=true;
         Background=new SolidColorBrush(Color.FromArgb(1,0,0,0));
-        Engine=new(Map,c=>Send?.Invoke(c));
+        Engine=new(Map,Output);
         AllowDrop=true;
         SizeChanged+=(_,_)=>{Release();Redraw();};
         LostKeyboardFocus+=(_,_)=>Release();
@@ -51,7 +62,7 @@ internal sealed partial class Surface:Canvas
     }
     internal void Load(Layout map,bool editing)
     {
-        Release();Map=map; Engine=new(map,c=>Send?.Invoke(c));
+        Release();Map=map; Engine=new(map,Output);
         undo.Clear();redo.Clear();baseline=checkpoint=Map.Export();Edit(editing);
     }
     internal void Edit(bool editing)
@@ -61,6 +72,7 @@ internal sealed partial class Surface:Canvas
     }
     internal void SavePoint(){Change();baseline=checkpoint;Note?.Invoke("Đã lưu bộ phím.");}
     internal void Revert(){Release();Map.CopyFrom(Layout.Read(baseline));Edit(true);Change();}
+    internal void ShowInspector(){if(Selected!=null)Inspect?.Invoke();}
     internal void Change()
     {
         var value=Map.Export();
@@ -156,7 +168,7 @@ internal sealed partial class Surface:Canvas
             Note?.Invoke(selected<0?"Nhấn phím để thêm tại dấu +. F5 / F6 / F7 gán nút chuột.":"Kéo để di chuyển · chuột phải để chỉnh · Delete để xóa.");
             Redraw();return;
         }
-        if(Locked || e.ChangedButton!=MouseButton.Left)
+        if(Locked || Preview && Map.Has(MouseName(e.ChangedButton)) || e.ChangedButton!=MouseButton.Left)
         {
             Handle(MouseName(e.ChangedButton),true);
             if(!Locked)CaptureMouse();
@@ -174,21 +186,25 @@ internal sealed partial class Surface:Canvas
         }
         else if(!Editing&&!Locked)
         {
-            if(IsMouseCaptured&&e.LeftButton==MouseButtonState.Pressed)Engine.Move("direct",p.X/ActualWidth,p.Y/ActualHeight);
+            if(IsMouseCaptured&&e.LeftButton==MouseButtonState.Pressed && !(Preview&&Map.Has("Mouse1")))Engine.Move("direct",p.X/ActualWidth,p.Y/ActualHeight);
             Engine.Pointer(p.X/ActualWidth,p.Y/ActualHeight);
         }
     }
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {
         e.Handled=true;
-        if(Editing&&dragging){dragging=false;Change();}
+        if(Editing&&dragging){dragging=false;Change();SelectionChanged?.Invoke();}
         if(!Editing){Handle(MouseName(e.ChangedButton),false);if(e.ChangedButton==MouseButton.Left)Engine.Up("direct");}
-        if(IsMouseCaptured)ReleaseMouseCapture();
+        if(IsMouseCaptured && e.LeftButton==MouseButtonState.Released && e.RightButton==MouseButtonState.Released && e.MiddleButton==MouseButtonState.Released)ReleaseMouseCapture();
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         string name=e.Delta>0?"WheelUp":"WheelDown";
-        if(Editing && (Selected!=null||pending!=null))Assign(name);
+        if(Editing && Selected is {Key:"WASD"})
+        {
+            Map.Radius=Math.Clamp(Map.Radius+Math.Sign(e.Delta)*.005,.03,.30);Change();SelectionChanged?.Invoke();
+        }
+        else if(Editing && (Selected!=null||pending!=null))Assign(name);
         else if(!Editing){Handle(name,true);Handle(name,false);}
         else return;
         e.Handled=true;
@@ -201,7 +217,7 @@ internal sealed partial class Surface:Canvas
     }
     internal void Assign(string key)
     {
-        if(Layout.Reserved.Contains(key)||Map.Uses(key)){Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống.");return;}
+        if(string.IsNullOrEmpty(key)||key.Length>18||!key.All(char.IsAsciiLetterOrDigit)||Layout.Reserved.Contains(key)||Map.Uses(key)){Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống.");return;}
         if(pending is Point p)Add(key,p.X/ActualWidth,p.Y/ActualHeight);
         else if(Selected is {Key:"WASD"} && padIndex>=0){Map.Pad[padIndex]=key;Change();}
         else if(Selected is {} n && n.Key is not ("WASD" or "Look"))Replace(n with{ Key=key });

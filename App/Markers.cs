@@ -26,8 +26,17 @@ internal sealed partial class Surface
     protected override void OnRender(DrawingContext g)
     {
         base.OnRender(g);
+        if(Preview&&!Editing)
+        {
+            foreach(var c in indicators.Values)
+            {
+                var pt=new Point(c.X*ActualWidth,c.Y*ActualHeight);
+                g.DrawEllipse(Ink("#697DF9DC"),new Pen(Mint,2),pt,24,24);
+                g.DrawEllipse(Brushes.White,null,pt,4,4);
+            }
+        }
         if(!Editing&&(!Labels||!Map.ShowKeys||Map.Visibility==0))return;
-        g.PushOpacity(Editing?1:Map.Visibility);
+        g.PushOpacity(Editing?Math.Max(.46,Map.Visibility+.2):Map.Visibility);
         void Text(string label,Point at,double size,Brush brush)
         {
             var ft=new FormattedText(label,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,Face,size,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip);
