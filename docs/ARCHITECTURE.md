@@ -18,7 +18,17 @@ Mục tiêu của chủ dự án là một ứng dụng Windows tiếng Việt c
 
 Khi đổi scrcpy kiểm tra lại server version, handshake, loại packet, byte order, log và kích thước ảnh. Không gộp chỉ số FPS hay độ trễ của các giai đoạn khác nhau. Chưa đo độ trễ bấm đến phản hồi trên máy thật. Không lưu log phím hay tải ảnh lên mạng. Giữ tính năng core chạy offline.
 
-## Giao diện 0.2.0
+## Đường đi của input từ 0.3.0
+
+- Options.UseOverlay chọn một trong hai đường xử lý. Khi dùng bộ phím, Surface chuyển thao tác thành Contact qua TouchEngine. Hai chế độ gốc và UHID do scrcpy quản lý trực tiếp. UHID bật cả --keyboard=uhid và --mouse=uhid. Nếu thoát mã 1 trước khung hình đầu, thử scrcpy gốc cho phiên này. Trường hợp có hình nhưng ROM từ chối UHID cần đổi chế độ thủ công.
+- Khi khóa F1, Overlay đăng ký Raw Input chuột tương đối trong cửa sổ đang có focus, giới hạn con trỏ bằng ClipCursor và ẩn nó. LookClock dùng waitable timer một lần, ưu tiên độ phân giải cao, chỉ đánh thức khi có delta. LookFrames cộng dồn theo trần Plan.Fps giới hạn 60–120 Hz. Đây là nhịp tối đa theo thời gian, không đồng bộ với VSync hay thời điểm điện thoại dựng khung. Windows bận có thể làm chậm nhịp.
+- Look chia chuyển động vượt 12 đơn vị tham chiếu thành 3–8 bước. Nếu vượt biên, nhả rồi chạm lại ở tâm ngắm. Gom tối đa 24 bản tin 32 byte thành một lần ghi vào hàng đợi. Đọc và ghi socket tiếp tục ngoài dispatcher. Ngưỡng nghẽn 240 trên 256 chừa chỗ cho các lệnh nhả. Không bảo đảm giao nhận sau khi đứt đường truyền.
+- Contact dùng ID 64 bit tăng trong tiến trình, tối đa 10 điểm đang giữ. ContactGate chỉ cho phép MOVE hoặc UP của DOWN đã nhận, cho phép nhả sau khi mất focus. Áp lực 0 khi nhả và 65535 khi giữ. Không ngẫu nhiên hóa tọa độ. Mất focus, đổi kích thước, mở bảng phím hay dừng đều hủy cả đồng hồ, giới hạn chuột và cử chỉ chờ.
+- Gõ chữ tắt ánh xạ, dùng TextInput của WPF và ControlMessages.Text (UTF-8 tối đa 300 byte mỗi lần). Phím điều hướng, xóa và Enter dùng Press ghép DOWN/UP dài 28 byte. Không lưu nội dung gõ. Tham chiếu [giao thức scrcpy 5.1](https://github.com/Genymobile/scrcpy/blob/v5.1/app/src/control_msg.c) và [input manager](https://github.com/Genymobile/scrcpy/blob/v5.1/app/src/input_manager.c).
+- Cử chỉ Drag giữ điểm cuối tới lúc nhả phím. Sequence có điểm đầu ở X,Y, StartDelay và tối đa 19 Targets, mỗi điểm có độ trễ riêng, giữ ít nhất 20 ms. Điều chỉnh bằng cách thay mảng, giữ lịch sử theo JSON. [QtScrcpyCore](https://github.com/barry-ran/QtScrcpyCore/tree/9e388b8aa48e4e1c2cfdef408ef00c4c6b45c921/src/device/controller/inputconvert) là tham chiếu định dạng. Ánh xạ dragSpeed 0–1 sang 1000–80 ms và lấy trung bình các offset hợp lệ cho cần ảo tròn.
+- Session chỉ đọc dòng mCurrentFocus từ dumpsys window khi bảng sửa mở hoặc đã có liên kết và cửa sổ điều khiển đang nhận input lúc chơi. ForegroundApp bỏ qua giá trị không hợp lệ. AppMaps lưu tên gói người dùng chọn trong hồ sơ cục bộ, không nằm trong JSON xuất bộ phím. Không đổi bộ khi đang gõ hoặc đang sửa. LivePanel tạm giữ liên kết cho tới khi lưu. Chuyển thủ công được ưu tiên cho đến lần đổi gói tiếp theo.
+
+## Giao diện
 
 - Glass.cs chọn DWM Acrylic trên Windows 11, blur hệ thống khi khả dụng trên Windows 10, nền tối dự phòng. Không bật blur trên video. MainWindow chứa giao diện tab và mức trong suốt. Surface không dùng nền alpha 0 cho hit test.
 - ToolsPanel.cs là bảng thả chung, có Attach và Detach. LivePanel.cs mở cửa sổ WPF có owner là Overlay. Khi đóng phiên, đóng cả bảng và nhả chạm. Ctrl + Shift + Q thay prefs.Selected, gọi Load và xóa lịch sử của bộ cũ.
