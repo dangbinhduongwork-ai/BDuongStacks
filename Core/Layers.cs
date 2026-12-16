@@ -5,7 +5,7 @@ public partial record Layout
     public string[] Layers { get; set; } = ["", ""];
     public bool Guidance { get; set; }
     public bool Modifier(string key) => key.Length > 0 && Layers.Contains(key);
-    public static readonly string[] LayerKeys = ["RightShift", "F8", "F9", "F10", "F12", "LeftShift", "V", "B", "N", "K", "L", "P", "J", "U", "I", "O"];
+    public static readonly string[] LayerKeys = ["RightShift", "F8", "F9", "F10", "F12", "LeftShift", "V", "B", "N", "K", "L", "P", "J", "U", "I", "O", "LeftCtrl", "RightCtrl", "LeftAlt", "RightAlt"];
     bool ValidLayers() => Layers is { Length: 2 } && Layers.All(k => k == "" || LayerKeys.Contains(k) &&
         !Has(k) && SwitchKey != k && !(Has("WASD") && Pad.Contains(k))) && (Layers[0] == "" || Layers[0] != Layers[1]) &&
         Nodes.All(n => n.Layer == 0 || n.Layer is 1 or 2 && n.Tool is not ("Look" or "WASD") && Layers[n.Layer - 1] != "");

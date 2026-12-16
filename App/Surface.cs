@@ -209,7 +209,7 @@ internal sealed partial class Surface : Canvas
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation();
         Engine.ReleaseForLookToggle();
-        if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key));
+        if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key) && key != Map.Fps.WalkKey);
         else held.Clear();
         keyLights.Clear();
         Locked = !Locked; LockChanged?.Invoke(); Redraw();
@@ -492,6 +492,13 @@ internal sealed partial class Surface : Canvas
             if (code != 0 && IsKeyboardFocused) { Control?.Invoke(ControlMessages.Press(code)); e.Handled = true; }
             return;
         }
+        if (!Editing && !Typing && e.Key == Key.System && Map.Layers.Any(k => k is "LeftAlt" or "RightAlt"))
+        {
+            if (e.SystemKey is Key.F4 or Key.Tab or Key.Escape or Key.Space) return;
+            string key = KeyName(e.SystemKey);
+            if (Engine.Uses(key)) { if (!e.IsRepeat) Handle(key, true); e.Handled = true; }
+            return;
+        }
         if (e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F11 ||
             e.Key is Key.F2 or Key.F3 && (Editing || !Map.GameFunctions)) return;
         e.Handled = true; if (e.IsRepeat) return;
@@ -520,5 +527,5 @@ internal sealed partial class Surface : Canvas
         { Note?.Invoke("Đoạn nhập quá dài. Hãy chia nhỏ nội dung."); return; }
         Control?.Invoke(ControlMessages.Text(e.Text));
     }
-    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing && !SuspendLook(e.Key, false)) Handle(KeyName(e.Key), false); }
+    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing && !SuspendLook(e.Key, false)) Handle(KeyName(e.Key == Key.System ? e.SystemKey : e.Key), false); }
 }

@@ -33,17 +33,18 @@ public partial record Layout
     public bool ShowKeys { get; set; } = true;
     public string[] Pad { get; set; } = ["W", "A", "S", "D"];
     public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge", "Sequence", "Drag", "Macro"];
-    public bool Uses(string key) => Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
+    public bool Uses(string key) => Fps.Takes(key) || Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
         LeftWhileUnlocked = other.LeftWhileUnlocked;
         Layers = [.. other.Layers]; Guidance = other.Guidance;
-        Aim = other.Aim;
+        Aim = other.Aim; Fps = other.Fps;
         Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;
         KeepPadCenter = other.KeepPadCenter;
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
         SwitchKey = other.SwitchKey; Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
     }
+    public FpsControls Fps { get; set; } = new();
     public bool KeepPadCenter { get; set; } = true;
     public double Deadzone { get; set; } = .10;
     public double Radius { get; set; } = .115;
@@ -82,7 +83,7 @@ public partial record Layout
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
-            || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers()
+            || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers() || l.Fps == null || !l.Fps.Valid(l)
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
             || (l.Has("WASD") && l.Nodes.Any(b => !b.Disabled && l.Pad.Contains(b.Key))))
@@ -157,7 +158,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     void Release(bool keepPad)
     {
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
-        if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key));
+        if (!keepPad) Alternate = false;
+        if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
         else pressed.Clear();
         foreach (var key in active.Keys.ToArray())
             if (!keepPad || key != "WASD") Up(key);
@@ -172,7 +174,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             return;
         }
         if (layout.Modifier(name)) return;
-        if (layout.Pad.Contains(name) && Match("WASD", 0) is { } stick)
+        if (name == layout.Fps.DpiKey && name.Length > 0)
+        {
+            if (down) Alternate = !Alternate;
+            return;
+        }
+        if ((layout.Pad.Contains(name) || name == layout.Fps.WalkKey) && Match("WASD", 0) is { } stick)
         {
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
             var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
@@ -237,7 +244,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if (!HasSlots(stick.Key, 1)) return;
             Move(stick.Key, stick.X, stick.Y);
         }
-        var radius = stick.Key == "WASD" ? layout.Radius : stick.Distance;
+        var radius = stick.Key == "WASD" ? layout.Radius * (pressed.Contains(layout.Fps.WalkKey) ? layout.Fps.WalkScale : 1) : stick.Distance;
         double scale = Math.Min(1, (length - layout.Deadzone) / (1 - layout.Deadzone)) * radius / length;
         Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
     }
@@ -247,11 +254,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
         var a = layout.Aim;
-        double scale = a.ReferenceDpi / (double)a.MouseDpi;
+        double scale = a.ReferenceDpi / (double)EffectiveDpi;
         dx *= scale;
         dy *= scale;
         double gain = accelerated || a.Boost == 0 ? 1 :
             a.Gain(Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120);
+        gain *= LookMultiplier;
         dx *= layout.SensitivityX * gain;
         dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;

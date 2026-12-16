@@ -224,12 +224,12 @@ internal partial class Overlay : Window
     {
         bool on = surface.Locked;
         clock?.Dispose(); clock = null;
-        frames.Clear(); motionStart = 0;
+        frames.Clear(); motionStart = tailStart = 0;
         if (clipped) { Unclip(0); clipped = false; }
         bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
         if (on)
         {
-            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0);
+            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail);
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
         surface.Redraw();
@@ -237,7 +237,7 @@ internal partial class Overlay : Window
     // A single dispatch can start ten contacts or move the stick from its center.
     // Send them in one write immediately, without waiting for a mouse frame.
     internal readonly TimingWindow KeyTime = new(), MouseTime = new();
-    long motionStart;
+    long motionStart, tailStart;
     void DispatchKey(string key, bool down)
     {
         long start = Stopwatch.GetTimestamp();
@@ -251,10 +251,12 @@ internal partial class Overlay : Window
         try
         {
             // Drain pre-click movement in the SAME write. WASD never forces an extra camera tick.
-            if (motionStart != 0 && surface.Locked && !surface.Map.Modifier(key) &&
+            if ((motionStart != 0 || frames.HasTail) && surface.Locked &&
                 !(surface.Engine.Uses("WASD") && surface.Map.Pad.Contains(key)))
                 motion = DrainLook();
             surface.Engine.Key(key, down);
+            if (down && key == surface.Map.Fps.DpiKey)
+                Notify($"Bù DPI · {surface.Engine.EffectiveDpi}");
         }
         finally { batching = false; }
         SendBatch();
@@ -277,11 +279,17 @@ internal partial class Overlay : Window
         finally { batching = false; }
         SendBatch();
     }
-    long DrainLook()
+    long DrainLook(bool smooth = false)
     {
-        long start = motionStart;
-        motionStart = 0;
-        frames.Flush(surface.Engine);
+        long start = tailStart != 0 ? tailStart : motionStart;
+        long current = motionStart;
+        motionStart = tailStart = 0;
+        frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Smooth : 0);
+        if (frames.HasTail)
+        {
+            tailStart = current;
+            if (clock?.Schedule() != true) { frames.Clear(); motionStart = tailStart = 0; }
+        }
         return batchLength > 0 ? start : 0;
     }
     void FlushLook()
@@ -289,7 +297,7 @@ internal partial class Overlay : Window
         if (!surface.Locked || !HasInputFocus) { surface.Release(); return; }
         batching = true; batchLength = 0;
         long start;
-        try { start = DrainLook(); }
+        try { start = DrainLook(true); }
         finally { batching = false; }
         SendBatch();
         if (start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
@@ -316,7 +324,7 @@ internal partial class Overlay : Window
     {
         if (dx == 0 && dy == 0) return;
         long now = Stopwatch.GetTimestamp();
-        frames.AddTimed(dx, dy, surface.Map.Aim, now);
+        frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi);
         if (motionStart != 0) return;
         motionStart = now;
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }

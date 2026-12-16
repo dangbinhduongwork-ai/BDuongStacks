@@ -9,11 +9,12 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public int Rate { get; } = Math.Clamp(targetFps, 60, 120);
     readonly double units = 120d / (frequency > 0 ? frequency : Stopwatch.Frequency);
     long? previous;
-    double distance, duration, x, y;
+    double distance, duration, x, y, tailX, tailY;
+    public bool HasTail => tailX != 0 || tailY != 0;
     bool timed;
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
-    public void AddTimed(int dx, int dy, Aim aim, long ticks)
+    public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0)
     {
         if (dx == 0 && dy == 0) return;
         timed = true;
@@ -32,7 +33,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 duration = duration * keep + dt;
             }
             if (duration > 0)
-                gain = aim.Gain(distance / Math.Max(duration, .015) * aim.ReferenceDpi / aim.MouseDpi);
+                gain = aim.Gain(distance / Math.Max(duration, .015) * aim.ReferenceDpi / (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi));
         }
         x += dx * gain;
         y += dy * gain;
@@ -41,13 +42,18 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public void Clear()
     {
         previous = null;
-        distance = duration = x = y = 0;
+        distance = duration = x = y = tailX = tailY = 0;
         timed = false;
     }
 
-    public void Flush(TouchEngine engine)
+    public void Flush(TouchEngine engine, double smooth = 0)
     {
-        var (dx, dy, scaled) = (x, y, timed);
+        // Two-tap FIR, at most one extra tick. Button boundaries flush the full tail.
+        double weight = Math.Clamp(smooth, 0, .5);
+        bool scaled = timed || HasTail;
+        double dx = tailX + x * (1 - weight), dy = tailY + y * (1 - weight);
+        tailX = x * weight;
+        tailY = y * weight;
         x = y = 0;
         timed = false;
         if (dx == 0 && dy == 0) return;

@@ -13,6 +13,7 @@ public partial record Layout
             throw new InvalidDataException("Phím không hợp lệ.");
         if (key is "WASD" or "Look" || Blocked(key))
             throw new InvalidDataException($"{key} là phím điều khiển cửa sổ hoặc hệ thống.");
+        if (Fps.Takes(key)) throw new InvalidDataException($"{key} đang dùng để đi bộ hoặc đổi DPI.");
         if (Modifier(key)) throw new InvalidDataException($"{key} đang dùng để giữ lớp. Đổi phím giữ lớp trước.");
         if (SwitchKey == key) throw new InvalidDataException($"{key} đang dùng để chuyển chế độ gõ chữ.");
         if (Has("WASD") && Pad.Contains(key))
