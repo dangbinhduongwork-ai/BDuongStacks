@@ -19,7 +19,7 @@ public sealed partial class TouchEngine
     {
         if (motions.ContainsKey(node.Key)) return;
         bool two = node.Tool == "Zoom";
-        if (Count + (two ? 2 : 1) > 10) return;
+        if (!HasSlots(node.Key, two ? 2 : 1)) return;
         if (node.Macro != null)
         {
             if (!node.Macro.Valid()) return;
@@ -67,7 +67,7 @@ public sealed partial class TouchEngine
         }
         var point = motion.Step == 0 ? new GestureTarget(n.X, n.Y, n.StartDelay) : n.Targets![motion.Step - 1];
         if (motion.Milliseconds < point.Delay) return;
-        if (Count >= 10) { motions.Remove(n.Key); return; }
+        if (!HasSlots(n.Key, 1)) { motions.Remove(n.Key); return; }
         Move(n.Key, point.X, point.Y);
         motion.Down = true;
         motion.Milliseconds = 0;
@@ -105,7 +105,7 @@ public sealed partial class TouchEngine
                 if (t >= .45) Up(n.Key);
                 if (t == 1 && (n.UntilUp || motion.Taps < n.Count))
                 {
-                    if (Count >= 10) { motions.Remove(n.Key); continue; }
+                    if (!HasSlots(n.Key, 1)) { motions.Remove(n.Key); continue; }
                     // Keep small tick overshoot but never replay a backlog after a stall.
                     motion.Milliseconds = Math.Min(motion.Milliseconds - n.Duration, n.Duration * .25);
                     if (!n.UntilUp) motion.Taps++;

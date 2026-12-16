@@ -118,6 +118,13 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     readonly Dictionary<string, string[]> groupSlots = [];
     public double Aspect { get; set; } = 16d / 9;
     public int Count => active.Count;
+    public event Action<string, int, int>? InsufficientContacts;
+    bool HasSlots(string key, int required)
+    {
+        if (Count + required <= 10) return true;
+        InsufficientContacts?.Invoke(key, 10 - Count, required);
+        return false;
+    }
     public void Move(string name, double x, double y)
     {
         bool moving = active.TryGetValue(name, out var old);
@@ -166,7 +173,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             latched[name] = node;
             if (!node.Together) { Begin(node); return; }
             int count = layout.TouchCount(node);
-            if (Count + count > 10) return;
+            if (!HasSlots(name, count)) return;
             if (!groupSlots.TryGetValue(name, out var ids) || ids.Length != count)
             {
                 groupSlots[name] = ids = new string[count];

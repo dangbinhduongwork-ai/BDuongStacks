@@ -95,7 +95,7 @@ public sealed partial class TouchEngine
         if (!motion.Down)
         {
             if (motion.Milliseconds < plan.Delay(step.Wait) + (motion.Step == 0 && motion.Taps > 1 ? plan.Interval : 0)) return;
-            if (Count >= 10) { motions.Remove(key); return; }
+            if (!HasSlots(key, 1)) { motions.Remove(key); return; }
             Move(key, step.X, step.Y);
             motion.Down = true;
             motion.Milliseconds = 0;

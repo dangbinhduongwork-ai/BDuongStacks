@@ -119,11 +119,18 @@ internal sealed partial class Surface : Canvas
     internal int Highlight { get; set; }
     internal bool CanUndo => undo.Count != 0;
     internal bool CanRedo => redo.Count != 0;
+    TouchEngine CreateEngine()
+    {
+        var engine = new TouchEngine(Map, Output);
+        engine.InsufficientContacts += (key, left, needed) =>
+            Note?.Invoke($"Còn {left} chỗ · {Caption(key)} cần {needed} điểm chạm. Nhả bớt rồi bấm lại.");
+        return engine;
+    }
     public Surface()
     {
         Focusable = true; ClipToBounds = true;
         Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
-        Engine = new(Map, Output);
+        Engine = CreateEngine();
         SelectionChanged += () => selectionLight = Editing && Selected != null && Glass.Motion ? Flash() : null;
         AllowDrop = true;
         SizeChanged += (_, _) => { Release(); Redraw(); };
@@ -141,7 +148,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Load(Layout map, bool editing)
     {
-        Release(); Map = map; Engine = new(map, Output);
+        Release(); Map = map; Engine = CreateEngine();
         undo.Clear(); redo.Clear(); baseline = checkpoint = Map.Export(); Edit(editing);
     }
     internal void Edit(bool editing)
