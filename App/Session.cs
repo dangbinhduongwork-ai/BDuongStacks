@@ -29,16 +29,55 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         stopping = true;
         lifetime.Cancel();
     }
+    int generation;
     public async Task Run()
     {
         var token = lifetime.Token;
+        try
+        {
+            if (!await Connected(token) || token.IsCancellationRequested) return;
+            if (prefs.Options.Record) throw new IOException("Đã ngắt kết nối. Bản ghi đã dừng.");
+            note("Mất kết nối. Đợi đúng thiết bị trong 20 giây · Bấm Dừng chiếu để hủy.");
+            using var retry = CancellationTokenSource.CreateLinkedTokenSource(token);
+            retry.CancelAfter(TimeSpan.FromSeconds(20));
+            bool found = false;
+            try
+            {
+                while (!retry.IsCancellationRequested)
+                {
+                    await Task.Delay(800, retry.Token);
+                    try
+                    {
+                        var devices = Device.Parse(await Android.Adb(retry.Token, "devices", "-l"));
+                        if (!devices.Contains(device)) continue;
+                        phone = await Android.Probe(device.Serial, retry.Token);
+                        if (phone.Api <= 0 || phone.Width <= 0) continue;
+                        found = true;
+                        break;
+                    }
+                    catch (Exception e) when (e is IOException or TimeoutException) { }
+                }
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+            token.ThrowIfCancellationRequested();
+            if (!found) throw new IOException("Không tìm lại được điện thoại sau 20 giây.");
+            channelBroken = false;
+            temp = phone.BatteryC;
+            note("Đã tìm lại điện thoại. Mở phiên mới, không phát lại thao tác cũ.");
+            if (await Connected(token)) throw new IOException("Kết nối tiếp tục gián đoạn. Kiểm tra cáp và mở lại phiên.");
+        }
+        finally { stopping = true; lifetime.Dispose(); }
+    }
+    async Task<bool> Connected(CancellationToken token)
+    {
+        int current = ++generation;
         var o = prefs.Options;
         var plan = Plan.Pick(phone, o);
         if (o.UseOverlay && phone.Width > 0)
         {
             var channel = new TouchLink(device.Serial, msg => ui.BeginInvoke(() =>
             {
-                if (!stopping)
+                if (!stopping && current == generation)
                 {
                     note(msg + " Đang dùng điều khiển mặc định.");
                     Detach();
@@ -67,6 +106,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (token.IsCancellationRequested) break;
                 if (next != null) { plan = next; continue; }
                 if (code == 0) break;
+                if (started && code == 2) return true;
                 if (!started && o.Uhid && code == 1)
                 {
                     o = o with { Uhid = false, Mapped = false };
@@ -85,11 +125,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         finally
         {
-            stopping = true;
+            generation++;
             Detach();
             if (link != null) await link.DisposeAsync();
-            lifetime.Dispose();
+            link = null;
         }
+        return false;
     }
     void Detach() { overlay?.Finish(); overlay = null; }
     async Task<(int, bool)> Play(Plan plan, Options o, CancellationToken token, bool fallback)

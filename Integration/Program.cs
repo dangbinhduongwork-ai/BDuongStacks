@@ -327,10 +327,30 @@ internal static class Program
             Console.WriteLine("PASS · unlocked left button follows the same choice in test and live modes");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
+                surface.Preview = false;
+                surface.Load(new Layout(), false);
+                await FocusPlayback();
+                Route(Key.W, true); Route(Key.F1, true); overlay.RelativeMotion(3, 0);
+                overlay.Display(240, 480);
+                if (surface.Locked || surface.Engine.Count != 0) throw new Exception("Rotation retained input");
+                overlay.Display(480, 240);
+                await FocusPlayback();
+                Route(Key.W, true);
+                if (surface.Engine.Count != 1) throw new Exception("missing held key before drop");
                 File.WriteAllText(Android.Tool("drop-stream"), "1");
-                try { await run.WaitAsync(TimeSpan.FromSeconds(7)); }
-                catch (IOException ex) { Console.WriteLine("Device disconnect: " + ex.Message); }
-                if (Application.Current.Windows.OfType<Overlay>().Any()) throw new Exception("orphaned overlay");
+                for (int i = 0; i < 60 && overlay.IsVisible; i++) await Task.Delay(50);
+                if (overlay.IsVisible || surface.Engine.Count != 0) throw new Exception("orphaned overlay");
+                File.Delete(Android.Tool("drop-stream"));
+                await Task.Delay(300);
+                int afterDrop = File.ReadAllLines(Android.Tool("packet.log")).Length;
+                for (int i = 0; i < 120 && !run.IsCompleted && !Application.Current.Windows.OfType<Overlay>().Any(w => w.IsVisible); i++)
+                    await Task.Delay(100);
+                var replacement = Application.Current.Windows.OfType<Overlay>().SingleOrDefault(w => w.IsVisible);
+                await Task.Delay(200);
+                if (replacement == null || replacement == overlay || replacement.Busy ||
+                    afterDrop != File.ReadAllLines(Android.Tool("packet.log")).Length)
+                    throw new Exception("Reconnect did not start cleanly");
+                Console.WriteLine("PASS · rotation releases input and reconnect creates a fresh session with no replay");
             }
         }
         finally
