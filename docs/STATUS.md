@@ -1,4 +1,9 @@
-# Bàn giao v0.18.0 · 17/12/2026
+# Bàn giao v0.18.1 · 17/12/2026
+
+- Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 646 kiểm tra và --cfg trên bản sao. Đã kiểm tra tổng quãng lia chéo, đảo hướng, giới hạn cực trị và CSV. Quy trình package chạy smoke và hai bài tích hợp trước khi đẩy.
+- Chưa có số liệu Android thật. Bước tiếp theo đối chiếu đường xử lý chuột và nhịp gửi trong cùng cấu hình.
+
+## Lịch sử v0.18.0
 
 - v0.16.1 và v0.17.0 đã xác minh chữ ký và SHA-256 bằng --verify-latest. v0.18.0 bổ sung cấu hình video, nhịp cửa sổ, đối chiếu giải mã và theo dõi phiên dài. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 640 kiểm tra, --cfg, smoke WPF. scripts/integration.ps1 -Cases 1 đã lấy được mốc khung từ cửa sổ tích hợp với luồng giả lập 480 × 240. Quy trình package kiểm tra lại cả hai chế độ và giải mã phần mềm.
 - Lần package đầu dừng do Windows cấp kích thước khung cửa sổ gốc khác kích thước khai báo. Đã sửa bằng cách so kích thước nội dung kể từ khung đầu thực nhận. Đã chạy lại scripts/integration.ps1 -Cases 0, xác nhận mốc thời gian, giải mã d3d11va và software cùng cấu hình, bốn lượt hiệu ứng chỉ đọc. Có thêm kiểm tra CSV PresentMon bằng dữ liệu tổng hợp.

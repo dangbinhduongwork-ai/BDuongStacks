@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.18.1 · Lia nhanh qua vùng hẹp và xử lý nghẽn
+
+- Tăng giới hạn chia bước khi lia nhanh qua nhiều biên vùng chuột. Giữ tỉ lệ hai trục khi gặp chuyển động cực lớn.
+- Khi hàng đợi ghi bị dồn, gộp bớt bước thẳng trong gói chuột cũ. Giữ điểm đổi hướng, thứ tự nhấn và nhả, tách riêng từng ngón.
+- Giảm cấp phát khi tính p95 và p99. Mục Theo dõi và CSV cho biết số bước đã gộp và số lượt lia bị giới hạn.
+
 ## v0.18.0 · Cấu hình FPS, nhịp cửa sổ và độ ổn định
 
 - Trong **Hình và tiếng → Cấu hình Auto**, chọn Competitive, Performance, Balanced, Quality hoặc Light. Cấu hình cũ tiếp tục tự thích ứng. Các trường đặt tay được giữ. Competitive tắt đệm bổ sung, giảm chuyển động giao diện và khi ưu tiên game FPS có thể hạ cạnh dài từ 1280 xuống 960 px trước khi giảm trần.

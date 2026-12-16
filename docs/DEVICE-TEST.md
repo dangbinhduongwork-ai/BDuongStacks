@@ -87,3 +87,7 @@ Chọn một vùng lia đủ rộng, giữ DPI và độ nhạy. Thử Raw, Prec
 Chạy tự đo USB khi chỉ kết nối một điện thoại thật đã cho phép ADB. Giữ tải và cảnh tương đương khi thử codec và hai đường giải mã. Đối chiếu cùng RunId, model, Android, nhiệt độ, độ phân giải, bitrate yêu cầu, codec, trần, thời lượng, tên decoder, số mẫu, FPS, p10, khung bỏ, CPU/GPU và RTT.
 
 Khi chơi, bấm Đo nhịp cửa sổ 15 giây ở cả hai chế độ. Giữ cửa sổ cố định. Ghi số khoảng trên 2× trung vị và p95/p99 của khung Windows. Để đánh giá dài hạn, tắt phép đo này, giữ một luồng 30–60 phút với cảnh và tải tương đương. Kiểm tra thời gian liên tục, chênh FPS đầu/cuối, nhiệt độ và khung bỏ. So độ nhạy bằng Ctrl + Shift + L riêng rồi đối chiếu với camera tốc độ cao nếu có.
+
+## Từ v0.18.1 · Đo khi lia nhanh
+
+Giữ WASD, lia chéo và đảo nhanh trong vùng hẹp, lần lượt dùng chuột trái, phải, X1, X2 rồi chuyển cửa sổ. Kiểm tra nhả hết điểm, không phát lại chuyển động khi trở về. So p95, p99 Raw Input đến ghi socket, reduced_moves và clipped_sweeps cùng tải PC và FPS scrcpy.

@@ -186,3 +186,7 @@ WindowPulse chỉ chạy khi bấm đo trong phiên. Kiểm tra PID và HWND thu
 PresentReport phân tích CSV người dùng chọn trên máy, giới hạn 128 MB. Theo [định nghĩa cột của PresentMon](https://github.com/GameTechDev/PresentMon/blob/main/README-ConsoleApplication.md#csv-columns), dùng DisplayedTime hoặc MsBetweenDisplayChange. Bỏ dòng của tiến trình khác, dữ liệu thiếu, khung bỏ và thời gian bằng 0. Từ chối trộn nhiều PID hoặc SwapChainAddress của scrcpy.exe. Cần tối thiểu 30 khoảng và 1 giây hiển thị. Từ 100 khoảng, 1% Low hiển thị bằng 1000 chia trung bình 1% khoảng dài nhất tính theo ms. Không suy ra FPS trong game. Không tự chạy công cụ bên ngoài.
 
 Stability tính theo thời gian thực của luồng, khởi động lại khi khoảng trống trên 5 giây, đổi texture, mở trình chỉnh phím hoặc đang đo nhịp Windows. Giữ hai cửa sổ 120 mẫu để so trung bình sau ít nhất 240 mẫu. Mẫu có từ 20 khung và bỏ từ 5% tính là một lần sụt.
+
+## v0.18.1 · Lia nhanh qua vùng hẹp và xử lý nghẽn
+
+LookFrames truyền dịch chuyển đã bù tốc độ vào TouchEngine, giới hạn 32 bước cho một nhịp Raw Input, 8 bước cho lời gọi trực tiếp. Bước dài nhất bằng 80% vùng theo từng trục. Nếu vượt giới hạn, giảm đều cả hai trục và đếm ClippedSweeps. Không dồn phần dư sang sau cú nhấn. MovePressure chỉ xử lý tại luồng ghi khi còn ít nhất 4 gói và gói có dấu thời gian chuột đã chờ 8 ms. Giữ ít nhất một MOVE mỗi ba bước thẳng cùng ID trong từng gói. TimingWindow dùng bộ đệm trên stack cho tối đa 256 mẫu.
