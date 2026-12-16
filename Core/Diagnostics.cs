@@ -18,6 +18,7 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
 {
     public Guid RunId { get; init; }
     public bool PhysicalUsb { get; init; }
+    public FramePacing? Pacing { get; init; }
     public Latency? Hwui { get; init; }
     public int? P10Fps { get; init; }
     public string? Decoder { get; init; }

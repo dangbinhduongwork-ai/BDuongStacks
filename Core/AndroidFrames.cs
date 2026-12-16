@@ -4,15 +4,17 @@ namespace BDuong;
 // https://developer.android.com/tools/dumpsys#gfxinfo
 public record AndroidFrames(long Latest, double[] Durations)
 {
+    public FramePacing? Pacing { get; init; }
     public static AndroidFrames Read(string dump, long after = 0)
     {
         long latest = after;
-        SortedDictionary<long, double> window = new(), best = new();
+        SortedDictionary<long, long> window = new(), best = new();
+        SortedSet<long> gaps = new(), bestGaps = new();
         void SelectWindow()
         {
             if (window.Count > best.Count || window.Count == best.Count && window.Count > 0 &&
-                window.Last().Key > best.Last().Key) best = window;
-            window = new();
+                window.Last().Key > best.Last().Key) { best = window; bestGaps = gaps; }
+            window = new(); gaps = new();
         }
         int flags = -1, start = -1, end = -1, required = -1;
         using var reader = new StringReader(dump);
@@ -32,14 +34,22 @@ public record AndroidFrames(long Latest, double[] Durations)
             }
             if (required < 0) continue;
             var row = line.Split(',');
-            if (row.Length <= required || !long.TryParse(row[start], out var ns) || ns <= after || ns == long.MaxValue ||
-                !long.TryParse(row[end], out var done) || done <= ns || done - ns > 10_000_000_000L) continue;
+            if (row.Length <= required || !long.TryParse(row[start], out var ns) || ns <= after || ns == long.MaxValue) continue;
+            if (!long.TryParse(row[end], out var done) || done <= ns || done - ns > 10_000_000_000L) { gaps.Add(ns); continue; }
             latest = Math.Max(latest, ns);
-            if (!int.TryParse(row[flags], out var flag) || flag != 0) continue;
-            window[ns] = (done - ns) / 1_000_000d;
+            if (!int.TryParse(row[flags], out var flag) || flag != 0) { gaps.Add(ns); continue; }
+            window[ns] = done;
             if (window.Count > 120) window.Remove(window.First().Key);
         }
         SelectWindow();
-        return new(latest, [.. best.Values]);
+        List<long> times = [];
+        long previous = 0;
+        foreach (var (ns, done) in best)
+        {
+            if (previous > 0 && bestGaps.GetViewBetween(previous, ns).Count > 0) times.Add(0);
+            times.Add(done);
+            previous = ns;
+        }
+        return new(latest, [.. best.Select(p => (p.Value - p.Key) / 1_000_000d)]) { Pacing = FramePacing.From(times) };
     }
 }

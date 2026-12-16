@@ -31,11 +31,15 @@ internal sealed record FrameStats(string Package, AndroidFrames Data)
 
 public partial class MainWindow
 {
+    FramePacing? lastPacing;
     async Task<Latency?> ShowFrames(Device d, FrameStats? baseline, CancellationToken token)
     {
         var end = baseline == null ? null : await FrameStats.Read(d, token, baseline);
         token.ThrowIfCancellationRequested();
-        return PlotFrames(end?.Data.Durations ?? []);
+        lastPacing = end?.Data.Pacing;
+        var latency = PlotFrames(end?.Data.Durations ?? []);
+        if (lastPacing != null) FrameInfo.Text += "\n" + lastPacing.Summary();
+        return latency;
     }
 
     Latency? PlotFrames(double[] values)

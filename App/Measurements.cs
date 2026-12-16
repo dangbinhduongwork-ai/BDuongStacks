@@ -49,6 +49,7 @@ public partial class MainWindow
             var basic = effectsEnabled ? null : JsonSerializer.Deserialize<Benchmark>(json);
             string? result = effects?.Summary() ?? basic?.Summary();
             if ((effects?.Hwui ?? basic?.Hwui) is { } hwui) FrameInfo.Text = "Dựng giao diện Android · HWUI · " + hwui;
+            if ((effects?.Pacing ?? basic?.Pacing) is { } rhythm) FrameInfo.Text += "\n" + rhythm.Summary();
             if (result != null) MeasureResult.Text = $"Lần trước · {File.GetLastWriteTime(path):dd/MM HH:mm}\n{result}";
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
@@ -127,7 +128,7 @@ public partial class MainWindow
             {
                 var report = await EffectsProbe.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
-                report = report with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token) };
+                report = report with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token), Pacing = lastPacing };
                 MeasureResult.Text = report.Summary();
                 first = report;
                 moving = complete = report.Completed;
@@ -139,7 +140,7 @@ public partial class MainWindow
                 if (Compare) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
                 var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
-                result = result with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token) };
+                result = result with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token), Pacing = lastPacing };
                 MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
                 complete = result.Completed;
                 moving = PerformanceStudy.Moving(result);

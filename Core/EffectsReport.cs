@@ -23,6 +23,7 @@ public record EffectsReport(string Model, string Texture, string Codec, int Cap,
 {
     public Guid RunId { get; init; }
     public bool PhysicalUsb { get; init; }
+    public FramePacing? Pacing { get; init; }
     public Latency? Hwui { get; init; }
     public bool SamplesComplete => Periods is [{ Motion: false }, { Motion: true }, { Motion: true }, { Motion: false }] &&
         Periods.All(p => p.Complete) && !string.IsNullOrWhiteSpace(Texture) && Cap > 0;

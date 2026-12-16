@@ -1039,4 +1039,19 @@ Check(cloned.Length == 3 && pastedLayout.Nodes[cloned[0]].Key != "Q" && pastedLa
 var priorPaste = pastedLayout.Export();
 try { pastedLayout.Paste([new("Look", .5, .4)]); } catch (InvalidDataException) { }
 Check(priorPaste == pastedLayout.Export(), "invalid paste does not touch existing group");
+Check(FramePacing.From([]) == null && FramePacing.From([100L, 300, 400, 0, 900]) is { Intervals: 2, LowFps: null },
+    "frame completion samples require intervals and skip flagged gaps");
+var regular = FramePacing.From(Enumerable.Range(1, 100).Select(i => i * 10_000_000L).Append(1_020_000_000L));
+Check(regular is { Intervals: 100, MedianMs: 10, P95Ms: 10, WorstMs: 20, LowFps: 50 }, "slowest one percent based on completion intervals");
+Check(AndroidFrames.Read(hwuiDump).Pacing == null, "do not bridge interrupted HWUI frame samples");
+var pacingDump = "Flags,IntendedVsync,FrameCompleted\n" +
+    string.Join("\n", Enumerable.Range(1, 113).Select(i => $"0,{i * 10000000L},{i * 10000000L + 7500000}"));
+Check(AndroidFrames.Read(pacingDump).Pacing is { LowFps: 100, Intervals: 112 } &&
+    AndroidFrames.Read(pacingDump, 500000000L).Pacing is { LowFps: null, Intervals: 62 }, "HWUI timing uses only new completions in the same window");
+Check(PcLoad.Mean([]) == null && PcLoad.Mean([new(10, null, 1), new(20, 48, 1)]) is { Cpu: 15, Gpu: 48, Samples: 2 } &&
+    PcLoad.Mean([new(10, null, 1)])?.Gpu == null, "unavailable GPU samples never appear as zero");
+Check(PlaybackStats.Calculate(Enumerable.Repeat(new Sample(99, 1), 30), 34, 37) is
+    { Count: 30, MeanFps: 99, P10Fps: 99, Skipped: 30, LossPercent: 1, DeltaC: 3 },
+    "playback average, weighted skipped fraction and thermal delta");
+Check(PlaybackStats.Calculate([new(0, 0)], 0, 0) is { DeltaC: null, P10Fps: null, LossPercent: null }, "unknown thermal and empty stream fields");
 Console.WriteLine($"PASS · {checks} assertions");
