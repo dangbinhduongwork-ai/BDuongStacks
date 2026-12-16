@@ -1,0 +1,162 @@
+<Window x:Class="BDuongStacks.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BDuongStacks"
+ Title="BDuongStacks" Width="1090" Height="758" MinWidth="890" MinHeight="580" WindowStartupLocation="CenterScreen"
+ Background="#0E141F" Foreground="#F2F7FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="211"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Border Background="#111A27" BorderBrush="#233040" BorderThickness="0,0,1,0" Padding="14,26,14,20">
+    <DockPanel>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="6,0,0,36">
+        <Canvas Width="38" Height="34">
+          <Path Fill="#287579" Data="M0 20 L16 14 32 20 16 28Z"/>
+          <Path Fill="#29B6A1" Data="M0 14 L16 8 32 14 16 22Z"/>
+          <Path Fill="#70F1C5" Data="M0 8 L16 2 32 8 16 16Z"/>
+        </Canvas>
+        <TextBlock FontWeight="Bold" FontSize="18" VerticalAlignment="Center">BDuong<Run Foreground="#65EDC0">Stacks</Run></TextBlock>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Margin="11,0">
+        <TextBlock FontSize="13" Foreground="#A3B4CC" Text="Windows x64   /   v0.1.0"/>
+        <TextBlock Margin="0,5,0,0" FontSize="12" Foreground="#8095AE" Text="scrcpy 5.1   ·   Preview"/>
+      </StackPanel>
+      <ListBox Name="Nav" SelectionChanged="PageChanged" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBoxItem Tag="&#xE7F8;">Kết nối</ListBoxItem><ListBoxItem Tag="&#xE9D9;">Hình và tiếng</ListBoxItem>
+        <ListBoxItem Tag="&#xE765;">Bộ phím</ListBoxItem><ListBoxItem Tag="&#xE9D2;">Theo dõi</ListBoxItem><ListBoxItem Tag="&#xE897;">Hướng dẫn</ListBoxItem>
+      </ListBox>
+    </DockPanel>
+  </Border>
+  <Grid Grid.Column="1" Margin="32,24,32,18">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,20">
+      <StackPanel><TextBlock Name="TitleText" FontWeight="SemiBold" FontSize="26"/><TextBlock Name="Subtitle" Style="{StaticResource Meta}" Margin="1,6,180,0"/></StackPanel>
+      <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,0,0" CornerRadius="16" Background="#1B2939" Padding="13,6">
+        <StackPanel Orientation="Horizontal"><Ellipse Name="Dot" Fill="#EFC580" Width="7" Height="7" Margin="0,0,8,0"/><TextBlock FontSize="13" Name="State" Text="Chưa kết nối"/></StackPanel>
+      </Border>
+    </Grid>
+    <ScrollViewer Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Grid Name="Pages">
+      <StackPanel Name="ConnectPage">
+        <Border Style="{StaticResource Card}" MinHeight="186">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8"><GradientStop Color="#1B2A3E"/><GradientStop Offset="1" Color="#123637"/></LinearGradientBrush></Border.Background>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Name="DeviceName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Text="Kết nối điện thoại Android"/>
+              <TextBlock Name="Specs" Margin="0,10,0,15" TextWrapping="Wrap" Foreground="#BDD1E1" LineHeight="21" Text="Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại."/>
+              <WrapPanel><Button Name="Refresh" Click="Scan" Content="Tìm thiết bị"/><Button Margin="9,0,0,0" Click="Guide" Background="#244454" Content="Cách kết nối"/></WrapPanel>
+            </StackPanel>
+            <Viewbox Grid.Column="1" MaxHeight="155" Margin="12,0,0,0">
+              <Canvas Width="246" Height="146">
+                <Ellipse Width="205" Height="118" Fill="#113D4345" Canvas.Left="15" Canvas.Top="11"/>
+                <Path Data="M22 15 H210 Q218 15 218 23 V110 H14 V23 Q14 15 22 15Z" Stroke="#7191A5" StrokeThickness="2.5" Fill="#102637"/>
+                <Rectangle Canvas.Left="23" Canvas.Top="24" Width="186" Height="77" RadiusX="3" RadiusY="3" Fill="#1D4552"/>
+                <Path Data="M23 95 L78 49 112 81 148 38 209 93 V101 H23Z" Fill="#275F69"/>
+                <Path Data="M23 99 L63 82 87 90 129 65 190 101 H23Z" Fill="#318477"/>
+                <Path Data="M3 110 H230 L219 118 H16Z" Fill="#85A4B4"/>
+                <Path Data="M78 119 V123 Q78 134 89 134 H177 Q205 134 205 117" Stroke="#64EBC2" StrokeThickness="3"/>
+                <Rectangle Canvas.Left="177" Canvas.Top="36" Width="53" Height="87" RadiusX="8" RadiusY="8" Fill="#102431" Stroke="#84EDD0" StrokeThickness="2.5"/>
+                <Path Data="M193 75 L201 83 216 65" Stroke="#6AF2C3" StrokeThickness="4" StrokeLineJoin="Round"/>
+                <Path Data="M198 115 H210" Stroke="#6FB9AD" StrokeThickness="2"/>
+              </Canvas>
+            </Viewbox>
+          </Grid>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Thiết bị Android"/>
+            <ComboBox Name="Devices" SelectionChanged="SelectDevice" ToolTip="Chọn một thiết bị ADB đã được cấp quyền"/>
+            <TextBlock Name="Help" Style="{StaticResource Meta}" Margin="0,11,0,0" Text="Đang kiểm tra kết nối…"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+          <StackPanel>
+            <DockPanel><Button DockPanel.Dock="Right" Click="Settings" Content="Tùy chỉnh" Padding="12,6"/><TextBlock Style="{StaticResource Heading}" Text="Cấu hình phiên"/></DockPanel>
+            <UniformGrid Columns="4" Margin="0,12,0,0">
+              <StackPanel><TextBlock Style="{StaticResource Label}" Text="FPS tối đa"/><TextBlock Name="P0" FontSize="17" FontWeight="SemiBold"/></StackPanel><StackPanel><TextBlock Style="{StaticResource Label}" Text="Cạnh dài"/><TextBlock Name="P1" FontSize="17" FontWeight="SemiBold"/></StackPanel><StackPanel><TextBlock Style="{StaticResource Label}" Text="Bitrate"/><TextBlock Name="P2" FontSize="17" FontWeight="SemiBold"/></StackPanel><StackPanel><TextBlock Style="{StaticResource Label}" Text="Bộ mã hóa"/><TextBlock Name="P3" FontSize="17" FontWeight="SemiBold"/></StackPanel>
+            </UniformGrid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Name="VideoPage" Visibility="Collapsed">
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Luồng video"/>
+            <UniformGrid Columns="2">
+              <StackPanel Margin="0,6,10,12"><TextBlock Style="{StaticResource Label}" Text="FPS tối đa"/><ComboBox Name="Fps" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="10,6,0,12"><TextBlock Style="{StaticResource Label}" Text="Giới hạn cạnh dài"/><ComboBox Name="Resolution" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="0,6,10,12"><TextBlock Style="{StaticResource Label}" Text="Bitrate video"/><ComboBox Name="Rate" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="10,6,0,12"><TextBlock Style="{StaticResource Label}" Text="Codec"/><ComboBox Name="Codec" SelectionChanged="Edited"/></StackPanel>
+            </UniformGrid>
+            <TextBlock Name="Learned" Style="{StaticResource Meta}" Margin="0,5,0,8"/>
+            <Button Click="Forget" HorizontalAlignment="Left" Content="Đánh giá lại thiết bị"/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Tùy chọn khi bắt đầu"/>
+            <UniformGrid Columns="2">
+              <CheckBox Name="Gpu" Click="Edited" Content="Giải mã GPU nếu có"/><CheckBox Name="Audio" Click="Edited" Content="Âm thanh Android 11+"/><CheckBox Name="ScreenOff" Click="Edited" Content="Tắt màn hình điện thoại"/><CheckBox Name="Stretch" Click="Edited" Content="Kéo giãn để lấp cửa sổ"/><CheckBox Name="Mapped" Click="Edited" Content="Dùng bộ phím BDuongStacks"/><CheckBox Name="Record" Click="Edited" Content="Ghi video MKV"/>
+            </UniformGrid>
+            <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="Khi ghi video, Auto giữ cấu hình đầu phiên để tránh ngắt bản ghi. Video lưu tại Videos / BDuongStacks."/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Name="MapPage" Visibility="Collapsed">
+        <DockPanel Margin="0,0,0,12">
+          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+            <Button Click="AddMap" Content="+ Bộ mới" Margin="8,0,0,0"/><Button Click="Import" Content="Nhập" Margin="8,0,0,0"/><Button Click="Export" Content="Xuất" Margin="8,0,0,0"/><Button Click="RemoveMap" Content="Xóa bộ" Margin="8,0,0,0"/>
+          </StackPanel>
+          <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
+        </DockPanel>
+        <Border CornerRadius="12" BorderBrush="#345168" BorderThickness="1" Background="#101D2D">
+          <Viewbox Stretch="Uniform">
+            <Grid Width="800" Height="400">
+              <Grid.Background><DrawingBrush TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute">
+                <DrawingBrush.Drawing><GeometryDrawing Geometry="M0,0 H32 V32 H0Z"><GeometryDrawing.Pen><Pen Brush="#192F41" Thickness=".6"/></GeometryDrawing.Pen></GeometryDrawing></DrawingBrush.Drawing>
+              </DrawingBrush></Grid.Background>
+              <Path Data="M376 200 H424 M400 176 V224" Stroke="#648295" StrokeThickness="1"/>
+              <TextBlock Margin="20,16" Foreground="#82A4B8" FontSize="12" Text="BỐ CỤC XEM TRƯỚC    /    20 ∶ 9"/>
+              <local:Surface x:Name="Editor"/>
+            </Grid>
+          </Viewbox>
+        </Border>
+        <WrapPanel Margin="0,12">
+          <Button Click="Stick" Content="+ WASD"/><Button Click="Look" Content="+ Vùng nhìn" Margin="8,0"/><Button Click="TestMap" Name="TestButton" Content="Thử phím"/>
+          <Button Click="ResetMap" Margin="8,0" Content="Đặt lại"/>
+        </WrapPanel>
+        <TextBlock Name="MapTip" Style="{StaticResource Meta}" Text="Bấm vị trí rồi nhấn phím. Kéo để di chuyển, chuột phải để xóa. F5 / F6 / F7 gán chuột trái / phải / giữa."/>
+        <UniformGrid Columns="3" Margin="0,14,0,8">
+          <StackPanel Margin="0,0,16,0"><DockPanel><TextBlock Name="V0" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Độ nhạy X"/></DockPanel><Slider Name="S0" Margin="0,7,0,0" Minimum="0.1" Maximum="5" ValueChanged="Tune"/></StackPanel><StackPanel Margin="0,0,16,0"><DockPanel><TextBlock Name="V1" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Độ nhạy Y"/></DockPanel><Slider Name="S1" Margin="0,7,0,0" Minimum="0.1" Maximum="5" ValueChanged="Tune"/></StackPanel><StackPanel Margin="0,0,16,0"><DockPanel><TextBlock Name="V2" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Bán kính WASD"/></DockPanel><Slider Name="S2" Margin="0,7,0,0" Minimum="3" Maximum="30" ValueChanged="Tune"/></StackPanel>
+        </UniformGrid>
+      </StackPanel>
+      <StackPanel Visibility="Collapsed">
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="Chỉ số phiên chiếu"/>
+            <UniformGrid Columns="3">
+              <StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,12"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>
+            </UniformGrid>
+            <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="FPS hiển thị tính theo khung hình scrcpy dựng trên PC. Hình tĩnh có thể cho FPS thấp dù thiết bị hoạt động bình thường."/>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0"><StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="Nhật ký phiên"/>
+          <TextBox Name="Log" Background="Transparent" BorderThickness="0" Foreground="#BCD2E5" IsReadOnly="True" FontFamily="Consolas" FontSize="13" Height="176" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        </StackPanel></Border>
+      </StackPanel>
+      <StackPanel Visibility="Collapsed">
+        <Border Style="{StaticResource Card}"><StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="Kết nối lần đầu"/>
+          <TextBlock LineHeight="25" TextWrapping="Wrap">1. Trên Android, mở Thông tin điện thoại và chạm 7 lần vào Số bản dựng.&#10;2. Vào Tùy chọn nhà phát triển và bật Gỡ lỗi USB.&#10;3. Nối cáp dữ liệu, mở khóa và xác nhận máy tính bạn tin cậy.&#10;4. Chọn điện thoại trên trang Kết nối và bấm Bắt đầu chiếu.</TextBlock>
+          <TextBlock Style="{StaticResource Meta}" Margin="0,14,0,0" Text="Trên một số máy Xiaomi, điều khiển cần thêm Gỡ lỗi USB (Cài đặt bảo mật). Chỉ cấp quyền trên máy tính tin cậy. Có thể thu hồi quyền gỡ lỗi khi không dùng."/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="Phím tắt trong cửa sổ chiếu"/>
+          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Khóa hoặc thả chuột để điều khiển góc nhìn"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím trên hình điện thoại"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn phím và chỉ số"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Bật hoặc tắt toàn màn hình"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
+          <TextBlock Style="{StaticResource Meta}" Margin="0,15,0,0" Text="Nếu bộ phím tắt, hãy dùng điều khiển mặc định của scrcpy. Kiểm tra quy định của game trước khi dùng bàn phím và chuột."/>
+        </StackPanel></Border>
+      </StackPanel>
+    </Grid></ScrollViewer>
+    <Grid Grid.Row="2" Margin="0,17,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Name="Status" Margin="0,0,18,0" Style="{StaticResource Meta}" VerticalAlignment="Center" MaxHeight="60" TextTrimming="CharacterEllipsis"/>
+      <Button Grid.Column="1" Style="{StaticResource Action}" IsEnabled="False" Name="Start" Content="Bắt đầu chiếu" MinWidth="168" MinHeight="45" Click="Toggle"/>
+    </Grid>
+  </Grid>
+ </Grid>
+</Window>
