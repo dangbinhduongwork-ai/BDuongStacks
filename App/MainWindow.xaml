@@ -194,6 +194,13 @@
               <TextBlock Style="{StaticResource Heading}" Text="Đo hiệu năng" VerticalAlignment="Center"/>
             </DockPanel>
             <TextBlock Name="MeasureResult" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,7,0,5" Foreground="#B2F5E7" Text="Kết nối Android để đo FPS hiển thị và độ trễ đường truyền."/>
+            <TextBlock Name="FrameInfo" Style="{StaticResource Meta}" TextWrapping="Wrap" ToolTip="Thời gian từ IntendedVsync đến FrameCompleted của một cửa sổ Android. Nhiều game không cung cấp mẫu này."/>
+            <Viewbox Name="FrameChart" Stretch="Fill" Height="46" Margin="0,4,0,8" Visibility="Collapsed">
+              <Grid Width="600" Height="46" ClipToBounds="True">
+                <Line X2="600" Y1="44" Y2="44" Stroke="#405E7982"/>
+                <Polyline Name="FrameLine" StrokeThickness="1.5" Stroke="#91DCF9" StrokeLineJoin="Round"/>
+              </Grid>
+            </Viewbox>
             <CheckBox Name="CompareEffects" Click="MeasureSetting" Content="So sánh chuyển động giọt nước · 4 lượt × 8 giây"/>
             <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự mở cửa sổ đo khi cắm một điện thoại USB"/>
             <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="So sánh dùng cùng thanh công cụ, lần lượt tắt, bật, bật rồi tắt chuyển động. Giữ cùng một cảnh chuyển động. Chỉ đo luồng hiển thị trên PC."/>

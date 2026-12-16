@@ -16,6 +16,7 @@ public record Latency(int Count, double Median, double P95)
 public record Benchmark(string Model, string Texture, string Codec, int Cap, double Seconds,
     int Samples, double? MeanFps, int Skipped, Latency? Transport, bool? Finished = null)
 {
+    public Latency? Hwui { get; init; }
     public bool EnoughFrames => Seconds >= 13 && Samples >= 10 && MeanFps is >= 0 && !string.IsNullOrEmpty(Texture) && Texture != "—";
     public bool EnoughEchoes => Transport?.ValidProbe == true;
     public bool Completed => Finished != false && EnoughFrames && EnoughEchoes;

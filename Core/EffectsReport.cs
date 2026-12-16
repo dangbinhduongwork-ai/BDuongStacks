@@ -21,6 +21,7 @@ public record EffectPeriod(bool Motion, double Seconds, int Samples, double Fps,
 
 public record EffectsReport(string Model, string Texture, string Codec, int Cap, double Seconds, EffectPeriod[] Periods)
 {
+    public Latency? Hwui { get; init; }
     public bool SamplesComplete => Periods is [{ Motion: false }, { Motion: true }, { Motion: true }, { Motion: false }] &&
         Periods.All(p => p.Complete) && !string.IsNullOrWhiteSpace(Texture) && Cap > 0;
     public double Mean(bool enabled) => Periods.Where(p => p.Motion == enabled).Average(p => p.Fps);

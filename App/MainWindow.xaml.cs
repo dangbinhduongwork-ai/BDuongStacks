@@ -564,6 +564,9 @@ public partial class MainWindow : Window
         Editor.Map.CopyFrom(Layout.Read(Editor.Map.Export()));
         Nav.SelectedIndex = 3;
         for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));
+        if (PlotFrames([1, 2, 3])?.P95 != 3 || FrameLine.Points.Count != 3 || PlotFrames([]) != null ||
+            FrameChart.Visibility != Visibility.Collapsed) throw new InvalidOperationException("HWUI chart");
+        FrameInfo.Text = "";
         var preview = samples.Last().Value with { KeyTime = new(32, 0.025, 0.08), MouseTime = new(215, 4.7, 8.3), QueueTime = new(256, 0.09, 0.25) };
         if (!TimingCsv(preview).EndsWith("256,0.0900,0.2500,,,") || TimingCsv(preview).Split(',').Length != 12 ||
             !TimingText(preview).Contains("p95")) throw new InvalidOperationException("Timing report");

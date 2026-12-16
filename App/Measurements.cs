@@ -32,6 +32,8 @@ public partial class MainWindow
     void ShowLastResult()
     {
         MeasureButton.Content = MeasureLabel;
+        FrameChart.Visibility = Visibility.Collapsed;
+        FrameInfo.Text = "";
         MeasureResult.Text = Compare ? "Kết nối Android qua USB để so sánh chuyển động của thanh công cụ." :
             "Kết nối Android để đo FPS hiển thị và độ trễ đường truyền.";
         string path = Path.Combine(DataDirectory, Compare ? "last-effects.json" : "last-measurement.json");
@@ -39,8 +41,10 @@ public partial class MainWindow
         try
         {
             string json = File.ReadAllText(path);
-            string? result = Compare ? JsonSerializer.Deserialize<EffectsReport>(json)?.Summary() :
-                JsonSerializer.Deserialize<Benchmark>(json)?.Summary();
+            var effects = Compare ? JsonSerializer.Deserialize<EffectsReport>(json) : null;
+            var basic = Compare ? null : JsonSerializer.Deserialize<Benchmark>(json);
+            string? result = effects?.Summary() ?? basic?.Summary();
+            if ((effects?.Hwui ?? basic?.Hwui) is { } hwui) FrameInfo.Text = "Dựng giao diện Android · HWUI · " + hwui;
             if (result != null) MeasureResult.Text = $"Lần trước · {File.GetLastWriteTime(path):dd/MM HH:mm}\n{result}";
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
@@ -91,6 +95,8 @@ public partial class MainWindow
         measurement = cts;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;
         AutoMeasure.IsEnabled = CompareEffects.IsEnabled = false;
+        FrameChart.Visibility = Visibility.Collapsed;
+        FrameInfo.Text = "";
         MeasureButton.Content = "Dừng đo";
         Nav.SelectedIndex = 3;
         State.Text = "Đang đo";
@@ -101,11 +107,13 @@ public partial class MainWindow
         {
             if ((automatic || Compare) && !await Diagnostics.PhysicalPhone(d, cts.Token))
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
+            var baseline = await FrameStats.Read(d, cts.Token);
             bool complete;
             if (Compare && Glass.Motion)
             {
                 var report = await EffectsProbe.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
+                report = report with { Hwui = await ShowFrames(d, baseline, cts.Token) };
                 MeasureResult.Text = report.Summary();
                 complete = report.Completed;
                 StoreResult("attempt-effects.json", report);
@@ -116,6 +124,7 @@ public partial class MainWindow
                 if (Compare) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
                 var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
+                result = result with { Hwui = await ShowFrames(d, baseline, cts.Token) };
                 MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
                 complete = result.Completed;
                 StoreResult("attempt-measurement.json", result);
