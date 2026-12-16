@@ -18,3 +18,11 @@ Ghi model và phiên bản Android, không ghi định danh cá nhân. Tách USB
 | Dừng | Dừng bình thường, rút cáp, đóng ứng dụng, kiểm tra không để lại tiến trình phiên, không mất quyền điều khiển hay treo phím. |
 
 Khi so đối thủ phải giữ nguyên điện thoại, game, cảnh, cáp, màn hình PC, độ phân giải và codec. Dùng mẫu đo độc lập. Không dùng số FPS một mình để kết luận độ phản hồi.
+
+## Từ v0.9.0
+
+1. Mở ứng dụng kiểm tra đa điểm. Chọn Tap giữ trong Bộ phím, Ctrl + bấm thêm hai điểm. Giữ và thả phím, đổi lớp giữa chừng, thử lại với WASD. Alt + Tab trong lúc giữ, kiểm tra cả nhóm được nhả. Nếu thiếu chỗ cho cả nhóm thì không được kích hoạt một phần.
+2. Ghi hai lần chạm và một lần vuốt trên khung mẫu. Chạy thử khi không kết nối điện thoại. Kiểm tra vị trí, nhịp, tốc độ và khoảng nghỉ. Lưu, xuất và nhập JSON. Trong phiên chiếu, nhấn lại cùng phím, Esc hoặc chuyển cửa sổ khi đang vuốt. Mọi điểm của macro phải được nhả. Thử ngắt cáp. Không được chạy lại sau khi cắm.
+3. Mở Theo dõi, bật tự đo và so sánh hiệu ứng, cắm duy nhất một máy USB đã cấp quyền. Giữ cùng cảnh chuyển động đều và cửa sổ đo ở trước trong khoảng 35–40 giây. Không đổi kích thước, xoay hoặc đổi ứng dụng. Kiểm tra bốn lượt tắt, bật, bật, tắt. Windows tắt chuyển động sẽ chỉ đo 15 giây. Hủy giữa chừng và xác nhận báo cáo đủ mẫu trước đó vẫn còn.
+4. Xem last-effects.json ở thư mục dữ liệu người dùng. Ghi model, chiều ảnh, codec, trần, thời gian, số mẫu, FPS, khung bỏ và khứ hồi từng lượt. Kiểm tra Visible và Assessment trong ứng dụng. Đo lại cùng cảnh nếu có cảnh báo hoặc chênh lệch lớn. Tách thử nghiệm tải GPU nền. Không coi FPS scrcpy là FPS nội bộ của game.
+5. Để ước tính độ trễ từ lúc gửi đến lúc hình đổi màu, dùng Ctrl + Shift + L trong phiên chiếu khi cửa sổ có focus rồi thao tác thủ công. Phép đo tự động không gửi chạm. Khi cần độ trễ từ phím vật lý, dùng camera theo bảng trên.

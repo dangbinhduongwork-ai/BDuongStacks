@@ -6,6 +6,29 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.9.0 · Một phím nhiều điểm chạm và macro
+
+- **Chạm đồng thời**. Trong **Bộ phím** hoặc khi chỉnh bằng **F2**, chọn điểm chạm ở chế độ giữ. Giữ **Ctrl** rồi bấm từng vị trí mới hoặc mở chuột phải → **+ Điểm cùng phím**. Giữ phím để chạm cả nhóm, thả để nhả. Tối đa 10 điểm đồng thời tính cả cần ảo và các thao tác khác. Nếu thiếu chỗ, cả nhóm sẽ được bỏ qua. Đổi phím hoặc xóa từng điểm để tách nhóm.
+- **Chạm lần lượt**. Chọn **Macro → Ghi thao tác**, bấm hoặc kéo trên khung mẫu, chọn **Dừng ghi** rồi **Thử**. Đặt số lượt, thời gian nghỉ và tốc độ, chọn **Lưu macro** rồi nhấn phím muốn gán. Kéo nhãn chỉ thay đổi vị trí hiển thị. Chuột phải → **Sửa / ghi macro** để đổi thao tác. Trong phiên chiếu, nhấn phím đã gán để chạy, nhấn lại để dừng. **Esc** dừng các macro. Mất focus sẽ nhả mọi điểm.
+- **So sánh giọt nước**. Bật tùy chọn ở **Theo dõi** để đo 4 lượt khi cắm một điện thoại USB đã cấp quyền. [Cách đọc FPS và độ trễ](#đo-trên-điện-thoại).
+
+![Trình chỉnh macro trên khung mẫu](docs/images/macro.png)
+
+### Viết kịch bản
+
+Chọn **Ví dụ** hoặc nhập từng dòng. Tọa độ tính bằng phần trăm chiều rộng và chiều cao từ góc trên bên trái. Dùng dấu chấm cho phần thập phân. Thời gian tính bằng mili giây. Ví dụ sau chạm giữ 80 ms, nghỉ 250 ms rồi vuốt trong 420 ms.
+
+~~~text
+tap 24 62 80
+wait 250
+swipe 48 70 78 32 420
+~~~
+
+- `tap x y [thời_gian_giữ]` giữ 24–5.000 ms, mặc định 48 ms. `wait ms` chờ tối đa 5.000 ms trước thao tác kế tiếp. `swipe x1 y1 x2 y2 ms` vuốt trong 40–5.000 ms. Dùng `#` để ghi chú.
+- Mỗi macro có 1–32 thao tác, 1–10 lượt, tốc độ 0,5–2×, nghỉ giữa lượt 0–5.000 ms. Tổng thời gian dự kiến tối đa 60 giây. Thời gian thực còn tùy nhịp xử lý. Chỉ dùng trong ứng dụng cho phép.
+- Thiết kế tham khảo cách ghi thao tác, gán phím và điều chỉnh nhịp của [Macro Manager](https://support.bluestacks.com/hc/en-us/articles/360056012412-How-to-record-and-manage-macros-using-the-Macro-manager-on-BlueStacks-5) và [Scripts của BlueStacks 5](https://support.bluestacks.com/hc/en-us/articles/360060081652-How-to-use-Scripts-on-BlueStacks-5). BDuongStacks dùng định dạng riêng. Ghi và thử chỉ diễn ra trong khung mẫu. Không ghi phím toàn hệ thống. Với mục Script từ CFG, chọn **Xem và tạo macro**, kiểm tra lệnh và đơn vị, sửa dòng báo lỗi rồi lưu và xác nhận bộ phím. Không tự kích hoạt kịch bản nhập vào.
+- Xuất JSON để sao lưu trước khi quay lại phiên bản cũ. Các bản trước v0.9.0 chưa hỗ trợ công cụ Macro.
+
 ## v0.8.2 · Nút giọt nước trong suốt
 
 Rê chuột qua các nút gần nhau trong bộ phím và thanh công cụ khi chiếu để thấy giọt nước chuyển theo chiều ngang, dọc hoặc chéo. Nút sáng theo điểm con trỏ đi vào, lún nhẹ khi nhấn rồi trở về vị trí cũ khi nhả. Vùng bấm giữ nguyên. Windows có thể tắt chuyển động trong phần Trợ năng.
@@ -72,7 +95,9 @@ v0.1.0–v0.3.0 chưa có nút này. Hãy tải một lần từ [GitHub Release
 
 ![Đo hiệu năng](docs/images/diagnostics.png)
 
-- **Theo dõi → Đo 15 giây** mở cửa sổ scrcpy chỉ đọc. Chọn **Tự mở cửa sổ đo** để tự chạy một lần mỗi khi cắm một máy USB đã cấp quyền trong lúc BDuongStacks mở. Mặc định tắt với tài khoản Windows mới vì màn hình điện thoại sẽ hiện trên PC. Có thể dừng giữa chừng. Không tự ghi video, phát tiếng, đánh thức máy hay mô phỏng bấm phím.
+- **Theo dõi → So sánh chuyển động giọt nước → Đo 4 lượt** mở một luồng chỉ đọc, dùng cùng thanh công cụ, cùng độ phân giải và codec. Mỗi lượt dài khoảng 8 giây theo thứ tự tắt, bật, bật, tắt. Giữ cửa sổ chiếu ở phía trước, giữ nguyên kích thước và cùng cảnh chuyển động trên điện thoại khoảng 35–40 giây. Đừng xoay máy hoặc đổi ứng dụng. Nếu Windows tắt chuyển động, BDuongStacks chuyển sang đo 15 giây.
+- Đọc chênh lệch FPS trung bình khi bật trừ khi tắt cùng các khung bị bỏ, trung vị và p95 khứ hồi ADB từng lượt. Số âm là mức giảm quan sát được. Đo lại nếu cảnh quá tĩnh, đầu vào thay đổi, cửa sổ mất focus hoặc hai cặp cho kết quả khác nhau. So sánh chỉ xét chuyển động của thanh công cụ trên PC. Không thể suy ra FPS nội bộ của game hay chi phí toàn bộ lớp kính. Báo cáo đủ mẫu lưu ở %LOCALAPPDATA%/BDuongStacks/last-effects.json.
+- Bỏ chọn so sánh rồi chọn **Theo dõi → Đo 15 giây** để mở cửa sổ scrcpy chỉ đọc. Chọn **Tự mở cửa sổ đo** để tự chạy một lần mỗi khi cắm một máy USB đã cấp quyền trong lúc BDuongStacks mở. Mặc định tắt với tài khoản Windows mới vì màn hình điện thoại sẽ hiện trên PC. Có thể dừng giữa chừng. Không tự ghi video, phát tiếng, đánh thức máy hay mô phỏng bấm phím.
 - Giữ cảnh chuyển động khi đo. Kết quả gồm model, thời gian, cạnh ảnh, codec, trần và FPS hiển thị trung bình, số khung bỏ, trung vị và p95 khứ hồi ADB. Phiên đủ mẫu gần nhất lưu ở %LOCALAPPDATA%/BDuongStacks/last-measurement.json. Khứ hồi là thời gian truyền gói đi và về, chưa tính thời gian xử lý game hay dựng hình.
 - **Ước tính bấm đến phản hồi** trong phiên chiếu thường có bộ phím. Mở khóa chuột. Trỏ vào một điểm tĩnh trên nút sẽ đổi màu, cách thanh trên ít nhất 64 đơn vị, nhấn **Ctrl + Shift + L**, đợi Sẵn sàng rồi bấm. Đọc HUD và nhật ký Theo dõi. Esc hủy. Công cụ chỉ đọc một điểm màu trong vùng chiếu khi có focus, không lưu ảnh. Đổi màu do hiệu ứng khác có thể làm sai số. Mốc đầu là lúc gửi chạm. Mốc cuối là lúc Windows đọc thấy thay đổi. Đo cả phím vật lý lẫn màn hình cần camera tốc độ cao.
 
@@ -101,7 +126,7 @@ Hai chế độ scrcpy dùng trực tiếp cửa sổ video. Các phím tắt d�
 - Ctrl + Shift + Q chuyển bộ phím. Menu ••• có đổi tên, nhân bản, đặt lại và xóa. F3 ẩn nhãn và HUD, F11 toàn màn hình. Esc thả chuột, thoát toàn màn hình hoặc gửi Quay lại tùy trạng thái. Nếu tắt tùy chọn bộ phím, dùng [phím tắt scrcpy](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/shortcuts.md).
 - Chỉnh độ rõ từng bộ phím ở cuối bảng. Dùng **Thử phím** để xem các điểm chạm trên nền mẫu. Chế độ này không gửi thao tác tới điện thoại.
 - Có thể thử phím khi chưa cắm máy. Thiết bị mới kế thừa mẫu offline lần đầu. Cấu hình lưu trong %LOCALAPPDATA%/BDuongStacks/profiles theo mã băm của định danh ADB. USB và Wi-Fi có thể tạo hai hồ sơ khác nhau.
-- Xuất JSON BDuongStacks để sao lưu. Nhập được một phần QtScrcpy JSON và BlueStacks CFG dạng JSON. Chuyển các nút chạm, chạm lặp, D-pad và vùng nhìn tương thích của bố cục được chọn. Với QtScrcpy có thêm KMT_CLICK_MULTI, KMT_DRAG và switchKey tương thích. Tốc độ kéo và bán kính cần là giá trị quy đổi gần đúng. Kiểm tra lại độ nhạy và vị trí sau khi nhập. Không chạy script.
+- Xuất JSON BDuongStacks để sao lưu. Nhập được một phần QtScrcpy JSON và BlueStacks CFG dạng JSON. Chuyển các nút chạm, chạm lặp, D-pad và vùng nhìn tương thích của bố cục được chọn. Với QtScrcpy có thêm KMT_CLICK_MULTI, KMT_DRAG và switchKey tương thích. Tốc độ kéo và bán kính cần là giá trị quy đổi gần đúng. Kiểm tra lại độ nhạy và vị trí sau khi nhập. Cần duyệt và lưu riêng để chuyển Script tương thích thành macro.
 - Tôn trọng điều khoản của game. Không có cam kết về phân phòng hay trạng thái tài khoản.
 
 ### Bảng điều khiển
@@ -117,9 +142,10 @@ Hai chế độ scrcpy dùng trực tiếp cửa sổ video. Các phím tắt d�
 | Thu phóng, Xoay | Chạm hai ngón hoặc kéo nửa vòng theo chiều đã chọn. |
 | Kéo giữ | Chọn Đặt điểm đích rồi bấm trên hình. Giữ phím để kéo, nhả để kết thúc. |
 | Chuỗi chạm | Chọn + Điểm, bấm vị trí mới, chỉnh thời gian chờ từng bước. Tối đa 20 điểm, chờ tối đa 5 giây mỗi bước. |
+| Macro | Ghi trên khung mẫu, thử và chỉnh lệnh chạm, chờ và vuốt. Bấm lại phím để dừng. |
 | Cuộn cạnh | Giữ phím rồi đưa con trỏ về mép màn hình để kéo theo hướng ngược lại. |
 
-Khi mở khóa chuột, con lăn chưa gán thực hiện vuốt dọc tại con trỏ. Các công cụ dựa trên con trỏ cần mở khóa chuột. Phiên bản này không giả lập cảm biến nghiêng, không chạy script hoặc hỗ trợ tay cầm. Bảng phím tham khảo [Controls Editor của BlueStacks](https://support.bluestacks.com/hc/en-us/articles/360058928871-How-to-create-and-edit-controls-in-BlueStacks-5). Thiết kế, biểu tượng và hành vi cảm ứng được triển khai riêng.
+Khi mở khóa chuột, con lăn chưa gán thực hiện vuốt dọc tại con trỏ. Các công cụ dựa trên con trỏ cần mở khóa chuột. Phiên bản này chưa hỗ trợ cảm biến nghiêng và tay cầm. Bảng phím tham khảo [Controls Editor của BlueStacks](https://support.bluestacks.com/hc/en-us/articles/360058928871-How-to-create-and-edit-controls-in-BlueStacks-5). Thiết kế, biểu tượng và hành vi cảm ứng được triển khai riêng.
 
 ## Hiệu năng và giới hạn
 
