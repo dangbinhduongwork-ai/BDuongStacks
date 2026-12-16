@@ -20,6 +20,7 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
     public bool PhysicalUsb { get; init; }
     public FramePacing? Pacing { get; init; }
     public Latency? Hwui { get; init; }
+    public PcLoad? Pc { get; init; }
     public int? P10Fps { get; init; }
     public string? Decoder { get; init; }
     public bool EnoughFrames => Seconds >= 13 && Samples >= 10 && MeanFps is >= 0 && !string.IsNullOrEmpty(Texture) && Texture != "—";
@@ -47,6 +48,7 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
         string fps = MeanFps.HasValue ? $"{MeanFps:0.#} FPS · bỏ {Skipped} khung" : "Chưa đo được FPS";
         if (P10Fps != null) fps += $" · p10 {P10Fps} FPS";
         if (!string.IsNullOrEmpty(Decoder)) fps += " · " + Decoder;
+        if (Pc != null) fps += "\n" + Pc.Summary();
         string latency = Transport?.ToString() ?? "không có dữ liệu";
         string state = Completed ? "" : !EnoughFrames ? "Chưa đủ mẫu FPS · " : !EnoughEchoes ? "Thiếu mẫu khứ hồi ADB · " : "Đã ngắt · ";
         return $"{state}{Model} · {Seconds:0.#} giây · {Texture} · {Codec.ToUpperInvariant()} · trần {Cap} FPS\n" +

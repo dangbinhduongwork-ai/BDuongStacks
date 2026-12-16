@@ -5,6 +5,7 @@ namespace BDuong;
 public record EffectPeriod(bool Motion, double Seconds, int Samples, double Fps, int Skipped,
     Latency? Rtt, int Animations, bool Visible)
 {
+    public PcLoad? Pc { get; init; }
     public static EffectPeriod From(bool motion, double seconds, IEnumerable<Sample> samples, Latency? rtt, int animations, bool visible)
     {
         var values = samples.ToArray();
@@ -57,7 +58,7 @@ public record EffectsReport(string Model, string Texture, string Codec, int Cap,
     {
         if (!SamplesComplete) return Assessment();
         string head = $"{Model} · {Texture} · {Codec.ToUpperInvariant()} · trần {Cap} FPS · {Seconds:0.#} giây";
-        var lines = Periods.Select((p, i) => $"{i + 1}. {(p.Motion ? "Bật" : "Tắt")} · {p.Fps:0.#} FPS · bỏ {p.Skipped} · RTT {p.Rtt!.Median:0.00} ms · p95 {p.Rtt.P95:0.00} ms");
+        var lines = Periods.Select((p, i) => $"{i + 1}. {(p.Motion ? "Bật" : "Tắt")} · {p.Fps:0.#} FPS · bỏ {p.Skipped} · RTT {p.Rtt!.Median:0.00} ms · p95 {p.Rtt.P95:0.00} ms" + (p.Pc == null ? "" : $" · {p.Pc.Summary()}"));
         string delta = Completed ? $"Bật trừ tắt {Mean(true) - Mean(false):+0.0;-0.0;0.0} FPS · " : "";
         return head + "\n" + string.Join("\n", lines) + "\n" + delta + Assessment();
     }

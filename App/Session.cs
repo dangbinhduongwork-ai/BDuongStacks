@@ -8,9 +8,9 @@ using System.Windows.Threading;
 namespace BDuongStacks;
 
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
-    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null);
+    Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null);
 
-internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report)
+internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly CancellationTokenSource lifetime = new();
@@ -146,16 +146,18 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".mkv");
         }
         using var p = Android.Start("scrcpy", plan.Arguments(device.Serial, o, path));
+        await using var pc = new PcSampler(p.Id);
         video = p;
         tw = th = 0; size = decoder = lastError = "";
         bool visible = false, warned = false;
         var watch = Stopwatch.StartNew();
         var policy = new MonitorPolicy();
         Sample? latest = null;
+        Latency? latestUsb = null;
         void Publish()
         {
             report(new(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
-                link?.QueueDelay.Snapshot(), responseTimes.Snapshot()));
+                link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb));
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
         void Line(object sender, DataReceivedEventArgs e)
@@ -232,6 +234,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         Task<string>? battery = null;
         var readFocus = TimeSpan.Zero;
         Task<string>? focus = null;
+        Task<Latency?>? echo = null;
+        var nextProbe = TimeSpan.FromSeconds(3);
         using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
         {
@@ -269,6 +273,17 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 if (overlay?.TrackPackage == true && focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
+                bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
+                if (!checkUsb) latestUsb = null;
+                if (echo is { IsCompleted: true })
+                {
+                    latestUsb = checkUsb && echo.IsCompletedSuccessfully ? echo.Result : null;
+                    _ = echo.Exception;
+                    echo = null;
+                    nextProbe = watch.Elapsed + TimeSpan.FromSeconds(30);
+                }
+                if (visible && checkUsb && echo == null && watch.Elapsed >= nextProbe && overlay?.Busy != true)
+                    echo = Diagnostics.Echo(device.Serial, poll.Token);
                 if (battery is { IsCompleted: true })
                 {
                     if (battery.IsCompletedSuccessfully) temp = Phone.Temperature(battery.Result);
@@ -287,6 +302,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         {
             poll.Cancel();
             Detach();
+            if (echo != null) await ((Task)echo).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             if (focus != null) await ((Task)focus).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             await Android.Stop(p);
             await p.WaitForExitAsync();

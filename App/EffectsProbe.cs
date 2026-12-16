@@ -107,6 +107,7 @@ internal sealed class EffectsProbe : Window
         var time = Stopwatch.StartNew();
         using var process = Android.Start("scrcpy", [..args, "--no-control", "--no-power-on", "--time-limit=39",
             "--window-title=BDuongStacks · So sánh giọt nước · Giữ cùng cảnh chuyển động"]);
+        await using var pc = new PcSampler(process.Id);
         var samples = new ConcurrentQueue<(double, Sample)>();
         var textures = new ConcurrentQueue<string>();
         void Read(object sender, DataReceivedEventArgs e)
@@ -137,7 +138,8 @@ internal sealed class EffectsProbe : Window
             var begin = time.Elapsed;
             foreach (bool enabled in new[] { false, true, true, false })
             {
-                periods.Add(await test.Measure(periods.Count + 1, enabled, device.Serial, time, samples, token));
+                var phase = await test.Measure(periods.Count + 1, enabled, device.Serial, time, samples, token);
+                periods.Add(phase with { Pc = pc.Mean(5) });
                 if (process.HasExited || textures.Any(t => t != texture))
                     throw new IOException("Phiên chiếu kết thúc hoặc thay đổi độ phân giải giữa các lượt.");
             }

@@ -43,19 +43,24 @@ internal static class Program
         var prefs = new Preferences { Options = new() { Audio = false } };
         var done = new TaskCompletionSource<bool>();
         var timed = new TaskCompletionSource<bool>();
+        var resourceProbe = new TaskCompletionSource<Live>();
         var session = new Session(device, phone, prefs, () => { }, Console.WriteLine, l =>
         {
             Console.WriteLine($"{l.Size} {l.Stats} {l.Decoder}");
             if (l is { KeyTime.Count: > 0, MouseTime.Count: > 0, QueueTime.Count: > 0, ResponseTime: null })
                 timed.TrySetResult(true);
             if (l.Stats?.Rendered > 0 && l.Size == "480 × 240" && l.Plan.Fps == 120) done.TrySetResult(true);
-        });
+            if (l is { Pc.Cpu: >= 0 and <= 100, Usb.ValidProbe: true }) resourceProbe.TrySetResult(l);
+        }, () => true);
         var run = session.Run();
         try
         {
             await Task.WhenAny(run, done.Task).WaitAsync(TimeSpan.FromSeconds(15));
             if (run.IsCompleted) await run;
             if (!done.Task.IsCompleted) throw new Exception("No decoded frames");
+            var loads = await resourceProbe.Task.WaitAsync(TimeSpan.FromSeconds(12));
+            if (loads.Pc?.Gpu is < 0 or > 100) throw new Exception("Invalid GPU counter");
+            Console.WriteLine("PASS · background CPU, optional GPU and idle USB echo · " + loads.Pc?.Summary());
             var overlay = Application.Current.Windows.OfType<Overlay>().Single();
             var children = ((Grid)overlay.Content).Children;
             var surface = children.OfType<Surface>().Single();
@@ -387,7 +392,7 @@ internal static class Program
                 throw new Exception("Encoder discovery or foreground detection failed");
             Console.WriteLine("PASS · scoped encoder listing and Android foreground package");
             var diagnostic = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true }, default);
-            if (!diagnostic.Completed || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
+            if (!diagnostic.Completed || diagnostic.Pc is not { Samples: >= 3 } || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
                 diagnostic.P10Fps == null || string.IsNullOrWhiteSpace(diagnostic.Decoder) ||
                 diagnostic.Texture != "480x240" || !File.ReadAllText(Android.Tool("bridge.log")).Contains("control=false"))
                 throw new Exception("Read-only benchmark failed · " + diagnostic.Summary());
@@ -396,7 +401,7 @@ internal static class Program
             {
                 var before = File.ReadAllLines(Android.Tool("packet.log")).Length;
                 var effect = await EffectsProbe.Run(device, phone, prefs.Options, default);
-                if (!effect.SamplesComplete || effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
+                if (effect.Periods.Any(p => p.Pc == null) || !effect.SamplesComplete || effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
                     File.ReadAllLines(Android.Tool("packet.log")).Length != before)
                     throw new Exception("Read-only comparison failed " + string.Join(", ", effect.Periods.Select(p => $"{p.Samples}/{p.Rtt?.Count}/{p.Animations}")));
                 Console.WriteLine("PASS · four read-only phases with the actual toolbar, no touch packets");

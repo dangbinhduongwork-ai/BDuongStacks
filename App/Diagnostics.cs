@@ -80,6 +80,7 @@ internal static class Diagnostics
         limit.CancelAfter(TimeSpan.FromSeconds(40));
         using var video = Android.Start("scrcpy", [..args, "--no-control", "--no-power-on", "--time-limit=15",
             "--window-title=BDuongStacks · Đo FPS trong 15 giây"]);
+        await using var pc = new PcSampler(video.Id);
         var watch = Stopwatch.StartNew();
         var streaming = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var records = new System.Collections.Concurrent.ConcurrentQueue<(TimeSpan At, string Line)>();
@@ -116,6 +117,7 @@ internal static class Diagnostics
             return Benchmark.From(device, plan, size, watch.Elapsed - started,
                 samples, await roundTrip.ConfigureAwait(false), video.ExitCode == 0 && sizes.Length > 0) with
             {
+                Pc = pc.Mean(Math.Max(0, (watch.Elapsed - started).TotalSeconds - 1)),
                 Decoder = lines.LastOrDefault(s => s.Contains("Video decoding:"))?.Split(':').Last().Trim()
             };
         }

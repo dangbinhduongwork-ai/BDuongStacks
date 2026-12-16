@@ -60,7 +60,7 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
     {
         var b = Baseline;
         static string Row(Benchmark v) =>
-            $"{v.Codec.ToUpperInvariant()} · {v.Decoder ?? "chưa rõ giải mã"} · {v.MeanFps:0.#} FPS · p10 {v.P10Fps} · bỏ {v.Skipped} · ADB p95 {v.Transport!.P95:0.00} ms";
+            $"{v.Codec.ToUpperInvariant()} · {v.Decoder ?? "chưa rõ giải mã"} · {v.MeanFps:0.#} FPS · p10 {v.P10Fps} · bỏ {v.Skipped} · ADB p95 {v.Transport!.P95:0.00} ms" + (v.Pc == null ? "" : $" · {v.Pc.Summary()}");
         var rows = Alternatives.Select(t => Comparable(t) ? Row(t.Video!) : $"{t.Codec.ToUpperInvariant()} · chưa đủ mẫu cùng cấu hình");
         string result = $"{Captured.LocalDateTime:dd/MM HH:mm} · {b.Model} · {Device.Hz} Hz · {b.Texture} · {Tested.Mbps} Mbps · trần {b.Cap} FPS";
         if (EndC > 0) result += $" · pin {Device.BatteryC:0.#} → {EndC:0.#} °C";
