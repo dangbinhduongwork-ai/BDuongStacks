@@ -454,4 +454,21 @@ Check(!(macro with { Repeat=11 }).Valid() && !(macro with { Speed=double.NaN }).
     !(macro with { Repeat=10, Steps=[new(.1,.1,5000,5000)], Speed=.5 }).Valid(),"macro budgets");
 Invalid("""{"Nodes":[{"Key":"Q","Kind":"Macro","X":0,"Y":0}]}""");
 Invalid("""{"Nodes":[{"Key":"Q","Kind":"Tap","X":0,"Y":0,"Macro":{"Name":"A","Steps":[null]}}]}""");
+EffectPeriod Period(bool on, int fps=109, int skip=1) => EffectPeriod.From(on,8,
+    Enumerable.Repeat(new Sample(fps, skip),6),new Latency(31,1.1,2.2),on?22:0,true);
+var report = new EffectsReport("Android","1920x864","h264",120,32,
+    [Period(false),Period(true),Period(true),Period(false)]);
+Check(report.Completed && report.Assessment().Contains("Chưa thấy") && report.Mean(true)==109,"ABBA neutral");
+var lower = report with {Periods=[Period(false),Period(true,101,9),Period(true,103,7),Period(false)]};
+Check(lower.Assessment().Contains("thấp hơn") && lower.Summary().Contains("-7"),"ABBA lower displayed rate for both pairs");
+var uneven = report with {Periods=[Period(false),Period(true,75),Period(true,84),Period(false)]};
+Check(uneven.Assessment().Contains("đầu vào"),"avoid unequal source inference");
+Check((report with {Periods=[Period(false,2),Period(true),Period(true),Period(false)]}).Assessment().Contains("Cảnh"),"skip static content");
+Check(!(report with {Periods=[Period(false),Period(true) with {Rtt=null},Period(true),Period(false)]}).Completed,"require all echoes");
+Check(!(report with {Periods=[Period(false),Period(true) with {Animations=1},Period(true),Period(false)]}).Completed,"require actual animation workload");
+Check(!(report with {Periods=[Period(true),Period(false),Period(true),Period(false)]}).Completed,"reject invalid order");
+Check((report with {Periods=[Period(false),Period(true) with {Visible=false},Period(true),Period(false)]}).Assessment().Contains("Cửa sổ"),"do not infer while minimized");
+Check(System.Text.Json.JsonSerializer.Deserialize<EffectsReport>(System.Text.Json.JsonSerializer.Serialize(report))!.Completed,"effects report roundtrip");
+Check(!(Period(true) with {Rtt=new Latency(31,4,2)}).Complete,"reject invalid RTT percentiles");
+Check(!(Period(true) with {Fps=double.PositiveInfinity}).Complete,"reject nonfinite FPS");
 Console.WriteLine($"PASS · {checks} assertions");

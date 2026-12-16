@@ -1,0 +1,54 @@
+using System.Text.Json.Serialization;
+
+namespace BDuong;
+
+public record EffectPeriod(bool Motion, double Seconds, int Samples, double Fps, int Skipped,
+    Latency? Rtt, int Animations, bool Visible)
+{
+    public static EffectPeriod From(bool motion, double seconds, IEnumerable<Sample> samples, Latency? rtt, int animations, bool visible)
+    {
+        var values = samples.ToArray();
+        return new(motion, seconds, values.Length, values.Length == 0 ? 0 : values.Average(s => s.Rendered),
+            values.Sum(s => s.Skipped), rtt, animations, visible);
+    }
+
+    [JsonIgnore] public double InputRate => Fps + Skipped / (double)Math.Max(Samples, 1);
+    [JsonIgnore] public bool Complete => Seconds is >= 7.9 and <= 9 && Samples is >= 5 and <= 7 &&
+        double.IsFinite(Fps) && Fps >= 0 && Skipped >= 0 && Rtt is { Count: 31, Median: >= 0 } &&
+        double.IsFinite(Rtt.P95) && Rtt.P95 >= Rtt.Median &&
+        (Motion ? Animations >= 12 : Animations == 0);
+}
+
+public record EffectsReport(string Model, string Texture, string Codec, int Cap, double Seconds, EffectPeriod[] Periods)
+{
+    public bool Completed => Periods is [{ Motion: false }, { Motion: true }, { Motion: true }, { Motion: false }] &&
+        Periods.All(p => p.Complete) && !string.IsNullOrWhiteSpace(Texture) && Cap > 0;
+    public double Mean(bool enabled) => Periods.Where(p => p.Motion == enabled).Average(p => p.Fps);
+    public string Assessment()
+    {
+        if (!Completed) return "Chưa đủ mẫu FPS, khứ hồi hoặc chuyển động để so sánh.";
+        if (Periods.Any(p => !p.Visible)) return "Cửa sổ đo bị che, thu nhỏ hoặc đổi kích thước. Cần đo lại.";
+        double baseline = Mean(false);
+        if (Periods.Any(p => p.InputRate < Math.Max(10, Cap * .35)))
+            return "Cảnh ít thay đổi hoặc nguồn có FPS thấp. Chưa thể đánh giá hiệu ứng.";
+        double input = Periods.Average(p => p.InputRate);
+        if (Periods.Max(p => p.InputRate) - Periods.Min(p => p.InputRate) > Math.Max(3, input * .08))
+            return "Tốc độ khung hình đầu vào thay đổi nhiều. Cần đo lại cùng một cảnh.";
+        double margin = Math.Max(2, baseline * .03);
+        double first = Periods[1].Fps - Periods[0].Fps;
+        double second = Periods[2].Fps - Periods[3].Fps;
+        if (first < -margin && second < -margin)
+            return "FPS hiển thị thấp hơn khi bật ở cả hai cặp. Đo lại để xác nhận.";
+        return Math.Abs(first) <= margin && Math.Abs(second) <= margin
+            ? "Chưa thấy chênh lệch rõ trong lần đo này."
+            : "Hai cặp chưa cho thấy mức giảm nhất quán. Nên đo lại.";
+    }
+
+    public string Summary()
+    {
+        if (!Completed) return "Chưa đủ dữ liệu so sánh. Giữ video chuyển động và đo lại.";
+        string head = $"{Model} · {Texture} · {Codec.ToUpperInvariant()} · trần {Cap} FPS · {Seconds:0.#} giây";
+        var lines = Periods.Select((p,i) => $"{i+1}. {(p.Motion ? "Bật" : "Tắt")} · {p.Fps:0.#} FPS · bỏ {p.Skipped} · RTT {p.Rtt!.Median:0.00} ms · p95 {p.Rtt.P95:0.00} ms");
+        return head + "\n" + string.Join("\n", lines) + $"\nBật trừ tắt {Mean(true)-Mean(false):+0.0;-0.0;0.0} FPS · " + Assessment();
+    }
+}
