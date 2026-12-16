@@ -147,7 +147,7 @@ internal partial class Overlay : Window
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden ? "" : metrics + (surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
+            hidden ? "" : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
     }
 
@@ -199,7 +199,7 @@ internal partial class Overlay : Window
             case Key.Escape:
                 if (surface.Editing) ClosePanel(false);
                 else if (surface.Typing) ToggleTyping();
-                else if (surface.Locked) surface.ToggleLook();
+                else if (surface.Locked || surface.Suspended) surface.ToggleLook();
                 else if (fullscreen) Full();
                 else if (HasInputFocus) link.Queue(ControlMessages.Press(4));
                 break;

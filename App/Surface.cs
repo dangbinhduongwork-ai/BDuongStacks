@@ -72,6 +72,7 @@ internal sealed partial class Surface : Canvas
         LostMouseCapture += (_, _) =>
         {
             dragging = direct = false;
+            if (zoneStart != null) { choosingZone = false; zoneStart = null; zoneDraft = null; Redraw(); }
             pointer = null;
             Engine.Up("direct");
             if (!Editing && !Locked)
@@ -110,6 +111,7 @@ internal sealed partial class Surface : Canvas
     }
     public void Release()
     {
+        suspending.Clear(); choosingZone = false; zoneStart = null; zoneDraft = null;
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation(); Engine.Release(); held.Clear();
         if (Locked) { Locked = false; LockChanged?.Invoke(); }
@@ -119,6 +121,7 @@ internal sealed partial class Surface : Canvas
     {
         if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
+        if (Suspended) { suspending.Clear(); Redraw(); return; }
         ReleaseWithoutLock(); Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
     void ReleaseWithoutLock() { Engine.Release(); held.Clear(); StopAnimation(); }
@@ -178,6 +181,8 @@ internal sealed partial class Surface : Canvas
         if (!Editing && !IsKeyboardFocused) return;
         if (Editing)
         {
+            if (choosingZone && e.ChangedButton == MouseButton.Left)
+            { if (CaptureMouse()) { zoneStart = pos; zoneDraft = new Rect(pos, pos); } return; }
             if (e.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
             { Assign(MouseName(e.ChangedButton)); return; }
             if (picking)
@@ -220,6 +225,8 @@ internal sealed partial class Surface : Canvas
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var p = e.GetPosition(this);
+        if (Editing && choosingZone && zoneStart is Point from)
+        { zoneDraft = new Rect(from, new Point(Math.Clamp(p.X, 0, ActualWidth), Math.Clamp(p.Y, 0, ActualHeight))); Redraw(); return; }
         if (Editing && dragging && Selected is { } n)
         {
             Map.Nodes[selected] = n with { X = Math.Clamp((p.X - offset.X) / ActualWidth, .01, .99), Y = Math.Clamp((p.Y - offset.Y) / ActualHeight, .01, .99) };
@@ -234,6 +241,7 @@ internal sealed partial class Surface : Canvas
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {
         e.Handled = true;
+        if (Editing && zoneStart != null && e.ChangedButton == MouseButton.Left) FinishZone();
         if (Editing && dragging) { dragging = false; Change(); SelectionChanged?.Invoke(); }
         if (!Editing)
         {
@@ -339,7 +347,7 @@ internal sealed partial class Surface : Canvas
         if (e.Key is Key.System or Key.Tab or Key.Escape or Key.F1 or Key.F11 ||
             e.Key is Key.F2 or Key.F3 && (Editing || !Map.GameFunctions)) return;
         e.Handled = true; if (e.IsRepeat) return;
-        if (!Editing) { Handle(KeyName(e.Key), true); return; }
+        if (!Editing) { if (!SuspendLook(e.Key, true)) Handle(KeyName(e.Key), true); return; }
         if (e.Key is Key.LeftCtrl or Key.RightCtrl) return;
         if (Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
@@ -360,5 +368,5 @@ internal sealed partial class Surface : Canvas
         { Note?.Invoke("Đoạn nhập quá dài. Hãy chia nhỏ nội dung."); return; }
         Control?.Invoke(ControlMessages.Text(e.Text));
     }
-    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing) Handle(KeyName(e.Key), false); }
+    protected override void OnKeyUp(KeyEventArgs e) { if (!Editing && !SuspendLook(e.Key, false)) Handle(KeyName(e.Key), false); }
 }

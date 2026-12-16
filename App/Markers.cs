@@ -27,6 +27,7 @@ internal sealed partial class Surface
     protected override void OnRender(DrawingContext g)
     {
         base.OnRender(g);
+        DrawZone(g); DrawCross(g);
         if (Preview && !Editing)
         {
             foreach (var c in indicators.Values)
