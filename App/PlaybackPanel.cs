@@ -14,6 +14,9 @@ public partial class MainWindow
             Value(v.Usb?.Median), Value(v.Usb?.P95), Value(v.UsbAge));
     }
 
+    static string VideoCsv(Live v) => string.Join(",", v.Mode.Integrated ? "integrated" : "classic",
+        v.Mode.BufferMs.ToString(CultureInfo.InvariantCulture), v.Renderer, v.ReadyMs?.ToString(CultureInfo.InvariantCulture));
+
     internal void ExerciseStats(string folder)
     {
         if (!smoke) return;
@@ -26,12 +29,15 @@ public partial class MainWindow
             Pc = new(7, 12, 1),
             Usb = new(31, 1, 2),
             UsbAge = 4,
+            Mode = new(true, 8), Renderer = "direct3d11", ReadyMs = 1290,
             MouseTime = new(50, 1.1, 4),
             KeyTime = new(32, .2, .5),
             QueueTime = new(60, .05, .2),
             ResponseTime = new(20, 33.4, 41.7)
         };
         LiveData(test);
+        if (!VideoStats.Text.Contains("direct3d11") || VideoCsv(test) != "integrated,8,direct3d11,1290")
+            throw new InvalidOperationException("Video mode CSV");
         Status.Text = "Kiểm tra giao diện với dữ liệu mô phỏng";
         UpdateLayout();
         Scroll.ScrollToVerticalOffset(M0.TranslatePoint(new Point(), Pages).Y - 100);
@@ -58,6 +64,8 @@ public partial class MainWindow
             string heat = window.Count >= 10 && window.DeltaC is double delta ? $" · Δ nhiệt pin {delta:+0.0;-0.0;0.0} °C" : "";
             WindowStats.Text = $"{window.Count} mẫu · TB {window.MeanFps:0.#} FPS{p10} · bỏ {window.Skipped} khung{loss}{heat}";
         }
+        VideoStats.Text = value.ReadyMs is long ms ?
+            $"{value.Mode.Label()} · {(value.Renderer.Length == 0 ? "SDL" : value.Renderer)} · mở cửa sổ {ms} ms" : "";
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");
         UsbStats.Visibility = LiveUsb.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         UsbStats.Text = value.Usb == null ? "Đang chờ khoảng nghỉ và kết nối USB." : $"Khứ hồi USB cách đây {value.UsbAge:0} giây · {value.Usb}";

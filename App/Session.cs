@@ -9,7 +9,7 @@ namespace BDuongStacks;
 
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
     Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
-    PlayerMode Mode = default, string Renderer = "");
+    PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
@@ -167,6 +167,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             Directory.CreateDirectory(folder);
             path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".mkv");
         }
+        var watch = Stopwatch.StartNew();
+        long? readyMs = null;
         using var p = Android.Start("scrcpy", mode.Launch(plan, device.Serial, o, path));
         await using var pc = new PcSampler(p.Id);
         responseTimes.Reset();
@@ -174,7 +176,6 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         video = p;
         tw = th = 0; size = decoder = lastError = "";
         bool visible = false, warned = false;
-        var watch = Stopwatch.StartNew();
         nint displayWindow = 0;
         PlayJournal? journal = null;
         string renderer = "";
@@ -187,7 +188,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
-                player == null ? default : mode, renderer);
+                player == null ? default : mode, renderer, readyMs);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
             if (overlay?.EditorVisible != true && (!mode.Integrated || player != null)) journal?.Add(value, watch.Elapsed.TotalSeconds);
             report(value);
@@ -305,6 +306,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                             overlay.Display(tw, th);
                             player?.UpdateStats(null, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
                         }
+                        readyMs = watch.ElapsedMilliseconds;
                     }
                     if (watch.Elapsed.TotalSeconds > 25 && !visible)
                     {

@@ -423,11 +423,11 @@ public partial class MainWindow : Window
             {
                 var v = item.Value;
                 string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)}";
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)}";
             }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
             "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
             "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms," +
-            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds"));
+            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds,player,video_buffer_ms,renderer,window_ready_ms"));
             Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
         }
         catch (Exception ex) { Note(ex.Message); }
