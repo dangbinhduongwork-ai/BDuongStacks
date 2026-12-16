@@ -106,6 +106,13 @@ foreach(var kind in new[]{"Repeat","Swipe","Zoom","Rotate","Scroll","Free","Moba
 Invalid("""{"Pad":["A","A","Z","Q"]}""");
 Invalid("""{"Visibility":-1}""");
 Invalid("""{"Nodes":[{"Key":"R","Kind":"Script"}]}""");
+var custom=LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"DPad","X":23,"Y":60,"KeyUp":"Up","KeyDown":"Down","KeyLeft":"Left","KeyRight":"Right"},{"Type":"TapRepeat","X":60,"Y":30,"Key":"Z","Count":4,"Delay":120}]}]}""");
+Check(custom.Map.Nodes[1] is {Tool:"Repeat",Duration:120,Count:4},"repeated tap conversion");
+var remapped=new TouchEngine(custom.Map,_=>{});
+remapped.Key("Up",true);Check(remapped.Count==1,"custom pad directions");remapped.Key("Up",false);
+Check(remapped.Count==0,"custom pad release");
+var legacy=Layout.Read("""{"Nodes":[{"Key":"R","X":0.35,"Y":0.3}]}""");
+Check(legacy.Nodes[0].Tool=="Tap" && legacy.ShowKeys && legacy.Visibility>.5,"0.1 profile migration");
 var folder = Path.Combine(Path.GetTempPath(), "bduong-tests-" + Guid.NewGuid());
 try
 {
