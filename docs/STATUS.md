@@ -1,4 +1,11 @@
-# Bàn giao v0.8.1 · 16/12/2026
+# Bàn giao v0.8.2 · 16/12/2026
+
+- Hoàn tất giao diện nút giọt nước, chuyển động giữa các nút gần nhau, công cụ chỉnh phím khi chiếu và ngoại tuyến, ánh phản chiếu trên nhãn phím. Nút cập nhật 34 × 34 DIP dùng biểu tượng tải, dừng và dấu tích. Phần trăm nằm trong chú thích và tên truy cập. Giữ nguyên cách xác minh gói.
+- Đã chạy dotnet format whitespace, dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (257 kiểm tra) và --smoke. Kiểm tra năm trang, 14 ô công cụ, các trạng thái nút cập nhật ở tám chiều rộng, nhấn nhả giữa chuyển động và vùng bấm thanh dọc ở ba kích thước. Ảnh controls.gif dựng từ hai bảng WPF, dùng nền minh họa.
+- Đóng gói và phát hành theo RELEASE.md qua scripts/package.ps1, scripts/smoke.ps1 cho ZIP và bản cài, scripts/release.ps1 rồi --verify-latest v0.8.2. Đã xác minh hai gói công khai của v0.8.1.
+- Chưa đo trên điện thoại thật hoặc kiểm tra nhiều màn hình vật lý có DPI khác nhau cho bản này. Tiếp theo thử di chuyển cửa sổ qua các màn hình, thử kéo thả với nhiều mức thu phóng và chạy DEVICE-TEST.md khi có thiết bị.
+
+## Lịch sử v0.8.1
 
 - Dấu chọn trên thanh điều hướng có nền trong, viền phản sáng, đầu và đuôi di chuyển lệch nhịp. Giữ vùng bấm và bố cục riêng với đường bao đang chuyển động. Dấu báo tiêu điểm bàn phím tách khỏi trạng thái bấm chuột.
 - Đã phát hiện và sửa một bước nhảy khi thay đồng hồ giữa lúc đổi hướng. Đã chạy dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (257 kiểm tra), dotnet format whitespace và --smoke. Kiểm tra cả 20 hướng chuyển ở 8 chiều rộng, mỗi hướng lấy 65 mẫu hình dạng. Thử tua đồng hồ WPF để kiểm tra ngay lúc đảo chiều, lúc dừng và khi hủy chuyển động.
