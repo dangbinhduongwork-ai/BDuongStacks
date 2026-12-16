@@ -1,4 +1,9 @@
-# Bàn giao v0.16.1 · 17/12/2026
+# Bàn giao v0.17.0 · 17/12/2026
+
+- v0.16.1 đã tải và xác minh cả hai gói qua --verify-latest. v0.17.0 thêm chế độ chuột, nhịp gửi riêng, đảo hướng và chuyển mã hóa gói chạm khỏi giao diện. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 619 kiểm tra, --cfg, smoke WPF gồm bộ chọn chuột. Đã thử 35 cặp tần số mô phỏng. Quy trình package chạy thử tích hợp 240 Hz trên cả hai cửa sổ, kiểm tra thứ tự gói và mất focus.
+- Chưa có điện thoại thật hay phép đo chuột vật lý 8.000 Hz. Cần so theo cùng quãng lia, theo dõi p95 và p99 rồi mới cân nhắc đổi mặc định. Tiếp theo đo độ đều video, so sánh giải mã và thử độ bền.
+
+## Lịch sử v0.16.1
 
 - Bổ sung phân vị và đo đường truyền chuột trên PC. Build Release --warnaserror sạch, Tests 571 kiểm tra, --cfg và smoke WPF đạt. Đã bổ sung điều kiện kiểm thử tích hợp cả hai cửa sổ và đo trên socket trong scripts/package.ps1.
 - Chưa có thiết bị ADB. Phép đo kết thúc ở socket PC. Tiếp theo tách nhịp lia và bổ sung các chế độ chuột.

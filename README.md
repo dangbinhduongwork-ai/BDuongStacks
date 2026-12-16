@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.17.0 · Nhịp chuột độc lập và điều hướng WASD
+
+- Mở **Bộ phím → Ngắm & lia** hoặc chỉnh trực tiếp khi chiếu. Có 5 chế độ gồm Custom, Raw, Precision, Smooth và Competitive. Bộ phím cũ dùng Custom để giữ cấu hình.
+- Chọn nhịp lia 60, 90, 120, 144 hoặc 240 Hz độc lập với video. **Competitive + Auto** chọn 120 Hz, không thêm lọc hay tăng tốc. Auto ở các chế độ còn lại theo trần video trong khoảng 60–120 Hz. 144 và 240 Hz dành cho thử nghiệm.
+- Xử lý phần chuyển động còn lại ngay khi đảo chiều, giảm số lần nhấc chạm khi lia sát mép vùng tùy chỉnh. D-pad có tùy chọn **Ưu tiên hướng vừa nhấn**. Giữ A rồi bấm D sẽ đi sang phải, thả D sẽ tiếp tục đi trái.
+- Chuyển khâu đóng gói nhị phân thao tác chạm sang luồng ghi socket. Giữ nguyên thứ tự chuyển động, bấm và nhả khi mất focus.
+
 ## v0.16.1 · Đo độ trễ chuột và phát hiện dồn gói
 
 - **Theo dõi** hiển thị thời gian chờ giao diện, chờ hàng gửi, ghi socket và tổng từ lúc ứng dụng nhận chuyển động chuột tới khi hoàn tất ghi trên PC.

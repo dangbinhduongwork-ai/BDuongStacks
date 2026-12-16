@@ -77,3 +77,7 @@ Bài tự đo USB dùng đường chiếu gốc. Để kiểm tra cửa sổ tí
 ## Từ v0.16.1 · Tìm điểm nghẽn input
 
 Giữ cùng bộ phím, độ nhạy, DPI, cảnh và trần FPS. Thu ít nhất 100 nhịp khi lia đều, đổi hướng, giữ WASD, chạm nhóm và mất focus. Đối chiếu p95 và p99 của các bước chờ giao diện, hàng gửi, ghi socket và Raw Input đến khi ghi xong. Không cộng các phân vị riêng. So cửa sổ gốc và tích hợp ở đệm 0 ms, lặp bật và tắt chuyển động qua bài tự đo USB.
+
+## Từ v0.17.0 · Kiểm tra chuột
+
+Chọn một vùng lia đủ rộng, giữ DPI và độ nhạy. Thử Raw, Precision, Smooth, Competitive và Custom. So các nhịp trên cùng video 60 và 120 FPS. Rê rất chậm, lia nhanh, đảo chiều rồi bấm L/R/X1/X2 khi giữ WASD. Thử A → A+D → A khi bật và tắt ưu tiên hướng mới. Kiểm tra Ctrl, F1, Alt-Tab, đổi game, xoay và rút cáp. Ghi riêng polling rate thực của chuột, nhịp gửi đã chọn, p95 và p99, số nhịp trễ và cảm giác điều khiển.
