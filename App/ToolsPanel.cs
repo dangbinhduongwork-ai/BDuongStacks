@@ -188,6 +188,46 @@ internal sealed class ToolsPanel : Border
         };
         options.Children.Add(Pair(add, remove));
     }
+    void Flag(string text, bool value, Action<bool> update)
+    {
+        var check = new CheckBox { Content = text, IsChecked = value, Margin = new Thickness(2, 5, 0, 6) };
+        check.Click += (_, _) => { update(check.IsChecked == true); target.Change(); };
+        options.Children.Add(check);
+    }
+    void Camera(Layout m)
+    {
+        void Apply(Aim a) { m.Aim = a; target.Change(); }
+        var area = ButtonOf("Vẽ vùng lia"); area.Click += (_, _) => target.ArmZone();
+        var reset = ButtonOf("Điểm gốc"); reset.Click += (_, _) => { Apply(m.Aim with { UseZone = false }); Details(); };
+        var auto = ButtonOf("Cân bằng"); auto.Click += (_, _) => { Apply(m.Aim.Balanced()); Details(); };
+        options.Children.Add(Pair(auto, reset));
+        options.Children.Add(area);
+        if (m.Aim.UseZone)
+        {
+            int count = m.Nodes.Count(b => !b.Disabled && b.Key != "Look" && m.Aim.Contains(b.X, b.Y));
+            Explain($"Vùng lia có {count} nút viền cam. Đặt tâm vùng ở khoảng trống.");
+        }
+        else Explain("Lia từ điểm F1 gốc. Nếu sát mép, thử Cân bằng.");
+        var trial = ButtonOf("Thử lia 4 hướng"); options.Children.Add(trial);
+        var output = Text("", 12); options.Children.Add(output);
+        trial.Click += (_, _) => output.Text = "Số lần nhả mô phỏng\n←  →  ↑  ↓     " + string.Join(" / ", m.Trial());
+        Flag("Giữ Ctrl để thả chuột", m.Aim.Suspend, on => Apply(m.Aim with { Suspend = on }));
+        Range("Tăng tốc", m.Aim.Boost * 100, 0, 100, 5, v => Apply(m.Aim with { Boost = v / 100 }), "%");
+        Explain("0% là tuyến tính. Mức cao hơn tăng độ nhạy khi rê nhanh.");
+        Flag("Hiện tâm ngắm", m.Aim.Cross, on => Apply(m.Aim with { Cross = on }));
+        Flag("Cả khi mở chuột", m.Aim.Always, on => Apply(m.Aim with { Always = on }));
+        var colors = new UniformGrid { Columns = 5 };
+        foreach (string hex in new[] { "#FFFFFF", "#81FFCE", "#FFDB70", "#FF607F", "#6CCAFC" })
+        {
+            var choice = ButtonOf("●"); choice.Foreground = Ink(hex); choice.ToolTip = hex;
+            choice.Click += (_, _) => Apply(m.Aim with { Color = hex }); colors.Children.Add(choice);
+        }
+        options.Children.Add(colors);
+        Range("Cỡ tâm", m.Aim.Size, .25, 4, .05, v => Apply(m.Aim with { Size = v }), "×");
+        Range("Độ rõ tâm", m.Aim.Opacity * 100, 0, 100, 1, v => Apply(m.Aim with { Opacity = v / 100 }), "%");
+        Range("Tâm X", m.Aim.X * 100, 0, 100, .05, v => Apply(m.Aim with { X = v / 100 }), "%");
+        Range("Tâm Y", m.Aim.Y * 100, 0, 100, .05, v => Apply(m.Aim with { Y = v / 100 }), "%");
+    }
     void Details()
     {
         if (target.Selected is not { } n) return;
@@ -212,6 +252,7 @@ internal sealed class ToolsPanel : Border
         {
             Range("Độ nhạy X", map.SensitivityX, .1, 5, .05, v => { map.SensitivityX = v; target.Change(); }, "×");
             Range("Độ nhạy Y", map.SensitivityY, .1, 5, .05, v => { map.SensitivityY = v; target.Change(); }, "×");
+            Camera(map);
         }
         else
         {

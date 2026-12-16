@@ -61,9 +61,15 @@ public partial class ImportReview : Window
         Describe();
     }
     int Target(CfgItem i) => draft.Nodes.FindIndex(n => n.SourceId == i.Id && n.Tool is not ("WASD" or "Look"));
+    void PickAim(object sender, RoutedEventArgs e)
+    {
+        draft.Aim = ((Button)sender).Tag == null ? draft.Aim with { UseZone = false } : draft.Aim.Balanced();
+        Describe();
+    }
     void Describe()
     {
         var item = Current;
+        ZoneOptions.Visibility = item?.Type == "Pan" && Points(item).Any(n => n.Key == "Look") ? Visibility.Visible : Visibility.Collapsed;
         Diagram.Highlight = item?.Id ?? 0; Diagram.Redraw();
         Actions.Visibility = Remap.Visibility = item != null && Target(item) >= 0 ? Visibility.Visible : Visibility.Collapsed;
         Warning.Text = Detail.Text = "";
@@ -76,6 +82,7 @@ public partial class ImportReview : Window
         foreach (var n in nodes) lines.Add($"{n.Key}   {n.X:P2} × {n.Y:P2}   {(n.Disabled ? "Tạm tắt" : n.Together ? "Đồng thời" : "Đang bật")}");
         if (nodes.Length == 0 && item.X != null) lines.Add($"Vị trí gốc   {item.X:P2} × {item.Y:P2}");
         if (item.Alternate != "") lines.Add($"Tham khảo tay cầm    {item.Alternate}");
+        if (item.Type == "Pan") lines.Add((draft.Aim.UseZone ? "Đã chọn vùng lia" : "Dùng điểm gốc") + " • Số lần nhả mô phỏng ← → ↑ ↓   " + string.Join(" / ", draft.Trial()));
         if (item.Note != "") lines.Add(item.Note);
         if (nodes.Any(n => n.Disabled)) lines.Add("Phím trùng hoặc dành cho Windows. Hãy chọn điểm chính hoặc gán phím khác.");
         if (nodes.Any(draft.Near)) lines.Add("Hai điểm rất gần nhau. Kiểm tra trên HUD trước khi chơi.");
