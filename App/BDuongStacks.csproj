@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj"/>
+    <Content Include="../.cache/scrcpy-win64-v5.1/*" Link="engine/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Exclude="../.cache/scrcpy-win64-v5.1/*.bat;../.cache/scrcpy-win64-v5.1/*.vbs"/>
+  </ItemGroup>
+  <Target Name="RequireEngine" BeforeTargets="Build" Condition="!Exists('../.cache/scrcpy-win64-v5.1/scrcpy.exe')">
+    <Error Text="Run pwsh -File scripts/setup.ps1 first."/>
+  </Target>
+</Project>
