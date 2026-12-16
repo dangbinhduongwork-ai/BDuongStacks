@@ -619,4 +619,27 @@ var statsWindow = elapsedWindow.Snapshot();
 Check(statsWindow is { Count: 256, Median: 383.5, P95: 499 } && ReferenceEquals(statsWindow, elapsedWindow.Snapshot()), "only latest 256 elapsed times cached");
 Parallel.For(0, 5000, _ => elapsedWindow.Observe(1));
 Check(elapsedWindow.Snapshot() is { Count: 256, Median: 1, P95: 1 }, "concurrent timing samples");
+const string hwuiDump = """
+    ---PROFILEDATA---
+    Flags,IntendedVsync,Vsync,FrameCompleted,
+    0,1000,1001,5001000,
+    0,1000,1001,5001000,
+    0,5000,5001,9223372036854775807,
+    1,6000,6001,9006000,
+    0,7000,7001,3007000,
+    0,9000,9001,100,
+    ---PROFILEDATA---
+    ---PROFILEDATA---
+    IntendedVsync,FrameCompleted,Flags,
+    12000,12012000,0,
+    ---PROFILEDATA---
+    """;
+var uiFrames = AndroidFrames.Read(hwuiDump);
+Check(uiFrames.Durations.SequenceEqual([5d, 3d]) && uiFrames.Latest == 12000, "HWUI filters flagged, duplicate, unfinished frames and separates windows");
+Check(AndroidFrames.Read(hwuiDump, uiFrames.Latest).Durations.Length == 0 &&
+    AndroidFrames.Read(hwuiDump, 7000).Durations.SequenceEqual([12d]), "new frames and reordered headers only");
+Check(AndroidFrames.Read("permission denied").Durations.Length == 0 &&
+    AndroidFrames.Read("Flags,IntendedVsync\n0,4").Durations.Length == 0, "no frame times from missing data");
+var manyUi = AndroidFrames.Read("Flags,IntendedVsync,FrameCompleted\n" + string.Join("\n", Enumerable.Range(1, 200).Select(i => $"0,{i},{i + 1000000 * i}")));
+Check(manyUi.Durations is [81, .., 200] && manyUi.Durations.Length == 120, "bounded Android frame history");
 Console.WriteLine($"PASS · {checks} assertions");
