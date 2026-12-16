@@ -21,8 +21,9 @@ internal sealed partial class Surface
         var p = Center(n); double r = Radius(n) * .76;
         return [new(p.X, p.Y - r), new(p.X - r, p.Y), new(p.X, p.Y + r), new(p.X + r, p.Y)];
     }
-    static string Caption(string key) => key switch { "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "X1", "Mouse5" => "X2", "WheelUp" => "↑", "WheelDown" => "↓", "LeftShift" => "Shift", "LeftCtrl" => "Ctrl", _ => key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]) ? key[1..] : key };
-    bool Hit(Node n, Point p) => Math.Abs(Center(n).X - p.X) <= Math.Max(Radius(n) + 6, Caption(n.Key).Length * 4 + 7) && Math.Abs(Center(n).Y - p.Y) <= Radius(n) + 6;
+    static string Caption(string key) => key switch { "Oem3" => "` ~", "LeftAlt" => "Alt", "Capital" => "Caps", "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "X1", "Mouse5" => "X2", "WheelUp" => "↑", "WheelDown" => "↓", "LeftShift" => "Shift", "LeftCtrl" => "Ctrl", _ => key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]) ? key[1..] : key };
+    readonly Dictionary<Node, Point> badges=new(ReferenceEqualityComparer.Instance);
+    bool Hit(Node n, Point p) => badges.TryGetValue(n,out var badge) && (p-badge).Length<18 || Math.Abs(Center(n).X - p.X) <= Math.Max(Radius(n) + 6, Caption(n.Key).Length * 4 + 7) && Math.Abs(Center(n).Y - p.Y) <= Radius(n) + 6;
     protected override void OnRender(DrawingContext g)
     {
         base.OnRender(g);
@@ -50,10 +51,15 @@ internal sealed partial class Surface
             g.DrawRoundedRectangle(held.Contains(key) ? Active : Dark, new Pen(selectedKey ? Mint : Lavender, selectedKey ? 2 : 1.4), rect, 12, 12);
             Text(caption, pt, 13, Brushes.White);
         }
+        badges.Clear();
+        var occupied = new List<Point>();
         for (int i = 0; i < Map.Nodes.Count; i++)
         {
             Node n = Map.Nodes[i]; var p = Center(n); double x = p.X, y = p.Y, r = Radius(n);
-            bool picked = Editing && selected == i;
+            if (n.Disabled && !Editing) continue;
+            bool picked = Editing && (selected == i || Highlight > 0 && n.SourceId == Highlight);
+            g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
+            if (picked) g.DrawEllipse(Ink("#5473F0E0"), new Pen(Mint,2),p,r+7,r+7);
             var pen = new Pen(picked ? Mint : Lavender, 1.6);
             if (n.Key == "WASD")
             {
@@ -96,17 +102,33 @@ internal sealed partial class Surface
                         prev = next;
                     }
                 }
-                Keycap(n.Key, p, picked, 34);
+                var badge=p;
+                if (Editing && ActualWidth>60 && ActualHeight>46)
+                {
+                    var origin=new Point(Math.Clamp(x,29,ActualWidth-29),Math.Clamp(y,21,ActualHeight-21));
+                    badge=origin;
+                    for(int k=0;k<16 && occupied.Exists(pt=>Math.Abs(pt.X-badge.X)<42 && Math.Abs(pt.Y-badge.Y)<36);k++)
+                    {
+                        var angle=k*Math.PI/4;
+                        double distance=k<8?54:96;
+                        badge=new(Math.Clamp(origin.X+Math.Cos(angle)*distance,29,ActualWidth-29), Math.Clamp(origin.Y+Math.Sin(angle)*distance,21,ActualHeight-21));
+                    }
+                    occupied.Add(badge); badges[n]=badge;
+                    if ((badge-p).Length>5) {g.DrawLine(pen,p,badge);g.DrawEllipse(Mint,null,p,3,3);}
+                }
+                Keycap(n.Key, badge, picked, 34);
+                if(n.Disabled) Text("×",badge+new Vector(-15,-14),17,Brushes.Orange);
                 if (n.Tool != "Tap")
                 {
                     string shortName = n.Tool switch { "Repeat" => "×" + n.Count, "Swipe" => "↗", "Scroll" => "↕", "Zoom" => n.Angle < 180 ? "+" : "−", "Rotate" => "↻", "Moba" => "M", "Edge" => "↔", "Skill" => "S", "Drag" => "↗", "Sequence" => "×" + (n.Targets!.Length + 1), _ => "◎" };
-                    var center = new Point(x + 14, y - 15); g.DrawEllipse(Active, null, center, 11, 10); Text(shortName, center, 11, Brushes.White);
+                    var center = new Point(badge.X + 14, badge.Y - 15); g.DrawEllipse(Active, null, center, 11, 10); Text(shortName, center, 11, Brushes.White);
                 }
             }
-            if (picked)
+            if (picked && Highlight==0)
             {
                 var gp = Gear(n); g.DrawEllipse(Mint, null, gp, 10, 10); Text("⚙", gp, 13, Dark);
             }
+            g.Pop();
         }
         if (Editing && pending is Point q) { g.DrawEllipse(Dark, new Pen(Mint, 1), q, 14, 14); Text("+", q, 19, Mint); }
         g.Pop();
