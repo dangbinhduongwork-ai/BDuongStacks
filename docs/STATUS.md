@@ -1,4 +1,8 @@
-# Bàn giao v0.4.0 · 16/12/2026
+# Bàn giao v0.5.0 · 16/12/2026
+
+Đã thêm trình xem trước, lựa chọn điểm trùng, phím phụ và cảnh báo. Đã chạy dotnet run --project Tests -c Release (220 kiểm tra), --cfg với tệp cục bộ (35 mục, 32 điểm, 25 bật, 4 Script giữ dạng dữ liệu) và smoke WPF. Dùng dotnet run --project Tests -c Release -- --cfg "đường dẫn CFG" để thử riêng. Quy trình scripts/package.ps1 kiểm tra lại tích hợp, ZIP và bản tự chạy trước phát hành. Chưa có điện thoại USB để đo. Tiếp theo là vùng lia, tâm ngắm, giữ Ctrl rồi phân lớp và lặp khi giữ.
+
+## Lịch sử v0.4.0
 
 Đọc cùng README, ARCHITECTURE, RELEASE và AGENTS. Repo dangbinhduongwork-ai/BDuongStacks, nhánh main. Mọi thay đổi có ý nghĩa nên có commit riêng. Chủ dự án muốn phần mềm Windows tiếng Việt có thể phát hành, ưu tiên 120 FPS thích nghi, chỉnh bộ phím ngay trên hình và tài liệu đủ để AI khác tiếp quản.
 

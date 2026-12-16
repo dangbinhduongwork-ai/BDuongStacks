@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.5.0 · Xem trước bộ phím BlueStacks
+
+- Vào **Bộ phím → Nhập** rồi chọn CFG dạng JSON. Xem từng mục gốc, kể cả các điểm trùng phím và mục bị tắt. Dùng **… → Xem lại CFG** để điều chỉnh trên bản sao. Chỉ bật chạm đồng thời khi muốn nhấn nhiều vị trí cùng lúc.
+- Nhận hai nút chuột phụ X1/X2 và Oem3. Có thể gán lại Alt. Khi F2, F3, F4 đã dùng trong bộ phím, dùng **Ctrl + Shift + A** để sửa, **Ctrl + Shift + H** để ẩn nhãn, **Ctrl + Shift + T** để gõ.
+- Giữ dữ liệu hướng dẫn và Script để xem xét. Không chạy mã từ CFG. Bản xuất JSON có thể chứa nội dung từ CFG, hãy kiểm tra trước khi chia sẻ.
+
 ## Giao diện kính mờ
 
 Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền cửa sổ từ 0 đến 65%. BDuongStacks dùng hiệu ứng hệ thống khi Windows cho phép. Chế độ tương phản cao, Remote Desktop hoặc máy không hỗ trợ dùng nền dự phòng. Hình video không đi qua bộ lọc mờ.

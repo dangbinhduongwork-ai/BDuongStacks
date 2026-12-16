@@ -41,3 +41,7 @@ Khi đổi scrcpy kiểm tra lại server version, handshake, loại packet, byt
 - ToolsPanel.cs là bảng thả chung, có Attach và Detach. LivePanel.cs mở cửa sổ WPF có owner là Overlay. Khi đóng phiên, đóng cả bảng và nhả chạm. Ctrl + Shift + Q thay prefs.Selected, gọi Load và xóa lịch sử của bộ cũ.
 - Surface.cs xử lý chọn, kéo, gán, lưu mốc, hoàn nguyên và 60 bước undo. Markers.cs vẽ trực tiếp trên DrawingContext. Preview chỉ vẽ chỉ thị tiếp điểm, tuyệt đối không gọi transport.
 - Core/Gestures.cs nhận thời gian từ LookClock theo nhịp phiên chiếu. Chạm lặp 2–20 lần, khoảng 40–1500 ms. Release xóa cả cử chỉ chờ. Không dùng timer ở nền khi cửa sổ mất focus. D-pad nhận 4 phím theo thứ tự lên, trái, xuống, phải. Tọa độ và khoảng cách chuẩn hóa theo tỉ lệ ảnh.
+
+## v0.5.0 · Xem trước bộ phím BlueStacks
+
+Layout.Items giữ thứ tự gốc, SourceId ánh xạ từ điểm chạm vào mục. Dữ liệu Script là chuỗi bị giới hạn độ dài. Layout.Read kiểm tra lại các tham chiếu, giới hạn số điểm và cấm trùng phím đang bật ngoài nhóm Tap được chọn rõ ràng. TouchEngine lưu tên từng điểm đến khi nhả. Thay đổi trên ImportReview chỉ có hiệu lực sau khi lưu bản mới.
