@@ -1,4 +1,5 @@
 using System.IO;
+using System.Windows.Input;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -26,11 +27,18 @@ public partial class MainWindow : Window
     Session? session;
     List<Device> list = [];
     readonly string[] titles = ["Kết nối", "Hình và tiếng", "Bộ phím", "Theo dõi", "Hướng dẫn"];
-    readonly string[] descriptions = ["Chiếu và điều khiển Android từ máy tính.", "Thiết lập video và âm thanh cho lần chiếu tiếp theo.", "Cấu hình điểm chạm theo tỉ lệ màn hình.", "Kiểm tra luồng video và tình trạng thiết bị.", "Thiết lập Android và tìm hiểu các phím tắt."];
+    readonly string[] descriptions = ["Chiếu và điều khiển Android từ máy tính.", "Thiết lập video và âm thanh cho lần chiếu tiếp theo.", "Kéo điều khiển từ bảng bên phải vào màn hình.", "Kiểm tra luồng video và tình trạng thiết bị.", "Thiết lập Android và tìm hiểu các phím tắt."];
     public MainWindow(bool smoke)
     {
         this.smoke = smoke;
         InitializeComponent();
+        SourceInitialized+=(_,_)=>Glass.Enable(this);
+        StateChanged+=(_,_)=>Shell.Margin=WindowState==WindowState.Maximized?new Thickness(8):new Thickness(0);
+        Scroll.SizeChanged+=(_,_)=>MapPage.Height=Math.Max(510,Scroll.ActualHeight-2);
+        Palette.Attach(Editor);
+        Palette.Saved+=()=>{Save();MapTip.Text="Đã lưu bộ phím.";};
+        Palette.Cancelled+=()=>MapTip.Text="Đã hoàn nguyên về lần lưu gần nhất.";
+        PreviewKeyDown+=MainShortcut;
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
@@ -50,11 +58,27 @@ public partial class MainWindow : Window
             if (session != null) { e.Cancel = true; session.Stop(); }
         };
     }
+    void Min(object sender,RoutedEventArgs e)=>WindowState=WindowState.Minimized;
+    void Max(object sender,RoutedEventArgs e)=>WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
+    void ExitApp(object sender,RoutedEventArgs e)=>Close();
+    void MainShortcut(object sender, KeyEventArgs e)
+    {
+        if(e.IsRepeat || session!=null || Keyboard.Modifiers!=(ModifierKeys.Control|ModifierKeys.Shift))return;
+        if(e.Key==Key.A){Nav.SelectedIndex=2;Editor.Focus();e.Handled=true;}
+        if(e.Key==Key.Q){Maps.SelectedIndex=(Maps.SelectedIndex+1)%Math.Max(1,Maps.Items.Count);e.Handled=true;}
+    }
+    void Manage(object sender,RoutedEventArgs e)
+    {
+        ManageButton.ContextMenu.PlacementTarget=ManageButton;
+        ManageButton.ContextMenu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        ManageButton.ContextMenu.IsOpen=true;
+    }
+    void CloneMap(object sender,RoutedEventArgs e)=>Insert(Layout.Read(prefs.Active.Export()),prefs.Selected+" · bản sao");
     void PageChanged(object sender, SelectionChangedEventArgs e)
     {
         if (Nav.SelectedIndex < 0) return;
         int index = Nav.SelectedIndex;
-        TitleText.Text = titles[index]; Subtitle.Text = descriptions[index];
+        TitleText.Text = index==2?"Trình chỉnh sửa điều khiển":titles[index]; Subtitle.Text = descriptions[index];
         for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
     }
@@ -98,8 +122,7 @@ public partial class MainWindow : Window
         Maps.SelectedItem = prefs.Selected;
         Editor.Load(prefs.Active, true);
         TestButton.Content = "Thử phím";
-        S0.Value = prefs.Active.SensitivityX; S1.Value = prefs.Active.SensitivityY; S2.Value = prefs.Active.Radius * 100;
-        TuneLabels(); loading = old;
+        loading = old;
     }
     void Edited(object sender, RoutedEventArgs e)
     {
@@ -383,30 +406,22 @@ public partial class MainWindow : Window
         if (MessageBox.Show(this, "Khôi phục bố cục mặc định cho bộ phím này?", "Bộ phím", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         prefs.Maps[prefs.Selected] = new(); LoadMap(); Save();
     }
-    void Stick(object sender, RoutedEventArgs e) { Editor.Add("WASD", .17, .73); Editor.Focus(); }
-    void Look(object sender, RoutedEventArgs e) { Editor.Add("Look", .65, .48); Editor.Focus(); }
     void TestMap(object sender, RoutedEventArgs e)
     {
         Editor.Edit(!Editor.Editing); TestButton.Content = Editor.Editing ? "Thử phím" : "Sửa phím";
         MapTip.Text = Editor.Editing ? "Chọn vị trí để gán phím." : "Thử ngay trong khung phía trên. Không gửi thao tác đến điện thoại.";
         Editor.Focus();
     }
-    void TuneLabels()
-    {
-        V0.Text = $"{S0.Value:0.00}×"; V1.Text = $"{S1.Value:0.00}×"; V2.Text = $"{S2.Value:0.#}%";
-    }
-    void Tune(object sender, RoutedPropertyChangedEventArgs<double> e)
-    {
-        if (loading) return;
-        prefs.Active.SensitivityX = S0.Value; prefs.Active.SensitivityY = S1.Value; prefs.Active.Radius = S2.Value / 100d;
-        TuneLabels(); Editor.Redraw(); Save();
-    }
-
     internal async Task Exercise()
     {
         Nav.SelectedIndex = 1; Fps.SelectedIndex = 5;
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
-        Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); S0.Value = 1.5;
+        Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX=1.5;Editor.Change();
+        Editor.Place("Zoom",.5,.4);
+        Editor.History(false);
+        if(Editor.Map.Nodes.Any(n=>n.Tool=="Zoom"))throw new InvalidOperationException("Undo");
+        Editor.History(true);
+        if(!Editor.Map.Nodes.Any(n=>n.Tool=="Zoom"))throw new InvalidOperationException("Redo");
         if (prefs.Active.SensitivityX != 1.5 || !prefs.Active.Has("Z")) throw new InvalidOperationException("Map");
         Nav.SelectedIndex = 3;
         for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));

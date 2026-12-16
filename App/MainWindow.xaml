@@ -1,47 +1,56 @@
 <Window x:Class="BDuongStacks.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BDuongStacks"
- Title="BDuongStacks" Width="1090" Height="758" MinWidth="890" MinHeight="580" WindowStartupLocation="CenterScreen"
- Background="#0E141F" Foreground="#F2F7FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
- <Grid Background="#0E141F">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="211"/><ColumnDefinition/></Grid.ColumnDefinitions>
-  <Border Background="#111A27" BorderBrush="#233040" BorderThickness="0,0,1,0" Padding="14,26,14,20">
-    <DockPanel>
-      <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="6,0,0,36">
-        <Canvas Width="38" Height="34">
-          <Path Fill="#287579" Data="M0 20 L16 14 32 20 16 28Z"/>
-          <Path Fill="#29B6A1" Data="M0 14 L16 8 32 14 16 22Z"/>
-          <Path Fill="#70F1C5" Data="M0 8 L16 2 32 8 16 16Z"/>
-        </Canvas>
-        <TextBlock FontWeight="Bold" FontSize="18" VerticalAlignment="Center">BDuong<Run Foreground="#65EDC0">Stacks</Run></TextBlock>
-      </StackPanel>
-      <StackPanel DockPanel.Dock="Bottom" Margin="11,0">
-        <TextBlock FontSize="13" Foreground="#A3B4CC" Text="Windows x64   /   v0.1.0"/>
-        <TextBlock Margin="0,5,0,0" FontSize="12" Foreground="#8095AE" Text="scrcpy 5.1   ·   Preview"/>
-      </StackPanel>
-      <ListBox Name="Nav" SelectionChanged="PageChanged" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-        <ListBoxItem Tag="&#xE7F8;">Kết nối</ListBoxItem><ListBoxItem Tag="&#xE9D9;">Hình và tiếng</ListBoxItem>
-        <ListBoxItem Tag="&#xE765;">Bộ phím</ListBoxItem><ListBoxItem Tag="&#xE9D2;">Theo dõi</ListBoxItem><ListBoxItem Tag="&#xE897;">Hướng dẫn</ListBoxItem>
-      </ListBox>
-    </DockPanel>
+ Title="BDuongStacks" Width="1210" Height="802" MinWidth="938" MinHeight="620" WindowStartupLocation="CenterScreen" WindowStyle="None"
+ Background="#14172C" Foreground="#F2F7FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <WindowChrome.WindowChrome>
+   <WindowChrome CaptionHeight="58" CornerRadius="12" ResizeBorderThickness="6" GlassFrameThickness="-1" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Grid x:Name="Shell" Background="#B00B1027" ClipToBounds="True">
+  <Grid IsHitTestVisible="False">
+    <Grid.Background><RadialGradientBrush Center=".04,.12" GradientOrigin=".04,.12" RadiusX=".8" RadiusY=".94"><GradientStop Color="#8C5B4CAC"/><GradientStop Offset="1" Color="#00333399"/></RadialGradientBrush></Grid.Background>
+    <Rectangle><Rectangle.Fill><RadialGradientBrush Center="1,.92" GradientOrigin="1,.92" RadiusX=".78" RadiusY=".98"><GradientStop Color="#793C91AB"/><GradientStop Offset="1" Color="#001A6377"/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+    <Rectangle><Rectangle.Fill><RadialGradientBrush Center=".48,1.02" GradientOrigin=".48,1.02" RadiusX=".45" RadiusY=".37"><GradientStop Color="#584C39A2"/><GradientStop Offset="1" Color="#000D1D45"/></RadialGradientBrush></Rectangle.Fill></Rectangle>
+  </Grid>
+  <Border Background="#4A10152D" Height="62" VerticalAlignment="Top" BorderBrush="#24D0DDF7" BorderThickness="0,0,0,1">
+   <DockPanel Margin="18,0,10,0">
+    <StackPanel Orientation="Horizontal" Margin="0,0,24,0">
+      <Canvas Width="37" Height="32">
+        <Path Fill="#7382E1" Data="M0 20 L16 14 32 20 16 28Z"/>
+        <Path Fill="#A6B1FF" Data="M0 14 L16 8 32 14 16 22Z"/>
+        <Path Fill="#86F7DF" Data="M0 8 L16 2 32 8 16 16Z"/>
+      </Canvas>
+      <TextBlock FontWeight="Bold" FontSize="18" VerticalAlignment="Center">BDuong<Run Foreground="#90F4E1">Stacks</Run></TextBlock>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button Style="{StaticResource ChromeButton}" Click="Min" Content="&#xE921;" ToolTip="Thu nhỏ"/>
+     <Button Style="{StaticResource ChromeButton}" Click="Max" Content="&#xE922;" ToolTip="Đổi kích thước"/>
+     <Button Style="{StaticResource ChromeButton}" Click="ExitApp" Content="&#xE8BB;" ToolTip="Đóng"/>
+    </StackPanel>
+    <ListBox Name="Nav" SelectionChanged="PageChanged" FontSize="13" VerticalAlignment="Center" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" ScrollViewer.HorizontalScrollBarVisibility="Disabled" WindowChrome.IsHitTestVisibleInChrome="True">
+      <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+      <ListBoxItem Tag="&#xE80F;">Kết nối</ListBoxItem><ListBoxItem Tag="&#xE7F4;">Hình và tiếng</ListBoxItem>
+      <ListBoxItem Tag="&#xE765;">Bộ phím</ListBoxItem><ListBoxItem Tag="&#xE9D2;">Theo dõi</ListBoxItem><ListBoxItem Tag="&#xE897;">Hướng dẫn</ListBoxItem>
+    </ListBox>
+   </DockPanel>
   </Border>
-  <Grid Grid.Column="1" Margin="32,24,32,18">
+  <Grid Name="Workspace" Margin="26,80,26,18">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <Grid Margin="0,0,0,20">
+    <Grid Margin="0,0,0,13">
       <StackPanel><TextBlock Name="TitleText" FontWeight="SemiBold" FontSize="26"/><TextBlock Name="Subtitle" Style="{StaticResource Meta}" Margin="1,6,180,0"/></StackPanel>
-      <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,0,0" CornerRadius="16" Background="#1B2939" Padding="13,6">
+      <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,0,0" CornerRadius="16" Background="#4696A2D6" Padding="13,6">
         <StackPanel Orientation="Horizontal"><Ellipse Name="Dot" Fill="#EFC580" Width="7" Height="7" Margin="0,0,8,0"/><TextBlock FontSize="13" Name="State" Text="Chưa kết nối"/></StackPanel>
       </Border>
     </Grid>
     <ScrollViewer Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <Grid Name="Pages">
+    <Grid Name="Pages" MaxWidth="1180">
       <StackPanel Name="ConnectPage">
-        <Border Style="{StaticResource Card}" MinHeight="186">
-          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8"><GradientStop Color="#1B2A3E"/><GradientStop Offset="1" Color="#123637"/></LinearGradientBrush></Border.Background>
+        <Border Style="{StaticResource Card}" MinHeight="196">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.8"><GradientStop Color="#50374377"/><GradientStop Offset="1" Color="#43196270"/></LinearGradientBrush></Border.Background>
           <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Name="DeviceName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Text="Kết nối điện thoại Android"/>
               <TextBlock Name="Specs" Margin="0,10,0,15" TextWrapping="Wrap" Foreground="#BDD1E1" LineHeight="21" Text="Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại."/>
-              <WrapPanel><Button Name="Refresh" Click="Scan" Content="Tìm thiết bị"/><Button Margin="9,0,0,0" Click="Guide" Background="#244454" Content="Cách kết nối"/></WrapPanel>
+              <WrapPanel><Button Name="Refresh" Click="Scan" Content="Tìm thiết bị"/><Button Margin="9,0,0,0" Click="Guide" Background="#55496E89" Content="Cách kết nối"/></WrapPanel>
             </StackPanel>
             <Viewbox Grid.Column="1" MaxHeight="155" Margin="12,0,0,0">
               <Canvas Width="246" Height="146">
@@ -106,34 +115,40 @@
           </StackPanel>
         </Border>
       </StackPanel>
-      <StackPanel Name="MapPage" Visibility="Collapsed">
-        <DockPanel Margin="0,0,0,12">
-          <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-            <Button Click="AddMap" Content="+ Bộ mới" Margin="8,0,0,0"/><Button Click="Import" ToolTip="BDuongStacks JSON, QtScrcpy JSON hoặc BlueStacks CFG" Content="Nhập" Margin="8,0,0,0"/><Button Click="Export" Content="Xuất" Margin="8,0,0,0"/><Button Click="RemoveMap" Content="Xóa bộ" Margin="8,0,0,0"/>
-          </StackPanel>
-          <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
-        </DockPanel>
-        <Border CornerRadius="12" BorderBrush="#345168" BorderThickness="1" Background="#101D2D">
-          <Viewbox Stretch="Uniform" MaxHeight="318">
-            <Grid Width="800" Height="400">
-              <Grid.Background><DrawingBrush TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute">
-                <DrawingBrush.Drawing><GeometryDrawing Geometry="M0,0 H32 V32 H0Z"><GeometryDrawing.Pen><Pen Brush="#192F41" Thickness=".6"/></GeometryDrawing.Pen></GeometryDrawing></DrawingBrush.Drawing>
-              </DrawingBrush></Grid.Background>
-              <Path Data="M376 200 H424 M400 176 V224" Stroke="#648295" StrokeThickness="1"/>
-              <TextBlock Margin="20,16" Foreground="#82A4B8" FontSize="12" Text="BỐ CỤC XEM TRƯỚC    /    20 ∶ 9"/>
-              <local:Surface x:Name="Editor"/>
-            </Grid>
-          </Viewbox>
-        </Border>
-        <WrapPanel Margin="0,12">
-          <Button Click="Stick" Content="+ WASD"/><Button Click="Look" Content="+ Vùng nhìn" Margin="8,0"/><Button Click="TestMap" Name="TestButton" Content="Thử phím"/>
-          <Button Click="ResetMap" Margin="8,0" Content="Đặt lại"/><Button Click="RenameMap" Content="Đổi tên"/>
-        </WrapPanel>
-        <TextBlock Name="MapTip" Style="{StaticResource Meta}" Text="Bấm vị trí rồi nhấn phím. Kéo để di chuyển, chuột phải để xóa. F5 / F6 / F7 gán chuột trái / phải / giữa."/>
-        <UniformGrid Columns="3" Margin="0,14,0,8">
-          <StackPanel Margin="0,0,16,0"><DockPanel><TextBlock Name="V0" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Độ nhạy X"/></DockPanel><Slider Name="S0" Margin="0,7,0,0" Minimum="0.1" Maximum="5" ValueChanged="Tune"/></StackPanel><StackPanel Margin="0,0,16,0"><DockPanel><TextBlock Name="V1" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Độ nhạy Y"/></DockPanel><Slider Name="S1" Margin="0,7,0,0" Minimum="0.1" Maximum="5" ValueChanged="Tune"/></StackPanel><StackPanel Margin="0,0,16,0"><DockPanel><TextBlock Name="V2" DockPanel.Dock="Right" Foreground="{StaticResource Accent}"/><TextBlock Text="Bán kính WASD"/></DockPanel><Slider Name="S2" Margin="0,7,0,0" Minimum="3" Maximum="30" ValueChanged="Tune"/></StackPanel>
-        </UniformGrid>
-      </StackPanel>
+      <Grid Name="MapPage" Visibility="Collapsed" MinHeight="510">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="302"/></Grid.ColumnDefinitions>
+        <Grid Margin="0,0,16,0">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+              <Button Click="AddMap" Content="+ Bộ mới" Margin="8,0,0,0" Padding="11,7"/>
+              <Button Click="Import" Content="Nhập" Margin="6,0,0,0" ToolTip="JSON hoặc CFG" Padding="11,7"/>
+              <Button Click="Export" Content="Xuất" Margin="6,0,0,0" Padding="11,7"/>
+              <Button Click="Manage" Content="•••" Name="ManageButton" Margin="6,0,0,0" ToolTip="Đổi tên, nhân bản, đặt lại hoặc xóa" Padding="11,7">
+                <Button.ContextMenu><ContextMenu><MenuItem Header="Đổi tên" Click="RenameMap"/><MenuItem Header="Nhân bản" Click="CloneMap"/><MenuItem Header="Đặt lại" Click="ResetMap"/><MenuItem Header="Xóa bộ" Click="RemoveMap"/></ContextMenu></Button.ContextMenu>
+              </Button>
+            </StackPanel>
+            <ComboBox Name="Maps" SelectionChanged="SelectMap"/>
+          </DockPanel>
+          <Border Grid.Row="1" CornerRadius="14" BorderThickness="1" BorderBrush="#55CAE9FF" Background="#66080B1A" Padding="5">
+            <Viewbox Stretch="Uniform">
+              <Grid Width="900" Height="450">
+                <local:Landscape/>
+                <Rectangle Fill="#20141736"/>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="9" Padding="11,6" Margin="16" Background="#AB182146">
+                  <TextBlock Text="Màn hình mẫu    /    20 ∶ 9" FontWeight="SemiBold" Foreground="#DEF5FF" FontSize="13"/>
+                </Border>
+                <local:Surface x:Name="Editor"/>
+              </Grid>
+            </Viewbox>
+          </Border>
+          <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Click="TestMap" Name="TestButton" Content="Thử phím"/>
+            <TextBlock Name="MapTip" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="0,0,12,0" Text="Chọn nút rồi nhấn phím để gán. Chuột phải để tùy chỉnh."/>
+          </DockPanel>
+        </Grid>
+        <local:ToolsPanel x:Name="Palette" Grid.Column="1"/>
+      </Grid>
       <StackPanel Visibility="Collapsed">
         <Border Style="{StaticResource Card}">
           <StackPanel>
@@ -165,12 +180,12 @@
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Phím tắt trong cửa sổ chiếu"/>
-          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Khóa hoặc thả chuột để điều khiển góc nhìn"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím trên hình điện thoại"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn phím và chỉ số"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Bật hoặc tắt toàn màn hình"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
-          <TextBlock Style="{StaticResource Meta}" Margin="0,15,0,0" Text="Nếu bộ phím tắt, hãy dùng điều khiển mặc định của scrcpy. Kiểm tra quy định của game trước khi dùng bàn phím và chuột."/>
+          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Khóa hoặc thả chuột để điều khiển góc nhìn"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím • cũng có thể dùng Ctrl + Shift + A"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn phím và chỉ số"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Bật hoặc tắt toàn màn hình"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
+          <TextBlock Style="{StaticResource Meta}" Margin="0,15,0,0" Text="Ctrl + Shift + Q đổi bộ phím khi đang chơi. Nếu bộ phím tắt, hãy dùng điều khiển mặc định của scrcpy. Kiểm tra quy định của game trước khi dùng bàn phím và chuột."/>
         </StackPanel></Border>
       </StackPanel>
     </Grid></ScrollViewer>
-    <Grid Grid.Row="2" Margin="0,17,0,0">
+    <Grid Grid.Row="2" Margin="0,12,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Name="Status" Margin="0,0,18,0" Style="{StaticResource Meta}" VerticalAlignment="Center" MaxHeight="60" TextTrimming="CharacterEllipsis"/>
       <Button Grid.Column="1" Style="{StaticResource Action}" IsEnabled="False" Name="Start" Content="Bắt đầu chiếu" MinWidth="168" MinHeight="45" Click="Toggle"/>
