@@ -1,0 +1,36 @@
+<Window x:Class="BDuongStacks.PlayerWindow" x:ClassModifier="internal"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BDuongStacks"
+ Title="BDuongStacks · Phiên chơi" Width="1040" Height="590" MinWidth="356" MinHeight="240"
+ WindowStartupLocation="CenterScreen" WindowStyle="None" Background="#080D18" Foreground="#F2F7FF"
+ UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" FontFamily="Segoe UI">
+ <Window.Resources><ResourceDictionary Source="TitleBar.xaml"/></Window.Resources>
+ <WindowChrome.WindowChrome>
+   <WindowChrome CaptionHeight="46" CornerRadius="10" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <DockPanel>
+  <Border Name="Caption" DockPanel.Dock="Top" Height="46" Background="{StaticResource GlassTint}"
+          BorderBrush="{StaticResource GlassEdge}" BorderThickness="0,0,0,1">
+   <Grid>
+    <Border Background="{StaticResource GlassLight}"/>
+    <DockPanel Margin="14,0,8,0">
+     <local:WaterGroup DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True">
+      <StackPanel Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+       <Button Style="{StaticResource WindowAction}" Content="&#xE921;" Click="Minimize" ToolTip="Thu nhỏ"/>
+       <Button Style="{StaticResource WindowAction}" Name="MaxButton" Content="&#xE922;" Click="Maximize" ToolTip="Phóng to"/>
+       <Button Style="{StaticResource WindowAction}" Content="&#xE8BB;" Click="StopPlayback" ToolTip="Dừng chiếu" Tag="Close"/>
+      </StackPanel>
+     </local:WaterGroup>
+     <TextBlock VerticalAlignment="Center" FontSize="15" FontWeight="Bold" Margin="0,0,14,0">BDuong<Run Foreground="#81F4DA">Stacks</Run></TextBlock>
+     <Border DockPanel.Dock="Left" CornerRadius="14" BorderThickness="1" VerticalAlignment="Center"
+             Background="#2536DCC9" BorderBrush="#405EE9CF" Padding="10,4">
+      <TextBlock Name="Rate" Text="– FPS" FontSize="12" Foreground="#AAF9EC" FontWeight="SemiBold"/>
+     </Border>
+     <TextBlock Name="Details" FontSize="12" Foreground="#CCD9F0" VerticalAlignment="Center"
+                Margin="12,0" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+   </Grid>
+  </Border>
+  <Border Name="Stage" Background="#060913" Margin="5,0,5,5"/>
+ </DockPanel>
+</Window>
