@@ -1,4 +1,12 @@
-# Bàn giao v0.7.1 · 16/12/2026
+# Bàn giao v0.8.0 · 16/12/2026
+
+- Đồng bộ kính mờ ở năm trang, bộ phím, bảng sửa trực tiếp, màn hình xem CFG và các hộp thoại của ứng dụng. Làm nhẹ chuyển động khi chuyển trang và đổi trạng thái nút. Thanh công cụ khi chiếu có năm nút tự thu theo chiều cao. Không đổi Core, giao thức, cấu hình lưu hay luồng video.
+- Đã chạy dotnet format whitespace BDuongStacks.slnx --no-restore, dotnet build App -c Release, dotnet run --project Tests -c Release (257 kiểm tra), --smoke và pwsh -File scripts/integration.ps1. Cả hai phiên scrcpy mô phỏng đã mở trình sửa từ thanh công cụ, kiểm tra lưu, hoàn nguyên, đổi bộ phím, nhập liệu và kết thúc phiên.
+- Smoke kiểm tra thanh trên ở tám chiều rộng và năm nút khi chiếu ở 1120 × 560, 480 × 180, 320 × 620 DIP. Kiểm tra bố cục hộp đổi tên, hủy bằng Esc và tránh xác nhận nhầm thao tác xóa. Ảnh trong docs/images lấy từ dữ liệu mẫu.
+- Quy trình phát hành theo RELEASE.md gồm scripts/package.ps1, scripts/smoke.ps1 cho ZIP và bản cài, scripts/release.ps1 và --verify-latest v0.8.0. Bản v0.7.1 đã xác minh qua cả hai gói công khai.
+- Cần đối chiếu nền mờ DWM trên nhiều màn hình, mức DPI và chế độ tương phản cao. Ảnh WPF không có nền desktop. Chưa đo FPS hoặc độ trễ trên điện thoại thật cho bản này. Tiếp tục theo DEVICE-TEST.md khi có thiết bị.
+
+## Lịch sử v0.7.1
 
 - Thanh điều hướng kính mờ, dấu chọn trượt và vệt sáng theo con trỏ. Nút Cập nhật đã chuyển từ chân cửa sổ lên thanh trên. Nút này hiển thị tiến độ, cho phép hủy và báo khi đang dùng bản mới nhất.
 - Đã chạy dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (257 kiểm tra), dotnet format whitespace BDuongStacks.slnx --no-restore và chế độ --smoke. Smoke kiểm tra vùng bấm, căn dấu chọn trên năm tab và trạng thái cập nhật ở 8 chiều rộng từ 938 đến 1600 DIP. Ảnh dùng dữ liệu mặc định trong chế độ thử.
