@@ -1,0 +1,56 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace BDuong;
+
+public record Device(string Serial, string Model, string State)
+{
+    public bool Online => State == "device";
+    public string Hint => State switch
+    {
+        "device" => Serial.Contains(':') ? "TCP/IP" : "ADB",
+        "unauthorized" => "Mở khóa điện thoại và cho phép gỡ lỗi USB",
+        "offline" => "Ngoại tuyến · kiểm tra cáp và quyền USB",
+        _ => State
+    };
+    public override string ToString() => $"{Model}  ·  {Hint}";
+
+    public static List<Device> Parse(string text)
+    {
+        var devices = new List<Device>();
+        foreach (string line in text.Split('\n'))
+        {
+            var parts = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2 || parts[1] is not ("device" or "offline" or "unauthorized" or "recovery" or "bootloader")) continue;
+            var model = parts.FirstOrDefault(s => s.StartsWith("model:"))?[6..].Replace('_',' ');
+            devices.Add(new(parts[0], model ?? parts[0], parts[1]));
+        }
+        return devices.OrderByDescending(d => d.Online).ToList();
+    }
+}
+
+public record Phone(int Api, int Width, int Height, int Hz, int RamMb, double BatteryC)
+{
+    public static double Temperature(string text) =>
+        int.TryParse(Regex.Match(text, @"(?m)^\s*temperature:\s*(-?\d+)").Groups[1].Value, out var t)
+        && t is > 0 and < 900 ? t / 10d : 0;
+
+    public static Phone Parse(string sdk, string size, string display, string memory, string battery)
+    {
+        int.TryParse(sdk.Trim(), out var api);
+        var dims = Regex.Matches(size, @"(?i)(?:Physical|Override) size:\s*(\d+)x(\d+)").LastOrDefault();
+        int w = dims == null ? 0 : int.Parse(dims.Groups[1].Value);
+        int h = dims == null ? 0 : int.Parse(dims.Groups[2].Value);
+        var hz = Regex.Matches(display, @"(?i)\b(?:fps|refreshRate|vsyncRate|mPeakRefreshRate)\s*[=: ]\s*([0-9.]+)")
+            .Select(m => double.TryParse(m.Groups[1].Value, CultureInfo.InvariantCulture, out var r) ? (int)Math.Round(r) : 0)
+            .Where(r => r is >= 24 and <= 360).DefaultIfEmpty().Max();
+        int.TryParse(Regex.Match(memory, @"MemTotal:\s*(\d+)").Groups[1].Value, out var kb);
+        return new(api,w,h,hz,kb/1024,Temperature(battery));
+    }
+
+    public (int W,int H) Oriented(int textureW, int textureH)
+    {
+        if (Width <= 0 || Height <= 0) return (0,0);
+        return (textureW > textureH) != (Width > Height) ? (Height,Width) : (Width,Height);
+    }
+}
