@@ -3,6 +3,7 @@ using BDuongStacks;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Controls;
 
 internal static class Program
 {
@@ -42,15 +43,20 @@ internal static class Program
             if (run.IsCompleted) await run;
             if (!done.Task.IsCompleted) throw new Exception("No decoded frames");
             var overlay = Application.Current.Windows.OfType<Overlay>().Single();
-            var surface = ((System.Windows.Controls.Grid)overlay.Content).Children.OfType<Surface>().Single();
+            var children = ((Grid)overlay.Content).Children;
+            var surface = children.OfType<Surface>().Single();
+            var rail = children.OfType<PlaybackToolbar>().Single();
             if (!overlay.IsVisible || surface.ActualWidth < 100) throw new Exception("overlay dimensions");
             prefs.Maps["Alt"] = new Layout();
-            overlay.TogglePanel();
+            var strip = (StackPanel)((Border)rail.Child).Child;
+            var editAction = strip.Children.OfType<Button>().First();
+            if (editAction.Focusable || !editAction.IsVisible) throw new Exception("Edit button unavailable");
+            editAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await Task.Delay(160);
-            if (!overlay.EditorVisible || !surface.Editing) throw new Exception("Live panel missing");
+            if (!overlay.EditorVisible || !surface.Editing || rail.IsVisible) throw new Exception("Live panel missing or toolbar still visible");
             surface.Place("Swipe", .65, .25);
             overlay.ClosePanel(false);
-            if (surface.Map.Nodes.Any(n => n.Tool == "Swipe") || overlay.EditorVisible) throw new Exception("Live rollback");
+            if (surface.Map.Nodes.Any(n => n.Tool == "Swipe") || overlay.EditorVisible || surface.Editing) throw new Exception("Live rollback");
             await Task.Delay(100);
             overlay.TogglePanel();
             await Task.Delay(120);
@@ -59,7 +65,7 @@ internal static class Program
             overlay.ClosePanel(true);
             if (prefs.Selected != "Alt" || !prefs.Active.Nodes.Any(n => n.Tool == "Zoom")) throw new Exception("Live scheme save");
             overlay.NextProfile();
-            Console.WriteLine("PASS · live controls, undo, save and scheme switch");
+            Console.WriteLine("PASS · playback toolbar, live controls, undo, save and scheme switch");
             async Task FocusPlayback()
             {
                 // Let the native owner process its activation messages after each editor closure.
