@@ -37,9 +37,11 @@ public partial record Layout
         Layers = [.. other.Layers]; Guidance = other.Guidance;
         Aim = other.Aim;
         Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;
+        KeepPadCenter = other.KeepPadCenter;
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
         SwitchKey = other.SwitchKey; Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
     }
+    public bool KeepPadCenter { get; set; } = true;
     public double Deadzone { get; set; } = .10;
     public double Radius { get; set; } = .115;
     public double SensitivityX { get; set; } = 1;
@@ -169,7 +171,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
             var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
             var dy = Held(layout.Pad[2]) - Held(layout.Pad[0]);
-            Steer(stick, dx, dy);
+            // Keep one contact at the center while opposite keys cancel each other.
+            if (layout.KeepPadCenter && dx == 0 && dy == 0 && (Held(layout.Pad[0]) != 0 || Held(layout.Pad[1]) != 0))
+            {
+                if (active.ContainsKey(stick.Key)) Move(stick.Key, stick.X, stick.Y);
+            }
+            else Steer(stick, dx, dy);
         }
         else if (!down)
         {
@@ -207,7 +214,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     {
         double length = Math.Sqrt(dx * dx + dy * dy);
         if (length <= layout.Deadzone) { Up(stick.Key); return; }
-        if (!active.ContainsKey(stick.Key)) Move(stick.Key, stick.X, stick.Y);
+        if (!active.ContainsKey(stick.Key))
+        {
+            if (!HasSlots(stick.Key, 1)) return;
+            Move(stick.Key, stick.X, stick.Y);
+        }
         var radius = stick.Key == "WASD" ? layout.Radius : stick.Distance;
         double scale = Math.Min(1, (length - layout.Deadzone) / (1 - layout.Deadzone)) * radius / length;
         Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
@@ -218,8 +229,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
         var a = layout.Aim;
+        double scale = a.ReferenceDpi / (double)a.MouseDpi;
+        dx *= scale;
+        dy *= scale;
         double speed = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120;
-        double gain = 1 + a.Boost * Math.Clamp((speed - 4) / 44, 0, 1);
+        double gain = a.Gain(speed);
         dx *= layout.SensitivityX * gain;
         dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;

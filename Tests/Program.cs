@@ -244,8 +244,10 @@ frames.Add(900, 0); frames.Flush(touch);
 Check(output.Count(c => c.Action == 0) == 2 && output.Count(c => c.Action == 1) == 1, "release and re-anchor at edge");
 touch.Release();
 output.Clear();
+map.KeepPadCenter = false;
 touch.Key("A", true); touch.Key("D", true);
-Check(touch.Count == 0, "opposing inputs cancel");
+Check(touch.Count == 0, "opposing inputs cancel with center hold disabled");
+map.KeepPadCenter = true;
 touch.Key("A", false); Check(touch.Count == 1, "held direction resumes"); touch.Release();
 var analog = new TouchEngine(new() { Nodes = [new("X", .5, .5, "Moba")] }, output.Add);
 analog.Key("X", true); analog.Pointer(.502, .502);
@@ -761,4 +763,29 @@ foreach (int hz in new[] { 2000, 4000, 8000 })
         Check(accurate && flushes == fpsCap && motionPoints.Count(c => c.Action == 1) == 1,
             $"fast polling preserves both axes at {hz} Hz / {fpsCap} FPS");
     }
+foreach (var dpi in new[] { 400, 800, 1600, 3200 })
+{
+    var m = new Layout { Aim = new Aim(ReferenceDpi:800, MouseDpi:dpi, Boost:.5, Curve:2) };
+    var points = new List<Contact>();
+    var e = new TouchEngine(Layout.Read(m.Export()),points.Add);
+    e.Look(dpi / 80d / 1920, 0);
+    Check(Math.Abs(points[^1].X - (.615 + 10*m.Aim.Gain(10)/1920)) < 1e-8, "DPI preserves movement and acceleration");
+}
+Check(new Aim(Boost:1,Curve:2).Gain(26) == 1.25 && new Aim(Boost:1,Curve:.5).Gain(3)==1,
+    "custom curve preserves micro adjustment");
+Invalid("""{"Aim":{"MouseDpi":0}}""");
+Invalid("""{"Aim":{"Curve":10}}""");
+var changes = new List<Contact>();
+var reversal = new TouchEngine(new(),changes.Add);
+reversal.Key("A",true); reversal.Key("D",true);
+Check(reversal.Count==1 && changes[^1] is {X:.155,Y:.74,Action:2}, "opposite directions return to center");
+reversal.Key("A",false);reversal.Key("D",false);
+Check(changes.All(c=>c.Id==changes[0].Id) && changes[^1].Action==1 && reversal.Count==0,"single continuous contact during reversal");
+var crowd = new TouchEngine(new(),_=>{});
+bool needRoom=false;
+crowd.InsufficientContacts += (_,left,need)=>needRoom=left==0&&need==1;
+for(int i=0;i<10;i++) crowd.Move("c"+i,.1,.1);
+crowd.Key("W",true);
+Check(crowd.Count==10 && needRoom,"D-pad warns if 10 contacts are active");
+crowd.Release();
 Console.WriteLine($"PASS · {checks} assertions");
