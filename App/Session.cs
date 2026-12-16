@@ -173,7 +173,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         visible = true;
                         if (link != null && !channelBroken)
                         {
-                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save);
+                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps);
                             overlay.RequestStop += Stop;
                             overlay.Display(tw, th);
                         }

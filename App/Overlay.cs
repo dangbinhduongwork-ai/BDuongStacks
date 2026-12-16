@@ -23,7 +23,8 @@ internal partial class Overlay : Window
     [DllImport("user32")] static extern bool IsIconic(nint hwnd);
     [DllImport("user32")] static extern bool RegisterRawInputDevices(RawDevice[] devices, uint count, int size);
     [DllImport("user32")] static extern uint GetRawInputData(nint raw, uint command, byte[] data, ref uint size, uint header);
-    [DllImport("user32")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32")] static extern bool ClipCursor(ref RectI bounds);
+    [DllImport("user32", EntryPoint = "ClipCursor")] static extern bool Unclip(nint empty);
     [DllImport("user32")] static extern int GetWindowLongW(nint hwnd, int index);
     [DllImport("user32")] static extern int SetWindowLongW(nint hwnd, int index, int value);
     [DllImport("user32")] static extern nint MonitorFromWindow(nint hwnd, uint flags);
@@ -47,6 +48,11 @@ internal partial class Overlay : Window
     readonly TouchLink link;
     readonly bool stretch;
     readonly byte[] rawData = new byte[64];
+    readonly LookFrames frames;
+    LookClock? clock;
+    readonly byte[] batch = new byte[32 * 24]; // up, down, move for each of eight steps
+    int batchLength;
+    bool batching, clipped;
     int width, height, style;
     RectI original, last;
     bool fullscreen, hidden, ending, wasActive;
@@ -54,8 +60,9 @@ internal partial class Overlay : Window
     string message = "", metrics = "";
     public event Action? RequestStop;
 
-    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save)
+    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps)
     {
+        frames = new(fps);
         profiles = prefs; persist = save; video = target; phone = device; link = channel; stretch = fill;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -73,7 +80,13 @@ internal partial class Overlay : Window
         surface.Changed += save;
         surface.Note += Notify;
         surface.LockChanged += Lock;
-        surface.Send += c => { if (width > 0) link.Queue(c.Packet(width, height)); };
+        surface.Send += c =>
+        {
+            if (width <= 0) return;
+            if (!batching) { link.Queue(c.Packet(width, height)); return; }
+            c.Write(batch.AsSpan(batchLength), width, height);
+            batchLength += 32;
+        };
         Deactivated += (_, _) => surface.Release();
         Activated += (_, _) => surface.Focus();
         PreviewKeyDown += Shortcut;
@@ -94,7 +107,8 @@ internal partial class Overlay : Window
     }
     void Follow()
     {
-        if (ending || width == 0 || !GetClientRect(video, out var r) || IsIconic(video)) return;
+        if (ending || width == 0) return;
+        if (!GetClientRect(video, out var r) || IsIconic(video)) { if (surface.Locked) surface.Release(); return; }
         XY p = new();
         if (!ClientToScreen(video, ref p)) return;
         int w = r.R, h = r.B;
@@ -109,11 +123,12 @@ internal partial class Overlay : Window
         {
             last = new() { L = p.X, T = p.Y, R = w, B = h };
             SetWindowPos(handle, 0, p.X, p.Y, w, h, 0x14);
+            if (surface.Locked && !Confine()) surface.Release();
         }
         var fg = GetForegroundWindow();
         if (IsVisible && fg == video && !wasActive) Activate();
         wasActive = fg == video;
-        if (surface.Locked && fg == handle) SetCursorPos(p.X + w / 2, p.Y + h / 2);
+        if (surface.Locked && fg != handle) surface.Release();
         if (ending) return;
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
@@ -146,25 +161,55 @@ internal partial class Overlay : Window
         e.Handled = true;
     }
     static byte[] Back(byte action) => [0, action, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0];
+    bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
+
+    bool Confine()
+    {
+        if (!HasInputFocus || last.R < 2 || last.B < 2) return false;
+        int x = last.L + last.R / 2, y = last.T + last.B / 2;
+        RectI center = new() { L = x, R = x + 1, T = y, B = y + 1 };
+        if (!ClipCursor(ref center)) return false;
+        return clipped = true;
+    }
     void Lock()
     {
         bool on = surface.Locked;
-        if (!RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>()) && on)
+        clock?.Dispose(); clock = null;
+        frames.Clear();
+        if (clipped) { Unclip(0); clipped = false; }
+        bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
+        if (on)
         {
-            surface.Release();
-            Notify("Không bật được Raw Input.");
+            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook);
+            else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
         surface.Redraw();
+    }
+    void FlushLook()
+    {
+        if (!surface.Locked || !HasInputFocus) { surface.Release(); return; }
+        batching = true; batchLength = 0;
+        try { frames.Flush(surface.Engine); }
+        finally { batching = false; }
+        if (batchLength > 0) link.Queue(batch[..batchLength]);
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
     {
         // x64 RAWINPUTHEADER = 24 bytes; RAWMOUSE.lLastX and lLastY are at offsets 12 and 16.
-        if (message == 0xff && surface.Locked && IsActive && GetForegroundWindow() == handle)
+        if (message == 0xff && surface.Locked && HasInputFocus)
         {
             uint n = (uint)rawData.Length;
             uint got = GetRawInputData(data, 0x10000003, rawData, ref n, 24);
             if (got is >= 48 and <= 64 && BitConverter.ToInt32(rawData) == 0 && (rawData[24] & 1) == 0)
-                surface.Engine.Look(BitConverter.ToInt32(rawData, 36) / 1920d, BitConverter.ToInt32(rawData, 40) / 1080d);
+            {
+                var dx = BitConverter.ToInt32(rawData, 36);
+                var dy = BitConverter.ToInt32(rawData, 40);
+                if (dx != 0 || dy != 0)
+                {
+                    frames.Add(dx, dy);
+                    if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
+                }
+            }
         }
         return 0;
     }
