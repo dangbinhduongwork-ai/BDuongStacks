@@ -142,6 +142,37 @@ internal static class GlassSmoke
         macro.TryAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (!macro.Accept.IsEnabled || macro.Code.IsReadOnly) throw new InvalidOperationException("Macro preview stop");
         macro.Close();
+        var config = new Layout();
+        var health = new InputHealth(null, null, new Latency(160, 3, 7.3) { P99 = 10.7 }, 120, 12, 2, 450);
+        var sample = new TurnSummary(MouseSetup.From(config), 8000, .98, health);
+        var calibration = new CalibrationDialog(config, sample)
+        { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
+        calibration.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        CheckButtons(calibration);
+        if (calibration.Accept.IsEnabled || !calibration.UseTurn.IsEnabled || calibration.Bars.Children.Count != 2)
+            throw new InvalidOperationException("Initial calibration state");
+        calibration.UseTurn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        calibration.Desired.Text = "20,32";
+        calibration.Calculate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        calibration.Fast.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        calibration.UpdateLayout();
+        if (!calibration.Accept.IsEnabled || calibration.AxisX.Text != "1.25" || calibration.AxisY.Text != "1.25" ||
+            calibration.LineB.Points.Count != 65 || config.SensitivityX != 1 || calibration.Viewport.ScrollableWidth > 1)
+            throw new InvalidOperationException("Calibration preview");
+        Capture(calibration, Path.Combine(target, "calibration.png"));
+        calibration.Dpi.Text = "0";
+        if (calibration.Accept.IsEnabled) throw new InvalidOperationException("Invalid mouse DPI");
+        calibration.UndoTest.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (calibration.Accept.IsEnabled || config.PreviousMouse != null) throw new InvalidOperationException("Reset calibration");
+        calibration.Close();
+        var idle = new CalibrationDialog(config, null)
+        { ShowInTaskbar = false, ShowActivated = false, Width = 850, Height = 555, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
+        idle.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        if (idle.UseTurn.IsEnabled || idle.Estimate.IsEnabled || idle.Bars.Children.Count > 0 || idle.Viewport.ScrollableWidth > 1) throw new InvalidOperationException("Idle calibration");
+        Capture(idle, Path.Combine(target, "calibration-idle.png"));
+        idle.Close();
         var destructive = new GlassDialog("Đặt lại", "Xác nhận đặt lại?", "Đặt lại", destructive: true);
         if (destructive.Accept.IsDefault || !destructive.Cancel.IsCancel) throw new InvalidOperationException("Unsafe default action");
         destructive.Close();
