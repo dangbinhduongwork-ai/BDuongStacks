@@ -1,17 +1,56 @@
+using System.Diagnostics;
+
 namespace BDuong;
 
-// Owned by the input dispatcher. A delayed wakeup flushes exactly one frame.
-public sealed class LookFrames(int targetFps)
+// Input speed belongs to the raw stream. An early flush on a button edge only
+// consumes displacement. It must not change the speed of the following packet.
+public sealed class LookFrames(int targetFps, long frequency = 0)
 {
     public int Rate { get; } = Math.Clamp(targetFps, 60, 120);
-    long x, y;
+    readonly double units = 120d / (frequency > 0 ? frequency : Stopwatch.Frequency);
+    long? previous;
+    double distance, duration, x, y;
+    bool timed;
     public void Add(int dx, int dy) { x += dx; y += dy; }
-    public void Clear() { x = y = 0; }
+
+    public void AddTimed(int dx, int dy, Aim aim, long ticks)
+    {
+        if (dx == 0 && dy == 0) return;
+        timed = true;
+        double gain = 1;
+        if (aim.Boost > 0)
+        {
+            double dt = previous.HasValue ? (ticks - previous.Value) * units : 0;
+            previous = ticks;
+            if (dt < 0 || dt > 4) { distance = duration = 0; dt = 0; }
+            // Estimate counts per 1/120 s, with about one reference frame of memory.
+            // Ignore an unknown first interval and cap the effect of a burst of queued events.
+            if (dt > 0)
+            {
+                double keep = 1 / (1 + dt);
+                distance = distance * keep + Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
+                duration = duration * keep + dt;
+            }
+            if (duration > 0)
+                gain = aim.Gain(distance / duration * aim.ReferenceDpi / aim.MouseDpi);
+        }
+        x += dx * gain;
+        y += dy * gain;
+    }
+
+    public void Clear()
+    {
+        previous = null;
+        distance = duration = x = y = 0;
+        timed = false;
+    }
+
     public void Flush(TouchEngine engine)
     {
-        if (x == 0 && y == 0) return;
-        var (dx, dy) = (x, y);
-        Clear();
-        engine.Look(dx / 1920d, dy / 1080d, Rate);
+        var (dx, dy, scaled) = (x, y, timed);
+        x = y = 0;
+        timed = false;
+        if (dx == 0 && dy == 0) return;
+        engine.Look(dx / 1920d, dy / 1080d, Rate, scaled);
     }
 }

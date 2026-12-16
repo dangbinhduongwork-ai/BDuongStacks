@@ -315,9 +315,10 @@ internal partial class Overlay : Window
     void AccumulateMotion(int dx, int dy)
     {
         if (dx == 0 && dy == 0) return;
-        frames.Add(dx, dy);
+        long now = Stopwatch.GetTimestamp();
+        frames.AddTimed(dx, dy, surface.Map.Aim, now);
         if (motionStart != 0) return;
-        motionStart = Stopwatch.GetTimestamp();
+        motionStart = now;
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
     }
     void Full()

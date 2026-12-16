@@ -901,4 +901,51 @@ Check(lab.Propose(null, true).Mode == TuneMode.Auto && lab.Propose(null, false).
     lab.Propose(recommendation with { Mode = TuneMode.Off }, true).Mode == TuneMode.Off, "respect device defaults and opt-out on new measurements");
 Check(comparison.Propose(recommendation with { UseCodec = true }, true).UseCodec &&
     !lab.Propose(recommendation with { UseCodec = true }, true).UseCodec, "do not carry over consent to another codec");
+(double X, double Y) ReplayLook(int rate, int hz, bool interrupt, double boost, int dpi = 800)
+{
+    var layout = new Layout { Aim = new(Boost: boost, Curve: 1.5, MouseDpi: dpi) };
+    var points = new List<Contact>();
+    var engine = new TouchEngine(layout, points.Add);
+    engine.PreparePlayback();
+    var queue = new LookFrames(rate, 240000);
+    for (int i = 1; i <= 80; i++)
+    {
+        queue.AddTimed(dpi / 800, -dpi / 800, layout.Aim, i * 240000L / hz);
+        if (interrupt && i % 7 == 0 || i * rate / hz != (i - 1) * rate / hz) queue.Flush(engine);
+    }
+    queue.Flush(engine);
+    return (points[^1].X, points[^1].Y);
+}
+foreach (int hz in new[] { 125, 500, 1000, 2000, 4000, 8000 })
+{
+    var golden = ReplayLook(120, hz, false, .5);
+    foreach (int cap in new[] { 60, 90, 120 })
+    {
+        var withClick = ReplayLook(cap, hz, true, .5);
+        Check(Math.Abs(withClick.X - golden.X) < 1e-10 && Math.Abs(withClick.Y - golden.Y) < 1e-10,
+            $"timed speed invariant across button flushes at {cap} FPS / {hz} Hz");
+    }
+    Check(ReplayLook(120, hz, false, .5, 1600) == golden, "DPI adjusted before raw speed");
+}
+var resetAim = new Layout { Aim = new(Boost: 1) };
+var resetPoints = new List<Contact>();
+var resetEngine = new TouchEngine(resetAim, resetPoints.Add);
+var rawQueue = new LookFrames(120, 120000);
+rawQueue.AddTimed(50, 0, resetAim.Aim, 10);
+rawQueue.AddTimed(50, 0, resetAim.Aim, 1010);
+rawQueue.Flush(resetEngine);
+double priorX = resetPoints[^1].X;
+rawQueue.AddTimed(1, 0, resetAim.Aim, 10100);
+rawQueue.Flush(resetEngine);
+Check(Math.Abs(resetPoints[^1].X - priorX - 1d / 1920) < 1e-9, "first count after idle is linear");
+rawQueue.AddTimed(5, 5, resetAim.Aim, 10101);
+rawQueue.Clear();
+rawQueue.Flush(resetEngine);
+Check(Math.Abs(resetPoints[^1].X - priorX - 1d / 1920) < 1e-9, "no raw motion after unlock");
+var limitZone = new Layout { Aim = new(.3, .25, .7, .65, true, .6999, .2501) };
+var edgeEvents = new List<Contact>();
+var edgeTest = new TouchEngine(limitZone, edgeEvents.Add);
+edgeTest.Look(2d / 1920, -1d / 1080);
+Check(edgeEvents.Count == 2 && edgeEvents.All(c => limitZone.Aim.Contains(c.X, c.Y)) &&
+    Math.Abs(edgeEvents[1].X - edgeEvents[0].X - 2d / 1920) < 1e-9, "custom anchor at boundary keeps small motion");
 Console.WriteLine($"PASS · {checks} assertions");

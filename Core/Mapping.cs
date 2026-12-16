@@ -224,7 +224,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
     }
 
-    public void Look(double dx, double dy, int rate = 120)
+    public void Look(double dx, double dy, int rate = 120, bool accelerated = false)
     {
         var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
@@ -233,7 +233,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         dx *= scale;
         dy *= scale;
         double speed = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120;
-        double gain = a.Gain(speed);
+        double gain = accelerated ? 1 : a.Gain(speed);
         dx *= layout.SensitivityX * gain;
         dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
@@ -246,7 +246,19 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                     p.X + dx / steps is < 0 or > 1 || p.Y + dy / steps is < 0 or > 1))
             {
                 Up("Look");
-                Move("Look", a.UseZone ? a.OriginX : anchor.X, a.UseZone ? a.OriginY : anchor.Y);
+                double startX = a.UseZone ? a.OriginX : anchor.X;
+                double startY = a.UseZone ? a.OriginY : anchor.Y;
+                // Keep a custom anchor unless even the first substep would clip.
+                if (a.UseZone && !a.Contains(startX + dx / steps, startY + dy / steps))
+                {
+                    startX = Math.Clamp(startX, a.Left, a.Right);
+                    startY = Math.Clamp(startY, a.Top, a.Bottom);
+                    if (startX + dx / steps < a.Left || startX + dx / steps > a.Right)
+                        startX = dx > 0 ? a.Left + (a.Right - a.Left) * .1 : a.Right - (a.Right - a.Left) * .1;
+                    if (startY + dy / steps < a.Top || startY + dy / steps > a.Bottom)
+                        startY = dy > 0 ? a.Top + (a.Bottom - a.Top) * .1 : a.Bottom - (a.Bottom - a.Top) * .1;
+                }
+                Move("Look", startX, startY);
                 if (!active.TryGetValue("Look", out p)) return;
             }
             double x = p.X + dx / steps, y = p.Y + dy / steps;
