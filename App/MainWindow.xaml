@@ -198,7 +198,7 @@
               <TextBlock Style="{StaticResource Heading}" Text="Đo hiệu năng" VerticalAlignment="Center"/>
             </DockPanel>
             <TextBlock Name="MeasureResult" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,7,0,5" Foreground="#B2F5E7" Text="Kết nối Android để đo FPS hiển thị và độ trễ đường truyền."/>
-            <TextBlock Name="FrameInfo" Style="{StaticResource Meta}" TextWrapping="Wrap" ToolTip="Thời gian từ IntendedVsync đến FrameCompleted của một cửa sổ Android. Nhiều game không cung cấp mẫu này."/>
+            <TextBlock Name="FrameInfo" Style="{StaticResource Meta}" TextWrapping="Wrap" ToolTip="Thời gian dựng từ IntendedVsync đến FrameCompleted. Nhịp HWUI tính từ các lần hoàn tất liên tiếp, 1% Low theo 1% khoảng dài nhất. Nhiều game không cung cấp các mẫu này."/>
             <Viewbox Name="FrameChart" Stretch="Fill" Height="46" Margin="0,4,0,8" Visibility="Collapsed">
               <Grid Width="600" Height="46" ClipToBounds="True">
                 <Line X2="600" Y1="44" Y2="44" Stroke="#405E7982"/>
@@ -239,6 +239,14 @@
             <UniformGrid Columns="3">
               <StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="FPS hiển thị"/><TextBlock Name="M0" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Khung bỏ / giây"/><TextBlock Name="M1" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Nhiệt độ pin"/><TextBlock Name="M2" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Ảnh nhận được"/><TextBlock Name="M3" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Giải mã"/><TextBlock Name="M4" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel><StackPanel Margin="0,9"><TextBlock Style="{StaticResource Label}" Text="Trần FPS"/><TextBlock Name="M5" FontSize="21" FontWeight="SemiBold" Text="—"/></StackPanel>
             </UniformGrid>
+            <Border Background="{StaticResource Well}" CornerRadius="15" Padding="14,12" Margin="0,7,0,12">
+              <StackPanel>
+                <TextBlock Name="WindowStats" Foreground="#9BEEDA" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Text="Chờ dữ liệu hiển thị · tối đa 60 mẫu gần nhất"/>
+                <TextBlock Name="PcStats" Style="{StaticResource Meta}" Margin="0,5,0,2" TextWrapping="Wrap" Text="CPU và GPU của BDuongStacks cùng scrcpy" ToolTip="CPU tính theo toàn bộ bộ xử lý logic. GPU là mức sử dụng cao nhất trong các bộ máy GPU mà ứng dụng và scrcpy sử dụng. Dấu gạch ngang nghĩa là chưa có số liệu."/>
+                <CheckBox Name="LiveUsb" Margin="0,5,0,0" Content="Đo thêm khứ hồi USB khi rảnh tay" ToolTip="Mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Không gửi thao tác. Mặc định tắt để tránh đặt thêm tải lên kết nối."/>
+                <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
             <TextBlock Name="InputSummary" Foreground="#B2F5E7" FontSize="14" LineHeight="22" TextWrapping="Wrap" Text="Khi điều khiển bằng bộ phím, thời gian xử lý trên PC sẽ hiện ở đây."/>
             <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="FPS hiển thị tính theo khung hình scrcpy dựng trên PC. Hình tĩnh có thể cho FPS thấp dù thiết bị hoạt động bình thường."/>
           </StackPanel>

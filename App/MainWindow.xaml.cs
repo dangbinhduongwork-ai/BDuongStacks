@@ -399,10 +399,11 @@ public partial class MainWindow : Window
             {
                 var v = item.Value;
                 string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)}";
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)}";
             }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
             "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
-            "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms"));
+            "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms," +
+            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms"));
             Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
         }
         catch (Exception ex) { Note(ex.Message); }
@@ -418,6 +419,7 @@ public partial class MainWindow : Window
             SaveCsv.IsEnabled = true;
             DrawChart();
         }
+        ShowPerformance(l);
         InputSummary.Text = TimingText(l);
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
@@ -446,7 +448,7 @@ public partial class MainWindow : Window
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
-        session = new(device, phone, prefs, QueueSave, Note, LiveData);
+        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true);
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
         catch (Exception ex) { Note(ex.Message); }
@@ -635,6 +637,9 @@ public partial class MainWindow : Window
         var preview = samples.Last().Value with { KeyTime = new(32, 0.025, 0.08), MouseTime = new(215, 4.7, 8.3), QueueTime = new(256, 0.09, 0.25) };
         if (!TimingCsv(preview).EndsWith("256,0.0900,0.2500,,,") || TimingCsv(preview).Split(',').Length != 12 ||
             !TimingText(preview).Contains("p95")) throw new InvalidOperationException("Timing report");
+        if (!WindowStats.Text.Contains("60 mẫu") || !WindowStats.Text.Contains("p10") ||
+            ResourceCsv(preview) != ",,,," || ResourceCsv(preview with { Pc = new(1.2, null, 1), Usb = new(31, 1, 3) }) != "1.200,,31.000,1.000,3.000")
+            throw new InvalidOperationException("Rolling range or resource CSV fields");
         if (samples.Count != 65 || Chart.Points.Count != 60) throw new InvalidOperationException("Chart");
         await Task.Yield();
         using var proc = Android.Start("scrcpy", ["--version"]);
