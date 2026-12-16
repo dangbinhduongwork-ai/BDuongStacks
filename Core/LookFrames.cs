@@ -12,6 +12,6 @@ public sealed class LookFrames(int targetFps)
         if (x == 0 && y == 0) return;
         var (dx, dy) = (x, y);
         Clear();
-        engine.Look(dx / 1920d, dy / 1080d);
+        engine.Look(dx / 1920d, dy / 1080d, Rate);
     }
 }

@@ -28,6 +28,7 @@ public partial record Layout
     public bool Uses(string key) => SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
+        Aim = other.Aim;
         Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
         SwitchKey = other.SwitchKey; Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
@@ -61,7 +62,7 @@ public partial record Layout
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
-            || !l.ValidImport()
+            || l.Aim == null || !l.Aim.Valid() || !l.ValidImport()
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
             || (l.Has("WASD") && l.Nodes.Any(b => !b.Disabled && l.Pad.Contains(b.Key))))
@@ -163,25 +164,30 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
     }
 
-    public void Look(double dx, double dy)
+    public void Look(double dx, double dy, int rate = 120)
     {
         var anchor = layout.Nodes.Find(n => n.Key == "Look");
         if (anchor == null || dx == 0 && dy == 0) return;
-        dx *= layout.SensitivityX;
-        dy *= layout.SensitivityY;
+        var a = layout.Aim;
+        double speed = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120;
+        double gain = 1 + a.Boost * Math.Clamp((speed - 4) / 44, 0, 1);
+        dx *= layout.SensitivityX * gain;
+        dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
         for (int i = 0; i < steps; i++)
         {
             if (!active.TryGetValue("Look", out var p) ||
-                p.X + dx / steps is < 0 or > 1 || p.Y + dy / steps is < 0 or > 1)
+                (a.UseZone ? !a.Contains(p.X + dx / steps, p.Y + dy / steps) :
+                    p.X + dx / steps is < 0 or > 1 || p.Y + dy / steps is < 0 or > 1))
             {
                 Up("Look");
-                Move("Look", anchor.X, anchor.Y);
+                Move("Look", a.UseZone ? a.OriginX : anchor.X, a.UseZone ? a.OriginY : anchor.Y);
                 if (!active.TryGetValue("Look", out p)) return;
             }
-            Move("Look", p.X + dx / steps, p.Y + dy / steps);
+            double x = p.X + dx / steps, y = p.Y + dy / steps;
+            Move("Look", a.UseZone ? Math.Clamp(x, a.Left, a.Right) : x, a.UseZone ? Math.Clamp(y, a.Top, a.Bottom) : y);
         }
     }
 }
