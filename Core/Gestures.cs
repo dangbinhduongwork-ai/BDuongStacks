@@ -74,6 +74,17 @@ public sealed partial class TouchEngine
         }
     }
 
+    // An unbound wheel drives a short finger swipe in touch-only apps.
+    public void Wheel(double x, double y, int delta)
+    {
+        if (delta == 0) return;
+        const string key = "#wheel";
+        if (motions.Remove(key)) Up(key);
+        double distance = Math.Clamp(Math.Abs((double)delta) / 120 * .12, .025, .36);
+        double start = Math.Clamp(y, distance, 1 - distance);
+        Begin(new(key, x, start, "Scroll", distance, delta > 0 ? 180 : 0, 60));
+    }
+
     // Absolute pointer movement relative to the virtual pad or skill anchor.
     public void Pointer(double x, double y)
     {
@@ -82,6 +93,11 @@ public sealed partial class TouchEngine
             var n = layout.Nodes.Find(b => b.Key == key);
             if (n == null || n.Tool is not ("Moba" or "Skill" or "Free" or "Edge")) continue;
             double dx = (x - n.X) * Aspect, dy = y - n.Y;
+            if (n.Tool == "Moba")
+            {
+                Steer(n, dx / n.Distance, dy / n.Distance);
+                continue;
+            }
             if (n.Tool == "Edge")
             {
                 dx = x < .05 ? 1 : x > .95 ? -1 : 0;

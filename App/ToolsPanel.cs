@@ -178,6 +178,7 @@ internal sealed class ToolsPanel : Border
         }
         Range("Vị trí X", n.X * 100, 0, 100, .1, v => target.Replace(target.Selected! with { X = v / 100 }), "%");
         Range("Vị trí Y", n.Y * 100, 0, 100, .1, v => target.Replace(target.Selected! with { Y = v / 100 }), "%");
+        if (n.Tool is "WASD" or "Moba") Range("Vùng chết của cần", map.Deadzone * 100, 0, 50, 1, v => { map.Deadzone = v / 100; target.Change(); }, "%");
         if (n.Tool is "Repeat") Range("Số lần", n.Count, 2, 20, 1, v => target.Replace(target.Selected! with { Count = (int)v }));
         if (n.Tool is "Swipe" or "Scroll" or "Rotate" or "Zoom" or "Repeat") Range(n.Tool == "Repeat" ? "Khoảng lặp" : "Thời gian", n.Duration, 40, 1500, 10, v => target.Replace(target.Selected! with { Duration = (int)v }), " ms");
         if (n.Tool is not ("Tap" or "Repeat" or "Look" or "WASD")) Range("Khoảng kéo", n.Distance * 100, 2, 48, 1, v => target.Replace(target.Selected! with { Distance = v / 100 }), "%");

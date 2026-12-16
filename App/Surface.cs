@@ -206,14 +206,24 @@ internal sealed partial class Surface : Canvas
             Map.Radius = Math.Clamp(Map.Radius + Math.Sign(e.Delta) * .005, .03, .30); Change(); SelectionChanged?.Invoke();
         }
         else if (Editing && (Selected != null || pending != null)) Assign(name);
-        else if (!Editing) { Handle(name, true); Handle(name, false); }
+        else if (!Editing && Map.Uses(name)) { Handle(name, true); Handle(name, false); }
+        else if (!Editing && !Locked)
+        {
+            var p = e.GetPosition(this);
+            Engine.Wheel(p.X / ActualWidth, p.Y / ActualHeight, e.Delta);
+            StartAnimation();
+        }
         else return;
         e.Handled = true;
+    }
+    void StartAnimation()
+    {
+        if (Engine.Moving && !animation.IsEnabled) { elapsed.Restart(); animation.Start(); }
     }
     void Handle(string key, bool down)
     {
         Engine.Key(key, down);
-        if (Engine.Moving && !animation.IsEnabled) { elapsed.Restart(); animation.Start(); }
+        StartAnimation();
         if (down ? held.Add(key) : held.Remove(key)) Redraw();
     }
     internal void Assign(string key)

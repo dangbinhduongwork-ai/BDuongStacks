@@ -19,9 +19,10 @@ public record Layout
     public bool Uses(string key) => Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
-        Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
+        Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
         Visibility = other.Visibility; ShowKeys = other.ShowKeys; Pad = [.. other.Pad]; Nodes = [.. other.Nodes];
     }
+    public double Deadzone { get; set; } = .10;
     public double Radius { get; set; } = .115;
     public double SensitivityX { get; set; } = 1;
     public double SensitivityY { get; set; } = 1;
@@ -45,7 +46,7 @@ public record Layout
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
             || l.Nodes.DistinctBy(b => b.Key).Count() != l.Nodes.Count
-            || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
+            || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || (l.Has("WASD") && l.Nodes.Any(b => l.Pad.Contains(b.Key))))
             throw new InvalidDataException("Bố cục không hợp lệ hoặc trùng phím.");
         return l;
@@ -114,16 +115,23 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
             var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
             var dy = Held(layout.Pad[2]) - Held(layout.Pad[0]);
-            if (dx == 0 && dy == 0) { Up("WASD"); return; }
-            if (!active.ContainsKey("WASD")) Move("WASD", stick.X, stick.Y);
-            var r = layout.Radius / Math.Sqrt(dx * dx + dy * dy);
-            Move("WASD", stick.X + dx * r / Aspect, stick.Y + dy * r);
+            Steer(stick, dx, dy);
         }
         else if (!down)
         {
             if (!motions.ContainsKey(name)) Up(name);
         }
         else if (layout.Nodes.Find(n => n.Key == name) is { } node) Begin(node);
+    }
+
+    void Steer(Binding stick, double dx, double dy)
+    {
+        double length = Math.Sqrt(dx * dx + dy * dy);
+        if (length <= layout.Deadzone) { Up(stick.Key); return; }
+        if (!active.ContainsKey(stick.Key)) Move(stick.Key, stick.X, stick.Y);
+        var radius = stick.Key == "WASD" ? layout.Radius : stick.Distance;
+        double scale = Math.Min(1, (length - layout.Deadzone) / (1 - layout.Deadzone)) * radius / length;
+        Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
     }
 
     public void Look(double dx, double dy)
