@@ -6,6 +6,16 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.10.1 · Ưu tiên game FPS
+
+- Trong **Hình và tiếng**, **Ưu tiên game FPS** được bật mặc định. Với cấu hình Auto trên máy phù hợp, trần 120 FPS dùng cạnh dài tối đa 1600 px và 30 Mbps, trần 90 FPS dùng 1600 px và 20 Mbps. Có thể chọn độ phân giải hoặc bitrate riêng, hoặc tắt chế độ này để dùng cách chọn cũ.
+- Khi bỏ khung kéo dài ở trần cao, Auto thử giảm cạnh dài xuống 1280 px trước khi hạ FPS nếu ảnh nguồn đủ lớn. Auto chờ nhả điều khiển và mở khóa chuột rồi đánh giá lại. Khi pin nóng kéo dài, Auto có thể hạ trần ngay. Đổi cấu hình video cần mở lại cửa sổ chiếu.
+- **F1** giữ nguyên hướng di chuyển nếu đang giữ WASD hoặc cụm phím hướng tùy chỉnh. Khi khóa chuột trong chế độ FPS, các nhãn phím tự ẩn. Tâm ngắm giữ theo cấu hình. Mở khóa để hiện lại nhãn, **Esc** khi khóa chuột có thể dùng để nhả điều khiển.
+- Khi lia rồi nhấn hoặc nhả nút, ứng dụng gửi phần lia đang chờ trước thao tác mới. Khi mất focus, ứng dụng hủy chuyển động chờ và nhả mọi điểm chạm.
+- Ưu tiên xử lý input trước thống kê FPS. Các lượt đo 60, 90 và 120 FPS trong **Đo chuyên sâu** dùng chung giới hạn kích thước ảnh và bitrate yêu cầu.
+
+![Chọn ưu tiên game FPS](docs/images/fps-game.png)
+
 ## v0.10.0 · Điều khiển và đo độ trễ theo từng bước
 
 - Bảng tra theo lớp dùng chung cho phím, WASD, lia chuột và nhóm chạm. Khi chỉ giữ điểm tĩnh, ứng dụng bỏ qua chuyển động chuột thừa. Auto đợi đóng trình sửa bộ phím trước khi đánh giá lại nhu cầu mở video.

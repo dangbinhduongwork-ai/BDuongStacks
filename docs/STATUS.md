@@ -1,4 +1,11 @@
-# Bàn giao v0.10.0 · 16/12/2026
+# Bàn giao v0.10.1 · 16/12/2026
+
+- Đã thêm tùy chọn Ưu tiên game FPS theo thiết bị, xử lý thứ tự lia và nút chạm, giữ hướng qua F1, giảm vẽ nhãn khi khóa và hoãn mở lại video khi đang điều khiển. Xem ARCHITECTURE.md.
+- Đã tái hiện chuỗi giữ W, F1, lia, nhấn, lia, thả, F1, nhả W trên cầu thử. Trước sửa thu 5 gói, sau sửa đủ 9 theo thứ tự. Đã kiểm tra mất focus khi có bốn điểm và delta chờ. Hai phiên scrcpy mô phỏng đều nhả đúng từng ID. Không dùng số liệu này để kết luận độ trễ trên điện thoại.
+- Đã chạy dotnet format whitespace, build Release --warnaserror, Tests (416 kiểm tra), --cfg trên bản sao của tệp riêng, kiểm tra WPF và scripts/integration.ps1. Phát hành theo RELEASE.md với scripts/package.ps1, smoke.ps1, release.ps1 và --verify-latest.
+- Chưa có Android thật kết nối. Tiếp tục đo USB theo DEVICE-TEST.md, so sánh cùng cảnh, độ nét, FPS hiển thị, khung bỏ, phản hồi và nhiệt trong 30 phút. Chưa xác nhận cải thiện FPS hoặc độ trễ trên máy thật.
+
+## Lịch sử v0.10.0
 
 - Bản hiện tại dùng chỉ mục theo lớp trong khi chơi, bỏ xử lý chuột thừa, tách lịch sử biểu đồ, tạm dừng Auto khi chỉnh bộ. Có báo cáo từng bước xử lý trên PC, biểu đồ HWUI và tùy chọn đo chuyên sâu USB. Xem ARCHITECTURE.md và DEVICE-TEST.md.
 - Đã chạy dotnet format whitespace, build Release với cảnh báo thành lỗi, Tests (393 kiểm tra), --cfg, --lookup, smoke WPF và scripts/integration.ps1. Các kiểm tra gồm bảo toàn delta ở 125/500/1000 Hz với 60/90/120 FPS, nhóm ba điểm X2 trên bản sao CFG, thời lượng và mất kết nối. Kiểm tra phát hành theo RELEASE.md bằng scripts/package.ps1, smoke.ps1, release.ps1 và --verify-latest. Đã tải và xác minh cả hai gói v0.9.2.

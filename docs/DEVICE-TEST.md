@@ -33,3 +33,9 @@ Khi so đối thủ phải giữ nguyên điện thoại, game, cảnh, cáp, m�
 2. Đối chiếu last-effects.json hoặc last-measurement.json và last-study.json trong %LOCALAPPDATA%\BDuongStacks. Kiểm tra ngày giờ, Completed và model. Các tệp attempt-* có thể thiếu dữ liệu. Thử hủy, rút cáp, xoay màn hình, tắt chuyển động Windows và mở ứng dụng không cung cấp HWUI. Không thay kết quả đủ mẫu bằng lần lỗi.
 3. Trong phiên chiếu có focus, thử WASD chéo, khóa chuột, lia nhanh, X2 ba điểm và đổi lớp. Thử Alt + Tab, kiểm tra nhả toàn bộ điểm. Xuất CSV. Các cột dispatch, mouse, queue và response có số mẫu, trung vị và p95 tính bằng ms. Ô trống nghĩa là chưa đo. Dùng Ctrl + Shift + L trên nút tĩnh ít nhất 30 lần cho từng cấu hình. Đo độ trễ từ phím vật lý bằng camera tốc độ cao.
 4. Chạy liên tục 30 phút trong điều kiện tương đương, ghi nhiệt độ, các lần bỏ khung, mở lại video và phản hồi. Mở F2 trong giai đoạn bỏ khung để kiểm tra bản nháp được giữ. Thông tin HWUI chỉ bao phủ mẫu giao diện Android gần nhất do ứng dụng cung cấp.
+
+## Từ v0.10.1
+
+1. Dùng cùng điện thoại, cảnh chuyển động, cáp, màn hình, codec và nhiệt độ khởi đầu. Đo Auto với Ưu tiên game FPS bật rồi tắt. So sánh chi tiết nhỏ, khung bỏ, phản hồi và các lần mở lại video. Không nhầm với phép tắt bật hiệu ứng thanh công cụ. Khi so các trần, kiểm tra cả ba lượt có cùng kích thước và bitrate yêu cầu.
+2. Giữ W rồi D, nhấn F1, thả W khi vẫn giữ D và nhấn F1 lần nữa. Cần ảo duy trì cùng điểm chạm. Thử lại với cụm hướng tùy chỉnh, nhãn ẩn sẵn và tâm ngắm. Lia, nhấn và nhả chuột nhanh trong một nhịp rồi mở khóa. Thử cả các nút trên bàn phím, X1 và X2.
+3. Khi đang giữ hướng và nhiều nút, Alt + Tab hoặc ngắt cáp. Xác nhận tất cả điểm được nhả, không có delta cũ khi quay lại. Thử Auto khi khóa chuột và khi mở F2. Kiểm tra quyết định sau khi nhả dựa trên mẫu mới. Không làm nóng máy để ép thử nhiệt.
