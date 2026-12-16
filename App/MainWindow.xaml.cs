@@ -76,7 +76,7 @@ public partial class MainWindow : Window
     void ExitApp(object sender, RoutedEventArgs e) => Close();
     void MainShortcut(object sender, KeyEventArgs e)
     {
-        if (e.IsRepeat || session != null || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift)) return;
+        if (e.IsRepeat || session != null || measurement != null || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift)) return;
         if (e.Key == Key.A) { Nav.SelectedIndex = 2; Editor.Focus(); e.Handled = true; }
         if (e.Key == Key.Q) { Maps.SelectedIndex = (Maps.SelectedIndex + 1) % Math.Max(1, Maps.Items.Count); e.Handled = true; }
     }
@@ -321,7 +321,14 @@ public partial class MainWindow : Window
         probe = t;
         try
         {
-            var info = await Android.Probe(d.Serial, t.Token);
+            Phone info;
+            try { info = await Android.Probe(d.Serial, t.Token); }
+            catch (IOException) when (AutoMeasure.IsChecked == true && Diagnostics.IsUsb(d))
+            {
+                // adbd can become visible a little before the first shell is ready.
+                await Task.Delay(TimeSpan.FromSeconds(2), t.Token);
+                info = await Android.Probe(d.Serial, t.Token);
+            }
             if (t.IsCancellationRequested) return;
             phone = info; UpdateRatio();
             Specs.Text = string.Join("   ·   ", new[]{"API "+info.Api,info.Width>0?$"{info.Width} × {info.Height}":null,

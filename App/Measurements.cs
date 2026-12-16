@@ -13,7 +13,7 @@ public partial class MainWindow
     readonly HashSet<string> measured = [];
     CancellationTokenSource? measurement;
     bool Compare => CompareEffects.IsChecked == true;
-    string MeasureLabel => Extended ? "Đo chuyên sâu" : Compare ? "Đo 4 lượt" : "Đo 15 giây";
+    string MeasureLabel => Extended ? "Đo chuyên sâu" : Compare && Glass.Motion ? "Đo 4 lượt" : "Đo 15 giây";
 
     void LoadMeasurements()
     {
@@ -38,13 +38,15 @@ public partial class MainWindow
         FrameInfo.Text = "";
         MeasureResult.Text = Compare ? "Kết nối Android qua USB để so sánh chuyển động của thanh công cụ." :
             "Kết nối Android để đo FPS hiển thị và độ trễ đường truyền.";
-        string path = Path.Combine(DataDirectory, Compare ? "last-effects.json" : "last-measurement.json");
+        bool effectsEnabled = Compare && Glass.Motion;
+        if (Compare && !effectsEnabled) MeasureResult.Text = "Windows đã tắt chuyển động. Có thể đo FPS và khứ hồi trong 15 giây.";
+        string path = Path.Combine(DataDirectory, effectsEnabled ? "last-effects.json" : "last-measurement.json");
         if (!File.Exists(path)) return;
         try
         {
             string json = File.ReadAllText(path);
-            var effects = Compare ? JsonSerializer.Deserialize<EffectsReport>(json) : null;
-            var basic = Compare ? null : JsonSerializer.Deserialize<Benchmark>(json);
+            var effects = effectsEnabled ? JsonSerializer.Deserialize<EffectsReport>(json) : null;
+            var basic = effectsEnabled ? null : JsonSerializer.Deserialize<Benchmark>(json);
             string? result = effects?.Summary() ?? basic?.Summary();
             if ((effects?.Hwui ?? basic?.Hwui) is { } hwui) FrameInfo.Text = "Dựng giao diện Android · HWUI · " + hwui;
             if (result != null) MeasureResult.Text = $"Lần trước · {File.GetLastWriteTime(path):dd/MM HH:mm}\n{result}";
@@ -113,6 +115,7 @@ public partial class MainWindow
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
             if (Extended) info = info with { BatteryC = await Battery(d, cts.Token) };
             var baseline = await FrameStats.Read(d, cts.Token);
+            cts.Token.ThrowIfCancellationRequested();
             EffectsReport? first = null;
             bool moving;
             bool complete;
@@ -143,7 +146,12 @@ public partial class MainWindow
             {
                 try { await RunStudy(d, info, prefs.Options, first, cts.Token); }
                 catch (OperationCanceledException) { StudyResult.Text = "Đã dừng đo chuyên sâu. Giữ kết quả lượt đầu."; return; }
-                catch (Exception) { StudyResult.Text = "Đo chuyên sâu bị gián đoạn. Giữ kết quả lượt đầu."; return; }
+                catch (Exception ex)
+                {
+                    StudyResult.Text = "Đo chuyên sâu bị gián đoạn. Giữ kết quả lượt đầu. " +
+                        ex.Message.Replace(d.Serial, "Android", StringComparison.Ordinal);
+                    return;
+                }
             }
             else if (Extended) StudyResult.Text = "Bỏ qua đo thêm. Cần đủ mẫu và giữ cùng một cảnh chuyển động.";
             Note(complete ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ điều kiện. Xem lý do trong Theo dõi. Đã giữ kết quả hợp lệ gần nhất.");
