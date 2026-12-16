@@ -57,16 +57,29 @@ internal static class Program
             editAction.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await Task.Delay(160);
             if (!overlay.EditorVisible || !surface.Editing || rail.IsVisible) throw new Exception("Live panel missing or toolbar still visible");
+            var initialName = prefs.Selected;
             surface.Place("Swipe", .65, .25);
+            overlay.NextProfile();
+            surface.Place("Repeat", .36, .5);
+            overlay.NextProfile();
+            if (!surface.CanUndo || !surface.Map.Nodes.Any(n => n.Tool == "Swipe")) throw new Exception("Missing draft history");
+            surface.History(false);
+            if (surface.Map.Nodes.Any(n=>n.Tool=="Swipe")) throw new Exception("Undo after switching");
+            surface.History(true);
+            overlay.NextProfile();
+            if (prefs.Selected != initialName || prefs.Active.Nodes.Any(n=>n.Tool=="Swipe") ||
+                prefs.Maps["Alt"].Nodes.Any(n=>n.Tool=="Repeat")) throw new Exception("Draft leaked to active settings");
             overlay.ClosePanel(false);
+            if (prefs.Selected != initialName || prefs.Maps["Alt"].Nodes.Any(n=>n.Tool=="Repeat")) throw new Exception("Cancel across schemes");
             if (surface.Map.Nodes.Any(n => n.Tool == "Swipe") || overlay.EditorVisible || surface.Editing) throw new Exception("Live rollback");
             await Task.Delay(100);
             overlay.TogglePanel();
             await Task.Delay(120);
+            surface.Place("Tap", .44,.67);
             overlay.NextProfile();
             surface.Place("Zoom", .5, .5);
             overlay.ClosePanel(true);
-            if (prefs.Selected != "Alt" || !prefs.Active.Nodes.Any(n => n.Tool == "Zoom")) throw new Exception("Live scheme save");
+            if (!prefs.Maps[initialName].Has("Z") || prefs.Selected != "Alt" || !prefs.Active.Nodes.Any(n => n.Tool == "Zoom")) throw new Exception("Live scheme save");
             overlay.NextProfile();
             Console.WriteLine("PASS · playback toolbar, live controls, undo, save and scheme switch");
             async Task FocusPlayback()

@@ -19,6 +19,17 @@ internal partial class Overlay
     bool closingPanel;
     string? lastPackage, currentPackage;
     Dictionary<string, string>? pendingLinks;
+    readonly Dictionary<string, Layout> drafts = [];
+    string? draftName;
+    string ActiveName => draftName ?? profiles.Selected;
+
+    void EditScheme(string name)
+    {
+        if (!drafts.TryGetValue(name, out var copy))
+            drafts[name] = copy = Layout.Read(profiles.Maps[name].Export());
+        draftName = name;
+        surface.Load(copy, true);
+    }
     Button? appLink;
     internal bool TrackPackage => !ending && (EditorVisible || profiles.AppMaps.Count > 0 && HasInputFocus && !surface.Typing);
 
@@ -38,7 +49,7 @@ internal partial class Overlay
         if (appLink == null || pendingLinks == null) return;
         appLink.IsEnabled = currentPackage != null;
         string? scheme = currentPackage == null ? null : pendingLinks.GetValueOrDefault(currentPackage);
-        string verb = scheme == profiles.Selected ? "Bỏ liên kết" : scheme == null ? "Gắn với" : "Gắn lại";
+        string verb = scheme == ActiveName ? "Bỏ liên kết" : scheme == null ? "Gắn với" : "Gắn lại";
         appLink.Content = new TextBlock
         {
             Text = currentPackage == null ? "Chưa nhận diện ứng dụng" : $"{verb} · {currentPackage}",
@@ -52,8 +63,8 @@ internal partial class Overlay
     internal void ToggleAppLink()
     {
         if (currentPackage == null || pendingLinks == null) return;
-        if (pendingLinks.GetValueOrDefault(currentPackage) == profiles.Selected) pendingLinks.Remove(currentPackage);
-        else pendingLinks[currentPackage] = profiles.Selected;
+        if (pendingLinks.GetValueOrDefault(currentPackage) == ActiveName) pendingLinks.Remove(currentPackage);
+        else pendingLinks[currentPackage] = ActiveName;
         UpdateLinkButton();
     }
     internal bool EditorVisible => panel?.IsVisible == true;
@@ -70,32 +81,39 @@ internal partial class Overlay
     {
         var all = profiles.Maps.Keys.ToList();
         if (all.Count < 2) { Notify("Chỉ có một bộ phím. Thêm bộ mới ở trang Bộ phím."); return; }
-        SelectScheme(all[(all.IndexOf(profiles.Selected) + 1) % all.Count]);
+        SelectScheme(all[(all.IndexOf(ActiveName) + 1) % all.Count]);
     }
 
     void SelectScheme(string key)
     {
-        if (profiles.Selected == key || !profiles.Maps.ContainsKey(key)) return;
-        surface.Release();
-        profiles.Selected = key;
-        surface.Load(profiles.Active, panel != null);
-        if (schemes != null) schemes.SelectedItem = key;
-        UpdateLinkButton();
-        persist(); Notify("Bộ phím · " + key);
+        if (ActiveName == key || !profiles.Maps.ContainsKey(key)) return;
+        if (draftName != null)
+        {
+            EditScheme(key);
+            if (schemes != null) schemes.SelectedItem = key;
+            UpdateLinkButton();
+        }
+        else
+        {
+            profiles.Selected = key;
+            surface.Load(profiles.Active, false);
+            persist();
+        }
+        Notify("Bộ phím · " + key);
     }
 
     internal void TogglePanel()
     {
         if (panel != null) { ClosePanel(true); return; }
         if (ending) return;
-        surface.Load(profiles.Active, true);
+        EditScheme(profiles.Selected);
         tools = new ToolsPanel();
         tools.Attach(surface);
         tools.Saved += () => ClosePanel(true);
         tools.Cancelled += () => ClosePanel(false);
         var root = new DockPanel { Background = Glass.Brush("Pane") };
         tools.Margin = new Thickness(10, 2, 10, 10);
-        var head = new TextBlock { Text = "Bộ phím", FontWeight = FontWeights.SemiBold, FontSize = 15, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
+        var head = new TextBlock { Text = "Bộ phím · Esc hủy mọi sửa đổi", FontWeight = FontWeights.SemiBold, FontSize = 15, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
         var close = new Button { Content = "×", Width = 32, Height = 32, Padding = new Thickness(0), FontSize = 17, ToolTip = "Lưu và đóng" };
         close.Click += (_, _) => ClosePanel(true);
         var bar = new DockPanel { Margin = new(19, 9, 12, 8), Height = 34 };
@@ -158,20 +176,22 @@ internal partial class Overlay
         if (panel == null || closingPanel) return;
         closingPanel = true;
         tools?.Detach();
-        if (!apply) surface.Revert();
-        else
+        if (apply && draftName != null)
         {
+            foreach (var pair in drafts) profiles.Maps[pair.Key] = pair.Value;
+            profiles.Selected = draftName;
             if (pendingLinks != null) profiles.AppMaps = pendingLinks;
-            surface.SavePoint();
             persist();
         }
+        draftName = null;
+        drafts.Clear();
         if (currentPackage != null) lastPackage = currentPackage;
         pendingLinks = null; appLink = null;
-        surface.Edit(false);
+        surface.Load(profiles.Active, false);
         panel.Close();
         panel = null; tools = null; schemes = null; closingPanel = false;
         wasActive = false; // Allow Follow to reclaim focus if Windows activates the video owner on close.
-        if (!ending) { Activate(); surface.Focus(); Notify(apply ? "Đã áp dụng bộ phím." : "Đã hoàn nguyên bộ phím."); }
+        if (!ending) { Activate(); surface.Focus(); Notify(apply ? "Đã áp dụng bộ phím." : "Đã hủy thay đổi của cả phiên sửa."); }
     }
 
     static bool EditorChord(KeyEventArgs e) => e.Key == Key.A && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift);

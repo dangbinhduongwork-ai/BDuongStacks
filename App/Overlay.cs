@@ -68,7 +68,7 @@ internal partial class Overlay : Window
         handle = interop.EnsureHandle();
         HwndSource.FromHwnd(handle)?.AddHook(Raw);
         surface.Load(prefs.Active, false);
-        surface.Changed += save;
+        surface.CommitRequested += () => ClosePanel(true);
         surface.Note += Notify;
         surface.LockChanged += Lock;
         surface.Control += data => { if (HasInputFocus) link.Queue(data); };
@@ -305,7 +305,7 @@ internal partial class Overlay : Window
     {
         if (ending) return;
         ending = true;
-        EndResponse(); ClosePanel(true);
+        EndResponse(); ClosePanel(false);
         tracker.Stop();
         surface.Release();
         if (fullscreen) Full();

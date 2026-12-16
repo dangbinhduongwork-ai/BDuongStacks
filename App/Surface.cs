@@ -41,7 +41,10 @@ internal sealed partial class Surface : Canvas
     internal event Action? SelectionChanged;
     internal const string Format = "BDuongStacks.Control.v2";
     readonly HashSet<string> held = [];
+    sealed record EditHistory(string Checkpoint, string Baseline, string[] Undo, string[] Redo);
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<Layout, EditHistory> histories = new();
     readonly List<string> undo = [], redo = [];
+    internal event Action? CommitRequested;
     internal int MotionRate { get; set; } = 120;
     LookClock? animation;
     Point? pointer;
@@ -148,8 +151,16 @@ internal sealed partial class Surface : Canvas
     }
     internal void Load(Layout map, bool editing)
     {
+        if (Editing) histories.AddOrUpdate(Map, new(checkpoint, baseline, [..undo], [..redo]));
         Release(); Map = map; Engine = CreateEngine();
-        undo.Clear(); redo.Clear(); baseline = checkpoint = Map.Export(); Edit(editing);
+        undo.Clear(); redo.Clear(); baseline = checkpoint = Map.Export();
+        if (editing && histories.TryGetValue(map, out var history) && history.Checkpoint == checkpoint)
+        {
+            baseline = history.Baseline;
+            undo.AddRange(history.Undo); redo.AddRange(history.Redo);
+        }
+        histories.Remove(map);
+        Edit(editing);
     }
     internal void Edit(bool editing)
     {
@@ -480,7 +491,11 @@ internal sealed partial class Surface : Canvas
         {
             if (e.Key == Key.Z) History(false);
             if (e.Key == Key.Y) History(true);
-            if (e.Key == Key.S) SavePoint();
+            if (e.Key == Key.S)
+            {
+                if (CommitRequested != null) CommitRequested();
+                else SavePoint();
+            }
             return;
         }
         if (e.Key == Key.Delete) { Remove(); return; }
