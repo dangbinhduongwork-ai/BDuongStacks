@@ -136,7 +136,7 @@ internal partial class Overlay : Window
         rail.Indicate(surface.Typing, !surface.Labels, fullscreen);
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
-            "Sửa · Bấm vị trí rồi nhấn phím · F5/6/7 cho chuột · Delete xóa · F2 lưu" :
+            "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
             hidden ? "" : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }

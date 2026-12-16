@@ -49,19 +49,36 @@ internal sealed partial class Surface : Canvas
     readonly Stopwatch elapsed = new();
     int selected = -1, padIndex = -1;
     bool dragging, picking;
-    bool addingTouch;
+    bool addingTouch, listening;
+    internal bool CanAssign => Editing && (pending != null || Selected is { Tool: not ("WASD" or "Look") });
+    internal void FocusBoard()
+    {
+        if (Window.GetWindow(this) is { IsActive: false, IsVisible: true, ShowActivated: true } window) window.Activate();
+        Focus();
+    }
+    internal void ListenForButton()
+    {
+        if (!CanAssign) return;
+        addingTouch = picking = false;
+        listening = true;
+        FocusBoard();
+        Note?.Invoke("Nhấn phím hoặc bấm nút chuột trên khung hình · Esc hủy.");
+        Redraw();
+    }
     internal void ArmTouch()
     {
         if (!Editing || Selected is not { Tool: "Tap", Disabled: false, Pulse: false }) return;
         addingTouch = true;
-        picking = false;
-        Focus();
+        listening = picking = false;
+        FocusBoard();
         Note?.Invoke("Bấm vị trí mới để thêm điểm cùng phím · Esc để hủy.");
     }
     internal bool CancelPlacement()
     {
-        if (!addingTouch && !picking) return false;
-        addingTouch = picking = false;
+        if (!addingTouch && !picking && !listening && pending == null) return false;
+        addingTouch = picking = listening = false;
+        if (pending != null) { pending = null; SelectionChanged?.Invoke(); }
+        Redraw();
         Note?.Invoke("Đã hủy đặt điểm.");
         return true;
     }
@@ -75,15 +92,15 @@ internal sealed partial class Surface : Canvas
             pending = null;
             Change();
             SelectionChanged?.Invoke();
-            Note?.Invoke($"{Selected!.Key} · {Map.TouchCount(Selected)} điểm đồng thời · Ctrl + bấm để thêm.");
+            AssignmentNote(Selected!.Key);
         }
         catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); }
     }
     int targetIndex;
     internal void PickTarget(int index)
     {
-        targetIndex = index; picking = true;
-        Focus(); Note?.Invoke("Bấm trên khung hình để đặt điểm đích.");
+        targetIndex = index; picking = true; listening = addingTouch = false;
+        FocusBoard(); Note?.Invoke("Bấm trên khung hình để đặt điểm đích.");
     }
     Point? pending;
     Point offset;
@@ -119,7 +136,7 @@ internal sealed partial class Surface : Canvas
     }
     internal void Edit(bool editing)
     {
-        Release(); Typing = false; addingTouch = picking = false; Editing = editing; pending = null; selected = padIndex = -1;
+        Release(); Typing = false; listening = addingTouch = picking = false; Editing = editing; pending = null; selected = padIndex = -1;
         SelectionChanged?.Invoke(); Redraw();
     }
     internal void SavePoint() { Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); }
@@ -127,7 +144,7 @@ internal sealed partial class Surface : Canvas
     internal void ShowInspector() { if (Selected != null) Inspect?.Invoke(); }
     internal void Change()
     {
-        addingTouch = false;
+        addingTouch = listening = false;
         Map.UngroupSingletons();
         var value = Map.Export();
         if (value != checkpoint)
@@ -184,14 +201,22 @@ internal sealed partial class Surface : Canvas
     internal void Add(string key, double x = .5, double y = .5, string tool = "Tap", MacroPlan? macro = null)
     {
         if (!Editing) return;
-        if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Uses))) { Note?.Invoke("Phím đã dùng. Đổi phím cũ trước."); return; }
+        if (tool == "Tap")
+        {
+            try { selected = Map.PlaceTouch(key, x, y); }
+            catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return; }
+            pending = null; padIndex = -1; picking = false;
+            Change(); SelectionChanged?.Invoke(); FocusBoard(); AssignmentNote(key);
+            return;
+        }
+        if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Uses))) { Note?.Invoke("Chọn phím riêng cho công cụ này."); return; }
         if (Map.Nodes.Count >= 64) { Note?.Invoke("Tối đa 64 nút."); return; }
         picking = false;
         GestureTarget[]? points = tool is "Drag" or "Sequence"
             ? [new GestureTarget(x > .75 ? x - .18 : x + .18, Math.Clamp(y, .01, .99), tool == "Sequence" ? 180 : 0)] : null;
         if (tool == "Macro") macro ??= new("Macro " + key, [new(Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1), 0, 60)]);
         Map.Nodes.Add(new(key, Math.Clamp(x, .01, .99), Math.Clamp(y, .01, .99), tool, Targets: points) { Macro = macro });
-        selected = Map.Nodes.Count - 1; padIndex = -1; pending = null; SelectionChanged?.Invoke(); Change(); Focus();
+        selected = Map.Nodes.Count - 1; padIndex = -1; pending = null; SelectionChanged?.Invoke(); Change(); FocusBoard();
         Note?.Invoke("Nhấn phím để gán · chuột phải để điều chỉnh · Delete để xóa.");
     }
     internal void Replace(Node node) { if (Selected != null) { Map.Nodes[selected] = node; Change(); } }
@@ -200,7 +225,7 @@ internal sealed partial class Surface : Canvas
         if (!Editing || Selected == null) return;
         picking = false; Map.Nodes.RemoveAt(selected); Map.FreeEmptyLayers(); selected = padIndex = -1; SelectionChanged?.Invoke(); Change();
     }
-    internal void ArmPad(int index) { padIndex = index; Focus(); Note?.Invoke("Nhấn phím mới cho hướng đã chọn."); }
+    internal void ArmPad(int index) { padIndex = index; FocusBoard(); Note?.Invoke("Nhấn phím mới cho hướng đã chọn."); }
     protected override void OnDragOver(DragEventArgs e)
     {
         e.Effects = Editing && e.Data.GetDataPresent(Format) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true;
@@ -211,51 +236,60 @@ internal sealed partial class Surface : Canvas
         if (Editing && e.Data.GetData(Format) is string kind) Place(kind, pos.X / ActualWidth, pos.Y / ActualHeight);
         e.Handled = true;
     }
+    internal void EditAt(Point pos, MouseButton button)
+    {
+        if (!Editing || ActualWidth <= 0 || ActualHeight <= 0) return;
+        if (listening || button is MouseButton.Middle or MouseButton.XButton1 or MouseButton.XButton2 ||
+            pending is Point mark && (pos - mark).Length <= 14 && button is MouseButton.Left or MouseButton.Right)
+        {
+            if (CanAssign || padIndex >= 0) Assign(MouseName(button));
+            else Note?.Invoke("Chọn một điểm hoặc bấm vị trí trống trước khi gán chuột.");
+            return;
+        }
+        if (button == MouseButton.Left && (addingTouch || Keyboard.Modifiers == ModifierKeys.Control &&
+            Selected is { Tool: "Tap", Disabled: false, Pulse: false }))
+        {
+            AddLinkedTouch(pos.X / ActualWidth, pos.Y / ActualHeight);
+            return;
+        }
+        addingTouch = false;
+        if (choosingZone && button == MouseButton.Left)
+        { if (CaptureMouse()) { zoneStart = pos; zoneDraft = new Rect(pos, pos); } return; }
+        if (picking)
+        {
+            picking = false;
+            if (Selected is { Targets: { } points } picked && targetIndex < points.Length)
+            {
+                var updated = points.ToArray();
+                updated[targetIndex] = updated[targetIndex] with { X = Math.Clamp(pos.X / ActualWidth, 0, 1), Y = Math.Clamp(pos.Y / ActualHeight, 0, 1) };
+                Replace(picked with { Targets = updated });
+                Inspect?.Invoke(); Note?.Invoke("Đã đặt điểm đích."); return;
+            }
+        }
+        if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
+        selected = Map.Nodes.FindLastIndex(n => badges.TryGetValue(n, out var badge) && (pos - badge).Length <= 17);
+        if (selected < 0) selected = Map.Nodes.FindLastIndex(n => Hit(n, pos));
+        padIndex = -1;
+        pending = selected < 0 ? pos : null;
+        SelectionChanged?.Invoke();
+        if (Selected is { } n)
+        {
+            if (button == MouseButton.Right) { Inspect?.Invoke(); Redraw(); return; }
+            if (n.Key == "WASD") padIndex = Array.FindIndex(PadPoints(n), pt => (pos - pt).Length < 15);
+            if (button == MouseButton.Left) { dragging = true; offset = (Point)(pos - Center(n)); CaptureMouse(); }
+        }
+        Note?.Invoke(selected < 0 ? "Nhấn phím hoặc bấm nút chuột ngay trên dấu + để gán." : "Nhấn lại phím đã có để ghép điểm · Chuột phải để chỉnh.");
+        Redraw(); return;
+    }
     protected override void OnMouseDown(MouseButtonEventArgs e)
     {
         Focus(); var pos = e.GetPosition(this); e.Handled = true;
-        if (!Editing && !IsKeyboardFocused) return;
-        if (Editing)
-        {
-            if (e.ChangedButton == MouseButton.Left && (addingTouch || Keyboard.Modifiers == ModifierKeys.Control &&
-                Selected is { Tool: "Tap", Disabled: false, Pulse: false }))
-            {
-                AddLinkedTouch(pos.X / ActualWidth, pos.Y / ActualHeight);
-                return;
-            }
-            addingTouch = false;
-            if (choosingZone && e.ChangedButton == MouseButton.Left)
-            { if (CaptureMouse()) { zoneStart = pos; zoneDraft = new Rect(pos, pos); } return; }
-            if (e.ChangedButton is MouseButton.XButton1 or MouseButton.XButton2)
-            { Assign(MouseName(e.ChangedButton)); return; }
-            if (picking)
-            {
-                picking = false;
-                if (Selected is { Targets: { } points } picked && targetIndex < points.Length)
-                {
-                    var updated = points.ToArray();
-                    updated[targetIndex] = updated[targetIndex] with { X = Math.Clamp(pos.X / ActualWidth, 0, 1), Y = Math.Clamp(pos.Y / ActualHeight, 0, 1) };
-                    Replace(picked with { Targets = updated });
-                    Inspect?.Invoke(); Note?.Invoke("Đã đặt điểm đích."); return;
-                }
-            }
-            if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
-            selected = Map.Nodes.FindLastIndex(n => badges.TryGetValue(n, out var badge) && (pos - badge).Length <= 17);
-            if (selected < 0) selected = Map.Nodes.FindLastIndex(n => Hit(n, pos));
-            padIndex = -1;
-            pending = selected < 0 ? pos : null;
-            SelectionChanged?.Invoke();
-            if (Selected is { } n)
-            {
-                if (e.ChangedButton == MouseButton.Right) { Inspect?.Invoke(); Redraw(); return; }
-                if (n.Key == "WASD") padIndex = Array.FindIndex(PadPoints(n), pt => (pos - pt).Length < 15);
-                if (e.ChangedButton == MouseButton.Left) { dragging = true; offset = (Point)(pos - Center(n)); CaptureMouse(); }
-            }
-            Note?.Invoke(selected < 0 ? "Nhấn phím để thêm tại dấu +. F5 / F6 / F7 gán nút chuột." : "Kéo để di chuyển · chuột phải để chỉnh · Delete để xóa.");
-            Redraw(); return;
-        }
-        if (Typing && e.ChangedButton != MouseButton.Left) return;
-        if (Locked || Preview && Map.Has(MouseName(e.ChangedButton)) || e.ChangedButton != MouseButton.Left)
+        if (Editing) { EditAt(pos, e.ChangedButton); return; }
+        if (!IsKeyboardFocused || (Typing && e.ChangedButton != MouseButton.Left)) return;
+        bool freeLeft = e.ChangedButton == MouseButton.Left && !Locked && !Typing && !Suspended &&
+            Map.Uses("Mouse1") && (Preview || Map.MapsFreeLeft()) &&
+            !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Map.Uses("LeftCtrl") && !Map.Uses("RightCtrl"));
+        if (Locked || freeLeft || e.ChangedButton != MouseButton.Left)
         {
             Handle(MouseName(e.ChangedButton), true);
             if (!Locked) CaptureMouse();
@@ -287,7 +321,7 @@ internal sealed partial class Surface : Canvas
     {
         e.Handled = true;
         if (Editing && zoneStart != null && e.ChangedButton == MouseButton.Left) FinishZone();
-        if (Editing && dragging) { dragging = false; Change(); SelectionChanged?.Invoke(); }
+        if (Editing && dragging && e.ChangedButton == MouseButton.Left) { dragging = false; Change(); SelectionChanged?.Invoke(); }
         if (!Editing)
         {
             FlushPointer();
@@ -368,18 +402,32 @@ internal sealed partial class Surface : Canvas
             Redraw();
         }
     }
+    void AssignmentNote(string key)
+    {
+        Note?.Invoke(Selected is { Together: true } n ?
+            $"{Caption(key)} · Giữ để chạm đồng thời {Map.TouchCount(n)} điểm · Thả để nhả cả nhóm." :
+            $"Đã gán {Caption(key)} · Bấm vị trí khác rồi gán cùng phím để ghép điểm.");
+    }
     internal void Assign(string key)
     {
-        bool taken = Map.Uses(key);
-        if (pending == null && Selected is { Key: not ("WASD" or "Look") } node)
-            taken = Map.Modifier(key) || Map.SwitchKey == key || Map.Has("WASD") && Map.Pad.Contains(key) ||
-                Map.Nodes.Any(b => !b.Disabled && b.Key == key && b.Layer == node.Layer && !ReferenceEquals(b, node));
-        if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit) || Map.Blocked(key) || taken) { Note?.Invoke("Phím đã dùng hoặc dành cho hệ thống."); return; }
-        if (pending is Point p) Add(key, p.X / ActualWidth, p.Y / ActualHeight);
-        else if (Selected is { Key: "WASD" } && padIndex >= 0) { Map.Pad[padIndex] = key; Change(); }
-        else if (Selected is { } n && n.Key is not ("WASD" or "Look")) Replace(n with { Key = key, Disabled = false, Together = false });
-        else return;
-        SelectionChanged?.Invoke();
+        if (!Editing) return;
+        listening = picking = addingTouch = false;
+        Redraw();
+        if (pending is Point p) { Add(key, p.X / ActualWidth, p.Y / ActualHeight); return; }
+        try
+        {
+            if (Selected is { Key: "WASD" } && padIndex >= 0)
+            {
+                if (Map.Pad[padIndex] == key) return;
+                Map.CheckTrigger(key);
+                if (Layout.Reserved.Contains(key) || Map.Has(key)) { Note?.Invoke("Chọn một phím riêng cho hướng D-pad."); return; }
+                Map.Pad[padIndex] = key;
+            }
+            else if (CanAssign) Map.Resolve(selected, "assign", key);
+            else return;
+            Change(); SelectionChanged?.Invoke(); AssignmentNote(key);
+        }
+        catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); }
     }
     static string KeyName(Key key) => key switch { Key.Oem3 => "Oem3", Key.CapsLock => "Capital", Key.Return => "Return", _ => key.ToString() };
     protected override void OnKeyDown(KeyEventArgs e)
