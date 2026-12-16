@@ -243,7 +243,7 @@ internal static class Program
             Route(Key.W, false);
             await Task.Delay(180);
             var aimPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(beforeAim).ToArray();
-            if (!aimPackets.Select(p => p[..4]).SequenceEqual(["0200","0202","0200","0202","0200","0202","0201","0201","0201"]) ||
+            if (!aimPackets.Select(p => p[..4]).SequenceEqual(["0200", "0202", "0200", "0202", "0200", "0202", "0201", "0201", "0201"]) ||
                 aimPackets[0][4..20] != aimPackets[8][4..20] || aimPackets[2][4..20] != aimPackets[5][4..20] ||
                 aimPackets[2][4..20] != aimPackets[7][4..20] || aimPackets[4][4..20] != aimPackets[6][4..20] ||
                 surface.Engine.Count != 0 || overlay.Busy) throw new Exception("Out of order look/button packets " + aimPackets.Length);
@@ -263,10 +263,10 @@ internal static class Program
             await Task.Delay(150);
             var blurPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(startBlur).ToArray();
             if (blurPackets.Length != 12 ||
-                !blurPackets.Take(8).Select(p => p[..4]).SequenceEqual(["0200","0202","0202","0202","0200","0202","0200","0200"]) ||
-                !blurPackets.TakeLast(4).All(p=>p.StartsWith("0201")) ||
-                !blurPackets.Where(p=>p.StartsWith("0200")).Select(p=>p[4..20]).Order()
-                .SequenceEqual(blurPackets.TakeLast(4).Select(p=>p[4..20]).Order()))
+                !blurPackets.Take(8).Select(p => p[..4]).SequenceEqual(["0200", "0202", "0202", "0202", "0200", "0202", "0200", "0200"]) ||
+                !blurPackets.TakeLast(4).All(p => p.StartsWith("0201")) ||
+                !blurPackets.Where(p => p.StartsWith("0200")).Select(p => p[4..20]).Order()
+                .SequenceEqual(blurPackets.TakeLast(4).Select(p => p[4..20]).Order()))
                 throw new Exception("Pending movement or stuck IDs after blur " + blurPackets.Length);
             Console.WriteLine("PASS · direction change, keyboard and mouse action ordering, four exact releases on blur");
             await FocusPlayback();

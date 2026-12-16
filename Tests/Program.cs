@@ -148,16 +148,16 @@ Check(reduced is { Size: 1280, Fps: 120, Mbps: 20 } && reduced.UnderLoad(phone, 
     "reduce pixel load before game fps");
 Check(reduced.Lower(auto).Recover(phone, auto) == reduced, "recovery does not restore pixel load together with fps");
 Check(target.UnderLoad(phone, auto, true) is { Size: 1280, Fps: 60 }, "heat bypasses the pixel step");
-Check(target.UnderLoad(phone with { Width=720, Height=1280 }, auto, false).Fps == 90, "no redundant size drop for a small panel");
+Check(target.UnderLoad(phone with { Width = 720, Height = 1280 }, auto, false).Fps == 90, "no redundant size drop for a small panel");
 var manualVideo = new Options { Size = 2560, Codec = "h265", Mbps = 50 };
-Check(Plan.Pick(phone,manualVideo).UnderLoad(phone, manualVideo,false) is { Size:2560, Mbps:50, Codec:"h265", Fps:90 },
+Check(Plan.Pick(phone, manualVideo).UnderLoad(phone, manualVideo, false) is { Size: 2560, Mbps: 50, Codec: "h265", Fps: 90 },
     "preserve explicit dimensions, rate and codec");
-Check(target.UnderLoad(phone,auto with { Fps=120 },false)==target && target.UnderLoad(phone,auto with { Record=true },true)==target,
+Check(target.UnderLoad(phone, auto with { Fps = 120 }, false) == target && target.UnderLoad(phone, auto with { Record = true }, true) == target,
     "manual and recording bypass auto restarts");
-foreach (int cap in new[]{60,90,120})
-    Check(Plan.Pick(phone, target.ForTrial(auto,cap))==target with { Fps = cap }, "study varies only cap");
-var nativePlan = Plan.Pick(phone, auto with { Size=-1 });
-Check(Plan.Pick(phone,nativePlan.ForTrial(auto,60)).Size==0, "study preserves native size");
+foreach (int cap in new[] { 60, 90, 120 })
+    Check(Plan.Pick(phone, target.ForTrial(auto, cap)) == target with { Fps = cap }, "study varies only cap");
+var nativePlan = Plan.Pick(phone, auto with { Size = -1 });
+Check(Plan.Pick(phone, nativePlan.ForTrial(auto, 60)).Size == 0, "study preserves native size");
 foreach (var (hz, expected) in new[] { (30, 30), (60, 60), (90, 90), (119, 120), (144, 120), (0, 120) })
     Check(Pick(phone with { Hz = hz }).Fps == expected, $"refresh {hz}");
 Check(Pick(phone with { BatteryC = 45 }).Fps == 60, "hot start");
@@ -717,22 +717,22 @@ foreach (var padKeys in new[] { new[] { "W", "A", "S", "D" }, new[] { "I", "J", 
     long stickId = stickEvents[0].Id;
     stickEngine.Look(.01, 0); stickEngine.Key("Mouse1", true);
     stickEngine.ReleaseForLookToggle();
-    Check(stickEngine.Count == 1 && stickEvents.Count(c=> c.Action==1) == 2 &&
-        stickEvents.All(c=> c.Id != stickId || c.Action != 1), "toggle only lifts camera and non-pad inputs");
+    Check(stickEngine.Count == 1 && stickEvents.Count(c => c.Action == 1) == 2 &&
+        stickEvents.All(c => c.Id != stickId || c.Action != 1), "toggle only lifts camera and non-pad inputs");
     stickEngine.Key(padKeys[3], false);
-    Check(stickEvents[^1] is {Action:2} move && move.Id == stickId && move.Y < .74, "diagonal becomes forward on the same contact");
+    Check(stickEvents[^1] is { Action: 2 } move && move.Id == stickId && move.Y < .74, "diagonal becomes forward on the same contact");
     stickEngine.ReleaseForLookToggle();
     stickEngine.Release();
-    Check(stickEngine.Count == 0 && stickEvents[^1] is {Action:1} up && up.Id == stickId, "focus loss ends held direction after F1");
+    Check(stickEngine.Count == 0 && stickEvents[^1] is { Action: 1 } up && up.Id == stickId, "focus loss ends held direction after F1");
 }
-var noStick = new TouchEngine(new Layout{Nodes = [new("W",.2,.3),new("Look",.6,.5)]}, _=>{});
-noStick.Key("W",true); noStick.ReleaseForLookToggle(); noStick.Key("W",true);
+var noStick = new TouchEngine(new Layout { Nodes = [new("W", .2, .3), new("Look", .6, .5)] }, _ => { });
+noStick.Key("W", true); noStick.ReleaseForLookToggle(); noStick.Key("W", true);
 Check(noStick.Count == 1, "standalone W is never retained as a stick");
 var inGame = new MonitorPolicy();
-for (int i=0; i<8; i++) inGame.Observe(new(80,40), 35, TimeSpan.FromMinutes(1), 120);
-Check(inGame.DeferRestart(true,true,120) && !inGame.DeferRestart(true,false,120) && !inGame.DeferRestart(false,true,120),
+for (int i = 0; i < 8; i++) inGame.Observe(new(80, 40), 35, TimeSpan.FromMinutes(1), 120);
+Check(inGame.DeferRestart(true, true, 120) && !inGame.DeferRestart(true, false, 120) && !inGame.DeferRestart(false, true, 120),
     "defer overload while playing only");
-Check(inGame.Observe(new(119,0),35,TimeSpan.FromMinutes(1),120)==null, "discard stale overload after unlock");
-for (int i=0; i<15; i++) inGame.Observe(new(120,0), 45, TimeSpan.FromMinutes(1),120);
-Check(!inGame.DeferRestart(true,true,120) && inGame.ThermalLimit,"thermal response takes priority over F1");
+Check(inGame.Observe(new(119, 0), 35, TimeSpan.FromMinutes(1), 120) == null, "discard stale overload after unlock");
+for (int i = 0; i < 15; i++) inGame.Observe(new(120, 0), 45, TimeSpan.FromMinutes(1), 120);
+Check(!inGame.DeferRestart(true, true, 120) && inGame.ThermalLimit, "thermal response takes priority over F1");
 Console.WriteLine($"PASS · {checks} assertions");
