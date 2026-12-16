@@ -12,6 +12,12 @@
 - Nhận hai nút chuột phụ X1/X2 và Oem3. Có thể gán lại Alt. Khi F2, F3, F4 đã dùng trong bộ phím, dùng **Ctrl + Shift + A** để sửa, **Ctrl + Shift + H** để ẩn nhãn, **Ctrl + Shift + T** để gõ.
 - Giữ dữ liệu hướng dẫn và Script để xem xét. Không chạy mã từ CFG. Bản xuất JSON có thể chứa nội dung từ CFG, hãy kiểm tra trước khi chia sẻ.
 
+## v0.6.0 · Lia chuột và tâm ngắm độc lập
+
+- **F1** khóa chuột. Giữ **Ctrl** để trả con trỏ tạm thời mà vẫn giữ hướng di chuyển. Thả Ctrl để tiếp tục lia nếu cửa sổ còn hoạt động. Mất focus hoặc chuyển chế độ sẽ hủy khóa.
+- Khi nhập Pan sát mép, chọn **Vùng cân bằng** hoặc **Dùng điểm gốc**. Chuột phải vào F1 để tự vẽ vùng, xem nút giao nhau và thử số lần nhả do vượt biên trong bốn hướng. Đặt tâm vùng trên khoảng trống của game.
+- Chỉnh riêng độ nhạy hai trục, tăng tốc tùy chọn, vị trí, kích thước, màu và độ rõ tâm ngắm. Mặc định dùng tốc độ tuyến tính.
+
 ## Giao diện kính mờ
 
 Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền cửa sổ từ 0 đến 65%. BDuongStacks dùng hiệu ứng hệ thống khi Windows cho phép. Chế độ tương phản cao, Remote Desktop hoặc máy không hỗ trợ dùng nền dự phòng. Hình video không đi qua bộ lọc mờ.

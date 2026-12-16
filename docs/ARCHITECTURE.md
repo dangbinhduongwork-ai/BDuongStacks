@@ -45,3 +45,7 @@ Khi đổi scrcpy kiểm tra lại server version, handshake, loại packet, byt
 ## v0.5.0 · Xem trước bộ phím BlueStacks
 
 Layout.Items giữ thứ tự gốc, SourceId ánh xạ từ điểm chạm vào mục. Dữ liệu Script là chuỗi bị giới hạn độ dài. Layout.Read kiểm tra lại các tham chiếu, giới hạn số điểm và cấm trùng phím đang bật ngoài nhóm Tap được chọn rõ ràng. TouchEngine lưu tên từng điểm đến khi nhả. Thay đổi trên ImportReview chỉ có hiệu lực sau khi lưu bản mới.
+
+## v0.6.0 · Lia chuột và tâm ngắm độc lập
+
+Aim lưu tọa độ chuẩn hóa. Khi vẽ hình chữ nhật, điểm khởi đầu là giữa hình. Cấu hình cân bằng dùng (0,60, 0,45) với lề 1%. LookFrames gom raw delta, TouchEngine giới hạn 8 bước và 24 bản tin mỗi nhịp. Boost là đường cong riêng, không tái tạo Tweaks. Surface.SuspendLook chỉ nhả Look, gọi lại Lock để xóa khung đang chờ và nhả ClipCursor. Release hủy cả hai phím Ctrl.

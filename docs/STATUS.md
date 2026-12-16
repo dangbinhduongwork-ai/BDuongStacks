@@ -1,4 +1,8 @@
-# Bàn giao v0.5.0 · 16/12/2026
+# Bàn giao v0.6.0 · 16/12/2026
+
+v0.5.0 đã kiểm tra gói và bản công khai qua --verify-latest. Bản này có vẽ vùng, thử bốn hướng, tăng tốc tùy chọn, giữ Ctrl, chỉnh tâm ngắm. dotnet run --project Tests -c Release đạt 232 kiểm tra. Chạy --cfg trên tệp riêng, 40 lượt × 20 đơn vị mỗi hướng tại nhịp mô phỏng 120 Hz, số lần nhả do biên trái / phải / lên / xuống là 0 / 22 / 0 / 39 với điểm gốc và 0 / 1 / 1 / 1 với vùng cân bằng. Đây là phép thử thuật toán. Đóng gói qua scripts/package.ps1 có smoke, tích hợp và kiểm tra chuyển Ctrl. Còn thiếu đo trên điện thoại. Kế tiếp là lớp phím, giữ lặp, hướng dẫn và chuỗi hữu hạn.
+
+## Lịch sử v0.5.0
 
 Đã thêm trình xem trước, lựa chọn điểm trùng, phím phụ và cảnh báo. Đã chạy dotnet run --project Tests -c Release (220 kiểm tra), --cfg với tệp cục bộ (35 mục, 32 điểm, 25 bật, 4 Script giữ dạng dữ liệu) và smoke WPF. Dùng dotnet run --project Tests -c Release -- --cfg "đường dẫn CFG" để thử riêng. Quy trình scripts/package.ps1 kiểm tra lại tích hợp, ZIP và bản tự chạy trước phát hành. Chưa có điện thoại USB để đo. Tiếp theo là vùng lia, tâm ngắm, giữ Ctrl rồi phân lớp và lặp khi giữ.
 
