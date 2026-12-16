@@ -153,8 +153,24 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         return false;
     }
+    nint pulseWindow;
+    int pulsePid;
+    CancellationTokenSource? pulse;
+    internal async Task<WindowCadence?> MeasureWindow(TimeSpan duration)
+    {
+        if (pulseWindow == 0 || stopping || pulse != null) return null;
+        using var active = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        pulse = active;
+        try { return await WindowPulse.Measure(pulseWindow, pulsePid, duration, active.Token); }
+        finally { if (pulse == active) pulse = null; }
+    }
+
+    internal void StopProbe() => pulse?.Cancel();
+
     void Detach()
     {
+        pulseWindow = 0;
+        StopProbe();
         overlay?.Finish(); overlay = null;
         player?.Finish(); player = null;
     }
@@ -190,7 +206,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats());
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
-            if (overlay?.EditorVisible != true && (!mode.Integrated || player != null)) journal?.Add(value, watch.Elapsed.TotalSeconds);
+            if (pulse == null && overlay?.EditorVisible != true && (!mode.Integrated || player != null)) journal?.Add(value, watch.Elapsed.TotalSeconds);
             report(value);
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
@@ -210,6 +226,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (s.Contains("Video decoding:")) decoder = s.Split(':').Last().Trim();
                 if (s.Contains("Texture") && Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+)x(\d+)") is { Success: true } m)
                 {
+                    StopProbe();
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
@@ -224,7 +241,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (overlay?.EditorVisible == true) { policy.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps))
+                if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps) || (pulse != null && !policy.ThermalLimit))
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;
@@ -307,6 +324,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                             player?.UpdateStats(null, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
                         }
                         readyMs = watch.ElapsedMilliseconds;
+                        pulseWindow = displayWindow;
+                        pulsePid = player == null ? p.Id : Environment.ProcessId;
                     }
                     if (watch.Elapsed.TotalSeconds > 25 && !visible)
                     {

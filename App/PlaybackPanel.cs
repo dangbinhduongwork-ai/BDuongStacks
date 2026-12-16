@@ -6,6 +6,27 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
+    bool checkingPulse;
+    async void ProbeWindow(object sender, RoutedEventArgs e)
+    {
+        if (session == null) return;
+        if (checkingPulse) { session.StopProbe(); return; }
+        var active = session;
+        checkingPulse = true;
+        PulseButton.Content = "Dừng đo nhịp";
+        PulseDetail.Text = "Giữ nguyên kích thước và để hình chuyển động. Viền đo của Windows có thể xuất hiện.";
+        string result;
+        try
+        {
+            var cadence = await active.MeasureWindow(TimeSpan.FromSeconds(15));
+            result = cadence?.Summary() ?? "Cửa sổ chưa sẵn sàng, thay đổi kích thước hoặc thiếu khung. Thử lại khi có chuyển động.";
+        }
+        catch (OperationCanceledException) { result = "Đã dừng đo nhịp."; }
+        catch (Exception) { result = "Windows chưa hỗ trợ hoặc chặn đo cửa sổ. Các chỉ số scrcpy vẫn hoạt động."; }
+        finally { checkingPulse = false; PulseButton.Content = "Đo nhịp cửa sổ · 15 giây"; }
+        if (session == active) { PulseDetail.Text = result; Note(result); }
+    }
+
     readonly Queue<Live> performance = new(60);
     static string ResourceCsv(Live v)
     {

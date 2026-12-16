@@ -273,6 +273,10 @@
                 <TextBlock Name="WindowStats" Foreground="#9BEEDA" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Text="Chờ dữ liệu hiển thị · tối đa 60 mẫu gần nhất"/>
                 <TextBlock Name="VideoStats" Style="{StaticResource Meta}" Margin="0,5,0,0" TextWrapping="Wrap" ToolTip="Thời gian từ lúc chạy scrcpy đến khi có kích thước ảnh và mở cửa sổ. Độ trễ phím được đo riêng."/>
                 <TextBlock Name="PcStats" Style="{StaticResource Meta}" Margin="0,5,0,2" TextWrapping="Wrap" Text="CPU và GPU của BDuongStacks cùng scrcpy" ToolTip="CPU tính theo toàn bộ bộ xử lý logic. GPU là mức sử dụng cao nhất trong các bộ máy GPU mà ứng dụng và scrcpy sử dụng. Dấu gạch ngang nghĩa là chưa có số liệu."/>
+                <DockPanel Margin="0,7,0,3">
+                  <Button Name="PulseButton" DockPanel.Dock="Left" Padding="12,6" Margin="0,0,12,0" IsEnabled="False" Click="ProbeWindow" Content="Đo nhịp cửa sổ · 15 giây"/>
+                  <TextBlock Name="PulseDetail" Style="{StaticResource Meta}" TextWrapping="Wrap" VerticalAlignment="Center" Text="Windows lấy khung cửa sổ chiếu. Chỉ đọc mốc thời gian, không lưu ảnh. Phép đo có thể tăng tải GPU."/>
+                </DockPanel>
                 <CheckBox Name="LiveUsb" Margin="0,5,0,0" Content="Đo thêm khứ hồi USB khi rảnh tay" ToolTip="Mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Không gửi thao tác. Mặc định tắt để tránh đặt thêm tải lên kết nối."/>
                 <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
               </StackPanel>

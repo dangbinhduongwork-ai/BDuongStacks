@@ -463,6 +463,8 @@ public partial class MainWindow : Window
         MeasureButton.IsEnabled = !on && phone != null;
         UpdateButton.IsEnabled = !on;
         Shot.IsEnabled = on;
+        PulseButton.IsEnabled = on;
+        if (on) PulseDetail.Text = "Windows lấy khung cửa sổ chiếu. Chỉ đọc mốc thời gian, không lưu ảnh. Phép đo có thể tăng tải GPU.";
         Start.Content = on ? "Dừng chiếu" : "Bắt đầu chiếu";
         Start.IsEnabled = true;
         Start.Background = Glass.Brush(on ? "Coral" : "MintGlass");

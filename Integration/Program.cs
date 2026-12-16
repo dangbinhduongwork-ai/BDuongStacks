@@ -104,6 +104,12 @@ internal static class Program
             Console.WriteLine($"Player · {loads.Mode.Label()} · {loads.Renderer}");
             if (integrated != (player is { IsVisible: true, Attached: true }) || loads.Mode != PlayerMode.Pick(prefs.Options))
                 throw new Exception("Expected player mode was not active");
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) && Windows.Graphics.Capture.GraphicsCaptureSession.IsSupported())
+            {
+                var measuredWindow = await session.MeasureWindow(TimeSpan.FromSeconds(3));
+                if (measuredWindow?.Interval.Count is not >= 30) throw new Exception("Missing fixture frame timestamps");
+                Console.WriteLine("PASS · window-only timestamps from the test stream");
+            }
             var children = ((Grid)overlay.Content).Children;
             var surface = children.OfType<Surface>().Single();
             var rail = children.OfType<PlaybackToolbar>().Single();
