@@ -103,9 +103,14 @@ internal static class Program
             if (prefs.Selected == "Alt") throw new Exception("Manual override");
             overlay.ObservePackage("other.example");
             await FocusPlayback();
-            for (int i = 0; i < 45 && prefs.Selected != "Alt"; i++) await Task.Delay(100);
+            for (int i = 0; i < 45 && prefs.Selected != "Alt"; i++)
+            {
+                await Task.Delay(100);
+                if (!overlay.HasInputFocus) await FocusPlayback();
+            }
             if (prefs.Selected != "Alt") throw new Exception("Auto package switch, active=" + overlay.IsActive);
             Console.WriteLine("PASS · app links, rollback, manual override and focused app poll");
+            await FocusPlayback();
             surface.ToggleLook();
             if (!surface.Locked) throw new Exception("Pointer lock");
             try
