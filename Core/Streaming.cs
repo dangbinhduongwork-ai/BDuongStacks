@@ -18,6 +18,8 @@ public record Options
     public bool Uhid { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool UseOverlay => Mapped && !Uhid;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Suggestion? Suggestion { get; init; }
     public int Learned { get; init; }
 }
 
@@ -29,14 +31,18 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         var fps = p.Hz switch { 0 => 120, >= 119 => 120, >= 89 => 90, >= 59 => 60, _ => 30 };
         if (limited) fps = Math.Min(fps, 60);
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
+        if (o.Suggestion != null) fps = Math.Min(fps, o.Suggestion.Fps);
         if (o.Learned is 30 or 45 or 60 or 90) fps = Math.Min(fps, o.Learned);
         if (o.Fps is 30 or 45 or 60 or 90 or 120 or 144 or 165 or 240) fps = o.Fps;
         bool highRate = o.FpsGame && fps >= 90;
-        int size = o.Size switch { -1 => 0, 960 or 1280 or 1600 or 1920 or 2560 or 3840 => o.Size, _ => limited ? 1280 : highRate ? 1600 : 1920 };
+        int wanted = o.Size == 0 && o.Suggestion != null ? o.Suggestion.Size : o.Size;
+        int size = wanted switch { -1 => 0, 960 or 1280 or 1600 or 1920 or 2560 or 3840 => wanted, _ => limited ? 1280 : highRate ? 1600 : 1920 };
         int rate = fps switch { <= 45 => 10, <= 60 => 18, <= 90 => 25, _ => 40 };
         if (highRate && size == 1600) rate = fps <= 90 ? 20 : 30;
         if (size is > 0 and <= 1280) rate /= 2;
         if (size >= 2560 || size == 0 && Math.Max(p.Width, p.Height) >= 2560) rate *= 2;
+        if (o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && fps <= tuned.Fps)
+            rate = Math.Max(5, tuned.Mbps * fps / tuned.Fps);
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
             o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
     }

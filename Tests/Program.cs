@@ -833,4 +833,39 @@ var shortDips = Benchmark.From(new("demo", "Android", "device"), target, "1600x7
 Check(shortDips.P10Fps == 57 && shortDips.MeanFps > 100 && bench.P10Fps == 70, "nearest-rank p10 per second includes short drops");
 Check(Benchmark.From(new("a", "b", "device"), target, "—", TimeSpan.Zero, [new(30, 0)], null, false).P10Fps == null,
     "no p10 reported below ten samples");
+TierRun TuneLevel(int cap, int bottom, int lost = 0) =>
+    new(bench with { Cap = cap, MeanFps = cap - 1, P10Fps = bottom, Skipped = lost, Codec = "h264" }, 36);
+var lab = new TuneReport(DateTimeOffset.UtcNow, phone, Plan.Pick(phone, new()),
+    [TuneLevel(60, 57), TuneLevel(90, 81), TuneLevel(120, 85)], []);
+Check(lab.Matches(phone) && lab.Baseline.Cap == 90 && lab.Best?.Codec == "h264", "p10 rules out a fast but uneven 120 tier");
+Check(!TuneReport.Stable(TuneLevel(120, 118, 40).Video) && !TuneReport.Stable(bench with { P10Fps = null }) &&
+    !TuneReport.Stable(TuneLevel(90, 90).Video with { MeanFps = 78 }), "reject drops, absent p10 or low mean");
+var hevc = new CodecTry("h265", lab.Baseline with { Codec = "h265", P10Fps = 88 }, 37);
+var comparison = lab with { Alternatives = [new("av1", null, 38), hevc] };
+Check(comparison.Best?.Codec == "h265" && comparison.Comparable(hevc) && !comparison.Comparable(hevc with { BatteryC = 43 }),
+    "select only completed same-tier cooler trials with a material improvement");
+foreach (var invalidAlt in new[] { hevc.Video! with { Cap = 120 }, hevc.Video! with { Texture = "200x400" },
+    hevc.Video! with { Model = "other" }, hevc.Video! with { Transport = null }, hevc.Video! with { P10Fps = 82 } })
+    Check((lab with { Alternatives = [hevc with { Video = invalidAlt }] }).Best == lab.Baseline, "keep baseline for mismatched trials and ties");
+var recommendation = new TuningProfile(comparison, TuneMode.Auto);
+var tuned = recommendation.Apply(phone, auto);
+Check(tuned.Codec == "h264" && Plan.Pick(phone, tuned) is { Fps: 90, Size: 1600, Mbps: 30 } &&
+    (recommendation with { UseCodec = true }).Apply(phone, auto).Codec == "h265", "explicit override required for codec, auto preserves measured bitrate");
+Check(Plan.Pick(phone, tuned with { Size = -1, Mbps = 17, Fps = 60 }) is { Fps: 60, Size: 0, Mbps: 17 } &&
+    Plan.Pick(phone with { BatteryC = 43 }, tuned).Fps == 60 && Plan.Pick(phone, tuned with { Learned = 45 }).Fps == 45,
+    "manual settings and thermal or learned limits still work");
+Check(recommendation.Apply(phone with { Hz = 60 }, auto) == auto && recommendation.Apply(phone, auto with { Record = true }).Suggestion == null &&
+    recommendation.Apply(phone, auto with { Codec = "av1" }).Suggestion == null && recommendation.Apply(phone, auto with { Hardware = false }).Suggestion == null,
+    "no stale automatic change after display or decoder change or when recording");
+Check(Plan.Pick(phone, tuned).UnderLoad(phone, tuned, false) is { Size: 1280, Fps: 90 } &&
+    (Plan.Pick(phone, tuned) with { Fps = 60 }).Recover(phone, tuned).Fps == 90, "adaptive size reduction and recovery respect selected cap");
+Check(lab.Suggest(TuneMode.Competitive, false) == new Suggestion(90, 1600, 20) &&
+    lab.Suggest(TuneMode.Balanced, false) == new Suggestion(90, 1920, 30) &&
+    lab.Suggest(TuneMode.Quality, false) == new Suggestion(90, 1920, 50) &&
+    lab.Suggest(TuneMode.Light, false) == new Suggestion(60, 1280, 10), "four templates limited by panel and observed tiers");
+var unevenVideo = lab with { Levels = [TuneLevel(60, 35)] };
+Check(unevenVideo.Best == null && unevenVideo.Suggest(TuneMode.Auto, false) == null &&
+    unevenVideo.Suggest(TuneMode.Light, false) == new Suggestion(45, 960, 8), "no automatic change on weak data, optional light template");
+Check(!System.Text.Json.JsonSerializer.Serialize(tuned).Contains("Suggestion") &&
+    !lab.Matches(phone with { Width = 720 }) && !(lab with { Levels = [] }).Matches(phone), "session-only settings, validate saved hardware and required data");
 Console.WriteLine($"PASS · {checks} assertions");
