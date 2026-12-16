@@ -226,6 +226,26 @@ internal static class Program
                 { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent });
             }
 
+            var custom = new Layout { Layers = ["LeftCtrl", "RightAlt"], Fps = new(DpiKey: "F8", WalkKey: "LeftShift", RightScale: .5, Smooth: .2) };
+            custom.Nodes.Add(new("Q", .34, .3) { Layer = 1, Together = true, ContactMs = 60 });
+            custom.Nodes.Add(new("Q", .48, .6) { Layer = 1, Together = true, When = TapMode.Release, ContactMs = 150 });
+            surface.Load(custom, false);
+            await FocusPlayback();
+            Route(Key.LeftCtrl, true); Route(Key.Q, true);
+            if (surface.Engine.Count != 1 || surface.Engine.Layer != 1) throw new Exception("Ctrl layer");
+            Route(Key.LeftCtrl, false); Route(Key.Q, false);
+            if (surface.Engine.Count != 2) throw new Exception("Timed release");
+            await Task.Delay(300);
+            if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Timed lift");
+            Route(Key.F8, true); Route(Key.F8, false);
+            if (!surface.Engine.Alternate) throw new Exception("DPI shortcut");
+            Route(Key.F1, true);
+            overlay.RelativeMotion(12, 0);
+            await Task.Delay(90);
+            surface.Release();
+            if (surface.Engine.Count != 0 || surface.Engine.Alternate) throw new Exception("Smoothed motion on release");
+            Console.WriteLine("PASS · modifier and release timers, DPI switch, filtered relative motion and cleanup");
+
             // Do not yield between input edges. Both deltas would otherwise still be in the next timer tick.
             surface.Load(new Layout(), false);
             await FocusPlayback();
