@@ -836,7 +836,7 @@ Check(Benchmark.From(new("a", "b", "device"), target, "—", TimeSpan.Zero, [new
 TierRun TuneLevel(int cap, int bottom, int lost = 0) =>
     new(bench with { Cap = cap, MeanFps = cap - 1, P10Fps = bottom, Skipped = lost, Codec = "h264" }, 36);
 var lab = new TuneReport(DateTimeOffset.UtcNow, phone, Plan.Pick(phone, new()),
-    [TuneLevel(60, 57), TuneLevel(90, 81), TuneLevel(120, 85)], []);
+    [TuneLevel(60, 57), TuneLevel(90, 81), TuneLevel(120, 85)], []) { EndC = 38 };
 Check(lab.Matches(phone) && lab.Baseline.Cap == 90 && lab.Best?.Codec == "h264", "p10 rules out a fast but uneven 120 tier");
 Check(!TuneReport.Stable(TuneLevel(120, 118, 40).Video) && !TuneReport.Stable(bench with { P10Fps = null }) &&
     !TuneReport.Stable(TuneLevel(90, 90).Video with { MeanFps = 78 }), "reject drops, absent p10 or low mean");
@@ -893,4 +893,11 @@ finally { if (Directory.Exists(tuneRoot)) Directory.Delete(tuneRoot, true); }
 Check(Benchmark.Encoders("  --video-codec=h264 --video-encoder=X\n--video-codec=h264 --video-encoder=Y\n" +
     "--video-codec=h265 --video-encoder=Z\n--video-codec=av1 --audio-codec=aac").SequenceEqual(["h264", "h265", "av1"]) &&
     Benchmark.Encoders("--video-codec=h264test --audio-codec=av1").Length == 0, "scrcpy codec flags only, deduplicate and discard encoder names");
+Check(!lab.Comparable(hevc with { Video = hevc.Video! with { RunId = Guid.NewGuid() } }) &&
+    !(lab with { RunId = Guid.NewGuid() }).Matches(phone), "never merge samples across measurement runs");
+Check(!(lab with { EndC = 0 }).Matches(phone) && !(lab with { EndC = 43 }).Matches(phone), "reject missing or hot closing read");
+Check(lab.Propose(null, true).Mode == TuneMode.Auto && lab.Propose(null, false).Mode == TuneMode.Off &&
+    lab.Propose(recommendation with { Mode = TuneMode.Off }, true).Mode == TuneMode.Off, "respect device defaults and opt-out on new measurements");
+Check(comparison.Propose(recommendation with { UseCodec = true }, true).UseCodec &&
+    !lab.Propose(recommendation with { UseCodec = true }, true).UseCodec, "do not carry over consent to another codec");
 Console.WriteLine($"PASS · {checks} assertions");

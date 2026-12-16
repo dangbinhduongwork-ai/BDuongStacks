@@ -125,9 +125,8 @@ public partial class MainWindow
             return;
         }
         StoreResult("last-tuning.json", result);
-        var old = GameTuning.Store.Read(d.Serial, package, info);
-        var mode = old?.Mode ?? (package == null ? TuneMode.Off : TuneMode.Auto);
-        var suggested = new TuningProfile(result, mode, old?.UseCodec ?? false);
+        var old = GameTuning.Store.Resolve(d.Serial, package, info);
+        var suggested = result.Propose(old, package != null);
         // Never displace working settings with an inconclusive or interrupted measurement.
         if (TuneReport.Stable(result.Baseline)) GameTuning.Store.Save(d.Serial, package, suggested);
         else StudyResult.Text += "\nChưa có mức ổn định với codec hiện tại. Giữ nguyên cấu hình đã lưu.";

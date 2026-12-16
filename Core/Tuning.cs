@@ -22,7 +22,7 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
         levels.Select(l => l.Video).Where(Stable).MaxBy(v => v.Cap) ?? levels[0].Video;
     [JsonIgnore] public Benchmark Baseline => Reference(Levels);
     public bool Comparable(CodecTry t) =>
-        t.Video is { } v && v.Codec == t.Codec && t.Codec is "h264" or "h265" or "av1" &&
+        t.Video is { } v && v.RunId == RunId && v.Codec == t.Codec && t.Codec is "h264" or "h265" or "av1" &&
         v.Model == Baseline.Model && v.Texture == Baseline.Texture && v.Cap == Baseline.Cap &&
         PerformanceStudy.Cool(t.BatteryC) && PerformanceStudy.Moving(v);
 
@@ -44,12 +44,13 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
     public bool Matches(Phone p)
     {
         if (Device == null || Tested == null || p.Width <= 0 || p.Height <= 0 ||
+            !PerformanceStudy.Cool(Device.BatteryC) || !PerformanceStudy.Cool(EndC) ||
             p.Api != Device.Api || p.Width != Device.Width || p.Height != Device.Height || p.Hz != Device.Hz ||
             Tested.Codec is not ("h264" or "h265" or "av1") ||
             Tested.Size is not (0 or 960 or 1280 or 1600 or 1920 or 2560 or 3840) || Tested.Mbps is < 3 or > 150 ||
             Levels is not { Length: >= 1 and <= 3 } || Alternatives is not { Length: <= 2 } ||
             Alternatives.Any(t => t == null || t.Codec is not ("h264" or "h265" or "av1")) ||
-            Levels.Any(t => t?.Video == null || t.Video.Codec != Tested.Codec || t.Video.Cap is not (60 or 90 or 120) ||
+            Levels.Any(t => t?.Video == null || t.Video.RunId != RunId || t.Video.Codec != Tested.Codec || t.Video.Cap is not (60 or 90 or 120) ||
                 !PerformanceStudy.Cool(t.BatteryC) || !PerformanceStudy.Moving(t.Video) ||
                 t.Video.Texture != Levels[0].Video.Texture || t.Video.Model != Levels[0].Video.Model)) return false;
         return true;
@@ -67,6 +68,13 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
         if (b.Transport!.P95 - b.Transport.Median > 5)
             result += "\nKhứ hồi ADB dao động trên 5 ms giữa trung vị và p95. Thử đo lại qua cổng USB trực tiếp.";
         return result;
+    }
+
+    public TuningProfile Propose(TuningProfile? prior, bool knownApp)
+    {
+        var mode = prior?.Mode ?? (knownApp ? TuneMode.Auto : TuneMode.Off);
+        bool same = prior?.UseCodec == true && prior.Report.Best?.Codec == Best?.Codec && Best != null;
+        return new(this, mode, same);
     }
 
     public Suggestion? Suggest(TuneMode mode, bool switchCodec)
