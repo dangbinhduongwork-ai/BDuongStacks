@@ -1,4 +1,12 @@
-# Bàn giao v0.9.0 · 16/12/2026
+# Bàn giao v0.9.1 · 16/12/2026
+
+- Đã sửa lỗi trình chỉnh từ chối gán cùng phím vào vị trí mới hoặc điểm có sẵn mặc dù lõi đã hỗ trợ đa chạm. Nút bấm chuột trái, phải, giữa, X1 và X2 có trong cả hai trình chỉnh. Đã sửa lỗi gán chuột trái chỉ hoạt động khi bật F1 trong phiên chiếu.
+- Chọn điểm nhập từ CFG rồi bấm Ghép cả nhóm để bật rõ ràng các điểm trùng trong cùng lớp. Không sửa tệp gốc. Giữ riêng phím điều hướng và phím hệ thống, báo đúng lý do xung đột.
+- Đã chạy dotnet format whitespace, dotnet build App -c Release --warnaserror, dotnet run --project Tests -c Release (351 kiểm tra), Tests với --cfg (ghép và nhả ba điểm X2 trên bản sao), --smoke và scripts/integration.ps1. Hai phiên mô phỏng đi qua sự kiện cửa sổ và scrcpy, Q và từng nút chuột phát ba DOWN, ba UP mỗi lần, tổng 36 gói. Ảnh mẫu trong docs/images.
+- Đóng gói và xác minh theo RELEASE.md bằng scripts/package.ps1, scripts/smoke.ps1, scripts/release.ps1 và --verify-latest v0.9.1. Đã xác minh chữ ký và mã băm công khai của cả hai gói v0.9.0.
+- Chưa xác minh phần cứng chuột hoặc Android thật ở bản này. Tiếp theo thử X1, X2 với phần mềm hãng chuột, Ctrl bấm trực tiếp, khóa F1, giữ tổ hợp rồi rút cáp và đổi cửa sổ. Đo hiệu ứng theo DEVICE-TEST.md khi có máy.
+
+## Lịch sử v0.9.0
 
 - Một phím giữ nhiều điểm ngay trong cả hai trình chỉnh, giới hạn chung 10 điểm. Gộp các gói chạm của một lần bấm, nhả hoặc một nhịp cử chỉ. Giữ cơ chế nhả khi mất focus. Chưa có số đo cải thiện độ trễ trên điện thoại.
 - Đã thêm công cụ Macro với ghi và thử trên khung mẫu, tap, wait, swipe, lặp hữu hạn, tốc độ, phím dừng và Esc. Trình nhập CFG cần xem lại, sửa lệnh nếu cần rồi xác nhận. Đã chạy Tests với --cfg trên tệp người dùng, đọc 35 mục, 32 nút, 25 nút bật, 4 Script chưa chạy và 3 đề xuất chuyển chuỗi. Không lưu tệp cá nhân vào Git.
