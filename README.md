@@ -6,6 +6,18 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.9.1 · Gán trùng để chạm đồng thời
+
+1. Trong **Bộ phím** hoặc khi sửa bằng **F2**, bấm vào chỗ trống rồi nhấn phím, ví dụ **E**. Bấm vị trí khác, nhấn **E** lần nữa. Lặp lại để tạo nhóm hoặc chọn các Điểm chạm có sẵn và gán cùng phím. Không cần giữ Ctrl. Số nhỏ cạnh nhãn là tổng số điểm trong nhóm.
+2. Với chuột, chọn **Trái**, **Phải**, **Giữa**, **X1** hoặc **X2** ở đầu bảng chỉnh. Có thể bấm trực tiếp nút chuột trên dấu **+**. Để đổi điểm có sẵn, chọn nút ở bảng hoặc vào **Tùy chỉnh → Gán lại** rồi bấm nút chuột trong khung hình. Esc hủy thao tác đang chờ.
+3. Với CFG có các điểm trùng đang tắt, chọn một điểm rồi bấm **Ghép cả … điểm**. Kiểm tra vị trí, chọn **Lưu**. Nhấn giữ phím để chạm đồng thời và thả để nhả cả nhóm. **Thử phím** cho phép kiểm tra trước khi kết nối điện thoại.
+
+![Ba vị trí cùng phím E và năm lựa chọn chuột](docs/images/multitouch.png)
+
+Khi gán chuột trái, ứng dụng bật **Dùng chuột trái khi chưa khóa** cho bộ phím. Giữ Ctrl khi chuột đang mở để bấm trực tiếp nếu Ctrl chưa được gán. Bỏ chọn tùy chọn trong thuộc tính chuột trái để chỉ dùng điểm đặt sẵn khi khóa bằng F1. Bố cục cũ có một điểm LMB và vùng ngắm vẫn giữ cách bấm trực tiếp cho đến khi gán lại.
+
+Các Điểm chạm cùng phím và cùng lớp sẽ chuyển sang chạm giữ khi ghép, kể cả điểm trước đó dùng xung 24 ms. Tối đa 10 điểm đồng thời trên toàn phiên. D-pad, phím giữ lớp, phím đổi chế độ gõ và các công cụ như Macro hay Chạm lặp cần phím riêng. Thay đổi chỉ áp dụng trong chế độ Bộ phím BDuongStacks.
+
 ## v0.9.0 · Một phím nhiều điểm chạm và macro
 
 - **Chạm đồng thời**. Trong **Bộ phím** hoặc khi chỉnh bằng **F2**, chọn điểm chạm ở chế độ giữ. Giữ **Ctrl** rồi bấm từng vị trí mới hoặc mở chuột phải → **+ Điểm cùng phím**. Giữ phím để chạm cả nhóm, thả để nhả. Tối đa 10 điểm đồng thời tính cả cần ảo và các thao tác khác. Nếu thiếu chỗ, cả nhóm sẽ được bỏ qua. Đổi phím hoặc xóa từng điểm để tách nhóm.
@@ -117,7 +129,7 @@ Hai chế độ scrcpy dùng trực tiếp cửa sổ video. Các phím tắt d�
 
 ![Trình sửa bộ phím](docs/images/editor.png)
 
-- Mặc định chuột trái chạm hoặc kéo trực tiếp. Nhấn F1 để điều khiển góc nhìn bằng chuột và dùng các nút được gán. WASD điều khiển cần ảo. Kéo điểm điều khiển trùng vị trí nút cảm ứng trong game trước khi chơi.
+- Với bộ phím mặc định, chuột trái chạm hoặc kéo trực tiếp trước khi bạn gán lại. Nhấn F1 để điều khiển góc nhìn bằng chuột và dùng các nút được gán. WASD điều khiển cần ảo. Kéo điểm điều khiển trùng vị trí nút cảm ứng trong game trước khi chơi.
 - **F4** chuyển sang gõ chữ. Bấm vào ô nhập rồi gõ, dùng Esc để trở về bộ phím. Nếu bộ phím đã dùng F4 hoặc có phím chuyển riêng, dùng **Ctrl + Shift + T** hoặc biểu tượng chữ trên thanh bên. Khả năng nhập ký tự có dấu phụ thuộc Android và ứng dụng. BDuongStacks không đọc clipboard để nhập chữ.
 - **F2** hoặc **Ctrl + Shift + A** mở bảng chỉnh phím. Có thể bấm biểu tượng bàn phím ở thanh bên phải khi chưa khóa chuột. Kéo công cụ từ bảng vào hình, chọn nút và nhấn phím để gán. Bấm vào chỗ trống rồi nhấn phím để thêm nhanh.
 - **Đổi theo ứng dụng**. Mở game trên Android, nhấn F2, chọn bộ phím rồi bấm **Gắn với** tên gói và **Lưu**. Mở lại F2 để bỏ liên kết. Khi có liên kết, ứng dụng kiểm tra cửa sổ Android khoảng 2 giây một lần trong lúc chơi. Đổi thủ công được giữ đến khi chuyển ứng dụng. Nếu thiết bị không trả tên gói, dùng Ctrl + Shift + Q.
