@@ -65,13 +65,16 @@ public record Sample(int Rendered,int Skipped)
 
 public class MonitorPolicy
 {
-    int bad, hot;
+    int bad, hot, stable;
+    public bool CanRecover => stable>=90;
     public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.
         int total = sample.Rendered + sample.Skipped;
         bad = total >= 20 && sample.Skipped >= total * .10 ? bad + 1 : 0;
         hot = temp >= 44 ? hot + 1 : 0;
+        // Retry at most once per session and only with sustained motion and thermal headroom.
+        stable = sample.Rendered >= cap*.85 && sample.Skipped <= total*.02 && temp is >0 and <40 ? stable+1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
         if (hot >= 15 && cap > 60) return "Nhiệt độ pin cao";
         return bad >= 8 ? "Bỏ khung hình kéo dài" : null;
