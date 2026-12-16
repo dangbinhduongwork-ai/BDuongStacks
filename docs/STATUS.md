@@ -1,4 +1,10 @@
-# Bàn giao v0.15.0 · 17/12/2026
+# Bàn giao v0.16.0 · 17/12/2026
+
+- v0.15.0 đã phát hành và xác minh Setup cùng ZIP bằng --verify-latest. v0.16.0 thêm cửa sổ WPF chứa video SDL Direct3D 11, đệm 0/8/16 ms, cấu hình, CSV và tự thử lại với cửa sổ gốc. Mặc định tắt chế độ thử nghiệm.
+- Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 568 kiểm tra, --cfg và smoke WPF. scripts/integration.ps1 -Cases 1 kiểm tra luồng H.264 tổng hợp 480 × 240, Direct3D 11, đồng bộ lớp phím khi đổi kích thước và F11, điểm màu trùng với cửa sổ gốc, nhả khi thu nhỏ, kết nối lại và lỗi khởi tạo có chủ đích. scripts/package.ps1 chạy lại cả hai chế độ trước phát hành.
+- Chưa có điện thoại thật trong đợt phát triển. Chưa xác minh hai màn hình khác DPI, độ trễ đầu cuối hay lợi ích FPS trên thiết bị. Tiếp theo so sánh hai chế độ trong cùng cảnh qua USB trước khi cân nhắc đổi mặc định.
+
+## Lịch sử v0.15.0
 
 - Đã thêm lịch sử cục bộ, so sánh hai lượt, Auto theo nhiều phiên, tùy chọn Hz PC và giảm hiệu ứng, cảnh báo ADB. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 557 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1. Cầu thử tách số liệu hai ứng dụng cùng phiên và đọc cấu hình màn hình Windows 165 Hz.
 - Chưa có điện thoại thật để kiểm chứng ngưỡng. Cần chơi nhiều phiên cùng cảnh và đối chiếu đo USB. Tiếp theo thử cửa sổ video tích hợp, giữ đường chiếu cũ để dự phòng.

@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.16.0 · Cửa sổ chiếu tích hợp Direct3D 11
+
+- Bật **Hình và tiếng → Cửa sổ tích hợp · thử nghiệm** khi dùng bộ phím BDuongStacks. Cửa sổ mới chứa video scrcpy, hiển thị FPS, hỗ trợ F11 và căn lớp phím theo vùng ảnh. Thu nhỏ hoặc mất focus sẽ nhả thao tác.
+- Đệm video **0 ms** mặc định để ưu tiên phản hồi. Có thể thử 8 hoặc 16 ms khi hình giật. Đệm thêm có thể làm phản hồi chậm hơn.
+- **Theo dõi** và CSV hiển thị chế độ chiếu, mức đệm, bộ dựng hình và thời gian mở cửa sổ. Auto tách dữ liệu từng chế độ và mức đệm.
+- Cửa sổ gốc vẫn là mặc định. Ghi MKV, UHID và điều khiển gốc tiếp tục dùng cửa sổ scrcpy. Khi chế độ tích hợp không khởi tạo được, ứng dụng thử lại cửa sổ gốc với cùng cấu hình.
+
 ## v0.15.0 · Tối ưu theo lịch sử từng game
 
 - Vào **Theo dõi → Lịch sử chơi** để so sánh hai lượt theo FPS trung bình, p10, khung bỏ, nhiệt pin và các mẫu trễ sẵn có. Lịch sử USB lưu trên PC, tối đa 24 lượt mỗi game và điện thoại. Có thể xóa riêng hoặc tắt lưu trong **Hình và tiếng**.

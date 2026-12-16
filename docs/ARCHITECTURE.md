@@ -162,3 +162,9 @@ App/PcSampler.cs chạy ngoài luồng giao diện, đọc mức CPU hai tiến 
 ## v0.15.0 · Tối ưu theo lịch sử từng game
 
 PlayJournal phân đoạn theo ứng dụng đang mở, ảnh nhận và màn hình. PlayHistory ghi tệp cục bộ theo khóa băm của thiết bị và gói. Mỗi đoạn cần ít nhất 30 mẫu có chuyển động. PlayPolicy lọc 30 ngày, loại cấu hình khác máy, Hz, âm thanh, giải mã, các lần nóng và dữ liệu cũ hơn bài đo. Mỗi cấu hình chỉ lấy một lượt mỗi phiên. Giữ Auto trong phạm vi Plan và không đổi video giữa lúc thao tác trừ bảo vệ nhiệt. Liên kết USB dao động khi p95 trừ trung vị vượt 5 ms với đủ mẫu. MonitorRate lấy Hz cấu hình Windows. Trần tự chọn lúc bắt đầu, chuyển màn hình giữa phiên không ép khởi động lại.
+
+## v0.16.0 · Cửa sổ chiếu tích hợp Direct3D 11
+
+PlayerMode chỉ bật cho phiên điều khiển qua TouchLink, không ghi MKV. Cửa sổ WPF PlayerWindow chứa HWND của SDL từ đúng tiến trình scrcpy mới tạo. Chỉ ghép khi ngữ cảnh DPI khớp, bỏ khung gốc, đặt kiểu cửa sổ con, kiểm tra quan hệ cha con và vô hiệu hóa nhận input của cửa sổ con. Xem [SetParent của Win32](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setparent). Khi dừng, tháo overlay, trả lại kiểu, vị trí và input gốc trước khi đóng scrcpy. Nếu khởi tạo lỗi, thử lại chế độ thường một lần trước phương án H.264 dự phòng.
+
+SDL và scrcpy vẫn xử lý giải mã, hàng đợi video, âm thanh và dựng hình Direct3D 11. WPF không sao chép khung hình. FrameArea dùng tọa độ pixel theo ảnh nhận. Overlay theo vùng client của cửa sổ con, biến đổi chạm theo chiều Android và đồng bộ khi đổi kích thước, DPI, F11. Trình phát và số ms đệm là một phần khóa lọc lịch sử. CSV window_ready_ms tính từ lúc khởi chạy scrcpy đến khi tìm thấy cửa sổ, kích thước ảnh và tạo xong lớp phím nếu có. Phép đo này không cho biết thời gian GPU dựng từng khung hoặc trễ chạm. Các bài đo USB tự động giữ đường chiếu gốc để đối chiếu qua các phiên bản.
