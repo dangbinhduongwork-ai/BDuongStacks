@@ -28,9 +28,16 @@ Khi đổi scrcpy kiểm tra lại server version, handshake, loại packet, byt
 - Cử chỉ Drag giữ điểm cuối tới lúc nhả phím. Sequence có điểm đầu ở X,Y, StartDelay và tối đa 19 Targets, mỗi điểm có độ trễ riêng, giữ ít nhất 20 ms. Điều chỉnh bằng cách thay mảng, giữ lịch sử theo JSON. [QtScrcpyCore](https://github.com/barry-ran/QtScrcpyCore/tree/9e388b8aa48e4e1c2cfdef408ef00c4c6b45c921/src/device/controller/inputconvert) là tham chiếu định dạng. Ánh xạ dragSpeed 0–1 sang 1000–80 ms và lấy trung bình các offset hợp lệ cho cần ảo tròn.
 - Session chỉ đọc dòng mCurrentFocus từ dumpsys window khi bảng sửa mở hoặc đã có liên kết và cửa sổ điều khiển đang nhận input lúc chơi. ForegroundApp bỏ qua giá trị không hợp lệ. AppMaps lưu tên gói người dùng chọn trong hồ sơ cục bộ, không nằm trong JSON xuất bộ phím. Không đổi bộ khi đang gõ hoặc đang sửa. LivePanel tạm giữ liên kết cho tới khi lưu. Chuyển thủ công được ưu tiên cho đến lần đổi gói tiếp theo.
 
+## Đo lường và cập nhật từ 0.4.0
+
+- FrameCadence bù sai lệch nhỏ, bắt đầu lại khi lỡ nhịp, không phát bù nhiều lượt. LookClock đưa lần đầu vào dispatcher ngay sau khi nghỉ. Surface gom tọa độ tuyệt đối mới nhất, hoàn tất trước nhả. ContactGate kiểm tra tọa độ pixel sau khi quy đổi. TouchLink chỉ gộp bản tin đang chờ, không đợi để gom.
+- Diagnostics.Run dùng tiến trình scrcpy giới hạn 15 giây, không điều khiển hoặc thu âm. Mốc thời gian tính từ log texture đầu. Báo cáo đủ mẫu khi tiến trình thoát bình thường, có kích thước, ít nhất 13 giây và 10 mẫu. Echo dùng một luồng adb shell -T cat riêng cho thiết bị, loại ba lượt khởi động rồi đo 31 lượt 32 byte. Mất kết nối hay hủy phải đóng đúng tiến trình phiên.
+- VisualResponse chỉ hoạt động sau Ctrl + Shift + L. Kiểm tra focus, vùng chiếu và độ ổn định 250 ms trước khi chạm, đợi thay đổi ít nhất 32 mức ở một kênh trong hai mẫu liên tiếp. Tần suất lấy mẫu tối đa 120 Hz. Đo từ lúc chuẩn bị gửi DOWN đến mẫu đổi màu đầu tiên. Không đo thời điểm công tắc vật lý đóng, độ trễ quét màn hình hay đảm bảo quan hệ nhân quả.
+- Core/Updates.cs chỉ đọc GitHub Latest từ repo cố định, so phiên bản số, tạo tên tài sản từ tag chuẩn, xác minh chữ ký danh sách và hash đúng phiên bản. Tải vào tệp .part có giới hạn kích thước và chỉ đổi tên khi đã xác minh. Khóa công khai được nhúng trong Core. App/UpdateWindow.cs chỉ mở trình cài sau xác nhận và dừng phiên.
+
 ## Giao diện
 
 - Glass.cs chọn DWM Acrylic trên Windows 11, blur hệ thống khi khả dụng trên Windows 10, nền tối dự phòng. Không bật blur trên video. MainWindow chứa giao diện tab và mức trong suốt. Surface không dùng nền alpha 0 cho hit test.
 - ToolsPanel.cs là bảng thả chung, có Attach và Detach. LivePanel.cs mở cửa sổ WPF có owner là Overlay. Khi đóng phiên, đóng cả bảng và nhả chạm. Ctrl + Shift + Q thay prefs.Selected, gọi Load và xóa lịch sử của bộ cũ.
 - Surface.cs xử lý chọn, kéo, gán, lưu mốc, hoàn nguyên và 60 bước undo. Markers.cs vẽ trực tiếp trên DrawingContext. Preview chỉ vẽ chỉ thị tiếp điểm, tuyệt đối không gọi transport.
-- Core/Gestures.cs nhận thời gian từ DispatcherTimer ưu tiên input. Chạm lặp 2–20 lần, khoảng 40–1500 ms. Release xóa cả cử chỉ chờ. Không dùng timer ở nền khi cửa sổ mất focus. D-pad nhận 4 phím theo thứ tự lên, trái, xuống, phải. Tọa độ và khoảng cách chuẩn hóa theo tỉ lệ ảnh.
+- Core/Gestures.cs nhận thời gian từ LookClock theo nhịp phiên chiếu. Chạm lặp 2–20 lần, khoảng 40–1500 ms. Release xóa cả cử chỉ chờ. Không dùng timer ở nền khi cửa sổ mất focus. D-pad nhận 4 phím theo thứ tự lên, trái, xuống, phải. Tọa độ và khoảng cách chuẩn hóa theo tỉ lệ ảnh.
