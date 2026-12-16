@@ -226,6 +226,28 @@ internal static class Program
                 { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent });
             }
 
+            // Do not yield between input edges. Both deltas would otherwise still be in the next timer tick.
+            surface.Load(new Layout(), false);
+            await FocusPlayback();
+            await Task.Delay(120);
+            int beforeAim = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            Route(Key.W, true);
+            Route(Key.F1, true);
+            if (!surface.Locked || surface.Engine.Count != 1) throw new Exception("F1 lost movement");
+            overlay.RelativeMotion(6, 0);
+            MouseEdge(MouseButton.Left, true);
+            overlay.RelativeMotion(6, 0);
+            MouseEdge(MouseButton.Left, false);
+            Route(Key.F1, true);
+            if (surface.Locked || surface.Engine.Count != 1) throw new Exception("Unlock lost movement");
+            Route(Key.W, false);
+            await Task.Delay(180);
+            var aimPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(beforeAim).ToArray();
+            if (!aimPackets.Select(p => p[..4]).SequenceEqual(["0200","0202","0200","0202","0200","0202","0201","0201","0201"]) ||
+                aimPackets[0][4..20] != aimPackets[8][4..20] || aimPackets[2][4..20] != aimPackets[5][4..20] ||
+                aimPackets[2][4..20] != aimPackets[7][4..20] || aimPackets[4][4..20] != aimPackets[6][4..20] ||
+                surface.Engine.Count != 0) throw new Exception("Out of order look/button packets " + aimPackets.Length);
+            Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);

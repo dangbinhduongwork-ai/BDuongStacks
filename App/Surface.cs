@@ -425,7 +425,7 @@ internal sealed partial class Surface : Canvas
     }
     void Handle(string key, bool down)
     {
-        if (Typing || !Engine.Uses(key)) return;
+        if (Typing || !Engine.Uses(key) || held.Contains(key) == down) return;
         if (!down) FlushPointer();
         if (DispatchKey != null) DispatchKey(key, down);
         else Engine.Key(key, down);

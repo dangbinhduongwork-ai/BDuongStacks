@@ -25,13 +25,15 @@ internal sealed class LookClock : IDisposable
     readonly TimerHandle timer = new();
     readonly RegisteredWaitHandle? registration;
     readonly Action tick;
+    readonly Func<bool>? hasWork;
     readonly FrameCadence cadence;
     readonly Dispatcher dispatcher;
     readonly Action flush;
     bool scheduled, disposed;
-    public LookClock(int rate, Dispatcher ui, Action tick)
+    public LookClock(int rate, Dispatcher ui, Action tick, Func<bool>? hasWork = null)
     {
         this.tick = tick;
+        this.hasWork = hasWork;
         dispatcher = ui;
         flush = Flush;
         cadence = new(rate, Stopwatch.Frequency);
@@ -59,6 +61,8 @@ internal sealed class LookClock : IDisposable
     {
         if (disposed) return;
         scheduled = false;
+        // A button edge can consume all queued movement before this wake-up.
+        if (hasWork?.Invoke() == false) return;
         cadence.OnTick(Stopwatch.GetTimestamp());
         tick();
     }

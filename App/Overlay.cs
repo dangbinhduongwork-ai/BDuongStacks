@@ -41,7 +41,7 @@ internal partial class Overlay : Window
     readonly byte[] rawData = new byte[64];
     readonly LookFrames frames;
     LookClock? clock;
-    readonly byte[] batch = new byte[32 * 24]; // up, down, move for each of eight steps
+    readonly byte[] batch = new byte[32 * (24 + 10)]; // eight look steps, then a linked button group
     int batchLength;
     bool batching, clipped;
     int width, height, style;
@@ -220,7 +220,7 @@ internal partial class Overlay : Window
         bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
         if (on)
         {
-            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook);
+            if (ok && Confine()) clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0);
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
         surface.Redraw();
@@ -238,10 +238,20 @@ internal partial class Overlay : Window
             return;
         }
         batching = true; batchLength = 0;
-        try { surface.Engine.Key(key, down); }
+        long motion = 0;
+        try
+        {
+            // Drain pre-click movement in the SAME write. WASD never forces an extra camera tick.
+            if (motionStart != 0 && surface.Locked &&
+                (key.StartsWith("Mouse", StringComparison.Ordinal) || key.StartsWith("Wheel", StringComparison.Ordinal)))
+                motion = DrainLook();
+            surface.Engine.Key(key, down);
+        }
         finally { batching = false; }
         SendBatch();
-        KeyTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        long queued = Stopwatch.GetTimestamp();
+        KeyTime.Observe(Stopwatch.GetElapsedTime(start, queued).TotalMilliseconds);
+        if (motion != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(motion, queued).TotalMilliseconds);
     }
     void SendBatch()
     {
@@ -258,17 +268,22 @@ internal partial class Overlay : Window
         finally { batching = false; }
         SendBatch();
     }
+    long DrainLook()
+    {
+        long start = motionStart;
+        motionStart = 0;
+        frames.Flush(surface.Engine);
+        return batchLength > 0 ? start : 0;
+    }
     void FlushLook()
     {
         if (!surface.Locked || !HasInputFocus) { surface.Release(); return; }
         batching = true; batchLength = 0;
-        long start = motionStart;
-        motionStart = 0;
-        try { frames.Flush(surface.Engine); }
+        long start;
+        try { start = DrainLook(); }
         finally { batching = false; }
-        bool sent = batchLength > 0;
         SendBatch();
-        if (sent && start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        if (start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
     {
