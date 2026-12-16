@@ -578,4 +578,33 @@ allAliases.Resolve(0, "all");
 Check(Layout.Read(allAliases.Export()).Nodes.Count(n => n.Together && !n.Disabled) == 2, "join disabled CFG points on demand");
 aliases.Resolve(1, "assign", "Mouse4");
 Check(Layout.Read(aliases.Export()).Nodes[1] is { Disabled: false, Together: true, SourceId: 2 }, "explicit rebind joins disabled import");
+var indexedLayout = new Layout
+{
+    Layers = ["F8", ""],
+    Nodes = [
+    new("Q",.5,.5), new("Q",.1,.1){Layer=1,Together=true}, new("Q",.2,.2){Layer=1,Together=true},
+    new("Q",.3,.3){Layer=1,Disabled=true},new("Mouse1",.4,.5,"Skill"),new("WASD",.1,.8),new("Look",.25,.5)]
+};
+var indexedEvents = new List<Contact>();
+var fast = new TouchEngine(indexedLayout, indexedEvents.Add);
+fast.PreparePlayback();
+Check(fast.Uses("W") && fast.Uses("F8") && fast.Uses("Mouse1") && !fast.MapsFreeLeft && !fast.Uses("R"), "indexed triggers and left click policy");
+fast.Key("F8", true); fast.Key("Q", true); fast.Key("F8", false);
+Check(fast.Count == 2 && !fast.NeedsPointer && indexedEvents.Select(p => p.X).SequenceEqual([.1, .2]), "layer group order ignores disabled nodes");
+fast.Key("Q", false); fast.Key("Mouse1", true);
+Check(fast.Count == 1 && fast.NeedsPointer, "only dynamic skills follow pointer");
+fast.Release(); fast.BeginEdit(); indexedLayout.Nodes.Add(new("R", .3, .4)); fast.PreparePlayback();
+fast.Key("R", true); Check(fast.Count == 1 && !fast.NeedsPointer, "new trigger active after edit"); fast.Release();
+foreach (var rateHz in new[] { 60, 90, 120 })
+    foreach (var pollHz in new[] { 125, 500, 1000 })
+    {
+        var pipeline = new LookFrames(rateHz);
+        for (int step = 1; step <= pollHz; step++)
+        {
+            pipeline.Add(1, 0);
+            if (step * rateHz / pollHz != (step - 1) * rateHz / pollHz) pipeline.Flush(fast);
+        }
+        Check(Math.Abs(indexedEvents[^1].X - (.25 + pollHz / 1920d)) < 1e-9, $"look deltas preserved {pollHz} Hz into {rateHz} FPS");
+        fast.Release();
+    }
 Console.WriteLine($"PASS · {checks} assertions");

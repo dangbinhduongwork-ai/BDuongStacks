@@ -157,7 +157,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             return;
         }
         if (layout.Modifier(name)) return;
-        if (layout.Pad.Contains(name) && layout.Nodes.Find(n => n.Key == "WASD") is { } stick)
+        if (layout.Pad.Contains(name) && Match("WASD", 0) is { } stick)
         {
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
             var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
@@ -175,7 +175,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         {
             latched[name] = node;
             if (!node.Together) { Begin(node); return; }
-            int count = layout.TouchCount(node);
+            var members = playback?.Layers[node.Layer][name];
+            int count = members?.Length ?? layout.TouchCount(node);
             if (!HasSlots(name, count)) return;
             if (!groupSlots.TryGetValue(name, out var ids) || ids.Length != count)
             {
@@ -184,6 +185,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             }
             groups[name] = ids;
             int index = 0;
+            if (members != null)
+            {
+                foreach (var member in members) Move(ids[index++], member.X, member.Y);
+                return;
+            }
             foreach (var member in layout.Nodes)
                 if (!member.Disabled && member.Key == name && member.Layer == node.Layer && member.Tool == "Tap")
                     Move(ids[index++], member.X, member.Y);
@@ -202,7 +208,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
 
     public void Look(double dx, double dy, int rate = 120)
     {
-        var anchor = layout.Nodes.Find(n => n.Key == "Look");
+        var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
         var a = layout.Aim;
         double speed = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 120) / 120;
