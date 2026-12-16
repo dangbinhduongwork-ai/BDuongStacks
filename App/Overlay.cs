@@ -78,15 +78,13 @@ internal partial class Overlay : Window
             { ToggleTyping(); e.Handled = true; }
         };
         var contacts = new ContactGate();
+        surface.DispatchKey = DispatchKey;
         surface.Send += c =>
         {
             if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
-            if (!batching)
-            {
-                if (c.Action == 0 && response is { State: ProbeState.Ready or ProbeState.Settling })
-                    response.Press(responseWatch.Elapsed.TotalMilliseconds);
-                link.Queue(c.Packet(width, height)); return;
-            }
+            if (c.Action == 0 && response is { State: ProbeState.Ready or ProbeState.Settling })
+                response.Press(responseWatch.Elapsed.TotalMilliseconds);
+            if (!batching) { link.Queue(c.Packet(width, height)); return; }
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;
         };
@@ -223,6 +221,20 @@ internal partial class Overlay : Window
         }
         surface.Redraw();
     }
+    // A single dispatch can start ten contacts or move the stick from its center.
+    // Send them in one write immediately, without waiting for a mouse frame.
+    void DispatchKey(string key, bool down)
+    {
+        if (!HasInputFocus)
+        {
+            if (!down) surface.Engine.Key(key, false);
+            return;
+        }
+        batching = true; batchLength = 0;
+        try { surface.Engine.Key(key, down); }
+        finally { batching = false; }
+        if (batchLength > 0) link.Queue(batch[..batchLength]);
+    }
     void FlushLook()
     {
         if (!surface.Locked || !HasInputFocus) { surface.Release(); return; }
@@ -240,14 +252,18 @@ internal partial class Overlay : Window
             uint got = GetRawInputData(data, 0x10000003, rawData, ref n, 24);
             if (got is >= 48 and <= 64 && BitConverter.ToInt32(rawData) == 0 && (rawData[24] & 1) == 0)
             {
-                RelativeMotion(BitConverter.ToInt32(rawData, 36), BitConverter.ToInt32(rawData, 40));
+                AccumulateMotion(BitConverter.ToInt32(rawData, 36), BitConverter.ToInt32(rawData, 40));
             }
         }
         return 0;
     }
     internal void RelativeMotion(int dx, int dy)
     {
-        if (!surface.Locked || !HasInputFocus || (dx == 0 && dy == 0)) return;
+        if (surface.Locked && HasInputFocus) AccumulateMotion(dx, dy);
+    }
+    void AccumulateMotion(int dx, int dy)
+    {
+        if (dx == 0 && dy == 0) return;
         frames.Add(dx, dy);
         if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
     }

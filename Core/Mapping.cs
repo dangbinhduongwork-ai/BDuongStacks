@@ -111,6 +111,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     readonly Dictionary<string, Contact> active = [];
     readonly HashSet<string> pressed = [];
     readonly Dictionary<string, string[]> groups = [];
+    readonly Dictionary<string, string[]> groupSlots = [];
     public double Aspect { get; set; } = 16d / 9;
     public int Count => active.Count;
     public void Move(string name, double x, double y)
@@ -154,11 +155,18 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         {
             latched[name] = node;
             if (!node.Together) { Begin(node); return; }
-            var members = layout.Nodes.Where(n => !n.Disabled && n.Key == name && n.Layer == node.Layer).ToArray();
-            if (Count + members.Length > 10) return;
-            string[] ids = groups[name] = new string[members.Length];
-            for (int i = 0; i < members.Length; i++)
-                Move(ids[i] = name + "#tap" + i, members[i].X, members[i].Y);
+            int count = layout.TouchCount(node);
+            if (Count + count > 10) return;
+            if (!groupSlots.TryGetValue(name, out var ids) || ids.Length != count)
+            {
+                groupSlots[name] = ids = new string[count];
+                for (int i = 0; i < count; i++) ids[i] = name + "#tap" + i;
+            }
+            groups[name] = ids;
+            int index = 0;
+            foreach (var member in layout.Nodes)
+                if (!member.Disabled && member.Key == name && member.Layer == node.Layer && member.Tool == "Tap")
+                    Move(ids[index++], member.X, member.Y);
         }
     }
 

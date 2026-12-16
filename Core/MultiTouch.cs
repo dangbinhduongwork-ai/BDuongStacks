@@ -2,8 +2,13 @@ namespace BDuong;
 
 public partial record Layout
 {
-    public int TouchCount(Binding point) => Nodes.Count(n => !n.Disabled && n.Tool == "Tap" &&
-        n.Key == point.Key && n.Layer == point.Layer);
+    public int TouchCount(Binding point)
+    {
+        int count = 0;
+        foreach (var n in Nodes)
+            if (!n.Disabled && n.Tool == "Tap" && n.Key == point.Key && n.Layer == point.Layer) count++;
+        return count;
+    }
 
     // Expand a single hold or a reviewed group. Never merge across layers or attach to a pulse.
     public int AddTouch(int index, double x, double y)

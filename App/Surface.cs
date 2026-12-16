@@ -34,6 +34,7 @@ internal sealed partial class Surface : Canvas
         else Send?.Invoke(c);
     }
     internal event Action<Contact>? Send;
+    internal Action<string, bool>? DispatchKey;
     internal event Action<string>? Note;
     internal event Action? Changed, LockChanged, Inspect;
     internal event Action? SelectionChanged;
@@ -350,7 +351,8 @@ internal sealed partial class Surface : Canvas
     {
         if (Typing || !Map.Uses(key)) return;
         if (!down) FlushPointer();
-        Engine.Key(key, down);
+        if (DispatchKey != null) DispatchKey(key, down);
+        else Engine.Key(key, down);
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key))
         {
