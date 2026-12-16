@@ -6,8 +6,21 @@ using System.Windows.Shell;
 
 namespace BDuongStacks;
 
-internal static class Glass
+public static class Glass
 {
+    public static bool Motion => SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && !SystemParameters.IsRemoteSession;
+    public static Duration Fade => new(TimeSpan.FromMilliseconds(Motion ? 155 : 0));
+    public static readonly DependencyProperty IconProperty = DependencyProperty.RegisterAttached(
+        "Icon", typeof(Geometry), typeof(Glass), new PropertyMetadata(null));
+    public static void SetIcon(DependencyObject element, Geometry? icon) => element.SetValue(IconProperty, icon);
+    public static Geometry? GetIcon(DependencyObject element) => (Geometry?)element.GetValue(IconProperty);
+    public static readonly DependencyProperty RadiusProperty = DependencyProperty.RegisterAttached(
+        "Radius", typeof(CornerRadius), typeof(Glass), new PropertyMetadata(new CornerRadius(30)));
+    public static void SetRadius(DependencyObject element, CornerRadius value) => element.SetValue(RadiusProperty, value);
+    public static CornerRadius GetRadius(DependencyObject element) => (CornerRadius)element.GetValue(RadiusProperty);
+    internal static Brush Brush(string name) => (Brush)Application.Current.FindResource(name);
+    internal static Style Style(string name) => (Style)Application.Current.FindResource(name);
+
     [StructLayout(LayoutKind.Sequential)] struct Accent { public int State, Flags; public uint Tint; public int Animation; }
     [StructLayout(LayoutKind.Sequential)] struct Attribute { public int Kind; public nint Data; public int Size; }
     [DllImport("user32.dll")] static extern int SetWindowCompositionAttribute(nint hwnd, ref Attribute data);

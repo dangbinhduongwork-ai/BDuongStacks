@@ -10,6 +10,7 @@ internal static class Program
     public static int Main()
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Resources = new ResourceDictionary { Source = new Uri("/BDuongStacks;component/GlassTheme.xaml", UriKind.Relative) };
         app.Startup += async (_, _) =>
         {
             try { await Run(); app.Shutdown(0); }
