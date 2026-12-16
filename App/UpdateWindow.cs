@@ -80,7 +80,7 @@ public partial class MainWindow
             { Note("Đã hoãn cập nhật."); return; }
             lifetime.CancelAfter(TimeSpan.FromMinutes(8));
             string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "BDuongStacks", "updates", Guid.NewGuid().ToString("N"));
+                "BDuongStacks", "updates", release.Tag);
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, release.Asset(zip));
             SetUpdateAction(UpdatePhase.Downloading);
@@ -103,7 +103,7 @@ public partial class MainWindow
             if (installer == null) throw new IOException("Không thể mở bộ cài.");
             Close();
         }
-        catch (OperationCanceledException) { if (!closing) Note("Đã hủy hoặc hết thời gian cập nhật."); }
+        catch (OperationCanceledException) { if (!closing) Note("Đã dừng cập nhật. Bấm lại để tải tiếp nếu có dữ liệu dở."); }
         catch (Exception ex)
         {
             if (!closing) Note("Không cập nhật được. " + (ex is InvalidDataException ? ex.Message : "Kiểm tra mạng hoặc mở GitHub Releases trong Hướng dẫn."));

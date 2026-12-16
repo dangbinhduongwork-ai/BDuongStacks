@@ -5,12 +5,33 @@ using System.Text;
 internal sealed class UpdateChecks : HttpMessageHandler
 {
     readonly Dictionary<string, byte[]> files = [];
+    bool interrupt, ignoreRange, badRange;
+    long? resumed;
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
     {
         if (request.RequestUri is not { Scheme: "https", Host: "github.com" or "api.github.com" } uri ||
             !uri.AbsolutePath.Contains("/dangbinhduongwork-ai/BDuongStacks/releases/")) throw new Exception("Unexpected update origin");
         if (uri.Host == "api.github.com" && request.Headers.CacheControl?.NoCache != true) throw new Exception("Stale release metadata");
-        return Task.FromResult(new HttpResponseMessage { Content = new ByteArrayContent(files[uri.Segments[^1]]) });
+        var data = files[uri.Segments[^1]];
+        if (interrupt && uri.AbsolutePath.EndsWith(".zip"))
+        {
+            interrupt = false;
+            var partial = new ByteArrayContent(data[..4]);
+            partial.Headers.ContentLength = data.Length;
+            return Task.FromResult(new HttpResponseMessage { Content = partial });
+        }
+        if (request.Headers.Range?.Ranges.Single().From is long from)
+        {
+            resumed = from;
+            if (!ignoreRange)
+            {
+                var partial = new ByteArrayContent(data[(int)from..]);
+                partial.Headers.ContentRange = new System.Net.Http.Headers.ContentRangeHeaderValue(
+                    badRange ? from-1 : from, data.Length-1, data.Length);
+                return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.PartialContent) { Content = partial });
+            }
+        }
+        return Task.FromResult(new HttpResponseMessage { Content = new ByteArrayContent(data) });
     }
 
     public static async Task Run(Action<bool, string> check)
@@ -50,6 +71,26 @@ internal sealed class UpdateChecks : HttpMessageHandler
                 try { await updates.DownloadTrusted(r, portable, target, null, key, default); throw new Exception("accepted corrupted bytes"); }
                 catch (InvalidDataException) { check(!dir.EnumerateFiles().Any(), "hash and partial cleanup"); }
             }
+            string zip = Path.Combine(dir.FullName, r.Asset(true));
+            feed.files[r.Asset(true)] = payload;
+            feed.interrupt = true;
+            await updates.DownloadTrusted(r,true,zip,null,key,default);
+            check(feed.resumed == 4 && File.ReadAllBytes(zip).SequenceEqual(payload), "resume network interruption from first missing byte");
+            File.Delete(zip);
+            string part = zip+"."+hash+".part";
+            File.WriteAllBytes(part,payload[..3]);
+            feed.ignoreRange = true;
+            await updates.DownloadTrusted(r,true,zip,null,key,default);
+            check(feed.resumed==3 && File.ReadAllBytes(zip).SequenceEqual(payload), "restart on a full 200 response to Range");
+            File.Delete(zip);
+            feed.ignoreRange = false; feed.badRange = true;
+            File.WriteAllBytes(part,payload[..4]);
+            try { await updates.DownloadTrusted(r,true,zip,null,key,default); throw new Exception("accepted mismatched range"); }
+            catch(InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "invalid resume offset rejected"); }
+            feed.badRange = false;
+            File.WriteAllBytes(part,[0,1,2]);
+            try { await updates.DownloadTrusted(r,true,zip,null,key,default); throw new Exception("accepted damaged prefix"); }
+            catch(InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "signed digest covers resumed prefix"); }
             try { new ReleaseInfo(new(9, 0, 0)).VerifyManifest(sums, signature, false, key); throw new Exception("wrong release"); }
             catch (InvalidDataException) { check(true, "signature bound to version"); }
         }

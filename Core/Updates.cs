@@ -66,17 +66,38 @@ public sealed class UpdateClient(HttpClient http)
 
     async Task Transfer(string url, Stream output, int limit, IProgress<int>? progress, CancellationToken token)
     {
+        long offset = output.Position;
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        if (offset > 0) request.Headers.Range = new RangeHeaderValue(offset, null);
         if (request.RequestUri?.Host == "api.github.com")
             request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true };
         request.Headers.UserAgent.Add(new ProductInfoHeaderValue("BDuongStacks", "1"));
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+        if (offset > 0 && response.StatusCode == System.Net.HttpStatusCode.RequestedRangeNotSatisfiable)
+        {
+            output.SetLength(0);
+            throw new IOException("Phần tải cũ không còn hợp lệ.");
+        }
         response.EnsureSuccessStatusCode();
         var length = response.Content.Headers.ContentLength;
+        if (response.StatusCode == System.Net.HttpStatusCode.PartialContent)
+        {
+            var range = response.Content.Headers.ContentRange;
+            if (range?.Unit != "bytes" || range.From != offset || range.Length == null ||
+                range.To != range.Length - 1 || length.HasValue && offset + length != range.Length)
+                throw new InvalidDataException("Vị trí tải tiếp không khớp.");
+            length = range.Length;
+        }
+        else if (offset > 0)
+        {
+            // Host ignored Range and returned a full body. Never append that copy.
+            output.SetLength(0);
+            offset = 0;
+        }
         if (length > limit) throw new InvalidDataException("Tệp cập nhật vượt giới hạn.");
         await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
         byte[] buffer = new byte[Math.Min(limit, 65536)];
-        int total = 0, last = -1;
+        int total = checked((int)offset), last = -1;
         while (true)
         {
             int n = await stream.ReadAsync(buffer, token).ConfigureAwait(false);
@@ -90,7 +111,7 @@ public sealed class UpdateClient(HttpClient http)
                 if (percent != last) progress.Report(last = percent);
             }
         }
-        if (total == 0 || length != null && total != length) throw new InvalidDataException("Tải chưa đủ dữ liệu.");
+        if (total == 0 || length != null && total != length) throw new IOException("Tải chưa đủ dữ liệu.");
     }
 
     public async Task Download(ReleaseInfo release, bool portable, string output, IProgress<int>? progress, CancellationToken token)
@@ -104,20 +125,37 @@ public sealed class UpdateClient(HttpClient http)
         var signed = await Small(release.Url("SHA256SUMS.txt"), 4096, token).ConfigureAwait(false);
         var signature = await Small(release.Url("SHA256SUMS.sig"), 64, token).ConfigureAwait(false);
         var expected = release.VerifyManifest(signed, signature, portable, key);
-        string part = output + "." + Guid.NewGuid().ToString("N") + ".part";
+        string part = output + "." + Convert.ToHexString(expected) + ".part";
         try
         {
-            await using (var file = new FileStream(part, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 65536, true))
+            await using (var file = new FileStream(part, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 65536, true))
             {
-                await Transfer(release.Url(release.Asset(portable)), file, MaxPayload, progress, token).ConfigureAwait(false);
+                if (file.Length >= MaxPayload) file.SetLength(0);
+                for (int retry = 0; ; retry++)
+                {
+                    token.ThrowIfCancellationRequested();
+                    file.Position = file.Length;
+                    try
+                    {
+                        await Transfer(release.Url(release.Asset(portable)), file, MaxPayload, progress, token).ConfigureAwait(false);
+                        break;
+                    }
+                    catch (Exception e) when (retry < 3 && !token.IsCancellationRequested &&
+                        e is HttpRequestException or IOException or OperationCanceledException)
+                    { await Task.Delay(400 << retry, token).ConfigureAwait(false); }
+                }
                 file.Position = 0;
                 var actual = await SHA256.HashDataAsync(file, token).ConfigureAwait(false);
                 if (!CryptographicOperations.FixedTimeEquals(expected, actual))
                     throw new InvalidDataException("SHA-256 không khớp. Đã hủy cập nhật.");
             }
             token.ThrowIfCancellationRequested();
-            File.Move(part, output);
+            File.Move(part, output, true);
         }
-        finally { if (File.Exists(part)) File.Delete(part); }
+        catch (InvalidDataException)
+        {
+            File.Delete(part);
+            throw;
+        }
     }
 }
