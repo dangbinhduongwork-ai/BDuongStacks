@@ -17,6 +17,45 @@ internal partial class Overlay
     ToolsPanel? tools;
     ComboBox? schemes;
     bool closingPanel;
+    string? lastPackage, currentPackage;
+    Dictionary<string, string>? pendingLinks;
+    Button? appLink;
+    internal bool TrackPackage => !ending && (EditorVisible || profiles.AppMaps.Count > 0 && HasInputFocus && !surface.Typing);
+
+    internal void ObservePackage(string? package)
+    {
+        if (ending || surface.Typing) return;
+        currentPackage = package;
+        if (EditorVisible) { UpdateLinkButton(); return; }
+        if (package == null || package == lastPackage) return;
+        if (lastPackage != null) surface.Release();
+        lastPackage = package;
+        if (profiles.AppMaps.TryGetValue(package, out var scheme)) SelectScheme(scheme);
+    }
+
+    void UpdateLinkButton()
+    {
+        if (appLink == null || pendingLinks == null) return;
+        appLink.IsEnabled = currentPackage != null;
+        string? scheme = currentPackage == null ? null : pendingLinks.GetValueOrDefault(currentPackage);
+        string verb = scheme == profiles.Selected ? "Bỏ liên kết" : scheme == null ? "Gắn với" : "Gắn lại";
+        appLink.Content = new TextBlock
+        {
+            Text = currentPackage == null ? "Chưa nhận diện ứng dụng" : $"{verb} · {currentPackage}",
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxWidth = 248
+        };
+        appLink.ToolTip = currentPackage == null ? "Mở ứng dụng trên điện thoại. Một số máy giới hạn đọc cửa sổ đang mở." :
+            $"{currentPackage}\nBộ phím tự động · {scheme ?? "Chưa gắn"}\nBấm Lưu để áp dụng.";
+    }
+
+    internal void ToggleAppLink()
+    {
+        if (currentPackage == null || pendingLinks == null) return;
+        if (pendingLinks.GetValueOrDefault(currentPackage) == profiles.Selected) pendingLinks.Remove(currentPackage);
+        else pendingLinks[currentPackage] = profiles.Selected;
+        UpdateLinkButton();
+    }
     internal bool EditorVisible => panel?.IsVisible == true;
 
     void AddRail()
@@ -75,6 +114,7 @@ internal partial class Overlay
         profiles.Selected = key;
         surface.Load(profiles.Active, panel != null);
         if (schemes != null) schemes.SelectedItem = key;
+        UpdateLinkButton();
         persist(); Notify("Bộ phím · " + key);
     }
 
@@ -98,6 +138,11 @@ internal partial class Overlay
         schemes = new ComboBox { ItemsSource = profiles.Maps.Keys.ToArray(), SelectedItem = profiles.Selected, Margin = new(12, 2, 12, 8) };
         schemes.SelectionChanged += (_, _) => { if (schemes?.SelectedItem is string key) SelectScheme(key); };
         DockPanel.SetDock(schemes, Dock.Top); root.Children.Add(schemes);
+        currentPackage = null; pendingLinks = new(profiles.AppMaps);
+        appLink = new Button { Margin = new(12, 0, 12, 8), FontSize = 12 };
+        appLink.Click += (_, _) => ToggleAppLink();
+        UpdateLinkButton();
+        DockPanel.SetDock(appLink, Dock.Top); root.Children.Add(appLink);
         root.Children.Add(tools);
         panel = new Window
         {
@@ -108,7 +153,7 @@ internal partial class Overlay
             Content = root,
             ShowInTaskbar = false,
             Width = 310,
-            Height = 676,
+            Height = 726,
             Background = Surface.Ink("#151830"),
             WindowStartupLocation = WindowStartupLocation.Manual
         };
@@ -146,7 +191,14 @@ internal partial class Overlay
         closingPanel = true;
         tools?.Detach();
         if (!apply) surface.Revert();
-        else surface.SavePoint();
+        else
+        {
+            if (pendingLinks != null) profiles.AppMaps = pendingLinks;
+            surface.SavePoint();
+            persist();
+        }
+        if (currentPackage != null) lastPackage = currentPackage;
+        pendingLinks = null; appLink = null;
         surface.Edit(false);
         panel.Close();
         panel = null; tools = null; schemes = null; closingPanel = false;

@@ -166,6 +166,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         Publish();
         var readTemp = TimeSpan.Zero;
         Task<string>? battery = null;
+        var readFocus = TimeSpan.Zero;
+        Task<string>? focus = null;
+        using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
         {
             while (!p.HasExited && !token.IsCancellationRequested && next == null)
@@ -187,6 +190,16 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (watch.Elapsed.TotalSeconds > 25 && !visible)
                         throw new IOException("Không nhận được hình sau 25 giây. Kiểm tra Android hoặc đổi cấu hình video.");
                 }
+                if (focus is { IsCompleted: true })
+                {
+                    if (overlay?.TrackPackage == true)
+                        overlay.ObservePackage(focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null);
+                    _ = focus.Exception;
+                    focus = null;
+                    readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
+                }
+                if (overlay?.TrackPackage == true && focus == null && watch.Elapsed >= readFocus)
+                    focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 if (battery is { IsCompleted: true })
                 {
                     if (battery.IsCompletedSuccessfully) temp = Phone.Temperature(battery.Result);
@@ -203,7 +216,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         finally
         {
+            poll.Cancel();
             Detach();
+            if (focus != null) await ((Task)focus).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             await Android.Stop(p);
             await p.WaitForExitAsync();
             await Dispatcher.Yield(DispatcherPriority.Background);
