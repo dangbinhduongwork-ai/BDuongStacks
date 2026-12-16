@@ -29,6 +29,36 @@ if (args is ["--verify-latest", var tag])
     return;
 }
 
+if (args is ["--lookup", var inputFile])
+{
+    // Isolate membership cost. No Android, dispatch or rendering in this measurement.
+    var config = LayoutImport.Parse(File.ReadAllText(inputFile)).Map;
+    var keys = config.Nodes.Select(n => n.Key).Concat(config.Pad).Append("Unknown").Distinct().ToArray();
+    var scan = new TouchEngine(config, _ => { });
+    var indexed = new TouchEngine(config, _ => { });
+    indexed.PreparePlayback();
+    double RunLookup(TouchEngine engine)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        int hits = 0;
+        for (int i = 0; i < 200000; i++) if (engine.Uses(keys[i % keys.Length])) hits++;
+        var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(start);
+        GC.KeepAlive(hits);
+        return elapsed.TotalMilliseconds;
+    }
+    if (keys.Any(k => scan.Uses(k) != indexed.Uses(k))) throw new Exception("Lookup mismatch");
+    RunLookup(scan); RunLookup(indexed);
+    double[] direct = new double[9], cached = new double[9];
+    for (int i = 0; i < direct.Length; i++)
+    {
+        if (i % 2 == 0) { direct[i] = RunLookup(scan); cached[i] = RunLookup(indexed); }
+        else { cached[i] = RunLookup(indexed); direct[i] = RunLookup(scan); }
+    }
+    Console.WriteLine($"Host membership only · {config.Nodes.Count} nodes · median of 9 × 200000 · " +
+        $"scan {direct.Order().ElementAt(4):F2} ms · index {cached.Order().ElementAt(4):F2} ms");
+    return;
+}
+
 if (args is ["--cfg", var path])
 {
     var importedCfg = LayoutImport.Parse(File.ReadAllText(path)).Map;

@@ -31,7 +31,7 @@ internal static class Program
             throw new Exception("Non-USB or simulated connection allowed for automatic measurement");
         var initialUi = await FrameStats.Read(device, default);
         var currentUi = await FrameStats.Read(device, default, initialUi);
-        if (initialUi?.Data.Durations is not [4] || currentUi?.Data.Durations is not [8,9] ||
+        if (initialUi?.Data.Durations is not [4] || currentUi?.Data.Durations is not [8, 9] ||
             await FrameStats.Read(device, default, currentUi) != null ||
             await FrameStats.Read(device, default, initialUi with { Package = "other.example" }) != null)
             throw new Exception("Unexpected HWUI frames");
