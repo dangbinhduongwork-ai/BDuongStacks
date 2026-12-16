@@ -228,16 +228,16 @@ internal partial class Overlay : Window
             uint got = GetRawInputData(data, 0x10000003, rawData, ref n, 24);
             if (got is >= 48 and <= 64 && BitConverter.ToInt32(rawData) == 0 && (rawData[24] & 1) == 0)
             {
-                var dx = BitConverter.ToInt32(rawData, 36);
-                var dy = BitConverter.ToInt32(rawData, 40);
-                if (dx != 0 || dy != 0)
-                {
-                    frames.Add(dx, dy);
-                    if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
-                }
+                RelativeMotion(BitConverter.ToInt32(rawData, 36), BitConverter.ToInt32(rawData, 40));
             }
         }
         return 0;
+    }
+    internal void RelativeMotion(int dx, int dy)
+    {
+        if (!surface.Locked || !HasInputFocus || (dx == 0 && dy == 0)) return;
+        frames.Add(dx, dy);
+        if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
     }
     void Full()
     {

@@ -2,6 +2,7 @@ using BDuong;
 using BDuongStacks;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 
 internal static class Program
 {
@@ -60,6 +61,50 @@ internal static class Program
             var packets = File.ReadAllLines(Android.Tool("packet.log"));
             if (packets.Length != 5 || !packets[0].StartsWith("0200") || !packets[1].StartsWith("0202") ||
                 !packets[4].StartsWith("0201") || packets[0].Substring(36, 8) != "08700438") throw new Exception("touch");
+            overlay.TogglePanel();
+            overlay.ObservePackage("demo.example");
+            overlay.ToggleAppLink();
+            overlay.ClosePanel(false);
+            if (prefs.AppMaps.Count != 0) throw new Exception("Cancel package link");
+            overlay.TogglePanel();
+            overlay.NextProfile();
+            overlay.ObservePackage("demo.example");
+            overlay.ToggleAppLink();
+            overlay.ClosePanel(true);
+            if (prefs.AppMaps.GetValueOrDefault("demo.example") != "Alt") throw new Exception("Save package link");
+            overlay.NextProfile();
+            overlay.ObservePackage("demo.example");
+            if (prefs.Selected == "Alt") throw new Exception("Manual override");
+            overlay.ObservePackage("other.example");
+            overlay.Activate(); surface.Focus();
+            for (int i = 0; i < 45 && prefs.Selected != "Alt"; i++) await Task.Delay(100);
+            if (prefs.Selected != "Alt") throw new Exception("Auto package switch, active=" + overlay.IsActive);
+            Console.WriteLine("PASS · app links, rollback, manual override and focused app poll");
+            surface.ToggleLook();
+            if (!surface.Locked) throw new Exception("Pointer lock");
+            try
+            {
+                for (int i = 0; i < 80; i++) overlay.RelativeMotion(1, 0);
+                await Task.Delay(100);
+                if (surface.Engine.Count != 1) throw new Exception("No look flush");
+                surface.ToggleTyping();
+                if (surface.Locked || !surface.Typing || surface.Engine.Count != 0) throw new Exception("Typing release");
+                var keyboard = Keyboard.PrimaryDevice;
+                void Press(Key key) => surface.RaiseEvent(new KeyEventArgs(keyboard, PresentationSource.FromVisual(surface), 0, key)
+                    { RoutedEvent = Keyboard.KeyDownEvent });
+                Press(Key.W);
+                if (surface.Engine.Count != 0) throw new Exception("Typing leaked to map");
+                var composition = new TextComposition(InputManager.Current, surface, "w");
+                surface.RaiseEvent(new TextCompositionEventArgs(keyboard, composition) { RoutedEvent = TextCompositionManager.TextInputEvent });
+                Press(Key.Back);
+                surface.ToggleTyping();
+            }
+            finally { surface.Release(); }
+            await Task.Delay(250);
+            var extra = File.ReadAllLines(Android.Tool("packet.log")).Skip(5).ToArray();
+            if (extra.Length < 13 || !extra[0].StartsWith("0200") || !extra[^4].StartsWith("0201") ||
+                !extra.TakeLast(3).SequenceEqual(new[] { "text 1", "key 0", "key 1" })) throw new Exception("Look/text framing: " + extra.Length);
+            Console.WriteLine("PASS · focused mouse timer, packet batching, typing and Android key pairs");
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
                 File.WriteAllText(Android.Tool("drop-stream"), "1");

@@ -27,6 +27,7 @@ if (command.Contains("forward tcp:0"))
     Console.WriteLine(port);
     ephemeral.Stop();
 }
+if (command.Contains("dumpsys window")) Console.WriteLine("mCurrentFocus=Window{1a2b u0 demo.example/.Home}");
 if (command.Contains("getprop")) Console.WriteLine("34");
 if (command.Contains("wm size")) Console.WriteLine("Physical size: 1080x2160");
 if (command.Contains("dumpsys display")) Console.WriteLine("modes: [{fps=60}, {fps=120}]");
@@ -47,8 +48,28 @@ try
         var bytes = new byte[32];
         while (true)
         {
-            await stream.ReadExactlyAsync(bytes, life.Token);
-            File.AppendAllText(file("packet.log"), Convert.ToHexString(bytes) + "\n");
+            await stream.ReadExactlyAsync(bytes.AsMemory(0, 1), life.Token);
+            string summary;
+            if (bytes[0] == 2)
+            {
+                await stream.ReadExactlyAsync(bytes.AsMemory(1, 31), life.Token);
+                summary = Convert.ToHexString(bytes);
+            }
+            else if (bytes[0] == 0)
+            {
+                await stream.ReadExactlyAsync(bytes.AsMemory(1, 13), life.Token);
+                summary = "key " + bytes[1];
+            }
+            else if (bytes[0] == 1)
+            {
+                await stream.ReadExactlyAsync(bytes.AsMemory(1, 4), life.Token);
+                int length = BinaryPrimitives.ReadInt32BigEndian(bytes.AsSpan(1));
+                if (length is < 1 or > 300) throw new InvalidDataException();
+                await stream.ReadExactlyAsync(new byte[length], life.Token);
+                summary = "text " + length;
+            }
+            else throw new InvalidDataException();
+            File.AppendAllText(file("packet.log"), summary + "\n");
         }
     }
     using var client = new TcpClient();
