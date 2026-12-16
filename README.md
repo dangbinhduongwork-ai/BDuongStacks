@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.18.0 · Cấu hình FPS, nhịp cửa sổ và độ ổn định
+
+- Trong **Hình và tiếng → Cấu hình Auto**, chọn Competitive, Performance, Balanced, Quality hoặc Light. Cấu hình cũ tiếp tục tự thích ứng. Các trường đặt tay được giữ. Competitive tắt đệm bổ sung, giảm chuyển động giao diện và khi ưu tiên game FPS có thể hạ cạnh dài từ 1280 xuống 960 px trước khi giảm trần.
+- **Theo dõi → Đo nhịp cửa sổ** chạy 15 giây khi bạn bấm trong phiên chiếu trên Windows 10 phiên bản 2004 trở lên, nếu hệ thống hỗ trợ. Windows cấp khung của cửa sổ chiếu, ứng dụng chỉ đọc mốc thời gian rồi bỏ khung, không lưu ảnh. Kết quả gồm p50, p95, p99 khi đủ mẫu, khoảng dài nhất và số khoảng vượt hai lần trung vị. Phép đo có thể tăng tải GPU.
+- Bài đo chuyên sâu qua USB bổ sung lượt đối chiếu giải mã CPU và GPU tự chọn ở cùng trần, codec và kích thước. Xem tên bộ giải mã thực tế, FPS trung bình, p10 và tải máy khi có dữ liệu.
+- Theo dõi mốc 30 và 60 phút theo từng luồng liên tục, nhiệt độ pin đỉnh, khung bỏ và chênh lệch giữa 120 mẫu đầu và cuối. CSV đánh dấu thời gian chạy phép đo cửa sổ.
+
 ## v0.17.0 · Nhịp chuột độc lập và điều hướng WASD
 
 - Mở **Bộ phím → Ngắm & lia** hoặc chỉnh trực tiếp khi chiếu. Có 5 chế độ gồm Custom, Raw, Precision, Smooth và Competitive. Bộ phím cũ dùng Custom để giữ cấu hình.
@@ -258,7 +265,7 @@ Khi nhiệt độ pin cao hoặc bỏ khung kéo dài, Auto có thể đóng và
 
 ## Phát triển và bàn giao
 
-Máy build cần Windows x64, .NET 10 SDK và PowerShell 7. Chạy tại gốc repo.
+Máy build cần Windows x64, .NET 10 SDK và PowerShell 7. Từ v0.18.0 lần restore đầu có thể tải gói Microsoft.Windows.SDK.NET.Ref từ NuGet để hỗ trợ mốc thời gian cửa sổ. Chạy tại gốc repo.
 
 ~~~powershell
 pwsh -File scripts/setup.ps1

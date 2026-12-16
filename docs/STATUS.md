@@ -1,4 +1,9 @@
-# Bàn giao v0.17.0 · 17/12/2026
+# Bàn giao v0.18.0 · 17/12/2026
+
+- v0.16.1 và v0.17.0 đã xác minh chữ ký và SHA-256 bằng --verify-latest. v0.18.0 bổ sung cấu hình video, nhịp cửa sổ, đối chiếu giải mã và theo dõi phiên dài. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 637 kiểm tra, --cfg, smoke WPF. scripts/integration.ps1 -Cases 1 đã lấy được mốc khung từ cửa sổ tích hợp với luồng giả lập 480 × 240. Quy trình package kiểm tra lại cả hai chế độ và giải mã phần mềm.
+- Mốc 30/60 phút đã kiểm tra bằng dữ liệu mô phỏng. Chưa kết nối Android thật, chưa đánh giá mức 120 FPS hay độ trễ thực. Tiếp theo kiểm tra trên USB theo DEVICE-TEST.md. Cần ghi rõ khi không có dữ liệu GPU hoặc bộ giải mã thực tế trùng nhau.
+
+## Lịch sử v0.17.0
 
 - v0.16.1 đã tải và xác minh cả hai gói qua --verify-latest. v0.17.0 thêm chế độ chuột, nhịp gửi riêng, đảo hướng và chuyển mã hóa gói chạm khỏi giao diện. Đã chạy dotnet format whitespace, build Release --warnaserror, Tests 619 kiểm tra, --cfg, smoke WPF gồm bộ chọn chuột. Đã thử 35 cặp tần số mô phỏng. Quy trình package chạy thử tích hợp 240 Hz trên cả hai cửa sổ, kiểm tra thứ tự gói và mất focus.
 - Chưa có điện thoại thật hay phép đo chuột vật lý 8.000 Hz. Cần so theo cùng quãng lia, theo dõi p95 và p99 rồi mới cân nhắc đổi mặc định. Tiếp theo đo độ đều video, so sánh giải mã và thử độ bền.

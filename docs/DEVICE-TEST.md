@@ -81,3 +81,9 @@ Giữ cùng bộ phím, độ nhạy, DPI, cảnh và trần FPS. Thu ít nhất
 ## Từ v0.17.0 · Kiểm tra chuột
 
 Chọn một vùng lia đủ rộng, giữ DPI và độ nhạy. Thử Raw, Precision, Smooth, Competitive và Custom. So các nhịp trên cùng video 60 và 120 FPS. Rê rất chậm, lia nhanh, đảo chiều rồi bấm L/R/X1/X2 khi giữ WASD. Thử A → A+D → A khi bật và tắt ưu tiên hướng mới. Kiểm tra Ctrl, F1, Alt-Tab, đổi game, xoay và rút cáp. Ghi riêng polling rate thực của chuột, nhịp gửi đã chọn, p95 và p99, số nhịp trễ và cảm giác điều khiển.
+
+## Từ v0.18.0 · Video và độ ổn định
+
+Chạy tự đo USB khi chỉ kết nối một điện thoại thật đã cho phép ADB. Giữ tải và cảnh tương đương khi thử codec và hai đường giải mã. Đối chiếu cùng RunId, model, Android, nhiệt độ, độ phân giải, bitrate yêu cầu, codec, trần, thời lượng, tên decoder, số mẫu, FPS, p10, khung bỏ, CPU/GPU và RTT.
+
+Khi chơi, bấm Đo nhịp cửa sổ 15 giây ở cả hai chế độ. Giữ cửa sổ cố định. Ghi số khoảng trên 2× trung vị và p95/p99 của khung Windows. Để đánh giá dài hạn, tắt phép đo này, giữ một luồng 30–60 phút với cảnh và tải tương đương. Kiểm tra thời gian liên tục, chênh FPS đầu/cuối, nhiệt độ và khung bỏ. So độ nhạy bằng Ctrl + Shift + L riêng rồi đối chiếu với camera tốc độ cao nếu có.

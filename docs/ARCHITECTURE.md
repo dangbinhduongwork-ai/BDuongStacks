@@ -176,3 +176,11 @@ LookClock ghi thời điểm chuyển việc lên Dispatcher, tách khỏi thờ
 ## v0.17.0 · Nhịp chuột độc lập và điều hướng WASD
 
 FpsControls lưu Feel, LookHz và LastDirection theo từng bộ. Logic điều hướng và kiểm tra focus vẫn tuần tự trên UI. Khi khóa F1, Overlay đọc nhịp riêng theo bộ hiện tại. Chỉ đồng hồ lia có thể lên 240 Hz. Cử chỉ tiếp tục chạy 60–120 Hz. Precision dùng hệ số 0,6 đến 1 theo tốc độ đã bù DPI. Smooth chuyển 30% sang nhịp kế và xử lý cả phần dư khi hai vector ngược nhau. Raw và Competitive dùng độ nhạy tuyến tính. Khi gần biên vùng đã vẽ, xét quãng còn lại trong lô để chọn gốc mới. Tối đa 8 bước mỗi lần. TouchLink chụp giá trị Contact cùng chiều ảnh, chuyển sang gói 32 byte ở luồng ghi, trả mảng thuê kể cả khi hủy.
+
+## v0.18.0 · Cấu hình FPS, nhịp cửa sổ và độ ổn định
+
+VideoPolicy chỉ áp trần tự động. Competitive yêu cầu 0 ms đệm thêm và giảm chuyển động. scrcpy vẫn quản lý hàng đợi giải mã và bỏ khung, BDuongStacks không can thiệp vào nội bộ codec. Lưu riêng lựa chọn đệm trước đó khi rời Competitive. Study chạy thử đường giải mã còn lại trong 15 giây ở cùng mức tham chiếu sau thử codec. Không tự đổi giải mã theo một lần so sánh.
+
+WindowPulse chỉ chạy khi bấm đo trong phiên. Kiểm tra PID và HWND thuộc luồng hiện tại, cấp pool Direct3D 11 hai khung, tắt lấy con trỏ và giải phóng từng khung sau khi đọc SystemRelativeTime. Không truy cập bề mặt ảnh. Xem [Windows Graphics Capture](https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture) và [CreateFreeThreaded](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.direct3d11captureframepool.createfreethreaded). Dừng khi hủy, xoay, thu nhỏ, đổi kích thước hoặc kết thúc phiên. Khoảng thời gian phản ánh nhịp khung Windows cấp cho công cụ đo. Không suy ra FPS game, số lần Present của GPU hoặc độ trễ đầu cuối. Không đưa tải phép đo vào lịch sử hoặc chuỗi quá tải, vẫn kiểm tra nhiệt.
+
+Stability tính theo thời gian thực của luồng, khởi động lại khi khoảng trống trên 5 giây, đổi texture, mở trình chỉnh phím hoặc đang đo nhịp Windows. Giữ hai cửa sổ 120 mẫu để so trung bình sau ít nhất 240 mẫu. Mẫu có từ 20 khung và bỏ từ 5% tính là một lần sụt.

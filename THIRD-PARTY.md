@@ -8,5 +8,6 @@ Giấy phép đi kèm nằm trong licenses và engine/LICENSE.txt. Không đóng
 - SDL 3.4.22 · [mã nguồn](https://github.com/libsdl-org/SDL/tree/release-3.4.22), zlib. dav1d 1.5.5 · [mã nguồn](https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz), BSD 2-Clause.
 - Android Debug Bridge, Android platform-tools 37.0.4 · [Android Open Source Project](https://android.googlesource.com/platform/packages/modules/adb/). Xem licenses/android-platform-tools.txt.
 - Microsoft .NET 10 và WPF · [Runtime](https://github.com/dotnet/runtime) · [WPF](https://github.com/dotnet/wpf). Xem licenses/dotnet*.txt và licenses/desktop.txt.
+- Microsoft.Windows.SDK.NET.Ref 10.0.19041 · Microsoft.Windows.SDK.NET.dll và WinRT.Runtime.dll phục vụ Windows Graphics Capture. [Điều khoản Windows SDK](https://aka.ms/WinSDKLicenseURL) · [C#/WinRT](https://github.com/microsoft/CsWinRT).
 - Bộ cài được tạo bằng [Inno Setup](https://jrsoftware.org/isinfo.php).
 - Định dạng bố cục được tham khảo từ [QtScrcpy](https://github.com/barry-ran/QtScrcpy/tree/dev/keymap) và [ví dụ BlueStacks](https://github.com/potpet07/free-fire-pc-bluestacks-cfg). Không phân phối cấu hình trò chơi của bên thứ ba.
