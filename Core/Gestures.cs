@@ -149,7 +149,7 @@ public sealed partial class TouchEngine
     {
         foreach (string key in pressed)
         {
-            var n = layout.Nodes.Find(b => !b.Disabled && b.Key == key);
+            var n = latched.GetValueOrDefault(key);
             if (n == null || n.Tool is not ("Moba" or "Skill" or "Free" or "Edge")) continue;
             double dx = (x - n.X) * Aspect, dy = y - n.Y;
             if (n.Tool == "Moba")

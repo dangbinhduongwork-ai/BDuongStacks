@@ -11,6 +11,7 @@ public record GestureTarget(double X, double Y, int Delay = 0)
 public record Binding(string Key, double X, double Y, string Kind = "Tap", double Distance = .16,
     double Angle = 0, int Duration = 200, int Count = 3, int StartDelay = 0, GestureTarget[]? Targets = null)
 {
+    public int Layer {get;init;}
     public int SourceId { get; init; }
     public bool Disabled { get; init; }
     public bool Together { get; init; }
@@ -25,9 +26,10 @@ public partial record Layout
     public bool ShowKeys { get; set; } = true;
     public string[] Pad { get; set; } = ["W", "A", "S", "D"];
     public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge", "Sequence", "Drag"];
-    public bool Uses(string key) => SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
+    public bool Uses(string key) => Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
+        Layers=[..other.Layers];Guidance=other.Guidance;
         Aim = other.Aim;
         Scheme = other.Scheme; Items = [.. other.Items]; GameFunctions = other.GameFunctions;
         Deadzone = other.Deadzone; Radius = other.Radius; SensitivityX = other.SensitivityX; SensitivityY = other.SensitivityY;
@@ -62,7 +64,7 @@ public partial record Layout
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
-            || l.Aim == null || !l.Aim.Valid() || !l.ValidImport()
+            || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers()
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
             || (l.Has("WASD") && l.Nodes.Any(b => !b.Disabled && l.Pad.Contains(b.Key))))
@@ -123,13 +125,14 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     }
     public void Release()
     {
-        motions.Clear(); groups.Clear();
+        motions.Clear(); groups.Clear();latched.Clear();
         pressed.Clear();
         foreach (var key in active.Keys.ToArray()) Up(key);
     }
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
+        if(layout.Modifier(name))return;
         if (layout.Pad.Contains(name) && layout.Nodes.Find(n => n.Key == "WASD") is { } stick)
         {
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
@@ -139,14 +142,16 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         }
         else if (!down)
         {
+            latched.Remove(name);
             if (groups.Remove(name, out var ids)) foreach (string id in ids) Up(id);
             if (motions.TryGetValue(name, out var motion) && motion.Node.Tool == "Drag") motions.Remove(name);
             if (!motions.ContainsKey(name)) Up(name);
         }
-        else if (layout.Nodes.Find(n => !n.Disabled && n.Key == name) is { } node)
+        else if (BindingFor(name) is { } node && !motions.ContainsKey(name))
         {
+            latched[name]=node;
             if (!node.Together) { Begin(node); return; }
-            var members = layout.Nodes.Where(n => !n.Disabled && n.Key == name).ToArray();
+            var members = layout.Nodes.Where(n => !n.Disabled && n.Key == name && n.Layer==node.Layer).ToArray();
             if (Count + members.Length > 10) return;
             string[] ids = groups[name] = new string[members.Length];
             for (int i = 0; i < members.Length; i++)
