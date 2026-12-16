@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## Giao diện kính mờ
+
+Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền cửa sổ từ 0 đến 65%. BDuongStacks dùng hiệu ứng hệ thống khi Windows cho phép. Chế độ tương phản cao, Remote Desktop hoặc máy không hỗ trợ dùng nền dự phòng. Hình video không đi qua bộ lọc mờ.
+
 ## Bắt đầu
 
 1. Chạy bản Setup cho người dùng hiện tại hoặc giải nén toàn bộ ZIP rồi mở BDuongStacks.exe. Để nguyên thư mục engine. Bản tự chạy đã gồm .NET Desktop và scrcpy. Bản Preview chưa ký số, có thể kiểm tra SHA-256 trên trang phát hành.
@@ -19,11 +23,29 @@
 ![Trình sửa bộ phím](docs/images/editor.png)
 
 - Mặc định chuột trái chạm hoặc kéo trực tiếp. Nhấn F1 để điều khiển góc nhìn bằng chuột và dùng các nút được gán. WASD điều khiển cần ảo. Kéo điểm điều khiển trùng vị trí nút cảm ứng trong game trước khi chơi.
-- F2 mở hoặc đóng chỉnh sửa ngay trên hình. Bấm vào chỗ trống rồi nhấn phím. Chọn điểm để đổi phím, kéo để di chuyển, chuột phải hoặc Delete để xóa. Trong chế độ sửa, F5/F6/F7 gán chuột trái/phải/giữa.
-- F3 ẩn nhãn và HUD, F11 toàn màn hình. Esc lần lượt thoát chỉnh sửa, thả chuột, thoát toàn màn hình hoặc gửi Quay lại. Nếu Android chặn điều khiển, tắt tùy chọn bộ phím để dùng scrcpy gốc. Xem [phím tắt scrcpy](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/shortcuts.md).
+- **F2** hoặc **Ctrl + Shift + A** mở bảng chỉnh phím. Có thể bấm biểu tượng bàn phím ở thanh bên phải khi chưa khóa chuột. Kéo công cụ từ bảng vào hình, chọn nút và nhấn phím để gán. Bấm vào chỗ trống rồi nhấn phím để thêm nhanh.
+- **Chuột phải** hoặc bánh răng mở thuộc tính. Delete xóa nút. Chọn từng hướng trên D-pad để đổi phím, dùng con lăn trên D-pad để chỉnh bán kính. F5/F6/F7 gán chuột trái/phải/giữa cho điểm chạm. Gán con lăn bằng cách cuộn khi đã chọn một điểm.
+- Ctrl + Z và Ctrl + Y để hoàn tác/làm lại khi đang chọn trên màn hình. Thay đổi tự lưu theo hồ sơ. **Lưu** đặt mốc hoàn nguyên. **Hoàn nguyên** quay về mốc gần nhất trong lần mở bộ phím này. Trên cửa sổ chiếu, F2 áp dụng, Esc hoàn nguyên khi đang sửa. Có thể kéo tiêu đề bảng điều khiển để tránh che hình.
+- Ctrl + Shift + Q chuyển bộ phím. Menu ••• có đổi tên, nhân bản, đặt lại và xóa. F3 ẩn nhãn và HUD, F11 toàn màn hình. Esc thả chuột, thoát toàn màn hình hoặc gửi Quay lại tùy trạng thái. Nếu tắt tùy chọn bộ phím, dùng [phím tắt scrcpy](https://github.com/Genymobile/scrcpy/blob/v5.1/doc/shortcuts.md).
+- Chỉnh độ rõ từng bộ phím ở cuối bảng. Dùng **Thử phím** để xem các điểm chạm trên nền mẫu. Chế độ này không gửi thao tác tới điện thoại.
 - Có thể thử phím khi chưa cắm máy. Thiết bị mới kế thừa mẫu offline lần đầu. Cấu hình lưu trong %LOCALAPPDATA%/BDuongStacks/profiles theo mã băm của định danh ADB. USB và Wi-Fi có thể tạo hai hồ sơ khác nhau.
-- Xuất JSON BDuongStacks để sao lưu. Nhập được một phần QtScrcpy JSON và BlueStacks CFG dạng JSON. Chỉ chuyển các nút chạm, WASD và vùng nhìn tương thích của bố cục được chọn. Kiểm tra lại độ nhạy và vị trí sau khi nhập. Không chạy script.
+- Xuất JSON BDuongStacks để sao lưu. Nhập được một phần QtScrcpy JSON và BlueStacks CFG dạng JSON. Chuyển các nút chạm, chạm lặp, D-pad và vùng nhìn tương thích của bố cục được chọn. Kiểm tra lại độ nhạy và vị trí sau khi nhập. Không chạy script.
 - Tôn trọng điều khoản của game. Không có cam kết về phân phòng hay trạng thái tài khoản.
+
+### Bảng điều khiển
+
+![Thuộc tính vuốt](docs/images/inspector.png)
+
+| Công cụ | Thao tác |
+| --- | --- |
+| Điểm chạm, Chạm lặp | Giữ để chạm hoặc lặp có giới hạn 2–20 lần. Chỉ dùng nếu ứng dụng cho phép. |
+| D-pad, Ngắm & lia | Bốn hướng tùy chỉnh, bán kính cần và độ nhạy chuột hai trục. |
+| Nhìn tự do, D-pad MOBA, Kỹ năng | Giữ phím và di con trỏ từ tâm trong phạm vi đã chọn. Nhả phím để kết thúc. |
+| Vuốt, Cuộn | Chỉnh quãng đường, hướng và thời gian. |
+| Thu phóng, Xoay | Chạm hai ngón hoặc kéo nửa vòng theo chiều đã chọn. |
+| Cuộn cạnh | Giữ phím rồi đưa con trỏ về mép màn hình để kéo theo hướng ngược lại. |
+
+Các công cụ dựa trên con trỏ cần mở khóa chuột. Phiên bản này không giả lập cảm biến nghiêng, không chạy script hoặc hỗ trợ tay cầm. Bảng phím tham khảo [Controls Editor của BlueStacks](https://support.bluestacks.com/hc/en-us/articles/360058928871-How-to-create-and-edit-controls-in-BlueStacks-5). Thiết kế, biểu tượng và hành vi cảm ứng được triển khai riêng.
 
 ## Hiệu năng và giới hạn
 
