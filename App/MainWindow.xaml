@@ -127,6 +127,10 @@
                         ToolTip="Giảm tải hình ở trần cao khi để Auto. F1 ẩn nhãn phím khi khóa chuột. Giữ nguyên các giá trị đã chọn thủ công."/>
               <TextBlock Style="{StaticResource Heading}" Text="Luồng video" VerticalAlignment="Center"/>
             </DockPanel>
+            <DockPanel Margin="0,7,0,6">
+              <TextBlock Text="Cấu hình Auto" Width="112" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <ComboBox Name="PresetPicker" SelectionChanged="Edited" ToolTip="Áp dụng cho trường Auto. Các giá trị đặt tay được giữ."/>
+            </DockPanel>
             <UniformGrid Columns="2">
               <StackPanel Margin="0,3,10,9"><TextBlock Style="{StaticResource Label}" Text="FPS tối đa"/><ComboBox Name="Fps" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="10,3,0,9"><TextBlock Style="{StaticResource Label}" Text="Giới hạn cạnh dài"/><ComboBox Name="Resolution" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="0,3,10,9"><TextBlock Style="{StaticResource Label}" Text="Bitrate video"/><ComboBox Name="Rate" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="10,3,0,9"><TextBlock Style="{StaticResource Label}" Text="Codec"/><ComboBox Name="Codec" SelectionChanged="Edited"/></StackPanel>
             </UniformGrid>
@@ -218,7 +222,7 @@
               </Grid>
             </Viewbox>
             <CheckBox Name="CompareEffects" Click="MeasureSetting" Content="So sánh chuyển động giọt nước · 4 lượt × 8 giây"/>
-            <CheckBox Name="ExtendedStudy" Click="MeasureSetting" Content="Đo chuyên sâu · thử 60 / 90 / 120 FPS tùy máy" ToolTip="Thêm 15 giây mỗi mức. Nếu chọn so sánh, lặp đủ 3 lần. Thử thêm H.264, H.265 hoặc AV1 nếu có. Tổng thời gian khoảng 3–4 phút. Bấm Dừng đo để hủy."/>
+            <CheckBox Name="ExtendedStudy" Click="MeasureSetting" Content="Đo chuyên sâu · thử 60 / 90 / 120 FPS tùy máy" ToolTip="Thêm 15 giây mỗi mức và một lượt đối chiếu giải mã GPU/CPU. Nếu chọn so sánh, lặp đủ 3 lần. Thử thêm H.264, H.265 hoặc AV1 nếu có. Tổng thời gian khoảng 3–4 phút. Bấm Dừng đo để hủy."/>
             <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự mở cửa sổ đo khi cắm một điện thoại USB"/>
             <TextBlock Name="StudyResult" TextWrapping="Wrap" Foreground="#B2F5E7" LineHeight="22"/>
             <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="So sánh dùng cùng thanh công cụ, lần lượt tắt, bật, bật rồi tắt chuyển động. Giữ cùng một cảnh chuyển động. Chỉ đo luồng hiển thị trên PC."/>

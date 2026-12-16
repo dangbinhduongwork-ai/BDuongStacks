@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
+        PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · tối đa 1600 px", "Balanced · tối đa 1920 px", "Quality · tối đa 2560 px", "Light · tối đa 1280 px và 60 FPS" };
         BufferChoice.ItemsSource = new[] { "Đệm video · 0 ms", "Đệm video · 8 ms", "Đệm video · 16 ms" };
         InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
@@ -143,6 +144,7 @@ public partial class MainWindow : Window
         var o = prefs.Options;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
+        PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         BufferChoice.SelectedIndex = o.VideoBuffer switch { 8 => 1, 16 => 2, _ => 0 };
         RememberPlays.IsChecked = o.UseHistory;
@@ -204,8 +206,9 @@ public partial class MainWindow : Window
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
+            Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
-            VideoBuffer = BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
+            VideoBuffer = prefs.Options.Preset == VideoPreset.Competitive ? prefs.Options.VideoBuffer : BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
             UseHistory = RememberPlays.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
             Competition = QuietPlay.IsChecked == true,
@@ -226,9 +229,15 @@ public partial class MainWindow : Window
     void Summary()
     {
         var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
-        BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated;
+        bool competitive = o.Preset == VideoPreset.Competitive;
+        BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
+        bool savedLoading = loading;
+        loading = true;
+        BufferChoice.SelectedIndex = VideoPolicy.Buffer(o) / 8;
+        loading = savedLoading;
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
+            competitive ? "Competitive giữ đệm 0 ms để ưu tiên phản hồi. Mức đệm trước đó được giữ cho các cấu hình khác." :
             o.VideoBuffer > 0 ? "Đệm giúp điều hòa nhịp hình nhưng có thể tăng độ trễ. Chọn 0 ms cho game FPS." :
             "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
@@ -237,7 +246,7 @@ public partial class MainWindow : Window
         P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
         P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";
         P3.Text = Codec.SelectedIndex switch { 1 => "H.265", 2 => "AV1", _ => "H.264" };
-        string mode = o.FpsGame && o.Size == 0 ? "Từ 90 FPS, Auto ưu tiên cạnh dài 1600 px. " : "";
+        string mode = o.Preset != VideoPreset.Auto ? "Cấu hình áp dụng cho các trường Auto. " : o.FpsGame && o.Size == 0 ? "Từ 90 FPS, Auto ưu tiên cạnh dài 1600 px. " : "";
         if (o.FpsGame && o.UseOverlay) mode += "F1 ẩn nhãn phím khi khóa chuột. ";
         string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Tốc độ thực tùy game và thiết bị." :
             o.Learned > 0 ? $"Auto đã lưu trần {o.Learned} FPS. Đánh giá lại để thử mức cao hơn." :
@@ -634,6 +643,11 @@ public partial class MainWindow : Window
         DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         BufferChoice.SelectedIndex = 2;
         if (!BufferChoice.IsEnabled || PlayerMode.Pick(prefs.Options) != new PlayerMode(true, 16)) throw new InvalidOperationException("Video buffer");
+        PresetPicker.SelectedIndex = 1;
+        if (BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0 || prefs.Options.VideoBuffer != 16)
+            throw new InvalidOperationException("Competitive zero buffer");
+        PresetPicker.SelectedIndex = 0;
+        if (BufferChoice.SelectedIndex != 2) throw new InvalidOperationException("Restore video buffer");
         InputMode.SelectedIndex = 2;
         if (BufferChoice.IsEnabled) throw new InvalidOperationException("UHID must use classic video");
         if (!prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("UHID");

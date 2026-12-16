@@ -79,9 +79,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings;
-        Glass.QuietSession = o.Competition;
+        Glass.QuietSession = o.Competition || o.Preset == VideoPreset.Competitive;
         if (choice.Hint.Length > 0) note(choice.Hint);
-        if (display > 0) note($"Màn hình Windows · {display} Hz" + (o.Competition ? " · giảm chuyển động khi thi đấu" : ""));
+        if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
         var plan = Plan.Pick(phone, o);
         if (o.Suggestion != null)
