@@ -144,6 +144,15 @@
             <UniformGrid Columns="2">
               <CheckBox Name="Gpu" Click="Edited" Content="Giải mã GPU nếu có"/><CheckBox Name="Audio" Click="Edited" Content="Âm thanh Android 11+"/><CheckBox Name="ScreenOff" Click="Edited" Content="Tắt màn hình điện thoại"/><CheckBox Name="Stretch" Click="Edited" Content="Kéo giãn để lấp cửa sổ"/><CheckBox Name="Record" Click="Edited" Content="Ghi video MKV"/>
             </UniformGrid>
+            <Border Background="{StaticResource Well}" CornerRadius="14" Padding="14,10" Margin="0,8">
+              <StackPanel>
+                <DockPanel>
+                  <ComboBox Name="BufferChoice" DockPanel.Dock="Right" Width="188" SelectionChanged="Edited" ToolTip="Đặt đệm 0 ms để ưu tiên phản hồi. Chỉ tăng khi thấy giật khung."/>
+                  <CheckBox Name="DockVideo" Click="Edited" Content="Cửa sổ tích hợp · thử nghiệm" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Name="PlayerTip" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="3,5,0,0"/>
+              </StackPanel>
+            </Border>
             <CheckBox Name="RememberPlays" Click="Edited" Content="Lưu và tối ưu theo lịch sử từng game qua USB" ToolTip="Chỉ lưu thống kê trên PC, tối đa 24 lượt mỗi game. Xem và xóa trong Theo dõi."/>
             <CheckBox Name="CapDisplay" Click="Edited" Content="Giới hạn Auto theo màn hình PC" ToolTip="Theo màn hình đặt cửa sổ chính lúc mở phiên. FPS chỉnh tay được ưu tiên."/>
             <CheckBox Name="QuietPlay" Click="Edited" Content="Thi đấu · giảm chuyển động giao diện trong lúc chơi"/>

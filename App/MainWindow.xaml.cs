@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
+        BufferChoice.ItemsSource = new[] { "Đệm video · 0 ms", "Đệm video · 8 ms", "Đệm video · 16 ms" };
         InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
         TunePicker.ItemsSource = new[] { "Tắt gợi ý", "Auto · theo bài đo", "Thi đấu", "Cân bằng", "Hình ảnh đẹp", "Máy yếu" };
@@ -142,6 +143,8 @@ public partial class MainWindow : Window
         var o = prefs.Options;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
+        DockVideo.IsChecked = o.Integrated;
+        BufferChoice.SelectedIndex = o.VideoBuffer switch { 8 => 1, 16 => 2, _ => 0 };
         RememberPlays.IsChecked = o.UseHistory;
         CapDisplay.IsChecked = o.LimitDisplay;
         QuietPlay.IsChecked = o.Competition;
@@ -201,6 +204,8 @@ public partial class MainWindow : Window
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
+            Integrated = DockVideo.IsChecked == true,
+            VideoBuffer = BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
             UseHistory = RememberPlays.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
             Competition = QuietPlay.IsChecked == true,
@@ -221,6 +226,11 @@ public partial class MainWindow : Window
     void Summary()
     {
         var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
+        BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated;
+        PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
+            !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
+            o.VideoBuffer > 0 ? "Đệm giúp điều hòa nhịp hình nhưng có thể tăng độ trễ. Chọn 0 ms cho game FPS." :
+            "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
         var p = phone == null ? null : Plan.Pick(phone, o);
         P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
@@ -611,12 +621,21 @@ public partial class MainWindow : Window
         FpsGame.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options != priorOptions) throw new InvalidOperationException("Mode did not restore");
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
+        DockVideo.IsChecked = true;
+        DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        BufferChoice.SelectedIndex = 2;
+        if (!BufferChoice.IsEnabled || PlayerMode.Pick(prefs.Options) != new PlayerMode(true, 16)) throw new InvalidOperationException("Video buffer");
         InputMode.SelectedIndex = 2;
+        if (BufferChoice.IsEnabled) throw new InvalidOperationException("UHID must use classic video");
         if (!prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("UHID");
         InputMode.SelectedIndex = 1;
         if (prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("SDK");
         InputMode.SelectedIndex = 0;
-        if (!prefs.Options.UseOverlay) throw new InvalidOperationException("Touch");
+        if (!prefs.Options.UseOverlay || !BufferChoice.IsEnabled) throw new InvalidOperationException("Touch");
+        BufferChoice.SelectedIndex = 0;
+        DockVideo.IsChecked = false;
+        DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options != priorOptions) throw new InvalidOperationException("Video defaults");
         SampleRatio.SelectedIndex = 0;
         if (Math.Abs(SampleScreen.Height - 506.25) > .01) throw new InvalidOperationException("Aspect preview");
         SampleRatio.SelectedIndex = 2; SampleRatio.SelectedIndex = 1;
