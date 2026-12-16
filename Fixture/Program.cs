@@ -39,7 +39,7 @@ if (command.Contains("dumpsys display")) Console.WriteLine("modes: [{fps=60}, {f
 if (command.Contains("meminfo")) Console.WriteLine("MemTotal: 8192000 kB");
 if (command.Contains("dumpsys battery")) Console.WriteLine("temperature: 360");
 if (!command.Contains("app_process")) return 0;
-using var life = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+using var life = new CancellationTokenSource(TimeSpan.FromSeconds(52));
 try
 {
     if (command.Contains("video=false"))

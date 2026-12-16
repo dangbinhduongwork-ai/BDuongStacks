@@ -46,6 +46,15 @@ internal static class Diagnostics
     public static bool IsUsb(Device d) => d.Online && !d.Serial.StartsWith("emulator-", StringComparison.Ordinal) &&
         !d.Serial.Contains(':') && !d.Serial.Contains("_adb-tls-connect", StringComparison.OrdinalIgnoreCase);
 
+    public static async Task<bool> PhysicalPhone(Device d, CancellationToken token)
+    {
+        if (!IsUsb(d) || File.Exists(Android.Tool("fixture-only")) || d.Serial == "fixture-device") return false;
+        foreach (string prop in new[] { "ro.kernel.qemu", "ro.boot.qemu" })
+            if (await Android.Adb(token, "-s", d.Serial, "shell", "getprop", prop) == "1") return false;
+        var hw = await Android.Adb(token, "-s", d.Serial, "shell", "getprop", "ro.hardware");
+        return hw.Length > 0 && hw is not ("ranchu" or "goldfish" or "vbox86" or "cuttlefish");
+    }
+
     public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token)
     {
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
