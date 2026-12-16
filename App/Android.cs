@@ -58,6 +58,34 @@ internal static class Android
         return Phone.Parse(a[0],a[1],a[2],a[3],a[4]);
     }
 
+    internal static async Task Screenshot(string serial,string target,CancellationToken cancel)
+    {
+        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var p=Start("adb",["-s",serial,"exec-out","screencap","-p"]);
+        var err=p.StandardError.ReadToEndAsync();
+        var tmp=target+"."+Guid.NewGuid()+".tmp";
+        try
+        {
+            await using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None,81920,true))
+            {
+                await p.StandardOutput.BaseStream.CopyToAsync(file,timeout.Token);
+                await p.WaitForExitAsync(timeout.Token);
+                if(p.ExitCode!=0)throw new IOException(await err);
+                file.Position=0;
+                var png=new byte[8];
+                await file.ReadExactlyAsync(png,timeout.Token);
+                if(!png.SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}))throw new InvalidDataException("Dữ liệu PNG không hợp lệ.");
+            }
+            File.Move(tmp,target,true);
+        }
+        finally
+        {
+            if(!p.HasExited)p.Kill();
+            if(File.Exists(tmp)) File.Delete(tmp);
+        }
+    }
+
     internal static async Task Stop(Process p)
     {
         if(p.HasExited) return;
