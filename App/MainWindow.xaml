@@ -169,7 +169,7 @@
             </DockPanel>
             <TextBlock Name="MeasureResult" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,7,0,5" Foreground="#B2F5E7" Text="Kết nối Android để đo FPS hiển thị và độ trễ đường truyền."/>
             <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự mở cửa sổ đo 15 giây khi cắm một điện thoại USB"/>
-            <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Khứ hồi ADB đo thời gian gửi dữ liệu tới điện thoại và nhận lại. Độ trễ bấm đến khi thấy phản hồi còn phụ thuộc game và màn hình."/>
+            <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Khứ hồi ADB đo thời gian gửi dữ liệu tới điện thoại và nhận lại. Để ước tính phản hồi hình ảnh, trỏ vào một nút tĩnh trong cửa sổ chiếu, nhấn Ctrl + Shift + L, chờ Sẵn sàng rồi bấm để nút đổi màu."/>
           </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}" Margin="0,14,0,0">

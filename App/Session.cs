@@ -13,6 +13,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly CancellationTokenSource lifetime = new();
+    readonly List<double> responseTimes = [];
     TouchLink? link;
     Overlay? overlay;
     Process? video;
@@ -184,6 +185,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps);
                             overlay.RequestStop += Stop;
+                            overlay.ResponseMeasured += ms =>
+                            {
+                                if (responseTimes.Count >= 100) responseTimes.RemoveAt(0);
+                                responseTimes.Add(ms);
+                                note($"Gửi chạm → đổi màu ≈ {ms:0.#} ms · {Latency.Measure(responseTimes)}");
+                            };
                             overlay.Display(tw, th);
                         }
                     }

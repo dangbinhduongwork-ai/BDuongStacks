@@ -91,22 +91,27 @@ internal partial class Overlay : Window
         surface.Send += c =>
         {
             if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
-            if (!batching) { link.Queue(c.Packet(width, height)); return; }
+            if (!batching)
+            {
+                if (c.Action == 0 && response is { State: ProbeState.Ready or ProbeState.Settling })
+                    response.Press(responseWatch.Elapsed.TotalMilliseconds);
+                link.Queue(c.Packet(width, height)); return;
+            }
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;
         };
-        Deactivated += (_, _) => surface.Release();
+        Deactivated += (_, _) => { EndResponse(); surface.Release(); };
         Activated += (_, _) => surface.Focus();
         PreviewKeyDown += Shortcut;
         tracker.Tick += (_, _) => Follow();
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
-        Closed += (_, _) => { tracker.Stop(); surface.Release(); };
+        Closed += (_, _) => { tracker.Stop(); EndResponse(); surface.Release(); };
         Notify("F1 khóa chuột  ·  F2 sửa phím  ·  F3 ẩn HUD  ·  Ctrl + Shift + T gõ chữ");
     }
 
     public void Display(int w, int h)
     {
-        surface.Release();
+        EndResponse(); surface.Release();
         (width, height) = phone.Oriented(w, h);
         if (width == 0) return;
         last = default;
@@ -166,6 +171,13 @@ internal partial class Overlay : Window
     }
     void Shortcut(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.L && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            if (!e.IsRepeat) ToggleResponse();
+            e.Handled = true; return;
+        }
+        if (response != null && e.Key == Key.Escape) { EndResponse("Đã hủy đo."); e.Handled = true; return; }
+        if (e.Key is Key.F1 or Key.F2 or Key.F3 or Key.F11) EndResponse();
         string toggle = surface.Map.SwitchKey;
         if (!surface.Editing && (e.Key == Key.T && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)
             || Keyboard.Modifiers == ModifierKeys.None && (toggle.Length == 0 ?
@@ -266,7 +278,7 @@ internal partial class Overlay : Window
     {
         if (ending) return;
         ending = true;
-        ClosePanel(true);
+        EndResponse(); ClosePanel(true);
         tracker.Stop();
         surface.Release();
         if (fullscreen) Full();
