@@ -82,7 +82,7 @@ internal class Overlay:Window
         if(width==0)return;
         last=default;
         Follow();
-        if(!IsVisible){Show();Activate();surface.Focus();tracker.Start();}
+        if(!IsVisible){Show();last=default;Follow();Activate();surface.Focus();tracker.Start();}
     }
     void Follow()
     {
@@ -103,7 +103,7 @@ internal class Overlay:Window
             SetWindowPos(handle,0,p.X,p.Y,w,h,0x14);
         }
         var fg=GetForegroundWindow();
-        if(fg==video && !wasActive) Activate();
+        if(IsVisible && fg==video && !wasActive) Activate();
         wasActive=fg==video;
         if(surface.Locked && fg==handle) SetCursorPos(p.X+w/2,p.Y+h/2);
         if(ending)return;
