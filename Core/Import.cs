@@ -4,7 +4,7 @@ namespace BDuong;
 
 public record Imported(Layout Map, int Ignored, string Source);
 
-public static class LayoutImport
+public static partial class LayoutImport
 {
     static JsonElement Child(this JsonElement el, string name) =>
         el.ValueKind == JsonValueKind.Object && el.TryGetProperty(name, out var item) ? item : default;
@@ -14,6 +14,7 @@ public static class LayoutImport
     static string Name(string key)
     {
         if (key.StartsWith("Key_")) key = key[4..];
+        if (key.Length == 2 && key[0] == 'D' && char.IsAsciiDigit(key[1])) return key;
         if (key.Length == 1 && char.IsAsciiDigit(key[0])) return "D" + key;
         if (key.Length == 1 && char.IsAsciiLetter(key[0])) return key.ToUpperInvariant();
         return key switch
@@ -21,7 +22,10 @@ public static class LayoutImport
             "LeftButton" or "MouseLButton" => "Mouse1",
             "RightButton" or "MouseRButton" => "Mouse2",
             "MiddleButton" or "MouseMButton" => "Mouse3",
-            "QuoteLeft" => "Oem3",
+            "QuoteLeft" or "Oem3" => "Oem3",
+            "MouseXButton1" => "Mouse4",
+            "MouseXButton2" => "Mouse5",
+            "CapsLock" => "Capital",
             "Shift" => "LeftShift",
             "Ctrl" or "Control" => "LeftCtrl",
             "Enter" => "Return",
@@ -51,40 +55,7 @@ public static class LayoutImport
         var qt = root.Child("keyMapNodes");
         string source;
         if (schemes.ValueKind == JsonValueKind.Array && schemes.GetArrayLength() > 0)
-        {
-            source = "BlueStacks";
-            var scheme = schemes.EnumerateArray().FirstOrDefault(s => s.Child("Selected").ValueKind == JsonValueKind.True);
-            if (scheme.ValueKind == JsonValueKind.Undefined) scheme = schemes[0];
-            var controls = scheme.Child("GameControls");
-            if (controls.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Thiếu GameControls.");
-            var pad = controls.EnumerateArray().FirstOrDefault(c => c.Child("Type").ToString() is "Dpad" or "DPad");
-            var directions = new[] { "KeyUp", "KeyLeft", "KeyDown", "KeyRight" }.Select(field => Name(pad.Child(field).ToString())).ToArray();
-            if (directions.All(k => k.Length > 0) && directions.Distinct().Count() == 4) result.Pad = directions;
-            foreach (var c in controls.EnumerateArray())
-            {
-                double x = c.Number("X") / 100, y = c.Number("Y") / 100;
-                switch (c.Child("Type").ToString())
-                {
-                    case "Tap": Add(Name(c.Child("Key").ToString()), x, y); break;
-                    case "TapRepeat":
-                    case "RepeatedTap":
-                        Add(Name(c.Child("Key").ToString()), x, y, "Repeat", (int)Math.Clamp(c.Number("Count", 3), 2, 20),
-                            (int)Math.Clamp(c.Number("Delay", 200), 40, 1500)); break;
-                    case "DPad":
-                    case "Dpad":
-                        Add("WASD", x, y);
-                        result.Radius = Math.Clamp(c.Number("XRadius", 10) / 100, .03, .30); break;
-                    case "Pan":
-                        Add("Look", x, y);
-                        result.SensitivityX = Math.Clamp(c.Number("Sensitivity", 1), .1, 5);
-                        result.SensitivityY = Math.Clamp(result.SensitivityX * c.Number("SensitivityRatioY", 1), .1, 5);
-                        if (c.Child("IsShootOnClickEnabled").ValueKind == JsonValueKind.True)
-                            Add("Mouse1", c.Number("LButtonX") / 100, c.Number("LButtonY") / 100);
-                        break;
-                    default: ignored++; break;
-                }
-            }
-        }
+            return ParseBlue(root, schemes);
         else if (qt.ValueKind == JsonValueKind.Array)
         {
             source = "QtScrcpy";
