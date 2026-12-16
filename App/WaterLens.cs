@@ -106,14 +106,14 @@ public sealed class WaterLens : FrameworkElement
     }
 
     // The clear center leaves the underlying bar visible. Reflections concentrate around the meniscus.
-    static readonly Brush Water = Tint((0, "#72E6FFFF"), (.12, "#337DDDFC"), (.39, "#14BDEBFF"),
+    internal static readonly Brush Water = Tint((0, "#72E6FFFF"), (.12, "#337DDDFC"), (.39, "#14BDEBFF"),
         (.64, "#139EFFF6"), (.86, "#2F56CEDA"), (1, "#758CFFEA"));
-    static readonly Pen Lip = Edge(Tint((0, "#DCFFFFFF"), (.22, "#8BC9FBFF"), (.53, "#548CD5E7"),
+    internal static readonly Pen Lip = Edge(Tint((0, "#DCFFFFFF"), (.22, "#8BC9FBFF"), (.53, "#548CD5E7"),
         (.8, "#87B6F2FB"), (1, "#CBABFFF1")), 1.05);
-    static readonly Pen Refracted = Edge(Tint((0, "#4EDBFEFF"), (.25, "#1388D9F3"),
+    internal static readonly Pen Refracted = Edge(Tint((0, "#4EDBFEFF"), (.25, "#1388D9F3"),
         (.52, "#0C70BDDA"), (1, "#4193FDE8")), 4);
     static readonly Pen Shade = Edge(Tint((0, "#0B0C213B"), (1, "#56021128")), 2.6);
-    static readonly Brush Gleam = Light(228), Halo = Light(90), Reflection = Light(63);
+    internal static readonly Brush Gleam = Light(228), Halo = Light(90), Reflection = Light(63);
     static readonly TranslateTransform ShadowOffset = new(0, 1.3);
 
     protected override void OnRender(DrawingContext dc)

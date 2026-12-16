@@ -386,7 +386,7 @@ public partial class MainWindow : Window
         Shot.IsEnabled = on;
         Start.Content = on ? "Dừng chiếu" : "Bắt đầu chiếu";
         Start.IsEnabled = true;
-        Start.Background = Glass.Brush(on ? "Coral" : "Jade");
+        Start.Background = Glass.Brush(on ? "Coral" : "MintGlass");
         Glass.SetIcon(Start, Geometry.Parse(on ? "M2 2H14V14H2Z" : "M4 2Q4 1 5 1.5L15 8Q15.8 8.6 15 9L5 15.5Q4 16 4 15Z"));
         ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = !on;
         State.Text = on ? "Đang mở…" : "Sẵn sàng";

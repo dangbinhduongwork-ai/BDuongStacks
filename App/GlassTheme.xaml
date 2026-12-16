@@ -24,15 +24,14 @@
   <LinearGradientBrush x:Key="Well" StartPoint=".5,0" EndPoint=".5,1">
     <GradientStop Color="#86121B38"/><GradientStop Offset="1" Color="#60233253"/>
   </LinearGradientBrush>
-  <LinearGradientBrush x:Key="Polish" StartPoint=".49,0" EndPoint=".5,1">
-    <GradientStop Color="#38FFFFFF"/><GradientStop Offset=".22" Color="#12E1F6FF"/>
-    <GradientStop Offset=".65" Color="#00F0F5FF"/><GradientStop Offset="1" Color="#19C9F7FF"/>
-  </LinearGradientBrush>
   <LinearGradientBrush x:Key="Jade" StartPoint=".04,0" EndPoint=".76,1">
     <GradientStop Color="#C3FDF2"/><GradientStop Offset=".53" Color="#8CE8DB"/><GradientStop Offset="1" Color="#6AD5D4"/>
   </LinearGradientBrush>
+  <LinearGradientBrush x:Key="MintGlass" StartPoint=".05,0" EndPoint=".8,1">
+    <GradientStop Color="#86147E86"/><GradientStop Offset=".57" Color="#99106072"/><GradientStop Offset="1" Color="#9739B8A5"/>
+  </LinearGradientBrush>
   <LinearGradientBrush x:Key="Coral" StartPoint="0,0" EndPoint=".75,1">
-    <GradientStop Color="#FFD4C9"/><GradientStop Offset="1" Color="#FA9FAD"/>
+    <GradientStop Color="#AA9A304E"/><GradientStop Offset="1" Color="#B9B24056"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="Choice" StartPoint="0,0" EndPoint=".86,1">
     <GradientStop Color="#704CCABF"/><GradientStop Offset="1" Color="#4741A5C8"/>
@@ -56,17 +55,23 @@
   </Style>
   <Style TargetType="Button">
     <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#F5F9FF"/>
-    <Setter Property="Background" Value="{StaticResource Frost}"/><Setter Property="BorderBrush" Value="{StaticResource Rim}"/>
+    <Setter Property="Background" Value="#116D94BF"/>
     <Setter Property="BorderThickness" Value="1"/><Setter Property="FontWeight" Value="SemiBold"/>
-    <Setter Property="Padding" Value="17,9"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Padding" Value="17,9"/>
+    <Setter Property="FocusVisualStyle">
+      <Setter.Value>
+        <Style TargetType="Control">
+          <Setter Property="Template"><Setter.Value><ControlTemplate>
+            <Border CornerRadius="16" Margin="2" BorderThickness="1" BorderBrush="#DCACFFF4" IsHitTestVisible="False"/>
+          </ControlTemplate></Setter.Value></Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="Button">
         <Grid x:Name="Face" Background="Transparent">
-          <Border x:Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding local:Glass.Radius}"/>
-          <Border x:Name="Light" Background="{StaticResource Polish}" CornerRadius="{TemplateBinding local:Glass.Radius}" Margin="1"/>
-          <Border x:Name="Hover" CornerRadius="{TemplateBinding local:Glass.Radius}" Background="#276DE6E8" BorderBrush="#8DBBFFF2" BorderThickness="1" Opacity="0"/>
-          <Border x:Name="Push" CornerRadius="{TemplateBinding local:Glass.Radius}" Background="#35112950" Opacity="0"/>
+          <local:WaterFace x:Name="Drop" Fill="{TemplateBinding Background}" IsHitTestVisible="False"
+                           local:Glass.Radius="{TemplateBinding local:Glass.Radius}" Hot="{TemplateBinding IsMouseOver}" Pressed="{TemplateBinding IsPressed}"/>
           <Grid x:Name="Layout" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <Path x:Name="Icon" Data="{TemplateBinding local:Glass.Icon}" Stroke="{TemplateBinding Foreground}" Width="15" Height="15" Stretch="Uniform"
@@ -76,28 +81,17 @@
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="local:Glass.Icon" Value="{x:Null}"><Setter TargetName="Icon" Property="Visibility" Value="Collapsed"/></Trigger>
-          <Trigger Property="IsMouseOver" Value="True">
-            <Trigger.EnterActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="{x:Static local:Glass.Fade}"/>
-            </Storyboard></BeginStoryboard></Trigger.EnterActions>
-            <Trigger.ExitActions><BeginStoryboard><Storyboard>
-              <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="{x:Static local:Glass.Fade}"/>
-            </Storyboard></BeginStoryboard></Trigger.ExitActions>
-          </Trigger>
-          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Push" Property="Opacity" Value="1"/></Trigger>
-          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".54"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate>
     </Setter.Value></Setter>
   </Style>
   <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Setter Property="Foreground" Value="#0D3040"/><Setter Property="Background" Value="{StaticResource Jade}"/>
-    <Setter Property="BorderBrush" Value="#A5E9FFFF"/>
+    <Setter Property="Foreground" Value="#F1FFFC"/><Setter Property="Background" Value="{StaticResource MintGlass}"/>
   </Style>
   <Style x:Key="ToolTile" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Setter Property="local:Glass.Radius" Value="17"/>
-    <Setter Property="Background" Value="{StaticResource Frost}"/>
+    <Setter Property="local:Glass.Radius" Value="19"/>
+    <Setter Property="Background" Value="#146EAFD3"/>
   </Style>
   <Style TargetType="ComboBox">
     <Setter Property="MinHeight" Value="40"/><Setter Property="Foreground" Value="#F2F7FF"/>
@@ -108,10 +102,11 @@
           <Border x:Name="Field" Background="{StaticResource Well}" BorderBrush="{StaticResource Rim}" BorderThickness="1" CornerRadius="18"/>
           <ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" ClickMode="Press">
             <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-              <Border CornerRadius="18" Background="Transparent">
+              <Grid Background="Transparent">
+                <local:WaterFace IsHitTestVisible="False" Opacity=".62" Hot="{TemplateBinding IsMouseOver}" Pressed="{TemplateBinding IsPressed}"/>
                 <Path HorizontalAlignment="Right" Margin="0,0,15,0" VerticalAlignment="Center" Data="M0 0L4.5 4.5 9 0"
                       Stroke="#CCDDF8" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-              </Border>
+              </Grid>
             </ControlTemplate></ToggleButton.Template>
           </ToggleButton>
           <ContentPresenter Margin="16,0,34,0" Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center" IsHitTestVisible="False" ClipToBounds="True"/>
@@ -160,9 +155,12 @@
       <DockPanel Background="Transparent">
         <Border x:Name="Switch" Width="38" Height="22" CornerRadius="11" BorderThickness="1" BorderBrush="{StaticResource Rim}"
                 Background="{StaticResource Well}" Margin="0,0,10,0">
-          <Ellipse x:Name="Thumb" HorizontalAlignment="Left" Margin="2" Width="16" Height="16" Fill="#E1EAF8" Stroke="#EAFFFFFF">
-            <Ellipse.RenderTransform><TranslateTransform X="0"/></Ellipse.RenderTransform>
-          </Ellipse>
+          <Grid>
+            <local:WaterFace IsHitTestVisible="False" Hot="{TemplateBinding IsMouseOver}" Pressed="{TemplateBinding IsPressed}"/>
+            <Ellipse x:Name="Thumb" HorizontalAlignment="Left" Margin="2" Width="16" Height="16" Fill="#E1EAF8" Stroke="#EAFFFFFF">
+              <Ellipse.RenderTransform><TranslateTransform X="0"/></Ellipse.RenderTransform>
+            </Ellipse>
+          </Grid>
         </Border>
         <ContentPresenter VerticalAlignment="Center"/>
       </DockPanel>
