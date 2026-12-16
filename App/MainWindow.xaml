@@ -143,11 +143,11 @@
           </DockPanel>
           <Border Grid.Row="1" CornerRadius="14" BorderThickness="1" BorderBrush="#55CAE9FF" Background="#66080B1A" Padding="5">
             <Viewbox Stretch="Uniform">
-              <Grid Width="900" Height="450">
+              <Grid Name="SampleScreen" Width="900" Height="405">
                 <local:Landscape/>
                 <Rectangle Fill="#20141736"/>
                 <Border HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="9" Padding="11,6" Margin="16" Background="#AB182146">
-                  <TextBlock Text="Màn hình mẫu    /    20 ∶ 9" FontWeight="SemiBold" Foreground="#DEF5FF" FontSize="13"/>
+                  <TextBlock x:Name="ScreenTitle" Text="Màn hình mẫu    /    20 ∶ 9" FontWeight="SemiBold" Foreground="#DEF5FF" FontSize="13"/>
                 </Border>
                 <local:Surface x:Name="Editor"/>
               </Grid>
@@ -155,6 +155,7 @@
           </Border>
           <DockPanel Grid.Row="2" Margin="0,12,0,0">
             <Button DockPanel.Dock="Right" Click="TestMap" Name="TestButton" Content="Thử phím"/>
+            <ComboBox Name="SampleRatio" DockPanel.Dock="Right" Width="109" ToolTip="Tỉ lệ khung hình mẫu" Margin="0,0,7,0" SelectionChanged="ChangeRatio"/>
             <TextBlock Name="MapTip" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="0,0,12,0" Text="Chọn nút rồi nhấn phím để gán. Chuột phải để tùy chỉnh."/>
           </DockPanel>
         </Grid>

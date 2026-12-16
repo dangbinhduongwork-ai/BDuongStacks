@@ -37,6 +37,8 @@ public partial class MainWindow : Window
         StateChanged += (_, _) => Shell.Margin = WindowState == WindowState.Maximized ? new Thickness(8) : new Thickness(0);
         Scroll.SizeChanged += (_, _) => MapPage.Height = Math.Max(348, Scroll.ActualHeight - 2);
         Editor.Preview = true;
+        SampleRatio.ItemsSource = new[] { "16 ∶ 9", "20 ∶ 9", "Máy thật" };
+        SampleRatio.SelectedIndex = 1;
         Palette.Attach(Editor);
         Palette.Saved += () => { Save(); MapTip.Text = "Đã lưu bộ phím."; };
         Palette.Cancelled += () => MapTip.Text = "Đã hoàn nguyên về lần lưu gần nhất.";
@@ -128,6 +130,25 @@ public partial class MainWindow : Window
         Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
         LoadMap(); loading = false;
         Summary();
+    }
+    void ChangeRatio(object sender, SelectionChangedEventArgs e) => UpdateRatio();
+    void UpdateRatio()
+    {
+        if (SampleRatio.SelectedIndex < 0) return;
+        bool real = SampleRatio.SelectedIndex == 2;
+        double ratio = SampleRatio.SelectedIndex == 0 ? 16d / 9 : 20d / 9;
+        string title = SampleRatio.SelectedItem.ToString()!;
+        if (real)
+        {
+            if (phone is { Width: > 0, Height: > 0 })
+            {
+                int w = Math.Max(phone.Width, phone.Height), h = Math.Min(phone.Width, phone.Height);
+                ratio = (double)w / h; title = $"{w} × {h}  •  Ngang";
+            }
+            else title = "Chưa có máy  •  Tạm dùng 20 ∶ 9";
+        }
+        SampleScreen.Height = 900 / ratio;
+        ScreenTitle.Text = "Màn hình mẫu    /    " + title;
     }
     void LoadMap()
     {
@@ -255,7 +276,7 @@ public partial class MainWindow : Window
     }
     void Empty()
     {
-        phone = null; device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
+        phone = null; UpdateRatio(); device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
         State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
         DeviceName.Text = "Kết nối điện thoại Android";
         Specs.Text = "Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại.";
@@ -267,7 +288,7 @@ public partial class MainWindow : Window
     async Task Choose(Device? d)
     {
         probe?.Cancel();
-        phone = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
+        phone = null; UpdateRatio(); Start.IsEnabled = MeasureButton.IsEnabled = false;
         if (d == null)
         {
             if (serial != "default") LoadProfile("default");
@@ -287,7 +308,7 @@ public partial class MainWindow : Window
         {
             var info = await Android.Probe(d.Serial, t.Token);
             if (t.IsCancellationRequested) return;
-            phone = info;
+            phone = info; UpdateRatio();
             Specs.Text = string.Join("   ·   ", new[]{"API "+info.Api,info.Width>0?$"{info.Width} × {info.Height}":null,
                 info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
             State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
@@ -467,6 +488,9 @@ public partial class MainWindow : Window
         if (prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("SDK");
         InputMode.SelectedIndex = 0;
         if (!prefs.Options.UseOverlay) throw new InvalidOperationException("Touch");
+        SampleRatio.SelectedIndex = 0;
+        if (Math.Abs(SampleScreen.Height - 506.25) > .01) throw new InvalidOperationException("Aspect preview");
+        SampleRatio.SelectedIndex = 2; SampleRatio.SelectedIndex = 1;
         Nav.SelectedIndex = 2; Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX = 1.5; Editor.Change();
         Editor.Place("Zoom", .5, .4);
         Editor.History(false);
