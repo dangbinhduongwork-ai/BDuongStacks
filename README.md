@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.8.1 · Giọt nước trên thanh điều hướng
+
+Khi chọn một mục, bạn vẫn thấy nền thanh qua phần giữa của giọt nước. Khi chuyển mục, mép trước vươn sang mục mới rồi phần đuôi thu theo. Bạn có thể đổi hướng ngay cả khi giọt nước đang di chuyển. Nếu tắt chuyển động trong Windows, dấu chọn đổi vị trí ngay.
+
+[Xem chuyển động giữa năm mục](docs/images/navigation.gif)
+
 ## v0.8.0 · Kính mờ trên toàn ứng dụng
 
 - Năm trang dùng chung nền kính, nút bo tròn, công tắc và thanh trượt. Hộp thoại xác nhận, đổi tên, cập nhật và màn hình xem lại CFG cũng dùng giao diện mới. Khi tắt hiệu ứng chuyển động trong Windows, ứng dụng chuyển trang ngay.

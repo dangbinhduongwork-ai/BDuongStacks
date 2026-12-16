@@ -67,3 +67,9 @@ App.xaml và Integration/Program.cs cùng nạp GlassTheme.xaml. Thay đổi ki�
 ToolsPanel phục vụ cả trình chỉnh ngoại tuyến và LivePanel. Markers vẽ nhãn phím bằng cọ dùng lại. PlaybackChrome.cs chứa PlaybackToolbar và PlaybackBadge. Thanh công cụ tự thu nhỏ, các nút không nhận tiêu điểm bàn phím và nhãn trạng thái không chặn chuột. Lớp phủ vẽ nền bán trong suốt bằng WPF, không lấy mẫu khung hình scrcpy. Overlay vẫn quản lý tiêu điểm, trạng thái nhấn phím và nhả chạm.
 
 GlassSmoke.cs dựng nền minh họa bằng Landscape trong cửa sổ kiểm thử, kiểm tra vùng bấm, số sự kiện, bố cục đổi tên và mặc định hủy. Integration/Program.cs mở trình sửa từ nút trên thanh công cụ trong hai phiên scrcpy với thiết bị mô phỏng. Ảnh tài liệu lấy từ chế độ --smoke với dữ liệu mặc định, không dùng ảnh chụp desktop hay dữ liệu điện thoại.
+
+## v0.8.1 · Chuyển động của dấu chọn
+
+WaterLens.cs vẽ một đường bao bằng StreamGeometry phía sau Nav và bỏ qua hit test. TitleBar.cs lấy tọa độ thật của mục trên TabTrack. DropShape.Towards tính hai mép, độ thắt và hướng của ánh phản chiếu từ một giá trị tiến độ. Giới hạn độ giãn khi đi xa. Chỉ thuộc tính vẽ thay đổi theo nhịp, không đổi kích thước bố cục. Đồng hồ dừng khi chuyển xong.
+
+Khi đổi hướng, MoveTo lấy hình dạng đang hiển thị trước khi thay AnimationClock. SeekAlignedToLastTick đặt tiến độ về 0 ngay để tránh dùng nhầm tiến độ cũ trong khung đầu tiên. Đổi kích thước hoặc tắt chuyển động sẽ đặt thẳng dấu chọn vào mục mới. TitleBarSmoke kiểm tra 20 hướng chuyển ở tám chiều rộng và tua đồng hồ WPF để kiểm tra đảo chiều mà không phụ thuộc tốc độ màn hình.
