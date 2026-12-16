@@ -6,14 +6,17 @@ namespace BDuong;
 // Keep finishing touches through focus loss, but never release a suppressed DOWN.
 public sealed class ContactGate
 {
-    readonly HashSet<long> sent = [];
-    public bool Accept(Contact c, bool focused) => c.Action switch
+    readonly Dictionary<long, (int X, int Y)> sent = [];
+    public bool Accept(Contact c, bool focused, int width = 65535, int height = 65535)
     {
-        0 => focused && sent.Add(c.Id),
-        2 => focused && sent.Contains(c.Id),
-        1 => sent.Remove(c.Id),
-        _ => false
-    };
+        if (c.Action == 1) return sent.Remove(c.Id);
+        if (!focused) return false;
+        var pixel = (Contact.Pixel(c.X, width), Contact.Pixel(c.Y, height));
+        if (c.Action == 0) return sent.TryAdd(c.Id, pixel);
+        if (c.Action != 2 || !sent.TryGetValue(c.Id, out var prior) || prior == pixel) return false;
+        sent[c.Id] = pixel;
+        return true;
+    }
 }
 
 public static class ControlMessages

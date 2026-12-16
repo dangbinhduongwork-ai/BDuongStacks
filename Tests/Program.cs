@@ -49,6 +49,9 @@ var gate = new ContactGate();
 Check(!gate.Accept(new(1, 0, .2, .3), false) && !gate.Accept(new(1, 2, .2, .3), true) && !gate.Accept(new(1, 1, .2, .3), true), "suppress whole unfocused lifecycle");
 Check(gate.Accept(new(2, 0, .2, .3), true) && !gate.Accept(new(2, 2, .3, .3), false) &&
     gate.Accept(new(2, 1, .2, .3), false) && !gate.Accept(new(2, 1, .2, .3), false), "exactly one cleanup after focus loss");
+Check(gate.Accept(new(3, 0, .2, .3), true, 100, 100) &&
+    !gate.Accept(new(3, 2, .209, .3), true, 100, 100) && gate.Accept(new(3, 2, .21, .3), true, 100, 100)
+    && gate.Accept(new(3, 1, .21, .3), false), "deduplicate only identical wire pixels");
 var keyMessage = ControlMessages.Press(67);
 Check(keyMessage.Length == 28 && keyMessage[1] == 0 && keyMessage[15] == 1 && keyMessage[5] == 67 && keyMessage[19] == 67, "key down up pair");
 var textMessage = ControlMessages.Text("áZ");

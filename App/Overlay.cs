@@ -90,7 +90,7 @@ internal partial class Overlay : Window
         var contacts = new ContactGate();
         surface.Send += c =>
         {
-            if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus)) return;
+            if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
             if (!batching) { link.Queue(c.Packet(width, height)); return; }
             c.Write(batch.AsSpan(batchLength), width, height);
             batchLength += 32;

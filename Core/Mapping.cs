@@ -71,6 +71,7 @@ public record Layout
 
 public record struct Contact(long Id, byte Action, double X, double Y)
 {
+    internal static int Pixel(double fraction, int length) => Math.Clamp((int)(fraction * length), 0, length - 1);
     public byte[] Packet(int width, int height)
     {
         if (width is < 1 or > 65535 || height is < 1 or > 65535) throw new ArgumentOutOfRangeException();
@@ -85,8 +86,8 @@ public record struct Contact(long Id, byte Action, double X, double Y)
         bytes[0] = 2;
         bytes[1] = Action;
         BinaryPrimitives.WriteInt64BigEndian(bytes[2..], Id);
-        BinaryPrimitives.WriteInt32BigEndian(bytes[10..], Math.Clamp((int)(X * width), 0, width - 1));
-        BinaryPrimitives.WriteInt32BigEndian(bytes[14..], Math.Clamp((int)(Y * height), 0, height - 1));
+        BinaryPrimitives.WriteInt32BigEndian(bytes[10..], Pixel(X, width));
+        BinaryPrimitives.WriteInt32BigEndian(bytes[14..], Pixel(Y, height));
         BinaryPrimitives.WriteUInt16BigEndian(bytes[18..], (ushort)width);
         BinaryPrimitives.WriteUInt16BigEndian(bytes[20..], (ushort)height);
         if (Action != 1) bytes[22] = bytes[23] = 255;
