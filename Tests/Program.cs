@@ -80,6 +80,9 @@ Check(cfg.Map.Nodes[0].X==.21 && cfg.Map.Nodes[0].Y==.44,"convert percentages");
 var qt=LayoutImport.Parse("""{"keyMapNodes":[{"type":"KMT_CLICK","key":"Key_R","pos":{"x":0.8,"y":0.2}}],"mouseMoveMap":{"startPos":{"x":0.5,"y":0.3}}}""");
 Check(qt.Map.Has("R") && qt.Map.Has("Look"),"import QtScrcpy");
 try {LayoutImport.Parse("{}");throw new Exception("unknown format");}catch(InvalidDataException){checks++;}
+Check(LocalEndpoint.TryParse("192.168.8.2:43101",out var printed)&&printed=="192.168.8.2:43101","Wi-Fi target");
+foreach(var invalid in new[]{"example.com:5222","1.1.1.1:80","172.34.5.2:8000","10.0.0.5:0","10.0.0.5:70000","10.20.0.1:5555 extra"})
+    Check(!LocalEndpoint.TryParse(invalid,out _),"reject invalid network endpoint");
 var folder=Path.Combine(Path.GetTempPath(),"bduong-tests-"+Guid.NewGuid());
 try
 {
