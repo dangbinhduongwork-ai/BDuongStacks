@@ -70,6 +70,9 @@ internal static class WindowPulse
             using var capture = pool.CreateCaptureSession(item);
             capture.IsCursorCaptureEnabled = false;
             var samples = new WindowTicks();
+            // DWM can include invisible resize borders in item.Size. Compare frame
+            // content against the first delivered frame, not the allocation size.
+            long observedSize = 0;
             var aborted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             void Receive(Direct3D11CaptureFramePool source, object unused)
             {
@@ -77,7 +80,10 @@ internal static class WindowPulse
                 {
                     using var frame = source.TryGetNextFrame();
                     if (frame == null) return;
-                    if (frame.ContentSize.Width != size.Width || frame.ContentSize.Height != size.Height || IsIconic(hwnd))
+                    var content = frame.ContentSize;
+                    long dimensions = (long)content.Width << 32 | (uint)content.Height;
+                    long prior = Interlocked.CompareExchange(ref observedSize, dimensions, 0);
+                    if (content.Width < 2 || content.Height < 2 || (prior != 0 && dimensions != prior) || IsIconic(hwnd))
                     { aborted.TrySetResult(); return; }
                     samples.Observe(frame.SystemRelativeTime.Ticks);
                 }

@@ -3,7 +3,7 @@ namespace BDuong;
 // Timestamps belong to the Windows capture stream, not application or GPU present events.
 public record WindowCadence(Latency Interval, double MaxMs, int LongGaps, double Seconds)
 {
-    public string Summary() => $"Nhịp cửa sổ Windows · {Seconds:0.0} giây · {Interval} · dài nhất {MaxMs:0.00} ms · {LongGaps} khoảng trên 2× trung vị.";
+    public string Summary() => $"Nhịp lấy mẫu Windows (có thể lặp khung) · {Seconds:0.0} giây · {Interval} · dài nhất {MaxMs:0.00} ms · {LongGaps} khoảng trên 2× trung vị.";
 }
 
 public sealed class WindowTicks
