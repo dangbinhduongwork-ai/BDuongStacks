@@ -145,7 +145,12 @@
             </StackPanel>
           </Grid>
           <ControlTemplate.Triggers>
+            <Trigger Property="Tag" Value="Current">
+              <Setter TargetName="Symbol" Property="Data" Value="M2 8 L7 13 16 3"/>
+              <Setter Property="ToolTip" Value="Bạn đang dùng bản mới nhất. Bấm để kiểm tra lại."/>
+            </Trigger>
             <Trigger Property="Tag" Value="Cancel">
+              <Setter Property="ToolTip" Value="Bấm để hủy cập nhật"/>
               <Setter TargetName="Symbol" Property="Data" Value="M3 3 L13 13 M13 3 L3 13"/>
               <Setter TargetName="Symbol" Property="Width" Value="12"/>
               <Setter TargetName="Symbol" Property="Height" Value="12"/>

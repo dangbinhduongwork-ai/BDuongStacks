@@ -11,6 +11,16 @@ public partial class MainWindow
     static readonly HttpClient web = new() { Timeout = TimeSpan.FromSeconds(30) };
     CancellationTokenSource? updating;
 
+    readonly System.Windows.Threading.DispatcherTimer updateFeedback = new() { Interval = TimeSpan.FromSeconds(4) };
+
+    void SetUpdateAction(string text, string? state = null)
+    {
+        updateFeedback.Stop();
+        UpdateButton.Tag = state;
+        UpdateButton.Content = text;
+        if (state == "Current") updateFeedback.Start();
+    }
+
     async void UpdateClick(object sender, RoutedEventArgs e)
     {
         if (updating != null) { updating.Cancel(); return; }
@@ -20,7 +30,8 @@ public partial class MainWindow
         var token = lifetime.Token;
         lifetime.CancelAfter(TimeSpan.FromSeconds(25));
         Start.IsEnabled = MeasureButton.IsEnabled = false;
-        UpdateButton.Content = "Hủy kiểm tra";
+        SetUpdateAction("Hủy kiểm tra", "Cancel");
+        bool currentVersion = false;
         var current = typeof(MainWindow).Assembly.GetName().Version!;
         try
         {
@@ -28,7 +39,7 @@ public partial class MainWindow
             Note($"Đang kiểm tra bản mới trên GitHub · v{current.ToString(3)}");
             var release = await client.Check(current, token);
             token.ThrowIfCancellationRequested();
-            if (release == null) { Note($"Bạn đang dùng bản mới nhất · v{current.ToString(3)}"); return; }
+            if (release == null) { currentVersion = true; Note($"Bạn đang dùng bản mới nhất · v{current.ToString(3)}"); return; }
             lifetime.CancelAfter(Timeout.InfiniteTimeSpan);
             bool zip = !Directory.EnumerateFiles(AppContext.BaseDirectory, "unins*.exe").Any();
             string action = zip ? "Tải ZIP đã xác minh và mở thư mục chứa bản mới?" :
@@ -41,11 +52,11 @@ public partial class MainWindow
                 "BDuongStacks", "updates", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             string path = Path.Combine(folder, release.Asset(zip));
-            UpdateButton.Content = "Hủy tải";
+            SetUpdateAction("Hủy tải", "Cancel");
             Note($"Đang tải và xác minh {release.Tag}…");
             var progress = new Progress<int>(n =>
             {
-                if (updating == lifetime && !closing) UpdateButton.Content = $"Hủy tải · {n}%";
+                if (updating == lifetime && !closing) SetUpdateAction($"Hủy tải · {n}%", "Cancel");
             });
             await client.Download(release, zip, path, progress, token);
             token.ThrowIfCancellationRequested();
@@ -71,7 +82,8 @@ public partial class MainWindow
             updating = null;
             if (!closing)
             {
-                UpdateButton.Content = "Cập nhật";
+                if (currentVersion) SetUpdateAction("Bản mới nhất", "Current");
+                else SetUpdateAction("Cập nhật");
                 Start.IsEnabled = MeasureButton.IsEnabled = session == null && phone != null;
             }
         }
