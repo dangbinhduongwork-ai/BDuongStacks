@@ -288,7 +288,7 @@ public partial class MainWindow : Window
                 info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
             State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
             Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
-            Start.IsEnabled = true;
+            Start.IsEnabled = updating == null;
             Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
         }
         catch (OperationCanceledException) { }
@@ -342,6 +342,7 @@ public partial class MainWindow : Window
     }
     void Running(bool on)
     {
+        UpdateButton.IsEnabled = !on;
         Shot.IsEnabled = on;
         Start.Content = on ? "Dừng chiếu" : "Bắt đầu chiếu";
         Start.IsEnabled = true;
@@ -352,7 +353,7 @@ public partial class MainWindow : Window
     async void Toggle(object sender, RoutedEventArgs e)
     {
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
-        if (phone == null || device == null) return;
+        if (phone == null || device == null || updating != null) return;
         Save();
         samples.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);
