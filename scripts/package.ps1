@@ -34,6 +34,7 @@ try {
     & "$PSScriptRoot/smoke.ps1" -AppPath "$out/BDuongStacks.exe"
     [IO.Compression.ZipFile]::CreateFromDirectory($out,"$dist/$base.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
     & "$PSScriptRoot/compile-installer.ps1" -Iscc $Iscc -Version $version -Payload $out -OutputDir $dist
+    & "$PSScriptRoot/test-installer.ps1" -Iscc $Iscc -Payload $out -Smoke
     $files=Get-ChildItem $dist -File
     if($files.Count -ne 2){throw 'Unexpected release contents'}
     $files | ForEach-Object { "$( (Get-FileHash $_.FullName).Hash.ToLower() )  $($_.Name)" } |
