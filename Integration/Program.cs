@@ -350,10 +350,13 @@ internal static class Program
             Route(Key.F1, true);
             if (overlay.InputStats().Rate != 240) throw new Exception("Look rate still follows video");
             if (!surface.Locked || surface.Engine.Count != 1 || surface.ShowLabels || !overlay.Busy) throw new Exception("F1 lost movement or HUD mode");
-            for (int packet = 0; packet < 6; packet++) overlay.RelativeMotion(1, 0);
-            MouseEdge(MouseButton.Left, true);
-            overlay.RelativeMotion(6, 0);
-            MouseEdge(MouseButton.Left, false);
+            lock (surface.InputGate)
+            {
+                for (int packet = 0; packet < 6; packet++) overlay.RelativeMotion(1, 0);
+                MouseEdge(MouseButton.Left, true);
+                overlay.RelativeMotion(6, 0);
+                MouseEdge(MouseButton.Left, false);
+            }
             Route(Key.F1, true);
             if (surface.Locked || surface.Engine.Count != 1 || !surface.ShowLabels || !overlay.Busy) throw new Exception("Unlock lost movement or labels");
             if (surface.LastTurn is not { Counts: 12, Usable: false }) throw new Exception("Manual F1 totals");
@@ -372,8 +375,11 @@ internal static class Program
             Route(Key.E, true);
             MouseEdge(MouseButton.Right, true);
             if (surface.Engine.Count != 4) throw new Exception("Movement and bound actions not concurrent");
-            overlay.RelativeMotion(80, -10);
-            Keyboard.ClearFocus();
+            lock (surface.InputGate)
+            {
+                overlay.RelativeMotion(80, -10);
+                Keyboard.ClearFocus();
+            }
             if (overlay.HasInputFocus || surface.Locked || surface.Engine.Count != 0 || overlay.Busy)
                 throw new Exception("Blur left controls active");
             if (surface.LastTurn != null) throw new Exception("Focus loss saved a partial turn");
@@ -394,6 +400,19 @@ internal static class Program
             if (surface.LastTurn is not { Counts: 200, Usable: true } || surface.Engine.Count != 0 || surface.Locked)
                 throw new Exception("Incomplete calibration at immediate F1 unlock");
             Console.WriteLine("PASS · manual F1 captures all 100 pending packets, blur cancels the previous trial");
+            Route(Key.F1, true);
+            long previousTicks = overlay.IndependentTicks;
+            overlay.RelativeMotion(35, 1);
+            // No UI pump while the timer is due. Verify engine work without dispatcher progress.
+            bool ticked = SpinWait.SpinUntil(() =>
+            {
+                lock (surface.InputGate) return overlay.IndependentTicks > previousTicks && surface.Engine.Count == 1;
+            }, 800);
+            if (!ticked) throw new Exception("Camera dependent on dispatcher");
+            Route(Key.F1, true);
+            await Task.Delay(100);
+            if (surface.Engine.Count != 0) throw new Exception("Late worker after unlocking");
+            Console.WriteLine("PASS · independent frame generated a live touch while UI was blocked");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);
