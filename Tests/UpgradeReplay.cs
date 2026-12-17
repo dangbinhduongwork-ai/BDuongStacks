@@ -65,6 +65,18 @@ static class UpgradeReplay
                 if (!p.HasExited) p.Kill();
                 return false;
             }
+            if (!online)
+            {
+                bool rejected = false;
+                try { UpdateFiles.Apply(bundle, cache, root, Path.Combine(area.FullName, "failed"), () => false); }
+                catch (IOException e) when (e is not UpdateFiles.RecoveryException) { rejected = true; }
+                Require(rejected, "boot failure must roll back");
+                foreach (string original in Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories))
+                    Require(Hash(original) == Hash(Path.Combine(root, Path.GetRelativePath(sourceDir, original))), "failed to restore");
+                Require(Directory.GetFiles(root, "*", SearchOption.AllDirectories).Length ==
+                    Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories).Length + 1, "orphaned file");
+                Console.WriteLine($"PASS · restored {from} after simulated startup failure");
+            }
             int count = UpdateFiles.Apply(bundle, cache, root, Path.Combine(area.FullName, "stage"), StartProbe);
             Require(File.ReadAllText(user) == "untouched", "lost local file");
             foreach (string f in complete)
