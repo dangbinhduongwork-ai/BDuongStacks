@@ -4,8 +4,20 @@
 2. Dùng Windows x64, .NET 10 SDK, PowerShell 7 và Inno Setup 6. Chạy pwsh -File scripts/package.ps1. Script kiểm hash scrcpy, build với cảnh báo thành lỗi, test, smoke và integration. Cần desktop Windows tương tác để cửa sổ thử nhận focus. Đầu ra ghi ở artifacts/current-package.txt.
 3. Giải nén ZIP vào thư mục mới. Dùng scripts/smoke.ps1 -AppPath với EXE giải nén và bản cài theo người dùng. Kiểm tra mã sản phẩm trong EXE đúng commit. Chạy ma trận DEVICE-TEST.md khi có máy thật. Ghi rõ phạm vi chưa xác minh trong release notes.
 4. Đẩy main sau khi test qua. Chạy pwsh -File scripts/release.ps1 để kiểm tra revision, tệp, hash và tạo chữ ký. Khi đã được yêu cầu phát hành, chạy pwsh -File scripts/release.ps1 -Publish. Dùng Git Credential Manager hoặc GH_TOKEN trong môi trường. Không ghi token ra file hay log.
-5. Script tạo draft, đăng ZIP, Setup, SHA256SUMS.txt, SHA256SUMS.sig và kiểm tra kích thước, digest. Có thể tiếp tục draft cùng commit với chính thư mục dist đã ký. Sau đó công khai dưới dạng Release thường, make_latest=true. Không tạo lại chữ ký cho draft đang tải vì chữ ký ECDSA có thể khác. Không di chuyển tag đã phát hành.
+5. Script tạo draft, đăng ZIP, Setup, Files-vX.Y.Z.sha256, gói chênh lệch cho từng phiên bản gốc, SHA256SUMS.txt và SHA256SUMS.sig rồi kiểm tra kích thước, digest. Có thể tiếp tục draft cùng commit với chính thư mục dist đã ký. Sau đó công khai dưới dạng Release thường, make_latest=true. Không tạo lại chữ ký cho draft đang tải vì chữ ký ECDSA có thể khác. Không di chuyển tag đã phát hành.
 6. Kiểm tra GitHub /releases/latest và SHA commit tag. Chạy dotnet run --project Tests -c Release -- --verify-latest vX.Y.Z để thử tải hai gói bằng chính trình cập nhật, kiểm tra chữ ký, hash và điều kiện không đề nghị cài lại cùng bản. Lệnh không chạy file tải.
+
+## Gói cập nhật theo phiên bản gốc
+
+Trước mỗi bản mới thêm phiên bản đã phát hành gần nhất vào scripts/delta-bases.txt. Mỗi dòng là một phiên bản từ 0.27.1, bỏ chữ v. Giữ tối đa 24 phiên bản để đáp ứng giới hạn 4096 byte của trình cập nhật cũ. Khi không có gói trực tiếp, ứng dụng báo trước khi tải ZIP đầy đủ.
+
+scripts/package.ps1 tạo danh mục đường dẫn và SHA-256 từ chính payload. scripts/build-deltas.ps1 tải danh mục cũ từ GitHub, xác minh chữ ký và mã băm trước khi so sánh. Khi đóng gói ngoại tuyến, đặt BD_CATALOG_CACHE trỏ tới thư mục chứa các thư mục vX.Y.Z có Files-vX.Y.Z.sha256, SHA256SUMS.txt và SHA256SUMS.sig gốc. Không bỏ qua xác thực. Mỗi ZIP chênh lệch chỉ chứa tệp được thêm hoặc thay đổi, kèm removed.sha256 khi cần loại tệp cũ còn nguyên nội dung.
+
+Sau khi chạy smoke và giải nén ZIP, dùng scripts/sign.ps1 -Directory $dist. Với từng phiên bản gốc, chạy lệnh sau trên bản giải nén đã kiểm tra. $from và $to là chuỗi phiên bản không có v, hai đường dẫn đầu trỏ đến thư mục chứa EXE cũ và mới. Sau khi đăng, thay offline bằng online để tải qua UpdateClient. Chỉ thử với gói phát hành của dự án.
+
+```powershell
+dotnet run --project Tests -c Release -- --replay-update $oldRoot $newRoot $dist $from $to offline
+```
 
 ## Khóa ký của dự án
 

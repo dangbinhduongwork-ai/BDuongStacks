@@ -91,6 +91,19 @@ internal sealed class UpdateChecks : HttpMessageHandler
             File.WriteAllBytes(part, [0, 1, 2]);
             try { await updates.DownloadTrusted(r, true, zip, null, key, default); throw new Exception("accepted damaged prefix"); }
             catch (InvalidDataException) { check(!File.Exists(part) && !File.Exists(zip), "signed digest covers resumed prefix"); }
+            feed.files[r.Patch(current)] = payload;
+            feed.files[r.Inventory] = "files"u8.ToArray();
+            string inventoryHash = Convert.ToHexString(SHA256.HashData(feed.files[r.Inventory]));
+            byte[] patchSums = Encoding.ASCII.GetBytes($"{hash}  {r.Patch(current)}\n{inventoryHash}  {r.Inventory}\n");
+            var patch = UpdateBundle.Read(r, current, patchSums, key.SignData(patchSums, HashAlgorithmName.SHA256), key);
+            feed.files.Remove(r.Asset(true)); feed.files.Remove(r.Asset(false));
+            feed.resumed = null; feed.interrupt = true;
+            await updates.Prepare(patch, dir.FullName, null, default);
+            check(feed.resumed == 4 && File.ReadAllBytes(Path.Combine(dir.FullName, patch.Name)).SequenceEqual(payload),
+                "resume only the selected delta after connection loss");
+            feed.files.Remove(patch.Name); feed.files.Remove(r.Inventory);
+            await updates.Prepare(patch, dir.FullName, null, default);
+            check(File.Exists(Path.Combine(dir.FullName, "SHA256SUMS.sig")), "verified cache ready without a second download");
             try { new ReleaseInfo(new(9, 0, 0)).VerifyManifest(sums, signature, false, key); throw new Exception("wrong release"); }
             catch (InvalidDataException) { check(true, "signature bound to version"); }
         }
