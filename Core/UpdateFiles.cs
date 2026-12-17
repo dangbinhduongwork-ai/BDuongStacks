@@ -1,0 +1,143 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace BDuong;
+
+// The helper runs outside the live payload. No caller-supplied executable,
+// extraction directory or command from GitHub is interpreted as an instruction.
+public static class UpdateFiles
+{
+    static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
+    static InvalidDataException Bad() => new("Gói cập nhật thiếu tệp hoặc có đường dẫn không hợp lệ.");
+    internal static string Resolve(string root, string relative)
+    {
+        if (relative.Length is 0 or > 240 || relative.Any(c => !char.IsAsciiLetterOrDigit(c) && !"._- +()/".Contains(c))) throw Bad();
+        string path = Path.GetFullPath(root);
+        foreach (var part in relative.Split('/'))
+        {
+            if (part.Length == 0 || part[0] is '.' or ' ' || part[^1] is '.' or ' ' ||
+                part.StartsWith("unins", StringComparison.OrdinalIgnoreCase)) throw Bad();
+            string stem = part.Split('.')[0].TrimEnd().ToUpperInvariant();
+            if (stem is "AUX" or "NUL" or "PRN" or "CON" || stem.Length == 4 &&
+                (stem.StartsWith("COM") || stem.StartsWith("LPT")) && char.IsAsciiDigit(stem[3])) throw Bad();
+            path = Path.Combine(path, part);
+            try
+            {
+                if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw Bad();
+            }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
+        return path;
+    }
+
+    static Dictionary<string,string> Index(string text)
+    {
+        var table = new Dictionary<string,string>(Names);
+        foreach (string line in text.Split(['\r','\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length < 67 || line[64..66] != "  " || !line[..64].All(char.IsAsciiHexDigit) ||
+                !table.TryAdd(line[66..], line[..64].ToUpperInvariant()) || table.Count > 4096) throw Bad();
+        }
+        return table;
+    }
+
+    static string Hash(string file)
+    {
+        using var stream = File.OpenRead(file);
+        return Convert.ToHexString(SHA256.HashData(stream));
+    }
+
+    sealed record Change(string Live, string? Staged, string? Old, string? New, string Backup);
+
+    public static int Apply(UpdateBundle bundle, string cache, string root, string work, Func<bool> healthy)
+    {
+        byte[] data = UpdateBundle.Limited(Path.Combine(cache, bundle.Release.Inventory), 1024 * 1024);
+        if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(data), bundle.InventoryHash)) throw Bad();
+        var files = Index(Encoding.ASCII.GetString(data));
+        if (!files.ContainsKey("BDuongStacks.exe") || !files.ContainsKey("BDuongStacks.dll") || !files.ContainsKey("Core.dll")) throw Bad();
+        using var input = File.OpenRead(Path.Combine(cache, bundle.Name));
+        UpdateBundle.Verify(input, bundle.PackageHash);
+        using var archive = new ZipArchive(input, ZipArchiveMode.Read);
+        var prefix = bundle.Release.Asset(true)[..^4] + "/";
+        var entries = new Dictionary<string,ZipArchiveEntry>(Names);
+        var removed = new Dictionary<string,string>(Names);
+        long size = 0;
+        bool hasRemoval = false;
+        foreach (var e in archive.Entries)
+        {
+            if (e.Length > 256L << 20 || (size += e.Length) > 768L << 20) throw Bad();
+            if (e.FullName == "removed.sha256" && bundle.IsPatch && !hasRemoval)
+            {
+                hasRemoval = true;
+                if (e.Length > 1024 * 1024) throw Bad();
+                using var reader = new StreamReader(e.Open());
+                removed = Index(reader.ReadToEnd());
+                continue;
+            }
+            if (!e.FullName.StartsWith(prefix, StringComparison.Ordinal)) throw Bad();
+            string name = e.FullName[prefix.Length..];
+            if (!files.ContainsKey(name) || !entries.TryAdd(name, e)) throw Bad();
+        }
+
+        Directory.CreateDirectory(work);
+        var plan = new List<Change>();
+        // Do not remove local additions or modified obsolete files.
+        foreach (var (name, old) in removed)
+        {
+            if (files.ContainsKey(name)) throw Bad();
+            string live = Resolve(root, name);
+            if (File.Exists(live) && Hash(live) == old) plan.Add(new(live, null, old, null, Path.Combine(work, plan.Count + ".bak")));
+        }
+        foreach (var (name, expected) in files.OrderBy(f => Names.Equals(f.Key, "BDuongStacks.exe")))
+        {
+            string live = Resolve(root, name);
+            string? previous = File.Exists(live) ? Hash(live) : null;
+            if (previous == expected) continue;
+            if (!entries.TryGetValue(name, out var entry))
+                throw new InvalidDataException("Thiếu hoặc sai tệp gốc. Hãy dùng gói đầy đủ để sửa.");
+            string next = Path.Combine(work, plan.Count + ".new");
+            using (var source = entry.Open())
+            using (var output = new FileStream(next, FileMode.CreateNew, FileAccess.Write))
+            {
+                source.CopyTo(output);
+                if (entry.Length != output.Length) throw Bad();
+            }
+            if (Hash(next) != expected) throw Bad();
+            plan.Add(new(live, next, previous, expected, Path.Combine(work, plan.Count + ".bak")));
+        }
+        foreach (var change in plan)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(change.Live)!);
+            if (change.Old == null) continue;
+            using (File.Open(change.Live, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+            File.Copy(change.Live, change.Backup);
+            if (Hash(change.Backup) != change.Old) throw Bad();
+        }
+        int written = 0;
+        try
+        {
+            foreach (var change in plan)
+            {
+                if (change.Old != null && Hash(change.Live) != change.Old) throw Bad();
+                if (change.Staged == null) File.Delete(change.Live);
+                else File.Move(change.Staged, change.Live, change.Old != null);
+                written++;
+                if (change.New != null && Hash(change.Live) != change.New) throw Bad();
+            }
+            if (!healthy()) throw new IOException("Bản mới không khởi động được.");
+            return written;
+        }
+        catch
+        {
+            for (int i = written - 1; i >= 0; i--)
+            {
+                var change = plan[i];
+                if (change.Old == null) File.Delete(change.Live);
+                else File.Move(change.Backup, change.Live, true);
+            }
+            throw;
+        }
+    }
+}

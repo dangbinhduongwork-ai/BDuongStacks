@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace BDuong;
 
 // Do not follow URLs, commands or file names supplied by release notes.
-public sealed record ReleaseInfo(Version Version)
+public sealed partial record ReleaseInfo(Version Version)
 {
     public const string Repository = "dangbinhduongwork-ai/BDuongStacks";
     public string Tag => "v" + Version.ToString(3);
@@ -28,11 +28,14 @@ public sealed record ReleaseInfo(Version Version)
     }
 
     internal byte[] VerifyManifest(byte[] manifest, byte[] signature, bool portable, ECDsa trust)
+        => VerifyAsset(manifest, signature, Asset(portable), trust);
+
+    internal byte[] VerifyAsset(byte[] manifest, byte[] signature, string asset, ECDsa trust)
     {
         if (signature.Length != 64 || !trust.VerifyData(manifest, signature, HashAlgorithmName.SHA256))
             throw new InvalidDataException("Chữ ký bản cập nhật không hợp lệ.");
         var lines = Encoding.ASCII.GetString(manifest).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-        var suffix = "  " + Asset(portable);
+        var suffix = "  " + asset;
         var matches = lines.Where(l => l.Length == 64 + suffix.Length && l.EndsWith(suffix, StringComparison.Ordinal)).ToArray();
         if (matches.Length != 1 || !matches[0][..64].All(char.IsAsciiHexDigit))
             throw new InvalidDataException("Không tìm được mã kiểm tra cho đúng phiên bản.");
@@ -40,10 +43,10 @@ public sealed record ReleaseInfo(Version Version)
     }
 }
 
-public sealed class UpdateClient(HttpClient http)
+public sealed partial class UpdateClient(HttpClient http)
 {
     const int MaxPayload = 256 * 1024 * 1024;
-    static ECDsa OpenKey()
+    internal static ECDsa OpenKey()
     {
         using var reader = new StreamReader(typeof(UpdateClient).Assembly.GetManifestResourceStream("BDuong.UpdateTrust.pem")!);
         var key = ECDsa.Create();
@@ -125,6 +128,11 @@ public sealed class UpdateClient(HttpClient http)
         var signed = await Small(release.Url("SHA256SUMS.txt"), 4096, token).ConfigureAwait(false);
         var signature = await Small(release.Url("SHA256SUMS.sig"), 64, token).ConfigureAwait(false);
         var expected = release.VerifyManifest(signed, signature, portable, key);
+        await Fetch(release.Url(release.Asset(portable)), expected, output, progress, token).ConfigureAwait(false);
+    }
+
+    async Task Fetch(string url, byte[] expected, string output, IProgress<int>? progress, CancellationToken token)
+    {
         string part = output + "." + Convert.ToHexString(expected) + ".part";
         try
         {
@@ -137,7 +145,7 @@ public sealed class UpdateClient(HttpClient http)
                     file.Position = file.Length;
                     try
                     {
-                        await Transfer(release.Url(release.Asset(portable)), file, MaxPayload, progress, token).ConfigureAwait(false);
+                        await Transfer(url, file, MaxPayload, progress, token).ConfigureAwait(false);
                         break;
                     }
                     catch (Exception e) when (retry < 3 && !token.IsCancellationRequested &&
