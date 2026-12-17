@@ -113,9 +113,9 @@ internal static class Program
             combatClock.Observe(InputPath.CombatMotion, 4);
         }
         await endurance.Save(device.Serial, Console.WriteLine, journalStore);
-        var saved = journalStore.Read(device.Serial, "long.example").Single();
-        if (saved.Combat is not { Count: 600, P99: 4 } || saved.Endurance is not { StartC: 35, EndC: 40 } ||
-            !saved.Summary().Contains("120 mẫu đầu")) throw new Exception("Long combat history");
+        var savedCombat = journalStore.Read(device.Serial, "long.example").Single();
+        if (savedCombat.Combat is not { Count: 600, P99: 4 } || savedCombat.Endurance is not { StartC: 35, EndC: 40 } ||
+            !savedCombat.Summary().Contains("120 mẫu đầu")) throw new Exception("Long combat history");
         Console.WriteLine("PASS · 600 simulated samples with independent combat timing and temperature");
         bool integrated = Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1";
         var prefs = new Preferences { Options = new() { Audio = false, Integrated = integrated, VideoBuffer = 8 } };
