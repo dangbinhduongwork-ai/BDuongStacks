@@ -42,6 +42,33 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
         }
     }
 
+    // Only the tested pair may opt in. A codec comparison cannot tell us how
+    // the other decoder would handle that codec.
+    [JsonIgnore]
+    public bool CanSwitchDecoder
+    {
+        get
+        {
+            if (Decode?.Video is not { PhysicalUsb: true } trial || RunId == Guid.Empty ||
+                trial.RunId != RunId || !PerformanceStudy.Cool(Decode.BatteryC) ||
+                !PerformanceStudy.Cool(EndC) || !Stable(trial)) return false;
+            var reference = Baseline;
+            if (!reference.PhysicalUsb || reference.RunId != RunId || !Stable(reference) ||
+                reference.Model != trial.Model || reference.Cap != trial.Cap || reference.Texture != trial.Texture ||
+                reference.Codec != trial.Codec || Math.Abs(reference.Seconds - trial.Seconds) > 2 ||
+                Math.Abs(reference.Samples - trial.Samples) > 2 || reference.P10Fps == null) return false;
+            var gpu = Tested.Hardware ? reference : trial;
+            var cpu = Tested.Hardware ? trial : reference;
+            if (!string.Equals(gpu.Decoder, "d3d11va", StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(cpu.Decoder, "software", StringComparison.OrdinalIgnoreCase)) return false;
+            static double Loss(Benchmark row) => row.Skipped / (row.MeanFps!.Value * row.Samples + row.Skipped);
+            if (Loss(trial) > Loss(reference) + .001 || trial.MeanFps < reference.MeanFps - 1 || trial.P10Fps < reference.P10Fps) return false;
+            bool cpuGain = reference.Pc is { Samples: >= 5 } a && trial.Pc is { Samples: >= 5 } b &&
+                a.Cpu >= b.Cpu + 5 && b.Gpu is >= 0 and < 90;
+            return trial.P10Fps >= reference.P10Fps + 4 || Loss(trial) + .01 < Loss(reference) || cpuGain;
+        }
+    }
+
     public bool Matches(Phone p)
     {
         if (Device == null || Tested == null || p.Width <= 0 || p.Height <= 0 ||
@@ -67,6 +94,7 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
         if (EndC > 0) result += $" · pin {Device.BatteryC:0.#} → {EndC:0.#} °C";
         result += "\n" + string.Join("\n", new[] { Row(b) }.Concat(rows));
         if (Decode != null) result += "\n" + Decode.Compare(b, Tested.Hardware);
+        if (CanSwitchDecoder) result += "\nCó thể thử " + (Tested.Hardware ? "CPU" : "GPU") + " ở cùng cấu hình đã đo.";
         if (b.Transport!.P95 - b.Transport.Median > 5)
             result += "\nKhứ hồi ADB dao động trên 5 ms giữa trung vị và p95. Thử đo lại qua cổng USB trực tiếp.";
         return result;
@@ -76,7 +104,8 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
     {
         var mode = prior?.Mode ?? (knownApp ? TuneMode.Auto : TuneMode.Off);
         bool same = prior?.UseCodec == true && prior.Report.Best?.Codec == Best?.Codec && Best != null;
-        return new(this, mode, same);
+        bool decoder = !same && prior?.UseDecoder == true && prior.Report.Tested == Tested && prior.Report.CanSwitchDecoder && CanSwitchDecoder;
+        return new(this, mode, same, decoder);
     }
 
     public Suggestion? Suggest(TuneMode mode, bool switchCodec)
@@ -99,16 +128,21 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
     }
 }
 
-public record TuningProfile(TuneReport Report, TuneMode Mode, bool UseCodec = false)
+public record TuningProfile(TuneReport Report, TuneMode Mode, bool UseCodec = false, bool UseDecoder = false)
 {
     public Options Apply(Phone phone, Options current)
     {
         if (Mode == TuneMode.Off || current.Record || !Report.Matches(phone) ||
             current.Codec != Report.Tested.Codec || current.Hardware != Report.Tested.Hardware ||
             Report.Suggest(Mode, UseCodec) is not { } proposal) return current;
+        var preview = Plan.Pick(phone, current with { Suggestion = proposal });
+        bool changeDecoder = UseDecoder && !UseCodec && Mode == TuneMode.Auto && Report.CanSwitchDecoder &&
+            preview.Fps == Report.Baseline.Cap && preview.Size == Report.Tested.Size && preview.Mbps == Report.Tested.Mbps &&
+            preview.Codec == Report.Baseline.Codec && PerformanceStudy.Cool(phone.BatteryC);
         return current with
         {
             Suggestion = proposal,
+            Hardware = changeDecoder ? !current.Hardware : current.Hardware,
             Codec = UseCodec && Report.Best is { } winner ? winner.Codec : current.Codec
         };
     }

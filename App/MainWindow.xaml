@@ -241,6 +241,7 @@
               <WrapPanel>
                 <ComboBox Name="TunePicker" Width="188" Margin="0,0,12,4" SelectionChanged="TuneChanged"/>
                 <CheckBox Name="TuneCodec" VerticalAlignment="Center" Click="TuneChanged" Margin="0,0,12,4"/>
+                <CheckBox Name="TuneDecode" VerticalAlignment="Center" Click="TuneChanged" Margin="0,0,12,4" ToolTip="Dùng trong Auto với cùng trần, kích thước, bitrate và codec đã đo."/>
                 <Button Name="SaveGameTune" Content="Lưu cho ứng dụng" Click="SaveAdvice" Margin="0,0,8,4" Padding="14,8" Background="{StaticResource MintGlass}"/>
                 <Button Name="SavePhoneTune" Content="Mặc định cho máy" Click="SaveAdvice" Padding="14,8" Margin="0,0,0,4"/>
               </WrapPanel>

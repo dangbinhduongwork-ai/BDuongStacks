@@ -28,6 +28,9 @@ public partial class MainWindow
         TuneCodec.Visibility = best != null && best.Codec != profile.Report.Tested.Codec ? Visibility.Visible : Visibility.Collapsed;
         TuneCodec.Content = "Dùng " + best?.Codec.ToUpperInvariant() + " theo gợi ý";
         TuneCodec.IsChecked = TuneCodec.Visibility == Visibility.Visible && profile.UseCodec;
+        TuneDecode.Visibility = profile.Report.CanSwitchDecoder ? Visibility.Visible : Visibility.Collapsed;
+        TuneDecode.Content = profile.Report.Tested.Hardware ? "Thử giải mã CPU" : "Thử giải mã GPU";
+        TuneDecode.IsChecked = TuneDecode.Visibility == Visibility.Visible && profile.UseDecoder;
         TunePicker.SelectedIndex = (int)profile.Mode;
         PreviewTuning();
     }
@@ -55,7 +58,13 @@ public partial class MainWindow
     TuningProfile? PreviewTuning()
     {
         if (displayedTuning == null || TunePicker.SelectedIndex < 0 || phone == null) return null;
-        var profile = displayedTuning with { Mode = (TuneMode)TunePicker.SelectedIndex, UseCodec = TuneCodec.IsChecked == true };
+        TuneDecode.IsEnabled = TuneCodec.IsChecked != true && TunePicker.SelectedIndex == (int)TuneMode.Auto;
+        var profile = displayedTuning with
+        {
+            Mode = (TuneMode)TunePicker.SelectedIndex,
+            UseCodec = TuneCodec.IsChecked == true,
+            UseDecoder = TuneDecode.IsEnabled && TuneDecode.Visibility == Visibility.Visible && TuneDecode.IsChecked == true
+        };
         var candidate = profile.Apply(phone, prefs.Options);
         bool off = profile.Mode == TuneMode.Off;
         bool enabled = off || candidate.Suggestion != null;
@@ -70,6 +79,12 @@ public partial class MainWindow
             prefs.Options.Record || prefs.Options.Codec != profile.Report.Tested.Codec || prefs.Options.Hardware != profile.Report.Tested.Hardware ?
                 "Đang ghi hình hoặc đã đổi codec, giải mã. Tắt ghi hình hoặc đo lại theo thiết lập mới." :
                 "Chưa đủ dữ liệu ổn định. Có thể thử Máy yếu hoặc giữ Hình và tiếng.";
+        if (profile.UseDecoder)
+        {
+            bool changed = candidate.Hardware != prefs.Options.Hardware;
+            TunePreview.Text += changed ? (candidate.Hardware ? " · GPU tự chọn" : " · CPU") :
+                " · Giữ bộ giải mã cũ vì điều kiện đã thay đổi.";
+        }
         return enabled ? profile : null;
     }
 
@@ -86,6 +101,19 @@ public partial class MainWindow
         var report = new TuneReport(DateTimeOffset.UtcNow, phone, Plan.Pick(phone, prefs.Options),
             [new(video, 36)], [new("h265", hevc, 37), new("av1", null, 38)])
         { EndC = 38 };
+        var token = Guid.NewGuid();
+        var trial = video with { RunId = token, PhysicalUsb = true };
+        var pair = report with
+        {
+            RunId = token,
+            Alternatives = [],
+            Levels = [new(trial, 36)],
+            Decode = new(trial with { Decoder = "software", P10Fps = 112 }, 37)
+        };
+        PresentTuning("demo.example", new(pair, TuneMode.Auto));
+        TuneDecode.IsChecked = true;
+        if (TuneDecode.Visibility != Visibility.Visible || PreviewTuning()?.UseDecoder != true || !TunePreview.Text.Contains("CPU"))
+            throw new InvalidOperationException("Decoder opt-in preview");
         PresentTuning("demo.example", new(report, TuneMode.Auto));
         if (!SaveGameTune.IsEnabled || !TuneDetails.Text.Contains("AV1") || TuneCodec.Visibility != Visibility.Visible)
             throw new InvalidOperationException("Missing scoped codec comparison");
