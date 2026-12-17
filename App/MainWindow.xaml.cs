@@ -66,6 +66,7 @@ public partial class MainWindow : Window
         LoadProfile("default");
         Empty();
         LoadMeasurements();
+        ListenForDeviceChanges();
         Loaded += async (_, _) => { if (!smoke) { await RefreshList(true); if (!closing) timer.Start(); } };
         timer.Tick += async (_, _) => await RefreshList(false);
         Closing += (_, e) =>

@@ -3,6 +3,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace BDuongStacks;
 
@@ -14,6 +16,33 @@ public partial class MainWindow
     string? selectedSerial;
     bool recovered;
     bool CanDiscover => !closing && session == null && measurement == null && updating == null;
+
+    void ListenForDeviceChanges()
+    {
+        if (smoke) return;
+        // Collapse composite USB arrivals into one scan. Do not read the notification payload.
+        var debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
+        debounce.Tick += async (_, _) =>
+        {
+            debounce.Stop();
+            await RefreshList(false);
+        };
+        nint OnChange(nint hwnd, int message, nint code, nint data, ref bool handled)
+        {
+            const int DeviceChange = 0x219, NodesChanged = 7, Arrived = 0x8000, Removed = 0x8004;
+            if (message == DeviceChange && code is NodesChanged or Arrived or Removed && CanDiscover)
+            {
+                debounce.Stop();
+                debounce.Start();
+            }
+            return 0;
+        }
+        SourceInitialized += (_, _) =>
+        {
+            if (PresentationSource.FromVisual(this) is HwndSource source) source.AddHook(OnChange);
+        };
+        Closing += (_, _) => debounce.Stop();
+    }
 
     async void Scan(object sender, RoutedEventArgs e) => await RefreshList(true, repair: true);
 
@@ -37,7 +66,7 @@ public partial class MainWindow
             if (active != device)
             {
                 connectionRetry.ResetProbe();
-                recovered = false;
+                if (active?.Serial != device?.Serial) recovered = false;
             }
             recovered |= scan.Retried;
             if (changed || force)
@@ -63,7 +92,8 @@ public partial class MainWindow
                 }
                 if (active?.Online != true)
                 {
-                    ShowConnection(ConnectionPolicy.Diagnose(active, windowsUsb, false));
+                    var issue = ConnectionPolicy.Diagnose(active, windowsUsb, false);
+                    if (changed || prior != windowsUsb || connection.Issue != issue || scan.Retried) ShowConnection(issue);
                     return;
                 }
                 if (!connectionRetry.CanProbe(Environment.TickCount64)) return;
@@ -73,6 +103,12 @@ public partial class MainWindow
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
+            if (!CanDiscover) return;
+            if (ex is FileNotFoundException or TimeoutException or IOException or System.ComponentModel.Win32Exception)
+            {
+                try { windowsUsb = await ConnectionScan.Inventory(life.Token); }
+                catch (OperationCanceledException) { return; }
+            }
             if (!CanDiscover) return;
             probe?.Cancel();
             list = [];
