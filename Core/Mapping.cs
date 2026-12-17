@@ -159,6 +159,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void ReleaseForLookToggle() => Release(Match("WASD", 0) != null);
     void Release(bool keepPad)
     {
+        ResetTransitions(keepPad);
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
         if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
         if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
@@ -171,6 +172,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
+        if (name == "Mouse2") StartAds(down);
         if (down && motions.TryGetValue(name, out var running) && running.Node.Macro != null)
         {
             Up(name);
@@ -203,6 +205,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             // Keep one contact at the center while opposite keys cancel each other.
             if (layout.KeepPadCenter && dx == 0 && dy == 0 && (Held(layout.Pad[0]) != 0 || Held(layout.Pad[1]) != 0))
             {
+                steering = false;
                 if (active.ContainsKey(stick.Key)) Move(stick.Key, stick.X, stick.Y);
             }
             else Steer(stick, dx, dy);
@@ -254,15 +257,23 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     void Steer(Binding stick, double dx, double dy)
     {
         double length = Math.Sqrt(dx * dx + dy * dy);
+        if (stick.Key == "WASD") steering = false;
         if (length <= layout.Deadzone) { Up(stick.Key); return; }
-        if (!active.ContainsKey(stick.Key))
+        bool heldStick = active.TryGetValue(stick.Key, out var origin);
+        if (!heldStick)
         {
             if (!HasSlots(stick.Key, 1)) return;
             Move(stick.Key, stick.X, stick.Y);
         }
         var radius = stick.Key == "WASD" ? layout.Radius * (pressed.Contains(layout.Fps.WalkKey) ? layout.Fps.WalkScale : 1) : stick.Distance;
         double scale = Math.Min(1, (length - layout.Deadzone) / (1 - layout.Deadzone)) * radius / length;
-        Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
+        double x = stick.X + dx * scale / Aspect, y = stick.Y + dy * scale;
+        if (heldStick && stick.Key == "WASD" && layout.Fps.SteeringMs > 0)
+        {
+            StartSteering(origin, x, y);
+            return;
+        }
+        Move(stick.Key, x, y);
     }
 
     public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32)

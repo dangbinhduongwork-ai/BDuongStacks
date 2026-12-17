@@ -13,7 +13,7 @@ public sealed partial class TouchEngine
     readonly Dictionary<string, Motion> motions = [];
     // Snapshot before iterating because completed gestures remove their own entry.
     readonly List<Motion> frameMotions = new(10);
-    public bool Moving => motions.Count > 0 || pointTimers.Exists(static p => p.State != Phase.Release);
+    public bool Moving => steering || motions.Count > 0 || pointTimers.Exists(static p => p.State != Phase.Release);
 
     void Begin(Binding node)
     {
@@ -76,6 +76,7 @@ public sealed partial class TouchEngine
     public void Advance(double ms)
     {
         if (!double.IsFinite(ms) || ms <= 0) return;
+        AdvanceSteering(ms);
         AdvancePoints(ms);
         frameMotions.Clear();
         frameMotions.AddRange(motions.Values);

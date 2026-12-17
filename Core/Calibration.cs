@@ -4,14 +4,14 @@ namespace BDuong;
 
 // Only camera controls are exchanged. Neither key bindings nor scripts are stored in a slot.
 public sealed record MousePreset(Aim Aim, double X, double Y, double Right, double One, double Two,
-    MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth, bool LearnWorker = false)
+    MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth, bool LearnWorker = false, int AdsMs = 0)
 {
     public static MousePreset From(Layout map) => new(map.Aim, map.SensitivityX, map.SensitivityY,
-        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker);
+        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker, map.Fps.AdsMs);
 
     public bool Valid() => Aim?.Valid() == true && X is >= .1 and <= 5 && Y is >= .1 and <= 5 &&
         Right is >= .1 and <= 3 && One is >= .1 and <= 3 && Two is >= .1 and <= 3 &&
-        Enum.IsDefined(Feel) && FpsControls.Rates.Contains(Rate) && Smooth is >= 0 and <= .5;
+        AdsMs is >= 0 and <= 250 && Enum.IsDefined(Feel) && FpsControls.Rates.Contains(Rate) && Smooth is >= 0 and <= .5;
 
     public void Apply(Layout map)
     {
@@ -25,6 +25,7 @@ public sealed record MousePreset(Aim Aim, double X, double Y, double Right, doub
         map.Fps = map.Fps with
         {
             RightScale = Right,
+            AdsMs = AdsMs,
             Layer1 = One,
             Layer2 = Two,
             Feel = Feel,
