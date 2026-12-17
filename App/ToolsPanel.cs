@@ -222,7 +222,9 @@ internal sealed partial class ToolsPanel : Border
         options.Children.Add(settings);
         Flag("Căn lưới khi kéo", target.Map.Fps.Snap, on => target.Map.Fps = target.Map.Fps with { Snap = on });
         Explain("Shift + bấm để chọn nhiều nút. Ctrl+C / Ctrl+V sao chép và dán. Ctrl+Z / Ctrl+Y hoàn tác và làm lại.");
-        int near = target.Map.Nodes.Count(n => !n.Disabled && target.Map.Near(n));
+        if (target.Map.Nodes.Exists(target.Map.SharesFire))
+            Explain("Nhiều phím cùng giữ nút bắn. Chỉ nhả điểm bắn khi thả phím cuối cùng.");
+        int near = target.Map.Nodes.Count(n => !n.Disabled && !target.Map.SharesFire(n) && target.Map.Near(n));
         if (near > 0) Explain($"{near} nút gần trùng vị trí. Kiểm tra trước khi lưu.");
         if (target.Map.Items.Count > 0)
             Flag("Tên chức năng từ CFG", target.Map.Guidance, v => target.Map.Guidance = v);
