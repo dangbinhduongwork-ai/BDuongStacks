@@ -24,6 +24,16 @@ internal sealed partial class ToolsPanel
 
     void MouseSettings(Layout map)
     {
+        var fps = ButtonOf("Thiết lập WASD + bắn + lia");
+        fps.ToolTip = "Competitive · ưu tiên hướng mới · đổi hướng tức thì · tự khóa khi giữ nút bắn RMB · nhịp Auto trên luồng riêng";
+        fps.Click += (_, _) =>
+        {
+            map.Fps = map.Fps.ForShooter();
+            target.Change(); Details(); target.FocusBoard();
+        };
+        options.Children.Add(fps);
+        Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
+        Explain("Cần Nút bắn gán chuột phải. Khi chiếu, nhả nút sẽ trả con trỏ. Bấm F1 khi giữ để tiếp tục lia.");
         var preset = new ComboBox
         {
             ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu", "Adaptive · Thích ứng" },

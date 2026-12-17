@@ -481,6 +481,8 @@ internal sealed partial class ToolsPanel : Border
                     target.Replace(target.Selected! with { Fire = on });
                     Details();
                 });
+            if (n.Fire && n.Key == "Mouse2")
+                Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
             if (n.Fire) Explain(!map.Has("Look") ? "Thêm Ngắm & lia để vuốt khi bắn." :
                 "Giữ điểm bắn cố định. Rê chuột để vuốt bằng ngón khác. F1 giữ chế độ lia sau khi nhả. Chuột phải dùng độ nhạy lia thường.");
             if (n.Tool == "Tap" && !n.Fire && !n.Pulse && !n.Disabled) PointTiming(n);

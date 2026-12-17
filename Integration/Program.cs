@@ -498,6 +498,34 @@ internal static class Program
             surface.ReleaseMouseCapture();
             if (surface.Playing || surface.Engine.NeedsPointer) throw new Exception("Fire retained after capture loss");
             Console.WriteLine("PASS · RMB fire with diagonal WASD, free and F1 camera, typing and capture loss");
+            shots.Fps = shots.Fps.ForShooter();
+            shots.PlaceTouch("Mouse1", .85, .84);
+            surface.Load(Layout.Read(shots.Export()), false);
+            await FocusPlayback();
+            Route(Key.W, true); Route(Key.D, true);
+            MouseEdge(MouseButton.Right, true);
+            if (!surface.FireLocked || !surface.Locked || !overlay.DedicatedReceiver || surface.Engine.NeedsPointer)
+                throw new Exception("Temporary lock did not enter raw mode");
+            lock (surface.InputGate)
+            {
+                overlay.RelativeMotion(-180, 20);
+                MouseEdge(MouseButton.Left, true);
+                if (surface.Engine.Count != 4) throw new Exception("Both triggers should share one finger");
+                overlay.RelativeMotion(120, -80);
+                MouseEdge(MouseButton.Left, false);
+                if (surface.Engine.Count != 3) throw new Exception("Left up interrupted fire");
+                MouseEdge(MouseButton.Right, false);
+            }
+            if (surface.Engine.Count != 1 || surface.Locked || overlay.DedicatedReceiver) throw new Exception("RMB left temporary lock active");
+            MouseEdge(MouseButton.Right, true); Route(Key.F1, true); MouseEdge(MouseButton.Right, false);
+            if (!surface.Locked || surface.FireLocked) throw new Exception("F1 promotion failed");
+            Route(Key.F1, true);
+            MouseEdge(MouseButton.Right, true); Route(Key.LeftCtrl, true); Route(Key.LeftCtrl, false);
+            if (surface.Locked || surface.Suspended || surface.Engine.Count != 2) throw new Exception("Ctrl recaptured temporary lock");
+            MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
+            MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
+            if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
+            Console.WriteLine("PASS · temporary RMB lock, shared shot, F1 promotion, Ctrl and capture loss");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);

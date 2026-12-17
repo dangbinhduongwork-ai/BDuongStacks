@@ -25,6 +25,7 @@ internal sealed partial class Surface : Canvas
     void LiftDirect() { lock (InputGate) Engine.Up("direct"); }
     internal TurnSummary? LastTurn { get; set; }
     internal bool Locked { get; private set; }
+    internal bool FireLocked { get; private set; }
     internal bool Labels = true;
     internal bool FpsGame { get; set; }
     internal bool ShowLabels => Labels && Map.ShowKeys && Map.Visibility > 0 && !(FpsGame && Locked);
@@ -155,7 +156,7 @@ internal sealed partial class Surface : Canvas
             pointer = null;
             LiftDirect();
             // Capture can be lost without a real mouse-up. Never trigger a release action.
-            if (!Editing && !Locked && held.Any(k => k.StartsWith("Mouse", StringComparison.Ordinal)))
+            if (!Editing && (!Locked || FireLocked) && held.Any(k => k.StartsWith("Mouse", StringComparison.Ordinal)))
                 Release();
         };
     }
@@ -214,6 +215,7 @@ internal sealed partial class Surface : Canvas
         StopAnimation();
         lock (InputGate)
         {
+            FireLocked = false;
             if (Locked) { Locked = false; LockChanged?.Invoke(); }
             Engine.Release();
         }
@@ -226,6 +228,7 @@ internal sealed partial class Surface : Canvas
     }
     void ToggleLocked()
     {
+        if (FireLocked) { FireLocked = false; Note?.Invoke("F1 giữ chế độ lia sau khi thả chuột."); return; }
         if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
         if (!Locked && !Engine.CameraArea.Usable) { Note?.Invoke("Vùng lia trùng cần hoặc nút bắn. Vẽ lại ở khoảng trống trong Ngắm & lia."); return; }
@@ -382,7 +385,19 @@ internal sealed partial class Surface : Canvas
             }
             Handle(key, true);
             if (!Locked && !Suspended && held.Contains(key) && ActualWidth > 0 && ActualHeight > 0)
-                Engine.BeginFireDrag(key, pos.X / ActualWidth, pos.Y / ActualHeight);
+            {
+                if (key == "Mouse2" && !Preview && !direct && Map.Fps.FireLock && LockChanged != null &&
+                    Engine.HoldingFire(key) && Engine.CameraArea.Usable)
+                {
+                    lock (InputGate)
+                    {
+                        pointer = null;
+                        FireLocked = Locked = true;
+                        LockChanged.Invoke();
+                    }
+                }
+                else Engine.BeginFireDrag(key, pos.X / ActualWidth, pos.Y / ActualHeight);
+            }
         }
         else if (CaptureMouse())
         {
@@ -420,10 +435,25 @@ internal sealed partial class Surface : Canvas
         {
             if (InputActive?.Invoke() == false) { Release(); return; }
             FlushPointer();
-            Handle(MouseName(e.ChangedButton), false);
+            if (FireLocked && e.ChangedButton == MouseButton.Right)
+            {
+                lock (InputGate)
+                {
+                    // CommitKey drains the last pending deltas before releasing the shot.
+                    Handle("Mouse2", false);
+                    if (FireLocked)
+                    {
+                        Engine.Up("Look");
+                        Locked = false;
+                        LockChanged?.Invoke();
+                        FireLocked = false;
+                    }
+                }
+            }
+            else Handle(MouseName(e.ChangedButton), false);
             if (e.ChangedButton == MouseButton.Left) { direct = false; LiftDirect(); }
         }
-        if (IsMouseCaptured && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
+        if (IsMouseCaptured && !FireLocked && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {

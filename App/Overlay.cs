@@ -25,6 +25,9 @@ internal partial class Overlay : Window
     [DllImport("user32")] static extern bool RegisterRawInputDevices(RawDevice[] devices, uint count, int size);
     [DllImport("user32")] static extern uint GetRawInputData(nint raw, uint command, byte[] data, ref uint size, uint header);
     [DllImport("user32")] static extern bool ClipCursor(ref RectI bounds);
+    [DllImport("user32")] static extern bool GetCursorPos(out XY point);
+    [DllImport("user32")] static extern bool SetCursorPos(int x, int y);
+    XY? fireCursor;
     [DllImport("user32", EntryPoint = "ClipCursor")] static extern bool Unclip(nint empty);
     [DllImport("user32")] static extern int GetWindowLongW(nint hwnd, int index);
     [DllImport("user32")] static extern int SetWindowLongW(nint hwnd, int index, int value);
@@ -78,7 +81,7 @@ internal partial class Overlay : Window
     }
     void ToggleFocused()
     {
-        if (surface.Locked && !surface.Suspended && HasInputFocus && turn != null && setup != null)
+        if (surface.Locked && !surface.FireLocked && !surface.Suspended && HasInputFocus && turn != null && setup != null)
         {
             // On manual unlock only, account for unapplied movement before lifting.
             if (motionStart != 0 || frames.HasTail)
@@ -296,9 +299,16 @@ internal partial class Overlay : Window
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
         if (clipped) { Unclip(0); clipped = false; }
-        if (!on) RegisterMouse(0);
+        if (!on)
+        {
+            RegisterMouse(0);
+            if (fireCursor is { } saved && surface.FireLocked && HasInputFocus)
+                SetCursorPos(saved.X, saved.Y);
+            fireCursor = null;
+        }
         if (on)
         {
+            fireCursor = surface.FireLocked && GetCursorPos(out var origin) ? origin : null;
             var config = surface.Map.Fps;
             int rate = config.ResolveHz(videoRate);
             var current = MouseSetup.From(surface.Map);
@@ -322,8 +332,7 @@ internal partial class Overlay : Window
             }
             if ((rawPump != null || RegisterMouse(handle)) && Confine())
             {
-                surface.LastTurn = null;
-                turn = new();
+                if (!surface.FireLocked) { surface.LastTurn = null; turn = new(); }
                 modified = surface.Engine.ModifiedLook;
                 clippedAtLock = surface.Engine.ClippedSweeps;
                 if (current.Worker && rawPump == null) worker = new(frames);

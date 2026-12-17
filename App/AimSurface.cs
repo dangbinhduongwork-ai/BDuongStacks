@@ -21,6 +21,12 @@ internal sealed partial class Surface
         if (down)
         {
             if (!IsKeyboardFocused || !(Locked || Suspended) || !Map.Aim.Suspend || Map.Uses(key.ToString())) return false;
+            if (FireLocked)
+            {
+                // Ctrl ends the temporary lock. Releasing Ctrl must not silently re-lock the cursor.
+                Engine.Up("Look"); Locked = false; LockChanged?.Invoke(); FireLocked = false;
+                return true;
+            }
             suspending.Add(key);
             if (Locked)
             {
