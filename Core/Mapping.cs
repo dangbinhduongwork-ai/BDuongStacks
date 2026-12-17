@@ -292,8 +292,9 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
-        double left = a.UseZone ? a.Left : 0, right = a.UseZone ? a.Right : 1;
-        double top = a.UseZone ? a.Top : 0, bottom = a.UseZone ? a.Bottom : 1;
+        var area = LookArea.For(a, anchor, Match("WASD", 0), layout.Radius, Aspect);
+        if (!area.Usable) { Up("Look"); return; }
+        var (left, top, right, bottom) = area;
         // Timed mouse input can cross more than eight narrow zones in one tick.
         // Bound pathological deltas without clipping each axis independently.
         double spans = Math.Max(Math.Abs(dx) / (right - left), Math.Abs(dy) / (bottom - top));
@@ -311,12 +312,13 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         for (int i = 0; i < steps; i++)
         {
             if (!active.TryGetValue("Look", out var p) ||
-                (a.UseZone ? !a.Contains(p.X + dx / steps, p.Y + dy / steps) :
-                    p.X + dx / steps is < 0 or > 1 || p.Y + dy / steps is < 0 or > 1))
+                !area.Contains(p.X, p.Y) || !area.Contains(p.X + dx / steps, p.Y + dy / steps))
             {
                 Up("Look");
                 double startX = a.UseZone ? a.OriginX : anchor.X;
                 double startY = a.UseZone ? a.OriginY : anchor.Y;
+                if (startX < left || startX > right) startX = (left + right) * .5;
+                if (startY < top || startY > bottom) startY = (top + bottom) * .5;
                 // Only shift an axis that would run out of space again in this same batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
                 if (startX + remainingX < left || startX + remainingX > right)
@@ -327,7 +329,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 if (!active.TryGetValue("Look", out p)) return;
             }
             double x = p.X + dx / steps, y = p.Y + dy / steps;
-            Move("Look", a.UseZone ? Math.Clamp(x, a.Left, a.Right) : x, a.UseZone ? Math.Clamp(y, a.Top, a.Bottom) : y);
+            Move("Look", Math.Clamp(x, left, right), Math.Clamp(y, top, bottom));
         }
     }
 }

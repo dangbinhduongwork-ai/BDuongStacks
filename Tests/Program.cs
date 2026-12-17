@@ -1489,6 +1489,7 @@ Check(separated210.LongestRun == 1 && separated210.MaxExcessMs == 52, "frame ord
 Check(observed18.Finish() == null && presented18?.Slow != null && LateIntervals.Measure([8, 12, 8], 8).LongestRun == 0, "do not count jitter within threshold");
 ConnectionChecks.Run(Check);
 FocusChecks.Run(Check);
+LookAreaChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);
 FpsVideoChecks.Run(Check, phone, comparison);

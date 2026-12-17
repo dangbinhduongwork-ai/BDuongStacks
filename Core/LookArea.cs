@@ -1,0 +1,53 @@
+namespace BDuong;
+
+// One convex region for DOWN, every MOVE and the next anchor after a long sweep.
+// Keeping only the endpoints outside the stick would still allow a swipe through it.
+public readonly record struct LookArea(double Left, double Top, double Right, double Bottom)
+{
+    public bool Usable => Right - Left >= .01 && Bottom - Top >= .01;
+    public bool Contains(double x, double y) => x >= Left && x <= Right && y >= Top && y <= Bottom;
+
+    internal static LookArea For(Aim aim, Binding anchor, Binding? pad, double radius, double aspect)
+    {
+        var area = aim.UseZone ? new LookArea(aim.Left, aim.Top, aim.Right, aim.Bottom) : new LookArea(0, 0, 1, 1);
+        if (pad == null) return area;
+        double x = aim.UseZone ? aim.OriginX : anchor.X, y = aim.UseZone ? aim.OriginY : anchor.Y;
+        // Some games accept a floating stick anywhere on its side, even before WASD goes down.
+        // Preserve deliberately narrow regions away from the pad.
+        if (area.Left < .5 && area.Right > .5)
+        {
+            if (pad.X < .5 && x >= .5 && area.Right >= .55) area = area with { Left = .502 };
+            if (pad.X > .5 && x < .5 && area.Left <= .45) area = area with { Right = .498 };
+        }
+        return area.Exclude(pad.X, pad.Y, radius + .02, aspect, x, y);
+    }
+
+    internal LookArea Exclude(double x, double y, double radius, double aspect, double startX, double startY)
+    {
+        double rx = radius / aspect;
+        if (x + rx <= Left || x - rx >= Right || y + radius <= Top || y - radius >= Bottom) return this;
+        // Prefer a slice that keeps the original origin. If it overlaps the pad, move
+        // to the largest usable slice. A zone entirely inside the pad stays inactive.
+        LookArea best = default;
+        double score = 0;
+        void Try(LookArea candidate)
+        {
+            if (!candidate.Usable) return;
+            double value = (candidate.Right - candidate.Left) * (candidate.Bottom - candidate.Top);
+            if (candidate.Contains(startX, startY)) value += 1;
+            if (value > score) { best = candidate; score = value; }
+        }
+        Try(this with { Left = x + rx });
+        Try(this with { Right = x - rx });
+        Try(this with { Top = y + radius });
+        Try(this with { Bottom = y - radius });
+        return best;
+    }
+}
+
+public sealed partial class TouchEngine
+{
+    public LookArea CameraArea => Match("Look", 0) is { } anchor
+        ? LookArea.For(layout.Aim, anchor, Match("WASD", 0), layout.Radius, Aspect)
+        : default;
+}
