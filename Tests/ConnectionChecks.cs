@@ -1,0 +1,55 @@
+using BDuong;
+
+static class ConnectionChecks
+{
+    internal static void Run(Action<bool, string> check)
+    {
+        const string id = @"USB\VID_04E8&PID_1234&MI_03";
+        const string compatible = @"USB\Class_ff&SubClass_42&Prot_01";
+        var empty = new UsbEvidence();
+        LinkIssue Identify(UsbEvidence evidence) => ConnectionPolicy.Diagnose(null, evidence, false);
+        var media = empty.Include(id, "USB\\MS_COMP_MTP", "WPD", "WUDFWpdMtp", 28);
+        check(Identify(media) == LinkIssue.MediaOnly && media.Brand == PhoneBrand.Samsung, "MTP error alone does not prove missing ADB driver");
+        check(Identify(empty.Include(id, "printer", "USB", "WinUSB", 28)) == LinkIssue.NoUsb, "unrelated USB error ignored");
+        check(Identify(empty.Include(@"USB\VID_05AC", "MTP", "WPD", "", 0)) == LinkIssue.NoUsb, "ignore Apple WPD");
+        check(Identify(UsbEvidence.Unknown) == LinkIssue.UsbUnknown, "inventory failure distinct from absent phone");
+        foreach (var (code, issue) in new[] { (0, LinkIssue.UsbNoAdb), (28, LinkIssue.DriverMissing),
+            (22, LinkIssue.DriverDisabled), (10, LinkIssue.DriverFault) })
+            check(Identify(media.Include(id, "first\0" + compatible, "", "", code)) == issue, "ADB class and problem " + code);
+        check(media.Include(@"USB\VID_2717", compatible, "", "", 0).Brand == PhoneBrand.Generic, "avoid guessing across brands");
+        foreach (var brand in Enum.GetValues<PhoneBrand>())
+            check(ConnectionPolicy.BrandSteps(brand).Contains("7 lần"), "brand steps " + brand);
+
+        var usb = new Device("sensitive-id", "private name", "device");
+        var wifi = new Device("10.0.0.5:5555", "private name", "device");
+        var emu = new Device("emulator-5554", "test", "device");
+        var denied = usb with { State = "unauthorized" };
+        var offline = usb with { State = "offline" };
+        var mdns = new Device("adb-xxx._adb-tls-connect._tcp", "private name", "device");
+        check(ConnectionPolicy.Select([emu, wifi, usb], null, emu) == usb, "USB outranks virtual and network rows");
+        check(ConnectionPolicy.Select([emu, denied], null, emu) == denied, "show real phone permission before emulator");
+        check(ConnectionPolicy.Select([wifi, usb], wifi.Serial, usb) == wifi, "manual choice wins");
+        check(ConnectionPolicy.Select([usb], wifi.Serial, wifi) == usb, "unplug removes stale selection");
+        check(ConnectionPolicy.Select([mdns, usb], null, mdns) == usb, "mDNS is not USB");
+        check(ConnectionPolicy.Diagnose(denied, media, false) == LinkIssue.Permission, "permission is not driver failure");
+        check(ConnectionPolicy.Diagnose(offline, media, false) == LinkIssue.Offline, "offline priority");
+        check(ConnectionPolicy.Diagnose(usb, media, true) == LinkIssue.Ready, "ready wins");
+        check(ConnectionPolicy.Diagnose(usb with { State = "recovery" }, media, false) == LinkIssue.WrongMode, "special boot");
+        var retry = new ConnectionRetry();
+        check(!retry.Reconnect([offline], 0, false) && retry.Reconnect([offline], 4000, false), "only persistent offline");
+        check(!retry.Reconnect([offline], 4200, true) && retry.Reconnect([offline], 64000, true), "rate limit reconnect");
+        foreach (var target in new[] { wifi, emu, mdns, usb with { Serial = "????" } })
+            check(!new ConnectionRetry().Reconnect([target with { State = "offline" }], 0, true), "skip unsafe serial");
+        check(!retry.Reconnect([denied], 180000, true) && !retry.Reconnect([offline, usb], 180000, true), "never reconnect unauthorized or multiple");
+        check(retry.Failed(50) == 4 && !retry.CanProbe(4049) && retry.CanProbe(4050), "probe backoff");
+        check(retry.Failed(5000) == 8 && retry.Failed(15000) == 16 && retry.Failed(35000) == 32 && retry.Failed(80000) == 32, "bounded backoff");
+        retry.ResetProbe();
+        check(retry.CanProbe(80001) && retry.Failed(80001) == 4, "new session resets retry");
+        foreach (var issue in Enum.GetValues<LinkIssue>())
+        {
+            var text = ConnectionReport.Create(issue, media, [usb, wifi], wifi, true).Export(new(0, 21, 2));
+            check(text.Contains(issue.ToString()) && !text.Contains(wifi.Serial) && !text.Contains(usb.Model)
+                && !text.Contains(usb.Serial) && !text.Contains(id), "redacted " + issue);
+        }
+    }
+}
