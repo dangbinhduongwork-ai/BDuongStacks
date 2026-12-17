@@ -596,6 +596,12 @@ public partial class MainWindow : Window
         FpsGame.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options != priorOptions) throw new InvalidOperationException("Mode did not restore");
         if (prefs.Options.Fps != 120) throw new InvalidOperationException("FPS");
+        SmartFps.IsChecked = true;
+        SmartFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (!SmartFps.IsEnabled || !prefs.Options.SmartFps) throw new InvalidOperationException("Auto FPS opt-in");
+        SmartFps.IsChecked = false;
+        SmartFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options != priorOptions) throw new InvalidOperationException("Auto FPS opt-out");
         DockVideo.IsChecked = true;
         DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         BufferChoice.SelectedIndex = 2;

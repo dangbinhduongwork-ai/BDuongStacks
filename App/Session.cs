@@ -116,12 +116,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         try
         {
             bool fallback = false;
+            var startupHistory = choice.History;
             while (!token.IsCancellationRequested)
             {
                 next = null;
                 var mode = PlayerMode.Pick(o, !classic && !fallback && link != null && !channelBroken);
                 if (o.Integrated && !mode.Integrated && !classic) note("Chiếu cửa sổ gốc · chế độ tích hợp cần bộ phím và phiên không ghi hình.");
-                var (code, started) = await Play(plan, o, token, fallback, mode);
+                var (code, started) = await Play(plan, o, token, fallback, mode, startupHistory);
+                startupHistory = null;
                 if (token.IsCancellationRequested) break;
                 if (next != null)
                 {
@@ -191,7 +193,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         overlay?.Finish(); overlay = null;
         player?.Finish(); player = null;
     }
-    async Task<(int, bool)> Play(Plan plan, Options o, CancellationToken token, bool fallback, PlayerMode mode)
+    async Task<(int, bool)> Play(Plan plan, Options o, CancellationToken token, bool fallback, PlayerMode mode, PlayRun[]? initial)
     {
         string? path = null;
         if (o.Record)
@@ -211,9 +213,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         bool visible = false, warned = false;
         nint displayWindow = 0;
         PlayJournal? journal = null;
-        string? ratePackage = null;
-        PlayRun[] rateHistory = [];
-        int rateMonitor = 0;
+        // Prime the first lock with the history already read for this foreground app.
+        // Only the first playback attempt receives it. Re-read after any restart.
+        string? ratePackage = initial != null ? choice?.Package : null;
+        PlayRun[] rateHistory = initial ?? [];
+        int rateMonitor = initial != null ? o.MonitorHz : 0;
         string renderer = "";
         var policy = new MonitorPolicy();
         var stability = new Stability();
@@ -366,6 +370,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                                 note($"Tạo chạm → đổi màu ≈ {ms:0.#} ms · {responseTimes.Snapshot()}");
                             };
                             overlay.Display(tw, th);
+                            if (ratePackage != null && overlay.TrackPackage) overlay.ObservePackage(ratePackage);
                             player?.UpdateStats(null, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
                         }
                         readyMs = watch.ElapsedMilliseconds;
