@@ -11,6 +11,7 @@ public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker
             Pipeline = 4,
             Pad = map.Nodes.FirstOrDefault(n => n.Key == "WASD" && !n.Disabled),
             map.Radius,
+            Fire = map.Nodes.Where(n => n.Fire && !n.Disabled),
             map.Aim,
             map.SensitivityX,
             map.SensitivityY,

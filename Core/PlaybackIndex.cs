@@ -8,6 +8,7 @@ public sealed partial class TouchEngine
         internal readonly Dictionary<string, Binding[]>[] Layers = [new(), new(), new()];
         internal readonly HashSet<string> Keys = new(StringComparer.Ordinal);
         internal readonly bool MapsLeft;
+        internal readonly Binding[] Fire;
         public PlaybackIndex(Layout source)
         {
             foreach (var group in source.Nodes.Where(n => !n.Disabled).GroupBy(n => (n.Layer, n.Key)))
@@ -22,6 +23,7 @@ public sealed partial class TouchEngine
             if (source.Fps.RightScale != 1) Keys.Add("Mouse2");
             if (source.SwitchKey.Length != 0) Keys.Add(source.SwitchKey);
             MapsLeft = source.MapsFreeLeft();
+            Fire = source.Nodes.Where(n => n.Fire && !n.Disabled).ToArray();
         }
     }
     PlaybackIndex? playback;
@@ -37,6 +39,7 @@ public sealed partial class TouchEngine
     {
         get
         {
+            if (dragFire != null) return true;
             foreach (var key in pressed)
                 if (latched.TryGetValue(key, out var n) && n.Tool is "Moba" or "Skill" or "Free" or "Edge") return true;
             return false;

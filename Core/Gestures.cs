@@ -173,6 +173,12 @@ public sealed partial class TouchEngine
     // Absolute pointer movement relative to the virtual pad or skill anchor.
     public void Pointer(double x, double y)
     {
+        if (dragFire != null)
+        {
+            Look(x - dragX, y - dragY);
+            dragX = x;
+            dragY = y;
+        }
         foreach (string key in pressed)
         {
             var n = latched.GetValueOrDefault(key);

@@ -33,7 +33,7 @@ public static partial class LayoutImport
         List<Binding> expected = [];
         foreach (var n in layout.Nodes)
         {
-            if (n.Disabled || n.Layer != 0 || n.Together || n.Pulse || n.When != TapMode.Press || n.ContactMs != 0) continue;
+            if (n.Disabled || n.Fire || n.Layer != 0 || n.Together || n.Pulse || n.When != TapMode.Press || n.ContactMs != 0) continue;
             string type = n.Tool switch { "Tap" => "Tap", "WASD" => "Dpad", "Look" => "Pan", "Repeat" => "TapRepeat", _ => "" };
             if (type == "") continue;
             var c = new Dictionary<string, object>
@@ -88,6 +88,6 @@ public static partial class LayoutImport
             check.Has("WASD") && !check.Pad.SequenceEqual(layout.Pad))
             throw new InvalidDataException("Không thể kiểm tra lại ánh xạ CFG. Dùng JSON để tránh sai nút.");
         int skipped = layout.Nodes.Count - controls.Count;
-        return new(output, controls.Count, skipped, $"Xuất {controls.Count} nút, bỏ qua {skipped} nút. CFG chỉ giữ Tap, TapRepeat, Dpad và Pan cơ bản. Lớp, nhóm chạm, nút tắt, script, macro, DPI và vùng lia riêng không được chuyển. Chưa kiểm chứng trên BlueStacks. JSON giữ nguyên bộ.");
+        return new(output, controls.Count, skipped, $"Xuất {controls.Count} nút, bỏ qua {skipped} nút. CFG chỉ giữ Tap, TapRepeat, Dpad và Pan cơ bản. Nút bắn, lớp, nhóm chạm, nút tắt, script, macro, DPI và vùng lia riêng không được chuyển. Chưa kiểm chứng trên BlueStacks. JSON giữ nguyên bộ.");
     }
 }

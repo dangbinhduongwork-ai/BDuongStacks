@@ -20,6 +20,9 @@ public record Binding(string Key, double X, double Y, string Kind = "Tap", doubl
     public int SourceId { get; init; }
     public bool Disabled { get; init; }
     public bool Together { get; init; }
+    // A fire button is still an ordinary hold for older JSON readers and multi-point groups.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Fire { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MacroPlan? Macro { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -73,6 +76,7 @@ public partial record Layout
             || l.Visibility is < 0 or > 1 || l.Nodes == null || l.Nodes.Count > 64 || l.Nodes.Any(b => b == null ||
             string.IsNullOrWhiteSpace(b.Key) || b.Key.Length > 18 || l.Blocked(b.Key) && !(b.Disabled && b.Key == "LeftAlt")
             || b.UntilUp && b.Tool != "Repeat" || b.Pulse && (b.Tool != "Tap" || b.Together)
+            || b.Fire && (b.Tool != "Tap" || b.Pulse || b.When != TapMode.Press || b.ContactMs != 0)
             || !Enum.IsDefined(b.When) || b.TriggerMs is < 50 or > 1500 ||
             b.ContactMs != 0 && b.ContactMs is < 16 or > 5000 ||
             (b.When != TapMode.Press || b.ContactMs != 0) && (b.Tool != "Tap" || b.Pulse)
@@ -160,6 +164,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     void Release(bool keepPad)
     {
         ResetTransitions(keepPad);
+        dragFire = null;
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
         if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
         if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
@@ -172,7 +177,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
-        if (name == "Mouse2") StartAds(down);
+        if (name == "Mouse2" && !IsFire(name)) StartAds(down);
         if (down && motions.TryGetValue(name, out var running) && running.Node.Macro != null)
         {
             Up(name);
@@ -212,6 +217,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         }
         else if (!down)
         {
+            if (dragFire == name) { dragFire = null; Up("Look"); }
             latched.Remove(name);
             if (groups.Remove(name, out var ids)) foreach (string id in ids) PointUp(id);
             if (motions.TryGetValue(name, out var motion) && (motion.Node.Tool == "Drag" || motion.Node.UntilUp)) motions.Remove(name);
@@ -292,7 +298,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
-        var area = LookArea.For(a, anchor, Match("WASD", 0), layout.Radius, Aspect);
+        var area = AreaFor(anchor);
         if (!area.Usable) { Up("Look"); return; }
         var (left, top, right, bottom) = area;
         // Timed mouse input can cross more than eight narrow zones in one tick.

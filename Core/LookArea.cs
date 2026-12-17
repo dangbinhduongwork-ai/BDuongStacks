@@ -47,7 +47,21 @@ public readonly record struct LookArea(double Left, double Top, double Right, do
 
 public sealed partial class TouchEngine
 {
-    public LookArea CameraArea => Match("Look", 0) is { } anchor
-        ? LookArea.For(layout.Aim, anchor, Match("WASD", 0), layout.Radius, Aspect)
-        : default;
+    public LookArea CameraArea => Match("Look", 0) is { } anchor ? AreaFor(anchor) : default;
+
+    LookArea AreaFor(Binding anchor)
+    {
+        var aim = layout.Aim;
+        var area = LookArea.For(aim, anchor, Match("WASD", 0), layout.Radius, Aspect);
+        double x = aim.UseZone ? aim.OriginX : anchor.X, y = aim.UseZone ? aim.OriginY : anchor.Y;
+        // Keep the same region on both edges of a shot so the camera never jumps on press.
+        if (playback != null)
+        {
+            foreach (var fire in playback.Fire)
+                area = area.Exclude(fire.X, fire.Y, .045, Aspect, x, y);
+        }
+        else foreach (var fire in layout.Nodes)
+            if (fire.Fire && !fire.Disabled) area = area.Exclude(fire.X, fire.Y, .045, Aspect, x, y);
+        return area;
+    }
 }

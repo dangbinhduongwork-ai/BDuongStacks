@@ -1,0 +1,89 @@
+using BDuong;
+
+static class FireChecks
+{
+    public static void Replay(Layout source, Action<bool, string> check)
+    {
+        string before = source.Export();
+        var map = Layout.Read(before);
+        var suggested = map.SuggestedFire!;
+        int fire = map.PlaceFire(suggested.X, suggested.Y);
+        check(map.Nodes[fire] is { Fire: true, Key: "Mouse2", Layer: 0 } && source.Export() == before, "use a separate fire layout");
+        map.Fps = map.Fps with { RightScale = .25, AdsMs = 0, SteeringMs = 20 };
+        map = Layout.Read(map.Export());
+        var b = map.Nodes[fire];
+        var records = new List<Contact>();
+        var engine = new TouchEngine(map, records.Add);
+        var area = engine.CameraArea;
+        engine.PreparePlayback();
+        check(area.Usable && engine.CameraArea == area && !area.Contains(b.X, b.Y), "fire point outside stable camera area");
+        engine.Key(map.Pad[0], true);
+        long stick = records[0].Id;
+        engine.Key(map.Pad[3], true);
+        engine.Key("Mouse2", true);
+        long shot = records[^1].Id;
+        engine.Key("Mouse2", true);
+        engine.Look(.001, .001);
+        check(Math.Abs(records[^1].X - records[^2].X - .001 * map.SensitivityX * map.Aim.ReferenceDpi / map.Aim.MouseDpi) < 1e-8, "no ADS slowdown on right fire");
+        for (int i = 0; i < 60; i++)
+        {
+            engine.Look(i % 2 == 0 ? -.58 : .61, .34, accelerated: true);
+            engine.Advance(1000d / 120);
+            if (i == 15) engine.Key(map.Pad[3], false);
+            if (i == 28) engine.Key(map.Pad[1], true);
+        }
+        check(engine.Count == 3 && records.Where(c => c.Id == shot).Single() == new Contact(shot, 0, b.X, b.Y),
+            "shot stays pinned through turns, reversals and steering");
+        check(records.Where(c => c.Id != stick && c.Id != shot).All(c => area.Contains(c.X, c.Y)), "camera never crosses the joystick or fire point");
+        long camera = records.Last(c => c.Id != stick && c.Id != shot).Id;
+        engine.Key("Mouse2", false);
+        check(engine.Count == 2 && records[^1] == new Contact(shot, 1, b.X, b.Y) &&
+            records.Last(c => c.Id == camera).Action == 2, "F1 camera and stick survive button up");
+        engine.Key("Mouse2", true);
+        engine.ReleaseForLookToggle();
+        check(engine.Count == 1 && records.Last(c => c.Id == stick).Action != 1, "only movement survives F1 toggle");
+        engine.Release();
+        check(records.GroupBy(p => p.Id).All(g => g.First().Action == 0 && g.Last().Action == 1 &&
+            g.Count(p => p.Action == 0) == 1 && g.Count(p => p.Action == 1) == 1), "one down/up pair for every contact");
+    }
+
+    public static void Run(Action<bool, string> check)
+    {
+        Replay(new Layout(), check);
+        var empty = new Layout { Nodes = [] };
+        int index = empty.PlaceFire(.8, .8);
+        check(empty.Has("Look") && empty.PlaceFire(.83, .81) == index && empty.Nodes.Count == 2, "reuse existing Fire and Look");
+        var map = Layout.Read(empty.Export());
+        map.PlaceTouch("Mouse2", .7, .8);
+        map.SetLayerKey(1, "F8");
+        map.PlaceTouch("Mouse2", .62, .3, 1);
+        foreach (bool indexed in new[] { true, false })
+        {
+            var log = new List<Contact>();
+            var e = new TouchEngine(map, log.Add);
+            if (indexed) e.PreparePlayback();
+            e.Key("Mouse2", true); e.BeginFireDrag("Mouse2", .11, .78);
+            e.Key("F8", true); e.Pointer(.12, .75);
+            check(e.Count == 3 && e.NeedsPointer && log[^1].X > .62, "unlocked drag uses camera delta and latched group");
+            e.Key("Mouse2", false);
+            check(e.Count == 0 && !e.NeedsPointer, "unlocked release lifts only temporary look and group");
+            e.Key("Mouse2", true); e.BeginFireDrag("Mouse2", .15, .74); e.Pointer(.16, .78);
+            check(e.Count == 1 && !e.NeedsPointer, "ordinary layered tap does not start a swipe");
+            e.Release();
+            e.Key("Mouse2", true); e.BeginFireDrag("Mouse2", .12, .78); e.Pointer(.11, .79); e.Release();
+            e.Pointer(.16, .52); e.Key("Mouse2", false);
+            check(e.Count == 0 && !e.NeedsPointer, "focus loss cancels fire and swipe");
+        }
+        var custom = new Layout { Nodes = [new("Mouse2", .8, .2, "Moba")] };
+        string old = custom.Export();
+        try { custom.PlaceFire(.84, .74); throw new Exception("replaced custom right-click"); }
+        catch (InvalidDataException) { check(custom.Export() == old, "never overwrite an unrelated gesture"); }
+        var hold = empty.Nodes[index];
+        foreach (var bad in new[] { hold with { Pulse = true }, hold with { When = TapMode.Release }, hold with { ContactMs = 60 }, hold with { Kind = "Repeat" } })
+        {
+            empty.Nodes[index] = bad;
+            try { Layout.Read(empty.Export()); throw new Exception("non-hold fire accepted"); }
+            catch (InvalidDataException) { check(true, "reject invalid fire"); }
+        }
+    }
+}

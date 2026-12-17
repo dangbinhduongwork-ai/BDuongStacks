@@ -78,6 +78,12 @@ if (args is ["--cfg", var path])
     {
         var original = importedCfg with { Aim = importedCfg.Aim with { UseZone = false } };
         Console.WriteLine($"Lifts L R U D · original {string.Join(" ", original.Trial())} · imported {string.Join(" ", importedCfg.Trial())}");
+        if (importedCfg.Has("WASD") && importedCfg.SuggestedFire is { Key: "Mouse1" } &&
+            importedCfg.Nodes.Any(n => n is { Key: "Mouse2", Disabled: false, Tool: "Tap", Together: false }))
+        {
+            FireChecks.Replay(importedCfg, (ok, label) => { if (!ok) throw new Exception(label); });
+            Console.WriteLine("PASS · CFG linked shot on RMB, held WASD and 60 camera sweeps on a copy");
+        }
     }
     var proposals = importedCfg.Items.Where(i => SequenceImport.Propose(i, true).Length > 0).ToArray();
     Console.WriteLine($"CFG review · {proposals.Length} finite proposals, {importedCfg.Nodes.Count(n => n.UntilUp)} hold repeats, {importedCfg.Items.Count(i => i.Label.Length > 0)} labels");
@@ -1490,6 +1496,7 @@ Check(observed18.Finish() == null && presented18?.Slow != null && LateIntervals.
 ConnectionChecks.Run(Check);
 FocusChecks.Run(Check);
 LookAreaChecks.Run(Check);
+FireChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);
 FpsVideoChecks.Run(Check, phone, comparison);
