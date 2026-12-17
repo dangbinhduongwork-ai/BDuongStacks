@@ -4,6 +4,7 @@ namespace BDuong;
 // Keeping only the endpoints outside the stick would still allow a swipe through it.
 public readonly record struct LookArea(double Left, double Top, double Right, double Bottom)
 {
+    internal const double LeftHalf = .498, RightHalf = .502;
     public bool Usable => Right - Left >= .01 && Bottom - Top >= .01;
     public bool Contains(double x, double y) => x >= Left && x <= Right && y >= Top && y <= Bottom;
 
@@ -16,8 +17,8 @@ public readonly record struct LookArea(double Left, double Top, double Right, do
         // Preserve deliberately narrow regions away from the pad.
         if (area.Left < .5 && area.Right > .5)
         {
-            if (pad.X < .5 && x >= .5 && area.Right >= .55) area = area with { Left = .502 };
-            if (pad.X > .5 && x < .5 && area.Left <= .45) area = area with { Right = .498 };
+            if (pad.X < .5 && x >= .5 && area.Right >= .55) area = area with { Left = RightHalf };
+            if (pad.X > .5 && x < .5 && area.Left <= .45) area = area with { Right = LeftHalf };
         }
         return area.Exclude(pad.X, pad.Y, radius + .02, aspect, x, y);
     }

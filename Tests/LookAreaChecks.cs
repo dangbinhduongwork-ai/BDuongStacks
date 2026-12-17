@@ -13,6 +13,7 @@ static class LookAreaChecks
                 Aim = new Aim().Balanced() with { StartX = mirrored ? .4 : .6 }, Radius = .08
             };
             var points = new List<Contact>();
+            check(layout.Trial()[mirrored ? 1 : 0] == 1, "a sustained sweep toward the pad restarts only once");
             var e = new TouchEngine(layout, points.Add) { Aspect = aspect };
             e.PreparePlayback();
             e.Look(mirrored ? .47 : -.47, .33);

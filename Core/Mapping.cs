@@ -317,7 +317,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         steps = Math.Max(steps, (int)Math.Min(budget, Math.Ceiling(spans / .8)));
         for (int i = 0; i < steps; i++)
         {
-            if (!active.TryGetValue("Look", out var p) ||
+            bool held = active.TryGetValue("Look", out var p);
+            if (!held ||
                 !area.Contains(p.X, p.Y) || !area.Contains(p.X + dx / steps, p.Y + dy / steps))
             {
                 Up("Look");
@@ -325,7 +326,13 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 double startY = a.UseZone ? a.OriginY : anchor.Y;
                 if (startX < left || startX > right) startX = (left + right) * .5;
                 if (startY < top || startY > bottom) startY = (top + bottom) * .5;
-                // Only shift an axis that would run out of space again in this same batch.
+                // After hitting the protected half, avoid repeatedly restarting a few pixels
+                // away from the same edge. Keep the first DOWN and the other axis unchanged.
+                if (held && left == LookArea.RightHalf && p.X + dx / steps < left && startX < left + .3 * (right - left))
+                    startX = left + .8 * (right - left);
+                if (held && right == LookArea.LeftHalf && p.X + dx / steps > right && startX > right - .3 * (right - left))
+                    startX = right - .8 * (right - left);
+                // Leave enough space for the rest of the current batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
                 if (startX + remainingX < left || startX + remainingX > right)
                     startX = dx > 0 ? left + (right - left) * .1 : right - (right - left) * .1;
