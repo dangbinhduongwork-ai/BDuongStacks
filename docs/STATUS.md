@@ -1,4 +1,10 @@
-# Bàn giao v0.31.2 · 18/12/2026
+# Bàn giao v0.32.0 · 18/12/2026
+
+- Mở biểu tượng bàn phím trên thanh công cụ để đặt cần, nút bắn và vùng lia. Chỉnh độ nhạy X/Y rồi dùng Thử 4 hướng để xem số lần đặt lại lia mô phỏng. Chọn Tất cả công cụ để xem đủ 16 mục.
+
+Kiểm tra bằng scripts/package.ps1. GlassSmoke chuyển giữa 6 và 16 công cụ. Cần kiểm tra cảm giác lia trong game thật.
+
+## Lịch sử v0.31.2
 
 - Ctrl + Shift + G hiển thị số lần đặt lại lia, thời điểm đầu tiên và số nhịp gặp hàng đợi dồn. Khi ngắt chuỗi, xem lý do và bước bị ngắt.
 

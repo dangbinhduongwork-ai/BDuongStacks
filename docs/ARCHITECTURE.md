@@ -332,3 +332,7 @@ Surface dùng cùng hình học khi chỉnh và khi chơi. Hai trạng thái hi�
 ## v0.31.2 · Chẩn đoán khi chạy, bắn và lia
 
 CombatDrill ghi thời gian tương đối từ đầu bài tập. Hàng đợi dồn khi còn ít nhất hai lô chờ tại thời điểm quan sát. Đặt lại lia ở mép có thể diễn ra bình thường.
+
+## v0.32.0 · Bảng điều khiển FPS gọn trong phiên chiếu
+
+ToolsPanel dùng chung bảng nhanh cho phiên chiếu và bộ chỉnh. Các thanh trượt dùng cùng dữ liệu với phần chi tiết. Cảnh báo khi khung vẽ chứa tâm cần hay nút bắn.

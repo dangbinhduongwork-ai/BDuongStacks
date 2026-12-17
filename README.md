@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.32.0 · Bảng điều khiển FPS gọn trong phiên chiếu
+
+- Mở biểu tượng bàn phím trên thanh công cụ để đặt cần, nút bắn và vùng lia. Chỉnh độ nhạy X/Y rồi dùng Thử 4 hướng để xem số lần đặt lại lia mô phỏng. Chọn Tất cả công cụ để xem đủ 16 mục.
+
 ## v0.31.2 · Chẩn đoán khi chạy, bắn và lia
 
 - Ctrl + Shift + G hiển thị số lần đặt lại lia, thời điểm đầu tiên và số nhịp gặp hàng đợi dồn. Khi ngắt chuỗi, xem lý do và bước bị ngắt.
