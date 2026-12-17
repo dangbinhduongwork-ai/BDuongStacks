@@ -12,7 +12,7 @@ public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrit
     public long ClippedSweeps { get; init; }
 
     public static bool Late(double ms, int rate) => rate > 0 && ms > 1000d / rate;
-    public string Summary() => $"Chuột {Rate} Hz · tối đa {PeakBurst} gói/nhịp · {LateFrames}/{Frames} nhịp chờ giao diện quá một chu kỳ" +
+    public string Summary() => $"Chuột {Rate} Hz · tối đa {PeakBurst} gói/nhịp · {LateFrames}/{Frames} nhịp xử lý trễ quá một chu kỳ" +
         (Setup == null ? "" : $" · {Setup.Feel} · {Setup.Dpi} DPI · {(Setup.Worker ? "luồng phụ" : "giao diện")}") +
         (DispatchHz > 0 ? $" · ~{DispatchHz} nhịp/s khi lia" : "") +
         (PacketHz > 0 ? $" · ~{PacketHz} gói/s khi lia" : "") +

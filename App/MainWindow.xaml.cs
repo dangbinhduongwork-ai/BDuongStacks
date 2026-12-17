@@ -415,7 +415,7 @@ public partial class MainWindow : Window
         if (v.QueueTime != null) lines.Add("Chờ ghi kết nối · " + v.QueueTime);
         if (v.Input is { } health)
         {
-            if (health.Ui != null) lines.Add("Chờ giao diện · " + health.Ui);
+            if (health.Ui != null) lines.Add((health.Setup?.Worker == true ? "Trễ hẹn giờ · " : "Chờ giao diện · ") + health.Ui);
             if (health.Write != null) lines.Add("Ghi socket · " + health.Write);
             if (health.RawToWrite != null) lines.Add("Raw Input → ghi xong trên PC · " + health.RawToWrite);
             if (health.Frames > 0) lines.Add(health.Summary());

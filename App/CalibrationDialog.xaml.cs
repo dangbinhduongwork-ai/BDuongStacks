@@ -169,7 +169,7 @@ public partial class CalibrationDialog : Window
         }
         AddBar("p95", t.P95, "#78F4D2");
         if (t.P99 is double tail) AddBar("p99", tail, "#B8B3FF");
-        Stability.Text = $"{health.LateFrames}/{health.Frames} nhịp giao diện trễ." +
+        Stability.Text = $"{health.LateFrames}/{health.Frames} nhịp xử lý trễ." +
             (t.P99 == null ? " Cần 100 mẫu để tính p99." : "") +
             " Chưa bao gồm thời gian Android xử lý và hiện hình.";
     }

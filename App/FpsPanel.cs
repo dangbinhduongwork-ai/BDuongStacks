@@ -50,11 +50,11 @@ internal sealed partial class ToolsPanel
             target.Change(); target.FocusBoard();
         };
         options.Children.Add(Pair(Text("Nhịp lia"), hz));
-        Flag("Thử luồng xử lý riêng", map.Fps.Worker, on =>
+        Flag("Nhịp lia độc lập với UI", map.Fps.Worker, on =>
         { map.Fps = map.Fps with { Worker = on }; target.Change(); });
         Flag("Học nhịp theo game USB", map.Fps.LearnRate, on =>
         { map.Fps = map.Fps with { LearnRate = on }; target.Change(); });
-        Explain("Nhịp đặt tay được ưu tiên. Auto có thể dùng hai phiên cho mỗi mức đã thử nếu bật lưu lịch sử. Luồng phụ đang thử nghiệm.");
+        Explain("Nhịp đặt tay được ưu tiên. Auto có thể dùng hai phiên cho mỗi mức đã thử nếu bật lưu lịch sử. Khi bật nhịp độc lập, bộ hẹn giờ có thể tạo chạm trong lúc giao diện bận.");
         Explain(map.Fps.Feel switch
         {
             MouseFeel.Adaptive => "Lia chậm dùng từ 72% độ nhạy và làm mượt tối đa 32%. Lia nhanh bỏ lọc. Đảo hướng hủy phần trễ trên trục đổi chiều.",
