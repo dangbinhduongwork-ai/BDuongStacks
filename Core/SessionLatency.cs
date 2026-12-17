@@ -1,0 +1,85 @@
+namespace BDuong;
+
+// No key names, coordinates or sequence of events are retained. One histogram per
+// category, fixed memory even for a long game. Times are in milliseconds.
+public enum InputPath { Keyboard, Left, Right, Middle, X1, X2, Motion, Queue, Write }
+
+public sealed record TailStats(long Count, double P95, double? P99, double Max)
+{
+    public string Csv() => FormattableString.Invariant($"{Count},{P95:F2},{P99:F2},{Max:F4}");
+    public override string ToString() => $"p95 {P95:0.##}" + (P99 is { } high ? $" · p99 {high:0.##}" : "") + $" · đỉnh {Max:0.##} ms ({Count})";
+}
+
+public sealed record SessionStats(TailStats?[] Samples)
+{
+    public static readonly string Header = string.Join(",", Enum.GetNames<InputPath>().SelectMany(name =>
+        new[] { "n", "p95_ms", "p99_ms", "max_ms" }.Select(field => $"session_{name.ToLowerInvariant()}_{field}")));
+    public static readonly string Blank = new(',', Header.Count(c => c == ','));
+    public string Csv() => string.Join(",", Samples.Select(t => t?.Csv() ?? ",,,"));
+    public IEnumerable<string> Details()
+    {
+        string[] names = ["Phím", "Trái", "Phải", "Giữa", "X1", "X2", "Lia", "Hàng đợi", "Ghi"];
+        for (int i = 0; i < Samples.Length; i++)
+            if (Samples[i] is { } sample) yield return names[i] + " · " + sample;
+    }
+}
+
+public sealed class SessionLatency
+{
+    sealed class Histogram
+    {
+        readonly long[] bins = new long[2802];
+        long total;
+        double maximum;
+        TailStats? prior;
+        // Upper edges at 0.01 ms through 10 ms, then 0.1 through 100, then 1 through 1000.
+        public void Observe(double ms)
+        {
+            if (!double.IsFinite(ms) || ms < 0) return;
+            int index = ms switch
+            {
+                <= 10 => (int)Math.Ceiling(ms * 100),
+                <= 100 => 900 + (int)Math.Ceiling(ms * 10),
+                <= 1000 => 1800 + (int)Math.Ceiling(ms),
+                _ => 2801
+            };
+            lock (bins)
+            {
+                bins[index]++;
+                total++;
+                maximum = Math.Max(ms, maximum);
+            }
+        }
+        public TailStats? Snapshot()
+        {
+            lock (bins)
+            {
+                if (total == 0 || prior?.Count == total) return prior;
+                long rank95 = total - total / 20, rank99 = total - total / 100, count = 0;
+                double? p95 = null;
+                for (int i = 0; i < bins.Length; i++)
+                {
+                    count += bins[i];
+                    if (count < rank95) continue;
+                    double time = i switch { <= 1000 => i / 100d, <= 1900 => (i - 900) / 10d, <= 2800 => i - 1800, _ => maximum };
+                    time = Math.Min(maximum, time);
+                    p95 ??= time;
+                    if (count >= rank99) return prior = new(total, p95.Value, total >= 100 ? time : null, maximum);
+                }
+                return null;
+            }
+        }
+    }
+    readonly Histogram[] data = Enum.GetValues<InputPath>().Select(_ => new Histogram()).ToArray();
+    public void Observe(InputPath path, double milliseconds) => data[(int)path].Observe(milliseconds);
+    public SessionStats Snapshot() => new(Array.ConvertAll(data, h => h.Snapshot()));
+    public static InputPath Button(string key) => key switch
+    {
+        "Mouse1" => InputPath.Left,
+        "Mouse2" => InputPath.Right,
+        "Mouse3" => InputPath.Middle,
+        "Mouse4" => InputPath.X1,
+        "Mouse5" => InputPath.X2,
+        _ => InputPath.Keyboard
+    };
+}
