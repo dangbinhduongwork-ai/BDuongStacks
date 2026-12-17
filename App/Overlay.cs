@@ -301,7 +301,7 @@ internal partial class Overlay : Window
     readonly TimingWindow uiTime = new();
     internal InputHealth InputStats() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
         frames.Rate, peakBurst, late, ticks)
-    { ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps, Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
+    { Session = link.Totals(), ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps, Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
     internal void ResetStudy()
     {
         uiTime.Reset(); ticks = late = peakBurst = 0;
@@ -332,26 +332,29 @@ internal partial class Overlay : Window
         }
         batching = true; batchLength = 0;
         long motion = 0;
+        bool sentPress = false;
         try
         {
             // Drain pre-click movement in the SAME write. WASD never forces an extra camera tick.
             if ((motionStart != 0 || frames.HasTail) && surface.Locked &&
                 !(surface.Engine.Uses("WASD") && surface.Map.Pad.Contains(key)))
                 motion = DrainLook();
+            int before = batchLength;
             surface.Engine.Key(key, down);
+            sentPress = down && batchLength > before;
             modified = surface.Engine.ModifiedLook;
             if (down && key == surface.Map.Fps.DpiKey)
                 Notify($"Bù DPI · {surface.Engine.EffectiveDpi}");
         }
         finally { batching = false; }
-        SendBatch(motion);
+        SendBatch(motion, sentPress ? start : 0, SessionLatency.Button(key));
         long queued = Stopwatch.GetTimestamp();
         KeyTime.Observe(Stopwatch.GetElapsedTime(start, queued).TotalMilliseconds);
         if (motion != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(motion, queued).TotalMilliseconds);
     }
-    void SendBatch(long raw = 0)
+    void SendBatch(long raw = 0, long press = 0, InputPath path = default)
     {
-        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength), width, height, raw);
+        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength), width, height, raw, press, path);
         batchLength = 0;
     }
     // The pointer, active swipes and macro transitions share one tick. Check foreground

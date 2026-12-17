@@ -17,6 +17,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly CancellationTokenSource lifetime = new();
     readonly TimingWindow responseTimes = new();
+    readonly SessionLatency inputSession = new();
     TouchLink? link;
     Overlay? overlay;
     PlayerWindow? player;
@@ -89,7 +90,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             note($"Cấu hình từ bài đo · trần {plan.Fps} FPS · {plan.Codec.ToUpperInvariant()} · {plan.Mbps} Mbps.");
         if (o.UseOverlay && phone.Width > 0)
         {
-            var channel = new TouchLink(device.Serial, msg => ui.BeginInvoke(() =>
+            var channel = new TouchLink(device.Serial, inputSession, msg => ui.BeginInvoke(() =>
             {
                 if (!stopping && current == generation)
                 {

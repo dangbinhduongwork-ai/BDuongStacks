@@ -106,14 +106,16 @@ internal static class Android
 }
 
 // One private control-only scrcpy session. No clipboard, hooks or input when our surface lacks focus.
-internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDisposable
+internal sealed class TouchLink(string serial, SessionLatency session, Action<string> error) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
     // A snapshot of the actual contact coordinates and orientation at the input edge.
     // Binary encoding runs on the existing single socket writer, off the UI dispatcher.
     readonly record struct Queued(byte[]? Data, int Length, long At, Contact[]? Points = null,
-        int Width = 0, int Height = 0, long Raw = 0)
+        int Width = 0, int Height = 0, long Raw = 0, long Press = 0, InputPath Path = default)
     {
+        internal bool CanJoin(long now) => Points != null && MovePressure.CanJoin(
+            Points.AsSpan(0, Length / 32), Raw, Press, Stopwatch.GetElapsedTime(At, now).TotalMilliseconds);
         internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
         internal int Write(Span<byte> output, int backlog)
         {
@@ -130,6 +132,7 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
         }
     }
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
+    internal SessionStats Totals() => session.Snapshot();
     internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();
     long reducedMoves;
     internal long ReducedMoves => Interlocked.Read(ref reducedMoves);
@@ -202,6 +205,8 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
         try
         {
             var buffer = new byte[4096];
+            var presses = new (long At, InputPath Path)[128];
+            var shortMoves = new Contact[128];
             var pending = frames.Reader;
             while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
             {
@@ -209,14 +214,39 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
                 try
                 {
                     long raw = first.Raw;
+                    int count = 0;
+                    if (first.Press > 0) presses[count++] = (first.Press, first.Path);
                     ReadOnlyMemory<byte> output = first.Data;
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
                         int backlog = pending.Count;
-                        int length = first.Write(buffer, backlog);
-                        int saved = first.Length - length;
+                        int length, saved;
+                        long stamp = backlog >= 4 ? Stopwatch.GetTimestamp() : 0;
+                        if (stamp != 0 && first.CanJoin(stamp))
+                        {
+                            // Small slow-aim packets otherwise never reach the three-point reducer.
+                            int n = first.Length / 32;
+                            first.Points.AsSpan(0, n).CopyTo(shortMoves);
+                            while (pending.TryPeek(out var point) && point.Width == first.Width && point.Height == first.Height &&
+                                point.CanJoin(stamp) && n + point.Length / 32 <= shortMoves.Length && pending.TryRead(out var item))
+                            {
+                                item.Points.AsSpan(0, item.Length / 32).CopyTo(shortMoves.AsSpan(n));
+                                n += item.Length / 32;
+                                item.Return();
+                            }
+                            int used = MovePressure.Reduce(shortMoves.AsSpan(0, n), backlog, Stopwatch.GetElapsedTime(first.At, stamp).TotalMilliseconds);
+                            for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
+                            saved = 32 * (n - used);
+                            length = 32 * used;
+                        }
+                        else
+                        {
+                            length = first.Write(buffer, backlog);
+                            saved = first.Length - length;
+                        }
                         while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
+                            if (next.Press > 0) presses[count++] = (next.Press, next.Path);
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
@@ -232,9 +262,19 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
                     long begin = Stopwatch.GetTimestamp();
                     await stream.WriteAsync(output, life.Token).ConfigureAwait(false);
                     long end = Stopwatch.GetTimestamp();
-                    QueueDelay.Observe(Stopwatch.GetElapsedTime(first.At, begin).TotalMilliseconds);
-                    WriteTime.Observe(Stopwatch.GetElapsedTime(begin, end).TotalMilliseconds);
-                    if (raw != 0) RawToWrite.Observe(Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds);
+                    double queued = Stopwatch.GetElapsedTime(first.At, begin).TotalMilliseconds;
+                    double write = Stopwatch.GetElapsedTime(begin, end).TotalMilliseconds;
+                    QueueDelay.Observe(queued); WriteTime.Observe(write);
+                    session.Observe(InputPath.Queue, queued);
+                    session.Observe(InputPath.Write, write);
+                    for (int i = 0; i < count; i++)
+                        session.Observe(presses[i].Path, Stopwatch.GetElapsedTime(presses[i].At, end).TotalMilliseconds);
+                    if (raw != 0)
+                    {
+                        double age = Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds;
+                        RawToWrite.Observe(age);
+                        session.Observe(InputPath.Motion, age);
+                    }
                 }
                 finally { first.Return(); }
             }
@@ -248,12 +288,12 @@ internal sealed class TouchLink(string serial, Action<string> error) : IAsyncDis
         }
     }
     public void Queue(byte[] data) => Enqueue(new(data, data.Length, Stopwatch.GetTimestamp()));
-    public void QueueContacts(ReadOnlySpan<Contact> points, int width, int height, long raw = 0)
+    public void QueueContacts(ReadOnlySpan<Contact> points, int width, int height, long raw = 0, long press = 0, InputPath path = default)
     {
         if (points.Length is < 1 or > 128) throw new ArgumentOutOfRangeException(nameof(points));
         var snapshot = ArrayPool<Contact>.Shared.Rent(points.Length);
         points.CopyTo(snapshot);
-        Enqueue(new(null, points.Length * 32, Stopwatch.GetTimestamp(), snapshot, width, height, raw));
+        Enqueue(new(null, points.Length * 32, Stopwatch.GetTimestamp(), snapshot, width, height, raw, press, path));
     }
     void Enqueue(Queued item)
     {

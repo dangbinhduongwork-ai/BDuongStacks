@@ -2,7 +2,13 @@ namespace BDuong;
 
 public static class MovePressure
 {
-    // Compact only the interior of short collinear runs within one old raw packet.
+    public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs)
+    {
+        if (raw <= 0 || press != 0 || ageMs < 8 || contacts.Length is < 1 or > 2) return false;
+        foreach (var c in contacts) if (c.Action != 2) return false;
+        return true;
+    }
+    // Compact only the interior of short collinear runs within old raw packets.
     // Keep every edge, corner and reversal, and sample at least one move in three.
     public static int Reduce(Span<Contact> points, int backlog, double ageMs)
     {
