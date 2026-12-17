@@ -346,6 +346,10 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 
 ## Cập nhật
 
+Từ v0.29.0, **Hướng dẫn → Cập nhật phần mềm** có ba lựa chọn. Mặc định kiểm tra GitHub sau khi mở ứng dụng khoảng 20 giây và mỗi 6 giờ khi rảnh. Tùy chọn tự tải chỉ tải trước gói thay đổi khớp phiên bản, không tự cài hoặc tự đóng cửa sổ. Bạn có thể đổi sang chỉ báo tin hoặc chỉ kiểm tra thủ công. Bắt đầu chiếu hay đo sẽ hủy tác vụ nền. Gói đã sẵn sàng trong phiên hiện tại có thể áp dụng khi mất mạng, miễn là dữ liệu vẫn nguyên vẹn.
+
+Chấm vàng báo có bản mới, chấm xanh báo đã tải. Bấm biểu tượng cập nhật để đọc nội dung và chọn **Cập nhật và mở lại** hoặc **Để sau**. Khi ứng dụng chuyển tiếp, đợi cửa sổ chính hiện lại. Nếu bản mới không mở được, trình cập nhật thử khôi phục các tệp cũ. Nếu Windows tiếp tục giữ tệp hoặc ổ đĩa gặp sự cố, giữ lại thư mục sao lưu và dùng bộ cài đã xác minh để sửa.
+
 Từ v0.27.1, dừng chiếu và đo rồi bấm biểu tượng tải xuống ở thanh trên. Ứng dụng hỏi trước khi tải, xác minh chữ ký ECDSA và SHA-256 rồi mở lại sau khi cập nhật. Gói riêng cần khớp phiên bản gốc. Nếu không có gói riêng, hộp thoại ghi rõ cần ZIP đầy đủ. Bản di động cần có quyền ghi thư mục hiện tại. Không chạy hai phiên BDuongStacks cùng thư mục khi cập nhật. Bộ phím được lưu riêng theo tài khoản Windows.
 
 Từ v0.27.0 trở xuống, nâng cấp một lần bằng Setup hoặc giải nén ZIP mới để có trình cập nhật tích hợp. Các bản cũ vẫn kiểm tra được Setup và ZIP trong danh sách tệp đã ký.
