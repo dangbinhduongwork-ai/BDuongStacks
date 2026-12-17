@@ -5,6 +5,10 @@ static class FireChecks
     public static void Replay(Layout source, Action<bool, string> check)
     {
         string before = source.Export();
+        var quick = ShooterProfile.Create(source);
+        check(quick.Nodes.Exists(n => n is { Fire: true, Key: "Mouse2", Disabled: false }) &&
+              quick.Fps is { FireLock: true, Worker: true, LastDirection: true } && source.Export() == before,
+            "one-click shooter profile uses the imported shooting point without touching the source");
         var map = Layout.Read(before);
         var suggested = map.SuggestedFire!;
         int fire = map.PlaceFire(suggested.X, suggested.Y);
@@ -49,6 +53,26 @@ static class FireChecks
 
     public static void Run(Action<bool, string> check)
     {
+        var prefs = new Preferences { Options = new() { Size = 1920, Fps = 60, Mbps = 15, Uhid = true, VideoBuffer = 8, Codec = "h265" } };
+        var original = prefs.Active;
+        var originalName = prefs.Selected;
+        prefs.AppMaps["test.app"] = originalName;
+        original.Nodes.RemoveAll(b => b.Key == "Mouse2");
+        original.Nodes.Add(new("WheelDown", .89, .71) { Fire = true });
+        string before = original.Export();
+        string created = ShooterProfile.Apply(prefs);
+        check(prefs.Active.Nodes.Exists(b => b is { Fire: true, X: .89, Y: .71, Key: "Mouse2" }) &&
+            prefs.Active.Has("WheelDown") && prefs.Selected != originalName &&
+            prefs.AppMaps["test.app"] == originalName && original.Export() == before,
+            "recover RMB from a wheel rebind on an isolated copy");
+        check(prefs.Options is { Size: 0, Fps: 0, Mbps: 0, VideoBuffer: 0, SmartFps: true, UseOverlay: true, Codec: "h265" } &&
+            ShooterProfile.Apply(prefs) == created && prefs.Maps.Count == 2, "shooter preset is idempotent and preserves codec");
+        prefs.Selected = originalName;
+        original.Nodes.Add(new("Mouse2", .8, .12));
+        var settings = prefs.Options;
+        try { ShooterProfile.Apply(prefs); throw new Exception("RMB collision accepted"); }
+        catch (InvalidDataException) { }
+        check(prefs.Selected == originalName && prefs.Maps.Count == 2 && settings == prefs.Options, "reject an unrelated RMB action atomically");
         foreach (bool indexed in new[] { false, true })
         foreach (bool rightFirst in new[] { false, true })
         foreach (bool rightUp in new[] { false, true })
