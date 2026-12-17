@@ -40,6 +40,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.LimitDisplay && o.MonitorHz > 0)
             fps = Math.Min(fps, o.MonitorHz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 });
         if (limited || o.Preset == VideoPreset.Light) fps = Math.Min(fps, 60);
+        if (o.Preset == VideoPreset.Quality) fps = Math.Min(fps, 90);
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
         if (o.Suggestion != null) fps = Math.Min(fps, o.Suggestion.Fps);
         if (o.Learned is 30 or 45 or 60 or 90) fps = Math.Min(fps, o.Learned);
@@ -57,6 +58,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (highRate && size == 1600) rate = fps <= 90 ? 20 : 30;
         if (size is > 0 and <= 1280) rate /= 2;
         if (size >= 2560 || size == 0 && Math.Max(p.Width, p.Height) >= 2560) rate *= 2;
+        if (o.Size == 0 && o.Preset != VideoPreset.Auto) rate = VideoPolicy.Bitrate(o.Preset, size, fps, rate);
         if (o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
             rate = Math.Max(5, tuned.Mbps * fps / tuned.Fps);
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
@@ -70,7 +72,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.FpsGame && Fps > 60)
         {
             if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? (Size == 960 ? 960 : 1280) : o.Size });
-            if (o.Preset == VideoPreset.Competitive && o.Size == 0 && Size == 1280 && Math.Max(phone.Width, phone.Height) > 960)
+            if (VideoPolicy.LowDelay(o.Preset) && o.Size == 0 && Size == 1280 && Math.Max(phone.Width, phone.Height) > 960)
                 return Pick(phone, o with { Fps = Fps, Size = 960, Mbps = o.Mbps > 0 ? o.Mbps : Math.Max(5, Mbps * 3 / 4) });
             if (o.Size == 0 && Size > 1280 && Math.Max(phone.Width, phone.Height) > 1280)
                 return Pick(phone, o with { Fps = Fps, Size = 1280 });
@@ -124,22 +126,29 @@ public record Sample(int Rendered, int Skipped)
 
 public class MonitorPolicy
 {
-    int bad, hot, stable;
+    int bad, hot, stable, strained;
+    TimeSpan lastSample;
     public bool CanRecover => stable >= 90;
     public bool ThermalLimit => hot >= 15;
     public bool DeferRestart(bool game, bool busy, int cap) =>
         game && busy && !(ThermalLimit && cap > 60);
-    public void Reset() => bad = hot = stable = 0;
-    public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false)
+    public void Reset() => bad = hot = stable = strained = 0;
+    public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false, bool lowDelay = false, PcLoad? load = null)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.
+        // Silence between reports breaks a streak, even if the last visible frame was overloaded.
+        if (elapsed < lastSample || elapsed - lastSample > TimeSpan.FromSeconds(5)) Reset();
+        lastSample = elapsed;
         int total = sample.Rendered + sample.Skipped;
         bad = !probing && total >= 20 && sample.Skipped >= total * .10 ? bad + 1 : 0;
+        strained = lowDelay && !probing && total >= 20 && sample.Skipped >= total * .05 &&
+            load is { Cpu: >= 80 } or { Gpu: >= 90 } ? strained + 1 : 0;
         hot = temp >= 44 ? hot + 1 : 0;
         // Retry at most once per session and only with sustained motion and thermal headroom.
         stable = !probing && sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
         if (ThermalLimit && cap > 60) return "Nhiệt độ pin cao";
+        if (strained >= 12) return "Tải PC cao và bỏ từ 5% khung liên tiếp";
         return bad >= 8 ? "Bỏ khung hình kéo dài" : null;
     }
 }
