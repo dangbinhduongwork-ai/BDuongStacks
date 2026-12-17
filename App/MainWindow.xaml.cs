@@ -154,6 +154,7 @@ public partial class MainWindow : Window
         DockVideo.IsChecked = o.Integrated;
         BufferChoice.SelectedIndex = o.VideoBuffer switch { 8 => 1, 16 => 2, _ => 0 };
         RememberPlays.IsChecked = o.UseHistory;
+        SmartFps.IsChecked = o.SmartFps;
         CapDisplay.IsChecked = o.LimitDisplay;
         QuietPlay.IsChecked = o.Competition;
         Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
@@ -216,6 +217,7 @@ public partial class MainWindow : Window
             Integrated = DockVideo.IsChecked == true,
             VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
             UseHistory = RememberPlays.IsChecked == true,
+            SmartFps = SmartFps.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
             Competition = QuietPlay.IsChecked == true,
             Fps = Caps[Fps.SelectedIndex],
@@ -236,6 +238,7 @@ public partial class MainWindow : Window
     {
         var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
         bool competitive = VideoPolicy.LowDelay(o.Preset);
+        SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
         BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
         bool savedLoading = loading;
         loading = true;

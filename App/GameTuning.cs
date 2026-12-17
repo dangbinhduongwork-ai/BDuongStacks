@@ -23,7 +23,7 @@ internal static class GameTuning
         }
     }
 
-    internal sealed record Choice(Options Settings, string? Package, bool Track, string Hint);
+    internal sealed record Choice(Options Settings, string? Package, bool Track, string Hint, Plan? Restore = null);
 
     internal static async Task<Choice> Resolve(Device d, Phone phone, Options settings, CancellationToken token)
     {
@@ -42,8 +42,16 @@ internal static class GameTuning
         if (profile?.Mode == TuneMode.Competitive) options = options with { Competition = true };
         if (!track || package == null || profile != null && profile.Mode != TuneMode.Auto)
             return new(options, package, track, "");
-        var (adjusted, hint) = PlayPolicy.Choose(phone, options, PlayJournal.Store.Read(d.Serial, package),
-            DateTimeOffset.UtcNow, profile?.Report.Captured);
+        var history = PlayJournal.Store.Read(d.Serial, package);
+        var now = DateTimeOffset.UtcNow;
+        var (adjusted, hint) = PlayPolicy.Choose(phone, options, history, now, profile?.Report.Captured);
+        // Only use a dedicated game report, never borrow another game's device fallback.
+        if (adjusted.SmartFps && profile?.Mode == TuneMode.Auto)
+        {
+            var scoped = Store.Read(d.Serial, package, phone);
+            var trial = PlaybackTrial.Choose(phone, adjusted, scoped, track, history, now);
+            return new(trial.Settings, package, track, (hint + " " + trial.Hint).Trim(), trial.Restore);
+        }
         return new(adjusted, package, track, hint);
     }
 }

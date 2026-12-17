@@ -24,7 +24,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     PlayerWindow? player;
     bool classic;
     Process? video;
-    Plan? next;
+    Plan? next, restore;
     bool stopping, recovered, channelBroken;
     double temp = phone.BatteryC;
     string size = "", decoder = "", lastError = "";
@@ -82,6 +82,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings;
+        restore = choice.Restore;
         Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);
         if (choice.Hint.Length > 0) note(choice.Hint);
         if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
@@ -122,7 +123,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (o.Integrated && !mode.Integrated && !classic) note("Chiếu cửa sổ gốc · chế độ tích hợp cần bộ phím và phiên không ghi hình.");
                 var (code, started) = await Play(plan, o, token, fallback, mode);
                 if (token.IsCancellationRequested) break;
-                if (next != null) { plan = next; continue; }
+                if (next != null)
+                {
+                    plan = next;
+                    o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    continue;
+                }
                 if (!started && mode.Integrated && code == 1)
                 {
                     classic = true;
@@ -135,6 +141,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     o = o with { Uhid = false, Mapped = false };
                     note("Không mở được phiên UHID. Thử lại với điều khiển gốc scrcpy.");
+                    continue;
+                }
+                if (!started && code == 1 && restore != null)
+                {
+                    plan = restore;
+                    restore = null;
+                    o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    note("Auto FPS · không mở được cấu hình thử. Trở về cấu hình đã đo.");
                     continue;
                 }
                 if (!started && !fallback && code == 1)
@@ -267,7 +281,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 warned = false;
                 if (reason == null)
                 {
-                    if (!recovered && policy.CanRecover)
+                    if (!recovered && restore == null && policy.CanRecover)
                     {
                         var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
                         if (upper.Fps > plan.Fps)
@@ -285,6 +299,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     return;
                 }
                 bool thermal = policy.ThermalLimit && plan.Fps > 60;
+                if (restore is { } original)
+                {
+                    restore = null;
+                    next = thermal ? original.UnderLoad(phone with { BatteryC = temp },
+                        o with { Codec = original.Codec, Hardware = original.Hardware }, true) : original;
+                    note($"{reason}. Auto FPS trở về cấu hình gốc · trần {next.Fps} FPS.");
+                    return;
+                }
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
                 if (o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
                 {
@@ -332,6 +354,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         if (link != null && !channelBroken)
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);
+                            overlay.SmartRate = journal != null && o.SmartFps && o.FpsGame;
                             if (journal != null)
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },
                                     rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);

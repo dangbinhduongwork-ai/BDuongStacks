@@ -46,6 +46,7 @@ internal partial class Overlay : Window
     internal bool DedicatedReceiver => rawPump != null;
     bool RegisterMouse(nint target) => RegisterRawInputDevices(
         [new() { Page = 1, Usage = 2, Flags = target == 0 ? 1u : 0u, Target = target }], 1, Marshal.SizeOf<RawDevice>());
+    internal bool SmartRate { get; set; }
     internal Func<MouseSetup, int, bool, MouseDecision>? SelectRate;
     readonly RateWatch rateWatch = new();
     readonly HashSet<MouseSetup> rejected = [];
@@ -302,8 +303,8 @@ internal partial class Overlay : Window
             int rate = config.ResolveHz(videoRate);
             var current = MouseSetup.From(surface.Map);
             requested = current;
-            decision = config.LookHz == 0 && config.LearnRate && SelectRate != null && !rejected.Contains(current)
-                ? SelectRate(current, rate, config.LearnWorker) : new(rate, config.Worker, null, null);
+            decision = config.LookHz == 0 && (config.LearnRate || SmartRate) && SelectRate != null && !rejected.Contains(current)
+                ? SelectRate(current, rate, config.LearnWorker || SmartRate) : new(rate, config.Worker, null, null);
             rate = decision.Rate;
             current = current with { Worker = decision.Worker };
             if (rate != frames.Rate || setup != current)
