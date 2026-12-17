@@ -254,3 +254,7 @@ RawMousePump dùng cửa sổ chỉ nhận thông điệp khi bật Worker. Đă
 ## v0.22.1 · Chuyển độ nhạy ngắm và hướng di chuyển
 
 TouchEngine dùng thời gian đơn điệu cho ADS và nhịp cử chỉ cho cần di chuyển. Khi nhấn hướng khác giữa đường, lấy vị trí hiện hành và giữ ID của cần. F1 hoàn tất chuyển hướng đang giữ. Mất focus hủy tất cả. MousePreset lưu AdsMs cùng thông số DPI, X/Y, hệ số chuột phải và lớp.
+
+## v0.23.0 · Ổn định khung hình khi chơi FPS
+
+VideoPolicy bổ sung bốn chế độ FPS và giữ thứ tự enum cũ. MonitorPolicy dùng tối thiểu 20 mẫu chuyển động, p10 thấp, ít nhất sáu lần tải cao trùng bỏ khung và kiểm tra lại mẫu hiện tại. Xóa cửa sổ khi đổi cỡ, đo hoặc ngắt mẫu. So sánh codec xét thời lượng và số mẫu.

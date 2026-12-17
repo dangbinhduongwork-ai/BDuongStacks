@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.23.0 · Ổn định khung hình khi chơi FPS
+
+- Trong **Hình và tiếng**, thử Ultra Low Latency (960 px, 8–12 Mbps), Esports (1280 px), FPS Performance (1600 px), FPS Balanced (tới 90 FPS) hoặc FPS Quality (1920 px). Cấu hình cũ vẫn có sẵn. Các mức này là giới hạn khi để Auto, không đảm bảo FPS thực.
+- Khi chơi ở chế độ ưu tiên độ trễ, Auto nhận diện các đợt bỏ khung đi kèm tải CPU/GPU cao. Ưu tiên hạ kích thước trước khi hạ trần. Tránh mở lại luồng khi đang thao tác, trừ bảo vệ nhiệt.
+- Auto chỉ đổi codec theo gợi ý đã bật nếu cấu hình phù hợp với lượt đo. Có thể chọn riêng codec cho cấu hình game thủ công.
+
 ## v0.22.1 · Chuyển độ nhạy ngắm và hướng di chuyển
 
 - Trong **Ngắm & lia**, chỉnh hệ số chuột phải và **Chuyển ADS** từ 0 đến 250 ms. Bảng Hiệu chỉnh chuột lưu thời gian chuyển cùng cấu hình A/B. Khi nhả chuột giữa chừng, độ nhạy trở về từ mức đang dùng.

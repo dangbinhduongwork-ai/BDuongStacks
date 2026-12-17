@@ -131,3 +131,7 @@ Thử bật và tắt nhịp độc lập ở cùng DPI, thử lia hình chữ n
 ## v0.22.1 · Chuyển độ nhạy ngắm và hướng di chuyển
 
 So sánh 0 và 80 ms ADS trên cùng cm/360°, nhả trước khi hoàn tất. Thử W+D rồi A với ưu tiên hướng vừa nhấn và các mức đổi hướng 0, 20, 40 ms. Kiểm tra tâm ngắm và nhả khi Alt + Tab.
+
+## v0.23.0 · Ổn định khung hình khi chơi FPS
+
+So sánh các cấu hình FPS ở cùng cảnh trên USB. Theo dõi p10, chuỗi bỏ, CPU, GPU và nhiệt độ. Thử giữ F1 suốt đợt giảm tốc, kiểm tra Auto không khởi động lại giữa lúc đang chơi khi chưa có cảnh báo nhiệt.

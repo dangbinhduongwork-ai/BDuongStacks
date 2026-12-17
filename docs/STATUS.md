@@ -1,4 +1,10 @@
-# Bàn giao v0.22.1 · 17/12/2026
+# Bàn giao v0.23.0 · 17/12/2026
+
+- VideoPolicy bổ sung bốn chế độ FPS và giữ thứ tự enum cũ. MonitorPolicy dùng tối thiểu 20 mẫu chuyển động, p10 thấp, ít nhất sáu lần tải cao trùng bỏ khung và kiểm tra lại mẫu hiện tại. Xóa cửa sổ khi đổi cỡ, đo hoặc ngắt mẫu. So sánh codec xét thời lượng và số mẫu.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 896 kiểm tra. Đã thử tải PC cao ngắt quãng, cảnh tĩnh, giới hạn nhiệt và thiết lập thủ công. Không suy ra độ trễ giải mã từ lượng khung bỏ.
+- Chưa đo trên thiết bị thật. So sánh các cấu hình FPS ở cùng cảnh trên USB. Theo dõi p10, chuỗi bỏ, CPU, GPU và nhiệt độ. Thử giữ F1 suốt đợt giảm tốc, kiểm tra Auto không khởi động lại giữa lúc đang chơi khi chưa có cảnh báo nhiệt.
+
+## Lịch sử v0.22.1
 
 - TouchEngine dùng thời gian đơn điệu cho ADS và nhịp cử chỉ cho cần di chuyển. Khi nhấn hướng khác giữa đường, lấy vị trí hiện hành và giữ ID của cần. F1 hoàn tất chuyển hướng đang giữ. Mất focus hủy tất cả. MousePreset lưu AdsMs cùng thông số DPI, X/Y, hệ số chuột phải và lớp.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 872 kiểm tra. Đã thử đồng hồ giả lập, đổi hướng giữa chừng, nhả, F1 và hoán đổi A/B qua JSON.
