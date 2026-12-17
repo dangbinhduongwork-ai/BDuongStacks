@@ -39,7 +39,7 @@ internal partial class Overlay
             ];
             exercise = new(surface.Engine);
             drillStarted = Environment.TickCount64;
-            detailed = true; hidden = false; until = DateTime.MinValue;
+            detailed = true; hidden = metricsHidden = false; rail.SetMetricsHidden(false); until = DateTime.MinValue;
         }
     }
 

@@ -39,12 +39,12 @@ internal partial class Overlay : Window
     readonly DispatcherTimer tracker = new() { Interval = TimeSpan.FromMilliseconds(33) };
     readonly PlaybackBadge badge = new();
     readonly CombatHud hud = new();
-    bool detailed;
+    bool detailed, metricsHidden, railCollapsed;
     string detail = "";
     void ToggleDetails()
     {
         detailed = !detailed;
-        if (detailed) hidden = false;
+        if (detailed) { hidden = metricsHidden = false; rail.SetMetricsHidden(false); }
         else hud.Refresh(surface, false);
         until = DateTime.MinValue;
     }
@@ -222,15 +222,16 @@ internal partial class Overlay : Window
         wasActive = reclaim;
         if (surface.Locked && fg != handle) surface.Release();
         if (ending) return;
-        bool showDetails = detailed && !hidden && !surface.Editing && !surface.Typing && fg == handle && response == null;
+        bool showDetails = detailed && !metricsHidden && !hidden && !surface.Editing && !surface.Typing && fg == handle && response == null;
         if (showDetails || hud.Count > 0) hud.Refresh(surface, showDetails);
-        rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !hidden);
+        rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !metricsHidden && !hidden);
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden ? "" : showDetails && detail != "" ? detail : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));
-        if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
+            hidden || metricsHidden ? "" : showDetails && detail != "" ? detail : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));
+        if (badge.Text != text) badge.Text = text;
+        badge.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     internal bool Busy => surface.Playing || response != null;

@@ -22,7 +22,7 @@ internal sealed class EffectsProbe : Window
     [DllImport("user32")] static extern nint GetForegroundWindow();
     [DllImport("user32")] static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
 
-    readonly PlaybackToolbar rail = new(() => { }, () => { }, () => { }, () => { }, () => { }, () => { });
+    readonly PlaybackToolbar rail = new(() => { }, () => { }, () => { }, () => { }, () => { }, () => { }, () => { }, () => { });
     readonly PlaybackBadge phase = new();
     readonly nint video, handle;
     readonly Bounds original;

@@ -10,12 +10,12 @@ namespace BDuongStacks;
 // Only the button stack consumes input. No compositor blur or frame sampling on the video HWND.
 internal sealed class PlaybackToolbar : Viewbox
 {
-    readonly Button[] buttons = new Button[6];
+    readonly Button[] buttons = new Button[8];
     readonly StackPanel stack = new();
     internal IReadOnlyList<Button> Actions => buttons;
     internal WaterGroup Group { get; } = new();
 
-    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details, Action? train = null)
+    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details, Action metrics, Action collapse, Action? train = null)
     {
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Center;
@@ -51,8 +51,29 @@ internal sealed class PlaybackToolbar : Viewbox
         }
         stack.Children.Add(new Border { Height = 1, Width = 24, Margin = new Thickness(0, 5, 0, 5), Background = Glass.Brush("Rim") });
         Add(4, "M8 2H2V8 M12 2H18V8 M2 12V18H8 M12 18H18V12", "Toàn màn hình  ·  F11", full);
+        Add(6, "M2 16V9 M7 16V5 M12 16V2 M17 16V7 M1 1L19 19", "Ẩn / hiện thông số đo", metrics);
+        Add(7, "M5 3L12 10L5 17 M16 3V17", "Thu thanh công cụ", collapse);
         buttons[0].Foreground = Glass.Brush("Accent");
         buttons[0].Background = Glass.Brush("Choice");
+    }
+
+    internal void SetCollapsed(bool collapsed)
+    {
+        foreach (UIElement item in stack.Children)
+            if (item != buttons[7]) item.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+        buttons[7].RenderTransformOrigin = new(.5, .5);
+        buttons[7].RenderTransform = collapsed ? new System.Windows.Media.ScaleTransform(-1, 1) : Transform.Identity;
+        string hint = collapsed ? "Hiện thanh công cụ" : "Thu thanh công cụ";
+        buttons[7].ToolTip = hint;
+        AutomationProperties.SetName(buttons[7], hint);
+    }
+
+    internal void SetMetricsHidden(bool value)
+    {
+        string hint = value ? "Hiện thông số đo" : "Ẩn thông số đo";
+        buttons[6].ToolTip = hint;
+        AutomationProperties.SetName(buttons[6], hint);
+        Mark(6, value);
     }
 
     void Add(int index, string geometry, string name, Action invoke)

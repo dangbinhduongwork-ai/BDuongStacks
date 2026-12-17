@@ -69,7 +69,7 @@ internal static class GlassSmoke
     {
         int clicks = 0;
         void Count() => clicks++;
-        var rail = new PlaybackToolbar(Count, Count, Count, Count, Count, Count);
+        var rail = new PlaybackToolbar(Count, Count, Count, Count, Count, Count, Count, Count);
         var scene = new Grid();
         var surface = new Surface { Preview = true };
         surface.Load(new BDuong.Layout(), false);
@@ -98,7 +98,7 @@ internal static class GlassSmoke
             await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
             scene.UpdateLayout();
             var buttons = rail.Actions;
-            if (buttons.Count != 6 || badge.IsHitTestVisible) throw new InvalidOperationException("Playback chrome");
+            if (buttons.Count != 8 || badge.IsHitTestVisible) throw new InvalidOperationException("Playback chrome");
             foreach (var b in buttons)
             {
                 Point center = b.TranslatePoint(new Point(b.ActualWidth / 2, b.ActualHeight / 2), scene);
@@ -113,7 +113,7 @@ internal static class GlassSmoke
             rail.Indicate(true, true, true); rail.Indicate(false, false, false);
         }
         host.Close();
-        if (clicks != 18 || surface.Engine.Count != 0) throw new InvalidOperationException("Toolbar action dispatch");
+        if (clicks != 24 || surface.Engine.Count != 0) throw new InvalidOperationException("Toolbar action dispatch");
         var input = new TextBox { Text = "Bộ phím mẫu" };
         var prompt = new GlassDialog("Đổi tên bộ phím", "Tên hiển thị trong danh sách bộ phím", "Lưu tên", input)
         { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };

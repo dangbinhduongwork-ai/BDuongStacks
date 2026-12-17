@@ -74,7 +74,9 @@ internal partial class Overlay
         Action WithFocus(Action run) => () => { run(); if (!ending) surface.Focus(); };
         return new(WithFocus(TogglePanel), WithFocus(ToggleTyping),
             WithFocus(() => { surface.Labels = !surface.Labels; surface.Redraw(); }),
-            WithFocus(NextProfile), WithFocus(Full), WithFocus(ToggleDetails), WithFocus(ToggleDrill));
+            WithFocus(NextProfile), WithFocus(Full), WithFocus(ToggleDetails),
+            WithFocus(() => { metricsHidden = !metricsHidden; rail.SetMetricsHidden(metricsHidden); until = DateTime.MinValue; }),
+            WithFocus(() => { railCollapsed = !railCollapsed; rail.SetCollapsed(railCollapsed); }), WithFocus(ToggleDrill));
     }
 
     internal void NextProfile()
