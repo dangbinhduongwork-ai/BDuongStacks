@@ -55,8 +55,13 @@ public partial class MainWindow
 
     internal void UpdateResult(string result)
     {
-        string text = result == "ok" ? $"Đã cập nhật lên v{UpdateWorker.Current.ToString(3)}." :
-            "Không thể hoàn tất cập nhật. Đóng các cửa sổ BDuongStacks khác và thử lại.";
+        string text = result switch
+        {
+            "ok" => $"Đã cập nhật lên v{UpdateWorker.Current.ToString(3)}.",
+            "invalid" => "Chưa cập nhật được. Tệp gốc hoặc gói tải không còn khớp. Hãy kiểm tra lại bản cập nhật.",
+            "denied" => "Thư mục đang bị khóa hoặc thiếu quyền ghi. Đã giữ bản cũ.",
+            _ => "Không thể hoàn tất cập nhật. Đã trở về bản cũ. Đóng các cửa sổ BDuongStacks khác và thử lại."
+        };
         Note(text);
         UpdateButton.ToolTip = text;
     }

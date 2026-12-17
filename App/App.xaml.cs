@@ -30,6 +30,19 @@ public partial class App : Application
             }
             if (!smoke)
             {
+                if (e.Args is ["--confirm-update", var confirm] && Guid.TryParseExact(confirm, "N", out var ticket))
+                {
+                    window.IsEnabled = false;
+                    window.Show();
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                    if (!window.IsLoaded || !window.IsVisible || window.ActualWidth <= 0) { Shutdown(1); return; }
+                    UpdateWorker.Confirm(ticket);
+                    window.IsEnabled = true;
+                    window.UpdateResult("ok");
+                    await Task.Delay(2000);
+                    await Task.Run(() => UpdateWorker.Cleanup(AppContext.BaseDirectory, ticket));
+                    return;
+                }
                 window.Show();
                 if (e.Args is ["--after-update", var nonce, var result] && Guid.TryParseExact(nonce, "N", out var id))
                 {
@@ -114,7 +127,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            if (probe) { Shutdown(1); return; }
+            if (probe || e.Args.FirstOrDefault() == "--confirm-update") { Shutdown(1); return; }
             if (smoke) File.WriteAllText(Path.Combine(e.Args[1], "error.log"), ex.ToString());
             else MessageBox.Show(ex.Message, "BDuongStacks");
             Shutdown(1);

@@ -67,6 +67,32 @@ internal static class UpdateWorker
         return false;
     }
 
+    static string Confirmed(Guid id) => Signal(id) + "-confirmed";
+
+    // Only launch the real window after the offline probe. Keep the rollback
+    // copies until WPF acknowledges that the window rendered and accepts input.
+    static bool OpenUpdated(string root, Guid id)
+    {
+        using var ready = new EventWaitHandle(false, EventResetMode.AutoReset, Confirmed(id));
+        using var app = Start(root, "--confirm-update", id.ToString("N"));
+        for (int i = 0; i < 400; i++)
+        {
+            if (ready.WaitOne(100)) return true;
+            if (app.HasExited) return false;
+        }
+        if (ready.WaitOne(0)) return true;
+        // This is the dedicated, still-disabled confirmation process.
+        if (!app.HasExited) app.Kill();
+        app.WaitForExit(5000);
+        return false;
+    }
+
+    internal static void Confirm(Guid id)
+    {
+        using var ready = EventWaitHandle.OpenExisting(Confirmed(id));
+        ready.Set();
+    }
+
     internal static int Run(string[] args)
     {
         if (args is not ["--apply-update", var pid, var nonce, var version, "patch" or "full"] || !int.TryParse(pid, out int parentId)
@@ -91,14 +117,34 @@ internal static class UpdateWorker
             if (!parent.WaitForExit(40000)) return 3;
             try
             {
-                UpdateFiles.Apply(bundle, cache, root, Path.Combine(folder, "stage"), () => Probe(root, target));
-                result = "ok";
+                UpdateFiles.Apply(bundle, cache, root, Path.Combine(folder, "stage"),
+                    () => Probe(root, target) && OpenUpdated(root, id));
+                try { CleanupCache(cache, bundle); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                return 0;
             }
-            catch (Exception) { result = "failed"; }
+            catch (UpdateFiles.RecoveryException)
+            {
+                MessageBox.Show($"Không thể khôi phục đủ tệp. Đã giữ bản sao trong {folder}. Đóng các phiên còn lại và chạy bộ cài để sửa.",
+                    "BDuongStacks", MessageBoxButton.OK, MessageBoxImage.Error);
+                return 4;
+            }
+            catch (Exception e)
+            {
+                result = e is InvalidDataException ? "invalid" : e is UnauthorizedAccessException ? "denied" : "failed";
+            }
             using var reopened = Start(root, "--after-update", nonce, result);
-            return result == "ok" ? 0 : 1;
+            return 1;
         }
         catch (Exception) { return 2; }
+    }
+
+    static void CleanupCache(string cache, UpdateBundle bundle)
+    {
+        if (File.GetAttributes(cache).HasFlag(FileAttributes.ReparsePoint)) return;
+        foreach (var name in new[] { bundle.Name, bundle.Release.Inventory, "SHA256SUMS.txt", "SHA256SUMS.sig" })
+            File.Delete(Path.Combine(cache, name));
+        if (!Directory.EnumerateFileSystemEntries(cache).Any()) Directory.Delete(cache);
     }
 
     internal static void Cleanup(string root, Guid id)
