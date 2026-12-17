@@ -354,7 +354,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         visible = true;
                         displayWindow = player?.Handle ?? hwnd;
                         if (choice is { Track: true } && !fallback)
-                            journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode);
+                            journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);

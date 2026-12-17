@@ -3,9 +3,31 @@ using System.Text.Json.Serialization;
 
 namespace BDuong;
 
+public sealed record SustainedPlay(PlaybackStats Start, PlaybackStats End, double StartC, double EndC)
+{
+    public static SustainedPlay? Measure(IReadOnlyList<Sample> samples, double seconds, double first, double last)
+    {
+        if (seconds < 600 || samples.Count < 570 || Math.Abs(seconds - samples.Count) > seconds * .05) return null;
+        var start = PlaybackStats.Calculate(samples.Take(120), null, null);
+        var end = PlaybackStats.Calculate(samples.TakeLast(120), null, null);
+        if (start?.P10Fps is not > 0 || end?.P10Fps is not > 0) return null;
+        return new(start, end, first, last);
+    }
+
+    public bool StableEnd(int cap) => End.P10Fps >= .8 * cap && End.MeanFps >= .9 * cap &&
+        End.LossPercent <= 2 && PerformanceStudy.Cool(EndC);
+
+    public string Describe() =>
+        $"\n120 mẫu đầu → cuối · TB {Start.MeanFps:0.#} → {End.MeanFps:0.#} FPS · p10 {Start.P10Fps} → {End.P10Fps}" +
+        $" · bỏ {Start.LossPercent:0.##}% → {End.LossPercent:0.##}%" +
+        (StartC > 0 && EndC > 0 ? $" · pin {StartC:0.#} → {EndC:0.#} °C" : "");
+}
+
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
+    public SustainedPlay? Endurance { get; init; }
+    public TailStats? Combat { get; init; }
     public InputHealth? Mouse { get; init; }
     [JsonIgnore]
     public bool Useful => SessionId != Guid.Empty && Device != null && Video != null && Stats != null &&
@@ -15,7 +37,8 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         Stats.MeanFps >= Video.Fps * .35 && Stats.LossPercent is >= 0 and <= 100;
     [JsonIgnore]
     public bool Stable => Useful && PerformanceStudy.Cool(PeakC) && Stats.MeanFps >= .9 * Video.Fps &&
-        Stats.P10Fps >= .8 * Video.Fps && Stats.LossPercent <= 2;
+        Stats.P10Fps >= .8 * Video.Fps && Stats.LossPercent <= 2 &&
+        (Endurance == null || Endurance is { End: not null } && Endurance.StableEnd(Video.Fps));
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
     public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
@@ -23,7 +46,9 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
         (Response is { Count: >= 30 } r ? $" · chạm đến đổi màu p95 {r.P95:0.#} ms" : "") +
         (Mouse is { Setup: { } s, RawToWrite: { } t } m ?
-            $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "");
+            $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "") +
+        (Combat is { Count: >= 30 } ? $"\nChạy + bắn + lia · Raw → ghi {Combat}" : "") +
+        (Endurance is { Start: not null, End: not null } longRun ? longRun.Describe() : "");
 }
 
 public static class PlayPolicy
@@ -82,6 +107,10 @@ public static class PlayPolicy
             .GroupBy(r => (r.Video, r.Texture)).Select(g => g.Take(2).ToArray())
             .Where(g => g.Length == 2 && g.All(r => r.Stable))
             .OrderByDescending(g => g[0].Video.Fps).ThenByDescending(g => g[0].Video.Size).FirstOrDefault();
+        if (better != null && baseline.All(r => r.Combat is { Count: >= 100, P99: not null }) &&
+            better.Any(r => r.Combat is not { Count: >= 100, P99: not null } combat ||
+                baseline.Any(b => combat.P95 > b.Combat!.P95 || combat.P99 > b.Combat.P99)))
+            return (o, hint + "Mức khác chưa chứng minh được độ trễ giao tranh ổn định.");
         var target = better?[0].Video ?? requested.UnderLoad(phone, o, false);
         if (target == requested || target.Fps > requested.Fps) return (o, hint);
         return (o with { Suggestion = new(target.Fps, target.Size == 0 ? -1 : target.Size, target.Mbps) },

@@ -4,7 +4,7 @@ using System.IO;
 namespace BDuongStacks;
 
 // One collector per video stream. Never attribute a whole stream to the app that happens to be open at exit.
-internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display, PlayerMode mode = default)
+internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display, PlayerMode mode = default, SessionLatency? latency = null)
 {
     internal static readonly PlayHistory Store = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
@@ -42,7 +42,12 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             texture = value.Size;
         }
         if (package == null || value.Stats == null || value.Size.Length == 0) return;
-        if (samples.Count == 0) { started = seconds; first = value.Temp; }
+        if (samples.Count == 0)
+        {
+            started = seconds;
+            first = value.Temp;
+            latency?.RotateCombatSegment(true);
+        }
         samples.Add(value.Stats);
         peak = Math.Max(peak, value.Temp);
         last = value.Temp;
@@ -61,12 +66,17 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
 
     void CloseSegment()
     {
+        var combat = samples.Count > 0 ? latency?.RotateCombatSegment(false) : null;
         if (package != null && samples.Count >= 30)
         {
             var stats = PlaybackStats.Calculate(samples, first, last)!;
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
-            { Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null };
+            {
+                Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null,
+                Combat = changedMouse ? null : combat,
+                Endurance = SustainedPlay.Measure(samples, ended - started + 1, first, last)
+            };
             if (run.Useful)
             {
                 if (ready.Count == 24) ready.RemoveAt(0);
