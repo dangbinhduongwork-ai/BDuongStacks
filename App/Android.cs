@@ -64,7 +64,7 @@ internal static class Android
         }
         var a = await Task.WhenAll(Read("getprop", "ro.build.version.sdk"), Read("wm", "size"),
             Read("dumpsys", "display"), Read("cat", "/proc/meminfo"), Read("dumpsys", "battery"));
-        if (string.IsNullOrEmpty(a[0])) throw new IOException("Thiết bị chưa sẵn sàng. Kiểm tra quyền USB và kết nối lại.");
+        if (!int.TryParse(a[0], out int api) || api <= 0) throw new IOException("Thiết bị chưa sẵn sàng. Kiểm tra quyền USB và kết nối lại.");
         return Phone.Parse(a[0], a[1], a[2], a[3], a[4]);
     }
 

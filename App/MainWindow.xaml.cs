@@ -278,6 +278,7 @@ public partial class MainWindow : Window
         try
         {
             string result = await Android.Adb(life.Token, "connect", endpoint);
+            if (result.Contains("connected to", StringComparison.OrdinalIgnoreCase)) selectedSerial = endpoint;
             Note(result);
             await RefreshList(true);
         }
@@ -301,93 +302,7 @@ public partial class MainWindow : Window
     }
     void Settings(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 1;
     void Guide(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 4;
-    async void Scan(object sender, RoutedEventArgs e) => await RefreshList(true);
-    async Task RefreshList(bool force)
-    {
-        if (scanning || closing || session != null || measurement != null) return;
-        scanning = true;
-        try
-        {
-            var seen = Device.Parse(await Android.Adb(life.Token, "devices", "-l"));
-            if (closing || session != null || measurement != null) return;
-            if (!force && list.SequenceEqual(seen)) { await TryAutoMeasure(); return; }
-            measured.RemoveWhere(id => !seen.Any(d => d.Online && d.Serial == id));
-            list = seen;
-            var active = seen.FirstOrDefault(x => x.Serial == device?.Serial && x.Online) ?? seen.FirstOrDefault();
-            loading = true;
-            Devices.ItemsSource = seen.Count == 0 ? new[] { "Chưa tìm thấy điện thoại" } : seen;
-            Devices.SelectedIndex = active == null ? 0 : seen.IndexOf(active);
-            Devices.IsEnabled = seen.Count > 0;
-            loading = false;
-            if (!force && active == device && phone != null) { await TryAutoMeasure(); return; }
-            await Choose(active);
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception e) { if (!closing && session == null) { list = []; Empty(); Note(e.Message); } }
-        finally { scanning = false; }
-    }
-    async void SelectDevice(object sender, SelectionChangedEventArgs e)
-    {
-        if (!loading && session == null && Devices.SelectedItem is Device d) await Choose(d);
-    }
-    void Empty()
-    {
-        phone = null; UpdateRatio(); device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
-        PresentTuning(null, null);
-        State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
-        DeviceName.Text = "Kết nối điện thoại Android";
-        Specs.Text = "Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại.";
-        Help.Text = "Bạn có thể thiết lập bộ phím trước khi cắm điện thoại.";
-        Status.Text = "Chờ thiết bị Android · tự kiểm tra mỗi 4 giây";
-        Devices.ItemsSource = new[] { "Chưa tìm thấy điện thoại" }; Devices.SelectedIndex = 0; Devices.IsEnabled = false;
-        Summary();
-    }
-    async Task Choose(Device? d)
-    {
-        probe?.Cancel();
-        phone = null; UpdateRatio(); Start.IsEnabled = MeasureButton.IsEnabled = false;
-        if (d == null)
-        {
-            if (serial != "default") LoadProfile("default");
-            Empty(); return;
-        }
-        PresentTuning(null, null);
-        device = d;
-        LoadProfile(d.Online ? d.Serial : "default");
-        DeviceName.Text = d.Model;
-        State.Text = d.Online ? "Đang kiểm tra" : "Chưa sẵn sàng";
-        Dot.Fill = Brushes.Goldenrod;
-        Specs.Text = d.Online ? "Đang đọc cấu hình Android…" : d.Hint;
-        Help.Text = d.Online ? "Đang xác định cấu hình video." : d.Hint;
-        if (!d.Online) { Note(d.Hint); return; }
-        var t = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
-        probe = t;
-        try
-        {
-            Phone info;
-            try { info = await Android.Probe(d.Serial, t.Token); }
-            catch (IOException) when (AutoMeasure.IsChecked == true && Diagnostics.IsUsb(d))
-            {
-                // adbd can become visible a little before the first shell is ready.
-                await Task.Delay(TimeSpan.FromSeconds(2), t.Token);
-                info = await Android.Probe(d.Serial, t.Token);
-            }
-            if (t.IsCancellationRequested) return;
-            phone = info; UpdateRatio();
-            Specs.Text = string.Join("   ·   ", new[]{"API "+info.Api,info.Width>0?$"{info.Width} × {info.Height}":null,
-                info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
-            State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
-            Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
-            await ReadTuning(d, info, t.Token);
-            if (t.IsCancellationRequested) return;
-            Start.IsEnabled = MeasureButton.IsEnabled = updating == null;
-            Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
-            await TryAutoMeasure();
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception ex) { if (!t.IsCancellationRequested) { Note(ex.Message); State.Text = "Lỗi kết nối"; Specs.Text = "Kiểm tra cáp và quyền USB rồi bấm Tìm thiết bị."; } }
-        finally { if (probe == t) probe = null; t.Dispose(); }
-    }
+
     readonly Queue<(DateTime Time, Live Value)> samples = new();
     readonly Queue<int> recentFrames = new(60);
     void ChartSizeChanged(object sender, SizeChangedEventArgs e) => DrawChart();
