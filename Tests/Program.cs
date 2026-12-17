@@ -1490,4 +1490,5 @@ Check(observed18.Finish() == null && presented18?.Slow != null && LateIntervals.
 ConnectionChecks.Run(Check);
 FocusChecks.Run(Check);
 PacketChecks.Run(Check);
+TransitionChecks.Run(Check);
 Console.WriteLine($"PASS · {checks} assertions");
