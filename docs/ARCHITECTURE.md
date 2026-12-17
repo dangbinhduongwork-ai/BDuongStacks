@@ -246,3 +246,7 @@ ConnectionScan đọc lại danh sách trước khi chạy adb -s cho đúng m�
 ## v0.21.3 · Nhả phím an toàn khi đổi cửa sổ
 
 Surface kiểm tra InputActive trước khi nhận thao tác. CommitKey kiểm tra lại trong InputGate và hủy cả nhóm nếu mất focus, tránh gọi Key(false) để kích hoạt TapMode.Release. TouchEngine nhả trực tiếp trên Dictionary.
+
+## v0.22.0 · Nhận chuyển động chuột trên luồng riêng
+
+RawMousePump dùng cửa sổ chỉ nhận thông điệp khi bật Worker. Đăng ký chuột foreground, đọc gói WM_INPUT hiện tại trước khi rút tối đa 64 gói chờ bằng GetRawInputBuffer. Kiểm tra chủ phiên, khóa F1 và foreground trong InputGate. Các nút vẫn đi qua WPF. LookFrames chia tối đa 32 bước cho bốn đoạn. TouchLink giữ FIFO và dừng gom sau biên chạm.

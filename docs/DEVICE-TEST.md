@@ -123,3 +123,7 @@ Quan sát bảng chẩn đoán lần lượt khi chưa cắm, chỉ có MTP, đa
 ## v0.21.3 · Nhả phím an toàn khi đổi cửa sổ
 
 Thử WASD chéo, 5 nút chuột và nhóm 3 điểm, giữ phím chạm khi nhả rồi chuyển F4 hoặc Alt + Tab. Xác nhận không phát sinh chạm mới sau khi quay lại.
+
+## v0.22.0 · Nhận chuyển động chuột trên luồng riêng
+
+Thử bật và tắt nhịp độc lập ở cùng DPI, thử lia hình chữ nhật, bắn khi đổi hướng, Alt + Tab, giữ Ctrl và khóa lại. Ghi p95, p99 và số gói nhận trên chuột thật.

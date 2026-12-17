@@ -1,4 +1,10 @@
-# Bàn giao v0.21.3 · 17/12/2026
+# Bàn giao v0.22.0 · 17/12/2026
+
+- RawMousePump dùng cửa sổ chỉ nhận thông điệp khi bật Worker. Đăng ký chuột foreground, đọc gói WM_INPUT hiện tại trước khi rút tối đa 64 gói chờ bằng GetRawInputBuffer. Kiểm tra chủ phiên, khóa F1 và foreground trong InputGate. Các nút vẫn đi qua WPF. LookFrames chia tối đa 32 bước cho bốn đoạn. TouchLink giữ FIFO và dừng gom sau biên chạm.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 859 kiểm tra. Kiểm tra dữ liệu mô phỏng 125–8000 Hz, năm mức nhịp xử lý và lọc gói sai. Chưa xác nhận độ trễ chuột vật lý.
+- Chưa đo trên thiết bị thật. Thử bật và tắt nhịp độc lập ở cùng DPI, thử lia hình chữ nhật, bắn khi đổi hướng, Alt + Tab, giữ Ctrl và khóa lại. Ghi p95, p99 và số gói nhận trên chuột thật.
+
+## Lịch sử v0.21.3
 
 - Surface kiểm tra InputActive trước khi nhận thao tác. CommitKey kiểm tra lại trong InputGate và hủy cả nhóm nếu mất focus, tránh gọi Key(false) để kích hoạt TapMode.Release. TouchEngine nhả trực tiếp trên Dictionary.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 793 kiểm tra. Đã chạy 32 vòng với 10 tiếp điểm. Chưa xác định nguồn cặp chạm từng xuất hiện sau gõ chữ ở 0.21.2.

@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.22.0 · Nhận chuyển động chuột trên luồng riêng
+
+- Bật **Bộ phím → Ngắm & lia → Nhịp lia độc lập với UI** để thử cách nhận chuột mới khi khóa F1. Nếu không tạo được cửa sổ nhận riêng, ứng dụng dùng đường nhận qua giao diện.
+- Competitive và Adaptive giữ tối đa ba lần đổi hướng trong một nhịp. Lệnh nhấn và nhả kết thúc lượt ghi hiện tại. Lịch sử học nhịp chuột cũ không dùng chung với đường xử lý mới.
+
 ## v0.21.3 · Nhả phím an toàn khi đổi cửa sổ
 
 - Hủy cả nhóm chạm khi mất focus, kể cả phím được đặt để chạm lúc nhả. Kiểm tra lại cửa sổ trước khi nhận chuột, bàn phím và con lăn.
