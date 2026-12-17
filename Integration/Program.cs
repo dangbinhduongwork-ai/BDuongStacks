@@ -535,7 +535,7 @@ internal static class Program
             Route(Key.W, true); Route(Key.D, true); MouseEdge(MouseButton.Right, true);
             lock (surface.InputGate)
             {
-                overlay.RelativeMotion(40, 10); MouseEdge(MouseButton.Middle, true); MouseEdge(MouseButton.Middle, false);
+                overlay.RelativeMotion(40, 10); MouseEdge(MouseButton.Left, true); MouseEdge(MouseButton.Left, false);
                 Route(Key.D, false); Route(Key.A, true); overlay.RelativeMotion(-40, -10);
                 MouseEdge(MouseButton.Right, false);
                 Route(Key.W, false); Route(Key.A, false);
