@@ -33,8 +33,7 @@ try {
     Copy-Item README.md,THIRD-PARTY.md,AGENTS.md $out
     & "$PSScriptRoot/smoke.ps1" -AppPath "$out/BDuongStacks.exe"
     [IO.Compression.ZipFile]::CreateFromDirectory($out,"$dist/$base.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
-    & $Iscc /Qp "/DVersion=$version" "/DPayload=$out" "/O$dist" "$PSScriptRoot/installer.iss"
-    if($LASTEXITCODE){throw 'Installer failed'}
+    & "$PSScriptRoot/compile-installer.ps1" -Iscc $Iscc -Version $version -Payload $out -OutputDir $dist
     $files=Get-ChildItem $dist -File
     if($files.Count -ne 2){throw 'Unexpected release contents'}
     $files | ForEach-Object { "$( (Get-FileHash $_.FullName).Hash.ToLower() )  $($_.Name)" } |
