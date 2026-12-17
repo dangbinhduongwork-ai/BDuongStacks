@@ -12,6 +12,30 @@ for (int retry = 0; ; retry++)
     try { File.AppendAllText(file("bridge.log"), command + Environment.NewLine); break; }
     catch (IOException) when (retry < 30) { await Task.Delay(15); }
 }
+if (command is ("devices -l" or "-s fixture-device reconnect" or "-s fixture-device shell getprop ro.build.version.sdk") && File.Exists(file("test-link")))
+{
+    var mode = File.ReadAllText(file("test-link"));
+    if (command == "devices -l")
+    {
+        if (mode == "adb-failed") { Console.Error.WriteLine("private-error"); return 1; }
+        Console.WriteLine("List of devices attached");
+        if (mode == "empty") return 0;
+        if (mode == "multiple") Console.WriteLine("fixture-second\toffline");
+        string state = mode is "offline" or "multiple" ? "offline" : mode == "unauthorized" ? mode : "device";
+        Console.WriteLine($"fixture-device\t{state} model:Local_Display transport_id:1");
+        return 0;
+    }
+    if (command == "-s fixture-device reconnect" && mode == "offline")
+    {
+        File.WriteAllText(file("test-link"), "device");
+        return 0;
+    }
+    if (command == "-s fixture-device shell getprop ro.build.version.sdk" && mode is "delayed" or "not-ready")
+    {
+        if (mode == "delayed") File.WriteAllText(file("test-link"), "device");
+        return 1;
+    }
+}
 if (command == "devices -l")
 {
     Console.WriteLine("List of devices attached\nfixture-device\tdevice product:fixture model:Local_Display transport_id:1\n");

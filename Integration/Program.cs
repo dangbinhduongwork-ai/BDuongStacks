@@ -44,6 +44,8 @@ internal static class Program
     static async Task Run()
     {
         if (!File.Exists(Android.Tool("fixture-only"))) throw new Exception("Use scripts/integration.ps1");
+        if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
+            await ConnectionTests.Run();
         var device = Device.Parse(await Android.Adb(default, "devices", "-l")).Single();
         if (device.Serial != "fixture-device") throw new Exception("Missing fixture");
         if (await Diagnostics.PhysicalPhone(device, default) || Diagnostics.IsUsb(new("emulator-1234", "Demo", "device")) ||
