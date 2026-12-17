@@ -6,11 +6,17 @@ public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, Effects
     double StartC, double EndC)
 {
     public TierRun? SmallerFrame { get; init; }
-    public static int SmallerSize(string texture)
+    static (int Width, int Height) Dimensions(string texture)
     {
         var dimensions = texture.Split('x');
         if (dimensions.Length != 2 || !int.TryParse(dimensions[0], out int width) ||
-            !int.TryParse(dimensions[1], out int height) || Math.Min(width, height) <= 0) return 0;
+            !int.TryParse(dimensions[1], out int height) || Math.Min(width, height) <= 0) return default;
+        return (width, height);
+    }
+
+    public static int SmallerSize(string texture)
+    {
+        var (width, height) = Dimensions(texture);
         return new[] { 1920, 1600, 1280, 960 }.FirstOrDefault(size => size < Math.Max(width, height));
     }
 
@@ -20,11 +26,15 @@ public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, Effects
         var baseline = TuneReport.Reference(Runs);
         var sample = row.Video;
         var original = Runs.First(r => r.Video == baseline);
+        var (width, height) = Dimensions(sample.Texture);
+        var (oldWidth, oldHeight) = Dimensions(baseline.Texture);
         if (!Moving(sample) || !sample.PhysicalUsb || !baseline.PhysicalUsb || RunId == Guid.Empty ||
             sample.RunId != RunId || baseline.RunId != RunId || sample.Cap != baseline.Cap ||
             sample.Model != baseline.Model || sample.Codec != baseline.Codec || string.IsNullOrWhiteSpace(sample.Decoder) ||
             sample.Decoder != baseline.Decoder || SmallerSize(baseline.Texture) <= 0 ||
-            !sample.Texture.Split('x').Any(n => n == SmallerSize(baseline.Texture).ToString()) ||
+            Math.Max(width, height) != SmallerSize(baseline.Texture) || Math.Min(width, height) <= 0 ||
+            (width > height) != (oldWidth > oldHeight) || sample.Environment?.RequestedMbps != Mbps ||
+            baseline.Environment?.RequestedMbps != Mbps ||
             sample.Texture == baseline.Texture || Math.Abs(row.BatteryC - original.BatteryC) > 3 ||
             !Cool(row.BatteryC) || Math.Abs(sample.Seconds - baseline.Seconds) > 2 ||
             Math.Abs(sample.Samples - baseline.Samples) > 2 || sample.P10Fps == null || baseline.P10Fps == null)

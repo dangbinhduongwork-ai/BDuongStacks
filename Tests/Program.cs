@@ -740,6 +740,15 @@ Check(PerformanceStudy.SmallerSize("1080x2400") == 1920 && PerformanceStudy.Smal
     "resolution trial uses the next smaller actual long edge and skips rotated samples");
 var trial = new PerformanceStudy(34, 120, 40, [60, 90, 120], [report, report, report],
     [.. new[] { 60, 90, 120 }.Select(cap => new TierRun(bench with { Cap = cap, Codec = "h264" }, 37))], 36, 38);
+var studyId = Guid.NewGuid();
+var studyEnvironment = new MeasurementContext(34, 120, 37, 40);
+var baselineRow = bench with { RunId = studyId, PhysicalUsb = true, Environment = studyEnvironment,
+    Texture = "1920x864", Decoder = "software", Cap = 60, MeanFps = 59, P10Fps = 58 };
+var sizeStudy = new PerformanceStudy(34, 120, 40, [60], [], [new(baselineRow, 37)], 37, 38)
+    { RunId = studyId, SmallerFrame = new(baselineRow with { Texture = "1600x720" }, 38) };
+Check(sizeStudy.Summary().Contains("1920x864 → 1600x720"), "paired smaller frame rendered in study report");
+Check(!(sizeStudy with { SmallerFrame = new(baselineRow with { Texture = "720x1600" }, 38) }).Summary().Contains("→ 720x1600"),
+    "do not compare rotated lower resolution");
 Check(trial.Completed && trial.Summary().Contains("3 lần") && (trial with { Effects = [] }).Completed, "comparable runs with and without motion");
 Check(!(trial with { Effects = [report, report] }).Completed && !(trial with { Effects = [report, uneven, report] }).Completed &&
     !(trial with { Runs = [trial.Runs[1]] }).Completed && !(trial with { EndC = 44 }).Completed, "no partial or overheated study");
