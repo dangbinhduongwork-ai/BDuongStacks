@@ -142,6 +142,24 @@ static class FireChecks
             engine.Release(); engine.Key("Mouse1", false); engine.Key("Mouse2", false);
             check(engine.Count == 0 && events.GroupBy(p => p.Id).All(g => g.Last().Action == 1 && g.Count(c => c.Action == 1) == 1), "focus loss cancels all owners");
         }
+        foreach (double direction in new[] { -1d, 1d })
+        {
+            (Contact End, int Writes) Sweep(bool compact)
+            {
+                var events = new List<Contact>();
+                var engine = new TouchEngine(ShooterProfile.Create(new()), events.Add);
+                engine.Key("W", true); engine.Key("D", true); engine.Key("Mouse2", true);
+                engine.Look(.001, .001);
+                events.Clear();
+                engine.Look(direction * .016, .003, accelerated: true, compact: compact);
+                return (events[^1], events.Count);
+            }
+            var normal = Sweep(false);
+            var grouped = Sweep(true);
+            check(normal.End.Id == grouped.End.Id && Math.Abs(normal.End.X - grouped.End.X) < 1e-9 &&
+                Math.Abs(normal.End.Y - grouped.End.Y) < 1e-9 && grouped.Writes < normal.Writes,
+                "queue pressure reduces camera writes with identical displacement in combat");
+        }
         Replay(new Layout(), check);
         var empty = new Layout { Nodes = [] };
         int index = empty.PlaceFire(.8, .8);
