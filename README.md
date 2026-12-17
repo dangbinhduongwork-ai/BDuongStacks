@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.28.0 · Tải trực tiếp các tệp thay đổi
+
+- Từ v0.27.1, bấm biểu tượng cập nhật để nhận gói chênh lệch. Ứng dụng tiếp tục tải khi mạng gián đoạn và tái sử dụng tệp đã xác minh.
+- Mỗi phiên bản gốc được hỗ trợ có ZIP riêng. Tệp không thay đổi được giữ nguyên, bao gồm các thư viện Android. Chỉ xóa tệp ngừng phân phối nếu nó vẫn khớp bản cũ.
+- Nếu dữ liệu cài đặt hỏng, trình cập nhật của v0.28.0 hỏi trước khi tải thêm ZIP đầy đủ. Bộ cài và bản ZIP đầy đủ vẫn dành cho cài mới.
+
 ## v0.27.1 · Cập nhật trong ứng dụng và tự mở lại
 
 - Nâng cấp một lần từ v0.27.0 trở xuống bằng Setup hoặc ZIP. Từ bản này, bấm biểu tượng cập nhật để nhận phiên bản tiếp theo mà không cần mở trình cài đặt.

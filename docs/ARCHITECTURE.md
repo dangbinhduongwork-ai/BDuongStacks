@@ -300,3 +300,7 @@ ShooterProfile xác thực trên bản sao, giữ nguyên vị trí, DPI, độ 
 ## v0.27.1 · Cập nhật trong ứng dụng và tự mở lại
 
 UpdateBundle chọn tên gói từ hai phiên bản và kiểm tra chữ ký ECDSA P-256 cũ, SHA-256 của danh mục và gói. Gói ZIP đầy đủ vẫn dùng được khi không có gói riêng. UpdateWorker sao chép runtime cục bộ vào thư mục con ngẫu nhiên, bắt tay với tiến trình cha, đợi thoát, kiểm tra lại gói và dùng UpdateFiles để thay tệp. Thư mục hồ sơ và bộ máy Android không được sao chép vào worker. Thử khởi động bằng --update-probe không mở ADB. Chỉ xử lý phiên bản cao hơn.
+
+## v0.28.0 · Tải trực tiếp các tệp thay đổi
+
+scripts/build-deltas.ps1 so sánh danh mục đích với các danh mục cũ được ký gián tiếp qua SHA256SUMS.txt. Tên gói ghép phiên bản đích và phiên bản đã cài. Gói không chứa lệnh hoặc URL thực thi. UpdateFiles.MatchesBase kiểm tra phần giữ nguyên trước khi đóng cửa sổ. Cả worker và trình tải đều xác minh gói. Tests/UpgradeReplay.cs thử cập nhật trên bản sao rồi đối chiếu với toàn bộ ZIP đích.
