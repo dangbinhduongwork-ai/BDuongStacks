@@ -107,3 +107,7 @@ Lia và bấm từng nút chuột, giữ Shift cùng WASD, chuyển cửa sổ v
 ## Từ v0.20.0 · Nhịp lia độc lập và đảo chiều nhanh
 
 So sánh bật và tắt trong cùng cảnh. Giữ W+D+Shift, ngắm, bắn, lia ngược, nhả Ctrl và thử Alt-Tab. Kiểm tra có nhấc ngón thừa hay kẹt WASD, so p95/p99 Raw → ghi, nhịp xử lý và FPS. Không so trực tiếp trễ hẹn giờ với thời gian chờ giao diện.
+
+## Từ v0.20.1 · Auto theo game và tự lùi khi mất ổn định
+
+Kiểm tra số phiên từng nhịp và đường xử lý trong lịch sử. So hai lần cho từng mức trong điều kiện giống nhau. Xác nhận không học khi đặt Hz tay, thiếu mẫu, đổi game hoặc quá nhiệt. Đối chiếu nhịp chọn với p95, p99, khung bỏ và nhiệt độ.

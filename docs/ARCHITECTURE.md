@@ -212,3 +212,9 @@ SessionLatency theo vòng đời Session, qua cả kết nối lại. Đo từ l
 Raw Input và phím theo cửa sổ tiếp tục nhận trên luồng Windows có focus để giữ thứ tự. Khi Worker bật, MotionWorker tích lũy và LookClock dùng bộ hẹn giờ Windows để chạy FlushIndependent trực tiếp trên luồng chờ. Kiểm tra foreground, khóa chuột và trạng thái phiên. Tạo điểm, chia bước và xếp hàng ghi hoàn tất không cần dispatcher gọi lại. InputGate tuần tự hóa nhịp lia, cạnh phím, macro, Ctrl, F1 và giải phóng. Timer đã hủy không xử lý mẫu của lượt sau. Nhịp chờ độc lập tính từ hạn timer, chế độ cũ đo từ lúc gửi yêu cầu vào WPF.
 
 Competitive và Adaptive giữ tối đa một góc đảo từ 135 độ sau ít nhất 4 đơn vị quy đổi DPI. Mỗi nhánh tối đa 16 bước nếu tách, tổng không quá 32. Không giữ phần lọc sang nhịp sau khi đảo nhanh.
+
+## v0.20.1 · Auto theo game và tự lùi khi mất ổn định
+
+MousePolicy.Matching lọc theo máy, game, màn hình, kích thước, video, cấu hình chuột và 30 ngày. Mỗi phiên chỉ tính một lần. LearnWorker tắt mặc định, cho phép so chéo hai cách xử lý khi LearnRate bật và LookHz bằng 0. Giữ chuẩn p95, p99, FPS và nhiệt của v0.19.0. Tốc độ gói ước tính chỉ phản ánh lúc lia.
+
+RateWatch xét các mốc cách nhau tối thiểu 256 nhịp có dữ liệu. Sau 3 lần liên tiếp vượt ngưỡng p99, trễ hẹn, ghi socket, giảm số gói, nhịp hoặc FPS có chuyển động, chặn lựa chọn đã học khi khóa F1 tiếp theo. Ngưỡng nhiệt 43 °C không cần chờ đủ ba lần. Xóa chặn khi đổi luồng video, ứng dụng, kích thước hoặc màn hình. Không ghi đè bộ phím gốc.

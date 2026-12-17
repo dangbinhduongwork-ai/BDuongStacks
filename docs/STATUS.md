@@ -1,4 +1,9 @@
-# Bàn giao v0.20.0 · 17/12/2026
+# Bàn giao v0.20.1 · 17/12/2026
+
+- Đã xác minh chữ ký tải xuống v0.20.0. v0.20.1 đã chạy format, build Debug và Release --warnaserror, Tests 713 kiểm tra, --cfg, smoke WPF, integration -Cases 1. Tình huống giả lập xác nhận không đổi nhịp khi giữ F1, lùi từ đề xuất 144 về 120 ở lần khóa kế. Package kiểm tra hai chế độ.
+- Chưa có phiên USB thật. Tiếp theo bổ sung kiểm tra tải, độ đều video và lựa chọn giải mã.
+
+## Lịch sử v0.20.0
 
 - v0.19.2 đã xác minh ZIP và bộ cài qua --verify-latest. v0.20.0 đã chạy format, build Debug và Release --warnaserror, 701 kiểm tra, --cfg, integration -Cases 1. Đã kiểm tra tạo chạm khi dispatcher bị chặn, bấm bắn sau cú lia, F1, mất focus. Bài thử dùng cầu nối riêng và luồng video tổng hợp.
 - Chưa có Android thật. Nhận sự kiện mới từ Windows vẫn phụ thuộc vòng lặp thông điệp cửa sổ. Tiếp theo đối chiếu các phiên cùng cấu hình và tự lùi khi hiệu năng giảm.

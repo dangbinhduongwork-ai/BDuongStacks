@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.20.1 · Auto theo game và tự lùi khi mất ổn định
+
+- Trong **Ngắm & lia**, chọn nhịp Auto, bật **Học nhịp theo game USB** và **Auto so cả hai luồng** để cho phép ứng dụng chọn cả nhịp và cách xử lý. Cần bật lịch sử, thử từng mức và từng cách xử lý trong các phiên chơi riêng. Đặt Hz bằng tay luôn được ưu tiên.
+- **Theo dõi → Lịch sử chơi** hiển thị số phiên khớp với lượt A ở từng mức Hz. Mỗi mức cần hai phiên độc lập, đủ mẫu chưa đồng nghĩa với đạt yêu cầu hiệu năng.
+- Khi một cấu hình đã học giảm hiệu năng liên tiếp, ứng dụng báo và trở về thiết lập gốc ở lần khóa F1 kế tiếp. Không đổi giữa cú lia.
+
 ## v0.20.0 · Nhịp lia độc lập và đảo chiều nhanh
 
 - Trong **Bộ phím → Ngắm & lia**, bật **Nhịp lia độc lập với UI** để xử lý các gói đã nhận ngay khi bộ hẹn giờ đến hạn. Mặc định giữ cách xử lý cũ, giữ lựa chọn luồng phụ của bộ phím đã lưu.
