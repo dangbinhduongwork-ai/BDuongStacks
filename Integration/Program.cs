@@ -602,7 +602,8 @@ internal static class Program
             Console.WriteLine("PASS · scoped encoder listing and Android foreground package");
             var diagnostic = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true }, default);
             if (!diagnostic.Completed || diagnostic.Pc is not { Samples: >= 3 } || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
-                diagnostic.P10Fps == null || string.IsNullOrWhiteSpace(diagnostic.Decoder) ||
+                diagnostic.P10Fps == null || diagnostic.Environment != MeasurementContext.From(phone, Plan.Pick(phone, prefs.Options)) ||
+                string.IsNullOrWhiteSpace(diagnostic.Decoder) ||
                 diagnostic.Texture != "480x240" || !File.ReadAllText(Android.Tool("bridge.log")).Contains("control=false"))
                 throw new Exception("Read-only benchmark failed · " + diagnostic.Summary());
             Console.WriteLine("PASS · 15-second read-only benchmark, 31 echoes, p10 FPS and decoder · " + diagnostic.Decoder);
@@ -614,7 +615,8 @@ internal static class Program
             {
                 var before = File.ReadAllLines(Android.Tool("packet.log")).Length;
                 var effect = await EffectsProbe.Run(device, phone, prefs.Options, default);
-                if (effect.Periods.Any(p => p.Pc == null) || !effect.SamplesComplete || effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
+                if (effect.Environment != diagnostic.Environment || effect.P10On == null || effect.P10Off == null ||
+                    string.IsNullOrWhiteSpace(effect.Decoder) || effect.Periods.Any(p => p.Pc == null) || !effect.SamplesComplete || effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
                     File.ReadAllLines(Android.Tool("packet.log")).Length != before)
                     throw new Exception("Read-only comparison failed " + string.Join(", ", effect.Periods.Select(p => $"{p.Samples}/{p.Rtt?.Count}/{p.Animations}")));
                 Console.WriteLine("PASS · four read-only phases with the actual toolbar, no touch packets");
