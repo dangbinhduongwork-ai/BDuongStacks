@@ -150,13 +150,15 @@ static class FireChecks
                 var engine = new TouchEngine(ShooterProfile.Create(new()), events.Add);
                 engine.Key("W", true); engine.Key("D", true); engine.Key("Mouse2", true);
                 engine.Look(.001, .001);
+                long camera = events[^1].Id;
                 events.Clear();
                 engine.Look(direction * .016, .003, accelerated: true, compact: compact);
+                check(events.All(c => c.Id == camera && c.Action == 2), "batch touches only the existing camera");
                 return (events[^1], events.Count);
             }
             var normal = Sweep(false);
             var grouped = Sweep(true);
-            check(normal.End.Id == grouped.End.Id && Math.Abs(normal.End.X - grouped.End.X) < 1e-9 &&
+            check(Math.Abs(normal.End.X - grouped.End.X) < 1e-9 &&
                 Math.Abs(normal.End.Y - grouped.End.Y) < 1e-9 && grouped.Writes < normal.Writes,
                 "queue pressure reduces camera writes with identical displacement in combat");
         }
