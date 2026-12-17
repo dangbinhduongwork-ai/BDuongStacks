@@ -264,7 +264,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, stick.X + dx * scale / Aspect, stick.Y + dy * scale);
     }
 
-    public void Look(double dx, double dy, int rate = 120, bool accelerated = false)
+    public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32)
     {
         var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
@@ -285,7 +285,9 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         // Timed mouse input can cross more than eight narrow zones in one tick.
         // Bound pathological deltas without clipping each axis independently.
         double spans = Math.Max(Math.Abs(dx) / (right - left), Math.Abs(dy) / (bottom - top));
-        int budget = accelerated ? 32 : 8;
+        int budget = accelerated ? Math.Clamp(stepLimit, 8, 32) : 8;
+        if (accelerated && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Adaptive)
+            steps = Math.Max(steps, (int)Math.Min(budget, Math.Ceiling(distance / 24)));
         if (spans > .8 * budget)
         {
             double ratio = .8 * budget / spans;

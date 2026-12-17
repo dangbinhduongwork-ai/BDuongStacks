@@ -1371,4 +1371,47 @@ Check((stressMetrics with { Session = snapshot192 }).Csv(null, null, null, null)
 var tiny192 = new Contact[] { new(1, 2, .1, .3), new(1, 2, .2, .3) };
 Check(MovePressure.CanJoin(tiny192, 1, 0, 8) && !MovePressure.CanJoin(tiny192, 1, 1, 10) && !MovePressure.CanJoin(tiny192, 1, 0, 7) &&
     !MovePressure.CanJoin([new(1, 1, .3, .4)], 1, 0, 8), "short moves never fold button edges or new packets");
+foreach (var feel200 in new[] { MouseFeel.Adaptive, MouseFeel.Competitive })
+{
+    var map200 = new Layout { Fps = new(WalkKey: "LeftShift", RightScale: .5) { Feel = feel200, Worker = true, LastDirection = true } };
+    var p200 = new List<Contact>();
+    var touch200 = new TouchEngine(map200, p200.Add);
+    touch200.PreparePlayback();
+    var ticks200 = new LookFrames(120, 120);
+    ticks200.AddTimed(56, 0, map200.Aim, 1, 800, feel200);
+    ticks200.AddTimed(-56, 0, map200.Aim, 2, 800, feel200);
+    ticks200.Flush(touch200, map200.Fps.Filter());
+    Check(p200.Count > 3 && p200.Max(c => c.X) > p200[0].X + .02 && Math.Abs(p200[^1].X - p200[0].X) < 1e-9 && !ticks200.HasTail, "same tick flick and reverse " + feel200);
+    touch200.Release(); p200.Clear();
+    ticks200.AddTimed(55, 1, map200.Aim, 3, 800, feel200);
+    ticks200.AddTimed(-42, -1, map200.Aim, 4, 800, feel200);
+    ticks200.Clear(); ticks200.Flush(touch200);
+    Check(p200.Count == 0, "lose pending reversal on blur");
+    touch200.Key("W", true);
+    var stick200 = p200[0].Id;
+    touch200.Key("D", true); touch200.Key("LeftShift", true);
+    double radial200 = Math.Sqrt(Math.Pow((p200[^1].X - .155) * touch200.Aspect, 2) + Math.Pow(p200[^1].Y - .74, 2));
+    Check(Math.Abs(radial200 - map200.Radius * .5) < 1e-9 && p200[^1].Id == stick200, "constant diagonal radius while walking");
+    touch200.Key("Mouse2", true); touch200.Key("Mouse1", true);
+    touch200.Look(.04, 0, 120, true);
+    Check(touch200.Count == 4 && Math.Abs(p200[^1].X - .635) < 1e-8, "ADS and fire while moving diagonally");
+    touch200.Release();
+    Check(touch200.Count == 0 && p200.Count(c => c.Action == 0) == p200.Count(c => c.Action == 1), "release all concurrent contacts");
+}
+foreach (int rate200 in new[] { 60, 90, 120, 144, 240 })
+{
+    var narrow200 = narrow17 with { Fps = new() { Feel = MouseFeel.Competitive } };
+    var points200 = new List<Contact>();
+    var engine200 = new TouchEngine(narrow200, points200.Add);
+    var frames200 = new LookFrames(rate200, 8000);
+    for (int i = 0; i < 400; i++)
+    {
+        points200.Clear();
+        frames200.AddTimed(10000, 3000, narrow200.Aim, 2 * i, 800, MouseFeel.Competitive);
+        frames200.AddTimed(-10000, -3000, narrow200.Aim, 2 * i + 1, 800, MouseFeel.Competitive);
+        frames200.Flush(engine200);
+        if (points200.Count > 96 || points200.Any(p => !narrow200.Aim.Contains(p.X, p.Y))) throw new Exception("flick budget");
+    }
+    Check(engine200.ClippedSweeps == 800, "two bounded legs per tick at " + rate200);
+}
 Console.WriteLine($"PASS · {checks} assertions");

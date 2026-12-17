@@ -12,7 +12,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     double distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive;
-    double peakSpeed;
+    double peakSpeed, cornerX, cornerY;
+    bool split;
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
@@ -42,6 +43,21 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 gain = FpsControls.Factor(feel, aim, reference);
             }
         }
+        // Preserve one deliberate out-and-back flick inside a tick. Ignore
+        // sub-pixel noise and avoid an unbounded list of mouse samples.
+        if (!split && feel is MouseFeel.Competitive or MouseFeel.Adaptive)
+        {
+            double length2 = x * x + y * y;
+            double dot = x * dx + y * dy;
+            double dpi = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
+            if (dot < 0 && length2 >= 16 * dpi * dpi &&
+                dot * dot >= .5 * length2 * ((double)dx * dx + (double)dy * dy))
+            {
+                cornerX = x; cornerY = y;
+                x = y = 0;
+                split = true;
+            }
+        }
         x += dx * gain;
         y += dy * gain;
     }
@@ -50,7 +66,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     {
         previous = null;
         distance = duration = x = y = tailX = tailY = peakSpeed = 0;
-        adaptive = false;
+        adaptive = split = false;
+        cornerX = cornerY = 0;
         timed = false;
     }
 
@@ -60,6 +77,15 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         double weight = Math.Clamp(smooth, 0, .5);
         // On reversal spend the entire accumulated displacement now, so a stale tail
         // cannot add another frame of travel in the previous direction.
+        int budget = 32;
+        if (split)
+        {
+            // Keep the per-tick contact ceiling including both legs of the flick.
+            budget = 16;
+            engine.Look((cornerX + tailX) / 1920d, (cornerY + tailY) / 1080d, Rate, true, budget);
+            split = false;
+            cornerX = cornerY = tailX = tailY = weight = 0;
+        }
         if (adaptive)
         {
             weight *= 1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1);
@@ -76,6 +102,6 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         x = y = 0;
         timed = false;
         if (dx == 0 && dy == 0) return;
-        engine.Look(dx / 1920d, dy / 1080d, Rate, scaled);
+        engine.Look(dx / 1920d, dy / 1080d, Rate, scaled, budget);
     }
 }
