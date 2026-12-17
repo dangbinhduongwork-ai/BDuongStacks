@@ -1488,4 +1488,5 @@ var separated210 = LateIntervals.Measure([8, 16, 8, 16, 8, 8, 8, 60, 8], 8);
 Check(separated210.LongestRun == 1 && separated210.MaxExcessMs == 52, "frame order matters even for equal percentiles");
 Check(observed18.Finish() == null && presented18?.Slow != null && LateIntervals.Measure([8, 12, 8], 8).LongestRun == 0, "do not count jitter within threshold");
 ConnectionChecks.Run(Check);
+FocusChecks.Run(Check);
 Console.WriteLine($"PASS · {checks} assertions");

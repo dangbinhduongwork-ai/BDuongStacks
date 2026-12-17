@@ -330,6 +330,19 @@ internal static class Program
             custom.Nodes.Add(new("Q", .48, .6) { Layer = 1, Together = true, When = TapMode.Release, ContactMs = 150 });
             surface.Load(custom, false);
             await FocusPlayback();
+            var focusGate = surface.InputActive;
+            Route(Key.LeftCtrl, true); Route(Key.Q, true);
+            surface.InputActive = () => false;
+            try { Route(Key.Q, false); }
+            finally { surface.InputActive = focusGate; }
+            if (surface.Engine.Moving || surface.Playing || surface.Engine.Layer != 0)
+                throw new Exception("Stale release started a delayed tap");
+            Route(Key.LeftCtrl, true); Route(Key.Q, true);
+            surface.ToggleTyping();
+            Route(Key.Q, false); Route(Key.LeftCtrl, false);
+            surface.ToggleTyping();
+            if (surface.Playing || surface.Engine.Layer != 0) throw new Exception("Typing retained input");
+            Console.WriteLine("PASS · stale key-up and typing cancel paired release actions");
             Route(Key.LeftCtrl, true); Route(Key.Q, true);
             if (surface.Engine.Count != 1 || surface.Engine.Layer != 1) throw new Exception("Ctrl layer");
             Route(Key.LeftCtrl, false); Route(Key.Q, false);
