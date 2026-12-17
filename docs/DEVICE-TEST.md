@@ -127,3 +127,7 @@ Thử WASD chéo, 5 nút chuột và nhóm 3 điểm, giữ phím chạm khi nh�
 ## v0.22.0 · Nhận chuyển động chuột trên luồng riêng
 
 Thử bật và tắt nhịp độc lập ở cùng DPI, thử lia hình chữ nhật, bắn khi đổi hướng, Alt + Tab, giữ Ctrl và khóa lại. Ghi p95, p99 và số gói nhận trên chuột thật.
+
+## v0.22.1 · Chuyển độ nhạy ngắm và hướng di chuyển
+
+So sánh 0 và 80 ms ADS trên cùng cm/360°, nhả trước khi hoàn tất. Thử W+D rồi A với ưu tiên hướng vừa nhấn và các mức đổi hướng 0, 20, 40 ms. Kiểm tra tâm ngắm và nhả khi Alt + Tab.

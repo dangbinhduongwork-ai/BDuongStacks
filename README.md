@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.22.1 · Chuyển độ nhạy ngắm và hướng di chuyển
+
+- Trong **Ngắm & lia**, chỉnh hệ số chuột phải và **Chuyển ADS** từ 0 đến 250 ms. Bảng Hiệu chỉnh chuột lưu thời gian chuyển cùng cấu hình A/B. Khi nhả chuột giữa chừng, độ nhạy trở về từ mức đang dùng.
+- Chọn **WASD → Đổi hướng** từ 0 đến 80 ms. Bước đầu và nhả hết phím vẫn tức thời. Cả hai tùy chọn mặc định 0 ms để giữ cảm giác cũ.
+
 ## v0.22.0 · Nhận chuyển động chuột trên luồng riêng
 
 - Bật **Bộ phím → Ngắm & lia → Nhịp lia độc lập với UI** để thử cách nhận chuột mới khi khóa F1. Nếu không tạo được cửa sổ nhận riêng, ứng dụng dùng đường nhận qua giao diện.

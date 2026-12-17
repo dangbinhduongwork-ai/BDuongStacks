@@ -250,3 +250,7 @@ Surface kiểm tra InputActive trước khi nhận thao tác. CommitKey kiểm t
 ## v0.22.0 · Nhận chuyển động chuột trên luồng riêng
 
 RawMousePump dùng cửa sổ chỉ nhận thông điệp khi bật Worker. Đăng ký chuột foreground, đọc gói WM_INPUT hiện tại trước khi rút tối đa 64 gói chờ bằng GetRawInputBuffer. Kiểm tra chủ phiên, khóa F1 và foreground trong InputGate. Các nút vẫn đi qua WPF. LookFrames chia tối đa 32 bước cho bốn đoạn. TouchLink giữ FIFO và dừng gom sau biên chạm.
+
+## v0.22.1 · Chuyển độ nhạy ngắm và hướng di chuyển
+
+TouchEngine dùng thời gian đơn điệu cho ADS và nhịp cử chỉ cho cần di chuyển. Khi nhấn hướng khác giữa đường, lấy vị trí hiện hành và giữ ID của cần. F1 hoàn tất chuyển hướng đang giữ. Mất focus hủy tất cả. MousePreset lưu AdsMs cùng thông số DPI, X/Y, hệ số chuột phải và lớp.

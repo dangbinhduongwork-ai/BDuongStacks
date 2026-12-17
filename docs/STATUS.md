@@ -1,4 +1,10 @@
-# Bàn giao v0.22.0 · 17/12/2026
+# Bàn giao v0.22.1 · 17/12/2026
+
+- TouchEngine dùng thời gian đơn điệu cho ADS và nhịp cử chỉ cho cần di chuyển. Khi nhấn hướng khác giữa đường, lấy vị trí hiện hành và giữ ID của cần. F1 hoàn tất chuyển hướng đang giữ. Mất focus hủy tất cả. MousePreset lưu AdsMs cùng thông số DPI, X/Y, hệ số chuột phải và lớp.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 872 kiểm tra. Đã thử đồng hồ giả lập, đổi hướng giữa chừng, nhả, F1 và hoán đổi A/B qua JSON.
+- Chưa đo trên thiết bị thật. So sánh 0 và 80 ms ADS trên cùng cm/360°, nhả trước khi hoàn tất. Thử W+D rồi A với ưu tiên hướng vừa nhấn và các mức đổi hướng 0, 20, 40 ms. Kiểm tra tâm ngắm và nhả khi Alt + Tab.
+
+## Lịch sử v0.22.0
 
 - RawMousePump dùng cửa sổ chỉ nhận thông điệp khi bật Worker. Đăng ký chuột foreground, đọc gói WM_INPUT hiện tại trước khi rút tối đa 64 gói chờ bằng GetRawInputBuffer. Kiểm tra chủ phiên, khóa F1 và foreground trong InputGate. Các nút vẫn đi qua WPF. LookFrames chia tối đa 32 bước cho bốn đoạn. TouchLink giữ FIFO và dừng gom sau biên chạm.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 859 kiểm tra. Kiểm tra dữ liệu mô phỏng 125–8000 Hz, năm mức nhịp xử lý và lọc gói sai. Chưa xác nhận độ trễ chuột vật lý.
