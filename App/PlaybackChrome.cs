@@ -15,7 +15,7 @@ internal sealed class PlaybackToolbar : Viewbox
     internal IReadOnlyList<Button> Actions => buttons;
     internal WaterGroup Group { get; } = new();
 
-    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details)
+    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details, Action? train = null)
     {
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Center;
@@ -42,6 +42,13 @@ internal sealed class PlaybackToolbar : Viewbox
         Add(3, "M1 6L10 1L19 6L10 11Z M1 10L10 15L19 10 M1 14L10 19L19 14",
             "Đổi bộ phím  ·  Ctrl + Shift + Q", next);
         Add(5, "M1 10H5L8 3L12 17L15 10H19", "Điểm chạm, FPS và độ trễ  ·  Ctrl + Shift + P", details);
+        if (train != null)
+        {
+            const string hint = "Trái · Điểm chạm, FPS và độ trễ (Ctrl + Shift + P)\nPhải · Bài tập chạy, bắn và lia (Ctrl + Shift + G)";
+            buttons[5].ToolTip = hint;
+            AutomationProperties.SetName(buttons[5], hint);
+            buttons[5].PreviewMouseRightButtonDown += (_, e) => { e.Handled = true; train(); };
+        }
         stack.Children.Add(new Border { Height = 1, Width = 24, Margin = new Thickness(0, 5, 0, 5), Background = Glass.Brush("Rim") });
         Add(4, "M8 2H2V8 M12 2H18V8 M2 12V18H8 M12 18H18V12", "Toàn màn hình  ·  F11", full);
         buttons[0].Foreground = Glass.Brush("Accent");

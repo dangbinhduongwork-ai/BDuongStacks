@@ -531,7 +531,11 @@ internal static class Program
             MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
             MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
             if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
-            overlay.ToggleDrill();
+            surface.Engine.Move("LeftShift", .3, .7);
+            rail.Actions[5].RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
+                { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
+            surface.Engine.Up("LeftShift");
+            if (overlay.CurrentStep != DrillStep.Diagonal) throw new Exception("Shift mapping blocked drill start");
             Route(Key.W, true); Route(Key.D, true); MouseEdge(MouseButton.Right, true);
             lock (surface.InputGate)
             {

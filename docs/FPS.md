@@ -14,7 +14,7 @@ Trong **Hình và tiếng**, chọn **Tối ưu FPS + chuột phải**. Ứng d�
 
 Nếu CFG có vị trí bắn liên kết Pan và một điểm chạm phải riêng, bản FPS giữ điểm chuột phải cũ ở trạng thái tắt để có thể gán lại. Cử chỉ riêng hoặc nhóm xung đột cần xử lý trong trình sửa. Bấm **Gán lại** trước khi dùng con lăn để đổi phím của một điểm có sẵn.
 
-Thử trong khu luyện tập của game, không cần khóa F1 trước. Bấm **Ctrl + Shift + G** để tập hoặc dừng. Các thao tác vẫn đi vào game. Ứng dụng chỉ quan sát trạng thái trong cửa sổ chiếu và không tự thực hiện động tác.
+Thử trong khu luyện tập của game, không cần khóa F1 trước. Bấm chuột phải vào biểu tượng nhịp trên thanh công cụ hoặc nhấn **Ctrl + Shift + G** để tập hoặc dừng. Nếu Ctrl hoặc Shift có gán thao tác trong game, dùng biểu tượng nhịp. Các thao tác vẫn đi vào game. Ứng dụng chỉ quan sát trạng thái trong cửa sổ chiếu và không tự thực hiện động tác.
 
 1. Giữ W + D.
 2. Giữ thêm chuột phải.

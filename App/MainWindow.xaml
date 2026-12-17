@@ -276,7 +276,7 @@
             <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự mở cửa sổ đo khi cắm một điện thoại USB"/>
             <TextBlock Name="StudyResult" TextWrapping="Wrap" Foreground="#B2F5E7" LineHeight="22"/>
             <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="So sánh dùng cùng thanh công cụ, lần lượt tắt, bật, bật rồi tắt chuyển động. Giữ cùng một cảnh chuyển động. Chỉ đo luồng hiển thị trên PC."/>
-            <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Ctrl + Shift + G để tập 6 bước trong khu luyện tập của game. Các thao tác của bạn vẫn gửi đến điện thoại. Ctrl + Shift + P khi chiếu để xem vị trí Cần, Bắn, Lia và FPS hiển thị. Độ trễ PC tính đến lúc ghi xong vào socket. Dấu – nghĩa là chưa đủ mẫu."/>
+            <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Bấm phải biểu tượng nhịp hoặc dùng Ctrl + Shift + G để tập 6 bước trong game. Các thao tác của bạn vẫn gửi đến điện thoại. Ctrl + Shift + P khi chiếu để xem vị trí Cần, Bắn, Lia và FPS hiển thị. Độ trễ PC tính đến lúc ghi xong vào socket. Dấu – nghĩa là chưa đủ mẫu."/>
             <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Khứ hồi ADB đo thời gian gửi dữ liệu tới điện thoại và nhận lại. Để ước tính phản hồi hình ảnh, trỏ vào một nút tĩnh trong cửa sổ chiếu, nhấn Ctrl + Shift + L, chờ Sẵn sàng rồi bấm để nút đổi màu."/>
           </StackPanel>
         </Border>

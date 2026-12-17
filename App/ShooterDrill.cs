@@ -19,7 +19,10 @@ internal partial class Overlay
             if (exercise != null) { exercise = null; Notify("Đã dừng bài tập."); return; }
             if (!HasInputFocus || surface.Editing || surface.Typing || response != null) return;
             var map = surface.Map;
-            if (surface.Locked || surface.Suspended || surface.Engine.Count != 0)
+            // Ctrl or Shift may itself be mapped. Let the player release the
+            // shortcut normally without mistaking that contact for a drill step.
+            if (surface.Locked || surface.Suspended || surface.Engine.Steering ||
+                surface.Engine.Looking || surface.Engine.HoldingFire("Mouse2"))
             { Notify("Nhả điều khiển và mở khóa F1 trước khi tập."); return; }
             if (!map.Fps.FireLock || !map.Has("WASD") || !surface.Engine.CameraArea.Usable ||
                 !map.Nodes.Exists(b => b is { Key: "Mouse2", Fire: true, Layer: 0, Disabled: false }))
