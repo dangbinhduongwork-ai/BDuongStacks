@@ -45,7 +45,9 @@ internal static class Program
     {
         // Let the native owner process its activation messages after a window switch.
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-        for (int attempt = 0; attempt < 12; attempt++)
+        // The desktop may take several seconds to return the native video owner
+        // to the foreground. Wait without synthesizing input or skipping the gate.
+        for (int attempt = 0; attempt < 40; attempt++)
         {
             await Task.Delay(120);
             if (!overlay.HasInputFocus)
@@ -456,6 +458,46 @@ internal static class Program
             Route(Key.F1, true);
             overlay.SelectRate = priorSelector;
             Console.WriteLine("PASS · learned worker selection and rollback at next manual F1");
+            var shots = new Layout { Fps = new(RightScale: .25) { Worker = true } };
+            surface.Load(shots, true);
+            surface.Place("Fire", .85, .84);
+            if (surface.Selected is not { Key: "Mouse2", Fire: true } || !surface.SavePoint())
+                throw new Exception("Live right fire placement");
+            surface.Load(Layout.Read(shots.Export()), false);
+            await FocusPlayback();
+            Route(Key.W, true); Route(Key.D, true);
+            MouseEdge(MouseButton.Right, true);
+            if (surface.Engine.Count != 2 || !surface.IsMouseCaptured || !surface.Engine.NeedsPointer)
+                throw new Exception("Unlocked shot did not capture");
+            Point pos = Mouse.GetPosition(surface);
+            surface.QueuePointer(pos.X / surface.ActualWidth - .02, pos.Y / surface.ActualHeight + .04);
+            surface.DispatchFrame!();
+            if (surface.Engine.Count != 3) throw new Exception("Free drag lost camera, shot or pad");
+            MouseEdge(MouseButton.Right, false);
+            if (surface.Engine.Count != 1 || surface.Engine.NeedsPointer || surface.IsMouseCaptured)
+                throw new Exception("Free fire release affected WASD or retained swipe");
+            Route(Key.F1, true);
+            if (!surface.Locked) throw new Exception("Fire lost F1");
+            lock (surface.InputGate)
+            {
+                overlay.RelativeMotion(-850, 330);
+                MouseEdge(MouseButton.Right, true);
+                if (surface.Engine.Count != 3 || surface.Engine.NeedsPointer) throw new Exception("F1 shot used absolute pointer");
+                overlay.RelativeMotion(950, -100);
+                MouseEdge(MouseButton.Right, false);
+                if (surface.Engine.Count != 2 || !surface.Locked) throw new Exception("F1 shot lifted camera or pad");
+                MouseEdge(MouseButton.Right, true);
+                Route(Key.F4, true);
+            }
+            if (!surface.Typing || surface.Engine.Count != 0 || surface.Locked) throw new Exception("Typing retained shot");
+            MouseEdge(MouseButton.Right, false);
+            Route(Key.F4, true);
+            Route(Key.W, false); Route(Key.D, false);
+            if (surface.Playing) throw new Exception("Stale fire after typing");
+            MouseEdge(MouseButton.Right, true);
+            surface.ReleaseMouseCapture();
+            if (surface.Playing || surface.Engine.NeedsPointer) throw new Exception("Fire retained after capture loss");
+            Console.WriteLine("PASS · RMB fire with diagonal WASD, free and F1 camera, typing and capture loss");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);
