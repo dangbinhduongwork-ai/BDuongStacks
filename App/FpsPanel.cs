@@ -54,6 +54,9 @@ internal sealed partial class ToolsPanel
         { map.Fps = map.Fps with { Worker = on }; target.Change(); });
         Flag("Học nhịp theo game USB", map.Fps.LearnRate, on =>
         { map.Fps = map.Fps with { LearnRate = on }; target.Change(); });
+        Flag("Auto so cả hai luồng", map.Fps.LearnWorker, on =>
+        { map.Fps = map.Fps with { LearnWorker = on }; target.Change(); });
+        Explain("Bật học nhịp và chọn Auto để so các lượt USB cùng điều kiện. Nếu bật so hai luồng, ứng dụng cũng có thể chọn nhịp độc lập.");
         Explain("Nhịp đặt tay được ưu tiên. Auto có thể dùng hai phiên cho mỗi mức đã thử nếu bật lưu lịch sử. Khi bật nhịp độc lập, bộ hẹn giờ có thể tạo chạm trong lúc giao diện bận.");
         Explain(map.Fps.Feel switch
         {

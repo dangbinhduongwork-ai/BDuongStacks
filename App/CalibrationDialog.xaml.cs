@@ -25,7 +25,8 @@ public partial class CalibrationDialog : Window
         SourceInitialized += (_, _) => Glass.Enable(this);
         map = source;
         original = MousePreset.From(map);
-        turn = recent?.Setup == MouseSetup.From(map) ? recent : null;
+        var setup = MouseSetup.From(map);
+        turn = recent != null && (recent.Setup == setup || map.Fps.LearnWorker && recent.Setup == (setup with { Worker = !setup.Worker })) ? recent : null;
         Mode.Text = $"{original.Feel}   ·   {(original.Rate == 0 ? "Auto" : original.Rate + " Hz")}";
         UseTurn.IsEnabled = Estimate.IsEnabled = turn?.Usable == true;
         Guide.Text = turn?.Usable == true ?

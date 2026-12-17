@@ -34,7 +34,8 @@ public partial class MainWindow
         var b = (uint)PreviousB.SelectedIndex < plays.Length ? plays[PreviousB.SelectedIndex] : null;
         string Describe(PlayRun run) => run.Summary() + (run.MonitorHz > 0 ? $" · PC {run.MonitorHz} Hz" : "");
         HistoryDetail.Text = "A · " + Describe(a) + (b == null ? "" : "\nB · " + Describe(b));
-        HistoryDelta.Text = b == null ? "Chơi thêm một phiên để so sánh." : PlayPolicy.Compare(a, b);
+        HistoryDelta.Text = (b == null ? "Chơi thêm một phiên để so sánh." : PlayPolicy.Compare(a, b)) +
+            "\n" + MousePolicy.Coverage(a, plays, DateTimeOffset.UtcNow);
     }
 
     void ClearHistory(object sender, RoutedEventArgs e)
@@ -60,11 +61,15 @@ public partial class MainWindow
         var now = DateTimeOffset.UtcNow;
         var test = new PlayRun(Guid.NewGuid(), now, new(34, 1080, 2400, 120, 8000, 36), 144,
             new(120, 1600, 30, "h264", true, true), "1600x720", 65, new(61, 115, 110, 4, .1, 1), 37, 3, null);
+        var t = new Latency(160, 1, 4) { P99 = 7 };
+        var input = new InputHealth(t, t, t, 120, 10, 2, 430)
+        { Setup = MouseSetup.From(new Layout()), PacketHz = 995, DispatchHz = 118 };
+        test = test with { Mouse = input };
         ShowHistory("Dữ liệu thử", [test, test with { SessionId = Guid.NewGuid(), Ended = now.AddDays(-1), Stats = new(61, 103, 95, 10, .3, 1) }]);
         UpdateLayout();
         Scroll.ScrollToVerticalOffset(HistoryCard.TranslatePoint(new Point(), Pages).Y - 65);
         UpdateLayout();
-        if (!HistoryDelta.Text.Contains("+12")) throw new InvalidOperationException("Game history comparison");
+        if (!HistoryDelta.Text.Contains("+12") || !HistoryDelta.Text.Contains("120 Hz 2/2")) throw new InvalidOperationException("Game history comparison");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(folder, "history.png"));
         ShowHistory(null);
     }
