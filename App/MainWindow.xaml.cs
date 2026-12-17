@@ -419,6 +419,11 @@ public partial class MainWindow : Window
             if (health.Write != null) lines.Add("Ghi socket · " + health.Write);
             if (health.RawToWrite != null) lines.Add("Raw Input → ghi xong trên PC · " + health.RawToWrite);
             if (health.Frames > 0) lines.Add(health.Summary());
+            if (health.Session is { } totals && totals.Samples.Any(s => s != null))
+            {
+                lines.Add("Toàn phiên · đến khi ghi xong trên PC · phân vị xấp xỉ");
+                lines.AddRange(totals.Details());
+            }
         }
         if (v.ResponseTime is { } response)
         {

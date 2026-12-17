@@ -1358,4 +1358,17 @@ config191.CopyFrom(saved191);
 Check(config191.PreviousMouse == changed191, "undo and copy keep backup");
 Invalid((config191 with { PreviousMouse = base191 with { X = 0 } }).Export());
 Invalid((config191 with { PreviousMouse = base191 with { Aim = null! } }).Export());
+var totals192 = new SessionLatency();
+for (int i = 0; i < 100000; i++) totals192.Observe(InputPath.Motion, i < 2000 ? 15.64 : .199);
+totals192.Observe(InputPath.Motion, 1250.37);
+totals192.Observe(InputPath.Motion, double.NaN);
+foreach (string key in new[] { "Mouse1", "Mouse2", "Mouse3", "Mouse4", "Mouse5", "W" }) totals192.Observe(SessionLatency.Button(key), .121);
+var snapshot192 = totals192.Snapshot();
+Check(snapshot192.Samples[(int)InputPath.Motion] is { Count: 100001, P95: .2, P99: 15.7, Max: 1250.37 }, "long session keeps early outliers with bounded storage");
+Check(snapshot192.Samples.Take(6).All(t => t is { Count: 1, P99: null, Max: .121 }) && snapshot192.Details().Count() == 7, "independent input categories");
+Check((stressMetrics with { Session = snapshot192 }).Csv(null, null, null, null).Split(',').Length == InputHealth.Header.Split(',').Length &&
+!System.Text.Json.JsonSerializer.Serialize(stressMetrics with { Session = snapshot192 }).Contains("1250.37"), "export session aggregates, omit unrelated history");
+var tiny192 = new Contact[] { new(1, 2, .1, .3), new(1, 2, .2, .3) };
+Check(MovePressure.CanJoin(tiny192, 1, 0, 8) && !MovePressure.CanJoin(tiny192, 1, 1, 10) && !MovePressure.CanJoin(tiny192, 1, 0, 7) &&
+    !MovePressure.CanJoin([new(1, 1, .3, .4)], 1, 0, 8), "short moves never fold button edges or new packets");
 Console.WriteLine($"PASS · {checks} assertions");
