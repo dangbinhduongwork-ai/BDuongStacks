@@ -120,6 +120,17 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     {
         internal bool CanJoin(long now) => Points != null && MovePressure.CanJoin(
             Points.AsSpan(0, Length / 32), Raw, Press, Stopwatch.GetElapsedTime(At, now).TotalMilliseconds);
+        // End this write at a button boundary. Never move a shot ahead of its aim.
+        internal bool EndsWrite
+        {
+            get
+            {
+                if (Press != 0 || Points == null) return true;
+                foreach (var c in Points.AsSpan(0, Length / 32))
+                    if (c.Action != 2) return true;
+                return false;
+            }
+        }
         internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
         internal int Write(Span<byte> output, int backlog)
         {
@@ -248,8 +259,10 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             length = first.Write(buffer, backlog);
                             saved = first.Length - length;
                         }
-                        while (pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
+                        bool boundary = first.EndsWrite;
+                        while (!boundary && pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
+                            boundary = next.EndsWrite;
                             if (next.Press > 0) presses[count++] = (next.Press, next.Path);
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
