@@ -1,4 +1,11 @@
-# Bàn giao v0.24.0 · 17/12/2026
+# Bàn giao v0.24.1 · 17/12/2026
+
+- Đã tách khung vuốt khỏi D-pad và điểm bắn ngay cả khi nhả rồi chạm lại. Thẻ Nút bắn trong hai trình sửa dùng điểm giữ chuột phải và tìm vị trí bắn từ Pan nếu có. Di chuột tự do khi đang giữ dùng chênh lệch vị trí đã bắt. F1 tiếp tục nhận Raw Input. Cấu hình JSON cũ không tự đổi chức năng chuột phải.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, dotnet run --project Tests -c Release, thử --cfg trên bản sao và chạy smoke.ps1. Đạt 983 kiểm tra sau khi tối ưu nhấc ngón sát biên, gồm cần hai bên và bốn tỉ lệ khung hình. Thử cấu hình có 35 mục với 60 lượt lia trong khi đi chéo và giữ bắn. Không thực thi script nhập.
+- scripts/integration.ps1 đã qua cả hai chế độ với luồng hình thử, gồm WASD, giữ RMB, lia tự do, F1, F4, mất bắt chuột, xoay và nối lại. Các lượt đầu dừng khi cửa sổ thử chưa có focus. Đã tăng thời gian chờ trong bộ kiểm thử, giữ điều kiện kiểm tra foreground của ứng dụng.
+- Chưa tái hiện trên Android thật. Cần thử trong game có cần nổi và hỗ trợ ít nhất ba điểm, đối chiếu đúng vị trí bắn, đảo hướng nhanh, nhả từng nút, Alt + Tab và rút cáp. Nếu vẫn xảy ra, kiểm tra vùng nhận thao tác của game, các lớp phím và số ngón thiết bị nhận được. CFG xuất cơ bản bỏ qua Fire. Dùng JSON để giữ đủ.
+
+## Lịch sử v0.24.0
 
 - PlaybackTrial xét hồ sơ game USB Auto tối đa 30 ngày, cùng trần, bitrate và cỡ ảnh, có điều kiện nhiệt và khứ hồi. Tách thử codec H.264 hoặc H.265 khỏi đổi bộ giải mã. Giữ cấu hình gốc sau hai phiên độc lập kém ổn định. Cho phép khôi phục trong phiên khi mở lỗi hoặc khi áp lực kéo dài. Học chuột vẫn đi qua MousePolicy và RateWatch.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 926 kiểm tra. Smoke WPF đã kiểm tra bật tắt Auto FPS. Ba bản 0.21.3–0.22.1 đã xác minh chữ ký và SHA-256 qua --verify-latest. Các lượt package.ps1 cho 0.23.0 và 0.23.1 đã qua cả hai chế độ, kiểm tra bộ cài và ZIP. Hai lượt trước của 0.23.1 dừng vì cửa sổ thử không lấy được focus, đã chạy lại đầy đủ và giữ nguyên điều kiện kiểm tra.
