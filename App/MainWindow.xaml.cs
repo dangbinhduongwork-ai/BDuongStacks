@@ -261,6 +261,10 @@ public partial class MainWindow : Window
             o.Learned > 0 ? $"Auto đã lưu trần {o.Learned} FPS. Đánh giá lại để thử mức cao hơn." :
             o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :
             "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
+        if (o.SmartFps)
+            mode = !SmartFps.IsEnabled ? "Auto FPS tạm dừng. Bật lịch sử và ưu tiên FPS, tắt ghi hình. " :
+                o.Fps != 0 || o.Mbps != 0 || o.Size != 0 ? "Auto FPS giữ các giá trị đặt tay. " :
+                "Auto FPS dùng bài đo USB chuyên sâu và lịch sử của game. ";
         Learned.Text = mode + detail;
         PreviewTuning();
     }
