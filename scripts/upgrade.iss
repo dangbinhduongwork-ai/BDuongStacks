@@ -8,6 +8,21 @@ var
   Plan: array of TPayloadFile;
   Ready, Committed, Extracted: Boolean;
   CreatedDirs: TArrayOfString;
+  Progress: TOutputProgressWizardPage;
+
+procedure InitializeWizard;
+begin
+  Progress := CreateOutputProgressPage('Cài đặt BDuongStacks',
+    'Đang kiểm tra và cập nhật các tệp ứng dụng.');
+end;
+
+procedure Indicate(const Title, Path: String; Pos, Total: Integer);
+begin
+  if (Pos mod 8 = 0) or (Pos + 1 = Total) then begin
+    Progress.SetText(Title, ExtractFileName(Path));
+    Progress.SetProgress(Pos + 1, Total);
+  end;
+end;
 
 function ProbeOpen(Name: String; Access, Share, Security, Mode, Flags, Template: LongWord): THandle;
   external 'CreateFileW@kernel32.dll stdcall';
@@ -32,7 +47,7 @@ begin
   Result := FileExists(Path) and (CompareText(GetSHA256OfFile(Path), Digest) = 0);
 end;
 
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+function PrepareFiles: String;
 var
   Lines: TArrayOfString;
   I, Attempts, Kept: Integer;
@@ -55,6 +70,7 @@ begin
     SetArrayLength(Plan, GetArrayLength(Lines));
     for I := 0 to GetArrayLength(Plan) - 1 do begin
       Path := Root + Copy(Lines[I], 66, Length(Lines[I]));
+      Indicate('Kiểm tra tệp và quyền thay thế…', Path, I, GetArrayLength(Plan));
       Plan[I].Target := Path;
       Plan[I].Staged := ExpandConstant('{tmp}\bd-payload\') + Copy(Lines[I], 66, Length(Lines[I]));
       Plan[I].Digest := Copy(Lines[I], 1, 64);
@@ -76,6 +92,8 @@ begin
       end else Plan[I].Change := True;
     end;
 
+    Progress.SetText('Sao lưu các tệp cần thay thế…', '');
+    Progress.SetProgress(0, 0);
     // No changes in {app} until every replacement can be backed up and verified.
     for I := 0 to GetArrayLength(Plan) - 1 do
       if Plan[I].Change and (Plan[I].Previous <> '') then begin
@@ -91,6 +109,18 @@ begin
     Result := 'Chưa thay đổi bản cài. Đóng BDuongStacks và kiểm tra tệp sau, rồi thử lại.' +
       (#13#10) + Path + #13#10 + GetExceptionMessage;
     Log('BD preflight stopped: ' + Result);
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Progress.Show;
+  try
+    Progress.SetText('Đang giải nén gói cài đặt…', '');
+    Progress.SetProgress(0, 0);
+    Result := PrepareFiles;
+  finally
+    Progress.Hide;
   end;
 end;
 
@@ -135,9 +165,11 @@ procedure VerifyPayload;
 var
   I: Integer;
 begin
-  for I := 0 to GetArrayLength(Plan) - 1 do
+  for I := 0 to GetArrayLength(Plan) - 1 do begin
+    Indicate('Xác minh toàn bộ bản cài…', Plan[I].Target, I, GetArrayLength(Plan));
     if not Matches(Plan[I].Target, Plan[I].Digest) then
       RaiseException('Không xác minh được tệp đã cài. ' + Plan[I].Target);
+  end;
   Log('BD payload verified');
 #ifdef SandboxTest
   if ExpandConstant('{param:FailAfterVerify|0}') = '1' then
@@ -151,6 +183,7 @@ var
 begin
   if not Ready then RaiseException('Thiếu bước kiểm tra bộ cài.');
   for I := 0 to GetArrayLength(Plan) - 1 do begin
+    Indicate('Cài các tệp đã thay đổi…', Plan[I].Target, I, GetArrayLength(Plan));
     if Plan[I].Change then begin
       if (Plan[I].Previous <> '') and not Matches(Plan[I].Target, Plan[I].Previous) then
         RaiseException('Tệp đã đổi trong khi cài. ' + Plan[I].Target);
@@ -167,10 +200,16 @@ var
 begin
   if CurStep = ssInstall then begin
     Detail := '';
+    Progress.Show;
     try
-      InstallPayload;
+      try
+        InstallPayload;
+      finally
+        Progress.Hide;
+      end;
     except
       Detail := GetExceptionMessage;
+      if Detail = '' then Detail := 'Không thể cài đặt.';
     end;
     if Detail <> '' then begin
       Log('BD installation aborted: ' + Detail);
