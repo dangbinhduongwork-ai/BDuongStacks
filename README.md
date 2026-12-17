@@ -328,7 +328,9 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 
 ## Cập nhật
 
-Dừng chiếu hoặc đo hiệu năng rồi bấm **biểu tượng tải xuống** ngay bên trái nhóm nút thu nhỏ, phóng to và đóng. Vòng sáng cho biết tiến độ. Rê chuột lên nút để xem phần trăm, bấm biểu tượng hình vuông để hủy. Dấu tích cho biết bạn đang dùng bản mới nhất. Từ v0.7.1 đến v0.8.1, nút có chữ **Cập nhật** ở góc trên bên phải. Từ v0.4.0 đến v0.7.0, nút này nằm ở cạnh dưới. Ứng dụng chỉ truy vấn GitHub khi bấm nút. Nếu có bản mới, xác nhận để tải xuống. Ứng dụng kiểm tra chữ ký ECDSA và SHA-256 rồi mới mở trình cài đặt. Bản ZIP mở thư mục chứa tệp đã kiểm tra để bạn giải nén vào thư mục mới. Cả hai cách đều giữ hồ sơ phím theo tài khoản Windows.
+Từ v0.27.1, dừng chiếu và đo rồi bấm biểu tượng tải xuống ở thanh trên. Ứng dụng hỏi trước khi tải, xác minh chữ ký ECDSA và SHA-256 rồi mở lại sau khi cập nhật. Gói riêng cần khớp phiên bản gốc. Nếu không có gói riêng, hộp thoại ghi rõ cần ZIP đầy đủ. Bản di động cần có quyền ghi thư mục hiện tại. Không chạy hai phiên BDuongStacks cùng thư mục khi cập nhật. Bộ phím được lưu riêng theo tài khoản Windows.
+
+Từ v0.27.0 trở xuống, nâng cấp một lần bằng Setup hoặc giải nén ZIP mới để có trình cập nhật tích hợp. Các bản cũ vẫn kiểm tra được Setup và ZIP trong danh sách tệp đã ký.
 
 v0.1.0–v0.3.0 chưa có nút này. Hãy tải một lần từ [GitHub Releases](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest). Các bản Pre-release không được chọn làm bản cập nhật.
 
