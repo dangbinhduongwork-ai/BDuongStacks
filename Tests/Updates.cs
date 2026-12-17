@@ -36,6 +36,13 @@ internal sealed class UpdateChecks : HttpMessageHandler
 
     public static async Task Run(Action<bool, string> check)
     {
+        check(!UpdatePolicy.MayCheck(UpdateMode.Auto, true) && !UpdatePolicy.MayCheck(UpdateMode.Manual, false) &&
+              UpdatePolicy.MayCheck(UpdateMode.Notify, false), "idle update schedule opt-out");
+        check(UpdatePolicy.MayPrefetch(UpdateMode.Auto, false, true) && !UpdatePolicy.MayPrefetch(UpdateMode.Auto, true, true) &&
+              !UpdatePolicy.MayPrefetch(UpdateMode.Auto, false, false) && !UpdatePolicy.MayPrefetch(UpdateMode.Notify, false, true),
+              "only download patches automatically when idle");
+        check(UpdatePolicy.PlainNotes("## BDuongStacks 1.0\r\n### Đổi mới\n- **Nội dung**\u202e") == "Đổi mới\n- Nội dung" &&
+            UpdatePolicy.PlainNotes(new string('x', 6000)).Length <= 1800, "bounded plain release text without direction override");
         const string metadata = """{"draft":false,"prerelease":false,"tag_name":"v0.10.0"}""";
         var current = new Version(0, 4, 0, 0);
         var feed = new UpdateChecks();

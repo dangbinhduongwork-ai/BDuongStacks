@@ -9,6 +9,7 @@ namespace BDuong;
 // Do not follow URLs, commands or file names supplied by release notes.
 public sealed partial record ReleaseInfo(Version Version)
 {
+    public string Notes { get; init; } = "";
     public const string Repository = "dangbinhduongwork-ai/BDuongStacks";
     public string Tag => "v" + Version.ToString(3);
     public string Asset(bool portable) => "BDuongStacks-" + Version.ToString(3) + "-win-x64" + (portable ? ".zip" : "-Setup.exe");
@@ -24,7 +25,9 @@ public sealed partial record ReleaseInfo(Version Version)
         if (tag == null || !Regex.IsMatch(tag, @"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
             !Version.TryParse(tag.AsSpan(1), out var version) || tag != "v" + version)
             throw new InvalidDataException("Tên phiên bản không hợp lệ.");
-        return version > new Version(installed.Major, installed.Minor, Math.Max(0, installed.Build)) ? new(version) : null;
+        if (version <= new Version(installed.Major, installed.Minor, Math.Max(0, installed.Build))) return null;
+        string body = root.TryGetProperty("body", out var notes) && notes.ValueKind == JsonValueKind.String ? notes.GetString() ?? "" : "";
+        return new(version) { Notes = UpdatePolicy.PlainNotes(body) };
     }
 
     internal byte[] VerifyManifest(byte[] manifest, byte[] signature, bool portable, ECDsa trust)
