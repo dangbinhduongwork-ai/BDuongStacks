@@ -497,7 +497,8 @@ internal partial class Overlay : Window
         burst = 0;
         motionStart = tailStart = 0;
         worker?.Synchronize();
-        frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Filter() : 0);
+        frames.Flush(surface.Engine, smooth ? surface.Map.Fps.Filter() : 0,
+            surface.Map.Fps.CompactLook && link.TouchBacklog);
         if (frames.HasTail)
         {
             tailStart = current;

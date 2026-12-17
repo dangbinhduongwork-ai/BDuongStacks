@@ -73,7 +73,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         timed = false;
     }
 
-    public void Flush(TouchEngine engine, double smooth = 0)
+    public void Flush(TouchEngine engine, double smooth = 0, bool compact = false)
     {
         // Two-tap FIR, at most one extra tick. Button boundaries flush the full tail.
         double weight = Math.Clamp(smooth, 0, .5);
@@ -86,7 +86,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
-                engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, budget);
+                engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, budget, compact);
                 tailX = tailY = 0;
             }
             turnCount = 0;
@@ -108,6 +108,6 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         x = y = 0;
         timed = false;
         if (dx == 0 && dy == 0) return;
-        engine.Look(dx / 1920d, dy / 1080d, Rate, scaled, budget);
+        engine.Look(dx / 1920d, dy / 1080d, Rate, scaled, budget, compact);
     }
 }

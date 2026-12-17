@@ -293,7 +293,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, x, y);
     }
 
-    public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32)
+    public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32, bool compact = false)
     {
         var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
@@ -326,6 +326,9 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             ClippedSweeps++;
         }
         steps = Math.Max(steps, (int)Math.Min(budget, Math.Ceiling(spans / .8)));
+        if (compact && active.TryGetValue("Look", out var current) && area.Contains(current.X, current.Y) &&
+            area.Contains(current.X + dx, current.Y + dy))
+            steps = Math.Min(steps, Math.Max(1, (int)Math.Min(budget, Math.Ceiling(distance / 24))));
         for (int i = 0; i < steps; i++)
         {
             bool held = active.TryGetValue("Look", out var p);

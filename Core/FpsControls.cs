@@ -6,6 +6,8 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     string DpiKey = "", int AlternateDpi = 1600, string WalkKey = "", double WalkScale = .5, bool Snap = false)
 {
     public MouseFeel Feel { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CompactLook { get; init; }
     public bool Worker { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool FireLock { get; init; }

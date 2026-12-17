@@ -147,6 +147,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             if (Points != null) ArrayPool<Contact>.Shared.Return(Points, clearArray: true);
         }
     }
+    internal bool TouchBacklog => frames.Reader.CanCount && frames.Reader.Count >= 2;
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
     internal SessionStats Totals() => session.Snapshot();
     internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();

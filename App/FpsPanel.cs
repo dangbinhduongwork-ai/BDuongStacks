@@ -62,6 +62,8 @@ internal sealed partial class ToolsPanel
         options.Children.Add(Pair(Text("Nhịp lia"), hz));
         Flag("Nhịp lia độc lập với UI", map.Fps.Worker, on =>
         { map.Fps = map.Fps with { Worker = on }; target.Change(); });
+        Flag("Gom bước lia khi kênh chạm đang bận", map.Fps.CompactLook, on =>
+        { map.Fps = map.Fps with { CompactLook = on }; target.Change(); });
         Flag("Học nhịp theo game USB", map.Fps.LearnRate, on =>
         { map.Fps = map.Fps with { LearnRate = on }; target.Change(); });
         Flag("Auto so cả hai luồng", map.Fps.LearnWorker, on =>
