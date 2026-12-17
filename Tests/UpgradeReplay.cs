@@ -1,0 +1,76 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using BDuong;
+
+static class UpgradeReplay
+{
+    static void Require(bool ok, string why)
+    {
+        if (!ok) throw new Exception("Update replay · " + why);
+    }
+
+    internal static async Task Run(string sourceDir, string targetDir, string dist, Version from, Version to, bool online)
+    {
+        var target = new ReleaseInfo(to);
+        var area = Directory.CreateTempSubdirectory("BDuong-upgrade-");
+        try
+        {
+            var root = area.CreateSubdirectory("live").FullName;
+            foreach (var file in Directory.EnumerateFiles(sourceDir, "*", SearchOption.AllDirectories))
+            {
+                var dest = Path.Combine(root, Path.GetRelativePath(sourceDir, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.Copy(file, dest);
+            }
+            string user = Path.Combine(root, "local-user-data.txt");
+            File.WriteAllText(user, "untouched");
+            string cache = dist;
+            if (online)
+            {
+                using var web = new HttpClient();
+                using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+                var client = new UpdateClient(web);
+                var plan = await client.Select(target, from, deadline.Token);
+                Require(plan.IsPatch, "missing direct patch");
+                cache = area.CreateSubdirectory("downloads").FullName;
+                await client.Prepare(plan, cache, null, deadline.Token);
+                Require(!File.Exists(Path.Combine(cache, target.Asset(true))) && !File.Exists(Path.Combine(cache, target.Asset(false))), "full download");
+            }
+            var bundle = UpdateBundle.Load(cache, target, from);
+            Require(bundle.IsPatch, "wrong asset");
+            var archive = Path.Combine(cache, bundle.Name);
+            var complete = Directory.GetFiles(targetDir, "*", SearchOption.AllDirectories);
+            string Hash(string path)
+            {
+                using var file = File.OpenRead(path);
+                return Convert.ToHexString(SHA256.HashData(file));
+            }
+            var changed = complete.Where(f =>
+            {
+                string old = Path.Combine(root, Path.GetRelativePath(targetDir, f));
+                return !File.Exists(old) || Hash(old) != Hash(f);
+            }).Select(f => Path.GetRelativePath(targetDir, f).Replace('\\','/')).ToHashSet(StringComparer.Ordinal);
+            using (var zip = ZipFile.OpenRead(archive))
+            {
+                var names = zip.Entries.Where(e => e.FullName != "removed.sha256")
+                    .Select(e => e.FullName[(e.FullName.IndexOf('/') + 1)..]);
+                Require(changed.SetEquals(names), "archive must contain exactly the changed files");
+            }
+            bool StartProbe()
+            {
+                using var p = Process.Start(new ProcessStartInfo(Path.Combine(root,"BDuongStacks.exe"), "--update-probe")
+                    { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true })!;
+                if (p.WaitForExit(30000)) return p.ExitCode == 0;
+                if (!p.HasExited) p.Kill();
+                return false;
+            }
+            int count = UpdateFiles.Apply(bundle, cache, root, Path.Combine(area.FullName, "stage"), StartProbe);
+            Require(File.ReadAllText(user) == "untouched", "lost local file");
+            foreach (string f in complete)
+                Require(Hash(f) == Hash(Path.Combine(root, Path.GetRelativePath(targetDir, f))), "mismatch against full ZIP");
+            Console.WriteLine($"PASS · {from} -> {to} · {count} changes · {complete.Length} matching files · {new FileInfo(archive).Length} bytes · boot ok · online {online}");
+        }
+        finally { area.Delete(true); }
+    }
+}

@@ -1,6 +1,12 @@
 using System.Buffers.Binary;
 using BDuong;
 
+if (args is ["--replay-update", var source, var destination, var dist, var oldVersion, var newVersion, var mode])
+{
+    await UpgradeReplay.Run(source, destination, dist, Version.Parse(oldVersion), Version.Parse(newVersion), mode == "online");
+    return;
+}
+
 if (args is ["--verify-latest", var tag])
 {
     using var http = new HttpClient();
