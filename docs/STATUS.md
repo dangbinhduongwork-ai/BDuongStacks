@@ -1,4 +1,10 @@
-# Bàn giao v0.29.0 · 17/12/2026
+# Bàn giao v0.29.1 · 17/12/2026
+
+- Bài tập hiển thị bước bị ngắt. Sau khi đổi hướng và lia, có thể nhả phím ngang rồi nhả bắn trong khi giữ tiến.
+
+Kiểm tra bằng scripts/package.ps1 và các bài thử nâng cấp trước khi phát hành. Chưa đo trên điện thoại thật.
+
+## Lịch sử v0.29.0
 
 - Nâng trực tiếp từ v0.27.1, v0.28.0 hoặc v0.28.1 bằng nút cập nhật. Máy dùng v0.27.0 trở xuống cần chạy bộ cài mới hoặc chuyển sang ZIP mới một lần.
 - Vào **Hướng dẫn → Cập nhật phần mềm** để chọn tự tải, chỉ thông báo hoặc kiểm tra thủ công. Mặc định kiểm tra sau khoảng 20 giây và mỗi 6 giờ khi rảnh. Chỉ tải trước gói thay đổi khớp phiên bản. Tác vụ nền dừng khi bắt đầu chiếu hoặc đo.

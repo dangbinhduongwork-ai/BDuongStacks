@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.29.1 · Kiểm tra chạy, bắn và lia hai chiều
+
+- Bài tập hiển thị bước bị ngắt. Sau khi đổi hướng và lia, có thể nhả phím ngang rồi nhả bắn trong khi giữ tiến.
+
 ## v0.29.0 · Tự tải gói thay đổi khi rảnh
 
 - Nâng trực tiếp từ v0.27.1, v0.28.0 hoặc v0.28.1 bằng nút cập nhật. Máy dùng v0.27.0 trở xuống cần chạy bộ cài mới hoặc chuyển sang ZIP mới một lần.

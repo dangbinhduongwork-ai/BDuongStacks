@@ -312,3 +312,7 @@ UpdateFiles sao lưu tệp thay đổi, thay EXE cuối cùng, hoàn tác theo t
 ## v0.29.0 · Tự tải gói thay đổi khi rảnh
 
 UpdateSchedule điều phối DispatcherTimer, tác vụ nền có thể hủy và trạng thái thông báo của cửa sổ. UpdatePolicy trong Core lọc nội dung hiển thị và quyết định khi nào có thể tải trước. Nút cập nhật chờ tác vụ nền kết thúc và xác minh lại gói đã chuẩn bị. Chỉ người dùng mới khởi động bước áp dụng. UpdateWorker kiểm tra đường dẫn gỡ cài đặt trước khi cập nhật phiên bản trong HKCU. Mỗi gói chênh lệch được kiểm tra bằng UpgradeReplay với tình huống lỗi khởi động, phục hồi tệp cũ và nâng cấp thành công.
+
+## v0.29.1 · Kiểm tra chạy, bắn và lia hai chiều
+
+CombatDrill giữ bước đầu tiên bị ngắt. FireChecks thử cả hai chiều lia và kiểm tra điểm chạm khi đổi hướng.
