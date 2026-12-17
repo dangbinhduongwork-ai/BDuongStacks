@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.27.1 · Cập nhật trong ứng dụng và tự mở lại
+
+- Nâng cấp một lần từ v0.27.0 trở xuống bằng Setup hoặc ZIP. Từ bản này, bấm biểu tượng cập nhật để nhận phiên bản tiếp theo mà không cần mở trình cài đặt.
+- Ứng dụng xác minh gói đã ký, lưu bộ phím và tự mở lại. Hỗ trợ cả thư mục ZIP có quyền ghi. Không ghi đè tệp giống hệt.
+- Khi còn thiếu dữ liệu hoặc tệp đang bị khóa, trình cập nhật dừng trước khi thay tệp. Hãy đóng các cửa sổ BDuongStacks khác rồi thử lại.
+
 ## v0.27.0 · Thiết lập FPS một lần và tập chạy, bắn, lia
 
 - Vào **Hình và tiếng → Tối ưu FPS + chuột phải** để tạo hoặc chọn lại bản FPS riêng. Bật lịch sử theo game, điều khiển đa chạm, tự khóa chuột khi giữ bắn, ưu tiên hướng mới, nhịp chuột Auto và đệm video 0 ms. Trần FPS, kích thước và bitrate chuyển về Auto.

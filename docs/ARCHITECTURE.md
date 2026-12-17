@@ -296,3 +296,7 @@ FingerView chụp tối đa 10 điểm từ TouchEngine khi giữ InputGate. Com
 ## v0.27.0 · Thiết lập FPS một lần và tập chạy, bắn, lia
 
 ShooterProfile xác thực trên bản sao, giữ nguyên vị trí, DPI, độ nhạy, codec và các liên kết ứng dụng. Tái sử dụng bộ có nội dung trùng. Không ghi đè cử chỉ xung đột. TouchEngine.CombatDrill nhận trạng thái dưới InputGate sau phím và khi đã gửi chuyển động vào hàng đợi, kiểm tra ID cần và điểm bắn qua cả hai hướng, không tạo input. Overlay giới hạn bài tập trong hai phút, kết thúc khi mất tiêu điểm, đổi bộ hoặc chuyển sang gõ chữ. Không lưu chuỗi phím hay vị trí. Tài liệu vận hành tại docs/FPS.md.
+
+## v0.27.1 · Cập nhật trong ứng dụng và tự mở lại
+
+UpdateBundle chọn tên gói từ hai phiên bản và kiểm tra chữ ký ECDSA P-256 cũ, SHA-256 của danh mục và gói. Gói ZIP đầy đủ vẫn dùng được khi không có gói riêng. UpdateWorker sao chép runtime cục bộ vào thư mục con ngẫu nhiên, bắt tay với tiến trình cha, đợi thoát, kiểm tra lại gói và dùng UpdateFiles để thay tệp. Thư mục hồ sơ và bộ máy Android không được sao chép vào worker. Thử khởi động bằng --update-probe không mở ADB. Chỉ xử lý phiên bản cao hơn.

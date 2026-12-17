@@ -1,4 +1,12 @@
-# Bàn giao v0.27.0 · 17/12/2026
+# Bàn giao v0.27.1 · 17/12/2026
+
+- Nâng cấp một lần từ v0.27.0 trở xuống bằng Setup hoặc ZIP. Từ bản này, bấm biểu tượng cập nhật để nhận phiên bản tiếp theo mà không cần mở trình cài đặt.
+- Ứng dụng xác minh gói đã ký, lưu bộ phím và tự mở lại. Hỗ trợ cả thư mục ZIP có quyền ghi. Không ghi đè tệp giống hệt.
+- Khi còn thiếu dữ liệu hoặc tệp đang bị khóa, trình cập nhật dừng trước khi thay tệp. Hãy đóng các cửa sổ BDuongStacks khác rồi thử lại.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests (1161 kiểm tra) và --update-probe. Có bài thử khóa DLL, gói bị sửa, từ chối đường dẫn lạ, hỏng tệp nền và khôi phục sau khi thử mở thất bại. Bản này phát hành danh mục tệp đầu tiên. Tiếp theo tạo gói chênh lệch cho từng phiên bản gốc.
+
+## Lịch sử v0.27.0
 
 - Vào **Hình và tiếng → Tối ưu FPS + chuột phải** để tạo hoặc chọn lại bản FPS riêng. Bật lịch sử theo game, điều khiển đa chạm, tự khóa chuột khi giữ bắn, ưu tiên hướng mới, nhịp chuột Auto và đệm video 0 ms. Trần FPS, kích thước và bitrate chuyển về Auto.
 - Bộ gốc và liên kết game được giữ nguyên. Với CFG có điểm bắn Pan, bản sao giữ điểm chạm phải cũ khác vị trí ở trạng thái tắt. Cuộn qua điểm đang chọn không còn tự đổi phím. Chọn **Gán lại** để dùng con lăn.
