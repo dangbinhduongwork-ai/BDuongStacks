@@ -56,10 +56,12 @@ public sealed partial class TouchEngine
 
     // Unlocked: take deltas from the captured pointer, never its absolute position.
     // F1 uses the normal raw stream exclusively and leaves Look down after firing.
+    public bool HoldingFire(string key) => latched.ContainsKey(key) && IsFire(key) &&
+        (sharedOwners.ContainsKey(key) || groups.ContainsKey(key));
+
     public void BeginFireDrag(string key, double x, double y)
     {
-        if (dragFire != null || !latched.ContainsKey(key) || !IsFire(key) ||
-            !(active.ContainsKey(key) || sharedOwners.ContainsKey(key) || groups.ContainsKey(key)) || Match("Look", 0) == null) return;
+        if (dragFire != null || !HoldingFire(key) || Match("Look", 0) == null) return;
         dragFire = key;
         dragX = x;
         dragY = y;

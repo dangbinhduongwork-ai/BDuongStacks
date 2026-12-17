@@ -46,5 +46,19 @@ static class TransitionChecks
         restored.PreviousMouse!.Apply(restored);
         check(restored.Fps.AdsMs == 100 && restored.Fps.SteeringMs == 40, "ADS A/B and JSON");
         check(!(map.Fps with { SteeringMs = 81 }).Valid(map) && !(preset with { AdsMs = -1 }).Valid(), "bounded timings");
+        e.Key("A", true); e.Key("D", true); e.Advance(24); e.Key("A", false); e.Advance(16);
+        check(!e.Moving && output[^1].X > map.Nodes[0].X, "release of losing direction never restarts steering");
+        e.Release();
+        map.Fps = map.Fps.ForShooter();
+        var saved = Layout.Read(map.Export()).Fps;
+        check(saved.FireLock && saved.LastDirection && saved.SteeringMs == 0 && saved.Worker &&
+            saved.Feel == MouseFeel.Competitive && saved.RightScale == .4 && saved.ResolveHz(60) == 120, "shooter profile round trip");
+        output.Clear();
+        e.Look(0, .023);
+        double y = output[^1].Y;
+        for (int i = 0; i < 70; i++) e.Look(-.02, 0);
+        check(output.Count(c => c.Action == 1) is >= 3 and <= 4 && output.TakeLast(100).All(c => c.Y == y),
+            "long sweep keeps vertical position on every horizontal restart");
+        e.Release();
     }
 }

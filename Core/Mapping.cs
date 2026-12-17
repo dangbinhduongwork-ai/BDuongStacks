@@ -270,8 +270,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     void Steer(Binding stick, double dx, double dy)
     {
         double length = Math.Sqrt(dx * dx + dy * dy);
-        if (stick.Key == "WASD") steering = false;
-        if (length <= layout.Deadzone) { Up(stick.Key); return; }
+        if (length <= layout.Deadzone)
+        {
+            if (stick.Key == "WASD") steering = false;
+            Up(stick.Key); return;
+        }
         bool heldStick = active.TryGetValue(stick.Key, out var origin);
         if (!heldStick)
         {
@@ -286,6 +289,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             StartSteering(origin, x, y);
             return;
         }
+        if (stick.Key == "WASD") steering = false;
         Move(stick.Key, x, y);
     }
 
@@ -339,6 +343,16 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                     startX = left + .8 * (right - left);
                 if (held && right == LookArea.LeftHalf && p.X + dx / steps > right && startX > right - .3 * (right - left))
                     startX = right - .8 * (right - left);
+                if (held && layout.Fps.FireLock)
+                {
+                    // Keep the perpendicular coordinate across a long pan. Leave
+                    // headroom to reverse, rather than pressing on the screen edge.
+                    double nx = p.X + dx / steps, ny = p.Y + dy / steps;
+                    startX = nx < left ? right - .14 * (right - left) :
+                        nx > right ? left + .14 * (right - left) : p.X;
+                    startY = ny < top ? bottom - .14 * (bottom - top) :
+                        ny > bottom ? top + .14 * (bottom - top) : p.Y;
+                }
                 // Leave enough space for the rest of the current batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
                 if (startX + remainingX < left || startX + remainingX > right)

@@ -27,6 +27,8 @@ public sealed partial class TouchEngine
 
     void StartSteering(Contact from, double x, double y)
     {
+        // Releasing the losing A/D key must not restart an ongoing turn to the same destination.
+        if (steering && stickStart.Id == from.Id && stickX == Math.Clamp(x, 0, 1) && stickY == Math.Clamp(y, 0, 1)) return;
         stickStart = from;
         stickX = Math.Clamp(x, 0, 1);
         stickY = Math.Clamp(y, 0, 1);

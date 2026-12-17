@@ -7,6 +7,13 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
 {
     public MouseFeel Feel { get; init; }
     public bool Worker { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FireLock { get; init; }
+    public FpsControls ForShooter() => this with
+    {
+        Feel = MouseFeel.Competitive, FireLock = true, LastDirection = true, SteeringMs = 0,
+        LookHz = 0, Worker = true, Smooth = 0
+    };
     public bool LearnRate { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool LearnWorker { get; init; }
