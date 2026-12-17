@@ -74,7 +74,7 @@ internal sealed partial class Surface : Canvas
         addingTouch = picking = false;
         listening = true;
         FocusBoard();
-        Note?.Invoke("Nhấn phím hoặc bấm nút chuột trên khung hình · Esc hủy.");
+        Note?.Invoke("Nhấn phím, bấm nút chuột hoặc cuộn để gán lại · Esc hủy.");
         Redraw();
     }
     internal void ArmTouch()
@@ -463,7 +463,9 @@ internal sealed partial class Surface : Canvas
         {
             Map.Radius = Math.Clamp(Map.Radius + Math.Sign(e.Delta) * .005, .03, .30); Change(); SelectionChanged?.Invoke();
         }
-        else if (Editing && (Selected != null || pending != null)) Assign(name);
+        // Scrolling the editor page must not silently turn a held fire into
+        // a wheel pulse. Existing points require explicit rebind mode.
+        else if (Editing && (listening || pending != null)) Assign(name);
         else if (!Editing && !Typing && Engine.Uses(name)) { Handle(name, true); Handle(name, false); }
         else if (!Editing && !Locked)
         {

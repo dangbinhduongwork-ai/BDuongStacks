@@ -228,6 +228,13 @@ internal static class GlassSmoke
         fire.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (editor.Selected is not { Fire: true, Key: "Mouse2" } || !editor.SavePoint())
             throw new InvalidOperationException("Fire button assignment");
+        void ScrollOverSelection() => editor.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120)
+            { RoutedEvent = Mouse.MouseWheelEvent });
+        ScrollOverSelection();
+        if (editor.Selected is not { Key: "Mouse2", Fire: true }) throw new InvalidOperationException("Scroll changed the selected fire key");
+        editor.ListenForButton(); ScrollOverSelection();
+        if (editor.Selected is not { Key: "WheelDown" }) throw new InvalidOperationException("Explicit wheel rebind failed");
+        editor.Assign("Mouse2");
         editor.ShowInspector(); root.UpdateLayout();
         Capture(root, Path.Combine(folder, "fire.png"));
         var hold = Controls<CheckBox>(window.Palette).Single(b => Equals(b.Content, "Nút bắn · giữ và lia"));
