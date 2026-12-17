@@ -99,6 +99,17 @@ public partial class MainWindow
         StudyResult.Text = study.Summary() + "\nĐang đọc danh sách bộ mã hóa…";
         var advertised = await Diagnostics.Encoders(d, token);
         var options = plan.ForTrial(settings, reference.Cap);
+        int smaller = PerformanceStudy.SmallerSize(reference.Texture);
+        if (smaller > 0 && settings.Size == 0)
+        {
+            if (!await Ready()) return;
+            double start = temp;
+            StudyResult.Text = $"Thử cạnh dài {smaller} px ở cùng trần {reference.Cap} FPS và {plan.Mbps} Mbps. Giữ nguyên cảnh.";
+            var reduced = await Diagnostics.Run(d, info, options with { Size = smaller }, token);
+            if (!await Ready()) return;
+            study = study with { EndC = temp, SmallerFrame = new(reduced with { RunId = runId, PhysicalUsb = true }, start) };
+            StoreResult("last-study.json", study);
+        }
         List<CodecTry> alternatives = [];
         DecodeTrial? decode = null;
         bool motionCost = study.MotionCost(plan, reference);

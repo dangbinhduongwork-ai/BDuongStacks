@@ -5,6 +5,33 @@ public record TierRun(Benchmark Video, double BatteryC);
 public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, EffectsReport[] Effects, TierRun[] Runs,
     double StartC, double EndC)
 {
+    public TierRun? SmallerFrame { get; init; }
+    public static int SmallerSize(string texture)
+    {
+        var dimensions = texture.Split('x');
+        if (dimensions.Length != 2 || !int.TryParse(dimensions[0], out int width) ||
+            !int.TryParse(dimensions[1], out int height) || Math.Min(width, height) <= 0) return 0;
+        return new[] { 1920, 1600, 1280, 960 }.FirstOrDefault(size => size < Math.Max(width, height));
+    }
+
+    string SizeComparison()
+    {
+        if (SmallerFrame is not { } row) return "";
+        var baseline = TuneReport.Reference(Runs);
+        var sample = row.Video;
+        var original = Runs.First(r => r.Video == baseline);
+        if (!Moving(sample) || !sample.PhysicalUsb || !baseline.PhysicalUsb || RunId == Guid.Empty ||
+            sample.RunId != RunId || baseline.RunId != RunId || sample.Cap != baseline.Cap ||
+            sample.Model != baseline.Model || sample.Codec != baseline.Codec || string.IsNullOrWhiteSpace(sample.Decoder) ||
+            sample.Decoder != baseline.Decoder || SmallerSize(baseline.Texture) <= 0 ||
+            !sample.Texture.Split('x').Any(n => n == SmallerSize(baseline.Texture).ToString()) ||
+            sample.Texture == baseline.Texture || Math.Abs(row.BatteryC - original.BatteryC) > 3 ||
+            !Cool(row.BatteryC) || Math.Abs(sample.Seconds - baseline.Seconds) > 2 ||
+            Math.Abs(sample.Samples - baseline.Samples) > 2 || sample.P10Fps == null || baseline.P10Fps == null)
+            return "\nLượt giảm độ phân giải chưa đủ điều kiện so sánh.";
+        return $"\nCùng trần {sample.Cap} FPS · {baseline.Texture} → {sample.Texture} · p10 {baseline.P10Fps} → {sample.P10Fps} FPS · bỏ {baseline.Skipped} → {sample.Skipped} khung.";
+    }
+
     public Guid RunId { get; init; }
     public static int[] Levels(Phone phone, Options options)
     {
@@ -46,11 +73,11 @@ public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, Effects
     public string Summary()
     {
         if (!Completed) return "Đợt đo chuyên sâu chưa đủ dữ liệu cùng cấu hình.";
-        var rows = Runs.Select(r => $"Trần {r.Video.Cap} · {r.Video.MeanFps:0.#} FPS · bỏ {r.Video.Skipped} · " +
+        var rows = Runs.Select(r => $"Trần {r.Video.Cap} · {r.Video.MeanFps:0.#} FPS · p10 {r.Video.P10Fps} · {r.Video.Texture} · {r.BatteryC:0.#} °C · bỏ {r.Video.Skipped} · " +
             $"ADB {r.Video.Transport!.Median:0.00} ms · p95 {r.Video.Transport.P95:0.00} ms");
         string delta = Effects.Length == 3 ? "\nBật trừ tắt qua 3 lần (FPS) · " +
             string.Join("  /  ", Effects.Select(e => (e.Mean(true) - e.Mean(false)).ToString("+0.0;-0.0;0.0"))) : "";
         return $"Đo chuyên sâu · {Runs[0].Video.Model} · {Hz} Hz · {Mbps} Mbps · pin {StartC:0.#} → {EndC:0.#} °C\n" +
-            string.Join("\n", rows) + delta;
+            string.Join("\n", rows) + delta + SizeComparison();
     }
 }

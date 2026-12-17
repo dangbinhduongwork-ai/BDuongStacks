@@ -735,6 +735,9 @@ Check(PerformanceStudy.Levels(phone with { Hz = 0 }, new()).Length == 0 &&
 Check(PerformanceStudy.Levels(phone, new() { Fps = 60 }).SequenceEqual([60]) &&
     PerformanceStudy.Levels(phone, new() { Learned = 60 }).SequenceEqual([60]) &&
     PerformanceStudy.Levels(phone with { RamMb = 2048 }, new() { Fps = 120 }).SequenceEqual([60]), "manual and device tier limits");
+Check(PerformanceStudy.SmallerSize("1080x2400") == 1920 && PerformanceStudy.SmallerSize("1600x720") == 1280 &&
+    PerformanceStudy.SmallerSize("960x480") == 0 && PerformanceStudy.SmallerSize("1920x864 / 864x1920") == 0,
+    "resolution trial uses the next smaller actual long edge and skips rotated samples");
 var trial = new PerformanceStudy(34, 120, 40, [60, 90, 120], [report, report, report],
     [.. new[] { 60, 90, 120 }.Select(cap => new TierRun(bench with { Cap = cap, Codec = "h264" }, 37))], 36, 38);
 Check(trial.Completed && trial.Summary().Contains("3 lần") && (trial with { Effects = [] }).Completed, "comparable runs with and without motion");
