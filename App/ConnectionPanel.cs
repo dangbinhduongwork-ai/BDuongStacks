@@ -78,7 +78,9 @@ public partial class MainWindow
         var snapshot = connection;
         var dialog = new SaveFileDialog
         {
-            Title = "Lưu chẩn đoán ẩn danh", FileName = "BDuongStacks-ket-noi.txt", Filter = "Văn bản (*.txt)|*.txt"
+            Title = "Lưu chẩn đoán ẩn danh",
+            FileName = "BDuongStacks-ket-noi.txt",
+            Filter = "Văn bản (*.txt)|*.txt"
         };
         if (dialog.ShowDialog(this) != true) return;
         try
