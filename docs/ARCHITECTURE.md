@@ -262,3 +262,7 @@ VideoPolicy bổ sung bốn chế độ FPS và giữ thứ tự enum cũ. Monit
 ## v0.23.1 · Phân tích độ trễ khi chơi
 
 LatencyAdvice đánh giá từng tín hiệu độc lập, bỏ qua khứ hồi cũ hơn 60 giây, cần 100 mẫu cho chẩn đoán thời gian ghi và nhịp chuột. VisualResponse ghi khoảng quan sát, loại phản hồi có khoảng lấy mẫu hoặc xác nhận quá 34 ms. Xóa mẫu khi phát hiện đổi game, màn hình hoặc kích thước. Không lưu điểm ảnh.
+
+## v0.24.0 · Auto FPS theo game qua USB
+
+PlaybackTrial xét hồ sơ game USB Auto tối đa 30 ngày, cùng trần, bitrate và cỡ ảnh, có điều kiện nhiệt và khứ hồi. Tách thử codec H.264 hoặc H.265 khỏi đổi bộ giải mã. Giữ cấu hình gốc sau hai phiên độc lập kém ổn định. Cho phép khôi phục trong phiên khi mở lỗi hoặc khi áp lực kéo dài. Học chuột vẫn đi qua MousePolicy và RateWatch.

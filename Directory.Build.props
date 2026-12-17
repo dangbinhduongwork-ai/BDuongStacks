@@ -2,7 +2,7 @@
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.23.1</Version>
+    <Version>0.24.0</Version>
     <!-- Engine ABI and archive identity, independent of the Windows app version. -->
     <EngineDirectory>scrcpy-5.1-c605b06a5875</EngineDirectory>
     <UseArtifactsOutput>true</UseArtifactsOutput>

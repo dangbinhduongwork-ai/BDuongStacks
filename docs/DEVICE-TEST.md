@@ -139,3 +139,7 @@ So sánh các cấu hình FPS ở cùng cảnh trên USB. Theo dõi p10, chuỗi
 ## v0.23.1 · Phân tích độ trễ khi chơi
 
 Đo cùng một nút tĩnh 30 lượt mỗi cấu hình, xuất CSV và so p95 cùng khoảng lấy mẫu. Thử đổi game và đổi chiều ảnh. So với camera ≥240 FPS khi có thiết bị.
+
+## v0.24.0 · Auto FPS theo game qua USB
+
+Dùng một điện thoại USB đã cấp quyền. Xem docs/FPS.md. So sánh bật tắt Auto FPS, thử thiết lập đặt tay, đổi game, ghi hình, chuyển cửa sổ và rút cáp. Kiểm tra báo cáo theo RunId, tránh suy luận FPS game từ số liệu chiếu.

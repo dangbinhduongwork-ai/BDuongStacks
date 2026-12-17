@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.24.0 · Auto FPS theo game qua USB
+
+- Trong **Hình và tiếng**, bật **Auto FPS theo game** khi đã bật ưu tiên FPS và lịch sử. Mặc định tắt. Dùng bài đo chuyên sâu trên một máy USB thật, cùng game, cùng cấu hình. Ứng dụng có thể thử một thay đổi codec hoặc giải mã trên phiên mới và trở về cấu hình gốc khi cần.
+- Auto có thể chọn nhịp chuột và luồng xử lý từ lịch sử khi khóa F1. Nhịp đặt tay được giữ. Báo cáo đo bổ sung thông số máy, bitrate yêu cầu, giải mã thực tế và p10 riêng cho mỗi nhóm bật/tắt hiệu ứng khi đủ mẫu.
+- Xem [hướng dẫn thiết lập FPS](docs/FPS.md). Trần 120 FPS phụ thuộc điện thoại, game và khả năng hiển thị.
+
 ## v0.23.1 · Phân tích độ trễ khi chơi
 
 - Mở **Theo dõi → Phản hồi khi chơi** để xem gợi ý khi đường ghi, nhịp chuột, tải PC hoặc khứ hồi ADB có dấu hiệu bất thường. CSV bổ sung mã gợi ý và khoảng lấy mẫu màu.

@@ -1,4 +1,10 @@
-# Bàn giao v0.23.1 · 17/12/2026
+# Bàn giao v0.24.0 · 17/12/2026
+
+- PlaybackTrial xét hồ sơ game USB Auto tối đa 30 ngày, cùng trần, bitrate và cỡ ảnh, có điều kiện nhiệt và khứ hồi. Tách thử codec H.264 hoặc H.265 khỏi đổi bộ giải mã. Giữ cấu hình gốc sau hai phiên độc lập kém ổn định. Cho phép khôi phục trong phiên khi mở lỗi hoặc khi áp lực kéo dài. Học chuột vẫn đi qua MousePolicy và RateWatch.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 926 kiểm tra. Smoke WPF đã kiểm tra bật tắt Auto FPS. Ba bản 0.21.3–0.22.1 đã xác minh chữ ký và SHA-256 qua --verify-latest. Các lượt package.ps1 cho 0.23.0 và 0.23.1 đã qua cả hai chế độ, kiểm tra bộ cài và ZIP. Hai lượt trước của 0.23.1 dừng vì cửa sổ thử không lấy được focus, đã chạy lại đầy đủ và giữ nguyên điều kiện kiểm tra.
+- Chưa đo trên thiết bị thật. Dùng một điện thoại USB đã cấp quyền. Xem docs/FPS.md. So sánh bật tắt Auto FPS, thử thiết lập đặt tay, đổi game, ghi hình, chuyển cửa sổ và rút cáp. Kiểm tra báo cáo theo RunId, tránh suy luận FPS game từ số liệu chiếu.
+
+## Lịch sử v0.23.1
 
 - LatencyAdvice đánh giá từng tín hiệu độc lập, bỏ qua khứ hồi cũ hơn 60 giây, cần 100 mẫu cho chẩn đoán thời gian ghi và nhịp chuột. VisualResponse ghi khoảng quan sát, loại phản hồi có khoảng lấy mẫu hoặc xác nhận quá 34 ms. Xóa mẫu khi phát hiện đổi game, màn hình hoặc kích thước. Không lưu điểm ảnh.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 905 kiểm tra. Đã chạy thêm smoke.ps1. Phép đo một điểm có thể bị nhiễu khi game tự đổi màu. Chưa có kết quả từ nút vật lý.
