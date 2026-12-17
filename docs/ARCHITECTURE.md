@@ -308,3 +308,7 @@ scripts/build-deltas.ps1 so sánh danh mục đích với các danh mục cũ đ
 ## v0.28.1 · Khôi phục bản cũ khi cập nhật gặp lỗi
 
 UpdateFiles sao lưu tệp thay đổi, thay EXE cuối cùng, hoàn tác theo thứ tự ngược và kiểm tra SHA-256 từng tệp đã phục hồi. Nếu khôi phục thiếu, RecoveryException giữ thư mục làm việc để sửa. Worker chờ tiến trình thử riêng và tín hiệu cửa sổ chính bằng tên riêng theo lượt. Cửa sổ chưa cho tương tác trước khi xác nhận. Không dừng tiến trình ADB. Chỉ dọn gói tải đã dùng sau thành công.
+
+## v0.29.0 · Tự tải gói thay đổi khi rảnh
+
+UpdateSchedule điều phối DispatcherTimer, tác vụ nền có thể hủy và trạng thái thông báo của cửa sổ. UpdatePolicy trong Core lọc nội dung hiển thị và quyết định khi nào có thể tải trước. Nút cập nhật chờ tác vụ nền kết thúc và xác minh lại gói đã chuẩn bị. Chỉ người dùng mới khởi động bước áp dụng. UpdateWorker kiểm tra đường dẫn gỡ cài đặt trước khi cập nhật phiên bản trong HKCU. Mỗi gói chênh lệch được kiểm tra bằng UpgradeReplay với tình huống lỗi khởi động, phục hồi tệp cũ và nâng cấp thành công.

@@ -1,4 +1,13 @@
-# Bàn giao v0.28.1 · 17/12/2026
+# Bàn giao v0.29.0 · 17/12/2026
+
+- Nâng trực tiếp từ v0.27.1, v0.28.0 hoặc v0.28.1 bằng nút cập nhật. Máy dùng v0.27.0 trở xuống cần chạy bộ cài mới hoặc chuyển sang ZIP mới một lần.
+- Vào **Hướng dẫn → Cập nhật phần mềm** để chọn tự tải, chỉ thông báo hoặc kiểm tra thủ công. Mặc định kiểm tra sau khoảng 20 giây và mỗi 6 giờ khi rảnh. Chỉ tải trước gói thay đổi khớp phiên bản. Tác vụ nền dừng khi bắt đầu chiếu hoặc đo.
+- Chấm vàng báo có bản mới. Chấm xanh báo đã tải và xác minh. Bấm biểu tượng cập nhật để đọc nội dung rồi chọn **Cập nhật và mở lại** hoặc **Để sau**. Có thể dùng gói đã chuẩn bị trong phiên hiện tại khi mất mạng.
+- Cập nhật cả số phiên bản hiển thị trong danh sách ứng dụng Windows nếu đang dùng đúng bản cài.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests (1171 kiểm tra) và scripts/smoke.ps1. Đã nâng bản cài thật từ v0.27.1 qua v0.28.0 lên v0.28.1 bằng nút cập nhật, đối chiếu đủ 498 tệp ở v0.28.1, giữ nguyên 4 bộ phím và liên kết game. Không bảo đảm khôi phục khi mất điện hoặc ổ đĩa gặp sự cố. Tiếp theo kiểm tra gói phát hành bằng scripts/package.ps1, thử từng đường nâng cấp với gói ký trước và sau khi phát hành, đối chiếu bản cài và trạng thái tự kiểm tra trên máy.
+
+## Lịch sử v0.28.1
 
 - Kiểm tra mã băm khi khôi phục và thử lại nếu Windows tạm giữ tệp. Nếu một bản sao hỏng, tiếp tục phục hồi các tệp khác và giữ thư mục sao lưu.
 - Từ bản này, khi nâng cấp lần tiếp theo, trình cập nhật chờ cả lần mở thử và xác nhận cửa sổ chính đã sẵn sàng trước khi hoàn tất.

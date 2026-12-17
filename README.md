@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.29.0 · Tự tải gói thay đổi khi rảnh
+
+- Nâng trực tiếp từ v0.27.1, v0.28.0 hoặc v0.28.1 bằng nút cập nhật. Máy dùng v0.27.0 trở xuống cần chạy bộ cài mới hoặc chuyển sang ZIP mới một lần.
+- Vào **Hướng dẫn → Cập nhật phần mềm** để chọn tự tải, chỉ thông báo hoặc kiểm tra thủ công. Mặc định kiểm tra sau khoảng 20 giây và mỗi 6 giờ khi rảnh. Chỉ tải trước gói thay đổi khớp phiên bản. Tác vụ nền dừng khi bắt đầu chiếu hoặc đo.
+- Chấm vàng báo có bản mới. Chấm xanh báo đã tải và xác minh. Bấm biểu tượng cập nhật để đọc nội dung rồi chọn **Cập nhật và mở lại** hoặc **Để sau**. Có thể dùng gói đã chuẩn bị trong phiên hiện tại khi mất mạng.
+- Cập nhật cả số phiên bản hiển thị trong danh sách ứng dụng Windows nếu đang dùng đúng bản cài.
+
 ## v0.28.1 · Khôi phục bản cũ khi cập nhật gặp lỗi
 
 - Kiểm tra mã băm khi khôi phục và thử lại nếu Windows tạm giữ tệp. Nếu một bản sao hỏng, tiếp tục phục hồi các tệp khác và giữ thư mục sao lưu.
