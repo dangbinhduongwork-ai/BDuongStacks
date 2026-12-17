@@ -320,3 +320,7 @@ CombatDrill giữ bước đầu tiên bị ngắt. FireChecks thử cả hai ch
 ## v0.30.0 · Gom bước lia khi có hàng đợi
 
 Chỉ giảm số MOVE bên trong vùng lia khi socket còn ít nhất hai lô chờ. Giữ từng đoạn đổi hướng và xử lý mép vùng theo đường cũ.
+
+## v0.31.0 · So sánh FPS và kích thước hình khi đo USB
+
+PerformanceStudy lưu SmallerFrame riêng với ba mức FPS, giữ bitrate, codec và trần của lượt đối chiếu. Kết quả giảm kích thước chỉ để tham khảo; bộ lọc kiểm tra run, decoder, mẫu, nhiệt và chiều ảnh.

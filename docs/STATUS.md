@@ -1,4 +1,10 @@
-# Bàn giao v0.30.0 · 17/12/2026
+# Bàn giao v0.31.0 · 17/12/2026
+
+- Khi bật đo chuyên sâu và để kích thước Auto, ứng dụng thử thêm một chiều ảnh nhỏ hơn tại trần FPS đã chọn. Theo dõi p10, khung bỏ và nhiệt độ của từng lượt. Giữ cùng cảnh chuyển động khi đo.
+
+Build Release đạt và 1188 kiểm tra đạt. Đo USB chuyên sâu cần điện thoại thật đã cấp quyền. Tiếp theo đối chiếu p95/p99 giao tranh ở cùng cảnh khi bật và tắt gom bước lia.
+
+## Lịch sử v0.30.0
 
 - Trong phần chỉnh bộ phím FPS, bật Gom bước lia khi kênh chạm đang bận để thử. Mặc định tắt cho tới khi có số đo trên thiết bị.
 

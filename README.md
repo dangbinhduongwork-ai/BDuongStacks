@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.31.0 · So sánh FPS và kích thước hình khi đo USB
+
+- Khi bật đo chuyên sâu và để kích thước Auto, ứng dụng thử thêm một chiều ảnh nhỏ hơn tại trần FPS đã chọn. Theo dõi p10, khung bỏ và nhiệt độ của từng lượt. Giữ cùng cảnh chuyển động khi đo.
+
 ## v0.30.0 · Gom bước lia khi có hàng đợi
 
 - Trong phần chỉnh bộ phím FPS, bật Gom bước lia khi kênh chạm đang bận để thử. Mặc định tắt cho tới khi có số đo trên thiết bị.
