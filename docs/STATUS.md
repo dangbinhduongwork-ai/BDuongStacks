@@ -1,8 +1,11 @@
-# Thay đổi sau v0.31.0
+# Bàn giao v0.31.1 · 18/12/2026
 
-Trình chỉnh bộ phím dùng nhãn gọn tại tọa độ thật của từng nút. Rê chuột để xem X/Y theo phần trăm và xóa riêng một điểm bằng dấu ×. Ctrl+Z hoàn tác. Áp dụng chung trên màn hình mẫu và khi chỉnh trực tiếp trong phiên chiếu. Đã chạy build Release, 1188 kiểm tra và smoke giao diện với tình huống xóa một nút trong nhóm rồi hoàn tác. Chưa phát hành thay đổi này.
+- Nhãn phím hiển thị đúng tọa độ ở cả bộ chỉnh và cửa sổ chơi. Khi chỉnh, rê chuột xem X/Y và bấm × để xóa riêng một điểm.
+- Bấm biểu tượng biểu đồ gạch chéo để ẩn hoặc hiện thông số đo. Bấm mũi tên để thu thanh công cụ và bấm lại để mở. F3 vẫn điều khiển chế độ ẩn chung.
 
-# Bàn giao v0.31.0 · 17/12/2026
+Kiểm tra bằng scripts/package.ps1 trong thư mục phát hành riêng. Integration thử cả thao tác thu, mở thanh và ẩn, hiện thông số. Tiếp theo kiểm tra hiển thị trên điện thoại thật.
+
+## Lịch sử v0.31.0
 
 - Khi bật đo chuyên sâu và để kích thước Auto, ứng dụng thử thêm một chiều ảnh nhỏ hơn tại trần FPS đã chọn. Theo dõi p10, khung bỏ và nhiệt độ của từng lượt. Giữ cùng cảnh chuyển động khi đo.
 

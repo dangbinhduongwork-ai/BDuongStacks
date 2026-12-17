@@ -324,3 +324,7 @@ Chỉ giảm số MOVE bên trong vùng lia khi socket còn ít nhất hai lô c
 ## v0.31.0 · So sánh FPS và kích thước hình khi đo USB
 
 PerformanceStudy lưu SmallerFrame riêng với ba mức FPS, giữ bitrate, codec và trần của lượt đối chiếu. Kết quả giảm kích thước chỉ để tham khảo; bộ lọc kiểm tra run, decoder, mẫu, nhiệt và chiều ảnh.
+
+## v0.31.1 · Nhãn phím và thanh công cụ khi chiếu
+
+Surface dùng cùng hình học khi chỉnh và khi chơi. Hai trạng thái hiển thị độc lập theo phiên và không can thiệp kênh điều khiển.

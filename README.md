@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.31.1 · Nhãn phím và thanh công cụ khi chiếu
+
+- Nhãn phím hiển thị đúng tọa độ ở cả bộ chỉnh và cửa sổ chơi. Khi chỉnh, rê chuột xem X/Y và bấm × để xóa riêng một điểm.
+- Bấm biểu tượng biểu đồ gạch chéo để ẩn hoặc hiện thông số đo. Bấm mũi tên để thu thanh công cụ và bấm lại để mở. F3 vẫn điều khiển chế độ ẩn chung.
+
 ## v0.31.0 · So sánh FPS và kích thước hình khi đo USB
 
 - Khi bật đo chuyên sâu và để kích thước Auto, ứng dụng thử thêm một chiều ảnh nhỏ hơn tại trần FPS đã chọn. Theo dõi p10, khung bỏ và nhiệt độ của từng lượt. Giữ cùng cảnh chuyển động khi đo.
