@@ -25,6 +25,8 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
     public bool Comparable(CodecTry t) =>
         t.Video is { } v && v.RunId == RunId && v.Codec == t.Codec && t.Codec is "h264" or "h265" or "av1" &&
         v.Model == Baseline.Model && v.Texture == Baseline.Texture && v.Cap == Baseline.Cap &&
+        v.PhysicalUsb == Baseline.PhysicalUsb && Math.Abs(v.Seconds - Baseline.Seconds) <= 2 &&
+        Math.Abs(v.Samples - Baseline.Samples) <= 2 &&
         PerformanceStudy.Cool(t.BatteryC) && PerformanceStudy.Moving(v);
 
     // Prefer the known working encoder on ties. ADB echo does not measure decode or touch latency.
@@ -136,14 +138,15 @@ public record TuningProfile(TuneReport Report, TuneMode Mode, bool UseCodec = fa
             current.Codec != Report.Tested.Codec || current.Hardware != Report.Tested.Hardware ||
             Report.Suggest(Mode, UseCodec) is not { } proposal) return current;
         var preview = Plan.Pick(phone, current with { Suggestion = proposal });
+        bool exactTrial = preview.Fps == Report.Baseline.Cap && preview.Size == Report.Tested.Size &&
+            preview.Mbps == Report.Tested.Mbps && PerformanceStudy.Cool(phone.BatteryC);
         bool changeDecoder = UseDecoder && !UseCodec && Mode == TuneMode.Auto && Report.CanSwitchDecoder &&
-            preview.Fps == Report.Baseline.Cap && preview.Size == Report.Tested.Size && preview.Mbps == Report.Tested.Mbps &&
-            preview.Codec == Report.Baseline.Codec && PerformanceStudy.Cool(phone.BatteryC);
+            exactTrial && preview.Codec == Report.Baseline.Codec;
         return current with
         {
             Suggestion = proposal,
             Hardware = changeDecoder ? !current.Hardware : current.Hardware,
-            Codec = UseCodec && Report.Best is { } winner ? winner.Codec : current.Codec
+            Codec = UseCodec && exactTrial && Report.Best is { } winner ? winner.Codec : current.Codec
         };
     }
 }

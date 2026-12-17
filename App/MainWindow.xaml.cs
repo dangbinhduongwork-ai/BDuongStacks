@@ -243,7 +243,7 @@ public partial class MainWindow : Window
         loading = savedLoading;
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
-            competitive ? "Competitive giữ đệm 0 ms để ưu tiên phản hồi. Mức đệm trước đó được giữ cho các cấu hình khác." :
+            competitive ? "Cấu hình này giữ đệm 0 ms để ưu tiên phản hồi. Mức đệm trước đó được giữ cho các cấu hình khác." :
             o.VideoBuffer > 0 ? "Đệm giúp điều hòa nhịp hình nhưng có thể tăng độ trễ. Chọn 0 ms cho game FPS." :
             "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";

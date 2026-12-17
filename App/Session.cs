@@ -81,7 +81,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings;
-        Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset);
+        Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);
         if (choice.Hint.Length > 0) note(choice.Hint);
         if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
@@ -244,7 +244,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     StopProbe();
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
-                    if (size != $"{tw} × {th}") overlay?.ResetGame();
+                    if (size != $"{tw} × {th}") { overlay?.ResetGame(); policy.Reset(); streamWindow.Reset(); }
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     latest = null;
@@ -256,9 +256,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (o.Fps != 0 || o.Record || fallback) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); return; }
-                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, VideoPolicy.LowDelay(o.Preset) || o.Competition, pc.Latest);
+                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession, pc.Latest);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps))
+                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession, overlay?.Busy == true, plan.Fps))
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;

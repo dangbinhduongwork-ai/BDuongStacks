@@ -139,12 +139,17 @@ public record Sample(int Rendered, int Skipped)
 public class MonitorPolicy
 {
     int bad, hot, stable, strained;
+    readonly StreamWindow pressure = new();
     TimeSpan lastSample;
     public bool CanRecover => stable >= 90;
     public bool ThermalLimit => hot >= 15;
     public bool DeferRestart(bool game, bool busy, int cap) =>
         game && busy && !(ThermalLimit && cap > 60);
-    public void Reset() => bad = hot = stable = strained = 0;
+    public void Reset()
+    {
+        bad = hot = stable = strained = 0;
+        pressure.Reset();
+    }
     public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false, bool lowDelay = false, PcLoad? load = null)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.
@@ -156,11 +161,20 @@ public class MonitorPolicy
         strained = lowDelay && !probing && total >= 20 && sample.Skipped >= total * .05 &&
             load is { Cpu: >= 80 } or { Gpu: >= 90 } ? strained + 1 : 0;
         hot = temp >= 44 ? hot + 1 : 0;
+        // Sustained motion only. Static scenes, measurement overhead and timestamp gaps
+        // invalidate the window. Never downgrade on an isolated dip in rendered FPS.
+        if (probing || !lowDelay || total < Math.Max(20, cap * .6)) pressure.Reset();
+        var recent = !probing && lowDelay && total >= Math.Max(20, cap * .6)
+            ? pressure.Add(elapsed.TotalSeconds, sample, load) : null;
         // Retry at most once per session and only with sustained motion and thermal headroom.
         stable = !probing && sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
         if (ThermalLimit && cap > 60) return "Nhiệt độ pin cao";
         if (strained >= 12) return "Tải PC cao và bỏ từ 5% khung liên tiếp";
-        return bad >= 8 ? "Bỏ khung hình kéo dài" : null;
+        if (bad >= 8) return "Bỏ khung hình kéo dài";
+        if (recent is { Samples: >= 20, LongestBurst: >= 2, BusySamples: >= 6, Loss: >= 3 } &&
+            recent.P10 < cap * .85 && sample.Skipped >= total * .05 && load is { Cpu: >= 80 } or { Gpu: >= 90 })
+            return "Khung hình sụt theo đợt khi PC tải cao";
+        return null;
     }
 }
