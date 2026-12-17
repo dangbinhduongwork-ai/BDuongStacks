@@ -71,7 +71,7 @@ internal sealed class EffectsProbe : Window
     }
 
     async Task<EffectPeriod> Measure(int number, bool motion, string serial, Stopwatch time,
-        ConcurrentQueue<(double Time, Sample Value)> samples, CancellationToken token)
+        ConcurrentQueue<(double Time, Sample Value)> samples, List<Sample> arm, CancellationToken token)
     {
         phase.Text = $"Đo {number}/4  ·  {(motion ? "Bật" : "Tắt")} chuyển động  ·  Chỉ đọc";
         Animate(false);
@@ -92,6 +92,7 @@ internal sealed class EffectsProbe : Window
         double end = time.Elapsed.TotalSeconds;
         // Skip the first two seconds, including the previous rolling scrcpy FPS window.
         var valid = samples.Where(s => s.Time >= start + 2 && s.Time < end).Select(s => s.Value).ToArray();
+        arm.AddRange(valid);
         return EffectPeriod.From(motion, end - start, valid, echo == null ? null : await echo, ticks, visible);
     }
 
@@ -110,9 +111,11 @@ internal sealed class EffectsProbe : Window
         await using var pc = new PcSampler(process.Id);
         var samples = new ConcurrentQueue<(double, Sample)>();
         var textures = new ConcurrentQueue<string>();
+        string? decoder = null;
         void Read(object sender, DataReceivedEventArgs e)
         {
             if (e.Data is not string line) return;
+            if (line.Contains("Video decoding:")) Interlocked.Exchange(ref decoder, line.Split(':').Last().Trim());
             if (Sample.Parse(line) is { } fps) samples.Enqueue((time.Elapsed.TotalSeconds, fps));
             var size = Regex.Match(line, @"Texture(?: \([^)]+\))?: (\d+x\d+)");
             if (size.Success) textures.Enqueue(size.Groups[1].Value);
@@ -135,16 +138,24 @@ internal sealed class EffectsProbe : Window
             test.Show(); test.Align(); test.UpdateLayout();
             await Task.Delay(650, token);
             var periods = new List<EffectPeriod>();
+            var on = new List<Sample>(14);
+            var off = new List<Sample>(14);
             var begin = time.Elapsed;
             foreach (bool enabled in new[] { false, true, true, false })
             {
-                var phase = await test.Measure(periods.Count + 1, enabled, device.Serial, time, samples, token);
+                var phase = await test.Measure(periods.Count + 1, enabled, device.Serial, time, samples, enabled ? on : off, token);
                 periods.Add(phase with { Pc = pc.Mean(5) });
                 if (process.HasExited || textures.Any(t => t != texture))
                     throw new IOException("Phiên chiếu kết thúc hoặc thay đổi độ phân giải giữa các lượt.");
             }
             string model = device.Model == device.Serial ? "Android" : device.Model;
-            return new(model, texture, plan.Codec, plan.Fps, (time.Elapsed - begin).TotalSeconds, periods.ToArray());
+            return new(model, texture, plan.Codec, plan.Fps, (time.Elapsed - begin).TotalSeconds, periods.ToArray())
+            {
+                Environment = MeasurementContext.From(phone, plan),
+                Decoder = Volatile.Read(ref decoder),
+                P10On = PlaybackStats.Calculate(on, null, null)?.P10Fps,
+                P10Off = PlaybackStats.Calculate(off, null, null)?.P10Fps
+            };
         }
         finally
         {

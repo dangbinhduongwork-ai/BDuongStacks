@@ -117,6 +117,7 @@ internal static class Diagnostics
                 samples, await roundTrip.ConfigureAwait(false), video.ExitCode == 0 && sizes.Length > 0) with
             {
                 Pc = pc.Mean(Math.Max(0, (watch.Elapsed - started).TotalSeconds - 1)),
+                Environment = MeasurementContext.From(phone, plan),
                 Decoder = lines.LastOrDefault(s => s.Contains("Video decoding:"))?.Split(':').Last().Trim()
             };
         }

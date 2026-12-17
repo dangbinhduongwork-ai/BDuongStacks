@@ -20,11 +20,19 @@ public record Latency(int Count, double Median, double P95)
         (P99 is double tail ? $" · p99 {tail:0.00} ms" : "") + $" · {Count} mẫu";
 }
 
+public sealed record MeasurementContext(int Api, int DisplayHz, double StartBatteryC, int RequestedMbps)
+{
+    public static MeasurementContext From(Phone phone, Plan plan) => new(phone.Api, phone.Hz, phone.BatteryC, plan.Mbps);
+    public string Detail => $"API {Api} · {DisplayHz} Hz · yêu cầu {RequestedMbps} Mbps" +
+        (StartBatteryC > 0 ? $" · pin lúc đầu {StartBatteryC:0.#} °C" : "");
+}
+
 public record Benchmark(string Model, string Texture, string Codec, int Cap, double Seconds,
     int Samples, double? MeanFps, int Skipped, Latency? Transport, bool? Finished = null)
 {
     public Guid RunId { get; init; }
     public bool PhysicalUsb { get; init; }
+    public MeasurementContext? Environment { get; init; }
     public FramePacing? Pacing { get; init; }
     public Latency? Hwui { get; init; }
     public PcLoad? Pc { get; init; }
@@ -55,6 +63,7 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
         string fps = MeanFps.HasValue ? $"{MeanFps:0.#} FPS · bỏ {Skipped} khung" : "Chưa đo được FPS";
         if (P10Fps != null) fps += $" · p10 {P10Fps} FPS";
         if (!string.IsNullOrEmpty(Decoder)) fps += " · " + Decoder;
+        if (Environment != null) fps += "\n" + Environment.Detail;
         if (Pc != null) fps += "\n" + Pc.Summary();
         string latency = Transport?.ToString() ?? "không có dữ liệu";
         string state = Completed ? "" : !EnoughFrames ? "Chưa đủ mẫu FPS · " : !EnoughEchoes ? "Thiếu mẫu khứ hồi ADB · " : "Đã ngắt · ";

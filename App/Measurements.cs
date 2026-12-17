@@ -75,7 +75,7 @@ public partial class MainWindow
     {
         if (smoke || closing || updating != null || session != null || measurement != null || phone == null ||
             AutoMeasure.IsChecked != true || device is not { Online: true } d || !Diagnostics.IsUsb(d) ||
-            list.Count(x => x.Online) != 1 || !measured.Add(d.Serial)) return;
+            list.Count(Diagnostics.IsUsb) != 1 || !measured.Add(d.Serial)) return;
         await MeasureNow(true);
     }
 
@@ -113,7 +113,14 @@ public partial class MainWindow
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
-            bool physical = await Diagnostics.PhysicalPhone(d, cts.Token);
+            bool physical;
+            try { physical = await Diagnostics.PhysicalPhone(d, cts.Token); }
+            catch (Exception ex) when (automatic && ex is IOException or TimeoutException)
+            {
+                cts.Token.ThrowIfCancellationRequested();
+                await Task.Delay(1500, cts.Token);
+                physical = await Diagnostics.PhysicalPhone(d, cts.Token);
+            }
             var runId = Guid.NewGuid();
             if ((automatic || Compare || Extended) && !physical)
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
