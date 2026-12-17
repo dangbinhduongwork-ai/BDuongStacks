@@ -43,8 +43,7 @@ internal static class Diagnostics
         }
     }
 
-    public static bool IsUsb(Device d) => d.Online && !d.Serial.StartsWith("emulator-", StringComparison.Ordinal) &&
-        !d.Serial.Contains(':') && !d.Serial.Contains("_adb-tls-connect", StringComparison.OrdinalIgnoreCase);
+    public static bool IsUsb(Device d) => d.Online && d.UsbCandidate;
 
     public static async Task<bool> PhysicalPhone(Device d, CancellationToken token)
     {

@@ -6,14 +6,17 @@ namespace BDuong;
 public record Device(string Serial, string Model, string State)
 {
     public bool Online => State == "device";
+    public bool Emulator => Serial.StartsWith("emulator-", StringComparison.OrdinalIgnoreCase);
+    public bool UsbCandidate => !Emulator && !Serial.Contains(':') &&
+        !Serial.Contains("_adb-tls-connect", StringComparison.OrdinalIgnoreCase);
     public string Hint => State switch
     {
-        "device" => Serial.Contains(':') ? "TCP/IP" : "ADB",
+        "device" => Emulator ? "Giả lập" : UsbCandidate ? "USB · ADB" : "Wi-Fi · ADB",
         "unauthorized" => "Mở khóa điện thoại và cho phép gỡ lỗi USB",
         "offline" => "Ngoại tuyến · kiểm tra cáp và quyền USB",
         _ => State
     };
-    public override string ToString() => $"{Model}  ·  {Hint}";
+    public override string ToString() => $"{(Model == Serial ? Emulator ? "Giả lập" : "Android" : Model)}  ·  {Hint}";
 
     public static List<Device> Parse(string text)
     {
