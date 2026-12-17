@@ -19,6 +19,9 @@ public sealed record PlaybackTrial(Options Settings, Plan? Restore, string Hint)
         var original = Plan.Pick(phone, settings);
         if (!TuneReport.Stable(stable) || PlayPolicy.Unsteady(stable.Transport) ||
             (original with { Audio = false }) != (report.Tested with { Fps = stable.Cap, Audio = false })) return Keep();
+        if (report.MotionCost && report.Tested.Fps == stable.Cap && !settings.Competition)
+            return new(settings with { Competition = true }, null,
+                "Auto FPS · giảm chuyển động trong phiên này sau ba lần so sánh bật và tắt hiệu ứng.");
         var codec = report.Best;
         bool preferCodec = codec != null && codec.PhysicalUsb && codec.Codec != original.Codec &&
             codec.Codec is "h264" or "h265" && !PlayPolicy.Unsteady(codec.Transport) &&

@@ -21,6 +21,22 @@ static class AutoPlaybackChecks
         check(Decide(original, false).Restore == null && Decide(original, variant: profile with { Mode = TuneMode.Off }).Restore == null,
             "no trials over Wi-Fi or opted out");
         var b = report.Baseline;
+        var testPlan = report.Tested with { Fps = b.Cap };
+        EffectPeriod Phase(bool on) => new(on, 8, 6, on ? 80 : 89, on ? 54 : 0, new(31, 1, 2), on ? 24 : 0, true);
+        var effects = new EffectsReport(b.Model, b.Texture, b.Codec, b.Cap, 32, [Phase(false), Phase(true), Phase(true), Phase(false)])
+        {
+            PhysicalUsb = true, RunId = report.RunId, Decoder = b.Decoder, P10Off = 87, P10On = 76,
+            Environment = MeasurementContext.From(phone, testPlan)
+        };
+        var study = new PerformanceStudy(phone.Api, phone.Hz, testPlan.Mbps, [b.Cap], [effects, effects, effects],
+            [new(b, 36)], 36, 37) { RunId = report.RunId };
+        check(study.MotionCost(testPlan, b), "motion cost confirmed by three matching USB comparisons");
+        foreach (var nonmatch in new[] { effects with { PhysicalUsb = false }, effects with { P10On = null },
+            effects with { RunId = Guid.NewGuid() }, effects with { Decoder = "other" }, effects with { P10Off = 77 } })
+            check(!(study with { Effects = [effects, effects, nonmatch] }).MotionCost(testPlan, b), "require consistent motion cost");
+        var quiet = profile with { Report = report with { MotionCost = true, Tested = testPlan } };
+        check(Decide(original, variant: quiet).Settings == (original with { Competition = true }) &&
+            !Decide(original, false, quiet).Settings.Competition, "only reduce motion for matched smart sessions");
         var codec = new CodecTry("h265", b with { P10Fps = 89, Codec = "h265" }, 36);
         var both = profile with { Report = report with { Alternatives = [codec] } };
         check(Decide(original, variant: both).Settings is { Codec: "h265", Hardware: true }, "only one tested change at once");

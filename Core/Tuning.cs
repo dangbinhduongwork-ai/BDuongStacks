@@ -11,6 +11,7 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
 {
     public Guid RunId { get; init; }
     public string[] Advertised { get; init; } = [];
+    public bool MotionCost { get; init; }
     public DecodeTrial? Decode { get; init; }
     public double EndC { get; init; }
 

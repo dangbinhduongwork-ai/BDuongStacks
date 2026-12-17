@@ -23,6 +23,26 @@ public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, Effects
         (Effects.Length == 0 || Effects.Length == 3 && Effects.All(e => e.Completed && e.Cap == Effects[0].Cap &&
             e.Texture == Runs[0].Video.Texture && e.Model == Runs[0].Video.Model && e.Codec == Runs[0].Video.Codec));
 
+    // Store only the outcome alongside the matching profile. An isolated bad pair,
+    // different source cadence or unstable USB echo cannot disable motion.
+    public bool MotionCost(Plan plan, Benchmark reference)
+    {
+        if (!Completed || Effects.Length != 3 || RunId == Guid.Empty || reference.RunId != RunId ||
+            !reference.PhysicalUsb || string.IsNullOrWhiteSpace(reference.Decoder) || reference.Cap != plan.Fps ||
+            reference.Codec != plan.Codec || plan.Mbps != Mbps || !TuneReport.Stable(reference)) return false;
+        return Effects.All(e =>
+        {
+            if (!e.PhysicalUsb || e.RunId != RunId || e.Cap != plan.Fps || e.Decoder != reference.Decoder ||
+                e.Texture != reference.Texture || e.Model != reference.Model || e.Codec != reference.Codec ||
+                e.Environment is not { } env || env.Api != Api || env.DisplayHz != Hz || env.RequestedMbps != Mbps ||
+                !Cool(env.StartBatteryC) || e.Periods.Any(p => PlayPolicy.Unsteady(p.Rtt))) return false;
+            double min = Math.Max(2, .03 * e.Mean(false));
+            return e.P10Off - e.P10On > min && e.Periods[0].Fps - e.Periods[1].Fps > min &&
+                e.Periods[3].Fps - e.Periods[2].Fps > min &&
+                e.Periods.Max(p => p.InputRate) - e.Periods.Min(p => p.InputRate) < min;
+        });
+    }
+
     public string Summary()
     {
         if (!Completed) return "Đợt đo chuyên sâu chưa đủ dữ liệu cùng cấu hình.";

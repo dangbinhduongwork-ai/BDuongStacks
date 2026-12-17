@@ -101,8 +101,9 @@ public partial class MainWindow
         var options = plan.ForTrial(settings, reference.Cap);
         List<CodecTry> alternatives = [];
         DecodeTrial? decode = null;
+        bool motionCost = study.MotionCost(plan, reference);
         TuneReport Report() => new(DateTimeOffset.UtcNow, info, plan with { Audio = false }, study.Runs, [.. alternatives])
-        { RunId = runId, Advertised = advertised, EndC = temp, Decode = decode };
+        { RunId = runId, Advertised = advertised, EndC = temp, Decode = decode, MotionCost = motionCost };
         foreach (var codec in Codecs.Where(c => c != reference.Codec && (advertised.Length == 0 || advertised.Contains(c))))
         {
             if (!await Ready()) return;
