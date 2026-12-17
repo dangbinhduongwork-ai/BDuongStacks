@@ -1,0 +1,26 @@
+# Thiết lập cho game FPS trên điện thoại
+
+## Bắt đầu
+
+1. Kết nối một điện thoại thật qua cáp USB dữ liệu và cho phép gỡ lỗi trên điện thoại với PC mà bạn tin cậy. Xem [Kết nối USB](USB.md) nếu Windows chỉ nhận truyền tệp.
+2. Trong **Hình và tiếng**, bật **Ưu tiên game FPS** và lưu lịch sử qua USB. Chọn **Auto FPS theo game** để cho phép thử một thay đổi video có số đo và học nhịp chuột theo game. Tuỳ chọn này mặc định tắt. Để FPS, cạnh dài và bitrate ở Auto khi cần tự chọn video.
+3. Dùng **Esports** nếu muốn ưu tiên 1280 px hoặc **Ultra Low Latency** nếu chấp nhận ảnh nhỏ hơn. Nếu chỉ muốn đánh giá Auto, giữ Tự thích ứng. Không đổi nhiều thông số khi đang so sánh.
+4. Trong **Theo dõi**, chọn tự đo USB, đo chuyên sâu và so hiệu ứng nếu muốn so sánh thanh công cụ. Mở game trước khi cắm. Nếu đã cắm, bấm đo thủ công. Giữ cùng cảnh chuyển động, không che cửa sổ. Giai đoạn này chỉ đọc, không điều khiển nhân vật.
+5. Đợi kết quả, bấm **Bắt đầu chiếu**. Mở F2, gắn bộ phím cho game và lưu. F1 khóa hoặc nhả chuột. F4 chuyển sang gõ chữ nếu chưa gán phím này cho chức năng khác.
+
+## Chỉnh chuột và hướng
+
+- Trong **Ngắm & lia**, bắt đầu với Competitive, nhịp Auto. Dùng DPI thực của chuột. Thử một lượt F1 quay đủ 360° trong game để hiệu chỉnh theo cm. Người chơi xác nhận góc quay.
+- Với chuột phải, đặt hệ số độ nhạy dưới 1 nếu muốn ngắm chậm hơn. Chuyển ADS 0 ms áp dụng ngay. Thử 60–80 ms nếu muốn tăng giảm dần. Giá trị là thời gian đổi độ nhạy, không thêm thời gian chờ cho nút bắn.
+- Với WASD, thử ưu tiên hướng vừa nhấn và đổi hướng 0 ms trước. Mức cao hơn làm mềm đường chuyển giữa hai hướng đang giữ. Nhả hết phím kết thúc ngay.
+- Khi thử nhịp độc lập với UI, so với chế độ thường ở cùng tốc độ chuột và cùng cảnh. Cần hai phiên riêng cho từng phương án. Tốc độ chuột đặt tay và nhịp video là hai lựa chọn riêng.
+
+## Hiểu kết quả
+
+**Theo dõi → Phản hồi khi chơi** nêu tín hiệu cần xem xét. Raw Input đến ghi xong kết thúc trên PC. Khứ hồi ADB đo đường truyền. FPS scrcpy là số khung được dựng, p10 dựa trên mẫu theo giây. Chỉ xem 1% Low khi có khoảng thời gian của từng khung và xác định đúng nguồn đo.
+
+Mở khóa chuột, trỏ vào nút tĩnh, nhấn Ctrl + Shift + L và đợi báo sẵn sàng trước khi bấm. Lặp lại 30 lần mỗi cấu hình. Đây là phép ước lượng từ tạo chạm đến khi thấy đổi màu trên màn hình PC. Cần camera tốc độ cao để tính từ nút vật lý.
+
+Bài đo chuyên sâu có thể kéo dài vài phút. Nếu thiếu mẫu, đổi game, máy nóng hoặc cấu hình không khớp, ứng dụng có thể giữ thiết lập hiện tại. Auto không kết hợp hai thay đổi codec và bộ giải mã chưa được đo cùng nhau. Khi không mở được cấu hình thử hoặc khi phát hiện áp lực kéo dài, ứng dụng thử lại cấu hình gốc. Nhiệt độ cao vẫn được ưu tiên xử lý.
+
+Xem [quy trình đo](DEVICE-TEST.md) và [tình trạng kiểm thử](STATUS.md) để phân biệt kết quả mô phỏng và thiết bị thật.
