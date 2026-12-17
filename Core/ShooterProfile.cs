@@ -15,9 +15,18 @@ public static class ShooterProfile
                 ?? map.Nodes.Find(b => b is { Key: "Mouse1", Layer: 0, Together: false } && Layout.HeldPoint(b));
             if (point == null)
                 throw new InvalidDataException("Chưa biết vị trí bắn. Trong Bộ phím, đặt Nút bắn lên nút trong game.");
-            if (map.Nodes.Exists(b => b is { Key: "Mouse2", Disabled: false, Layer: 0 } &&
-                    (b.X != point.X || b.Y != point.Y)))
-                throw new InvalidDataException("Chuột phải đã gán vị trí khác. Chọn đúng điểm và bật Nút bắn trong Bộ phím trước.");
+            int conflict = map.Nodes.FindIndex(b => b is { Key: "Mouse2", Disabled: false, Layer: 0 } &&
+                (b.X != point.X || b.Y != point.Y));
+            if (conflict >= 0)
+            {
+                // An imported single tap may be a scope. Preserve it as an inactive
+                // CFG point on this new copy only. Never replace a user-defined gesture.
+                var other = map.Nodes[conflict];
+                if (other is not { SourceId: > 0, Together: false } || !Layout.HeldPoint(other) ||
+                    point.SourceId <= 0 || map.Items[point.SourceId - 1].Type != "Pan")
+                    throw new InvalidDataException("Chuột phải đã gán vị trí khác. Chọn đúng điểm và bật Nút bắn trong Bộ phím trước.");
+                map.Resolve(conflict, "off");
+            }
             map.PlaceFire(point.X, point.Y);
         }
         else if (!map.Has("Look")) map.PlaceFire(fire.X, fire.Y);

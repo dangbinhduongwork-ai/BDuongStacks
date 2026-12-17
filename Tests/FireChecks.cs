@@ -9,6 +9,9 @@ static class FireChecks
         check(quick.Nodes.Exists(n => n is { Fire: true, Key: "Mouse2", Disabled: false }) &&
               quick.Fps is { FireLock: true, Worker: true, LastDirection: true } && source.Export() == before,
             "one-click shooter profile uses the imported shooting point without touching the source");
+        var priorRmb = source.Nodes.Find(n => n is { Key: "Mouse2", Disabled: false, Layer: 0 });
+        if (priorRmb != null && (priorRmb.X != source.SuggestedFire!.X || priorRmb.Y != source.SuggestedFire.Y))
+            check(quick.Nodes.Contains(priorRmb with { Disabled = true }), "preserve the displaced CFG point for reassignment");
         var map = Layout.Read(before);
         var suggested = map.SuggestedFire!;
         int fire = map.PlaceFire(suggested.X, suggested.Y);
