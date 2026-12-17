@@ -73,7 +73,8 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if ((o.FpsGame || VideoPolicy.FpsProfile(o.Preset)) && Fps > 60)
         {
             if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? (Size == 960 ? 960 : 1280) : o.Size });
-            if (VideoPolicy.LowDelay(o.Preset) && o.Size == 0 && Size == 1280 && Math.Max(phone.Width, phone.Height) > 960)
+            bool protectRate = VideoPolicy.LowDelay(o.Preset) || o is { FpsGame: true, SmartFps: true, Preset: VideoPreset.Auto };
+            if (protectRate && o.Size == 0 && Size == 1280 && Math.Max(phone.Width, phone.Height) > 960)
                 return Pick(phone, o with { Fps = Fps, Size = 960, Mbps = o.Mbps > 0 ? o.Mbps : Math.Max(5, Mbps * 3 / 4) });
             if (o.Size == 0 && Size > 1280 && Math.Max(phone.Width, phone.Height) > 1280 && VideoPolicy.FpsProfile(o.Preset))
             {
@@ -146,6 +147,14 @@ public class MonitorPolicy
     public bool ThermalLimit => hot >= 15;
     public bool DeferRestart(bool game, bool busy, int cap) =>
         game && busy && !(ThermalLimit && cap > 60);
+    TimeSpan pauseUntil;
+    // Keep short gaps between shots in the same engagement. Still require a fresh reason
+    // to change video after the grace period. High temperature bypasses the delay.
+    public bool DeferRestart(bool game, bool busy, int cap, TimeSpan elapsed)
+    {
+        if (game && busy) pauseUntil = elapsed + TimeSpan.FromSeconds(3);
+        return DeferRestart(game, busy || elapsed < pauseUntil, cap);
+    }
     public void Reset()
     {
         bad = hot = stable = strained = 0;

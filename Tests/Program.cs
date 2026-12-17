@@ -161,6 +161,17 @@ Check(Pick(phone with { Hz = 60 }) is { Size: 1920, Mbps: 18 }, "60 Hz retains i
 var reduced = target.UnderLoad(phone, auto, false);
 Check(reduced is { Size: 1280, Fps: 120, Mbps: 20 } && reduced.UnderLoad(phone, auto, false).Fps == 90,
     "reduce pixel load before game fps");
+var smart260 = auto with { SmartFps = true };
+var small260 = reduced.UnderLoad(phone, smart260, false);
+Check(small260 is { Size: 960, Fps: 120, Mbps: 15 } && small260.UnderLoad(phone, smart260, false) is { Size: 960, Fps: 90 },
+    "smart shooter drops two pixel tiers before rate");
+Check(reduced.UnderLoad(phone, smart260 with { Size = 1280 }, false) is { Size: 1280, Fps: 90 } &&
+    reduced.UnderLoad(phone, smart260 with { Mbps = 20 }, false) is { Size: 960, Mbps: 20 } &&
+    reduced.UnderLoad(phone, smart260, true).Fps == 60, "honor explicit video and thermal limits");
+var pause260 = new MonitorPolicy();
+Check(pause260.DeferRestart(true, true, 120, TimeSpan.FromSeconds(40)) &&
+    pause260.DeferRestart(true, false, 120, TimeSpan.FromSeconds(42)) &&
+    !pause260.DeferRestart(true, false, 120, TimeSpan.FromSeconds(43)), "no video restart between shots");
 Check(reduced.Lower(auto).Recover(phone, auto) == reduced, "recovery does not restore pixel load together with fps");
 Check(target.UnderLoad(phone, auto, true) is { Size: 1280, Fps: 60 }, "heat bypasses the pixel step");
 Check(target.UnderLoad(phone with { Width = 720, Height = 1280 }, auto, false).Fps == 90, "no redundant size drop for a small panel");

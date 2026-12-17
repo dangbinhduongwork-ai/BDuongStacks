@@ -275,9 +275,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (o.Fps != 0 || o.Record || fallback) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); return; }
-                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession, pc.Latest);
+                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession, overlay?.Busy == true, plan.Fps))
+                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession, overlay?.Busy == true, plan.Fps, watch.Elapsed))
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;

@@ -222,7 +222,7 @@ internal partial class Overlay : Window
     }
 
     internal bool Busy => surface.Playing || response != null;
-    internal void Deferred() => Notify("Đang bỏ khung · Auto sẽ kiểm tra lại khi bạn ngừng điều khiển và mở khóa F1.");
+    internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
     public void Stats(string value) => metrics = value;
     void Notify(string value) { message = value; until = DateTime.UtcNow.AddSeconds(4); }
     string TypingShortcut => surface.Map.SwitchKey switch
