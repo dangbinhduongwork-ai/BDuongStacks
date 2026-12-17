@@ -76,6 +76,38 @@ static class FireChecks
         try { ShooterProfile.Apply(prefs); throw new Exception("RMB collision accepted"); }
         catch (InvalidDataException) { }
         check(prefs.Selected == originalName && prefs.Maps.Count == 2 && settings == prefs.Options, "reject an unrelated RMB action atomically");
+        foreach (bool interrupted in new[] { false, true })
+        {
+            var map = ShooterProfile.Create(new());
+            var contacts = new List<Contact>();
+            var engine = new TouchEngine(map, contacts.Add);
+            engine.PreparePlayback();
+            var exercise = new TouchEngine.CombatDrill(engine);
+            void Edge(string key, bool down = true) { engine.Key(key, down); exercise.Observe(); }
+            Edge("W"); Edge("D"); Edge("Mouse2");
+            check(exercise.Step == DrillStep.Sweep, "drill waits for actual camera motion");
+            engine.Look(.03, .02);
+            exercise.Observe(true);
+            check(exercise.Step == DrillStep.Reverse && engine.Count == 3, "independent movement, shot and aim in drill");
+            if (interrupted)
+            {
+                Edge("Mouse2", false); Edge("Mouse2");
+                check(exercise.Step == DrillStep.Interrupted, "early release cannot pass by pressing again");
+            }
+            else
+            {
+                Edge("A"); Edge("D", false);
+                check(exercise.Step == DrillStep.Reverse, "a change of direction also needs motion");
+                engine.Look(-.02, .01); exercise.Observe(true);
+                Edge("Mouse2", false);
+                check(exercise.Step == DrillStep.LiftPad, "lift fire while steering");
+                engine.Up("Look"); Edge("W", false); Edge("A", false);
+                int count = contacts.Count;
+                exercise.Observe(true);
+                check(exercise.Step == DrillStep.Complete && engine.Count == 0 && contacts.Count == count, "drill requires clean final lift and emits no input");
+            }
+            engine.Release();
+        }
         foreach (bool indexed in new[] { false, true })
         foreach (bool rightFirst in new[] { false, true })
         foreach (bool rightUp in new[] { false, true })
