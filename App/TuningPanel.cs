@@ -79,6 +79,8 @@ public partial class MainWindow
             prefs.Options.Record || prefs.Options.Codec != profile.Report.Tested.Codec || prefs.Options.Hardware != profile.Report.Tested.Hardware ?
                 "Đang ghi hình hoặc đã đổi codec, giải mã. Tắt ghi hình hoặc đo lại theo thiết lập mới." :
                 "Chưa đủ dữ liệu ổn định. Có thể thử Máy yếu hoặc giữ Hình và tiếng.";
+        if (profile.Mode == TuneMode.Auto && profile.UseCodec && candidate.Codec == prefs.Options.Codec)
+            TunePreview.Text += " · Giữ codec gốc vì điều kiện đã thay đổi.";
         if (profile.UseDecoder)
         {
             bool changed = candidate.Hardware != prefs.Options.Hardware;

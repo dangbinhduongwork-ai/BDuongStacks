@@ -146,7 +146,7 @@ public record TuningProfile(TuneReport Report, TuneMode Mode, bool UseCodec = fa
         {
             Suggestion = proposal,
             Hardware = changeDecoder ? !current.Hardware : current.Hardware,
-            Codec = UseCodec && exactTrial && Report.Best is { } winner ? winner.Codec : current.Codec
+            Codec = UseCodec && (Mode != TuneMode.Auto || exactTrial) && Report.Best is { } winner ? winner.Codec : current.Codec
         };
     }
 }
