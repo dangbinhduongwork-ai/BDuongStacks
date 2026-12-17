@@ -34,6 +34,10 @@ public partial class MainWindow
             UpdatePhase.Current => "Bạn đang dùng bản mới nhất · Bấm để kiểm tra lại",
             _ => "Kiểm tra cập nhật trên GitHub"
         };
+        if (phase == UpdatePhase.Idle && offered != null)
+            hint = prepared ? $"{offered.Tag} đã tải · Bấm để xem và cập nhật" : $"Có {offered.Tag} · Bấm để xem thay đổi";
+        UpdateDot.Visibility = phase == UpdatePhase.Idle && offered != null ? Visibility.Visible : Visibility.Collapsed;
+        UpdateDot.Fill = prepared ? System.Windows.Media.Brushes.Turquoise : System.Windows.Media.Brushes.Gold;
         AutomationProperties.SetName(UpdateButton, hint);
         UpdateSymbol.Data = busy ? StopIcon : phase == UpdatePhase.Current ? CurrentIcon : DownloadIcon;
         UpdateSymbol.Fill = busy ? UpdateSymbol.Stroke : null;
@@ -63,7 +67,7 @@ public partial class MainWindow
             _ => "Không thể hoàn tất cập nhật. Đã trở về bản cũ. Đóng các cửa sổ BDuongStacks khác và thử lại."
         };
         Note(text);
-        UpdateButton.ToolTip = text;
+        UpdateDetail.Text = text;
     }
 
     async void UpdateClick(object sender, RoutedEventArgs e)
@@ -72,6 +76,7 @@ public partial class MainWindow
         if (closing || session != null || measurement != null) return;
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         updating = lifetime;
+        backgroundUpdate?.Cancel();
         var token = lifetime.Token;
         lifetime.CancelAfter(TimeSpan.FromSeconds(25));
         Start.IsEnabled = MeasureButton.IsEnabled = false;
@@ -81,16 +86,19 @@ public partial class MainWindow
         var current = typeof(MainWindow).Assembly.GetName().Version!;
         try
         {
+            await backgroundTask;
+            token.ThrowIfCancellationRequested();
             var client = new UpdateClient(web);
             Note($"Đang kiểm tra bản mới trên GitHub · v{current.ToString(3)}");
             var release = await client.Check(current, token);
             token.ThrowIfCancellationRequested();
-            if (release == null) { currentVersion = true; Note($"Bạn đang dùng bản mới nhất · v{current.ToString(3)}"); return; }
+            if (release == null) { prepared = false; offered = null; currentVersion = true; Note($"Bạn đang dùng bản mới nhất · v{current.ToString(3)}"); return; }
             var bundle = await client.Select(release, current, token);
             token.ThrowIfCancellationRequested();
             lifetime.CancelAfter(Timeout.InfiniteTimeSpan);
-            string action = bundle.IsPatch ? "Chỉ tải các tệp thay đổi." : "Bản này cần tải gói ZIP đầy đủ.";
-            if (!GlassDialog.Confirm(this, "Đã có bản cập nhật", $"BDuongStacks v{current.ToString(3)} → {release.Tag}\n\n{action} Ứng dụng sẽ lưu bộ phím và tự mở lại.", "Cập nhật"))
+            prepared &= offered?.Version == release.Version;
+            offered = release;
+            if (ReleaseDialog(release, bundle.IsPatch).ShowDialog() != true)
             { Note("Đã hoãn cập nhật."); return; }
             lifetime.CancelAfter(TimeSpan.FromMinutes(8));
             SetUpdateAction(UpdatePhase.Downloading);
@@ -101,6 +109,7 @@ public partial class MainWindow
             });
             string cache = UpdateWorker.Cache(release);
             await client.Prepare(bundle, cache, progress, token);
+            prepared = bundle.IsPatch;
             if (!await Task.Run(() => UpdateFiles.MatchesBase(bundle, cache, AppContext.BaseDirectory, token), token))
             {
                 token.ThrowIfCancellationRequested();

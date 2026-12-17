@@ -64,6 +64,15 @@ public partial class MainWindow
                 }
             }
         }
+        offered = new(new Version(9,1,2)) { Notes = "Giữ nguyên bộ phím.\nChỉ tải tệp thay đổi." };
+        prepared = true;
+        SetUpdateAction();
+        Check(UpdateDot.IsVisible && UpdateButton.ToolTip?.ToString()?.Contains("v9.1.2") == true, "missing ready badge");
+        var preview = ReleaseDialog(offered, true);
+        preview.ShowActivated = false; preview.ShowInTaskbar = false; preview.Show(); preview.UpdateLayout();
+        Check(preview.Accept.IsEnabled && preview.ActualHeight is > 120 and < 630, "update dialog layout");
+        preview.Close();
+        offered = null; prepared = false; SetUpdateAction();
         using var test = new CancellationTokenSource();
         updating = test;
         SetUpdateAction(UpdatePhase.Checking);

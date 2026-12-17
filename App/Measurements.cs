@@ -98,6 +98,7 @@ public partial class MainWindow
         if (measurement != null || session != null || updating != null || closing ||
             phone is not { } info || device is not { Online: true } d) return;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
+        backgroundUpdate?.Cancel();
         measurement = cts;
         TunePanel.IsEnabled = false;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;

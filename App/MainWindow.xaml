@@ -59,6 +59,8 @@
             </Ellipse>
             <Path Name="UpdateSymbol" Width="20" Height="20" Stroke="#BCFFF4" StrokeThickness="1.75"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+            <Ellipse Name="UpdateDot" Width="10" Height="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Fill="#FFFFCB67" Stroke="#FF102236" StrokeThickness="1.5" Visibility="Collapsed"/>
           </Grid>
         </Button>
         <Border Margin="14,0,10,0" Height="22" Width="1" Background="#4AC6F4FF"/>
@@ -371,6 +373,15 @@
           <DockPanel><Button Content="GitHub Releases ↗" DockPanel.Dock="Right" Click="OpenReleases" local:Glass.Icon="M9 1H15V7M15 1L7 9M6 3H1V15H13V10" Padding="12,5"/><TextBlock Style="{StaticResource Heading}" Text="Kết nối lần đầu"/></DockPanel><TextBlock Style="{StaticResource Meta}" Margin="0,0,0,6" Text="BDuongStacks 0.28.1  ·  Windows x64"/>
           <TextBlock LineHeight="25" TextWrapping="Wrap">1. Trên Android, mở Thông tin điện thoại và chạm 7 lần vào Số bản dựng.<LineBreak/>2. Vào Tùy chọn nhà phát triển và bật Gỡ lỗi USB.<LineBreak/>3. Nối cáp dữ liệu, mở khóa và xác nhận máy tính bạn tin cậy.<LineBreak/>4. Chọn điện thoại trên trang Kết nối và bấm Bắt đầu chiếu.</TextBlock>
           <TextBlock Style="{StaticResource Meta}" Margin="0,14,0,0" Text="Trên một số máy Xiaomi, điều khiển cần thêm Gỡ lỗi USB (Cài đặt bảo mật). Chỉ cấp quyền trên máy tính tin cậy. Có thể thu hồi quyền gỡ lỗi khi không dùng."/>
+        </StackPanel></Border>
+        <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="Cập nhật phần mềm"/>
+          <ComboBox Name="UpdatePreference" SelectionChanged="UpdateModeChanged" Margin="0,10,0,6">
+            <ComboBoxItem>Tự kiểm tra và tải trước gói thay đổi khi rảnh</ComboBoxItem>
+            <ComboBoxItem>Chỉ thông báo phiên bản mới</ComboBoxItem>
+            <ComboBoxItem>Chỉ kiểm tra khi bấm nút cập nhật</ComboBoxItem>
+          </ComboBox>
+          <TextBlock Name="UpdateDetail" Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Chấm vàng báo có bản mới, chấm xanh báo đã tải. Bấm biểu tượng trên thanh tiêu đề để xem nội dung và chọn thời điểm mở lại."/>
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Phím tắt trong cửa sổ chiếu"/>

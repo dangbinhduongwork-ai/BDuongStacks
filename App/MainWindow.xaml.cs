@@ -34,6 +34,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         saveTimer.Tick += (_, _) => Save();
         SetUpdateAction();
+        Loaded += (_, _) => StartUpdates();
         updateFeedback.Tick += (_, _) => SetUpdateAction();
         SourceInitialized += (_, _) => Glass.Enable(this);
         StateChanged += (_, _) => UpdateCaption();
@@ -75,6 +76,8 @@ public partial class MainWindow : Window
         {
             if (saveTimer.IsEnabled) Save();
             updateFeedback.Stop();
+            updateTimer.Stop();
+            backgroundUpdate?.Cancel();
             closing = true;
             timer.Stop();
             life.Cancel(); probe?.Cancel();
@@ -455,6 +458,7 @@ public partial class MainWindow : Window
     }
     void Running(bool on)
     {
+        if (on) backgroundUpdate?.Cancel();
         TunePanel.IsEnabled = !on;
         MeasureButton.IsEnabled = !on && phone != null;
         UpdateButton.IsEnabled = !on;
