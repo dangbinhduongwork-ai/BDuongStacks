@@ -316,3 +316,7 @@ UpdateSchedule điều phối DispatcherTimer, tác vụ nền có thể hủy v
 ## v0.29.1 · Kiểm tra chạy, bắn và lia hai chiều
 
 CombatDrill giữ bước đầu tiên bị ngắt. FireChecks thử cả hai chiều lia và kiểm tra điểm chạm khi đổi hướng.
+
+## v0.30.0 · Gom bước lia khi có hàng đợi
+
+Chỉ giảm số MOVE bên trong vùng lia khi socket còn ít nhất hai lô chờ. Giữ từng đoạn đổi hướng và xử lý mép vùng theo đường cũ.

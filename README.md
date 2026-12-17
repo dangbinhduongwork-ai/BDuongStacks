@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.30.0 · Gom bước lia khi có hàng đợi
+
+- Trong phần chỉnh bộ phím FPS, bật Gom bước lia khi kênh chạm đang bận để thử. Mặc định tắt cho tới khi có số đo trên thiết bị.
+
 ## v0.29.1 · Kiểm tra chạy, bắn và lia hai chiều
 
 - Bài tập hiển thị bước bị ngắt. Sau khi đổi hướng và lia, có thể nhả phím ngang rồi nhả bắn trong khi giữ tiến.

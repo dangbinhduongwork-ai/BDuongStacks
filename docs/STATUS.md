@@ -1,4 +1,10 @@
-# Bàn giao v0.29.1 · 17/12/2026
+# Bàn giao v0.30.0 · 17/12/2026
+
+- Trong phần chỉnh bộ phím FPS, bật Gom bước lia khi kênh chạm đang bận để thử. Mặc định tắt cho tới khi có số đo trên thiết bị.
+
+Đã so sánh tọa độ kết thúc và quyền sở hữu điểm chạm ở hai hướng. Cần so p95 và p99 USB trong game trước khi đổi mặc định.
+
+## Lịch sử v0.29.1
 
 - Bài tập hiển thị bước bị ngắt. Sau khi đổi hướng và lia, có thể nhả phím ngang rồi nhả bắn trong khi giữ tiến.
 
