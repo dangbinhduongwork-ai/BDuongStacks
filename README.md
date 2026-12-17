@@ -6,6 +6,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.27.0 · Thiết lập FPS một lần và tập chạy, bắn, lia
+
+- Vào **Hình và tiếng → Tối ưu FPS + chuột phải** để tạo hoặc chọn lại bản FPS riêng. Bật lịch sử theo game, điều khiển đa chạm, tự khóa chuột khi giữ bắn, ưu tiên hướng mới, nhịp chuột Auto và đệm video 0 ms. Trần FPS, kích thước và bitrate chuyển về Auto.
+- Bộ gốc và liên kết game được giữ nguyên. Với CFG có điểm bắn Pan, bản sao giữ điểm chạm phải cũ khác vị trí ở trạng thái tắt. Cuộn qua điểm đang chọn không còn tự đổi phím. Chọn **Gán lại** để dùng con lăn.
+- Trong khu luyện tập của game, bấm phải biểu tượng nhịp hoặc **Ctrl + Shift + G**. Giữ W + D, giữ chuột phải, lia, đổi D sang A rồi tiếp tục lia, nhả chuột phải trước khi nhả phím hướng. Bài tập chỉ quan sát thao tác của bạn trên PC. Bấm trái biểu tượng nhịp hoặc **Ctrl + Shift + P** để xem điểm chạm và độ trễ.
+- Xem thêm **docs/FPS.md**. Tự đo USB cần một điện thoại thật đã cho phép ADB và một cảnh có chuyển động. FPS chiếu và thời gian ghi socket khác với FPS game và độ trễ từ bấm đến hình.
+
 ## v0.26.1 · Điểm chạm và độ trễ khi giao tranh
 
 - Bấm biểu tượng nhịp trên thanh công cụ hoặc Ctrl + Shift + P để xem vòng CẦN, BẮN, LIA. Hai phím cùng giữ một điểm bắn chỉ hiện một vòng. Tắt bằng chính nút đó.

@@ -292,3 +292,7 @@ MonitorPolicy nhận thời gian phiên để tránh mở lại video giữa hai
 ## v0.26.1 · Điểm chạm và độ trễ khi giao tranh
 
 FingerView chụp tối đa 10 điểm từ TouchEngine khi giữ InputGate. CombatHud lấy mẫu theo Follow khoảng 33 ms, dùng bộ đệm cố định, vẽ lại khi có thay đổi và không chặn chuột. Khi tắt không sao chép tọa độ. WPF đo riêng với video, không lấy ảnh game. Live dùng lại số liệu cùng phiên của bảng Theo dõi, tách mẫu theo thao tác và giao tranh.
+
+## v0.27.0 · Thiết lập FPS một lần và tập chạy, bắn, lia
+
+ShooterProfile xác thực trên bản sao, giữ nguyên vị trí, DPI, độ nhạy, codec và các liên kết ứng dụng. Tái sử dụng bộ có nội dung trùng. Không ghi đè cử chỉ xung đột. TouchEngine.CombatDrill nhận trạng thái dưới InputGate sau phím và khi đã gửi chuyển động vào hàng đợi, kiểm tra ID cần và điểm bắn qua cả hai hướng, không tạo input. Overlay giới hạn bài tập trong hai phút, kết thúc khi mất tiêu điểm, đổi bộ hoặc chuyển sang gõ chữ. Không lưu chuỗi phím hay vị trí. Tài liệu vận hành tại docs/FPS.md.

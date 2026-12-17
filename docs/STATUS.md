@@ -1,4 +1,13 @@
-# Bàn giao v0.26.1 · 17/12/2026
+# Bàn giao v0.27.0 · 17/12/2026
+
+- Vào **Hình và tiếng → Tối ưu FPS + chuột phải** để tạo hoặc chọn lại bản FPS riêng. Bật lịch sử theo game, điều khiển đa chạm, tự khóa chuột khi giữ bắn, ưu tiên hướng mới, nhịp chuột Auto và đệm video 0 ms. Trần FPS, kích thước và bitrate chuyển về Auto.
+- Bộ gốc và liên kết game được giữ nguyên. Với CFG có điểm bắn Pan, bản sao giữ điểm chạm phải cũ khác vị trí ở trạng thái tắt. Cuộn qua điểm đang chọn không còn tự đổi phím. Chọn **Gán lại** để dùng con lăn.
+- Trong khu luyện tập của game, bấm phải biểu tượng nhịp hoặc **Ctrl + Shift + G**. Giữ W + D, giữ chuột phải, lia, đổi D sang A rồi tiếp tục lia, nhả chuột phải trước khi nhả phím hướng. Bài tập chỉ quan sát thao tác của bạn trên PC. Bấm trái biểu tượng nhịp hoặc **Ctrl + Shift + P** để xem điểm chạm và độ trễ.
+- Xem thêm **docs/FPS.md**. Tự đo USB cần một điện thoại thật đã cho phép ADB và một cảnh có chuyển động. FPS chiếu và thời gian ghi socket khác với FPS game và độ trễ từ bấm đến hình.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests (1066 kiểm tra), Tests --cfg với tệp cá nhân, scripts/smoke.ps1 và scripts/integration.ps1 -Cases 1. Đã kiểm tra lại sáu bước, Shift có gán chức năng, F11, chuyển cửa sổ, mất capture, nhả điểm và đường lui khi tích hợp thất bại. Thử trên bản sao bộ đang dùng với 120 lượt lia, một lần nhấn ở điểm bắn dùng chung, không còn điểm sau khi nhả. Chưa đo trên Android thật. Quy trình phát hành chạy lại cả hai chế độ và thử nâng cấp bộ cài. Khi kiểm thử giao diện, để cửa sổ video thử có tiêu điểm và không che video. Bước tiếp theo là đối chiếu số đo khi một điện thoại USB thật đã cho phép gỡ lỗi được kết nối, sau đó kiểm tra thủ công phản hồi trong khu luyện tập.
+
+## Lịch sử v0.26.1
 
 - Bấm biểu tượng nhịp trên thanh công cụ hoặc Ctrl + Shift + P để xem vòng CẦN, BẮN, LIA. Hai phím cùng giữ một điểm bắn chỉ hiện một vòng. Tắt bằng chính nút đó.
 - Xem FPS chiếu, trần, p10 theo giây, tỷ lệ bỏ khung và nhiệt độ khi có dữ liệu. Có dòng riêng cho lúc vừa chạy vừa bắn vừa lia.
