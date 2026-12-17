@@ -9,7 +9,9 @@ public sealed class VisualResponse
     public double? Milliseconds { get; private set; }
     uint? baseline;
     double since, pressed;
+    public double? SamplingGapMs { get; private set; }
     double? candidate;
+    double lastUnchanged, gap;
     int samples;
 
     static int Difference(uint a, uint b)
@@ -23,7 +25,7 @@ public sealed class VisualResponse
     public void Press(double now)
     {
         if (State != ProbeState.Ready) { State = ProbeState.Unstable; return; }
-        pressed = now;
+        pressed = lastUnchanged = now;
         State = ProbeState.Waiting;
     }
 
@@ -39,9 +41,25 @@ public sealed class VisualResponse
         else if (State == ProbeState.Waiting)
         {
             if (now - pressed > 1000) return State = ProbeState.Timeout;
-            if (Difference(color, baseline!.Value) < 32) candidate = null;
-            else if (candidate == null) candidate = now - pressed;
-            else { Milliseconds = candidate; State = ProbeState.Changed; }
+            if (!double.IsFinite(now) || now < lastUnchanged) return State = ProbeState.Unstable;
+            if (Difference(color, baseline!.Value) < 32)
+            {
+                lastUnchanged = now;
+                candidate = null;
+            }
+            else if (candidate == null)
+            {
+                gap = now - lastUnchanged;
+                candidate = now - pressed;
+            }
+            else
+            {
+                if (now - pressed <= candidate || gap > 34 || now - pressed - candidate > 34)
+                    return State = ProbeState.Unstable;
+                SamplingGapMs = gap;
+                Milliseconds = candidate;
+                State = ProbeState.Changed;
+            }
         }
         return State;
     }

@@ -62,6 +62,7 @@ internal partial class Overlay : Window
     }
     internal void ResetGame()
     {
+        EndResponse();
         rejected.Clear(); decision = null; rateWatch.Reset();
         ResetStudy(); ClearTurn();
     }
