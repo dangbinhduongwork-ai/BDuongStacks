@@ -446,7 +446,7 @@ internal partial class Overlay : Window
             if ((motionStart != 0 || frames.HasTail) && surface.Locked &&
                 !direction)
                 motion = DrainLook();
-            if (motion != 0) exercise?.Observe(true);
+            if (motion != 0) exercise?.Observe(true, link.TouchBacklog);
             bool combat = engine.Combat;
             if (motion != 0 && combat) context |= InputContext.MovingShot;
             bool fire = key == "Mouse2" && engine.HoldingFire(key);
@@ -533,7 +533,7 @@ internal partial class Overlay : Window
         try { start = DrainLook(true); }
         finally { batching = false; }
         SendBatch(start);
-        if (start != 0) exercise?.Observe(true);
+        if (start != 0) exercise?.Observe(true, link.TouchBacklog);
         if (start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)

@@ -56,12 +56,12 @@ internal partial class Overlay
             if (!visible || !exercise.Matches(surface.Engine)) { exercise = null; return null; }
             if (exercise.Finished || Environment.TickCount64 - drillStarted > 120000)
             {
-                Notify(exercise.Step switch
+                Notify((exercise.Step switch
                 {
                     DrillStep.Complete => "Đạt 6/6 trên PC · Cần và bắn liên tục khi đổi hướng, đã nhả hết điểm chạm.",
-                    DrillStep.Interrupted => $"Gián đoạn ở bước {(int)exercise.FailedAt!.Value + 1}/6. Nhả hết rồi nhấn Ctrl + Shift + G để tập lại.",
+                    DrillStep.Interrupted => $"Bước {(int)exercise.FailedAt!.Value + 1}/6 · {exercise.Reason}.",
                     _ => "Hết 2 phút tập. Nhấn Ctrl + Shift + G để thử lại."
-                });
+                }) + "\n" + exercise.Diagnostics());
                 exercise = null;
                 return null;
             }

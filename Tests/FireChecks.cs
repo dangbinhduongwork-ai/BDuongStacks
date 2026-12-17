@@ -88,12 +88,13 @@ static class FireChecks
             Edge("W"); Edge("D"); Edge("Mouse2");
             check(exercise.Step == DrillStep.Sweep, "drill waits for actual camera motion");
             engine.Look(sweep * .8, .02);
-            exercise.Observe(true);
+            exercise.Observe(true, true);
+            check(exercise.FirstResetMs != null && exercise.ResetCount > 0 && exercise.BacklogSamples == 1, "edge restart and queue evidence");
             check(exercise.Step == DrillStep.Reverse && engine.Count == 3, "independent movement, shot and aim in drill");
             if (interrupted)
             {
                 Edge("Mouse2", false); Edge("Mouse2");
-                check(exercise.FailedAt == DrillStep.Reverse && exercise.Step == DrillStep.Interrupted, "early release cannot pass by pressing again");
+                check(exercise.Reason.Contains("Nhả bắn sớm") && exercise.FailedAt == DrillStep.Reverse && exercise.Step == DrillStep.Interrupted, "early release cannot pass by pressing again");
             }
             else
             {

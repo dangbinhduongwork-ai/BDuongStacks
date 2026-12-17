@@ -293,6 +293,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, x, y);
     }
 
+    internal long CameraResets { get; private set; }
     public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32, bool compact = false)
     {
         var anchor = Match("Look", 0);
@@ -335,6 +336,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if (!held ||
                 !area.Contains(p.X, p.Y) || !area.Contains(p.X + dx / steps, p.Y + dy / steps))
             {
+                if (held) CameraResets++;
                 Up("Look");
                 double startX = a.UseZone ? a.OriginX : anchor.X;
                 double startY = a.UseZone ? a.OriginY : anchor.Y;
