@@ -418,6 +418,7 @@ internal static class Program
                 throw new Exception("Incomplete calibration at immediate F1 unlock");
             Console.WriteLine("PASS · manual F1 captures all 100 pending packets, blur cancels the previous trial");
             Route(Key.F1, true);
+            if (!overlay.DedicatedReceiver) throw new Exception("No foreground raw mouse receiver");
             long previousTicks = overlay.IndependentTicks;
             overlay.RelativeMotion(35, 1);
             // No UI pump while the timer is due. Verify engine work without dispatcher progress.
@@ -428,7 +429,7 @@ internal static class Program
             if (!ticked) throw new Exception("Camera dependent on dispatcher");
             Route(Key.F1, true);
             await Task.Delay(100);
-            if (surface.Engine.Count != 0) throw new Exception("Late worker after unlocking");
+            if (surface.Engine.Count != 0 || overlay.DedicatedReceiver) throw new Exception("Late worker after unlocking");
             Console.WriteLine("PASS · independent frame generated a live touch while UI was blocked");
             // Inject only a rate recommendation. No history or physical-USB flag is forged.
             var autoTrial = new Layout { Fps = new() { Feel = MouseFeel.Competitive, LearnRate = true, LearnWorker = true } };
