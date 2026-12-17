@@ -6,6 +6,7 @@ namespace BDuong;
 // Only a user-selected trace, one scrcpy process and one swap chain. Ignore other applications.
 public record PresentReport(Latency FrameMs, double Longest, double? Low, int LongGaps, double Seconds)
 {
+    public LateIntervals? Slow { get; init; }
     public static PresentReport? Read(TextReader source)
     {
         using var csv = new TextFieldParser(source) { HasFieldsEnclosedInQuotes = true, TrimWhiteSpace = true };
@@ -35,12 +36,14 @@ public record PresentReport(Latency FrameMs, double Longest, double? Low, int Lo
             durations.Add(duration);
         }
         if (durations.Count < 30 || durations.Sum() < 1000) return null;
-        durations.Sort();
-        var stats = Latency.Measure(durations)!;
-        double? low = durations.Count >= 100 ? 1000 / durations.TakeLast((durations.Count + 99) / 100).Average() : null;
-        return new(stats, durations[^1], low, durations.Count(d => d > stats.Median * 2), durations.Sum() / 1000);
+        var sorted = durations.ToArray();
+        Array.Sort(sorted);
+        var stats = Latency.FromSorted(sorted)!;
+        double? low = sorted.Length >= 100 ? 1000 / sorted.TakeLast((sorted.Length + 99) / 100).Average() : null;
+        return new(stats, sorted[^1], low, durations.Count(d => d > stats.Median * 2), durations.Sum() / 1000)
+        { Slow = LateIntervals.Measure(durations, stats.Median) };
     }
 
     public string Summary() => $"PresentMon · scrcpy · {Seconds:0.0} giây hiển thị · {FrameMs} · dài nhất {Longest:0.00} ms" +
-        $" · {LongGaps} khoảng trên 2× trung vị" + (Low is double low ? $" · 1% Low hiển thị {low:0.#} FPS" : "");
+        $" · {LongGaps} khoảng trên 2× trung vị" + (Low is double low ? $" · 1% Low hiển thị {low:0.#} FPS" : "") + Slow?.Summary();
 }
