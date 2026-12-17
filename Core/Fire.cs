@@ -3,6 +3,7 @@ namespace BDuong;
 public partial record Layout
 {
     // Pan's linked shoot point survives CFG import as a tap with the same source ID.
+    [System.Text.Json.Serialization.JsonIgnore]
     public Binding? SuggestedFire => Nodes.Find(n => n is { Disabled: false, Fire: true, Key: "Mouse2", Layer: 0 })
         ?? Nodes.Find(n => !n.Disabled && n is { Tool: "Tap", Key: "Mouse1", Layer: 0, SourceId: > 0 } &&
             Items[n.SourceId - 1].Type == "Pan")
@@ -58,7 +59,7 @@ public sealed partial class TouchEngine
     public void BeginFireDrag(string key, double x, double y)
     {
         if (dragFire != null || !latched.ContainsKey(key) || !IsFire(key) ||
-            !(active.ContainsKey(key) || groups.ContainsKey(key)) || Match("Look", 0) == null) return;
+            !(active.ContainsKey(key) || sharedOwners.ContainsKey(key) || groups.ContainsKey(key)) || Match("Look", 0) == null) return;
         dragFire = key;
         dragX = x;
         dragY = y;

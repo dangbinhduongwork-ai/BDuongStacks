@@ -154,6 +154,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     }
     public void Up(string name)
     {
+        if (sharedOwners.Remove(name, out var slot))
+        {
+            if (sharedOwners.ContainsValue(slot)) return;
+            name = slot;
+        }
         if (active.Remove(name, out var point)) emit(point with { Action = 1 });
     }
     public void Release() => Release(false);
@@ -165,6 +170,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     {
         ResetTransitions(keepPad);
         dragFire = null;
+        sharedOwners.Clear();
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
         if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
         if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
@@ -235,13 +241,14 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             latched[name] = node;
             if (!node.Together)
             {
-                if (node.When != TapMode.Press || node.ContactMs != 0) PointDown(node, name);
+                if (Layout.HeldPoint(node)) Hold(node, name);
+                else if (node.When != TapMode.Press || node.ContactMs != 0) PointDown(node, name);
                 else Begin(node);
                 return;
             }
             var members = playback?.Layers[node.Layer][name];
             int count = members?.Length ?? layout.TouchCount(node);
-            if (!HasSlots(name, count)) return;
+            if (!HasSlots(name, GroupSlots(node, members))) return;
             if (!groupSlots.TryGetValue(name, out var ids) || ids.Length != count)
             {
                 groupSlots[name] = ids = new string[count];

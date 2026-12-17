@@ -49,6 +49,33 @@ static class FireChecks
 
     public static void Run(Action<bool, string> check)
     {
+        foreach (bool indexed in new[] { false, true })
+        foreach (bool rightFirst in new[] { false, true })
+        foreach (bool rightUp in new[] { false, true })
+        {
+            var shared = new Layout();
+            var n = shared.PlaceFire(.84, .74);
+            shared.PlaceTouch("Mouse1", .73, .65);
+            var events = new List<Contact>();
+            var engine = new TouchEngine(shared, events.Add);
+            if (indexed) engine.PreparePlayback();
+            engine.Key("W", true); engine.Key("D", true); engine.Look(.01, -.02);
+            engine.Key(rightFirst ? "Mouse2" : "Mouse1", true);
+            engine.Key(rightFirst ? "Mouse1" : "Mouse2", true);
+            var shot = events.Single(c => c.Action == 0 && c.X == .84 && c.Y == .74);
+            check(engine.Count == 4 && shared.SharesFire(shared.Nodes[n]), "three independent fingers plus one secondary tap");
+            engine.Key(rightUp ? "Mouse2" : "Mouse1", false);
+            engine.Look(-.04, .05);
+            check(events.Count(c => c.Id == shot.Id) == 1 && engine.Count == (rightUp ? 4 : 3), "first release never lifts shared shot");
+            engine.Key(rightUp ? "Mouse1" : "Mouse2", false);
+            check(events.Count(c => c.Id == shot.Id && c.Action == 1) == 1 && engine.Count == 2, "last owner lifts exactly once");
+            engine.Release();
+            for (int i = 0; i < 8; i++) engine.Move("test" + i, .2, .2);
+            engine.Key("Mouse2", true); engine.Key("Mouse1", true);
+            check(engine.Count == 10 && events[^1].X == .73, "group preflight counts only new contacts");
+            engine.Release(); engine.Key("Mouse1", false); engine.Key("Mouse2", false);
+            check(engine.Count == 0 && events.GroupBy(p => p.Id).All(g => g.Last().Action == 1 && g.Count(c => c.Action == 1) == 1), "focus loss cancels all owners");
+        }
         Replay(new Layout(), check);
         var empty = new Layout { Nodes = [] };
         int index = empty.PlaceFire(.8, .8);

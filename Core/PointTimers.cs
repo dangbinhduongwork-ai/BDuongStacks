@@ -42,7 +42,7 @@ public sealed partial class TouchEngine
         }
         if (b.When == TapMode.Press && b.ContactMs == 0)
         {
-            Move(id, b.X, b.Y);
+            Hold(b, id);
             return;
         }
         var point = new PointTimer(b, id, b.When switch
