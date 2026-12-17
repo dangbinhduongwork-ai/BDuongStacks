@@ -34,7 +34,7 @@ internal partial class Overlay
                 $"2/6   Vẫn giữ {pad[0]} + {pad[3]}, nhấn và giữ chuột phải.",
                 "3/6   Giữ nguyên và di chuột để lia tâm.",
                 $"4/6   Giữ {pad[0]} và chuột phải. Đổi {pad[3]} sang {pad[1]} rồi tiếp tục lia.",
-                $"5/6   Nhả chuột phải, vẫn giữ {pad[0]} + {pad[1]}.",
+                $"5/6   Nhả chuột phải, vẫn giữ {pad[0]}.",
                 "6/6   Nhả toàn bộ phím và nút chuột."
             ];
             exercise = new(surface.Engine);
@@ -59,7 +59,7 @@ internal partial class Overlay
                 Notify(exercise.Step switch
                 {
                     DrillStep.Complete => "Đạt 6/6 trên PC · Cần và bắn liên tục khi đổi hướng, đã nhả hết điểm chạm.",
-                    DrillStep.Interrupted => "Ngắt chuỗi giữ phím hoặc nút bắn. Nhả hết rồi nhấn Ctrl + Shift + G để tập lại.",
+                    DrillStep.Interrupted => $"Gián đoạn ở bước {(int)exercise.FailedAt!.Value + 1}/6. Nhả hết rồi nhấn Ctrl + Shift + G để tập lại.",
                     _ => "Hết 2 phút tập. Nhấn Ctrl + Shift + G để thử lại."
                 });
                 exercise = null;

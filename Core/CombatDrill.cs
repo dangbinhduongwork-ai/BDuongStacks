@@ -10,6 +10,12 @@ public sealed partial class TouchEngine
     {
         long stick, shot;
         public DrillStep Step { get; private set; }
+        public DrillStep? FailedAt { get; private set; }
+        void Interrupt()
+        {
+            FailedAt = Step;
+            Step = DrillStep.Interrupted;
+        }
         public bool Finished => Step is DrillStep.Complete or DrillStep.Interrupted;
         public bool Matches(TouchEngine current) => current == engine;
         public void Observe(bool cameraMoved = false)
@@ -33,25 +39,26 @@ public sealed partial class TouchEngine
             }
             if (Step == DrillStep.LiftPad)
             {
-                if (shooting != 0 || steering != 0 && steering != stick) Step = DrillStep.Interrupted;
+                if (shooting != 0 || steering != 0 && steering != stick) Interrupt();
                 else if (engine.Count == 0 && !Held(0) && !Held(1) && !Held(2) && !Held(3)) Step = DrillStep.Complete;
                 return;
             }
-            if (steering != stick || !forward) { Step = DrillStep.Interrupted; return; }
+            if (steering != stick || !forward) { Interrupt(); return; }
             if (Step == DrillStep.Shoot)
             {
-                if (!right) { Step = DrillStep.Interrupted; return; }
+                if (!right) { Interrupt(); return; }
                 if (shooting == 0) return;
                 shot = shooting;
                 Step = DrillStep.Sweep;
             }
             if (Step == DrillStep.LiftFire && shooting == 0)
             {
-                Step = left && !engine.active.Values.Any(c => c.Id == shot) ? DrillStep.LiftPad : DrillStep.Interrupted;
+                if (!engine.active.Values.Any(c => c.Id == shot)) Step = DrillStep.LiftPad;
+                else Interrupt();
                 return;
             }
-            if (shooting != shot) { Step = DrillStep.Interrupted; return; }
-            if (Step == DrillStep.Sweep && !right) Step = DrillStep.Interrupted;
+            if (shooting != shot) { Interrupt(); return; }
+            if (Step == DrillStep.Sweep && !right) Interrupt();
             else if (Step == DrillStep.Sweep && engine.Combat && cameraMoved) Step = DrillStep.Reverse;
             else if (Step == DrillStep.Reverse && left && engine.Combat && cameraMoved) Step = DrillStep.LiftFire;
         }
