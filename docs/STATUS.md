@@ -1,4 +1,11 @@
-# Bàn giao v0.24.1 · 17/12/2026
+# Bàn giao v0.24.2 · 17/12/2026
+
+- Khi chuột phải và một phím khác cùng giữ đúng tọa độ bắn, chỉ tạo một tiếp điểm. Thả phím cuối cùng mới nhấc ngón. Điểm thứ hai trong nhóm chuột trái vẫn hoạt động riêng.
+- Trình sửa thông báo vị trí dùng chung. Các cử chỉ có hẹn giờ, các điểm gần nhau và các phím không có nút bắn giữ cách xử lý cũ.
+
+Đã chạy dotnet run --project Tests -c Release và --cfg. Đạt 1023 kiểm tra, gồm cả hai thứ tự nhấn, nhả, đủ 10 ngón và mất focus. Chưa thử trong game thật. Bước tiếp theo là thử giữ W+D, hai nút chuột và lia khi thả lần lượt từng nút.
+
+## Lịch sử v0.24.1
 
 - Đã tách khung vuốt khỏi D-pad và điểm bắn ngay cả khi nhả rồi chạm lại. Thẻ Nút bắn trong hai trình sửa dùng điểm giữ chuột phải và tìm vị trí bắn từ Pan nếu có. Di chuột tự do khi đang giữ dùng chênh lệch vị trí đã bắt. F1 tiếp tục nhận Raw Input. Cấu hình JSON cũ không tự đổi chức năng chuột phải.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, dotnet run --project Tests -c Release, thử --cfg trên bản sao và chạy smoke.ps1. Đạt 983 kiểm tra sau khi tối ưu nhấc ngón sát biên, gồm cần hai bên và bốn tỉ lệ khung hình. Thử cấu hình có 35 mục với 60 lượt lia trong khi đi chéo và giữ bắn. Không thực thi script nhập.

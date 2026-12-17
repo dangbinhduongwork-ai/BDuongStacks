@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.24.2 · Giữ chung một điểm bắn
+
+- Khi chuột phải và một phím khác cùng giữ đúng tọa độ bắn, chỉ tạo một tiếp điểm. Thả phím cuối cùng mới nhấc ngón. Điểm thứ hai trong nhóm chuột trái vẫn hoạt động riêng.
+- Trình sửa thông báo vị trí dùng chung. Các cử chỉ có hẹn giờ, các điểm gần nhau và các phím không có nút bắn giữ cách xử lý cũ.
+
 ## v0.24.1 · Giữ chuột phải để bắn và lia
 
 - Mở **Bộ phím** hoặc **Ctrl + Shift + A** trong lúc chiếu. Kéo **Nút bắn** lên nút trong game hoặc bấm thẻ để lấy vị trí bắn từ Pan của CFG. Lưu rồi giữ chuột phải và rê. Bật **F1** nếu muốn tiếp tục lia sau khi nhả. [Hướng dẫn và cách giữ bố cục cũ](docs/FPS.md).

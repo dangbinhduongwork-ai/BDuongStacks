@@ -272,3 +272,7 @@ Binding.Fire là thuộc tính tùy chọn của Tap giữ liên tục, tương 
 ## v0.24.0 · Auto FPS theo game qua USB
 
 PlaybackTrial xét hồ sơ game USB Auto tối đa 30 ngày, cùng trần, bitrate và cỡ ảnh, có điều kiện nhiệt và khứ hồi. Tách thử codec H.264 hoặc H.265 khỏi đổi bộ giải mã. Giữ cấu hình gốc sau hai phiên độc lập kém ổn định. Cho phép khôi phục trong phiên khi mở lỗi hoặc khi áp lực kéo dài. Học chuột vẫn đi qua MousePolicy và RateWatch.
+
+## v0.24.2 · Giữ chung một điểm bắn
+
+SharedFire dùng khóa tọa độ chuẩn hóa của Fire khi vào phiên, cùng bảng chủ sở hữu cho phím đơn và từng thành viên nhóm. Chỉ Tap giữ tức thì dùng chung. Kiểm tra sức chứa trước toàn bộ nhóm. Release xóa chủ sở hữu và nhả mỗi ID đúng một lần. SuggestedFire được suy ra khi đọc, không ghi dư vào JSON.
