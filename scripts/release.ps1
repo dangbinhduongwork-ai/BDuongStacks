@@ -14,17 +14,18 @@ try {
     if((git rev-parse origin/main) -ne $commit -or (git branch --show-current) -ne 'main'){throw 'Push main first.'}
     $notes=Get-Content "docs/releases/$tag.md" -Raw
     $base="BDuongStacks-$version-win-x64"
-    $allowed=@("$base.zip","$base-Setup.exe","SHA256SUMS.txt","SHA256SUMS.sig")
+    $payloads=@("$base.zip","$base-Setup.exe","Files-$tag.sha256")
+    $allowed=$payloads+@("SHA256SUMS.txt","SHA256SUMS.sig")
     if (Get-ChildItem $dir -File | Where-Object { $_.Name -cnotin $allowed }) { throw 'Unexpected package file' }
     $sums=@(Get-Content -LiteralPath "$dir/SHA256SUMS.txt")
-    if ($sums.Count -ne 2) {throw 'Unexpected checksums'}
-    foreach($name in "$base.zip","$base-Setup.exe"){
+    if ($sums.Count -ne $payloads.Count -or (Get-Item "$dir/SHA256SUMS.txt").Length -gt 4096) {throw 'Unexpected checksums'}
+    foreach($name in $payloads){
         $hash=(Get-FileHash "$dir/$name").Hash
         if($sums -notcontains "$hash  $name"){ throw "Checksum mismatch $name" }
     }
     & "$PSScriptRoot/sign.ps1" -Directory $dir
     $files=@(Get-ChildItem $dir -File)
-    if ($files.Count -ne 4) {throw 'Incomplete release'}
+    if ($files.Count -ne $allowed.Count) {throw 'Incomplete release'}
     if(!$Publish){Write-Host "Checked $tag at $commit. Use -Publish only when authorized.";return}
     $api="https://api.github.com/repos/$repo/releases"
     $token=$env:GH_TOKEN
@@ -57,7 +58,7 @@ try {
         Write-Host "Verified $($file.Name)"
     }
     $uploaded=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)"
-    if(!$uploaded.draft -or $uploaded.assets.Count -ne 4 -or $uploaded.target_commitish -ne $commit) {throw 'Unexpected draft state'}
+    if(!$uploaded.draft -or $uploaded.assets.Count -ne $files.Count -or $uploaded.target_commitish -ne $commit) {throw 'Unexpected draft state'}
     $result=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)" -Method Patch -ContentType 'application/json' -Body '{"draft":false,"prerelease":false,"make_latest":"true"}'
     if($result.draft -or $result.prerelease -or $result.tag_name -ne $tag){throw 'Release did not publish as requested'}
     Write-Host $result.html_url

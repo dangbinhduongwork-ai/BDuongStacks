@@ -35,10 +35,16 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($out,"$dist/$base.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
     & "$PSScriptRoot/compile-installer.ps1" -Iscc $Iscc -Version $version -Payload $out -OutputDir $dist
     & "$PSScriptRoot/test-installer.ps1" -Iscc $Iscc -Payload $out -Smoke
+    $inventory="$dist/Files-v$version.sha256"
+    Get-ChildItem -LiteralPath $out -File -Recurse -Force | Sort-Object FullName | ForEach-Object {
+        $relative=[IO.Path]::GetRelativePath($out,$_.FullName).Replace('\','/')
+        "$((Get-FileHash -LiteralPath $_.FullName).Hash)  $relative"
+    } | Set-Content -LiteralPath $inventory -Encoding ascii
     $files=Get-ChildItem $dist -File
-    if($files.Count -ne 2){throw 'Unexpected release contents'}
+    if($files.Count -ne 3){throw 'Unexpected release contents'}
     $files | ForEach-Object { "$( (Get-FileHash $_.FullName).Hash.ToLower() )  $($_.Name)" } |
         Set-Content -Encoding ascii "$dist/SHA256SUMS.txt"
+    if((Get-Item "$dist/SHA256SUMS.txt").Length -gt 4096){throw 'Manifest exceeds legacy client limit'}
     (git rev-parse HEAD) | Set-Content "$root/revision.txt"
     $dist | Set-Content artifacts/current-package.txt
     Write-Host "Ready $dist"
