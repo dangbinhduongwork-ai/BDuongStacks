@@ -263,6 +263,12 @@ VideoPolicy bổ sung bốn chế độ FPS và giữ thứ tự enum cũ. Monit
 
 LatencyAdvice đánh giá từng tín hiệu độc lập, bỏ qua khứ hồi cũ hơn 60 giây, cần 100 mẫu cho chẩn đoán thời gian ghi và nhịp chuột. VisualResponse ghi khoảng quan sát, loại phản hồi có khoảng lấy mẫu hoặc xác nhận quá 34 ms. Xóa mẫu khi phát hiện đổi game, màn hình hoặc kích thước. Không lưu điểm ảnh.
 
+## v0.24.1 · Tách vùng lia và nút bắn
+
+LookArea tính khung chữ nhật an toàn trong vùng đã chọn, tách hai nửa khi gốc lia và cần nằm khác bên. Cắt thêm khoảng bảo vệ theo tỉ lệ khung hình quanh D-pad và các điểm Fire, kể cả trước lúc bấm. Cả DOWN, MOVE và lần đặt lại điểm neo đều dùng cùng giới hạn. Khi không còn vùng đủ rộng, bỏ qua lia. MouseSetup phiên bản 4 đưa thông tin cần và nút bắn vào khóa học nhịp.
+
+Binding.Fire là thuộc tính tùy chọn của Tap giữ liên tục, tương thích nhóm nhiều điểm. PlaceFire ưu tiên điểm Pan của CFG khi bấm thẻ, giữ nguyên nhóm và cử chỉ xung đột. Surface chuyển vị trí con trỏ đã bắt về tọa độ chuẩn hóa. BeginFireDrag lưu gốc lúc nhấn, Pointer tính chênh lệch mỗi nhịp rồi dùng Look. Nhả phím chỉ nhấc lượt lia tạm của nút đó. Khi F1 khóa, chỉ Raw Input điều khiển Look. F4, mất tiêu điểm, mất bắt chuột lúc rê tự do và ngắt phiên hủy các điểm còn lại qua Release.
+
 ## v0.24.0 · Auto FPS theo game qua USB
 
 PlaybackTrial xét hồ sơ game USB Auto tối đa 30 ngày, cùng trần, bitrate và cỡ ảnh, có điều kiện nhiệt và khứ hồi. Tách thử codec H.264 hoặc H.265 khỏi đổi bộ giải mã. Giữ cấu hình gốc sau hai phiên độc lập kém ổn định. Cho phép khôi phục trong phiên khi mở lỗi hoặc khi áp lực kéo dài. Học chuột vẫn đi qua MousePolicy và RateWatch.

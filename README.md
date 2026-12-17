@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.24.1 · Giữ chuột phải để bắn và lia
+
+- Mở **Bộ phím** hoặc **Ctrl + Shift + A** trong lúc chiếu. Kéo **Nút bắn** lên nút trong game hoặc bấm thẻ để lấy vị trí bắn từ Pan của CFG. Lưu rồi giữ chuột phải và rê. Bật **F1** nếu muốn tiếp tục lia sau khi nhả. [Hướng dẫn và cách giữ bố cục cũ](docs/FPS.md).
+- Vùng lia tự tránh cần di chuyển và điểm bắn, kể cả khi đổi hướng hoặc phải đặt lại ngón sau một cú lia dài. Chọn **Ngắm & lia** để xem khung xanh. Các bộ phím cũ giữ nguyên chức năng chuột phải cho đến khi bạn chọn Nút bắn.
+
 ## v0.24.0 · Auto FPS theo game qua USB
 
 - Trong **Hình và tiếng**, bật **Auto FPS theo game** khi đã bật ưu tiên FPS và lịch sử. Mặc định tắt. Dùng bài đo chuyên sâu trên một máy USB thật, cùng game, cùng cấu hình. Ứng dụng có thể thử một thay đổi codec hoặc giải mã trên phiên mới và trở về cấu hình gốc khi cần.

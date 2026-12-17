@@ -8,6 +8,15 @@
 4. Trong **Theo dõi**, chọn tự đo USB, đo chuyên sâu và so hiệu ứng nếu muốn so sánh thanh công cụ. Mở game trước khi cắm. Nếu đã cắm, bấm đo thủ công. Giữ cùng cảnh chuyển động, không che cửa sổ. Giai đoạn này chỉ đọc, không điều khiển nhân vật.
 5. Đợi kết quả, bấm **Bắt đầu chiếu**. Mở F2, gắn bộ phím cho game và lưu. F1 khóa hoặc nhả chuột. F4 chuyển sang gõ chữ nếu chưa gán phím này cho chức năng khác.
 
+## Giữ chuột phải để bắn và lia
+
+1. Chọn chế độ điều khiển bằng bộ phím BDuongStacks. Mở **Bộ phím** hoặc nhấn **Ctrl + Shift + A** trong lúc chiếu. Muốn giữ bố cục cũ, dùng **••• → Nhân bản** ở trang Bộ phím trước.
+2. Kéo **Nút bắn** vào đúng nút bắn trong game. Nếu CFG có điểm bắn liên kết với Pan, bấm thẻ một lần để lấy tọa độ đó. Thao tác này dùng lại điểm giữ chuột phải ở lớp gốc. Ctrl + Z hoàn tác. Nếu đang có một nhóm RMB, mở chi tiết điểm cần giữ trong nhóm rồi bật **Nút bắn · giữ và lia**. Chỉ dùng điểm giữ ngay, không hẹn giờ. Kiểm tra các lớp phím nếu dùng phím bổ trợ.
+3. **Lưu**. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Chưa khóa F1 thì khoảng rê tùy hành trình con trỏ. Nhả sẽ nhấc cả điểm bắn và điểm vuốt tạm thời. Khi đã khóa F1, rê chuột liên tục để xoay, kể cả sau khi thả nút bắn. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải.
+4. Có thể giữ W + D để đi chéo trong lúc bắn và lia. Ba thao tác cần ba tiếp điểm đồng thời. Game phải cho phép phối hợp nhiều ngón. Nếu game có cần nổi, đặt F1 và cần ở hai nửa màn hình khác nhau. Trong **Ngắm & lia**, kiểm tra khung xanh và dùng **Vẽ vùng lia** để tránh các nút khác. Khi vùng bị che hết, hãy vẽ lại. Khi thả chuột bằng Ctrl, bấm lại F1 hoặc thả Ctrl để tiếp tục theo chế độ đang dùng.
+
+Xuất JSON để giữ tùy chọn Nút bắn. Định dạng CFG cơ bản bỏ qua điểm này. Nếu đã dùng chuột trái tại cùng vị trí bắn, tránh giữ cả hai nút chuột trên cùng một nút game.
+
 ## Chỉnh chuột và hướng
 
 - Trong **Ngắm & lia**, bắt đầu với Competitive, nhịp Auto. Dùng DPI thực của chuột. Thử một lượt F1 quay đủ 360° trong game để hiệu chỉnh theo cm. Người chơi xác nhận góc quay.
