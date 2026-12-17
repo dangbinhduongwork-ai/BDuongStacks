@@ -5,6 +5,7 @@ public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
     public bool UseHistory { get; init; } = true;
+    public bool SmartFps { get; init; }
     public bool LimitDisplay { get; init; }
     public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
