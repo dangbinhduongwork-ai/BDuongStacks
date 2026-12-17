@@ -10,7 +10,7 @@ namespace BDuongStacks;
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
     Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
-    StabilitySnapshot? Trend = null, bool Probing = false);
+    StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
@@ -81,7 +81,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings;
-        Glass.QuietSession = o.Competition || o.Preset == VideoPreset.Competitive;
+        Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset);
         if (choice.Hint.Length > 0) note(choice.Hint);
         if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
@@ -202,18 +202,22 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         string renderer = "";
         var policy = new MonitorPolicy();
         var stability = new Stability();
+        var streamWindow = new StreamWindow();
         Sample? latest = null;
         Latency? latestUsb = null;
         double usbAt = 0;
         void Publish()
         {
             if (latest == null || pulse != null || overlay?.EditorVisible == true) stability.Reset();
+            if (latest == null || pulse != null || overlay?.EditorVisible == true) streamWindow.Reset();
+            var health = latest != null && pulse == null && overlay?.EditorVisible != true ?
+                streamWindow.Add(watch.Elapsed.TotalSeconds, latest, pc.Latest) : null;
             var trend = latest != null && pulse == null && overlay?.EditorVisible != true ?
                 stability.Add(watch.Elapsed.TotalSeconds, latest, temp) : null;
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
-                player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null);
+                player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
@@ -252,7 +256,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (o.Fps != 0 || o.Record || fallback) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); return; }
-                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null);
+                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, VideoPolicy.LowDelay(o.Preset) || o.Competition, pc.Latest);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
                 if (policy.DeferRestart(o.FpsGame, overlay?.Busy == true, plan.Fps))
                 {

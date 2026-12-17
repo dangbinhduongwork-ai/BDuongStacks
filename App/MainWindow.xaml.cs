@@ -50,10 +50,12 @@ public partial class MainWindow : Window
         Palette.Saved += () => { Save(); MapTip.Text = "Đã lưu bộ phím."; };
         Palette.Cancelled += () => MapTip.Text = "Đã hoàn nguyên về lần lưu gần nhất.";
         PreviewKeyDown += MainShortcut;
+        StateChanged += (_, _) => RenderLatest();
+        Activated += (_, _) => RenderLatest();
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
-        PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · tối đa 1600 px", "Balanced · tối đa 1920 px", "Quality · tối đa 2560 px", "Light · tối đa 1280 px và 60 FPS" };
+        PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · 1600 px · 16–28 Mbps", "Balanced · 1920 px · 20–35 Mbps", "Quality · 2560 px · tới 90 FPS", "Light · 960 px · tới 60 FPS", "Esports · 1280 px · 12–18 Mbps · đệm 0 ms" };
         BufferChoice.ItemsSource = new[] { "Đệm video · 0 ms", "Đệm video · 8 ms", "Đệm video · 16 ms" };
         InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
@@ -97,6 +99,7 @@ public partial class MainWindow : Window
     {
         if (Nav.SelectedIndex < 0) return;
         int index = Nav.SelectedIndex;
+        if (index == 3) RenderLatest();
         PositionDrop(true);
         TitleText.Text = index == 2 ? "Trình chỉnh sửa điều khiển" : titles[index]; Subtitle.Text = descriptions[index];
         for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
@@ -208,7 +211,7 @@ public partial class MainWindow : Window
             FpsGame = FpsGame.IsChecked == true,
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
-            VideoBuffer = prefs.Options.Preset == VideoPreset.Competitive ? prefs.Options.VideoBuffer : BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
+            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
             UseHistory = RememberPlays.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
             Competition = QuietPlay.IsChecked == true,
@@ -229,7 +232,7 @@ public partial class MainWindow : Window
     void Summary()
     {
         var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
-        bool competitive = o.Preset == VideoPreset.Competitive;
+        bool competitive = VideoPolicy.LowDelay(o.Preset);
         BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
         bool savedLoading = loading;
         loading = true;
@@ -444,11 +447,11 @@ public partial class MainWindow : Window
             {
                 var v = item.Value;
                 string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)},{v.Input?.Csv(v.KeyTime, v.MouseTime, v.QueueTime, v.ResponseTime) ?? InputHealth.EmptyCsv},{(v.Probing ? 1 : 0)},{v.Trend?.Seconds},{v.Trend?.Dips}";
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)},{v.Input?.Csv(v.KeyTime, v.MouseTime, v.QueueTime, v.ResponseTime) ?? InputHealth.EmptyCsv},{(v.Probing ? 1 : 0)},{v.Trend?.Seconds},{v.Trend?.Dips},{v.Health?.Csv() ?? ",,,,,"}";
             }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
             "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
             "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms," +
-            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds,player,video_buffer_ms,renderer,window_ready_ms," + InputHealth.Header + ",window_probe,continuous_seconds,high_skip_samples"));
+            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds,player,video_buffer_ms,renderer,window_ready_ms," + InputHealth.Header + ",window_probe,continuous_seconds,high_skip_samples,short_n,short_p10_fps,short_min_fps,short_longest_loss_streak,short_loss_pct,short_busy_dips"));
             Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
         }
         catch (Exception ex) { Note(ex.Message); }
@@ -462,14 +465,29 @@ public partial class MainWindow : Window
             if (recentFrames.Count == 60) recentFrames.Dequeue();
             recentFrames.Enqueue(l.Stats.Rendered);
             SaveCsv.IsEnabled = true;
-            DrawChart();
         }
+        if (l.Stats == null) performance.Clear();
+        else
+        {
+            if (performance.Count >= 60) performance.Dequeue();
+            performance.Enqueue(l);
+        }
+        pendingLive = l;
+        if (l.Size.Length > 0 && State.Text != "Đang chiếu") State.Text = "Đang chiếu";
+        RenderLatest();
+    }
+    Live? pendingLive;
+    void RenderLatest()
+    {
+        if (pendingLive is not { } l || Nav.SelectedIndex != 3 || WindowState == WindowState.Minimized) return;
+        pendingLive = null;
+        DrawChart();
         ShowPerformance(l);
         InputSummary.Text = TimingText(l);
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
         M4.Text = l.Decoder.Length > 0 ? l.Decoder : "—"; M5.Text = l.Plan.Fps.ToString();
-        if (l.Size.Length > 0) State.Text = "Đang chiếu";
+
     }
     void Running(bool on)
     {
@@ -491,7 +509,7 @@ public partial class MainWindow : Window
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
         if (phone == null || device == null || updating != null || measurement != null) return;
         Save();
-        samples.Clear(); recentFrames.Clear(); SaveCsv.IsEnabled = false; DrawChart();
+        pendingLive = null; performance.Clear(); samples.Clear(); recentFrames.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
@@ -651,6 +669,9 @@ public partial class MainWindow : Window
         PresetPicker.SelectedIndex = 1;
         if (BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0 || prefs.Options.VideoBuffer != 16)
             throw new InvalidOperationException("Competitive zero buffer");
+        PresetPicker.SelectedIndex = (int)VideoPreset.Esports;
+        if (prefs.Options.Preset != VideoPreset.Esports || BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0)
+            throw new InvalidOperationException("Esports buffer");
         PresetPicker.SelectedIndex = 0;
         if (BufferChoice.SelectedIndex != 2) throw new InvalidOperationException("Restore video buffer");
         InputMode.SelectedIndex = 2;

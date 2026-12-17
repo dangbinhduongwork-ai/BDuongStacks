@@ -77,13 +77,18 @@ public partial class MainWindow
             Mode = new(true, 8),
             Renderer = "direct3d11",
             ReadyMs = 1290,
+            Health = new StreamHealth(30, 112, 99, 3, 1.3, 2),
             Input = new(new(125, .1, .3), new(210, .04, .1), new(125, 3, 7) { P99 = 9 }, 120, 12, 1, 125),
             MouseTime = new(50, 1.1, 4),
             KeyTime = new(32, .2, .5),
             QueueTime = new(60, .05, .2),
             ResponseTime = new(20, 33.4, 41.7)
         };
+        Nav.SelectedIndex = 1;
         LiveData(test);
+        if (pendingLive != test) throw new InvalidOperationException("Rendered hidden monitor");
+        Nav.SelectedIndex = 3;
+        if (pendingLive != null || !TrendStats.Text.Contains("p10 112")) throw new InvalidOperationException("Latest sample not rendered");
         if (!VideoStats.Text.Contains("direct3d11") || VideoCsv(test) != "integrated,8,direct3d11,1290")
             throw new InvalidOperationException("Video mode CSV");
         Status.Text = "Kiểm tra giao diện với dữ liệu mô phỏng";
@@ -99,20 +104,17 @@ public partial class MainWindow
     {
         if (value.Stats == null)
         {
-            performance.Clear();
             WindowStats.Text = "Đang chờ mẫu mới…";
         }
         else
         {
-            if (performance.Count >= 60) performance.Dequeue();
-            performance.Enqueue(value);
             var window = PlaybackStats.Calculate(performance.Select(v => v.Stats!), performance.Peek().Temp, value.Temp)!;
             string p10 = window.P10Fps is int f ? $" · p10 {f}" : "";
             string loss = window.LossPercent is double drop ? $" ({drop:0.00}%)" : "";
             string heat = window.Count >= 10 && window.DeltaC is double delta ? $" · Δ nhiệt pin {delta:+0.0;-0.0;0.0} °C" : "";
             WindowStats.Text = $"{window.Count} mẫu · TB {window.MeanFps:0.#} FPS{p10} · bỏ {window.Skipped} khung{loss}{heat}";
         }
-        TrendStats.Text = value.Trend?.Summary() ?? "";
+        TrendStats.Text = (value.Trend?.Summary() ?? "") + (value.Health == null ? "" : "\n" + value.Health.Summary());
         VideoStats.Text = value.ReadyMs is long ms ?
             $"{value.Mode.Label()} · {(value.Renderer.Length == 0 ? "SDL" : value.Renderer)} · mở cửa sổ {ms} ms" : "";
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");
