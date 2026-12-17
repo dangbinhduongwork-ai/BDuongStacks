@@ -17,18 +17,18 @@ public partial class MainWindow
 
     async void Scan(object sender, RoutedEventArgs e) => await RefreshList(true, repair: true);
 
-    async Task RefreshList(bool force, bool repair = false)
+    internal async Task RefreshList(bool force, bool repair = false)
     {
         if (scanning || !CanDiscover || probe != null) return;
         scanning = true;
-        Refresh.IsEnabled = false;
+        Refresh.IsEnabled = RepairButton.IsEnabled = false;
         try
         {
             var scan = await ConnectionScan.Read(connectionRetry, repair, life.Token);
             if (!CanDiscover) return;
             var seen = scan.Devices;
             var prior = windowsUsb;
-            if (force || phone == null || !seen.SequenceEqual(list))
+            if (force || phone == null || LinkPanel.IsVisible || !seen.SequenceEqual(list))
                 windowsUsb = await ConnectionScan.Inventory(life.Token);
             if (!CanDiscover || probe != null) return;
             if (selectedSerial != null && !seen.Any(x => x.Serial == selectedSerial)) selectedSerial = null;
@@ -84,7 +84,7 @@ public partial class MainWindow
                 _ => LinkIssue.ServerError
             });
         }
-        finally { scanning = false; Refresh.IsEnabled = true; }
+        finally { scanning = false; Refresh.IsEnabled = RepairButton.IsEnabled = true; }
     }
 
     async void SelectDevice(object sender, SelectionChangedEventArgs e)

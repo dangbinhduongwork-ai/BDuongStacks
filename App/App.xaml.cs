@@ -53,6 +53,7 @@ public partial class App : Application
                 using var file = File.Create(Path.Combine(target, (i < 5 ? "page-" + i : i == 5 ? "inspector" : "compact") + ".png"));
                 image.Save(file);
             }
+            window.ExerciseConnection(target);
             await GlassSmoke.MouseGroups(window, target);
             var sample = BDuong.LayoutImport.Parse("""{"ControlSchemes":[{"Name":"Bộ phím mẫu","GameControls":[{"Type":"Tap","Key":"MouseXButton1","X":24,"Y":80},{"Type":"Tap","Key":"MouseXButton1","X":78,"Y":51},{"Type":"Pan","X":64,"Y":35},{"Type":"Script","Key":"Tab","Commands":["loop"]},{"Type":"Script","Key":"7","Commands":["tap 4 9","WAIT 0.2","TAP 80 56"]}]}]}""");
             if (e.Args.Length == 4) sample = BDuong.LayoutImport.Parse(File.ReadAllText(e.Args[3]));

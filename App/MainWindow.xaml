@@ -88,10 +88,54 @@
             <StackPanel VerticalAlignment="Center">
               <TextBlock Name="DeviceName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Text="Kết nối điện thoại Android"/>
               <TextBlock Name="Specs" Margin="0,10,0,15" TextWrapping="Wrap" Foreground="#D2E0F3" LineHeight="21" Text="Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại."/>
-              <local:WaterGroup><WrapPanel><Button Name="Refresh" Style="{StaticResource Action}" Click="Scan" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10" Content="Tìm thiết bị"/><Button Margin="9,0,0,0" Click="Guide" local:Glass.Icon="M1 2Q5 1 8 4Q11 1 15 2V14Q11 13 8 16Q5 13 1 14Z M8 4V16" Content="Cách kết nối"/></WrapPanel></local:WaterGroup>
+              <local:WaterGroup><WrapPanel><Button Name="Refresh" Style="{StaticResource Action}" Click="Scan" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10" Content="Tìm thiết bị"/><Button Name="DiagnoseButton" Margin="9,0,0,0" Click="DiagnoseConnection" local:Glass.Icon="M1 8H4L6 3L10 13L12 8H15" Content="Chẩn đoán kết nối"/></WrapPanel></local:WaterGroup>
             </StackPanel>
             <local:ConnectionArt Grid.Column="1" MaxHeight="174" Margin="8,0,0,0"/>
           </Grid>
+        </Border>
+        <Border Name="LinkPanel" Visibility="Collapsed" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="23,16">
+          <StackPanel>
+            <DockPanel LastChildFill="True">
+              <Button DockPanel.Dock="Right" Content="Thu gọn" Click="CollapseConnection" Padding="13,6" local:Glass.Icon="M3 10L8 5L13 10"/>
+              <TextBlock Text="Chẩn đoán kết nối" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <UniformGrid Columns="3" Margin="-4,12,-4,10">
+              <Border Margin="4,0" CornerRadius="15" Background="#3214213B" BorderBrush="#28DBEDFF" BorderThickness="1" Padding="14,9">
+                <StackPanel>
+                  <TextBlock Text="01    Windows USB" FontSize="12" Foreground="#B6C9E1"/>
+                  <TextBlock Name="Link0" Margin="0,3,0,0" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+              <Border Margin="4,0" CornerRadius="15" Background="#3214213B" BorderBrush="#28DBEDFF" BorderThickness="1" Padding="14,9">
+                <StackPanel>
+                  <TextBlock Text="02    ADB" FontSize="12" Foreground="#B6C9E1"/>
+                  <TextBlock Name="Link1" Margin="0,3,0,0" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+              <Border Margin="4,0" CornerRadius="15" Background="#3214213B" BorderBrush="#28DBEDFF" BorderThickness="1" Padding="14,9">
+                <StackPanel>
+                  <TextBlock Text="03    Android" FontSize="12" Foreground="#B6C9E1"/>
+                  <TextBlock Name="Link2" Margin="0,3,0,0" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+            <TextBlock Name="LinkAdvice" TextWrapping="Wrap" Foreground="#F2F7FF" LineHeight="21"/>
+            <StackPanel Name="BrandGroup">
+              <DockPanel Margin="0,12,0,5">
+                <TextBlock Text="Hướng dẫn theo hãng" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,14,0"/>
+                <ComboBox Name="PhoneMaker" Width="244" HorizontalAlignment="Left" ToolTip="Chọn hãng để xem hướng dẫn bật gỡ lỗi USB" SelectionChanged="BrandChanged"/>
+              </DockPanel>
+              <TextBlock Name="BrandText" Style="{StaticResource Meta}" TextWrapping="Wrap" LineHeight="20"/>
+            </StackPanel>
+            <local:WaterGroup>
+              <WrapPanel Margin="0,11,0,0">
+                <Button Name="RepairButton" Content="Thử kết nối lại" Click="Scan" Style="{StaticResource Action}" Padding="14,7" Margin="0,2,8,2" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10"/>
+                <Button Click="OpenUsbDrivers" Content="Driver chính hãng" Padding="14,7" Margin="0,2,8,2" ToolTip="Mở danh sách driver USB trên Android Developers" local:Glass.Icon="M9 2H14V7M14 2L7 9M6 3H2V14H13V10"/>
+                <Button Name="SaveConnection" Click="SaveConnectionReport" Content="Lưu báo cáo" Padding="14,7" Margin="0,2,8,2" ToolTip="Chỉ lưu trạng thái và số lượng, không lưu số sê-ri, tên máy, IP hay nhật ký" local:Glass.Icon="M8 2V10M4 7L8 11L12 7M2 11V14H14V11"/>
+                <Button Content="Cách kết nối" Click="Guide" Padding="14,7" Margin="0,2,0,2"/>
+              </WrapPanel>
+            </local:WaterGroup>
+          </StackPanel>
         </Border>
         <Border Style="{StaticResource Card}" Margin="0,16,0,0">
           <StackPanel>
