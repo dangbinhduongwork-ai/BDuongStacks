@@ -41,7 +41,8 @@ internal sealed partial class Surface : Canvas
         else Send?.Invoke(c);
     }
     internal event Action<Contact>? Send;
-    internal Action<string, bool>? DispatchKey;
+    internal Func<bool>? InputActive;
+    internal Func<string, bool, bool>? DispatchKey;
     internal Action? DispatchFrame;
     internal event Action<string>? Note;
     internal event Action? Changed, LockChanged, Inspect;
@@ -356,7 +357,7 @@ internal sealed partial class Surface : Canvas
     {
         Focus(); var pos = e.GetPosition(this); e.Handled = true;
         if (Editing) { EditAt(pos, e.ChangedButton); return; }
-        if (!IsKeyboardFocused || (Typing && e.ChangedButton != MouseButton.Left)) return;
+        if (!IsKeyboardFocused || InputActive?.Invoke() == false || (Typing && e.ChangedButton != MouseButton.Left)) return;
         bool freeLeft = e.ChangedButton == MouseButton.Left && !Locked && !Typing && !Suspended &&
             Engine.Uses("Mouse1") && Engine.MapsFreeLeft &&
             !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Engine.Uses("LeftCtrl") && !Engine.Uses("RightCtrl"));
@@ -396,6 +397,7 @@ internal sealed partial class Surface : Canvas
         if (Editing && dragging && e.ChangedButton == MouseButton.Left) { dragging = false; Change(); SelectionChanged?.Invoke(); }
         if (!Editing)
         {
+            if (InputActive?.Invoke() == false) { Release(); return; }
             FlushPointer();
             Handle(MouseName(e.ChangedButton), false);
             if (e.ChangedButton == MouseButton.Left) { direct = false; LiftDirect(); }
@@ -404,7 +406,7 @@ internal sealed partial class Surface : Canvas
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
-        if (!Editing && !IsKeyboardFocused) return;
+        if (!Editing && (!IsKeyboardFocused || InputActive?.Invoke() == false)) return;
         string name = e.Delta > 0 ? "WheelUp" : "WheelDown";
         if (Editing && Selected is { Key: "WASD" })
         {
@@ -463,9 +465,10 @@ internal sealed partial class Surface : Canvas
     void Handle(string key, bool down)
     {
         if (Typing || !Engine.Uses(key) || held.Contains(key) == down) return;
+        if (InputActive?.Invoke() == false) { Release(); return; }
         if (!down) FlushPointer();
-        if (DispatchKey != null) DispatchKey(key, down);
-        else Engine.Key(key, down);
+        if (DispatchKey == null) Engine.Key(key, down);
+        else if (!DispatchKey(key, down)) return;
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key))
         {

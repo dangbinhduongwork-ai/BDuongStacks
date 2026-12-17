@@ -163,7 +163,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
         if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
         else pressed.Clear();
-        foreach (var key in active.Keys.ToArray())
+        // Removing the current entry is supported by Dictionary on .NET 10.
+        foreach (var key in active.Keys)
             if (!keepPad || key != "WASD") Up(key);
     }
     int lastHorizontal, lastVertical;

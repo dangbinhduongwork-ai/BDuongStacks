@@ -139,6 +139,7 @@ internal partial class Overlay : Window
             { ToggleTyping(); e.Handled = true; }
         };
         var contacts = new ContactGate();
+        surface.InputActive = () => HasInputFocus;
         surface.DispatchKey = DispatchKey;
         surface.DispatchFrame = DispatchFrame;
         surface.Send += c =>
@@ -362,17 +363,18 @@ internal partial class Overlay : Window
         ticks++;
         if (InputHealth.Late(ms, frames.Rate)) late++;
     }
-    void DispatchKey(string key, bool down)
+    bool DispatchKey(string key, bool down)
     {
         long start = Stopwatch.GetTimestamp();
-        lock (surface.InputGate) CommitKey(key, down, start);
+        lock (surface.InputGate) return CommitKey(key, down, start);
     }
-    void CommitKey(string key, bool down, long start)
+    bool CommitKey(string key, bool down, long start)
     {
         if (!HasInputFocus)
         {
-            if (!down) surface.Engine.Key(key, false);
-            return;
+            // Key(false) can arm a tap-on-release. Losing focus cancels the whole gesture.
+            surface.Release();
+            return false;
         }
         batching = true; batchLength = 0;
         long motion = 0;
@@ -395,6 +397,7 @@ internal partial class Overlay : Window
         long queued = Stopwatch.GetTimestamp();
         KeyTime.Observe(Stopwatch.GetElapsedTime(start, queued).TotalMilliseconds);
         if (motion != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(motion, queued).TotalMilliseconds);
+        return true;
     }
     void SendBatch(long raw = 0, long press = 0, InputPath path = default)
     {
