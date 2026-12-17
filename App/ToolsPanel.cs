@@ -163,13 +163,49 @@ internal sealed partial class ToolsPanel : Border
         }
         options.Children.Add(new WaterGroup { Child = row });
     }
+    bool allTools;
+    void Sensitivity(Layout map)
+    {
+        Range("Độ nhạy X", map.SensitivityX, .1, 5, .01, v => { map.SensitivityX = v; target.Change(); }, "×");
+        Range("Độ nhạy Y", map.SensitivityY, .1, 5, .01, v => { map.SensitivityY = v; target.Change(); }, "×");
+    }
+
+    void QuickAim()
+    {
+        var map = target.Map;
+        if (!map.Has("Look")) return;
+        Sensitivity(map);
+        var zone = ButtonOf("Vẽ vùng lia");
+        zone.Click += (_, _) => target.ArmZone();
+        var test = ButtonOf("Thử 4 hướng");
+        var result = Text("", 12);
+        test.Click += (_, _) => result.Text = "Đặt lại lia mô phỏng   ← → ↑ ↓\n" + string.Join(" / ", map.Trial());
+        options.Children.Add(Pair(zone, test));
+        options.Children.Add(result);
+        Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
+        var area = map.Aim;
+        if (!target.Engine.CameraArea.Usable)
+            Explain("Vùng lia bị che hết. Vẽ lại ở khoảng trống.");
+        else if (area.UseZone && map.Nodes.Any(n => !n.Disabled && (n.Fire || n.Key == "WASD") &&
+            n.X >= area.Left && n.X <= area.Right && n.Y >= area.Top && n.Y <= area.Bottom))
+            Explain("Khung đã vẽ chứa cần hoặc nút bắn. Vùng xanh đã thu hẹp để tránh chạm nhầm.");
+        var advanced = ButtonOf("Nâng cao · Chuột và tâm ngắm");
+        advanced.Click += (_, _) =>
+        {
+            target.SelectGroup(map.Nodes.FindIndex(n => n.Key == "Look" && !n.Disabled), false);
+            target.Redraw();
+            Details();
+        };
+        options.Children.Add(advanced);
+    }
+
     void Palette()
     {
         Sync();
         scroller.ScrollToTop();
         if (inspecting && target.Selected != null) { Details(); return; }
         inspecting = false; options.Children.Clear();
-        title.Text = "Điều khiển";
+        title.Text = allTools ? "Điều khiển" : "Điều khiển FPS";
         if (target.CanAssign)
         {
             var point = target.Selected;
@@ -191,6 +227,7 @@ internal sealed partial class ToolsPanel : Border
         var tiles = new UniformGrid { Columns = 3 };
         foreach (var t in tools)
         {
+            if (!allTools && t.Kind is not ("Tap" or "WASD" or "Look" or "Fire" or "Free" or "Swipe")) continue;
             bool compact = target.CanAssign;
             var b = ButtonOf(""); b.Style = Glass.Style("ToolTile"); b.Padding = compact ? new(1, 2, 1, 2) : new(1, 5, 1, 5); b.Margin = compact ? new(2) : new(3);
             var p = new StackPanel { Height = compact ? 39 : 46 };
@@ -219,7 +256,11 @@ internal sealed partial class ToolsPanel : Border
         var settings = ButtonOf(target.Selected == null ? "Chọn nút để tùy chỉnh" : "Tùy chỉnh  ·  " + Caption(target.Selected.Key));
         if (target.Selected != null) { settings.Background = Glass.Brush("Choice"); Glass.SetIcon(settings, Geometry.Parse("M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12")); }
         settings.IsEnabled = target.Selected != null; settings.Margin = new(2, 4, 2, 2); settings.Click += (_, _) => { scroller.ScrollToTop(); Details(); };
-        options.Children.Add(settings);
+        if (target.Selected != null) options.Children.Add(settings);
+        var moreTools = ButtonOf(allTools ? "‹  Điều khiển FPS" : "Tất cả công cụ");
+        moreTools.Click += (_, _) => { allTools = !allTools; Palette(); };
+        options.Children.Add(moreTools);
+        if (!allTools) QuickAim();
         Flag("Căn lưới khi kéo", target.Map.Fps.Snap, on => target.Map.Fps = target.Map.Fps with { Snap = on });
         Explain("Shift + bấm để chọn nhiều nút. Ctrl+C / Ctrl+V sao chép và dán. Ctrl+Z / Ctrl+Y hoàn tác và làm lại.");
         if (target.Map.Nodes.Exists(target.Map.SharesFire))
@@ -433,8 +474,7 @@ internal sealed partial class ToolsPanel : Border
                 target.Change(); Details(); target.FocusBoard();
             };
             options.Children.Add(Pair(calibrate, swap));
-            Range("Độ nhạy X", map.SensitivityX, .1, 5, .01, v => { map.SensitivityX = v; target.Change(); }, "×");
-            Range("Độ nhạy Y", map.SensitivityY, .1, 5, .01, v => { map.SensitivityY = v; target.Change(); }, "×");
+            Sensitivity(map);
             Camera(map);
         }
         else

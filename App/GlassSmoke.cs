@@ -33,10 +33,19 @@ internal static class GlassSmoke
             if (Face(button).IsHitTestVisible) throw new InvalidOperationException("Button face intercepts input");
         if (!editor) return;
         var tiles = Buttons(root).Where(b => b.IsVisible && b.Style == Glass.Style("ToolTile")).ToArray();
-        if (tiles.Length != 16 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
+        if (tiles.Length != 6 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
             throw new InvalidOperationException("Tool palette unavailable");
         Exercise(root, group, tiles[0], tiles[1]);
         Exercise(root, group, tiles[1], tiles[3]);
+        void Switch(string name)
+        {
+            Buttons(root).Single(b => Equals(b.Content, name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            root.UpdateLayout();
+        }
+        Switch("Tất cả công cụ");
+        if (Buttons(root).Count(b => b.IsVisible && b.Style == Glass.Style("ToolTile")) != 16)
+            throw new InvalidOperationException("Full tool palette unavailable");
+        Switch("‹  Điều khiển FPS");
     }
 
     static void Exercise(FrameworkElement root, WaterGroup group, Button first, Button next)

@@ -34,7 +34,7 @@ internal sealed class PlaybackToolbar : Viewbox
         };
         Child = glass;
         Add(0, "M2 4H18Q20 4 20 6V15Q20 17 18 17H2Q0 17 0 15V6Q0 4 2 4Z M4 8h.1 M8 8h.1 M12 8h.1 M16 8h.1 M4 11h.1 M8 11h.1 M12 11h.1 M16 11h.1 M7 14H13",
-            "Chỉnh bộ phím  ·  Ctrl + Shift + A", edit);
+            "Điều khiển FPS và bộ phím  ·  Ctrl + Shift + A", edit);
         buttons[0].PreviewMouseRightButtonDown += (_, e) => { e.Handled = true; edit(); };
         Add(1, "M3 6V3H17V6 M10 3V17M6 17H14", "Gõ chữ / chơi  ·  Ctrl + Shift + T", typing);
         Add(2, "M1 10Q10 -3 19 10Q10 23 1 10Z M7 10A3 3 0 1 0 13 10A3 3 0 1 0 7 10",
