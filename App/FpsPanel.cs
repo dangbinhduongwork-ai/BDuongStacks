@@ -75,6 +75,8 @@ internal sealed partial class ToolsPanel
         void Apply(FpsControls value) { map.Fps = value; target.Change(); }
         Explain("Hệ số dưới đây nhân với độ nhạy X/Y. Mức 1× giữ nguyên.");
         Range("Giữ chuột phải", map.Fps.RightScale, .1, 3, .01, v => Apply(map.Fps with { RightScale = v }), "×");
+        Range("Chuyển ADS", map.Fps.AdsMs, 0, 250, 5, v => Apply(map.Fps with { AdsMs = (int)v }), " ms");
+        Explain("ADS thay đổi độ nhạy khi giữ hoặc nhả chuột phải. 0 ms đổi ngay. Thời gian chuyển không trì hoãn nút bắn.");
         Range("Giữ lớp 1", map.Fps.Layer1, .1, 3, .01, v => Apply(map.Fps with { Layer1 = v }), "×");
         Range("Giữ lớp 2", map.Fps.Layer2, .1, 3, .01, v => Apply(map.Fps with { Layer2 = v }), "×");
         if (map.Fps.Feel == MouseFeel.Custom)

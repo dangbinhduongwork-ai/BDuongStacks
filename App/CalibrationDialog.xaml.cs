@@ -33,7 +33,7 @@ public partial class CalibrationDialog : Window
             $"Lượt F1 vừa rồi có {turn.Counts:N0} đơn vị ngang. Chỉ dùng nếu đã quay đúng một vòng trong game." :
             "Đo bằng thước hoặc bấm F1 khi chiếu, rê ngang đủ một vòng rồi bấm F1 lần nữa. Giữ nguyên DPI.";
         ShowHealth(turn?.Health);
-        foreach (var field in new[] { Dpi, AxisX, AxisY, RightScale, Layer1, Layer2, Measured, Desired })
+        foreach (var field in new[] { Dpi, AxisX, AxisY, RightScale, AdsTime, Layer1, Layer2, Measured, Desired })
             field.TextChanged += (_, _) => { if (!updating) UpdatePreview(); };
         ResetClick(this, new());
     }
@@ -45,6 +45,8 @@ public partial class CalibrationDialog : Window
     {
         var dpi = Number(Dpi);
         if (dpi is not (>= 100 and <= 32000) || dpi != Math.Truncate(dpi)) return null;
+        double milliseconds = Number(AdsTime);
+        if (milliseconds is not (>= 0 and <= 250) || milliseconds != Math.Truncate(milliseconds)) return null;
         var aim = Balance.IsChecked == true ? original.Aim.Balanced() : original.Aim;
         var draft = original with
         {
@@ -52,6 +54,7 @@ public partial class CalibrationDialog : Window
             X = Number(AxisX),
             Y = Number(AxisY),
             Right = Number(RightScale),
+            AdsMs = (int)milliseconds,
             One = Number(Layer1),
             Two = Number(Layer2)
         };
@@ -63,6 +66,7 @@ public partial class CalibrationDialog : Window
         Balance.IsChecked = false;
         Put(Dpi, original.Aim.MouseDpi);
         Put(AxisX, original.X); Put(AxisY, original.Y);
+        Put(AdsTime, original.AdsMs);
         Put(RightScale, original.Right); Put(Layer1, original.One); Put(Layer2, original.Two);
         Measured.Clear(); Desired.Clear(); Both.IsChecked = true;
         updating = false;
@@ -118,7 +122,7 @@ public partial class CalibrationDialog : Window
         Fast.Style = !fast ? (Style)FindResource(typeof(Button)) : Glass.Style("Action");
         if (draft == null)
         {
-            Tip.Text = "DPI từ 100 tới 32.000. X/Y từ 0,1 tới 5. Hệ số giữ từ 0,1 tới 3.";
+            Tip.Text = "DPI từ 100 tới 32.000. X/Y từ 0,1 tới 5. Hệ số giữ từ 0,1 tới 3. ADS từ 0 tới 250 ms.";
             LineB.Points.Clear(); ValueB.Text = ""; Lifts.Text = "";
             return;
         }

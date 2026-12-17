@@ -397,6 +397,8 @@ internal sealed partial class ToolsPanel : Border
                 Flag("Giữ tâm khi ngược hướng", map.KeepPadCenter, on => map.KeepPadCenter = on);
             else Explain("Giữ A rồi nhấn D để đổi hướng. Nhả D sẽ trở về A mà không nhấc điểm chạm.");
             ChooseShortcut("Giữ để đi bộ", map.Fps.WalkKey, key => map.Fps = map.Fps with { WalkKey = key });
+            Range("Đổi hướng", map.Fps.SteeringMs, 0, 80, 5, v => { map.Fps = map.Fps with { SteeringMs = (int)v }; target.Change(); }, " ms");
+            Explain("0 ms đổi ngay. Khi giữ hướng, tăng thời gian để cần di chuyển mềm hơn. Thả hết phím sẽ nhấc ngay.");
             Range("Đi bộ / chạy", map.Fps.WalkScale * 100, 10, 100, 1, v => { map.Fps = map.Fps with { WalkScale = v / 100 }; target.Change(); }, "%");
             Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
         }
