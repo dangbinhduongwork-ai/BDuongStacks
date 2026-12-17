@@ -498,6 +498,9 @@ internal static class Program
             surface.ReleaseMouseCapture();
             if (surface.Playing || surface.Engine.NeedsPointer) throw new Exception("Fire retained after capture loss");
             Console.WriteLine("PASS · RMB fire with diagonal WASD, free and F1 camera, typing and capture loss");
+            var hud = children.OfType<CombatHud>().Single();
+            if (hud.IsHitTestVisible || hud.Count != 0) throw new Exception("HUD captured input or retained fingers");
+            rail.Actions[5].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             shots.Fps = shots.Fps.ForShooter();
             shots.PlaceTouch("Mouse1", .85, .84);
             surface.Load(Layout.Read(shots.Export()), false);
@@ -511,6 +514,8 @@ internal static class Program
                 overlay.RelativeMotion(-180, 20);
                 MouseEdge(MouseButton.Left, true);
                 if (surface.Engine.Count != 4) throw new Exception("Both triggers should share one finger");
+                hud.Refresh(surface, true);
+                if (hud.Count != 4) throw new Exception("HUD lost a shared or secondary contact");
                 Route(Key.D, false); Route(Key.A, true); Route(Key.A, false); Route(Key.D, true);
                 overlay.RelativeMotion(120, -80);
                 MouseEdge(MouseButton.Left, false);
@@ -526,6 +531,9 @@ internal static class Program
             MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
             MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
             if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
+            rail.Actions[5].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (hud.Count != 0) throw new Exception("HUD retained contacts after disabling");
+            Console.WriteLine("PASS · non-interactive combat HUD, four contacts and clean dismissal");
             Console.WriteLine("PASS · temporary RMB lock, shared shot, F1 promotion, Ctrl and capture loss");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();

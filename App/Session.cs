@@ -243,7 +243,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             if (value.Input != null && !value.Probing && overlay?.EditorVisible != true && value.Stats != null)
                 overlay?.MonitorRate(value.Input, value.Stats.Rendered, value.Temp);
             report(value);
-            overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
+            overlay?.Stats(value);
         }
         void Line(object sender, DataReceivedEventArgs e)
         {

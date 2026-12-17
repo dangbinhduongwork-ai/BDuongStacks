@@ -74,7 +74,7 @@ internal partial class Overlay
         Action WithFocus(Action run) => () => { run(); if (!ending) surface.Focus(); };
         return new(WithFocus(TogglePanel), WithFocus(ToggleTyping),
             WithFocus(() => { surface.Labels = !surface.Labels; surface.Redraw(); }),
-            WithFocus(NextProfile), WithFocus(Full));
+            WithFocus(NextProfile), WithFocus(Full), WithFocus(ToggleDetails));
     }
 
     internal void NextProfile()

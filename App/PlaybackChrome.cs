@@ -10,12 +10,12 @@ namespace BDuongStacks;
 // Only the button stack consumes input. No compositor blur or frame sampling on the video HWND.
 internal sealed class PlaybackToolbar : Viewbox
 {
-    readonly Button[] buttons = new Button[5];
+    readonly Button[] buttons = new Button[6];
     readonly StackPanel stack = new();
     internal IReadOnlyList<Button> Actions => buttons;
     internal WaterGroup Group { get; } = new();
 
-    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full)
+    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details)
     {
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Center;
@@ -41,6 +41,7 @@ internal sealed class PlaybackToolbar : Viewbox
             "Ẩn / hiện nhãn  ·  Ctrl + Shift + H", labels);
         Add(3, "M1 6L10 1L19 6L10 11Z M1 10L10 15L19 10 M1 14L10 19L19 14",
             "Đổi bộ phím  ·  Ctrl + Shift + Q", next);
+        Add(5, "M1 10H5L8 3L12 17L15 10H19", "Điểm chạm, FPS và độ trễ  ·  Ctrl + Shift + P", details);
         stack.Children.Add(new Border { Height = 1, Width = 24, Margin = new Thickness(0, 5, 0, 5), Background = Glass.Brush("Rim") });
         Add(4, "M8 2H2V8 M12 2H18V8 M2 12V18H8 M12 18H18V12", "Toàn màn hình  ·  F11", full);
         buttons[0].Foreground = Glass.Brush("Accent");
@@ -79,12 +80,12 @@ internal sealed class PlaybackToolbar : Viewbox
         stack.Children.Add(button);
     }
 
-    (bool typing, bool muted, bool full) state;
-    internal void Indicate(bool typing, bool muted, bool full)
+    (bool typing, bool muted, bool full, bool details) state;
+    internal void Indicate(bool typing, bool muted, bool full, bool details = false)
     {
-        if (state == (typing, muted, full)) return;
-        state = (typing, muted, full);
-        Mark(1, typing); Mark(2, muted); Mark(4, full);
+        if (state == (typing, muted, full, details)) return;
+        state = (typing, muted, full, details);
+        Mark(1, typing); Mark(2, muted); Mark(4, full); Mark(5, details);
     }
     void Mark(int index, bool selected)
     {

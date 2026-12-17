@@ -38,6 +38,16 @@ internal partial class Overlay : Window
     readonly Surface surface = new();
     readonly DispatcherTimer tracker = new() { Interval = TimeSpan.FromMilliseconds(33) };
     readonly PlaybackBadge badge = new();
+    readonly CombatHud hud = new();
+    bool detailed;
+    string detail = "";
+    void ToggleDetails()
+    {
+        detailed = !detailed;
+        if (detailed) hidden = false;
+        else hud.Refresh(surface, false);
+        until = DateTime.MinValue;
+    }
     readonly Grid host = new();
     readonly Phone phone;
     readonly TouchLink link;
@@ -132,7 +142,7 @@ internal partial class Overlay : Window
         Background = Brushes.Transparent;
         Width = 10; Height = 10;
         Title = "BDuongStacks • Điều khiển";
-        host.Children.Add(surface); host.Children.Add(badge); rail = CreateToolbar(); host.Children.Add(rail);
+        host.Children.Add(surface); host.Children.Add(hud); host.Children.Add(badge); rail = CreateToolbar(); host.Children.Add(rail);
         Content = host;
         this.player = player;
         owner = player?.Handle ?? target;
@@ -166,7 +176,7 @@ internal partial class Overlay : Window
             if (batchLength == batch.Length) SendBatch();
             batch[batchLength++] = c;
         };
-        Deactivated += (_, _) => { EndResponse(); surface.Release(); };
+        Deactivated += (_, _) => { EndResponse(); surface.Release(); hud.Refresh(surface, false); };
         Activated += (_, _) => surface.Focus();
         PreviewKeyDown += Shortcut;
         if (player != null) player.LayoutReady += Follow;
@@ -212,18 +222,24 @@ internal partial class Overlay : Window
         wasActive = reclaim;
         if (surface.Locked && fg != handle) surface.Release();
         if (ending) return;
-        rail.Indicate(surface.Typing, !surface.Labels, fullscreen);
+        bool showDetails = detailed && !hidden && !surface.Editing && !surface.Typing && fg == handle && response == null;
+        if (showDetails || hud.Count > 0) hud.Refresh(surface, showDetails);
+        rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !hidden);
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden ? "" : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
+            hidden ? "" : showDetails && detail != "" ? detail : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
     }
 
     internal bool Busy => surface.Playing || response != null;
     internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
-    public void Stats(string value) => metrics = value;
+    public void Stats(Live value)
+    {
+        metrics = $"{value.Stats?.Rendered.ToString() ?? "–"} FPS   •   {value.Size}   •   {value.Plan.Mbps} Mbps";
+        detail = detailed && !hidden ? CombatHud.Summary(value) : "";
+    }
     void Notify(string value) { message = value; until = DateTime.UtcNow.AddSeconds(4); }
     string TypingShortcut => surface.Map.SwitchKey switch
     {
@@ -243,6 +259,11 @@ internal partial class Overlay : Window
     }
     void Shortcut(object sender, KeyEventArgs e)
     {
+        if (!surface.Editing && !surface.Typing && e.Key == Key.P && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            if (!e.IsRepeat) ToggleDetails();
+            e.Handled = true; return;
+        }
         if (e.Key == Key.L && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
         {
             if (!e.IsRepeat) ToggleResponse();
