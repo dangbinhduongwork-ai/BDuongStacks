@@ -1,4 +1,9 @@
-# Bàn giao v0.21.0 · 17/12/2026
+# Bàn giao v0.21.1 · 17/12/2026
+
+- Đã tách engine, thêm kiểm tra trước khi ghi, bỏ qua tệp giống nhau, thay từng tệp bằng đổi tên và phục hồi nếu Setup gặp lỗi. Build Release --warnaserror, 739 kiểm tra và smoke WPF đạt. scripts/test-installer.ps1 đã chạy trên bộ nhỏ và bản publish tự chứa 416 tệp. Đã tái hiện chính xác DeleteFile code 5 với DLL USB x86 được nạp. Nâng cấp vẫn thành công, tiến trình giữ DLL vẫn chạy. Cài lại giữ 416 tệp, sửa một tệp hỏng giữ 415. Ép lỗi sau ghi khôi phục hai tệp gốc, xóa phần vừa thêm. Đã thử gỡ cài đặt riêng, giữ dữ liệu ngoài danh sách. scripts/package.ps1 lặp lại bài kiểm tra trên payload phát hành.
+- Chưa thử trên máy ACER trong ảnh. Chưa kiểm chứng khi mất điện hoặc bị ngắt cưỡng bức. Nếu vẫn lỗi, đối chiếu đúng phiên bản Setup, đường dẫn tệp bị chặn và quyền ghi. Bước sau là theo dõi nâng cấp qua nhiều phiên bản engine và đánh giá dọn tệp cũ sau khi chủ sở hữu đã nhả khóa.
+
+## Lịch sử v0.21.0
 
 - Đã xác minh chữ ký và SHA-256 của cả Setup và ZIP tải lại từ v0.19.2, v0.20.0 và v0.20.1. Với v0.21.0 đã chạy dotnet format whitespace, dotnet build -c Release --warnaserror, Tests 739 kiểm tra, --cfg và smoke WPF. Mouse5 nhả đủ ba điểm trên bản sao. Các script nhập vào giữ trạng thái không chạy. Hai kiểm tra bổ sung chặn hạ chất lượng từ các mẫu cách nhau trên 5 giây.
 - Chưa có kết quả Android thật. Tự đo USB, so hiệu ứng và đo chuyên sâu đã bật trên máy phát triển. Bước tiếp theo là giữ cùng cảnh chuyển động khi cắm máy, đối chiếu trần, codec, p10, mất khung, nhiệt, kết quả CPU/GPU và thử F1 ở từng nhịp chuột. Xem docs/DEVICE-TEST.md. Không dùng số liệu từ fixture làm kết quả thiết bị.

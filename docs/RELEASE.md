@@ -12,3 +12,9 @@
 - Công khai Core/UpdateTrust.pem, nhúng dưới tên BDuong.UpdateTrust.pem. Ký nguyên byte SHA256SUMS.txt bằng ECDSA P-256, SHA-256 và chữ ký P1363 64 byte. Khóa này dùng cho updater riêng. Bộ cài chưa có Authenticode.
 - Khóa riêng BDuongStacks.Release.v1 ở Microsoft Software Key Storage Provider của tài khoản Windows phát hành, không cho xuất. Không ghi khóa vào repo, gói cài hay log. Build và kiểm thử offline không cần khóa riêng. Không tạo khóa thay thế tự động.
 - Giữ tài khoản và máy ký. Khi đổi khóa, cần phát hành bản chuyển tiếp có khóa công khai mới, ký bản chuyển tiếp bằng khóa cũ và lên kế hoạch cho người dùng bỏ qua bản đó. Nếu mất khóa, người dùng phải kiểm tra và cài thủ công bản tin cậy mới.
+
+## Kiểm tra nâng cấp từ v0.21.1
+
+Package chạy scripts/test-installer.ps1 trên đúng nội dung phát hành. Bài thử dùng AppId riêng, đường dẫn có dấu, không tạo shortcut hay khóa gỡ cài đặt, không khởi chạy ADB. Chỉ bản biên dịch với SandboxTest hỗ trợ ép lỗi. Khi cần chạy lại, dùng `pwsh -File scripts/test-installer.ps1 -Payload "<thư mục publish>" -Smoke`. Truyền thư mục chứa BDuongStacks.exe và engine. Phải thấy kiểm tra tệp bận, khôi phục, lỗi 5, DLL trùng, sửa tệp, smoke và gỡ đều đạt.
+
+Sau nâng cấp tại chỗ, xác minh tệp thực thi và mọi tệp thuộc ZIP trùng với bản cài, kiểm tra phiên bản ứng dụng, đường dẫn engine mới, hash các tệp engine cũ và tùy chọn người dùng. Không coi việc engine cũ còn tồn tại là lỗi. Không dừng ADB chung để kiểm thử.

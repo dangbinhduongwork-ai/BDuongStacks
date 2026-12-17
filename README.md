@@ -6,6 +6,14 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.21.1 · Cập nhật khi ADB đang chạy
+
+- Khắc phục lỗi **DeleteFile failed, code 5** khi nâng cấp lúc ADB còn giữ `engine\AdbWinUsbApi.dll`. Setup đặt engine mới trong thư mục riêng. Bản cũ vẫn dùng được thư viện đang mở. Không cần dừng ADB dùng chung.
+- Setup kiểm tra SHA-256, bỏ qua tệp trùng và sao lưu tệp sắp thay. Nếu tệp cần thay đang bị khóa hoặc không có quyền ghi, Setup dừng và cho biết đường dẫn để bạn xử lý.
+- Khi cài đặt gặp lỗi trước khi hoàn tất, Setup tự khôi phục các tệp vừa thay. Thanh tiến trình hiển thị các bước kiểm tra, sao lưu, cài đặt và xác minh.
+
+Nếu đang gặp hộp thoại lỗi của **Setup cũ**, chọn **Cancel installation**, đóng BDuongStacks rồi chạy **Setup v0.21.1** trực tiếp. Không chọn Skip, không xóa thư mục engine và không cần gỡ bản cũ. Người dùng ZIP giải nén toàn bộ vào thư mục mới.
+
 ## v0.21.0 · Esports và độ đều khung hình
 
 - Trong **Hình và tiếng**, chọn **Esports** để thử cạnh dài tối đa 1280 px, 12–18 Mbps, đệm hình 0 ms và giảm chuyển động giao diện. Khi chơi FPS với trần và kích thước Auto, ứng dụng có thể hạ xuống 960 px trước khi hạ trần. Nhiệt độ cao vẫn được ưu tiên xử lý. Các lựa chọn FPS, kích thước và bitrate thủ công giữ nguyên ưu tiên.
