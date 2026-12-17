@@ -1,4 +1,12 @@
-# Bàn giao v0.25.1 · 17/12/2026
+# Bàn giao v0.26.0 · 17/12/2026
+
+- Auto FPS với chế độ game và kích thước tự động ưu tiên hạ cạnh dài 1600 → 1280 → 960 trước khi giảm trần 120 hoặc 90 FPS trên màn hình đủ lớn. Chỉ áp dụng khi có dấu hiệu quá tải kéo dài.
+- Chờ 3 giây sau khi nhả điều khiển trước khi cân nhắc mở lại video. Nhiệt độ cao vẫn được ưu tiên xử lý.
+- Khi đo USB chuyên sâu cho cùng game, Auto FPS chỉ tự giảm chuyển động cho phiên chơi nếu ba lượt so sánh đều cho thấy thiệt hại ở cả hai cặp và p10. Giữ nguyên tùy chọn giao diện đã lưu.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 1038 kiểm tra. Chưa có phép đo Android thật. Tiếp theo hiển thị các điểm chạm và độ trễ ngay trong lúc chơi.
+
+## Lịch sử v0.25.1
 
 - Trong **Theo dõi** và CSV, xem riêng độ trễ cần, bắn chuột phải, nhả nút, và ba nhóm khi vừa chạy vừa bắn vừa lia. Các nhóm chỉ nhận mẫu khi có gói thật đi tới bộ ghi. Mốc cuối là lúc ghi socket xong trên PC.
 - Lệnh nhả kết thúc lượt ghi như lệnh nhấn, kể cả khi cần vẫn di chuyển. Giữ thứ tự lia trước bắn. Giảm việc tính lại hồ sơ khi khóa tạm liên tiếp.

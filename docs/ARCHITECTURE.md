@@ -284,3 +284,7 @@ FireLock thuộc FpsControls. Surface chỉ bật khóa tạm cho điểm Fire �
 ## v0.25.1 · Độ trễ khi vừa chạy vừa bắn
 
 InputContext đánh dấu trạng thái phối hợp ngay trước hoặc sau cạnh tạo gói. MovingShot chỉ đánh dấu phần lia trong lúc cả cần, Fire chuột phải và Look đang hoạt động. TouchLink ghép theo FIFO, giữ mốc Raw và mốc phối hợp cũ nhất riêng. Histogram của cả phiên tính p99 từ 100 mẫu và không lưu đường đi hay phím. Đọc thống kê phiên ngoài InputGate.
+
+## v0.26.0 · Giữ nhịp hình trong giao tranh
+
+MonitorPolicy nhận thời gian phiên để tránh mở lại video giữa hai loạt bắn. Mỗi mẫu vẫn cần lý do mới. Với SmartFps, phát hiện tải PC khi có bỏ khung kể cả khi kính đang hoạt động. PerformanceStudy.MotionCost yêu cầu ba lượt ABBA có cùng RunId, cấu hình, giải mã, nhiệt độ hợp lệ, nhịp nguồn tương đương và ADB ổn định. Chỉ lưu kết luận theo điện thoại và ứng dụng. PlaybackTrial giới hạn báo cáo trong 30 ngày và thử một thay đổi trong một phiên.
