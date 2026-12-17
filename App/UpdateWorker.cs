@@ -147,6 +147,26 @@ internal static class UpdateWorker
         if (!Directory.EnumerateFileSystemEntries(cache).Any()) Directory.Delete(cache);
     }
 
+    internal static void RefreshInstalledVersion()
+    {
+        // Only the existing per-user Inno entry belonging to this exact installation.
+        // Portable copies must never change the installed application's metadata.
+        const string uninstall = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{4E755BB2-93E1-45F6-B66A-F4155CF6E1A9}_is1";
+        try
+        {
+            using var entry = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(uninstall, writable: true);
+            if (entry?.GetValue("InstallLocation") is not string location ||
+                !string.Equals(Path.TrimEndingDirectorySeparator(location), Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory),
+                    StringComparison.OrdinalIgnoreCase) || !File.Exists(Path.Combine(location, "unins000.exe")) ||
+                entry.GetValue("DisplayVersion") is not string old || !Version.TryParse(old, out var previous) || previous >= Current) return;
+            string version = Current.ToString(3);
+            if (entry.GetValue("DisplayName") is string name && name == "BDuongStacks version " + old)
+                entry.SetValue("DisplayName", "BDuongStacks version " + version);
+            entry.SetValue("DisplayVersion", version);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { }
+    }
+
     internal static void Cleanup(string root, Guid id)
     {
         try

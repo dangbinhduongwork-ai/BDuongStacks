@@ -59,6 +59,7 @@ public partial class MainWindow
 
     internal void UpdateResult(string result)
     {
+        if (result == "ok") UpdateWorker.RefreshInstalledVersion();
         string text = result switch
         {
             "ok" => $"Đã cập nhật lên v{UpdateWorker.Current.ToString(3)}.",
@@ -90,10 +91,22 @@ public partial class MainWindow
             token.ThrowIfCancellationRequested();
             var client = new UpdateClient(web);
             Note($"Đang kiểm tra bản mới trên GitHub · v{current.ToString(3)}");
-            var release = await client.Check(current, token);
+            // A prepared patch remains usable in this session even when the
+            // network drops. Reauthenticate the local manifest before offering it.
+            var release = prepared && offered != null ? offered : await client.Check(current, token);
             token.ThrowIfCancellationRequested();
             if (release == null) { prepared = false; offered = null; currentVersion = true; Note($"Bạn đang dùng bản mới nhất · v{current.ToString(3)}"); return; }
-            var bundle = await client.Select(release, current, token);
+            UpdateBundle bundle;
+            if (prepared && release == offered)
+            {
+                try { bundle = UpdateBundle.Load(UpdateWorker.Cache(release), release, current); }
+                catch (Exception failure) when (failure is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    prepared = false;
+                    bundle = await client.Select(release, current, token);
+                }
+            }
+            else bundle = await client.Select(release, current, token);
             token.ThrowIfCancellationRequested();
             lifetime.CancelAfter(Timeout.InfiniteTimeSpan);
             prepared &= offered?.Version == release.Version;
