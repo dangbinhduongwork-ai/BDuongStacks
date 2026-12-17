@@ -8,14 +8,31 @@
 4. Trong **Theo dõi**, chọn tự đo USB, đo chuyên sâu và so hiệu ứng nếu muốn so sánh thanh công cụ. Mở game trước khi cắm. Nếu đã cắm, bấm đo thủ công. Giữ cùng cảnh chuyển động, không che cửa sổ. Giai đoạn này chỉ đọc, không điều khiển nhân vật.
 5. Đợi kết quả, bấm **Bắt đầu chiếu**. Mở F2, gắn bộ phím cho game và lưu. F1 khóa hoặc nhả chuột. F4 chuyển sang gõ chữ nếu chưa gán phím này cho chức năng khác.
 
+## Thiết lập nhanh và bài tập sáu bước
+
+Trong **Hình và tiếng**, chọn **Tối ưu FPS + chuột phải**. Ứng dụng tạo hoặc chọn lại một bản FPS riêng, bật điều khiển đa chạm, lịch sử và Auto FPS. FPS, cạnh dài và bitrate về Auto, đệm về 0 ms. Cấu hình giữ nguyên DPI, độ nhạy, codec, lựa chọn giải mã và trần thiết bị đã học. Các liên kết game cũ vẫn dùng bộ đã gắn. Để dùng bản FPS cho riêng game, vào F2 khi đang chiếu, chọn bộ FPS rồi bấm **Gắn với ứng dụng** và **Lưu**.
+
+Nếu CFG có vị trí bắn liên kết Pan và một điểm chạm phải riêng, bản FPS giữ điểm chuột phải cũ ở trạng thái tắt để có thể gán lại. Cử chỉ riêng hoặc nhóm xung đột cần xử lý trong trình sửa. Bấm **Gán lại** trước khi dùng con lăn để đổi phím của một điểm có sẵn.
+
+Thử trong khu luyện tập của game, không cần khóa F1 trước. Bấm **Ctrl + Shift + G** để tập hoặc dừng. Các thao tác vẫn đi vào game. Ứng dụng chỉ quan sát trạng thái trong cửa sổ chiếu và không tự thực hiện động tác.
+
+1. Giữ W + D.
+2. Giữ thêm chuột phải.
+3. Lia tâm bằng chuột.
+4. Giữ W và chuột phải, đổi D sang A, tiếp tục lia.
+5. Nhả chuột phải trước khi nhả phím hướng.
+6. Nhả các phím còn lại. Kết quả đạt xác nhận thứ tự và vòng đời điểm chạm ở PC. Đối chiếu phản ứng nhân vật trên điện thoại.
+
+**Ctrl + Shift + P** bật hoặc tắt bảng điểm chạm. Cần màu xanh, bắn màu cam và lia màu vàng. Chỉ số FPS lấy từ cửa sổ chiếu. p10 tính theo các mẫu mỗi giây. p95/p99 đầu vào kết thúc khi ghi socket. Dòng Cùng lúc chỉ tính các thao tác trong lúc chạy, giữ bắn phải và lia. Dấu – nghĩa là chưa đủ mẫu. ADB là thời gian khứ hồi riêng. Đo từ nhấn đến đổi hình cần bài đo Ctrl + Shift + L hoặc thiết bị đo độc lập.
+
 ## Giữ chuột phải để bắn và lia
 
 1. Chọn chế độ điều khiển bằng bộ phím BDuongStacks. Mở **Bộ phím** hoặc nhấn **Ctrl + Shift + A** trong lúc chiếu. Muốn giữ bố cục cũ, dùng **••• → Nhân bản** ở trang Bộ phím trước.
 2. Kéo **Nút bắn** vào đúng nút bắn trong game. Nếu CFG có điểm bắn liên kết với Pan, bấm thẻ một lần để lấy tọa độ đó. Thao tác này dùng lại điểm giữ chuột phải ở lớp gốc. Ctrl + Z hoàn tác. Nếu đang có một nhóm RMB, mở chi tiết điểm cần giữ trong nhóm rồi bật **Nút bắn · giữ và lia**. Chỉ dùng điểm giữ ngay, không hẹn giờ. Kiểm tra các lớp phím nếu dùng phím bổ trợ.
-3. **Lưu**. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Chưa khóa F1 thì khoảng rê tùy hành trình con trỏ. Nhả sẽ nhấc cả điểm bắn và điểm vuốt tạm thời. Khi đã khóa F1, rê chuột liên tục để xoay, kể cả sau khi thả nút bắn. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải.
+3. **Lưu**. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Bật **Khóa chuột khi giữ bắn** để dùng chuột tương đối khi giữ chuột phải. Nếu tắt tùy chọn và chưa khóa F1, khoảng rê tùy hành trình con trỏ. Nhả sẽ nhấc cả điểm bắn và điểm vuốt tạm thời. Khi đã khóa F1, rê chuột liên tục để xoay, kể cả sau khi thả nút bắn. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải.
 4. Có thể giữ W + D để đi chéo trong lúc bắn và lia. Ba thao tác cần ba tiếp điểm đồng thời. Game phải cho phép phối hợp nhiều ngón. Nếu game có cần nổi, đặt F1 và cần ở hai nửa màn hình khác nhau. Trong **Ngắm & lia**, kiểm tra khung xanh và dùng **Vẽ vùng lia** để tránh các nút khác. Khi vùng bị che hết, hãy vẽ lại. Khi thả chuột bằng Ctrl, bấm lại F1 hoặc thả Ctrl để tiếp tục theo chế độ đang dùng.
 
-Xuất JSON để giữ tùy chọn Nút bắn. Định dạng CFG cơ bản bỏ qua điểm này. Nếu đã dùng chuột trái tại cùng vị trí bắn, tránh giữ cả hai nút chuột trên cùng một nút game.
+Xuất JSON để giữ tùy chọn Nút bắn. Định dạng CFG cơ bản bỏ qua điểm này. Nếu điểm giữ chuột trái trùng chính xác điểm bắn phải, hai nút chia sẻ một tiếp điểm đến khi nhả nút cuối. Các điểm hẹn giờ và cử chỉ vẫn độc lập.
 
 ## Chỉnh chuột và hướng
 
