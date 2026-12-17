@@ -71,6 +71,36 @@ public static class UpdateFiles
         return true;
     }
 
+    public sealed class RecoveryException(Exception cause) : IOException("Một số tệp chưa khôi phục được. Đã giữ lại bản sao.", cause);
+
+    static bool Restore(Change change)
+    {
+        // A scanner may briefly hold a replaced DLL. Continue restoring other
+        // files if one cannot be recovered. Preserve every backup on failure.
+        for (int attempt = 0; attempt < 6; attempt++)
+        {
+            try
+            {
+                if (change.Old == null)
+                {
+                    if (!File.Exists(change.Live)) return true;
+                    if (Hash(change.Live) != change.New) return false;
+                    File.Delete(change.Live);
+                    return true;
+                }
+                if (File.Exists(change.Live) && Hash(change.Live) == change.Old) return true;
+                if (Hash(change.Backup) != change.Old) return false;
+                string temp = change.Backup + ".restore";
+                File.Copy(change.Backup, temp, true);
+                File.Move(temp, change.Live, true);
+                if (Hash(change.Live) == change.Old) return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            if (attempt < 5) Thread.Sleep(60 << attempt);
+        }
+        return false;
+    }
+
     public static int Apply(UpdateBundle bundle, string cache, string root, string work, Func<bool> healthy)
     {
         byte[] data = UpdateBundle.Limited(Path.Combine(cache, bundle.Release.Inventory), 1024 * 1024);
@@ -149,14 +179,11 @@ public static class UpdateFiles
             if (!healthy()) throw new IOException("Bản mới không khởi động được.");
             return written;
         }
-        catch
+        catch (Exception failure)
         {
-            for (int i = written - 1; i >= 0; i--)
-            {
-                var change = plan[i];
-                if (change.Old == null) File.Delete(change.Live);
-                else File.Move(change.Backup, change.Live, true);
-            }
+            bool restored = true;
+            for (int i = written - 1; i >= 0; i--) restored &= Restore(plan[i]);
+            if (!restored) throw new RecoveryException(failure);
             throw;
         }
     }

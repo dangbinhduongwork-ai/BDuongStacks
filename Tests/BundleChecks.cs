@@ -83,6 +83,33 @@ static class BundleChecks
             using (File.Open(dll, FileMode.Open, FileAccess.Read, FileShare.Read)) Rejected(() => Apply(true));
             Rejected(() => Apply(false));
             check(File.ReadAllText(dll) == "previous", "startup failure rolls DLL back");
+            Task? release = null;
+            Rejected(() => UpdateFiles.Apply(bundle, cache, root, work.CreateSubdirectory("retry").FullName, () =>
+            {
+                var locked = File.Open(dll, FileMode.Open, FileAccess.Read, FileShare.Read);
+                release = Task.Run(async () => { await Task.Delay(140); locked.Dispose(); });
+                return false;
+            }));
+            release!.GetAwaiter().GetResult();
+            check(File.ReadAllText(dll) == "previous", "retry interrupted rollback after transient file lock");
+            string broken = work.CreateSubdirectory("incomplete").FullName;
+            try
+            {
+                UpdateFiles.Apply(bundle, cache, root, broken, () =>
+                {
+                    string corrupt = Directory.GetFiles(broken, "*.bak").Single(path => File.ReadAllText(path) == "previous");
+                    File.WriteAllText(corrupt, "damage");
+                    return false;
+                });
+                throw new Exception("accepted incomplete recovery");
+            }
+            catch (UpdateFiles.RecoveryException)
+            {
+                check(File.ReadAllText(dll) == "next" && File.ReadAllText(exe) == "old" &&
+                    Directory.GetFiles(broken, "*.bak").Length >= 3 && File.Exists(FileAt("obsolete")),
+                    "never install a corrupt backup or discard surviving copies");
+                File.WriteAllText(dll,"previous");
+            }
             using (File.Open(keep, FileMode.Open, FileAccess.Read, FileShare.Read))
                 check(Apply(true) == 4 && File.ReadAllText(exe) == "new" && File.ReadAllText(dll) == "next" &&
                     File.ReadAllText(FileAt("docs/guide.md")) == "help" && !File.Exists(FileAt("obsolete")) &&
