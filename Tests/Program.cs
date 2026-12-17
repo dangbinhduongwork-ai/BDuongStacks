@@ -1492,4 +1492,5 @@ FocusChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);
 FpsVideoChecks.Run(Check, phone, comparison);
+AdviceChecks.Run(Check);
 Console.WriteLine($"PASS · {checks} assertions");
