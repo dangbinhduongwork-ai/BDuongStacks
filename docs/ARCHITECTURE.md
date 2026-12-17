@@ -304,3 +304,7 @@ UpdateBundle chọn tên gói từ hai phiên bản và kiểm tra chữ ký ECD
 ## v0.28.0 · Tải trực tiếp các tệp thay đổi
 
 scripts/build-deltas.ps1 so sánh danh mục đích với các danh mục cũ được ký gián tiếp qua SHA256SUMS.txt. Tên gói ghép phiên bản đích và phiên bản đã cài. Gói không chứa lệnh hoặc URL thực thi. UpdateFiles.MatchesBase kiểm tra phần giữ nguyên trước khi đóng cửa sổ. Cả worker và trình tải đều xác minh gói. Tests/UpgradeReplay.cs thử cập nhật trên bản sao rồi đối chiếu với toàn bộ ZIP đích.
+
+## v0.28.1 · Khôi phục bản cũ khi cập nhật gặp lỗi
+
+UpdateFiles sao lưu tệp thay đổi, thay EXE cuối cùng, hoàn tác theo thứ tự ngược và kiểm tra SHA-256 từng tệp đã phục hồi. Nếu khôi phục thiếu, RecoveryException giữ thư mục làm việc để sửa. Worker chờ tiến trình thử riêng và tín hiệu cửa sổ chính bằng tên riêng theo lượt. Cửa sổ chưa cho tương tác trước khi xác nhận. Không dừng tiến trình ADB. Chỉ dọn gói tải đã dùng sau thành công.

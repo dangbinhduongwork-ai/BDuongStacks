@@ -1,4 +1,12 @@
-# Bàn giao v0.28.0 · 17/12/2026
+# Bàn giao v0.28.1 · 17/12/2026
+
+- Kiểm tra mã băm khi khôi phục và thử lại nếu Windows tạm giữ tệp. Nếu một bản sao hỏng, tiếp tục phục hồi các tệp khác và giữ thư mục sao lưu.
+- Từ bản này, khi nâng cấp lần tiếp theo, trình cập nhật chờ cả lần mở thử và xác nhận cửa sổ chính đã sẵn sàng trước khi hoàn tất.
+- Hỗ trợ gói trực tiếp từ v0.27.1 và v0.28.0. Dừng chiếu và đo trước khi áp dụng.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và Tests, 1168 kiểm tra. Đã thử lỗi mở bản mới, tệp khóa tạm thời trong lúc hoàn tác, bản sao hỏng và bảo toàn các bản sao khác. Không bảo đảm tự khôi phục sau mất điện hoặc lỗi ổ đĩa. Tiếp theo kiểm tra định kỳ, thông báo và tải trước khi rảnh.
+
+## Lịch sử v0.28.0
 
 - Từ v0.27.1, bấm biểu tượng cập nhật để nhận gói chênh lệch. Ứng dụng tiếp tục tải khi mạng gián đoạn và tái sử dụng tệp đã xác minh.
 - Mỗi phiên bản gốc được hỗ trợ có ZIP riêng. Tệp không thay đổi được giữ nguyên, bao gồm các thư viện Android. Chỉ xóa tệp ngừng phân phối nếu nó vẫn khớp bản cũ.

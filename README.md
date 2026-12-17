@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.28.1 · Khôi phục bản cũ khi cập nhật gặp lỗi
+
+- Kiểm tra mã băm khi khôi phục và thử lại nếu Windows tạm giữ tệp. Nếu một bản sao hỏng, tiếp tục phục hồi các tệp khác và giữ thư mục sao lưu.
+- Từ bản này, khi nâng cấp lần tiếp theo, trình cập nhật chờ cả lần mở thử và xác nhận cửa sổ chính đã sẵn sàng trước khi hoàn tất.
+- Hỗ trợ gói trực tiếp từ v0.27.1 và v0.28.0. Dừng chiếu và đo trước khi áp dụng.
+
 ## v0.28.0 · Tải trực tiếp các tệp thay đổi
 
 - Từ v0.27.1, bấm biểu tượng cập nhật để nhận gói chênh lệch. Ứng dụng tiếp tục tải khi mạng gián đoạn và tái sử dụng tệp đã xác minh.
