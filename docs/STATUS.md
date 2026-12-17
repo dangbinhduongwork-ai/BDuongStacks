@@ -1,4 +1,12 @@
-# Bàn giao v0.26.0 · 17/12/2026
+# Bàn giao v0.26.1 · 17/12/2026
+
+- Bấm biểu tượng nhịp trên thanh công cụ hoặc Ctrl + Shift + P để xem vòng CẦN, BẮN, LIA. Hai phím cùng giữ một điểm bắn chỉ hiện một vòng. Tắt bằng chính nút đó.
+- Xem FPS chiếu, trần, p10 theo giây, tỷ lệ bỏ khung và nhiệt độ khi có dữ liệu. Có dòng riêng cho lúc vừa chạy vừa bắn vừa lia.
+- p95/p99 đo từ lúc PC nhận thao tác đến khi ghi socket xong. Khứ hồi ADB là phép đo riêng. Dấu – là thiếu mẫu. Chỉ báo không nhận chuột và mặc định tắt.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests và Tests --cfg với tệp người dùng. Đạt 1054 kiểm tra, 60 lượt lia trên bản sao và ba điểm cho Mouse5. Chưa đo mức tiêu thụ HUD trên Android thật. Tiếp theo thêm bài tập chủ động cho người chơi và nút cấu hình FPS.
+
+## Lịch sử v0.26.0
 
 - Auto FPS với chế độ game và kích thước tự động ưu tiên hạ cạnh dài 1600 → 1280 → 960 trước khi giảm trần 120 hoặc 90 FPS trên màn hình đủ lớn. Chỉ áp dụng khi có dấu hiệu quá tải kéo dài.
 - Chờ 3 giây sau khi nhả điều khiển trước khi cân nhắc mở lại video. Nhiệt độ cao vẫn được ưu tiên xử lý.

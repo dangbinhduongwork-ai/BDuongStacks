@@ -288,3 +288,7 @@ InputContext đánh dấu trạng thái phối hợp ngay trước hoặc sau c�
 ## v0.26.0 · Giữ nhịp hình trong giao tranh
 
 MonitorPolicy nhận thời gian phiên để tránh mở lại video giữa hai loạt bắn. Mỗi mẫu vẫn cần lý do mới. Với SmartFps, phát hiện tải PC khi có bỏ khung kể cả khi kính đang hoạt động. PerformanceStudy.MotionCost yêu cầu ba lượt ABBA có cùng RunId, cấu hình, giải mã, nhiệt độ hợp lệ, nhịp nguồn tương đương và ADB ổn định. Chỉ lưu kết luận theo điện thoại và ứng dụng. PlaybackTrial giới hạn báo cáo trong 30 ngày và thử một thay đổi trong một phiên.
+
+## v0.26.1 · Điểm chạm và độ trễ khi giao tranh
+
+FingerView chụp tối đa 10 điểm từ TouchEngine khi giữ InputGate. CombatHud lấy mẫu theo Follow khoảng 33 ms, dùng bộ đệm cố định, vẽ lại khi có thay đổi và không chặn chuột. Khi tắt không sao chép tọa độ. WPF đo riêng với video, không lấy ảnh game. Live dùng lại số liệu cùng phiên của bảng Theo dõi, tách mẫu theo thao tác và giao tranh.
