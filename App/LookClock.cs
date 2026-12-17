@@ -28,17 +28,30 @@ internal sealed class LookClock : IDisposable
     readonly Func<bool>? hasWork;
     readonly FrameCadence cadence;
     readonly Dispatcher dispatcher;
+    // Timer callbacks can consume camera work without invoking WPF. This lock is
+    // also taken by the UI before committing a button, changing the map or releasing.
+    readonly System.Threading.Lock? directGate;
+    long dueAt;
     readonly Action flush;
     bool scheduled, disposed;
     long posted;
     internal Action<double>? OnDispatch { get; init; }
     void Post()
     {
+        if (directGate != null)
+        {
+            lock (directGate)
+            {
+                if (!disposed && scheduled) Flush();
+            }
+            return;
+        }
         Volatile.Write(ref posted, Stopwatch.GetTimestamp());
         dispatcher.BeginInvoke(DispatcherPriority.Input, flush);
     }
-    public LookClock(int rate, Dispatcher ui, Action tick, Func<bool>? hasWork = null)
+    public LookClock(int rate, Dispatcher ui, Action tick, Func<bool>? hasWork = null, System.Threading.Lock? direct = null)
     {
+        directGate = direct;
         this.tick = tick;
         this.hasWork = hasWork;
         dispatcher = ui;
@@ -53,8 +66,10 @@ internal sealed class LookClock : IDisposable
     {
         if (scheduled) return true;
         if (registration == null || disposed) return false;
-        var remaining = cadence.Delay(Stopwatch.GetTimestamp());
-        if (remaining == 0)
+        long now = Stopwatch.GetTimestamp();
+        var remaining = cadence.Delay(now);
+        dueAt = now + remaining;
+        if (remaining == 0 && directGate == null)
         {
             scheduled = true;
             Post();
@@ -71,7 +86,7 @@ internal sealed class LookClock : IDisposable
         // A button edge can consume all queued movement before this wake-up.
         if (hasWork?.Invoke() == false) return;
         long now = Stopwatch.GetTimestamp();
-        OnDispatch?.Invoke(Stopwatch.GetElapsedTime(Volatile.Read(ref posted), now).TotalMilliseconds);
+        OnDispatch?.Invoke(Math.Max(0, Stopwatch.GetElapsedTime(directGate == null ? Volatile.Read(ref posted) : dueAt, now).TotalMilliseconds));
         cadence.OnTick(now);
         tick();
     }

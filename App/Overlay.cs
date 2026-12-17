@@ -50,6 +50,10 @@ internal partial class Overlay : Window
     internal void ClearTurn() { turn = null; surface.LastTurn = null; }
     void ToggleMeasuredLook()
     {
+        lock (surface.InputGate) ToggleFocused();
+    }
+    void ToggleFocused()
+    {
         if (surface.Locked && !surface.Suspended && HasInputFocus && turn != null && setup != null)
         {
             // On manual unlock only, account for unapplied movement before lifting.
@@ -79,7 +83,8 @@ internal partial class Overlay : Window
     bool batching, clipped;
     int width, height, style;
     RectI original, last;
-    bool fullscreen, hidden, ending, wasActive;
+    bool fullscreen, hidden, wasActive;
+    volatile bool ending;
     DateTime until;
     string message = "", metrics = "";
     public event Action? RequestStop;
@@ -235,7 +240,7 @@ internal partial class Overlay : Window
             case Key.F11: Full(); break;
             case Key.Escape:
                 if (surface.Editing) { if (!surface.CancelPlacement()) ClosePanel(false); }
-                else if (surface.Engine.StopMacros()) Notify("Đã dừng macro.");
+                else if (surface.CancelMacros()) Notify("Đã dừng macro.");
                 else if (surface.Typing) ToggleTyping();
                 else if (surface.Locked || surface.Suspended) surface.Release();
                 else if (fullscreen) Full();
@@ -286,7 +291,9 @@ internal partial class Overlay : Window
                 modified = surface.Engine.ModifiedLook;
                 clippedAtLock = surface.Engine.ClippedSweeps;
                 if (config.Worker) worker = new(frames);
-                clock = new(frames.Rate, Dispatcher, FlushLook, () => motionStart != 0 || frames.HasTail) { OnDispatch = MeasureUi };
+                clock = new(frames.Rate, Dispatcher, config.Worker ? FlushIndependent : FlushLook,
+                    () => motionStart != 0 || frames.HasTail, config.Worker ? surface.InputGate : null)
+                { OnDispatch = MeasureUi };
                 if (rate != config.ResolveHz(videoRate)) Notify($"Auto theo lịch sử game · chuột {rate} Hz");
             }
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
@@ -299,10 +306,18 @@ internal partial class Overlay : Window
     long motionStart, tailStart, late, ticks;
     int peakBurst, burst;
     readonly TimingWindow uiTime = new();
-    internal InputHealth InputStats() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
+    internal InputHealth InputStats()
+    {
+        lock (surface.InputGate) return ReadInput();
+    }
+    InputHealth ReadInput() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
         frames.Rate, peakBurst, late, ticks)
     { Session = link.Totals(), ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps, Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
     internal void ResetStudy()
+    {
+        lock (surface.InputGate) ResetStudyLocked();
+    }
+    void ResetStudyLocked()
     {
         uiTime.Reset(); ticks = late = peakBurst = 0;
         MouseTime.Reset(); link.RawToWrite.Reset();
@@ -325,6 +340,10 @@ internal partial class Overlay : Window
     void DispatchKey(string key, bool down)
     {
         long start = Stopwatch.GetTimestamp();
+        lock (surface.InputGate) CommitKey(key, down, start);
+    }
+    void CommitKey(string key, bool down, long start)
+    {
         if (!HasInputFocus)
         {
             if (!down) surface.Engine.Key(key, false);
@@ -361,6 +380,10 @@ internal partial class Overlay : Window
     // before advancing any of them. Release outside the batch when focus has changed.
     void DispatchFrame()
     {
+        lock (surface.InputGate) CommitFrame();
+    }
+    void CommitFrame()
+    {
         if (!HasInputFocus) { surface.Release(); return; }
         batching = true; batchLength = 0;
         try { surface.AdvanceFrame(); }
@@ -383,9 +406,27 @@ internal partial class Overlay : Window
         }
         return batchLength > 0 ? start : 0;
     }
+    internal long IndependentTicks { get; private set; }
+    // Called under InputGate on a timer thread. Only plain engine data and the
+    // socket queue are used here. The UI closes this gate on keyboard focus loss.
+    void FlushIndependent()
+    {
+        if (!surface.Locked || ending || GetForegroundWindow() != handle)
+        {
+            worker?.Synchronize();
+            frames.Clear(); burst = 0; motionStart = tailStart = 0;
+            return;
+        }
+        IndependentTicks++;
+        CommitLook();
+    }
     void FlushLook()
     {
         if (!surface.Locked || !HasInputFocus) { surface.Release(); return; }
+        CommitLook();
+    }
+    void CommitLook()
+    {
         batching = true; batchLength = 0;
         long start;
         try { start = DrainLook(true); }
@@ -415,6 +456,10 @@ internal partial class Overlay : Window
     {
         if (dx == 0 && dy == 0) return;
         long now = Stopwatch.GetTimestamp();
+        lock (surface.InputGate) AppendMotion(dx, dy, now);
+    }
+    void AppendMotion(int dx, int dy, long now)
+    {
         burst++;
         turn?.Add(dx, dy, modified);
         if (previousRaw > 0 && now > previousRaw && now - previousRaw <= Stopwatch.Frequency / 40)

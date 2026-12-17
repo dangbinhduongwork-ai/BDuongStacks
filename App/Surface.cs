@@ -20,6 +20,9 @@ internal sealed partial class Surface : Canvas
         if (Editing || Preview) return;
         Release(); Typing = !Typing; Redraw();
     }
+    internal readonly System.Threading.Lock InputGate = new();
+    internal bool CancelMacros() { lock (InputGate) return Engine.StopMacros(); }
+    void LiftDirect() { lock (InputGate) Engine.Up("direct"); }
     internal TurnSummary? LastTurn { get; set; }
     internal bool Locked { get; private set; }
     internal bool Labels = true;
@@ -149,7 +152,7 @@ internal sealed partial class Surface : Canvas
             dragging = direct = false;
             if (zoneStart != null) { choosingZone = false; zoneStart = null; zoneDraft = null; Redraw(); }
             pointer = null;
-            Engine.Up("direct");
+            LiftDirect();
             // Capture can be lost without a real mouse-up. Never trigger a release action.
             if (!Editing && !Locked && held.Any(k => k.StartsWith("Mouse", StringComparison.Ordinal)))
                 Release();
@@ -207,11 +210,20 @@ internal sealed partial class Surface : Canvas
         held.Clear();
         suspending.Clear(); choosingZone = false; zoneStart = null; zoneDraft = null;
         if (IsMouseCaptured) ReleaseMouseCapture();
-        StopAnimation(); Engine.Release(); keyLights.Clear();
-        if (Locked) { Locked = false; LockChanged?.Invoke(); }
+        StopAnimation();
+        lock (InputGate)
+        {
+            if (Locked) { Locked = false; LockChanged?.Invoke(); }
+            Engine.Release();
+        }
+        keyLights.Clear();
         Redraw();
     }
     public void ToggleLook()
+    {
+        lock (InputGate) ToggleLocked();
+    }
+    void ToggleLocked()
     {
         if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
@@ -386,7 +398,7 @@ internal sealed partial class Surface : Canvas
         {
             FlushPointer();
             Handle(MouseName(e.ChangedButton), false);
-            if (e.ChangedButton == MouseButton.Left) { direct = false; Engine.Up("direct"); }
+            if (e.ChangedButton == MouseButton.Left) { direct = false; LiftDirect(); }
         }
         if (IsMouseCaptured && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
     }
@@ -492,7 +504,7 @@ internal sealed partial class Surface : Canvas
     static string KeyName(Key key) => key switch { Key.Oem3 => "Oem3", Key.CapsLock => "Capital", Key.Return => "Return", _ => key.ToString() };
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!Editing && e.Key == Key.Escape && Engine.StopMacros()) { e.Handled = true; return; }
+        if (!Editing && e.Key == Key.Escape && CancelMacros()) { e.Handled = true; return; }
         if (Editing && e.Key == Key.Escape && CancelPlacement()) { e.Handled = true; return; }
         if (Typing)
         {

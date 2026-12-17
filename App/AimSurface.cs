@@ -13,6 +13,10 @@ internal sealed partial class Surface
     internal bool Suspended => suspending.Count > 0;
     internal bool SuspendLook(Key key, bool down)
     {
+        lock (InputGate) return SuspendLocked(key, down);
+    }
+    bool SuspendLocked(Key key, bool down)
+    {
         if (key is not (Key.LeftCtrl or Key.RightCtrl)) return false;
         if (down)
         {
