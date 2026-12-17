@@ -12,7 +12,7 @@ public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker
             map.Aim,
             map.SensitivityX,
             map.SensitivityY,
-            Fps = map.Fps with { LookHz = 0, LearnRate = false, Worker = false },
+            Fps = map.Fps with { LookHz = 0, LearnRate = false, Worker = false, LearnWorker = false },
             Anchor = map.Nodes.FirstOrDefault(n => n.Key == "Look" && !n.Disabled)
         };
         return new(Profiles.Key(JsonSerializer.Serialize(signature)), map.Aim.MouseDpi, map.Fps.Feel, map.Fps.Worker);
@@ -40,28 +40,83 @@ public static class MousePolicy
 
     // A faster setting needs two independent runs beating both baseline runs. Do not
     // probe by changing the rate while the user is playing or replaying their input.
-    public static int Choose(int baseline, MouseSetup setup, Phone phone, int display, Plan plan, PlayerMode mode,
-        string texture, IEnumerable<PlayRun> history, DateTimeOffset now)
+    static IEnumerable<PlayRun> Matching(MouseSetup setup, Phone phone, int display, Plan plan, PlayerMode mode,
+        string texture, IEnumerable<PlayRun> history, DateTimeOffset now, bool allowWorker)
     {
-        if (!PerformanceStudy.Cool(phone.BatteryC) || display <= 0) return baseline;
         var rates = Candidates(plan.Fps);
-        var rows = history.Where(r => r.Matches(phone, display) && r.Video == plan && r.Mode == mode &&
+        var alternate = setup with { Worker = !setup.Worker };
+        return history.Where(r => r.Matches(phone, display) && r.Video == plan && r.Mode == mode &&
             r.Texture == texture && r.Ended <= now && r.Ended >= now.AddDays(-30) && Valid(r.Mouse) &&
-            r.Mouse!.Setup == setup && rates.Contains(r.Mouse.Rate) && PerformanceStudy.Cool(r.PeakC))
-            .OrderByDescending(r => r.Ended).DistinctBy(r => r.SessionId)
-            .GroupBy(r => r.Mouse!.Rate).Select(g => g.Take(2).ToArray()).Where(g => g.Length == 2).ToArray();
-        var current = rows.FirstOrDefault(g => g[0].Mouse!.Rate == baseline);
-        if (current == null) return baseline;
+            (r.Mouse!.Setup == setup || allowWorker && r.Mouse.Setup == alternate) &&
+            rates.Contains(r.Mouse.Rate) && PerformanceStudy.Cool(r.PeakC))
+            .OrderByDescending(r => r.Ended).DistinctBy(r => r.SessionId);
+    }
+
+    public static string Coverage(PlayRun anchor, IEnumerable<PlayRun> history, DateTimeOffset now)
+    {
+        if (!Valid(anchor.Mouse) || anchor.MonitorHz <= 0)
+            return "Chưa đủ mẫu chuột. Cần 100 mẫu thời gian và thông tin màn hình trong mỗi lượt.";
+        var group = Matching(anchor.Mouse!.Setup!, anchor.Device, anchor.MonitorHz, anchor.Video, anchor.Mode,
+            anchor.Texture, history, now, true).Select(r => r.Mouse!).ToArray();
+        string Path(bool worker) => string.Join(" · ", Candidates(anchor.Video.Fps).Select(rate =>
+            $"{rate} Hz {Math.Min(2, group.Count(m => m.Setup!.Worker == worker && m.Rate == rate))}/2"));
+        return "Phiên có mẫu khớp A trong 30 ngày (còn xét hiệu năng)\nGiao diện · " + Path(false) +
+            "\nĐộc lập · " + Path(true);
+    }
+
+    public static int Choose(int baseline, MouseSetup setup, Phone phone, int display, Plan plan, PlayerMode mode,
+        string texture, IEnumerable<PlayRun> history, DateTimeOffset now) =>
+        Decide(baseline, setup, phone, display, plan, mode, texture, history, now, false).Rate;
+
+    public static MouseDecision Decide(int baseline, MouseSetup setup, Phone phone, int display, Plan plan, PlayerMode mode,
+        string texture, IEnumerable<PlayRun> history, DateTimeOffset now, bool allowWorker)
+    {
+        var original = new MouseDecision(baseline, setup.Worker, null, null);
+        if (!PerformanceStudy.Cool(phone.BatteryC) || display <= 0) return original;
+        var rows = Matching(setup, phone, display, plan, mode, texture, history, now, allowWorker)
+            .GroupBy(r => (r.Mouse!.Rate, r.Mouse.Setup!.Worker)).Select(g => g.Take(2).ToArray()).Where(g => g.Length == 2).ToArray();
+        var current = rows.FirstOrDefault(g => g[0].Mouse!.Rate == baseline && g[0].Mouse!.Setup == setup);
+        if (current == null) return original;
         double best = current.Min(r => r.Mouse!.RawToWrite!.P95);
         double tail = current.Min(r => r.Mouse!.RawToWrite!.P99!.Value);
         double packets = current.Average(r => r.Mouse!.PacketHz);
-        var better = rows.Where(g => g[0].Mouse!.Rate != baseline &&
+        var better = rows.Where(g => g != current &&
             g.All(r => r.Stable && r.Mouse is { ReducedMoves: 0, ClippedSweeps: 0 } m &&
                 m.DispatchHz >= .8 * m.Rate && m.PacketHz >= m.Rate && Math.Abs(m.PacketHz - packets) <= packets * .25 &&
                 m.LateFrames <= m.Frames * .02 && m.Ui!.P95 < 1000d / m.Rate && m.Write!.P95 <= 2 &&
                 m.RawToWrite!.P95 + .5 < best && m.RawToWrite.P99 <= tail) &&
             g.Average(r => r.Stats.MeanFps) >= current.Average(r => r.Stats.MeanFps) * .98)
             .OrderBy(g => g.Max(r => r.Mouse!.RawToWrite!.P95)).ThenBy(g => g[0].Mouse!.Rate).FirstOrDefault();
-        return better?[0].Mouse!.Rate ?? baseline;
+        return better == null ? original :
+            new(better[0].Mouse!.Rate, better[0].Mouse!.Setup!.Worker, tail, packets);
+    }
+}
+
+public sealed record MouseDecision(int Rate, bool Worker, double? ReferenceTail, double? PacketRate)
+{
+    public bool Learned => ReferenceTail.HasValue;
+    public string Label => $"{Rate} Hz · " + (Worker ? "nhịp độc lập" : "giao diện");
+}
+
+// Only independent active windows count. Three consecutive misses veto the
+// learned path for this configuration until the next video session.
+public sealed class RateWatch
+{
+    long lastFrames;
+    int strikes;
+    public void Reset() { lastFrames = 0; strikes = 0; }
+    public bool Observe(MouseDecision choice, InputHealth sample, int videoCap, int rendered, double temperature)
+    {
+        if (!choice.Learned || choice.Worker != sample.Setup?.Worker || sample.Rate != choice.Rate) return false;
+        if (temperature >= 43) return true;
+        if (sample.Frames < lastFrames) Reset();
+        if (sample.Frames - lastFrames < 256 || !MousePolicy.Valid(sample)) return false;
+        lastFrames = sample.Frames;
+        bool falling = sample.RawToWrite!.P99 > choice.ReferenceTail * 1.1 + .5 ||
+            sample.Ui!.P95 > 1000d / choice.Rate || sample.Write!.P95 > 2 ||
+            sample.DispatchHz < .8 * choice.Rate || sample.PacketHz < choice.Rate ||
+            sample.PacketHz < choice.PacketRate * .65 || rendered >= .35 * videoCap && rendered < .75 * videoCap;
+        strikes = falling ? strikes + 1 : 0;
+        return strikes >= 3;
     }
 }

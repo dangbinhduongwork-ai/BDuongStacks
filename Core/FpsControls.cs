@@ -8,6 +8,8 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     public MouseFeel Feel { get; init; }
     public bool Worker { get; init; }
     public bool LearnRate { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LearnWorker { get; init; }
     public int LookHz { get; init; }
     public bool LastDirection { get; init; }
     public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];

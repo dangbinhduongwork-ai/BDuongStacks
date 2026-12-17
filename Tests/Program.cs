@@ -1414,4 +1414,27 @@ foreach (int rate200 in new[] { 60, 90, 120, 144, 240 })
     }
     Check(engine200.ClippedSweeps == 800, "two bounded legs per tick at " + rate200);
 }
+var rateTrials201 = records19.Take(2).Concat(records19.Skip(2).Select(r => r with { Mouse = r.Mouse! with { Setup = key19 with { Worker = false } } })).ToArray();
+MouseDecision Study201(bool both, IEnumerable<PlayRun> rows) => MousePolicy.Decide(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", rows, nowHistory, both);
+var result201 = Study201(true, rateTrials201);
+Check(result201 is { Learned: true, Rate: 240, Worker: false } && !Study201(false, rateTrials201).Learned, "compare paths only after explicit opt in");
+Check(!Study201(true, rateTrials201.Skip(1)).Learned, "insufficient baseline never promotes");
+var monitor201 = new RateWatch();
+var low201 = rateTrials201[^1].Mouse! with { DispatchHz = 120, Frames = 256 };
+Check(!monitor201.Observe(result201, low201, 120, 120, 34) && !monitor201.Observe(result201, low201, 120, 120, 34) &&
+    !monitor201.Observe(result201, low201 with { Frames = 512 }, 120, 120, 34) && monitor201.Observe(result201, low201 with { Frames = 768 }, 120, 120, 34), "three distinct degraded intervals trigger rollback");
+monitor201.Reset();
+Check(!monitor201.Observe(result201, low201, 120, 120, 34) && !monitor201.Observe(result201, low201 with { Frames = 512, DispatchHz = 240 }, 120, 120, 34)
+    && !monitor201.Observe(result201, low201 with { Frames = 768 }, 120, 120, 34) && monitor201.Observe(result201, low201, 120, 120, 43), "stable windows reset strikes, heat vetoes Auto");
+var enabled201 = setup19 with { Fps = setup19.Fps with { LearnWorker = true } };
+Check(MouseSetup.From(enabled201) == key19 && Layout.Read(enabled201.Export()).Fps.LearnWorker, "switching policy preserves comparable sessions");
+var backup201 = MousePreset.From(enabled201);
+backup201.Apply(config191);
+Check(config191.Fps.LearnWorker, "restore worker preference with A/B");
+var coverage201 = MousePolicy.Coverage(rateTrials201[0], rateTrials201.Append(rateTrials201[0]), nowHistory);
+Check(coverage201.Contains("120 Hz 2/2") && coverage201.Contains("240 Hz 2/2") && !coverage201.Contains("3/2"), "independent trials per path accounting");
+Check(!MousePolicy.Coverage(rateTrials201[0], rateTrials201, nowHistory.AddDays(31)).Contains("2/2"), "expire matched data");
+monitor201.Reset();
+for (int i = 1; i <= 4; i++)
+    Check(!monitor201.Observe(result201, low201 with { Frames = 256 * i, DispatchHz = 240 }, 120, 1, 35), "ignore static video samples");
 Console.WriteLine($"PASS · {checks} assertions");

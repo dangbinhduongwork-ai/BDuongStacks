@@ -4,10 +4,10 @@ namespace BDuong;
 
 // Only camera controls are exchanged. Neither key bindings nor scripts are stored in a slot.
 public sealed record MousePreset(Aim Aim, double X, double Y, double Right, double One, double Two,
-    MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth)
+    MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth, bool LearnWorker = false)
 {
     public static MousePreset From(Layout map) => new(map.Aim, map.SensitivityX, map.SensitivityY,
-        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth);
+        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker);
 
     public bool Valid() => Aim?.Valid() == true && X is >= .1 and <= 5 && Y is >= .1 and <= 5 &&
         Right is >= .1 and <= 3 && One is >= .1 and <= 3 && Two is >= .1 and <= 3 &&
@@ -31,6 +31,7 @@ public sealed record MousePreset(Aim Aim, double X, double Y, double Right, doub
             LookHz = Rate,
             Worker = Worker,
             LearnRate = Learn,
+            LearnWorker = LearnWorker,
             Smooth = Smooth
         };
     }
