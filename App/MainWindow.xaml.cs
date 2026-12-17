@@ -268,6 +268,32 @@ public partial class MainWindow : Window
         Learned.Text = mode + detail;
         PreviewTuning();
     }
+    void OptimizeForShooter(object sender, RoutedEventArgs e)
+    {
+        if (loading || !CanDiscover) return;
+        try
+        {
+            var original = prefs.Active;
+            string selected = ShooterProfile.Apply(prefs);
+            loading = true;
+            try
+            {
+                FpsGame.IsChecked = SmartFps.IsChecked = RememberPlays.IsChecked = true;
+                PresetPicker.SelectedIndex = (int)VideoPreset.Auto;
+                Fps.SelectedIndex = Index(Caps, 0);
+                Resolution.SelectedIndex = Index(Sizes, 0);
+                Rate.SelectedIndex = Index(Bitrates, 0);
+                BufferChoice.SelectedIndex = InputMode.SelectedIndex = 0;
+                LoadMap();
+            }
+            finally { loading = false; }
+            Save(); Summary();
+            ShooterHint.Text = $"Đang dùng {selected}. Giữ chuột phải để bắn và lia. Ctrl + Shift + P xem điểm chạm. Nếu game tự đổi bộ, chọn lại bản FPS trong trình sửa.";
+            if (original.Nodes.Any(b => b is { Key: "Mouse2", Disabled: false } && prefs.Active.Nodes.Contains(b with { Disabled = true })))
+                ShooterHint.Text += " Điểm chuột phải cũ của CFG được giữ ở trạng thái tắt trên bản FPS.";
+        }
+        catch (InvalidDataException ex) { ShooterHint.Text = ex.Message; }
+    }
     void Forget(object sender, RoutedEventArgs e)
     {
         prefs.Options = prefs.Options with { Learned = 0 }; Save(); Summary();
@@ -590,7 +616,18 @@ public partial class MainWindow : Window
     }
     internal async Task Exercise()
     {
-        Nav.SelectedIndex = 1; Fps.SelectedIndex = 5;
+        Nav.SelectedIndex = 1;
+        if (smoke)
+        {
+            var previous = prefs;
+            prefs = new();
+            OptimizeShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (!prefs.Active.Fps.FireLock || !prefs.Options.SmartFps || !prefs.Options.UseOverlay || prefs.Maps.Count != 2)
+                throw new InvalidOperationException("Shooter preset did not create an isolated layout");
+            prefs = previous;
+            LoadProfile("default");
+        }
+        Fps.SelectedIndex = 5;
         if (FpsGame.IsChecked != true) throw new InvalidOperationException("Game mode default");
         var priorOptions = prefs.Options;
         FpsGame.IsChecked = false;
