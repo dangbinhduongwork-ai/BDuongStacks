@@ -15,6 +15,11 @@ try {
     $notes=Get-Content "docs/releases/$tag.md" -Raw
     $base="BDuongStacks-$version-win-x64"
     $payloads=@("$base.zip","$base-Setup.exe","Files-$tag.sha256")
+    foreach($source in Get-Content "$PSScriptRoot/delta-bases.txt"){
+        if(!$source){continue}
+        if($source -notmatch '^\d+\.\d+\.\d+$' -or [version]$source -ge [version]$version){throw "Invalid delta source"}
+        $payloads+="BDuongStacks-$version-from-$source.zip"
+    }
     $allowed=$payloads+@("SHA256SUMS.txt","SHA256SUMS.sig")
     if (Get-ChildItem $dir -File | Where-Object { $_.Name -cnotin $allowed }) { throw 'Unexpected package file' }
     $sums=@(Get-Content -LiteralPath "$dir/SHA256SUMS.txt")

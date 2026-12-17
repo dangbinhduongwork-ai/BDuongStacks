@@ -40,8 +40,10 @@ try {
         $relative=[IO.Path]::GetRelativePath($out,$_.FullName).Replace('\','/')
         "$((Get-FileHash -LiteralPath $_.FullName).Hash)  $relative"
     } | Set-Content -LiteralPath $inventory -Encoding ascii
+    & "$PSScriptRoot/build-deltas.ps1" -Dist $dist -Payload $out -Version $version
     $files=Get-ChildItem $dist -File
-    if($files.Count -ne 3){throw 'Unexpected release contents'}
+    $bases=@(Get-Content "$PSScriptRoot/delta-bases.txt" | Where-Object {$_})
+    if($files.Count -ne (3+$bases.Count)){throw 'Unexpected release contents'}
     $files | ForEach-Object { "$( (Get-FileHash $_.FullName).Hash.ToLower() )  $($_.Name)" } |
         Set-Content -Encoding ascii "$dist/SHA256SUMS.txt"
     if((Get-Item "$dist/SHA256SUMS.txt").Length -gt 4096){throw 'Manifest exceeds legacy client limit'}
