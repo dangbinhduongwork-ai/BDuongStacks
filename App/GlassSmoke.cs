@@ -33,7 +33,7 @@ internal static class GlassSmoke
             if (Face(button).IsHitTestVisible) throw new InvalidOperationException("Button face intercepts input");
         if (!editor) return;
         var tiles = Buttons(root).Where(b => b.IsVisible && b.Style == Glass.Style("ToolTile")).ToArray();
-        if (tiles.Length != 15 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
+        if (tiles.Length != 16 || tiles[0].Parent is not Panel { Parent: WaterGroup group })
             throw new InvalidOperationException("Tool palette unavailable");
         Exercise(root, group, tiles[0], tiles[1]);
         Exercise(root, group, tiles[1], tiles[3]);
@@ -222,6 +222,21 @@ internal static class GlassSmoke
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         root.UpdateLayout(); CheckButtons(root);
         Capture(root, Path.Combine(folder, "multitouch.png"));
+        editor.Load(new Layout(), true);
+        root.UpdateLayout();
+        var fire = Buttons(window.Palette).Single(b => System.Windows.Automation.AutomationProperties.GetName(b) == "Nút bắn");
+        fire.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (editor.Selected is not { Fire: true, Key: "Mouse2" } || !editor.SavePoint())
+            throw new InvalidOperationException("Fire button assignment");
+        editor.ShowInspector(); root.UpdateLayout();
+        Capture(root, Path.Combine(folder, "fire.png"));
+        var hold = Controls<CheckBox>(window.Palette).Single(b => Equals(b.Content, "Nút bắn · giữ và lia"));
+        if (hold.IsChecked != true) throw new InvalidOperationException("Fire inspector");
+        hold.IsChecked = false;
+        hold.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+        if (editor.Selected?.Fire != false) throw new InvalidOperationException("Restore tap");
+        editor.History(false);
+        if (editor.Map.Nodes.Count(n => n.Fire) != 1) throw new InvalidOperationException("Undo fire");
         editor.Load(new Layout { Nodes = [] }, true);
         editor.Place("Look", .58, .5);
         editor.ShowInspector();

@@ -228,6 +228,7 @@ internal sealed partial class Surface : Canvas
     {
         if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
         if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
+        if (!Locked && !Engine.CameraArea.Usable) { Note?.Invoke("Vùng lia trùng cần hoặc nút bắn. Vẽ lại ở khoảng trống trong Ngắm & lia."); return; }
         if (Suspended) { suspending.Clear(); Redraw(); return; }
         held.RemoveWhere(static k => k.StartsWith("Mouse", StringComparison.Ordinal));
         if (IsMouseCaptured) ReleaseMouseCapture();
@@ -245,7 +246,17 @@ internal sealed partial class Surface : Canvas
     }
     internal void Place(string tool, double x = .5, double y = .5, MacroPlan? macro = null)
     {
-        if (!Editing || !Layout.Tools.Contains(tool)) return;
+        if (!Editing) return;
+        if (tool == "Fire")
+        {
+            try { selected = Map.PlaceFire(x, y); }
+            catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return; }
+            selection.Clear(); pending = null; padIndex = -1; picking = false;
+            Change(); SelectionChanged?.Invoke(); FocusBoard();
+            Note?.Invoke("Giữ chuột phải để bắn và rê để lia. Kéo nhãn RMB đến nút bắn trong game. Ctrl+Z để hoàn tác.");
+            return;
+        }
+        if (!Layout.Tools.Contains(tool)) return;
         selection.Clear();
         if (tool is "WASD" or "Look" && Map.Has(tool))
         {
@@ -363,8 +374,15 @@ internal sealed partial class Surface : Canvas
             !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Engine.Uses("LeftCtrl") && !Engine.Uses("RightCtrl"));
         if (Locked || freeLeft || e.ChangedButton != MouseButton.Left)
         {
-            Handle(MouseName(e.ChangedButton), true);
-            if (!Locked) CaptureMouse();
+            string key = MouseName(e.ChangedButton);
+            if (!Locked)
+            {
+                if (!CaptureMouse()) return;
+                FlushPointer();
+            }
+            Handle(key, true);
+            if (!Locked && !Suspended && held.Contains(key) && ActualWidth > 0 && ActualHeight > 0)
+                Engine.BeginFireDrag(key, pos.X / ActualWidth, pos.Y / ActualHeight);
         }
         else if (CaptureMouse())
         {
@@ -385,10 +403,13 @@ internal sealed partial class Surface : Canvas
             Redraw();
         }
         else if (!Editing && ActualWidth > 0 && ActualHeight > 0)
-        {
-            pointer = new(p.X / ActualWidth, p.Y / ActualHeight);
-            StartAnimation();
-        }
+            QueuePointer(p.X / ActualWidth, p.Y / ActualHeight);
+    }
+    internal void QueuePointer(double x, double y)
+    {
+        if (Locked || Editing || !IsKeyboardFocused || !(direct || Engine.NeedsPointer)) return;
+        pointer = new(x, y);
+        StartAnimation();
     }
     protected override void OnMouseUp(MouseButtonEventArgs e)
     {

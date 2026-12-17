@@ -9,4 +9,4 @@ if ($proc.ExitCode -ne 0 -or !(Test-Path "$folder/usb-help.png") -or !(Test-Path
     if (Test-Path "$folder/error.log") {Get-Content "$folder/error.log"}
     throw "UI smoke failed for $AppPath"
 }
-Write-Host "PASS · 5 screens, USB diagnosis, redacted report, native player captions, mouse modes and 240 Hz picker, five mouse assignments, grouped taps, water buttons, 15 tools, liquid navigation at 8 widths, icon progress and cancel, rail at 3 sizes, dialogs, FPS settings, game history comparison, six tuning choices, live metrics, engine · $folder"
+Write-Host "PASS · 5 screens, USB diagnosis, redacted report, native player captions, mouse modes and 240 Hz picker, five mouse assignments, grouped taps, water buttons, 16 tools including held fire, liquid navigation at 8 widths, icon progress and cancel, rail at 3 sizes, dialogs, FPS settings, game history comparison, six tuning choices, live metrics, engine · $folder"

@@ -15,7 +15,8 @@ internal sealed partial class ToolsPanel : Border
         ("Tap","Điểm chạm","Gán cùng phím cho nhiều điểm để giữ đồng thời."),
         ("Repeat","Chạm lặp","Chọn lặp hữu hạn hoặc giữ để lặp. Nhịp tối thiểu 40 ms."),
         ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
-        ("Look","Ngắm & lia","F1 để khóa chuột. Gán thêm điểm chạm LMB bằng F5."),
+        ("Look","Ngắm & lia","F1 để khóa chuột. Vùng lia tự tránh D-pad và nút bắn."),
+        ("Fire","Nút bắn","Giữ chuột phải để bắn, rê để lia. Bấm để dùng điểm bắn từ CFG hoặc kéo vào game để đặt lại RMB."),
         ("Free","Nhìn tự do","Giữ phím và di chuột khi con trỏ mở."),
         ("Swipe","Vuốt","Vuốt theo góc và khoảng cách đã chọn."),
         ("Zoom","Thu phóng","Chụm hoặc tách hai ngón. Có thể gán cuộn chuột."),
@@ -112,6 +113,7 @@ internal sealed partial class ToolsPanel : Border
         var d = kind switch
         {
             "Look" => "M2 12H8 M16 12H22 M12 2V8 M12 16V22 M12 4A8 8 0 1 1 11.99 4 M12 11V13",
+            "Fire" => "M12 2C17 7 12 10 16 12Q19 10 18 7C26 17 18 22 12 22C3 22 1 13 8 7Q7 11 10 12Q14 8 12 2Z M9 21Q7 18 12 14Q17 18 15 21",
             "Tap" => "M6 9A6 6 0 1 1 17 9 M9 15V7A2 2 0 0 1 13 7V12L18 13Q22 14 19 21H10L5 15Q4 12 9 15Z",
             "Repeat" => "M4 11V9Q4 6 8 6H20L17 3 M20 6L17 9 M20 13V15Q20 18 16 18H4L7 21 M4 18L7 15",
             "WASD" => "M9 3H15V9H21V15H15V21H9V15H3V9H9Z M11 12H13",
@@ -173,8 +175,8 @@ internal sealed partial class ToolsPanel : Border
             var point = target.Selected;
             string current = point == null ? "Điểm mới" : Caption(point.Key) + (point.Disabled ? " · Đang tắt" :
                 point.Together ? $" · {target.Map.TouchCount(point)} điểm" : "");
-            title.Text = current;
-            Explain("Nhấn phím hoặc chọn nút chuột để gán.");
+            title.Text = point?.Fire == true ? "Bắn · " + Caption(point.Key) : current;
+            Explain(point?.Fire == true ? "Giữ để bắn, rê để lia. F1 để lia liên tục." : "Nhấn phím hoặc chọn nút chuột để gán.");
             MouseButtons();
             InactivePoints();
             if (point is { Tool: "Tap", Disabled: false, Pulse: false })
@@ -205,6 +207,11 @@ internal sealed partial class ToolsPanel : Border
                 b.ReleaseMouseCapture(); DragDrop.DoDragDrop(b, new DataObject(Surface.Format, t.Kind), DragDropEffects.Copy);
             };
             if (t.Kind == "Macro") b.Click += (_, _) => EditMacro(null);
+            else if (t.Kind == "Fire") b.Click += (_, _) =>
+            {
+                var spot = target.Map.SuggestedFire;
+                target.Place("Fire", spot?.X ?? .84, spot?.Y ?? .74);
+            };
             else b.Click += (_, _) => target.Place(t.Kind, .5 + ((target.Map.Nodes.Count % 5) - 2) * .069, .35 + (target.Map.Nodes.Count % 3) * .12);
             tiles.Children.Add(b);
         }
@@ -324,10 +331,12 @@ internal sealed partial class ToolsPanel : Border
         var auto = ButtonOf("Cân bằng"); auto.Click += (_, _) => { Apply(m.Aim.Balanced()); Details(); };
         options.Children.Add(Pair(auto, reset));
         options.Children.Add(area);
-        if (m.Aim.UseZone)
+        var safe = target.Engine.CameraArea;
+        if (!safe.Usable) Explain("Vùng lia bị che hết. Vẽ lại ở khoảng trống, tránh cần và nút bắn.");
+        else if (m.Aim.UseZone || m.Has("WASD") || m.Nodes.Exists(b => b.Fire && !b.Disabled))
         {
-            int count = m.Nodes.Count(b => !b.Disabled && b.Key != "Look" && m.Aim.Contains(b.X, b.Y));
-            Explain($"Vùng lia có {count} nút viền cam. Đặt tâm vùng ở khoảng trống.");
+            int count = m.Nodes.Count(b => !b.Disabled && b.Key != "Look" && safe.Contains(b.X, b.Y));
+            Explain($"Vùng xanh tự tránh cần và nút bắn. Còn {count} nút viền cam trong vùng lia.");
         }
         else Explain("Lia từ điểm F1 gốc. Nếu sát mép, thử Cân bằng.");
         var trial = ButtonOf("Thử lia 4 hướng"); options.Children.Add(trial);
@@ -374,7 +383,7 @@ internal sealed partial class ToolsPanel : Border
     {
         if (target.Selected is not { } n) return;
         inspecting = true; options.Children.Clear();
-        var t = tools.First(x => x.Kind == n.Tool);
+        var t = tools.First(x => x.Kind == (n.Fire ? "Fire" : n.Tool));
         title.Text = t.Label;
         var back = ButtonOf("‹  Công cụ"); back.Click += (_, _) => { inspecting = false; Palette(); };
         var del = ButtonOf("Xóa nút"); del.Background = Ink("#35F27795"); del.Foreground = Ink("#FFAFB4"); del.Click += (_, _) => target.Remove();
@@ -464,8 +473,16 @@ internal sealed partial class ToolsPanel : Border
             }
             options.Children.Add(new WaterGroup { Child = row }); options.Children.Add(info);
             if (n.Tool == "Repeat") Flag("Lặp tới khi nhả", n.UntilUp, v => { target.Replace(target.Selected! with { UntilUp = v }); Details(); });
-            if (n.Tool == "Tap" && !n.Pulse && !n.Disabled) PointTiming(n);
-            if (n.Tool == "Tap" && !n.Together && n.When == TapMode.Press && n.ContactMs == 0) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
+            if (n is { Tool: "Tap", Disabled: false, Pulse: false, When: TapMode.Press, ContactMs: 0 } && (n.Fire || map.Has("Look")))
+                Flag("Nút bắn · giữ và lia", n.Fire, on =>
+                {
+                    target.Replace(target.Selected! with { Fire = on });
+                    Details();
+                });
+            if (n.Fire) Explain(!map.Has("Look") ? "Thêm Ngắm & lia để vuốt khi bắn." :
+                "Giữ điểm bắn cố định. Rê chuột để vuốt bằng ngón khác. F1 giữ chế độ lia sau khi nhả. Chuột phải dùng độ nhạy lia thường.");
+            if (n.Tool == "Tap" && !n.Fire && !n.Pulse && !n.Disabled) PointTiming(n);
+            if (n.Tool == "Tap" && !n.Fire && !n.Together && n.When == TapMode.Press && n.ContactMs == 0) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
             {
                 target.Replace(target.Selected! with { Pulse = v });
                 Details();

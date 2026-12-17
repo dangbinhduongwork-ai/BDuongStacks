@@ -184,6 +184,13 @@ internal sealed partial class Surface
                 bool sameGroup = Editing && n.Together && Selected is { Together: true } other &&
                     other.Key == n.Key && other.Layer == n.Layer;
                 Keycap(n.Key, badge, picked || sameGroup, 34);
+                if (n.Fire)
+                {
+                    var dot = badge + new Vector(16, -14);
+                    g.DrawEllipse(Dark, SelectedRim, dot, 9, 9);
+                    g.DrawEllipse(null, new Pen(Mint, 1.3), dot, 5, 5);
+                    g.DrawEllipse(Mint, null, dot, 2, 2);
+                }
                 if (Editing && n.Together)
                 {
                     var countAt = badge + new Vector(-15, -12);

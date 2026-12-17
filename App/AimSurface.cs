@@ -61,13 +61,17 @@ internal sealed partial class Surface
     {
         var a = Map.Aim;
         if (!Map.Has("Look")) return;
-        if (Editing && (Selected?.Key == "Look" || choosingZone || Highlight > 0 && Map.Nodes.Any(b => b.Key == "Look" && b.SourceId == Highlight)))
+        if (Editing && (Selected?.Key == "Look" || Selected?.Fire == true || choosingZone || Highlight > 0 && Map.Nodes.Any(b => b.Key == "Look" && b.SourceId == Highlight)))
         {
-            if (a.UseZone || zoneDraft != null)
+            var area = Engine.CameraArea;
+            if (zoneDraft != null || area.Usable)
             {
-                var rect = zoneDraft ?? new Rect(new Point(a.Left * ActualWidth, a.Top * ActualHeight), new Point(a.Right * ActualWidth, a.Bottom * ActualHeight));
+                var rect = zoneDraft ?? new Rect(new Point(area.Left * ActualWidth, area.Top * ActualHeight), new Point(area.Right * ActualWidth, area.Bottom * ActualHeight));
                 g.DrawRectangle(Ink("#1B83EEDD"), new Pen(Mint, 1.7) { DashStyle = DashStyles.Dash }, rect);
-                g.DrawEllipse(Dark, new Pen(Mint, 2), zoneDraft == null ? new Point(a.OriginX * ActualWidth, a.OriginY * ActualHeight) : new Point(rect.Left + rect.Width / 2, rect.Top + rect.Height / 2), 6, 6);
+                var origin = a.UseZone ? new Point(a.OriginX * ActualWidth, a.OriginY * ActualHeight) : Center(Map.Nodes.First(n => n.Key == "Look"));
+                if (zoneDraft != null || origin.X < rect.Left || origin.X > rect.Right) origin.X = rect.Left + rect.Width / 2;
+                if (zoneDraft != null || origin.Y < rect.Top || origin.Y > rect.Bottom) origin.Y = rect.Top + rect.Height / 2;
+                g.DrawEllipse(Dark, new Pen(Mint, 2), origin, 6, 6);
                 foreach (var node in Map.Nodes)
                     if (!node.Disabled && node.Key != "Look" && rect.Contains(Center(node)))
                         g.DrawEllipse(null, new Pen(Brushes.Orange, 1.4), Center(node), Radius(node) + 4, Radius(node) + 4);
