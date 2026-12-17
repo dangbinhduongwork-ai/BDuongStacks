@@ -176,6 +176,7 @@ internal sealed partial class Surface : Canvas
     internal void Edit(bool editing)
     {
         selection.Clear();
+        hovered = null;
         Release(); Typing = false; listening = addingTouch = picking = false; Editing = editing; pending = null; selected = padIndex = -1;
         if (editing) Engine.BeginEdit(); else Engine.PreparePlayback();
         SelectionChanged?.Invoke(); Redraw();
@@ -345,9 +346,19 @@ internal sealed partial class Surface : Canvas
                 Inspect?.Invoke(); Note?.Invoke("Đã đặt điểm đích."); return;
             }
         }
-        if (Selected is { } prior && (pos - Gear(prior)).Length < 12) { Inspect?.Invoke(); return; }
-        int hit = Map.Nodes.FindLastIndex(n => badges.TryGetValue(n, out var badge) && (pos - badge).Length <= 17);
-        if (hit < 0) hit = Map.Nodes.FindLastIndex(n => Hit(n, pos));
+        if (button == MouseButton.Left && CanHover && hovered is { } target && OnDelete(target, pos))
+        {
+            int index = Map.Nodes.FindIndex(n => ReferenceEquals(n, target));
+            hovered = null;
+            if (index >= 0)
+            {
+                SelectGroup(index, false);
+                pending = null;
+                Remove();
+                return;
+            }
+        }
+        int hit = Map.Nodes.FindLastIndex(n => EditorHit(n, pos));
         if (button == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.Shift && hit >= 0)
         {
             SelectGroup(hit, true); pending = null; padIndex = -1;
@@ -410,6 +421,7 @@ internal sealed partial class Surface : Canvas
     {
         if (!Editing && (Locked || !IsKeyboardFocused || !(direct || Engine.NeedsPointer))) return;
         var p = e.GetPosition(this);
+        if (Editing) UpdateHover(p);
         if (Editing && choosingZone && zoneStart is Point from)
         { zoneDraft = new Rect(from, new Point(Math.Clamp(p.X, 0, ActualWidth), Math.Clamp(p.Y, 0, ActualHeight))); Redraw(); return; }
         if (Editing && dragging && Selected is { } n)

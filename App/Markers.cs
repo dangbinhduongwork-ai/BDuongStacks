@@ -51,11 +51,44 @@ internal sealed partial class Surface
     internal static Brush Ink(string hex) { var v = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); v.Freeze(); return v; }
     Point Center(Node n) => new(n.X * ActualWidth, n.Y * ActualHeight);
     double Radius(Node n) => n.Key switch { "WASD" => Math.Max(35, ActualHeight * Map.Radius), "Look" => 30, _ => 17 };
-    Point Gear(Node n)
+    Node? hovered;
+    static readonly Brush EditorFill = Ink("#E5223048");
+    static readonly Brush DeleteFill = Ink("#FF923B50");
+    static readonly Pen EditorOutline = Outline(Ink("#AFB7CFDC"), 1);
+
+    double EditorHalfWidth(Node node) => node.Key == "WASD" ? Radius(node) :
+        Math.Max(13, Caption(node.Key == "Look" ? "F1" : node.Key).Length * 3.8 + 7);
+    double EditorHalfHeight(Node node) => node.Key == "WASD" ? Radius(node) : 13;
+    Point DeletePoint(Node node)
     {
-        var c = Center(n); var r = Radius(n) * .8;
-        return new(Math.Clamp(c.X + r, 10, Math.Max(10, ActualWidth - 10)), Math.Clamp(c.Y + r, 10, Math.Max(10, ActualHeight - 10)));
+        var p = Center(node);
+        return new(Math.Clamp(p.X + EditorHalfWidth(node), 9, Math.Max(9, ActualWidth - 9)),
+            Math.Clamp(p.Y - EditorHalfHeight(node), 9, Math.Max(9, ActualHeight - 9)));
     }
+    bool CanHover => Editing && !dragging && !listening && !addingTouch && !choosingZone && !picking;
+    bool OnDelete(Node node, Point p) => (DeletePoint(node) - p).Length <= 9;
+    bool EditorHit(Node node, Point p)
+    {
+        var delta = p - Center(node);
+        return Math.Abs(delta.X) <= EditorHalfWidth(node) + 1 && Math.Abs(delta.Y) <= EditorHalfHeight(node) + 1;
+    }
+    void UpdateHover(Point p)
+    {
+        Node? next = null;
+        if (CanHover)
+            next = hovered != null && Map.Nodes.Exists(n => ReferenceEquals(n, hovered)) && OnDelete(hovered, p)
+                ? hovered : Map.Nodes.FindLast(n => EditorHit(n, p));
+        if (ReferenceEquals(next, hovered)) return;
+        hovered = next;
+        InvalidateVisual();
+    }
+    protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnMouseLeave(e);
+        hovered = null;
+        if (Editing) InvalidateVisual();
+    }
+
     Point[] PadPoints(Node n)
     {
         var p = Center(n); double r = Radius(n) * .76;
@@ -63,7 +96,6 @@ internal sealed partial class Surface
     }
     internal static string Caption(string key) => key switch { "Oem3" => "` ~", "LeftAlt" => "Alt", "Capital" => "Caps", "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "X1", "Mouse5" => "X2", "WheelUp" => "↑", "WheelDown" => "↓", "LeftShift" => "Shift", "LeftCtrl" => "Ctrl", _ => key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]) ? key[1..] : key };
     readonly Dictionary<Node, Point> badges = new(ReferenceEqualityComparer.Instance);
-    bool Hit(Node n, Point p) => badges.TryGetValue(n, out var badge) && (p - badge).Length < 18 || Math.Abs(Center(n).X - p.X) <= Math.Max(Radius(n) + 6, Caption(n.Key).Length * 4 + 7) && Math.Abs(Center(n).Y - p.Y) <= Radius(n) + 6;
     protected override void OnRender(DrawingContext g)
     {
         base.OnRender(g);
@@ -115,6 +147,46 @@ internal sealed partial class Surface
             if (!Editing && !Engine.Visible(n)) continue;
             bool picked = Editing && (selected == i || selection.Contains(i) || Highlight > 0 && n.SourceId == Highlight);
             g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
+            if (Editing)
+            {
+                if (picked && n.Tool is "Swipe" or "Scroll")
+                {
+                    double degrees = n.Tool == "Scroll" ? (n.Angle >= 180 ? 90 : -90) : n.Angle;
+                    double angle = degrees * Math.PI / 180;
+                    var direction = new Vector(Math.Cos(angle), Math.Sin(angle));
+                    var end = p + direction * (n.Distance * ActualHeight);
+                    g.DrawLine(EditorOutline, p, end);
+                    var tip = new Vector(-direction.Y, direction.X) * 4;
+                    g.DrawLine(EditorOutline, end, end - direction * 8 + tip);
+                    g.DrawLine(EditorOutline, end, end - direction * 8 - tip);
+                }
+                if (picked && n.Targets != null)
+                {
+                    var last = p;
+                    foreach (var t in n.Targets)
+                    {
+                        var next = new Point(t.X * ActualWidth, t.Y * ActualHeight);
+                        g.DrawLine(EditorOutline, last, next);
+                        g.DrawEllipse(Mint, null, next, 3, 3);
+                        last = next;
+                    }
+                }
+                var rim = picked ? SelectedRim : EditorOutline;
+                if (n.Key == "WASD")
+                {
+                    g.DrawEllipse(EditorFill, rim, p, r, r);
+                    var directions = PadPoints(n);
+                    for (int j = 0; j < 4; j++) Text(Caption(Map.Pad[j]), directions[j], 11, Brushes.White);
+                }
+                else
+                {
+                    double half = EditorHalfWidth(n);
+                    g.DrawRoundedRectangle(EditorFill, rim, new Rect(x - half, y - 13, half * 2, 26), 13, 13);
+                    Text(n.Key == "Look" ? "F1" : Caption(n.Key), p, 12, Brushes.White);
+                }
+                g.Pop();
+                continue;
+            }
             if (picked) g.DrawEllipse(FocusHalo, SelectedRim, p, r + 7, r + 7);
             var pen = picked ? SelectedRim : Rim;
             if (n.Key == "WASD")
@@ -146,27 +218,6 @@ internal sealed partial class Surface
             }
             else
             {
-                if (Editing && n.Tool is "Swipe" or "Scroll")
-                {
-                    var a = n.Tool == "Scroll" ? (n.Angle >= 180 ? 90 : -90) : n.Angle;
-                    var vec = new Vector(Math.Cos(a * Math.PI / 180), Math.Sin(a * Math.PI / 180));
-                    var end = p + vec * (n.Distance * ActualHeight);
-                    g.DrawLine(pen, p, end);
-                    var tip = new Vector(-vec.Y, vec.X) * 5;
-                    g.DrawLine(pen, end, end - vec * 9 + tip); g.DrawLine(pen, end, end - vec * 9 - tip);
-                }
-                if (Editing && n.Targets != null)
-                {
-                    var prev = p; int index = 1;
-                    foreach (var item in n.Targets)
-                    {
-                        var next = new Point(item.X * ActualWidth, item.Y * ActualHeight);
-                        g.DrawLine(pen, prev, next);
-                        g.DrawEllipse(Dark, pen, next, 11, 11);
-                        Text((++index).ToString(), next, 11, Mint);
-                        prev = next;
-                    }
-                }
                 var badge = p;
                 if (ActualWidth > 60 && ActualHeight > 46)
                 {
@@ -181,22 +232,13 @@ internal sealed partial class Surface
                     occupied.Add(badge); badges[n] = badge;
                     if ((badge - p).Length > 5) { g.DrawLine(pen, p, badge); g.DrawEllipse(Mint, null, p, 3, 3); }
                 }
-                bool sameGroup = Editing && n.Together && Selected is { Together: true } other &&
-                    other.Key == n.Key && other.Layer == n.Layer;
-                Keycap(n.Key, badge, picked || sameGroup, 34);
+                Keycap(n.Key, badge, false, 34);
                 if (n.Fire)
                 {
                     var dot = badge + new Vector(16, -14);
                     g.DrawEllipse(Dark, SelectedRim, dot, 9, 9);
                     g.DrawEllipse(null, new Pen(Mint, 1.3), dot, 5, 5);
                     g.DrawEllipse(Mint, null, dot, 2, 2);
-                }
-                if (Editing && n.Together)
-                {
-                    var countAt = badge + new Vector(-15, -12);
-                    g.DrawEllipse(Mint, null, countAt, 9, 9);
-                    int order = Map.Nodes.Take(i + 1).Count(item => item.Together && item.Key == n.Key && item.Layer == n.Layer);
-                    Text(order.ToString(), countAt, 11, Dark);
                 }
                 if (n.Disabled) Text("×", badge + new Vector(-15, -14), 17, Brushes.Orange);
                 if (n.Tool != "Tap")
@@ -218,11 +260,18 @@ internal sealed partial class Surface
                     Text(label, pos, 11, Mint);
                 }
             }
-            if (picked && Highlight == 0)
-            {
-                var gp = Gear(n); g.DrawEllipse(Mint, null, gp, 10, 10); Text("⚙", gp, 13, Dark);
-            }
             g.Pop();
+        }
+        if (CanHover && hovered is { } hover && Map.Nodes.Exists(n => ReferenceEquals(n, hover)))
+        {
+            var corner = DeletePoint(hover);
+            g.DrawEllipse(DeleteFill, EditorOutline, corner, 8, 8);
+            Text("×", corner, 14, Brushes.White);
+            var label = new Point(Math.Clamp(Center(hover).X, 62, Math.Max(62, ActualWidth - 62)),
+                Center(hover).Y + EditorHalfHeight(hover) + 15);
+            if (label.Y + 10 > ActualHeight) label.Y = Math.Max(10, Center(hover).Y - EditorHalfHeight(hover) - 15);
+            g.DrawRoundedRectangle(EditorFill, null, new Rect(label.X - 62, label.Y - 10, 124, 20), 7, 7);
+            Text($"X {hover.X:P1}   Y {hover.Y:P1}", label, 10, Brushes.White);
         }
         if (Highlight > 0 && Highlight <= Map.Items.Count && Map.Items[Highlight - 1] is { X: double hx, Y: double hy }
             && !Map.Nodes.Any(n => n.SourceId == Highlight))

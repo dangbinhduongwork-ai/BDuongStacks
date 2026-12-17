@@ -1,3 +1,7 @@
+# Thay đổi sau v0.31.0
+
+Trình chỉnh bộ phím dùng nhãn gọn tại tọa độ thật của từng nút. Rê chuột để xem X/Y theo phần trăm và xóa riêng một điểm bằng dấu ×. Ctrl+Z hoàn tác. Áp dụng chung trên màn hình mẫu và khi chỉnh trực tiếp trong phiên chiếu. Đã chạy build Release, 1188 kiểm tra và smoke giao diện với tình huống xóa một nút trong nhóm rồi hoàn tác. Chưa phát hành thay đổi này.
+
 # Bàn giao v0.31.0 · 17/12/2026
 
 - Khi bật đo chuyên sâu và để kích thước Auto, ứng dụng thử thêm một chiều ảnh nhỏ hơn tại trần FPS đã chọn. Theo dõi p10, khung bỏ và nhiệt độ của từng lượt. Giữ cùng cảnh chuyển động khi đo.

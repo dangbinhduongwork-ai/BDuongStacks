@@ -69,6 +69,17 @@ internal sealed partial class Surface
         if (Map.Nodes.Count != before) throw new InvalidOperationException("Group delete");
         History(false);
         if (Map.Nodes.Count != before + 2) throw new InvalidOperationException("Group undo");
+        var targetNode = Map.Nodes[2];
+        SelectGroup(2, false); SelectGroup(3, true);
+        string beforeHoverDelete = Map.Export();
+        UpdateHover(Center(targetNode));
+        if (!ReferenceEquals(hovered, targetNode)) throw new InvalidOperationException("Hover target");
+        UpdateHover(DeletePoint(targetNode));
+        EditAt(DeletePoint(targetNode), MouseButton.Left);
+        if (Map.Nodes.Count != before + 1 || Map.Nodes.Exists(n => ReferenceEquals(n, targetNode)))
+            throw new InvalidOperationException("Hover delete must remove only the pointed node");
+        History(false);
+        if (Map.Export() != beforeHoverDelete) throw new InvalidOperationException("Undo hover deletion");
         copied = [];
         SelectGroup(1, false); ShowInspector(); UpdateLayout();
         SelectGroup(2, false); ShowInspector(); UpdateLayout();
