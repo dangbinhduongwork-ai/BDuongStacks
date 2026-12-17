@@ -276,3 +276,7 @@ PlaybackTrial xét hồ sơ game USB Auto tối đa 30 ngày, cùng trần, bitr
 ## v0.24.2 · Giữ chung một điểm bắn
 
 SharedFire dùng khóa tọa độ chuẩn hóa của Fire khi vào phiên, cùng bảng chủ sở hữu cho phím đơn và từng thành viên nhóm. Chỉ Tap giữ tức thì dùng chung. Kiểm tra sức chứa trước toàn bộ nhóm. Release xóa chủ sở hữu và nhả mỗi ID đúng một lần. SuggestedFire được suy ra khi đọc, không ghi dư vào JSON.
+
+## v0.25.0 · Khóa chuột tạm khi bắn
+
+FireLock thuộc FpsControls. Surface chỉ bật khóa tạm cho điểm Fire đã nhận thành công, tách khỏi kéo tự do. Khi nhả, InputGate giữ thứ tự gửi phần lia còn lại, nhả điểm bắn và nhấc ngón Look. Trả vị trí chuột chỉ khi vẫn có focus. Đặt lại ngón ở biên giữ trục vuông góc. Không khởi động lại chuyển hướng có cùng đích.

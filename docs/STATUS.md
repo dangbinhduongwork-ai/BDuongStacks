@@ -1,4 +1,11 @@
-# Bàn giao v0.24.2 · 17/12/2026
+# Bàn giao v0.25.0 · 17/12/2026
+
+- Bật **Khóa chuột khi giữ bắn** ở chi tiết Nút bắn chuột phải hoặc Ngắm & lia. Khi chiếu, giữ chuột phải để nhận Raw Input như F1, thả để trả con trỏ khi vẫn có focus. Nhấn F1 trong lúc giữ để tiếp tục lia. Ctrl kết thúc khóa tạm.
+- **Thiết lập WASD + bắn + lia** chọn Competitive, nhịp Auto trên luồng riêng, ưu tiên hướng mới, đổi hướng tức thì. Giữ nguyên DPI, độ nhạy và vị trí nút. Hoàn tác bằng Ctrl + Z. Cấu hình cũ mặc định tắt khóa tạm.
+
+Đã build Release --warnaserror và chạy Tests, đạt 1026 kiểm tra. Đã thêm tình huống khóa tạm, thả lần lượt, F1, Ctrl và mất capture vào Integration. Cần đo trên chuột và điện thoại thật ở cùng DPI, so sánh với khóa F1.
+
+## Lịch sử v0.24.2
 
 - Khi chuột phải và một phím khác cùng giữ đúng tọa độ bắn, chỉ tạo một tiếp điểm. Thả phím cuối cùng mới nhấc ngón. Điểm thứ hai trong nhóm chuột trái vẫn hoạt động riêng.
 - Trình sửa thông báo vị trí dùng chung. Các cử chỉ có hẹn giờ, các điểm gần nhau và các phím không có nút bắn giữ cách xử lý cũ.

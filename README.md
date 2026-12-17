@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.25.0 · Khóa chuột tạm khi bắn
+
+- Bật **Khóa chuột khi giữ bắn** ở chi tiết Nút bắn chuột phải hoặc Ngắm & lia. Khi chiếu, giữ chuột phải để nhận Raw Input như F1, thả để trả con trỏ khi vẫn có focus. Nhấn F1 trong lúc giữ để tiếp tục lia. Ctrl kết thúc khóa tạm.
+- **Thiết lập WASD + bắn + lia** chọn Competitive, nhịp Auto trên luồng riêng, ưu tiên hướng mới, đổi hướng tức thì. Giữ nguyên DPI, độ nhạy và vị trí nút. Hoàn tác bằng Ctrl + Z. Cấu hình cũ mặc định tắt khóa tạm.
+
 ## v0.24.2 · Giữ chung một điểm bắn
 
 - Khi chuột phải và một phím khác cùng giữ đúng tọa độ bắn, chỉ tạo một tiếp điểm. Thả phím cuối cùng mới nhấc ngón. Điểm thứ hai trong nhóm chuột trái vẫn hoạt động riêng.
