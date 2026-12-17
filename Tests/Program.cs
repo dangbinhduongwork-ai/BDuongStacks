@@ -1374,6 +1374,19 @@ Check(snapshot192.Samples[(int)InputPath.Motion] is { Count: 100001, P95: .2, P9
 Check(snapshot192.Samples.Take(6).All(t => t is { Count: 1, P99: null, Max: .121 }) && snapshot192.Details().Count() == 7, "independent input categories");
 Check((stressMetrics with { Session = snapshot192 }).Csv(null, null, null, null).Split(',').Length == InputHealth.Header.Split(',').Length &&
 !System.Text.Json.JsonSerializer.Serialize(stressMetrics with { Session = snapshot192 }).Contains("1250.37"), "export session aggregates, omit unrelated history");
+var combat = new SessionLatency();
+for (int i = 0; i < 100; i++)
+{
+    combat.Edge(InputPath.Right, 1.8, InputContext.Fire | InputContext.Combat);
+    combat.Edge(InputPath.Release, .95, InputContext.Steer | InputContext.Combat);
+    combat.Edge(InputPath.Keyboard, 20, InputContext.Steer);
+}
+var distribution = combat.Snapshot();
+Check(distribution.Samples[(int)InputPath.Fire] is { Count: 100, P99: 1.8 } &&
+    distribution.Samples[(int)InputPath.CombatSteer] is { Count: 100, P95: .95 } &&
+    distribution.Samples[(int)InputPath.Steer] is { Count: 200, P95: 20 }, "isolate combat tails");
+Check(distribution.Csv().Split(',').Length == SessionStats.Header.Split(',').Length &&
+    distribution.Samples[(int)InputPath.CombatMotion] == null, "no synthetic motion timings from edge");
 var tiny192 = new Contact[] { new(1, 2, .1, .3), new(1, 2, .2, .3) };
 Check(MovePressure.CanJoin(tiny192, 1, 0, 8) && !MovePressure.CanJoin(tiny192, 1, 1, 10) && !MovePressure.CanJoin(tiny192, 1, 0, 7) &&
     !MovePressure.CanJoin([new(1, 1, .3, .4)], 1, 0, 8), "short moves never fold button edges or new packets");

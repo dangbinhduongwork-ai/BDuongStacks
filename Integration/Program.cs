@@ -511,6 +511,7 @@ internal static class Program
                 overlay.RelativeMotion(-180, 20);
                 MouseEdge(MouseButton.Left, true);
                 if (surface.Engine.Count != 4) throw new Exception("Both triggers should share one finger");
+                Route(Key.D, false); Route(Key.A, true); Route(Key.A, false); Route(Key.D, true);
                 overlay.RelativeMotion(120, -80);
                 MouseEdge(MouseButton.Left, false);
                 if (surface.Engine.Count != 3) throw new Exception("Left up interrupted fire");
@@ -571,7 +572,7 @@ internal static class Program
             await timed.Task.WaitAsync(TimeSpan.FromSeconds(4));
             for (int retry = 0; retry < 30 && (wholeSession == null || wholeSession.Samples.Any(t => t == null)); retry++) await Task.Delay(100);
             if (wholeSession == null || wholeSession.Samples.Any(t => t == null || t.Max < t.P95)) throw new Exception("Missing session input category");
-            Console.WriteLine("PASS · session keyboard, five mouse buttons, motion, queue and write histograms");
+            Console.WriteLine("PASS · session keyboard, five mouse buttons, release, combat aim, steering, firing, queue and write histograms");
             Console.WriteLine("PASS · key handling, UI dispatch, raw-to-write, burst and queue timings without synthetic response data");
             foreach (bool mapped in new[] { false, true })
                 foreach (bool preview in new[] { true, false })
