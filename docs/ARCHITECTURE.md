@@ -328,3 +328,7 @@ PerformanceStudy lưu SmallerFrame riêng với ba mức FPS, giữ bitrate, cod
 ## v0.31.1 · Nhãn phím và thanh công cụ khi chiếu
 
 Surface dùng cùng hình học khi chỉnh và khi chơi. Hai trạng thái hiển thị độc lập theo phiên và không can thiệp kênh điều khiển.
+
+## v0.31.2 · Chẩn đoán khi chạy, bắn và lia
+
+CombatDrill ghi thời gian tương đối từ đầu bài tập. Hàng đợi dồn khi còn ít nhất hai lô chờ tại thời điểm quan sát. Đặt lại lia ở mép có thể diễn ra bình thường.

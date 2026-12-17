@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.31.2 · Chẩn đoán khi chạy, bắn và lia
+
+- Ctrl + Shift + G hiển thị số lần đặt lại lia, thời điểm đầu tiên và số nhịp gặp hàng đợi dồn. Khi ngắt chuỗi, xem lý do và bước bị ngắt.
+
 ## v0.31.1 · Nhãn phím và thanh công cụ khi chiếu
 
 - Nhãn phím hiển thị đúng tọa độ ở cả bộ chỉnh và cửa sổ chơi. Khi chỉnh, rê chuột xem X/Y và bấm × để xóa riêng một điểm.

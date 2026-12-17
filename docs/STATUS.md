@@ -1,4 +1,10 @@
-# Bàn giao v0.31.1 · 18/12/2026
+# Bàn giao v0.31.2 · 18/12/2026
+
+- Ctrl + Shift + G hiển thị số lần đặt lại lia, thời điểm đầu tiên và số nhịp gặp hàng đợi dồn. Khi ngắt chuỗi, xem lý do và bước bị ngắt.
+
+Kiểm tra bằng scripts/package.ps1 với bài thử đảo hướng, nhả sớm và đặt lại camera. Tiếp theo đối chiếu trên USB.
+
+## Lịch sử v0.31.1
 
 - Nhãn phím hiển thị đúng tọa độ ở cả bộ chỉnh và cửa sổ chơi. Khi chỉnh, rê chuột xem X/Y và bấm × để xóa riêng một điểm.
 - Bấm biểu tượng biểu đồ gạch chéo để ẩn hoặc hiện thông số đo. Bấm mũi tên để thu thanh công cụ và bấm lại để mở. F3 vẫn điều khiển chế độ ẩn chung.
