@@ -42,6 +42,10 @@ internal partial class Overlay : Window
     readonly byte[] rawData = new byte[64];
     LookFrames frames;
     MotionWorker? worker;
+    RawMousePump? rawPump;
+    internal bool DedicatedReceiver => rawPump != null;
+    bool RegisterMouse(nint target) => RegisterRawInputDevices(
+        [new() { Page = 1, Usage = 2, Flags = target == 0 ? 1u : 0u, Target = target }], 1, Marshal.SizeOf<RawDevice>());
     internal Func<MouseSetup, int, bool, MouseDecision>? SelectRate;
     readonly RateWatch rateWatch = new();
     readonly HashSet<MouseSetup> rejected = [];
@@ -285,11 +289,12 @@ internal partial class Overlay : Window
         bool on = surface.Locked;
         clock?.Dispose(); clock = null;
         worker?.Dispose(); worker = null;
+        rawPump?.Dispose(); rawPump = null;
         turn = null;
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
         if (clipped) { Unclip(0); clipped = false; }
-        bool ok = RegisterRawInputDevices([new() { Page = 1, Usage = 2, Flags = on ? 0u : 1u, Target = on ? handle : 0 }], 1, Marshal.SizeOf<RawDevice>());
+        if (!on) RegisterMouse(0);
         if (on)
         {
             var config = surface.Map.Fps;
@@ -306,13 +311,20 @@ internal partial class Overlay : Window
                 frames = new(rate);
                 ResetStudy();
             }
-            if (ok && Confine())
+            if (current.Worker)
+            {
+                var pump = new RawMousePump(ReceiveIndependent);
+                var target = pump.Start();
+                if (target != 0 && RegisterMouse(target)) rawPump = pump;
+                else pump.Dispose();
+            }
+            if ((rawPump != null || RegisterMouse(handle)) && Confine())
             {
                 surface.LastTurn = null;
                 turn = new();
                 modified = surface.Engine.ModifiedLook;
                 clippedAtLock = surface.Engine.ClippedSweeps;
-                if (current.Worker) worker = new(frames);
+                if (current.Worker && rawPump == null) worker = new(frames);
                 clock = new(frames.Rate, Dispatcher, current.Worker ? FlushIndependent : FlushLook,
                     () => motionStart != 0 || frames.HasTail, current.Worker ? surface.InputGate : null)
                 { OnDispatch = MeasureUi };
@@ -465,16 +477,21 @@ internal partial class Overlay : Window
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
     {
         // x64 RAWINPUTHEADER = 24 bytes; RAWMOUSE.lLastX and lLastY are at offsets 12 and 16.
-        if (message == 0xff && surface.Locked && HasInputFocus)
+        if (message == 0xff && rawPump == null && surface.Locked && HasInputFocus)
         {
             uint n = (uint)rawData.Length;
             uint got = GetRawInputData(data, 0x10000003, rawData, ref n, 24);
-            if (got is >= 48 and <= 64 && BitConverter.ToInt32(rawData) == 0 && (rawData[24] & 1) == 0)
-            {
-                AccumulateMotion(BitConverter.ToInt32(rawData, 36), BitConverter.ToInt32(rawData, 40));
-            }
+            if (got == 48 && RelativePackets.TryRead(rawData, out int dx, out int dy)) AccumulateMotion(dx, dy);
         }
         return 0;
+    }
+    void ReceiveIndependent(RawMousePump source, int dx, int dy, long at)
+    {
+        lock (surface.InputGate)
+        {
+            if (source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
+            AppendMotion(dx, dy, at);
+        }
     }
     internal void RelativeMotion(int dx, int dy)
     {
@@ -500,7 +517,17 @@ internal partial class Overlay : Window
         else frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
         if (motionStart != 0) return;
         motionStart = now;
-        if (clock?.Schedule() != true) { surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột."); }
+        if (clock?.Schedule() != true)
+        {
+            var failed = clock;
+            void Cancel()
+            {
+                if (clock != failed) return;
+                surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột.");
+            }
+            if (Dispatcher.CheckAccess()) Cancel();
+            else Dispatcher.BeginInvoke(Cancel);
+        }
     }
     void Full()
     {

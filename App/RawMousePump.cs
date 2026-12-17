@@ -1,0 +1,78 @@
+using BDuong;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace BDuongStacks;
+
+// One foreground-only raw mouse target per active independent F1 lock.
+// A message-only STATIC owns its queue on a background thread. No keyboard, hooks or INPUTSINK.
+internal sealed class RawMousePump(Action<RawMousePump, int, int, long> receive) : IDisposable
+{
+    [StructLayout(LayoutKind.Sequential)]
+    struct Msg { public nint Window; public uint Id; public nuint Param; public nint Data; public uint Time; public int X, Y; public uint Private; }
+    [DllImport("user32", CharSet = CharSet.Unicode)]
+    static extern nint CreateWindowExW(uint ex, string type, string title, uint style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint param);
+    [DllImport("user32")] static extern bool DestroyWindow(nint hwnd);
+    [DllImport("user32")] static extern bool PostMessageW(nint hwnd, uint msg, nuint w, nint l);
+    [DllImport("user32")] static extern int GetMessageW(out Msg msg, nint window, uint first, uint last);
+    [DllImport("user32")] static extern nint DispatchMessageW(in Msg msg);
+    [DllImport("user32")] static extern uint GetRawInputData(nint raw, uint command, [Out] byte[] data, ref uint size, uint header);
+    [DllImport("user32")] static extern uint GetRawInputBuffer([Out] byte[] data, ref uint size, uint header);
+
+    readonly TaskCompletionSource<nint> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    volatile bool closing;
+    public nint Start()
+    {
+        new Thread(Run) { IsBackground = true, Name = "BDuong raw mouse" }.Start();
+        return ready.Task.Wait(200) ? ready.Task.Result : 0;
+    }
+    void Run()
+    {
+        nint hwnd = CreateWindowExW(0, "STATIC", "", 0, 0, 0, 0, 0, -3, 0, 0, 0);
+        ready.SetResult(hwnd);
+        if (hwnd == 0) return;
+        try
+        {
+            byte[] first = new byte[64], buffer = new byte[48 * 64];
+            while (!closing && GetMessageW(out var msg, 0, 0, 0) > 0)
+            {
+                if (!closing && msg.Window == hwnd && msg.Id == 0xff && msg.Param == 0)
+                {
+                    uint size = (uint)first.Length;
+                    uint bytes = GetRawInputData(msg.Data, 0x10000003, first, ref size, 24);
+                    if (bytes == 48) Forward(first);
+                    // The current message was removed by GetMessage. Drain at most one
+                    // additional batch so shutdown cannot be starved by high polling.
+                    size = (uint)buffer.Length;
+                    uint records = GetRawInputBuffer(buffer, ref size, 24);
+                    if (records is > 0 and <= 64)
+                    {
+                        int offset = 0;
+                        for (int i = 0; i < records && !closing && offset <= buffer.Length - 24; i++)
+                        {
+                            uint length = BitConverter.ToUInt32(buffer, offset + 4);
+                            if (length < 24 || length > buffer.Length - offset) break;
+                            Forward(buffer.AsSpan(offset, (int)length));
+                            offset += ((int)length + 7) & ~7;
+                        }
+                    }
+                }
+                DispatchMessageW(in msg);
+            }
+        }
+        finally { DestroyWindow(hwnd); }
+    }
+    void Forward(ReadOnlySpan<byte> packet)
+    {
+        if (RelativePackets.TryRead(packet, out int x, out int y))
+            receive(this, x, y, Stopwatch.GetTimestamp());
+    }
+    public void Dispose()
+    {
+        closing = true;
+        // Never wait under InputGate for a callback waiting to acquire the same gate.
+        if (ready.Task.IsCompletedSuccessfully && ready.Task.Result != 0)
+            PostMessageW(ready.Task.Result, 0, 0, 0);
+    }
+}
