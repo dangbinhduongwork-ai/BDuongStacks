@@ -288,7 +288,7 @@ public partial class MainWindow : Window
             }
             finally { loading = false; }
             Save(); Summary();
-            ShooterHint.Text = $"Đang dùng {selected}. Giữ chuột phải để bắn và lia. Ctrl + Shift + P xem điểm chạm. Nếu game tự đổi bộ, chọn lại bản FPS trong trình sửa.";
+            ShooterHint.Text = $"Đang dùng {selected}. Giữ chuột phải để bắn và lia. Ctrl + Shift + G tập trong game. Ctrl + Shift + P xem điểm chạm. Nếu game tự đổi bộ, chọn lại bản FPS trong trình sửa.";
             if (original.Nodes.Any(b => b is { Key: "Mouse2", Disabled: false } && prefs.Active.Nodes.Contains(b with { Disabled = true })))
                 ShooterHint.Text += " Điểm chuột phải cũ của CFG được giữ ở trạng thái tắt trên bản FPS.";
         }

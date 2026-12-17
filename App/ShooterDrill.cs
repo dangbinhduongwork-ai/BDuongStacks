@@ -1,0 +1,68 @@
+using BDuong;
+
+namespace BDuongStacks;
+
+internal partial class Overlay
+{
+    TouchEngine.CombatDrill? exercise;
+    string[] prompts = [];
+    long drillStarted;
+    internal DrillStep? CurrentStep
+    {
+        get { lock (surface.InputGate) return exercise?.Step; }
+    }
+
+    internal void ToggleDrill()
+    {
+        lock (surface.InputGate)
+        {
+            if (exercise != null) { exercise = null; Notify("Đã dừng bài tập."); return; }
+            if (!HasInputFocus || surface.Editing || surface.Typing || response != null) return;
+            var map = surface.Map;
+            if (surface.Locked || surface.Suspended || surface.Engine.Count != 0)
+            { Notify("Nhả điều khiển và mở khóa F1 trước khi tập."); return; }
+            if (!map.Fps.FireLock || !map.Has("WASD") || !surface.Engine.CameraArea.Usable ||
+                !map.Nodes.Exists(b => b is { Key: "Mouse2", Fire: true, Layer: 0, Disabled: false }))
+            { Notify("Chọn Tối ưu FPS + chuột phải ở Hình và tiếng trước khi tập."); return; }
+            var pad = map.Pad;
+            prompts =
+            [
+                $"1/6   Giữ {pad[0]} + {pad[3]} để chạy chéo. Tập trong khu luyện tập của game.",
+                $"2/6   Vẫn giữ {pad[0]} + {pad[3]}, nhấn và giữ chuột phải.",
+                "3/6   Giữ nguyên và di chuột để lia tâm.",
+                $"4/6   Giữ {pad[0]} và chuột phải. Đổi {pad[3]} sang {pad[1]} rồi tiếp tục lia.",
+                $"5/6   Nhả chuột phải, vẫn giữ {pad[0]} + {pad[1]}.",
+                "6/6   Nhả toàn bộ phím và nút chuột."
+            ];
+            exercise = new(surface.Engine);
+            drillStarted = Environment.TickCount64;
+            detailed = true; hidden = false; until = DateTime.MinValue;
+        }
+    }
+
+    void CancelDrill()
+    {
+        lock (surface.InputGate) exercise = null;
+    }
+
+    string? DrillPrompt(bool visible)
+    {
+        if (exercise == null) return null;
+        lock (surface.InputGate)
+        {
+            if (!visible || !exercise.Matches(surface.Engine)) { exercise = null; return null; }
+            if (exercise.Finished || Environment.TickCount64 - drillStarted > 120000)
+            {
+                Notify(exercise.Step switch
+                {
+                    DrillStep.Complete => "Đạt 6/6 trên PC · Cần và bắn liên tục khi đổi hướng, đã nhả hết điểm chạm.",
+                    DrillStep.Interrupted => "Ngắt chuỗi giữ phím hoặc nút bắn. Nhả hết rồi nhấn Ctrl + Shift + G để tập lại.",
+                    _ => "Hết 2 phút tập. Nhấn Ctrl + Shift + G để thử lại."
+                });
+                exercise = null;
+                return null;
+            }
+            return prompts[(int)exercise.Step];
+        }
+    }
+}

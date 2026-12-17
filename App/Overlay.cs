@@ -176,7 +176,7 @@ internal partial class Overlay : Window
             if (batchLength == batch.Length) SendBatch();
             batch[batchLength++] = c;
         };
-        Deactivated += (_, _) => { EndResponse(); surface.Release(); hud.Refresh(surface, false); };
+        Deactivated += (_, _) => { CancelDrill(); EndResponse(); surface.Release(); hud.Refresh(surface, false); };
         Activated += (_, _) => surface.Focus();
         PreviewKeyDown += Shortcut;
         if (player != null) player.LayoutReady += Follow;
@@ -188,7 +188,7 @@ internal partial class Overlay : Window
 
     public void Display(int w, int h)
     {
-        EndResponse(); surface.Release();
+        CancelDrill(); EndResponse(); surface.Release();
         (width, height) = phone.Oriented(w, h);
         player?.Display(w, h);
         if (width == 0) return;
@@ -226,10 +226,10 @@ internal partial class Overlay : Window
         if (showDetails || hud.Count > 0) hud.Refresh(surface, showDetails);
         rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !hidden);
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
-        var text = DateTime.UtcNow < until ? message : surface.Editing ?
+        var text = DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden ? "" : showDetails && detail != "" ? detail : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa");
+            hidden ? "" : showDetails && detail != "" ? detail : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));
         if (badge.Text != text) { badge.Text = text; badge.Visibility = text == "" ? Visibility.Collapsed : Visibility.Visible; }
     }
 
@@ -259,6 +259,11 @@ internal partial class Overlay : Window
     }
     void Shortcut(object sender, KeyEventArgs e)
     {
+        if (!surface.Editing && !surface.Typing && e.Key == Key.G && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+        {
+            if (!e.IsRepeat) ToggleDrill();
+            e.Handled = true; return;
+        }
         if (!surface.Editing && !surface.Typing && e.Key == Key.P && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
         {
             if (!e.IsRepeat) ToggleDetails();
@@ -440,11 +445,13 @@ internal partial class Overlay : Window
             if ((motionStart != 0 || frames.HasTail) && surface.Locked &&
                 !direction)
                 motion = DrainLook();
+            if (motion != 0) exercise?.Observe(true);
             bool combat = engine.Combat;
             if (motion != 0 && combat) context |= InputContext.MovingShot;
             bool fire = key == "Mouse2" && engine.HoldingFire(key);
             int before = batchLength;
             engine.Key(key, down);
+            exercise?.Observe();
             sentEdge = batchLength > before;
             if (fire || key == "Mouse2" && engine.HoldingFire(key)) context |= InputContext.Fire;
             if (combat || engine.Combat) context |= InputContext.Combat;
@@ -524,6 +531,7 @@ internal partial class Overlay : Window
         try { start = DrainLook(true); }
         finally { batching = false; }
         SendBatch(start);
+        if (start != 0) exercise?.Observe(true);
         if (start != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)

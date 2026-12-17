@@ -78,9 +78,9 @@ static class FireChecks
         check(prefs.Selected == originalName && prefs.Maps.Count == 2 && settings == prefs.Options, "reject an unrelated RMB action atomically");
         foreach (bool interrupted in new[] { false, true })
         {
-            var map = ShooterProfile.Create(new());
+            var trainingMap = ShooterProfile.Create(new());
             var contacts = new List<Contact>();
-            var engine = new TouchEngine(map, contacts.Add);
+            var engine = new TouchEngine(trainingMap, contacts.Add);
             engine.PreparePlayback();
             var exercise = new TouchEngine.CombatDrill(engine);
             void Edge(string key, bool down = true) { engine.Key(key, down); exercise.Observe(); }

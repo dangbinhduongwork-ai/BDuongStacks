@@ -531,6 +531,19 @@ internal static class Program
             MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
             MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
             if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
+            overlay.ToggleDrill();
+            Route(Key.W, true); Route(Key.D, true); MouseEdge(MouseButton.Right, true);
+            lock (surface.InputGate)
+            {
+                overlay.RelativeMotion(40, 10); MouseEdge(MouseButton.Middle, true); MouseEdge(MouseButton.Middle, false);
+                Route(Key.D, false); Route(Key.A, true); overlay.RelativeMotion(-40, -10);
+                MouseEdge(MouseButton.Right, false);
+                Route(Key.W, false); Route(Key.A, false);
+                if (overlay.CurrentStep != DrillStep.Complete || surface.Engine.Count != 0)
+                    throw new Exception("Incomplete live exercise " + overlay.CurrentStep);
+            }
+            overlay.ToggleDrill();
+            Console.WriteLine("PASS · guided diagonal, right fire, turn, reversal and ordered release");
             rail.Actions[5].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (hud.Count != 0) throw new Exception("HUD retained contacts after disabling");
             Console.WriteLine("PASS · non-interactive combat HUD, four contacts and clean dismissal");
