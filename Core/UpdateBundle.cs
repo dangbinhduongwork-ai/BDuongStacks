@@ -25,6 +25,13 @@ public sealed record UpdateBundle(ReleaseInfo Release, Version From, string Name
         return new(target, installed, name, target.VerifyAsset(sums, signature, name, key), inventory, sums, signature);
     }
 
+    public UpdateBundle Full()
+    {
+        using var key = UpdateClient.OpenKey();
+        var name = Release.Asset(true);
+        return this with { Name = name, PackageHash = Release.VerifyAsset(Manifest, Signature, name, key) };
+    }
+
     internal static byte[] Limited(string file, int limit)
     {
         using var input = File.OpenRead(file);

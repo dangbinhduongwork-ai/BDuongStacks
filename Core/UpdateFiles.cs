@@ -51,6 +51,26 @@ public static class UpdateFiles
 
     sealed record Change(string Live, string? Staged, string? Old, string? New, string Backup);
 
+    // Check the untouched part of the installation before the app exits.
+    // The worker performs its own independent checks after handoff.
+    public static bool MatchesBase(UpdateBundle bundle, string cache, string root, CancellationToken token)
+    {
+        if (!bundle.IsPatch) return true;
+        byte[] data = UpdateBundle.Limited(Path.Combine(cache, bundle.Release.Inventory), 1024 * 1024);
+        if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(data), bundle.InventoryHash)) throw Bad();
+        using var input = File.OpenRead(Path.Combine(cache, bundle.Name));
+        UpdateBundle.Verify(input, bundle.PackageHash);
+        using var zip = new ZipArchive(input, ZipArchiveMode.Read);
+        var prefix = bundle.Release.Asset(true)[..^4] + "/";
+        foreach (var (name, expected) in Index(Encoding.ASCII.GetString(data)))
+        {
+            token.ThrowIfCancellationRequested();
+            string path = Resolve(root, name);
+            if (zip.GetEntry(prefix + name) == null && (!File.Exists(path) || Hash(path) != expected)) return false;
+        }
+        return true;
+    }
+
     public static int Apply(UpdateBundle bundle, string cache, string root, string work, Func<bool> healthy)
     {
         byte[] data = UpdateBundle.Limited(Path.Combine(cache, bundle.Release.Inventory), 1024 * 1024);

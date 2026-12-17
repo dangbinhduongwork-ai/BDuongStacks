@@ -25,7 +25,7 @@ internal static class UpdateWorker
     static bool RuntimeFile(string file) => Path.GetFileName(file) is Exe or "BDuongStacks.deps.json" or "BDuongStacks.runtimeconfig.json"
         || file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 
-    internal static async Task Begin(ReleaseInfo target, CancellationToken token)
+    internal static async Task Begin(ReleaseInfo target, bool full, CancellationToken token)
     {
         // Copy the local runtime, not the Android engine or user data. The helper
         // must not map a DLL that it is about to replace.
@@ -46,7 +46,7 @@ internal static class UpdateWorker
                 }
             }, token);
             token.ThrowIfCancellationRequested();
-            using var worker = Start(folder, "--apply-update", Environment.ProcessId.ToString(), id.ToString("N"), target.Version.ToString(3));
+            using var worker = Start(folder, "--apply-update", Environment.ProcessId.ToString(), id.ToString("N"), target.Version.ToString(3), full ? "full" : "patch");
             started = true;
             if (!await Task.Run(() => ready.WaitOne(TimeSpan.FromSeconds(25))))
                 throw new IOException("Trình cập nhật chưa sẵn sàng. Hãy thử lại.");
@@ -69,7 +69,7 @@ internal static class UpdateWorker
 
     internal static int Run(string[] args)
     {
-        if (args is not ["--apply-update", var pid, var nonce, var version] || !int.TryParse(pid, out int parentId)
+        if (args is not ["--apply-update", var pid, var nonce, var version, "patch" or "full"] || !int.TryParse(pid, out int parentId)
             || !Guid.TryParseExact(nonce, "N", out var id) || !Version.TryParse(version, out var newer)
             || newer.Build < 0 || newer.Revision != -1 || newer <= Current) return 2;
         string folder = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
@@ -83,6 +83,7 @@ internal static class UpdateWorker
             var target = new ReleaseInfo(newer);
             string cache = Cache(target);
             var bundle = UpdateBundle.Load(cache, target, Current);
+            if (args[4] == "full") bundle = bundle.Full();
             using var guard = new FileStream(Path.Combine(root, ".bd-update.lock"), FileMode.OpenOrCreate,
                 FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
             using var ready = EventWaitHandle.OpenExisting(Signal(id));

@@ -94,12 +94,22 @@ public partial class MainWindow
             {
                 if (updating == lifetime && !closing && UpdateButton.IsEnabled) SetUpdateAction(UpdatePhase.Downloading, n);
             });
-            await client.Prepare(bundle, UpdateWorker.Cache(release), progress, token);
+            string cache = UpdateWorker.Cache(release);
+            await client.Prepare(bundle, cache, progress, token);
+            if (!await Task.Run(() => UpdateFiles.MatchesBase(bundle, cache, AppContext.BaseDirectory, token), token))
+            {
+                token.ThrowIfCancellationRequested();
+                if (!GlassDialog.Confirm(this, "Cần sửa tệp gốc",
+                    "Một số tệp cài đặt đã thay đổi hoặc bị thiếu. Tải thêm ZIP đầy đủ để sửa và cập nhật?", "Tải ZIP đầy đủ"))
+                { Note("Đã hoãn sửa. Chưa thay đổi ứng dụng."); return; }
+                bundle = bundle.Full();
+                await client.Prepare(bundle, cache, progress, token);
+            }
             token.ThrowIfCancellationRequested();
             if (session != null || measurement != null || closing) return;
             UpdateButton.IsEnabled = false;
             Note("Đã xác minh. Đang chuẩn bị mở lại ứng dụng…");
-            await UpdateWorker.Begin(release, token);
+            await UpdateWorker.Begin(release, !bundle.IsPatch, token);
             committed = true;
             Save();
             Close();

@@ -74,7 +74,9 @@ static class BundleChecks
             File.AppendAllText(table, "bad");
             Rejected(() => Apply(true));
             File.WriteAllText(table, inventory);
+            check(UpdateFiles.MatchesBase(bundle, cache, root, default), "preflight skips files supplied by the patch");
             File.WriteAllText(keep,"broken");
+            check(!UpdateFiles.MatchesBase(bundle, cache, root, default), "ask for repair before handoff on damaged base");
             Rejected(() => Apply(true));
             File.WriteAllText(keep,"keep");
             File.SetLastWriteTimeUtc(keep, time);
