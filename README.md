@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.20.0 · Nhịp lia độc lập và đảo chiều nhanh
+
+- Trong **Bộ phím → Ngắm & lia**, bật **Nhịp lia độc lập với UI** để xử lý các gói đã nhận ngay khi bộ hẹn giờ đến hạn. Mặc định giữ cách xử lý cũ, giữ lựa chọn luồng phụ của bộ phím đã lưu.
+- Competitive và Adaptive giữ một lần đảo chiều rõ trong cùng nhịp. Lia dài tự chia thêm bước. Chuyển động nhỏ vẫn tích lũy dưới mức một pixel.
+- Theo dõi phân biệt trễ hẹn giờ khi dùng luồng phụ với thời gian chờ giao diện. Bản này bắt đầu nhóm so sánh chuột mới để không lẫn số liệu xử lý cũ.
+
 ## v0.19.2 · Độ trễ toàn phiên và hàng đợi chuột
 
 - Mục Theo dõi và CSV bổ sung p95, p99 từ 100 mẫu và độ trễ lớn nhất toàn phiên, tách bàn phím, chuột trái, phải, giữa, X1, X2, lia chuột, hàng đợi và thời gian ghi. Vẫn giữ cửa sổ 256 mẫu để xem thay đổi gần nhất.

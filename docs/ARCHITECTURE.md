@@ -206,3 +206,9 @@ TurnMeter chỉ cộng tổng số đếm khi khóa F1 có focus. Chốt lúc ng
 ## v0.19.2 · Độ trễ toàn phiên và hàng đợi chuột
 
 SessionLatency theo vòng đời Session, qua cả kết nối lại. Đo từ lúc xử lý nhấn tạo chạm đến khi ghi xong trên PC, không tính phím chỉ đổi trạng thái. Mỗi lần ghi chỉ lấy mốc chuột sớm nhất. Histogram có 2.802 ô, bước 0,01 ms tới 10 ms, 0,1 tới 100, 1 tới 1000, sau đó dùng đỉnh thật. Không ghi tổng liên game vào PlayHistory. Hàng đợi từ 4 gói mới xét ghép các gói một hoặc hai MOVE chờ từ 8 ms, cùng kích thước, tối đa 128 điểm. Không chờ thêm gói.
+
+## v0.20.0 · Nhịp lia độc lập và đảo chiều nhanh
+
+Raw Input và phím theo cửa sổ tiếp tục nhận trên luồng Windows có focus để giữ thứ tự. Khi Worker bật, MotionWorker tích lũy và LookClock dùng bộ hẹn giờ Windows để chạy FlushIndependent trực tiếp trên luồng chờ. Kiểm tra foreground, khóa chuột và trạng thái phiên. Tạo điểm, chia bước và xếp hàng ghi hoàn tất không cần dispatcher gọi lại. InputGate tuần tự hóa nhịp lia, cạnh phím, macro, Ctrl, F1 và giải phóng. Timer đã hủy không xử lý mẫu của lượt sau. Nhịp chờ độc lập tính từ hạn timer, chế độ cũ đo từ lúc gửi yêu cầu vào WPF.
+
+Competitive và Adaptive giữ tối đa một góc đảo từ 135 độ sau ít nhất 4 đơn vị quy đổi DPI. Mỗi nhánh tối đa 16 bước nếu tách, tổng không quá 32. Không giữ phần lọc sang nhịp sau khi đảo nhanh.

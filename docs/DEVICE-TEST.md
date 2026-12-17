@@ -103,3 +103,7 @@ Giữ nguyên game, màn hình, độ nhạy, DPI, chế độ chuột, luồng 
 ## Từ v0.19.2 · Độ trễ toàn phiên và hàng đợi chuột
 
 Lia và bấm từng nút chuột, giữ Shift cùng WASD, chuyển cửa sổ và kết nối lại. Xác nhận cột session_* tăng đúng nhóm và giữ đỉnh qua lần khởi động lại video. Đối chiếu CSV với cửa sổ 256 mẫu.
+
+## Từ v0.20.0 · Nhịp lia độc lập và đảo chiều nhanh
+
+So sánh bật và tắt trong cùng cảnh. Giữ W+D+Shift, ngắm, bắn, lia ngược, nhả Ctrl và thử Alt-Tab. Kiểm tra có nhấc ngón thừa hay kẹt WASD, so p95/p99 Raw → ghi, nhịp xử lý và FPS. Không so trực tiếp trễ hẹn giờ với thời gian chờ giao diện.
