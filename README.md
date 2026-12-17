@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.21.3 · Nhả phím an toàn khi đổi cửa sổ
+
+- Hủy cả nhóm chạm khi mất focus, kể cả phím được đặt để chạm lúc nhả. Kiểm tra lại cửa sổ trước khi nhận chuột, bàn phím và con lăn.
+- Giảm cấp phát khi nhả chạm. Giữ cần di chuyển khi đổi khóa F1 như trước.
+
 ## v0.21.2 · Chẩn đoán và tự nối lại điện thoại Android
 
 [Hướng dẫn kết nối USB có ảnh và cách xử lý lỗi](docs/USB.md)

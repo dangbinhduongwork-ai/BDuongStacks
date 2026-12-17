@@ -242,3 +242,7 @@ App/ConnectPage.cs nhận WM_DEVICECHANGE tại cửa sổ ứng dụng, gom th�
 UsbInventory đọc devnode USB hiện diện bằng SetupAPI và Configuration Manager trong tác vụ nền. Chỉ xét mã sự cố ADB khi có bằng chứng về giao diện ADB. MTP hoặc WPD riêng không đủ kết luận thiếu driver. Mã 28 gợi ý thiếu driver và 22 là đã tắt. Mã hãng chỉ gợi ý khi nhận diện được, cho phép chọn thủ công. Các giao diện USB tổng hợp của Windows không ghép theo serial với thiết bị ADB và có thể thuộc máy khác.
 
 ConnectionScan đọc lại danh sách trước khi chạy adb -s cho đúng một thiết bị USB offline liên tiếp hoặc khi người dùng chọn thử lại. Giới hạn một lần mỗi phút, không reconnect offline diện rộng, không tắt máy chủ, không cài driver hay tự cấp quyền. Nếu không đọc được API, thử lại sau 1,2 giây rồi đặt lịch 4, 8, 16 và tối đa 32 giây ngay cả khi danh sách không đổi. Yêu cầu quét thủ công bỏ qua chờ đọc API. ConnectionReport chỉ giữ enum, số lượng và trạng thái, không truyền lệnh hoặc dòng lỗi gốc sang tệp TXT.
+
+## v0.21.3 · Nhả phím an toàn khi đổi cửa sổ
+
+Surface kiểm tra InputActive trước khi nhận thao tác. CommitKey kiểm tra lại trong InputGate và hủy cả nhóm nếu mất focus, tránh gọi Key(false) để kích hoạt TapMode.Release. TouchEngine nhả trực tiếp trên Dictionary.

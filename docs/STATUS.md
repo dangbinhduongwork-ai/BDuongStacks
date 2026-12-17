@@ -1,4 +1,10 @@
-# Bàn giao v0.21.2 · 17/12/2026
+# Bàn giao v0.21.3 · 17/12/2026
+
+- Surface kiểm tra InputActive trước khi nhận thao tác. CommitKey kiểm tra lại trong InputGate và hủy cả nhóm nếu mất focus, tránh gọi Key(false) để kích hoạt TapMode.Release. TouchEngine nhả trực tiếp trên Dictionary.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 793 kiểm tra. Đã chạy 32 vòng với 10 tiếp điểm. Chưa xác định nguồn cặp chạm từng xuất hiện sau gõ chữ ở 0.21.2.
+- Chưa đo trên thiết bị thật. Thử WASD chéo, 5 nút chuột và nhóm 3 điểm, giữ phím chạm khi nhả rồi chuyển F4 hoặc Alt + Tab. Xác nhận không phát sinh chạm mới sau khi quay lại.
+
+## Lịch sử v0.21.2
 
 - Đã chạy build Release --warnaserror, 792 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1 -Cases 0. Đã đọc SetupAPI trên Windows và xác nhận ADB đi kèm chạy được, hiện không có điện thoại. Đã thử bảng chẩn đoán 938 × 620, chọn hãng, báo cáo loại bỏ định danh, quét USB, chờ cấp quyền, hai thiết bị, nối lại đúng một máy ngoại tuyến, lỗi ADB và lỗi shell khi danh sách không đổi. Đã giới hạn đọc trạng thái ở tiến trình mô phỏng liên quan để tránh tranh chấp tệp trong bài thử phản hồi chậm.
 - Đã chạy riêng scripts/integration.ps1 -Cases 1. Khi quay về cửa sổ gốc, bài thử chờ focus thực sự trước khi đọc ảnh mẫu. Một lượt có thêm một cặp chạm sau gõ chữ, chưa xác định nguồn và không lặp lại trong hai lượt sau. Không đổi điều kiện kiểm tra gói hay focus của ứng dụng.

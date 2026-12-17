@@ -119,3 +119,7 @@ Giữ cùng cảnh chuyển động trên USB, chạy đo chuyên sâu trước 
 ## Từ v0.21.2 · Kết nối USB
 
 Quan sát bảng chẩn đoán lần lượt khi chưa cắm, chỉ có MTP, đang chờ cấp quyền và khi đã sẵn sàng. Rút rồi cắm lại, thử hai máy, thử khi có giả lập và Wi-Fi. Kiểm tra chọn tay, thử lại, đổi hãng và xuất TXT. Không thay driver để tạo lỗi trên máy người dùng. Bài kiểm thử tự động mô phỏng mã 28 và 22 riêng.
+
+## v0.21.3 · Nhả phím an toàn khi đổi cửa sổ
+
+Thử WASD chéo, 5 nút chuột và nhóm 3 điểm, giữ phím chạm khi nhả rồi chuyển F4 hoặc Alt + Tab. Xác nhận không phát sinh chạm mới sau khi quay lại.
