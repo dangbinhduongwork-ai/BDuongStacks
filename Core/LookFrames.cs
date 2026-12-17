@@ -12,8 +12,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     double distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive;
-    double peakSpeed, cornerX, cornerY;
-    bool split;
+    double peakSpeed;
+    readonly (double X, double Y)[] turns = new (double, double)[3];
+    int turnCount;
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
@@ -43,19 +44,20 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 gain = FpsControls.Factor(feel, aim, reference);
             }
         }
-        // Preserve one deliberate out-and-back flick inside a tick. Ignore
+        // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
-        if (!split && feel is MouseFeel.Competitive or MouseFeel.Adaptive)
+        if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive)
         {
             double length2 = x * x + y * y;
             double dot = x * dx + y * dy;
             double dpi = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
-            if (dot < 0 && length2 >= 16 * dpi * dpi &&
-                dot * dot >= .5 * length2 * ((double)dx * dx + (double)dy * dy))
+            double sample2 = (double)dx * dx + (double)dy * dy;
+            bool reversal = dot < 0 && dot * dot >= .5 * length2 * sample2;
+            bool corner = dot <= 0 && sample2 >= 4 * dpi * dpi;
+            if ((reversal || corner) && length2 >= 16 * dpi * dpi)
             {
-                cornerX = x; cornerY = y;
+                turns[turnCount++] = (x, y);
                 x = y = 0;
-                split = true;
             }
         }
         x += dx * gain;
@@ -66,8 +68,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     {
         previous = null;
         distance = duration = x = y = tailX = tailY = peakSpeed = 0;
-        adaptive = split = false;
-        cornerX = cornerY = 0;
+        adaptive = false;
+        turnCount = 0;
         timed = false;
     }
 
@@ -78,13 +80,17 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         // On reversal spend the entire accumulated displacement now, so a stale tail
         // cannot add another frame of travel in the previous direction.
         int budget = 32;
-        if (split)
+        if (turnCount != 0)
         {
-            // Keep the per-tick contact ceiling including both legs of the flick.
-            budget = 16;
-            engine.Look((cornerX + tailX) / 1920d, (cornerY + tailY) / 1080d, Rate, true, budget);
-            split = false;
-            cornerX = cornerY = tailX = tailY = weight = 0;
+            budget /= turnCount + 1;
+            for (int i = 0; i < turnCount; i++)
+            {
+                var leg = turns[i];
+                engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, budget);
+                tailX = tailY = 0;
+            }
+            turnCount = 0;
+            weight = 0;
         }
         if (adaptive)
         {

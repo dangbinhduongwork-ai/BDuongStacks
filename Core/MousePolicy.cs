@@ -8,7 +8,7 @@ public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker
     {
         var signature = new
         {
-            Pipeline = 2,
+            Pipeline = 3,
             map.Aim,
             map.SensitivityX,
             map.SensitivityY,
