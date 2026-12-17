@@ -40,7 +40,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.LimitDisplay && o.MonitorHz > 0)
             fps = Math.Min(fps, o.MonitorHz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 });
         if (limited || o.Preset == VideoPreset.Light) fps = Math.Min(fps, 60);
-        if (o.Preset == VideoPreset.Quality) fps = Math.Min(fps, 90);
+        if (o.Preset is VideoPreset.Quality or VideoPreset.FpsBalanced) fps = Math.Min(fps, 90);
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
         if (o.Suggestion != null) fps = Math.Min(fps, o.Suggestion.Fps);
         if (o.Learned is 30 or 45 or 60 or 90) fps = Math.Min(fps, o.Learned);
@@ -59,7 +59,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (size is > 0 and <= 1280) rate /= 2;
         if (size >= 2560 || size == 0 && Math.Max(p.Width, p.Height) >= 2560) rate *= 2;
         if (o.Size == 0 && o.Preset != VideoPreset.Auto) rate = VideoPolicy.Bitrate(o.Preset, size, fps, rate);
-        if (o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
+        if (!VideoPolicy.FpsProfile(o.Preset) && o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
             rate = Math.Max(5, tuned.Mbps * fps / tuned.Fps);
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
             o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
@@ -69,11 +69,16 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     public Plan UnderLoad(Phone phone, Options o, bool heat)
     {
         if (o.Fps != 0 || o.Record) return this;
-        if (o.FpsGame && Fps > 60)
+        if ((o.FpsGame || VideoPolicy.FpsProfile(o.Preset)) && Fps > 60)
         {
             if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? (Size == 960 ? 960 : 1280) : o.Size });
             if (VideoPolicy.LowDelay(o.Preset) && o.Size == 0 && Size == 1280 && Math.Max(phone.Width, phone.Height) > 960)
                 return Pick(phone, o with { Fps = Fps, Size = 960, Mbps = o.Mbps > 0 ? o.Mbps : Math.Max(5, Mbps * 3 / 4) });
+            if (o.Size == 0 && Size > 1280 && Math.Max(phone.Width, phone.Height) > 1280 && VideoPolicy.FpsProfile(o.Preset))
+            {
+                int width = Size > 1600 && Math.Max(phone.Width, phone.Height) > 1600 ? 1600 : 1280;
+                return this with { Size = width, Mbps = o.Mbps > 0 ? o.Mbps : Math.Max(8, Mbps * width / Size) };
+            }
             if (o.Size == 0 && Size > 1280 && Math.Max(phone.Width, phone.Height) > 1280)
                 return Pick(phone, o with { Fps = Fps, Size = 1280 });
         }
@@ -86,6 +91,13 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         int upper = Pick(phone, o with { Learned = 0 }).Fps;
         if (upper <= Fps) return this;
         int higher = Fps switch { 30 => 45, 45 => 60, 60 => 90, _ => 120 };
+        if (VideoPolicy.FpsProfile(o.Preset) && o.Size == 0)
+        {
+            int fps = Math.Min(higher, upper);
+            var candidate = Pick(phone, o with { Fps = fps });
+            int width = Math.Min(candidate.Size, Size);
+            return candidate with { Size = width, Mbps = o.Mbps > 0 ? o.Mbps : Math.Max(8, candidate.Mbps * width / candidate.Size) };
+        }
         int size = o.FpsGame && o.Size == 0 && Size is 960 or 1280 ? Size : o.Size;
         return Pick(phone, o with { Fps = Math.Min(higher, upper), Size = size });
     }

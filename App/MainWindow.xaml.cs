@@ -55,7 +55,9 @@ public partial class MainWindow : Window
         Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
         Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
-        PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · 1600 px · 16–28 Mbps", "Balanced · 1920 px · 20–35 Mbps", "Quality · 2560 px · tới 90 FPS", "Light · 960 px · tới 60 FPS", "Esports · 1280 px · 12–18 Mbps · đệm 0 ms" };
+        PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · 1600 px · 16–28 Mbps", "Balanced · 1920 px · 20–35 Mbps", "Quality · 2560 px · tới 90 FPS", "Light · 960 px · tới 60 FPS", "Esports · 1280 px · 12–18 Mbps · đệm 0 ms",
+            "Ultra Low Latency · 960 px · 8–12 Mbps", "FPS Performance · 1600 px · 16–24 Mbps",
+            "FPS Balanced · 1600 px · tới 90 FPS", "FPS Quality · 1920 px · 20–35 Mbps" };
         BufferChoice.ItemsSource = new[] { "Đệm video · 0 ms", "Đệm video · 8 ms", "Đệm video · 16 ms" };
         InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
@@ -588,6 +590,9 @@ public partial class MainWindow : Window
         PresetPicker.SelectedIndex = (int)VideoPreset.Esports;
         if (prefs.Options.Preset != VideoPreset.Esports || BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0)
             throw new InvalidOperationException("Esports buffer");
+        PresetPicker.SelectedIndex = (int)VideoPreset.Ultra;
+        if (prefs.Options.Preset != VideoPreset.Ultra || BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0)
+            throw new InvalidOperationException("Ultra buffer");
         PresetPicker.SelectedIndex = 0;
         if (BufferChoice.SelectedIndex != 2) throw new InvalidOperationException("Restore video buffer");
         InputMode.SelectedIndex = 2;
