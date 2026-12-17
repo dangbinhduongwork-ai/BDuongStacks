@@ -14,11 +14,21 @@ try {
     & "$PSScriptRoot/check.ps1"
     dotnet publish App/BDuongStacks.csproj -r win-x64 -c Release --self-contained true -o $out -p:DebugType=None -p:DebugSymbols=false
     if ($LASTEXITCODE) { throw 'Publish failed' }
-    if ((Test-Path "$out/engine/fixture-only") -or (Test-Path "$out/engine/adb.dll")) {throw 'Found a test bridge'}
-    foreach($file in (Get-ChildItem "$out/engine" -File)) {
-        $original=Join-Path "$PWD/.cache/scrcpy-win64-v5.1" $file.Name
-        if((Get-FileHash $file.FullName).Hash -ne (Get-FileHash $original).Hash){throw "Engine mismatch"}
-    }
+    $engineId=([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.EngineDirectory
+    $engine=Join-Path $out "engine/$engineId"
+    # Compare with the pinned ZIP, not an old or modified cache directory.
+    $archive=[IO.Compression.ZipFile]::OpenRead("$PWD/.cache/scrcpy.zip")
+    try {
+        $entries=@($archive.Entries | Where-Object { $_.Name -and $_.Name -notmatch '\.(bat|vbs)$' })
+        $published=@(Get-ChildItem "$out/engine" -Recurse -File -Force)
+        if (!$entries.Count -or $published.Count -ne $entries.Count) {throw 'Unexpected engine content'}
+        foreach ($entry in $entries) {
+            $file=Join-Path $engine $entry.Name
+            $stream=$entry.Open()
+            try { $expected=(Get-FileHash -InputStream $stream).Hash } finally { $stream.Dispose() }
+            if ((Get-FileHash -LiteralPath $file).Hash -ne $expected) {throw "Engine mismatch $file"}
+        }
+    } finally { $archive.Dispose() }
     Copy-Item licenses,docs $out -Recurse
     Copy-Item README.md,THIRD-PARTY.md,AGENTS.md $out
     & "$PSScriptRoot/smoke.ps1" -AppPath "$out/BDuongStacks.exe"

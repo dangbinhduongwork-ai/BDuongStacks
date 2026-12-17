@@ -7,12 +7,14 @@ try {
   if($LASTEXITCODE){throw 'fixture build failed'}
   dotnet build Integration -c Release
   if($LASTEXITCODE){throw 'integration build failed'}
+  $engineId=([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.EngineDirectory
   foreach ($drop in $Cases) {
   $env:BD_TEST_DROP="$drop"
   $dir=Join-Path $PWD "artifacts/harness-$([guid]::NewGuid())"
   New-Item -ItemType Directory -Path $dir | Out-Null
   Copy-Item 'artifacts/bin/Integration/release/*' -Destination $dir -Recurse
-  $engine=Join-Path $dir engine
+  $engine=Join-Path $dir "engine/$engineId"
+  if (!(Test-Path -LiteralPath "$engine/scrcpy.exe")) {throw 'Missing integration engine'}
   Copy-Item 'artifacts/bin/Fixture/release/*' -Destination $engine -Force
   New-Item -ItemType File -Path (Join-Path $engine 'fixture-only') | Out-Null
   & (Join-Path $dir 'Integration.exe')

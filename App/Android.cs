@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Text;
 using System.Threading.Channels;
 using BDuong;
@@ -10,7 +11,10 @@ namespace BDuongStacks;
 
 internal static class Android
 {
-    internal static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "engine");
+    // Never probe a previous install's flat engine or resolve ADB from PATH.
+    internal static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "engine",
+        typeof(Android).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(a => a.Key == "EngineDirectory").Value!);
     internal static string Tool(string name) => Path.Combine(Folder, name);
     internal static Process Start(string name, IEnumerable<string> args, bool input = false)
     {
