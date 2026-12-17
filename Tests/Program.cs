@@ -1437,4 +1437,54 @@ Check(!MousePolicy.Coverage(rateTrials201[0], rateTrials201, nowHistory.AddDays(
 monitor201.Reset();
 for (int i = 1; i <= 4; i++)
     Check(!monitor201.Observe(result201, low201 with { Frames = 256 * i, DispatchHz = 240 }, 120, 1, 35), "ignore static video samples");
+var esports210 = new Options { Preset = VideoPreset.Esports, VideoBuffer = 16, Integrated = true };
+var plan210 = Plan.Pick(phone, esports210);
+Check(plan210 is { Fps: 120, Size: 1280, Mbps: 18 } && VideoPolicy.Buffer(esports210) == 0, "esports preset low delay");
+Check(Plan.Pick(phone, esports210 with { Preset = VideoPreset.Performance }) is { Fps: 120, Size: 1600, Mbps: 28 } &&
+    Plan.Pick(phone, esports210 with { Preset = VideoPreset.Balanced }) is { Fps: 120, Size: 1920, Mbps: 35 } &&
+    Plan.Pick(phone, esports210 with { Preset = VideoPreset.Quality }) is { Fps: 90, Size: 2560, Mbps: 45 } &&
+    Plan.Pick(phone, esports210 with { Preset = VideoPreset.Light }) is { Fps: 60, Size: 960, Mbps: 9 }, "automatic video budgets");
+Check(plan210.UnderLoad(phone, esports210, false) is { Fps: 120, Size: 960 } &&
+    Plan.Pick(phone, esports210 with { Fps = 90, Size = 1920, Mbps = 42 }) is { Fps: 90, Size: 1920, Mbps: 42 }, "video overload preserves Hz first and respects manual selections");
+var pressure210 = new MonitorPolicy();
+string? reason210 = null;
+for (int i = 0; i < 12; i++) reason210 = pressure210.Observe(new(112, 8), 35, TimeSpan.FromSeconds(i + 30), 120, false, true, new(23, 95, 1));
+Check(reason210 != null && pressure210.DeferRestart(true, true, 120), "defer pressure downgrade when actively aiming");
+foreach (var scenario210 in new[] { (Probe: true, Game: true, Gpu: 99d), (Probe: false, Game: false, Gpu: 99d), (Probe: false, Game: true, Gpu: 40d) })
+{
+    pressure210.Reset();
+    for (int i = 0; i < 25; i++) reason210 = pressure210.Observe(new(112, 8), 35, TimeSpan.FromSeconds(30 + i), 120, scenario210.Probe, scenario210.Game, new(1, scenario210.Gpu, 1));
+    Check(reason210 == null, "pressure ignores probes and unrelated load");
+}
+pressure210.Reset();
+for (int i = 0; i < 11; i++)
+    pressure210.Observe(new(112, 8), 35, TimeSpan.FromSeconds(30 + i), 120, false, true, new(94, 1, 1));
+Check(pressure210.Observe(new(112, 8), 35, TimeSpan.FromSeconds(46), 120, false, true, new(94, 1, 1)) == null, "ignore load from before a reporting pause");
+for (int i = 0; i < 7; i++) pressure210.Observe(new(80, 40), 35, TimeSpan.FromSeconds(50 + i), 120);
+Check(pressure210.Observe(new(80, 40), 35, TimeSpan.FromSeconds(62), 120) == null, "gap clears skipped-frame streak");
+var stream210 = new StreamWindow();
+StreamHealth? summary210 = null;
+for (int i = 0; i < 35; i++) summary210 = stream210.Add(i, i is >= 9 and <= 13 ? new(110, 10) : new(120, 0), new(4, 95, 1));
+Check(summary210 is { Samples: 30, P10: 110, Worst: 110, LongestBurst: 5, BusySamples: 5 } && summary210.Csv().Split(',').Length == 6, "rolling loss streaks and load coincidence");
+Check(stream210.Add(42, new(120, 0), null) == null, "discard discontinuous stream statistics");
+var id210 = Guid.NewGuid();
+var base210 = lab.Baseline with { RunId = id210, PhysicalUsb = true, Decoder = "d3d11va", Pc = new(4, 50, 8) };
+var other210 = base210 with { Decoder = "software", P10Fps = 88, Pc = new(18, 30, 8) };
+var report210 = lab with { RunId = id210, Levels = [new(base210, 36)], Decode = new(other210, 37) };
+var saved210 = new TuningProfile(report210, TuneMode.Auto, UseDecoder: true);
+Check(report210.CanSwitchDecoder && !saved210.Apply(phone, new()).Hardware, "verified stable CPU alternative at same cap");
+Check(saved210.Apply(phone, new() { Fps = 60 }).Hardware && saved210.Apply(phone, new() { Mbps = 8 }).Hardware &&
+    saved210.Apply(phone, new() { Size = 1280 }).Hardware && saved210.Apply(phone with { BatteryC = 44 }, new()).Hardware &&
+    (saved210 with { UseCodec = true }).Apply(phone, new()).Hardware && (saved210 with { UseDecoder = false }).Apply(phone, new()).Hardware,
+    "decoder opt-in only applies at measured values");
+foreach (var invalid210 in new[]{other210 with { RunId=Guid.NewGuid() },other210 with { Decoder="d3d11va" },other210 with { PhysicalUsb=false },
+    other210 with { P10Fps=81 },other210 with { Cap=60 },other210 with { Codec="av1" },other210 with { Texture="x" },other210 with { Skipped=500 }})
+    Check(!(report210 with { Decode = new(invalid210, 38) }).CanSwitchDecoder, "reject incomparable decoder recommendations");
+var gpuTrial210 = report210 with { Tested = lab.Tested with { Hardware = false }, Levels = [new(other210 with { P10Fps = 81 }, 36)], Decode = new(base210, 37) };
+Check(gpuTrial210.CanSwitchDecoder && new TuningProfile(gpuTrial210, TuneMode.Auto, UseDecoder: true).Apply(phone, new() { Hardware = false }).Hardware, "GPU CPU-load advantage at equal quality");
+var ordered210 = LateIntervals.Measure([8, 16, 16, 8, 8, 8, 8, 60, 8], 8);
+Check(ordered210 == new LateIntervals(2, 52), "longest stall burst and worst excess can be different");
+var separated210 = LateIntervals.Measure([8, 16, 8, 16, 8, 8, 8, 60, 8], 8);
+Check(separated210.LongestRun == 1 && separated210.MaxExcessMs == 52, "frame order matters even for equal percentiles");
+Check(observed18.Finish() == null && presented18?.Slow != null && LateIntervals.Measure([8, 12, 8], 8).LongestRun == 0, "do not count jitter within threshold");
 Console.WriteLine($"PASS · {checks} assertions");
