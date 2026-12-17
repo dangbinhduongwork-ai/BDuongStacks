@@ -1,4 +1,11 @@
-# Bàn giao v0.32.0 · 18/12/2026
+# Bàn giao v0.33.0 · 18/12/2026
+
+- Bật lịch sử theo game, chơi 10–15 phút qua USB trong cùng cảnh rồi xem Theo dõi. So sánh 120 mẫu đầu và cuối về FPS, p10, tỷ lệ bỏ khung và nhiệt độ.
+- Xem độ trễ khi chạy, bắn và lia từ lúc PC nhận chuyển động đến khi ghi socket. Auto kiểm tra p95 và p99 giao tranh trước khi chọn cấu hình đã học nếu có đủ dữ liệu.
+
+Kiểm tra qua scripts/package.ps1 và kiểm thử 600 mẫu mô phỏng. Cần kiểm tra phiên chơi dài thực tế trên điện thoại đã cấp quyền.
+
+## Lịch sử v0.32.0
 
 - Mở biểu tượng bàn phím trên thanh công cụ để đặt cần, nút bắn và vùng lia. Chỉnh độ nhạy X/Y rồi dùng Thử 4 hướng để xem số lần đặt lại lia mô phỏng. Chọn Tất cả công cụ để xem đủ 16 mục.
 

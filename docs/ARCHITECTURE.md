@@ -336,3 +336,7 @@ CombatDrill ghi thời gian tương đối từ đầu bài tập. Hàng đợi 
 ## v0.32.0 · Bảng điều khiển FPS gọn trong phiên chiếu
 
 ToolsPanel dùng chung bảng nhanh cho phiên chiếu và bộ chỉnh. Các thanh trượt dùng cùng dữ liệu với phần chi tiết. Cảnh báo khi khung vẽ chứa tâm cần hay nút bắn.
+
+## v0.33.0 · So sánh đầu và cuối phiên chơi FPS
+
+PlayJournal tách thống kê theo từng đoạn chơi, loại thời gian chỉnh phím. Mẫu độ trễ giao tranh được tổng hợp cả đoạn. p99 cần 100 mẫu. Kiểm tra cuối lượt trong PlayRun.Stable ngăn tự học từ cấu hình hụt FPS cuối lượt.
