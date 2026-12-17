@@ -1,0 +1,122 @@
+using BDuong;
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+
+namespace BDuongStacks;
+
+internal static class UpdateWorker
+{
+    const string Exe = "BDuongStacks.exe";
+    internal static readonly Version Current = typeof(App).Assembly.GetName().Version!;
+    internal static string Cache(ReleaseInfo target) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "BDuongStacks", "updates", Current.ToString(3), target.Tag);
+
+    static Process Start(string root, params string[] args)
+    {
+        var start = new ProcessStartInfo(Path.Combine(root, Exe)) { UseShellExecute = false, WorkingDirectory = root };
+        foreach (var arg in args) start.ArgumentList.Add(arg);
+        return Process.Start(start) ?? throw new IOException("Không mở được trình cập nhật.");
+    }
+
+    static string Folder(string root, Guid id) => Path.Combine(root, ".bd-update-" + id.ToString("N"));
+    static string Signal(Guid id) => @"Local\BDuongStacks-" + id.ToString("N");
+    static bool RuntimeFile(string file) => Path.GetFileName(file) is Exe or "BDuongStacks.deps.json" or "BDuongStacks.runtimeconfig.json"
+        || file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
+
+    internal static async Task Begin(ReleaseInfo target, CancellationToken token)
+    {
+        // Copy the local runtime, not the Android engine or user data. The helper
+        // must not map a DLL that it is about to replace.
+        string root = AppContext.BaseDirectory;
+        var id = Guid.NewGuid();
+        string folder = Folder(root, id);
+        bool started = false;
+        try
+        {
+            using var ready = new EventWaitHandle(false, EventResetMode.AutoReset, Signal(id));
+            await Task.Run(() =>
+            {
+                Directory.CreateDirectory(folder);
+                foreach (var file in Directory.EnumerateFiles(root).Where(RuntimeFile))
+                {
+                    token.ThrowIfCancellationRequested();
+                    File.Copy(file, Path.Combine(folder, Path.GetFileName(file)));
+                }
+            }, token);
+            token.ThrowIfCancellationRequested();
+            using var worker = Start(folder, "--apply-update", Environment.ProcessId.ToString(), id.ToString("N"), target.Version.ToString(3));
+            started = true;
+            if (!await Task.Run(() => ready.WaitOne(TimeSpan.FromSeconds(25))))
+                throw new IOException("Trình cập nhật chưa sẵn sàng. Hãy thử lại.");
+        }
+        finally { if (!started) Cleanup(root, id); }
+    }
+
+    static bool Probe(string root, ReleaseInfo target)
+    {
+        var info = FileVersionInfo.GetVersionInfo(Path.Combine(root, Exe));
+        if (info.ProductMajorPart != target.Version.Major || info.ProductMinorPart != target.Version.Minor ||
+            info.ProductBuildPart != target.Version.Build) return false;
+        using var test = Start(root, "--update-probe");
+        if (test.WaitForExit(30000)) return test.ExitCode == 0;
+        // Only this off-screen probe, never the user's player or an ADB process.
+        if (!test.HasExited) test.Kill();
+        test.WaitForExit(5000);
+        return false;
+    }
+
+    internal static int Run(string[] args)
+    {
+        if (args is not ["--apply-update", var pid, var nonce, var version] || !int.TryParse(pid, out int parentId)
+            || !Guid.TryParseExact(nonce, "N", out var id) || !Version.TryParse(version, out var newer)
+            || newer.Build < 0 || newer.Revision != -1 || newer <= Current) return 2;
+        string folder = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+        string root = Directory.GetParent(folder)!.FullName;
+        if (!string.Equals(folder, Folder(root, id), StringComparison.OrdinalIgnoreCase)) return 2;
+        string result = "failed";
+        try
+        {
+            using var parent = Process.GetProcessById(parentId);
+            if (!string.Equals(parent.MainModule?.FileName, Path.Combine(root, Exe), StringComparison.OrdinalIgnoreCase)) return 2;
+            var target = new ReleaseInfo(newer);
+            string cache = Cache(target);
+            var bundle = UpdateBundle.Load(cache, target, Current);
+            using var guard = new FileStream(Path.Combine(root, ".bd-update.lock"), FileMode.OpenOrCreate,
+                FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            using var ready = EventWaitHandle.OpenExisting(Signal(id));
+            ready.Set();
+            if (!parent.WaitForExit(40000)) return 3;
+            try
+            {
+                UpdateFiles.Apply(bundle, cache, root, Path.Combine(folder, "stage"), () => Probe(root, target));
+                result = "ok";
+            }
+            catch (Exception) { result = "failed"; }
+            using var reopened = Start(root, "--after-update", nonce, result);
+            return result == "ok" ? 0 : 1;
+        }
+        catch (Exception) { return 2; }
+    }
+
+    internal static void Cleanup(string root, Guid id)
+    {
+        try
+        {
+            var path = Folder(root, id);
+            if (!Directory.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return;
+            var stage = Path.Combine(path, "stage");
+            if (Directory.Exists(stage))
+            {
+                if (File.GetAttributes(stage).HasFlag(FileAttributes.ReparsePoint)) return;
+                foreach (var file in Directory.EnumerateFiles(stage))
+                    if (int.TryParse(Path.GetFileNameWithoutExtension(file), out _) && Path.GetExtension(file) is ".bak" or ".new") File.Delete(file);
+                Directory.Delete(stage);
+            }
+            foreach (var file in Directory.EnumerateFiles(path).Where(RuntimeFile)) File.Delete(file);
+            Directory.Delete(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+}

@@ -53,6 +53,14 @@ public partial class MainWindow
         if (phase == UpdatePhase.Current) updateFeedback.Start();
     }
 
+    internal void UpdateResult(string result)
+    {
+        string text = result == "ok" ? $"Đã cập nhật lên v{UpdateWorker.Current.ToString(3)}." :
+            "Không thể hoàn tất cập nhật. Đóng các cửa sổ BDuongStacks khác và thử lại.";
+        Note(text);
+        UpdateButton.ToolTip = text;
+    }
+
     async void UpdateClick(object sender, RoutedEventArgs e)
     {
         if (updating != null) { updating.Cancel(); return; }
@@ -64,6 +72,7 @@ public partial class MainWindow
         Start.IsEnabled = MeasureButton.IsEnabled = false;
         SetUpdateAction(UpdatePhase.Checking);
         bool currentVersion = false;
+        bool committed = false;
         var current = typeof(MainWindow).Assembly.GetName().Version!;
         try
         {
@@ -72,35 +81,27 @@ public partial class MainWindow
             var release = await client.Check(current, token);
             token.ThrowIfCancellationRequested();
             if (release == null) { currentVersion = true; Note($"Bạn đang dùng bản mới nhất · v{current.ToString(3)}"); return; }
+            var bundle = await client.Select(release, current, token);
+            token.ThrowIfCancellationRequested();
             lifetime.CancelAfter(Timeout.InfiniteTimeSpan);
-            bool zip = !Directory.EnumerateFiles(AppContext.BaseDirectory, "unins*.exe").Any();
-            string action = zip ? "Tải ZIP đã xác minh và mở thư mục chứa bản mới?" :
-                "Tải và xác minh bộ cài? BDuongStacks sẽ đóng khi trình cài đặt mở. Bộ phím được giữ lại.";
-            if (!GlassDialog.Confirm(this, "Đã có bản cập nhật", $"BDuongStacks v{current.ToString(3)} → {release.Tag}\n\n{action}", zip ? "Tải ZIP" : "Tải bộ cài"))
+            string action = bundle.IsPatch ? "Chỉ tải các tệp thay đổi." : "Bản này cần tải gói ZIP đầy đủ.";
+            if (!GlassDialog.Confirm(this, "Đã có bản cập nhật", $"BDuongStacks v{current.ToString(3)} → {release.Tag}\n\n{action} Ứng dụng sẽ lưu bộ phím và tự mở lại.", "Cập nhật"))
             { Note("Đã hoãn cập nhật."); return; }
             lifetime.CancelAfter(TimeSpan.FromMinutes(8));
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "BDuongStacks", "updates", release.Tag);
-            Directory.CreateDirectory(folder);
-            string path = Path.Combine(folder, release.Asset(zip));
             SetUpdateAction(UpdatePhase.Downloading);
             Note($"Đang tải và xác minh {release.Tag}…");
             var progress = new Progress<int>(n =>
             {
-                if (updating == lifetime && !closing) SetUpdateAction(UpdatePhase.Downloading, n);
+                if (updating == lifetime && !closing && UpdateButton.IsEnabled) SetUpdateAction(UpdatePhase.Downloading, n);
             });
-            await client.Download(release, zip, path, progress, token);
+            await client.Prepare(bundle, UpdateWorker.Cache(release), progress, token);
             token.ThrowIfCancellationRequested();
-            if (session != null || closing) return;
-            if (zip)
-            {
-                Note("Đã xác minh ZIP. Giải nén vào thư mục mới rồi chạy BDuongStacks.exe.");
-                Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
-                return;
-            }
+            if (session != null || measurement != null || closing) return;
+            UpdateButton.IsEnabled = false;
+            Note("Đã xác minh. Đang chuẩn bị mở lại ứng dụng…");
+            await UpdateWorker.Begin(release, token);
+            committed = true;
             Save();
-            using var installer = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = folder });
-            if (installer == null) throw new IOException("Không thể mở bộ cài.");
             Close();
         }
         catch (OperationCanceledException) { if (!closing) Note("Đã dừng cập nhật. Bấm lại để tải tiếp nếu có dữ liệu dở."); }
@@ -111,8 +112,9 @@ public partial class MainWindow
         finally
         {
             updating = null;
-            if (!closing)
+            if (!closing && !committed)
             {
+                UpdateButton.IsEnabled = true;
                 SetUpdateAction(currentVersion ? UpdatePhase.Current : UpdatePhase.Idle);
                 Start.IsEnabled = MeasureButton.IsEnabled = session == null && phone != null;
             }

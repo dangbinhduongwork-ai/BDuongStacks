@@ -11,12 +11,34 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args.FirstOrDefault() == "--apply-update") { Shutdown(UpdateWorker.Run(e.Args)); return; }
+        bool probe = e.Args is ["--update-probe"];
         bool smoke = e.Args is ["--smoke", _] or ["--smoke", _, "--cfg", _];
         try
         {
-            var window = new MainWindow(smoke);
+            var window = new MainWindow(smoke || probe);
             MainWindow = window;
-            if (!smoke) { window.Show(); return; }
+            if (probe)
+            {
+                window.ShowInTaskbar = window.ShowActivated = false;
+                window.WindowStartupLocation = WindowStartupLocation.Manual;
+                window.Left = window.Top = -5000;
+                window.Show();
+                await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                Shutdown(window.IsLoaded && window.ActualWidth > 0 ? 0 : 1);
+                return;
+            }
+            if (!smoke)
+            {
+                window.Show();
+                if (e.Args is ["--after-update", var nonce, var result] && Guid.TryParseExact(nonce, "N", out var id))
+                {
+                    window.UpdateResult(result);
+                    await Task.Delay(2000);
+                    await Task.Run(() => UpdateWorker.Cleanup(AppContext.BaseDirectory, id));
+                }
+                return;
+            }
             string target = Path.GetFullPath(e.Args[1]);
             Directory.CreateDirectory(target);
             window.ShowInTaskbar = false;
@@ -92,6 +114,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
+            if (probe) { Shutdown(1); return; }
             if (smoke) File.WriteAllText(Path.Combine(e.Args[1], "error.log"), ex.ToString());
             else MessageBox.Show(ex.Message, "BDuongStacks");
             Shutdown(1);
