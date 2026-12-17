@@ -1,4 +1,9 @@
-# Bàn giao v0.20.1 · 17/12/2026
+# Bàn giao v0.21.0 · 17/12/2026
+
+- Đã xác minh chữ ký và SHA-256 của cả Setup và ZIP tải lại từ v0.19.2, v0.20.0 và v0.20.1. Với v0.21.0 đã chạy dotnet format whitespace, dotnet build -c Release --warnaserror, Tests 739 kiểm tra, --cfg và smoke WPF. Mouse5 nhả đủ ba điểm trên bản sao. Các script nhập vào giữ trạng thái không chạy. Hai kiểm tra bổ sung chặn hạ chất lượng từ các mẫu cách nhau trên 5 giây.
+- Chưa có kết quả Android thật. Tự đo USB, so hiệu ứng và đo chuyên sâu đã bật trên máy phát triển. Bước tiếp theo là giữ cùng cảnh chuyển động khi cắm máy, đối chiếu trần, codec, p10, mất khung, nhiệt, kết quả CPU/GPU và thử F1 ở từng nhịp chuột. Xem docs/DEVICE-TEST.md. Không dùng số liệu từ fixture làm kết quả thiết bị.
+
+## Lịch sử v0.20.1
 
 - Đã xác minh chữ ký tải xuống v0.20.0. v0.20.1 đã chạy format, build Debug và Release --warnaserror, Tests 713 kiểm tra, --cfg, smoke WPF, integration -Cases 1. Tình huống giả lập xác nhận không đổi nhịp khi giữ F1, lùi từ đề xuất 144 về 120 ở lần khóa kế. Package kiểm tra hai chế độ.
 - Chưa có phiên USB thật. Tiếp theo bổ sung kiểm tra tải, độ đều video và lựa chọn giải mã.

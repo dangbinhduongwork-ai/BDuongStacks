@@ -111,3 +111,7 @@ So sánh bật và tắt trong cùng cảnh. Giữ W+D+Shift, ngắm, bắn, lia
 ## Từ v0.20.1 · Auto theo game và tự lùi khi mất ổn định
 
 Kiểm tra số phiên từng nhịp và đường xử lý trong lịch sử. So hai lần cho từng mức trong điều kiện giống nhau. Xác nhận không học khi đặt Hz tay, thiếu mẫu, đổi game hoặc quá nhiệt. Đối chiếu nhịp chọn với p95, p99, khung bỏ và nhiệt độ.
+
+## Từ v0.21.0 · Esports và độ đều khung hình
+
+Giữ cùng cảnh chuyển động trên USB, chạy đo chuyên sâu trước khi áp dụng gợi ý giải mã. Đối chiếu codec, decoder thực, trần, kích thước, thời lượng và nhiệt. So sánh Esports và Performance ở cùng trần với WASD, lia, bắn, Alt-Tab và khóa lại. Kiểm tra mất khung, chuỗi trễ, p95/p99 và biểu đồ sau khi thu nhỏ rồi mở lại. Không dùng FPS trung bình hoặc khứ hồi ADB để suy ra thời gian từ phím tới hình.

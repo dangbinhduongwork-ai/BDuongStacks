@@ -218,3 +218,11 @@ Competitive và Adaptive giữ tối đa một góc đảo từ 135 độ sau í
 MousePolicy.Matching lọc theo máy, game, màn hình, kích thước, video, cấu hình chuột và 30 ngày. Mỗi phiên chỉ tính một lần. LearnWorker tắt mặc định, cho phép so chéo hai cách xử lý khi LearnRate bật và LookHz bằng 0. Giữ chuẩn p95, p99, FPS và nhiệt của v0.19.0. Tốc độ gói ước tính chỉ phản ánh lúc lia.
 
 RateWatch xét các mốc cách nhau tối thiểu 256 nhịp có dữ liệu. Sau 3 lần liên tiếp vượt ngưỡng p99, trễ hẹn, ghi socket, giảm số gói, nhịp hoặc FPS có chuyển động, chặn lựa chọn đã học khi khóa F1 tiếp theo. Ngưỡng nhiệt 43 °C không cần chờ đủ ba lần. Xóa chặn khi đổi luồng video, ứng dụng, kích thước hoặc màn hình. Không ghi đè bộ phím gốc.
+
+## v0.21.0 · Esports và độ đều khung hình
+
+VideoPolicy giữ nguyên chỉ số của các preset cũ. Esports và Competitive dùng đệm 0 ms. Các mức Auto ở 60/90/120 FPS cho Esports là 12/15/18 Mbps, Performance 16/22/28 Mbps và Balanced 20/27/35 Mbps. Quality tự giới hạn 90 FPS, Light 60 FPS. Ưu tiên giá trị thủ công và cấu hình đo được. Khi tự điều chỉnh độ trễ thấp, MonitorPolicy xét thêm 12 mẫu liên tiếp có ít nhất 20 khung, bỏ từ 5% đồng thời CPU từ 80% hoặc GPU từ 90%. Xóa chuỗi khi ngắt mẫu trên 5 giây. Vẫn chờ đủ 30 giây và tránh khởi động lại khi đang điều khiển trong chế độ FPS, trừ khi quá nhiệt.
+
+StreamWindow dùng vòng đệm 30 mẫu scrcpy, đợi 10 mẫu và xóa khi gián đoạn trên 5 giây, đổi hình, mở trình sửa hoặc đang đo phản hồi. p10 tính theo mẫu FPS. LateIntervals dùng thứ tự khoảng thời gian ban đầu từ từng nguồn, đếm chuỗi vượt 1,5 lần trung vị và cộng phần vượt trung vị trong từng chuỗi. Nhịp chụp Windows có thể lặp hình. Đồ thị WPF chỉ dựng khi đang xem trang Theo dõi, dùng mẫu mới nhất khi trở lại.
+
+TuneReport.CanSwitchDecoder yêu cầu cặp USB thật cùng RunId, model, codec, cap, texture, thời lượng và số mẫu tương đương, nhiệt an toàn và nhận diện đúng software với d3d11va. Ngưỡng cải thiện là p10 thêm 4 FPS, tỷ lệ bỏ giảm hơn 1 điểm phần trăm hoặc CPU giảm ít nhất 5 điểm phần trăm với GPU còn dư. Không chấp nhận p10 thấp hơn, trung bình mất hơn 1 FPS hay tỷ lệ bỏ tăng hơn 0,1 điểm phần trăm. TuningProfile chỉ đổi bộ giải mã khi người dùng chọn riêng trong Auto và thông số khớp bài đo.

@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.21.0 · Esports và độ đều khung hình
+
+- Trong **Hình và tiếng**, chọn **Esports** để thử cạnh dài tối đa 1280 px, 12–18 Mbps, đệm hình 0 ms và giảm chuyển động giao diện. Khi chơi FPS với trần và kích thước Auto, ứng dụng có thể hạ xuống 960 px trước khi hạ trần. Nhiệt độ cao vẫn được ưu tiên xử lý. Các lựa chọn FPS, kích thước và bitrate thủ công giữ nguyên ưu tiên.
+- **Theo dõi** và CSV hiển thị p10 FPS theo mẫu scrcpy, mức thấp nhất, tỷ lệ bỏ khung và chuỗi bỏ khung dài nhất trong tối đa 30 mẫu gần nhất. Khi thu nhỏ hoặc rời trang, ứng dụng tiếp tục ghi số liệu và tạm dừng vẽ biểu đồ. Báo cáo nhịp Windows và PresentMon bổ sung độ dài chuỗi khung trễ.
+- Sau bài đo USB chuyên sâu, có thể chọn bộ giải mã đề xuất trong Auto nếu CPU và GPU đã được so sánh ở cùng cấu hình, đủ ổn định và có lợi ích đo được. Tùy chọn này mặc định tắt và không áp dụng cùng lúc với đổi codec.
+
 ## v0.20.1 · Auto theo game và tự lùi khi mất ổn định
 
 - Trong **Ngắm & lia**, chọn nhịp Auto, bật **Học nhịp theo game USB** và **Auto so cả hai luồng** để cho phép ứng dụng chọn cả nhịp và cách xử lý. Cần bật lịch sử, thử từng mức và từng cách xử lý trong các phiên chơi riêng. Đặt Hz bằng tay luôn được ưu tiên.
