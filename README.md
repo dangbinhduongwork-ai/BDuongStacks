@@ -6,6 +6,14 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.21.2 · Chẩn đoán và tự nối lại điện thoại Android
+
+[Hướng dẫn kết nối USB có ảnh và cách xử lý lỗi](docs/USB.md)
+
+- Vào **Kết nối → Chẩn đoán kết nối** để xem Windows USB, ADB và Android. Chọn hãng điện thoại để mở hướng dẫn. Nút **Driver chính hãng** dẫn tới danh sách nhà sản xuất trên Android Developers.
+- Khi Windows báo thay đổi USB, ứng dụng quét sớm. Nếu Android chưa trả lời dù đã lên danh sách, ứng dụng tự thử lại. Khi chỉ có một thiết bị USB ngoại tuyến kéo dài, ứng dụng thử nối lại riêng thiết bị đó. Lựa chọn thủ công được ưu tiên khi có nhiều máy.
+- Nút **Lưu báo cáo** tạo tệp TXT cục bộ gồm trạng thái và số lượng, không có số sê-ri, tên máy, địa chỉ IP, ảnh hoặc nhật ký ADB. Không tự tải báo cáo lên mạng.
+
 ## v0.21.1 · Cập nhật khi ADB đang chạy
 
 - Khắc phục lỗi **DeleteFile failed, code 5** khi nâng cấp lúc ADB còn giữ `engine\AdbWinUsbApi.dll`. Setup đặt engine mới trong thư mục riêng. Bản cũ vẫn dùng được thư viện đang mở. Không cần dừng ADB dùng chung.

@@ -115,3 +115,7 @@ Kiểm tra số phiên từng nhịp và đường xử lý trong lịch sử. S
 ## Từ v0.21.0 · Esports và độ đều khung hình
 
 Giữ cùng cảnh chuyển động trên USB, chạy đo chuyên sâu trước khi áp dụng gợi ý giải mã. Đối chiếu codec, decoder thực, trần, kích thước, thời lượng và nhiệt. So sánh Esports và Performance ở cùng trần với WASD, lia, bắn, Alt-Tab và khóa lại. Kiểm tra mất khung, chuỗi trễ, p95/p99 và biểu đồ sau khi thu nhỏ rồi mở lại. Không dùng FPS trung bình hoặc khứ hồi ADB để suy ra thời gian từ phím tới hình.
+
+## Từ v0.21.2 · Kết nối USB
+
+Quan sát bảng chẩn đoán lần lượt khi chưa cắm, chỉ có MTP, đang chờ cấp quyền và khi đã sẵn sàng. Rút rồi cắm lại, thử hai máy, thử khi có giả lập và Wi-Fi. Kiểm tra chọn tay, thử lại, đổi hãng và xuất TXT. Không thay driver để tạo lỗi trên máy người dùng. Bài kiểm thử tự động mô phỏng mã 28 và 22 riêng.

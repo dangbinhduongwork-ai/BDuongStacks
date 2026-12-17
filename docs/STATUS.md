@@ -1,4 +1,9 @@
-# Bàn giao v0.21.1 · 17/12/2026
+# Bàn giao v0.21.2 · 17/12/2026
+
+- Đã chạy build Release --warnaserror, 792 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1 -Cases 0. Đã đọc SetupAPI trên Windows và xác nhận ADB đi kèm chạy được, hiện không có điện thoại. Đã thử bảng chẩn đoán 938 × 620, chọn hãng, báo cáo loại bỏ định danh, quét USB, chờ cấp quyền, hai thiết bị, nối lại đúng một máy ngoại tuyến, lỗi ADB và lỗi shell khi danh sách không đổi. Đã giới hạn đọc trạng thái ở tiến trình mô phỏng liên quan để tránh tranh chấp tệp trong bài thử phản hồi chậm.
+- Các tình huống kết nối sử dụng dữ liệu mô phỏng. Chưa kiểm tra trên máy bạn của chủ dự án. Bước tiếp theo là thử MTP, giao diện ADB thiếu driver, cấp quyền và rút cắm trên nhiều hãng thật. Tài liệu tại docs/USB.md.
+
+## Lịch sử v0.21.1
 
 - Đã tách engine, thêm kiểm tra trước khi ghi, bỏ qua tệp giống nhau, thay từng tệp bằng đổi tên và phục hồi nếu Setup gặp lỗi. Build Release --warnaserror, 739 kiểm tra và smoke WPF đạt. scripts/test-installer.ps1 đã chạy trên bộ nhỏ và bản publish tự chứa 416 tệp. Đã tái hiện chính xác DeleteFile code 5 với DLL USB x86 được nạp. Nâng cấp vẫn thành công, tiến trình giữ DLL vẫn chạy. Cài lại giữ 416 tệp, sửa một tệp hỏng giữ 415. Ép lỗi sau ghi khôi phục hai tệp gốc, xóa phần vừa thêm. Đã thử gỡ cài đặt riêng, giữ dữ liệu ngoài danh sách. scripts/package.ps1 lặp lại bài kiểm tra trên payload phát hành.
 - Chưa thử trên máy ACER trong ảnh. Chưa kiểm chứng khi mất điện hoặc bị ngắt cưỡng bức. Nếu vẫn lỗi, đối chiếu đúng phiên bản Setup, đường dẫn tệp bị chặn và quyền ghi. Bước sau là theo dõi nâng cấp qua nhiều phiên bản engine và đánh giá dọn tệp cũ sau khi chủ sở hữu đã nhả khóa.
