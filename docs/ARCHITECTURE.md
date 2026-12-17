@@ -202,3 +202,7 @@ MousePolicy chỉ đọc lịch sử USB vật lý theo thiết bị, game, màn
 Calibration thuộc Core. Công thức X mới bằng X gốc nhân tỉ số cm thực tế trên cm mục tiêu và tỉ số DPI cài mới trên DPI cài cũ. Tùy chọn giữ tỉ lệ Y. Đây là ước tính, cần đo lại ở cùng tốc độ nếu game có gia tốc. Biểu đồ chạy TouchEngine cục bộ trên 64 nhịp tổng hợp 120 Hz. Không gửi thao tác. Trục dọc là dịch chuyển ngang tích lũy theo chiều tham chiếu 1920, bỏ các lần đổi điểm neo. Lượt nhả bốn hướng là mô phỏng riêng.
 
 TurnMeter chỉ cộng tổng số đếm khi khóa F1 có focus. Chốt lúc người dùng mở bằng F1 và xử lý hết phần chờ trước khi nhả chạm. Bỏ khi mất focus hoặc đổi phiên. Chỉ dùng quãng ngang từ 100 đơn vị, tỉ lệ thẳng từ 90%, không lẫn DPI phụ, lớp giữ, chuột phải hoặc chuyển động vượt ngân sách. Lượt gần nhất chỉ ở RAM. Độ trễ lấy từ cửa sổ mẫu gần nhất của cấu hình tương ứng, không quy cho riêng một vòng. PreviousMouse lưu một bản thiết lập camera trong JSON, không thay keymap, phím tắt hoặc macro.
+
+## v0.19.2 · Độ trễ toàn phiên và hàng đợi chuột
+
+SessionLatency theo vòng đời Session, qua cả kết nối lại. Đo từ lúc xử lý nhấn tạo chạm đến khi ghi xong trên PC, không tính phím chỉ đổi trạng thái. Mỗi lần ghi chỉ lấy mốc chuột sớm nhất. Histogram có 2.802 ô, bước 0,01 ms tới 10 ms, 0,1 tới 100, 1 tới 1000, sau đó dùng đỉnh thật. Không ghi tổng liên game vào PlayHistory. Hàng đợi từ 4 gói mới xét ghép các gói một hoặc hai MOVE chờ từ 8 ms, cùng kích thước, tối đa 128 điểm. Không chờ thêm gói.

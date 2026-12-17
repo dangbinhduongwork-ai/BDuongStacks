@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.19.2 · Độ trễ toàn phiên và hàng đợi chuột
+
+- Mục Theo dõi và CSV bổ sung p95, p99 từ 100 mẫu và độ trễ lớn nhất toàn phiên, tách bàn phím, chuột trái, phải, giữa, X1, X2, lia chuột, hàng đợi và thời gian ghi. Vẫn giữ cửa sổ 256 mẫu để xem thay đổi gần nhất.
+- Khi kết nối bị dồn gói, gộp các bước ngắn cùng hướng đã cũ. Giữ biên nhấn, nhả, góc đổi hướng và từng ngón. Không lưu tên phím hoặc quỹ đạo.
+
 ## v0.19.1 · Hiệu chỉnh chuột và đổi nhanh A/B
 
 - Mở **Bộ phím → Ngắm & lia → Hiệu chỉnh chuột** trong trình chỉnh sửa hoặc khi đang chiếu bằng **Ctrl + Shift + A**. Chỉnh DPI, độ nhạy X/Y, hệ số giữ chuột phải và hai lớp.

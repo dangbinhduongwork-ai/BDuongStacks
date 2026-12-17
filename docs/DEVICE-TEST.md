@@ -99,3 +99,7 @@ Giữ nguyên game, màn hình, độ nhạy, DPI, chế độ chuột, luồng 
 ## Từ v0.19.1 · Hiệu chỉnh F1 và A/B
 
 Đo bằng thước với một vòng ngang F1, mở trình sửa trực tiếp và so số đếm với DPI chuột. Thử Alt-Tab, nhấn chuột phải, đổi lớp hoặc DPI trong lúc lia để xác nhận không dùng lượt đó. Thử khoảng cm và cả hai dấu thập phân. Bấm hủy để xác nhận không đổi cấu hình, sau đó áp dụng B và lưu. Mở lại, đổi A/B và xác nhận phím tắt cùng các điểm chạm giữ nguyên. Lặp lại cùng tốc độ, cùng game và cùng cảnh. Ghi riêng mô phỏng, p95/p99 Windows và kết quả trên điện thoại.
+
+## Từ v0.19.2 · Độ trễ toàn phiên và hàng đợi chuột
+
+Lia và bấm từng nút chuột, giữ Shift cùng WASD, chuyển cửa sổ và kết nối lại. Xác nhận cột session_* tăng đúng nhóm và giữ đỉnh qua lần khởi động lại video. Đối chiếu CSV với cửa sổ 256 mẫu.

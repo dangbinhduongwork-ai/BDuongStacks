@@ -1,4 +1,9 @@
-# Bàn giao v0.19.1 · 17/12/2026
+# Bàn giao v0.19.2 · 17/12/2026
+
+- Đã chạy format, build Release --warnaserror, Tests 686 kiểm tra và --cfg. Thử phân vị với 100.001 mẫu tổng hợp, tách loại phím, lọc chuyển động cũ và xuất CSV. Quy trình package kiểm tra lại hai chế độ chiếu, socket và giao diện.
+- Chưa có số liệu USB thật. Tiếp theo tách nhịp tạo chạm ra khỏi dispatcher và so sánh hai đường xử lý.
+
+## Lịch sử v0.19.1
 
 - V0.18.1 và v0.19.0 đã phát hành và chạy --verify-latest cho ZIP và Setup. v0.19.1 đã chạy dotnet format whitespace, build Release --warnaserror, Tests 682 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1 -Cases 1. Xác nhận 100 gói khi mở F1 ngay, hủy khi mất focus và nhả đủ điểm. Đã sửa tràn biểu đồ và kiểm tra lại ở 960 × 678, 850 × 555. Mọi mẫu biểu đồ trong smoke là dữ liệu thử. Package kiểm tra lại hai chế độ chiếu trước phát hành.
 - Chưa có điện thoại thật. Tự đo USB, so sánh hiệu ứng và đo chuyên sâu đã bật trên máy phát triển. Bước tiếp theo là đối chiếu FPS hiển thị, bỏ khung, khứ hồi, p95/p99 Raw Input và phản hồi thật trên từng máy. Cần thao tác F1 trực tiếp để đo chuột.
