@@ -64,12 +64,17 @@ static class FireChecks
             engine.Key(rightFirst ? "Mouse1" : "Mouse2", true);
             var shot = events.Single(c => c.Action == 0 && c.X == .84 && c.Y == .74);
             check(engine.Count == 4 && shared.SharesFire(shared.Nodes[n]), "three independent fingers plus one secondary tap");
+            var view = new FingerView[10];
+            check(engine.CopyFingers(view) == 4 && view.Take(4).Select(p => p.Role).Distinct().Count() == 4 &&
+                view.Single(p => p.Role == FingerRole.Fire).Id == shot.Id && engine.CopyFingers(view.AsSpan(0, 2)) == 2,
+                "HUD snapshot has one marker per finger including the shared trigger");
             engine.Key(rightUp ? "Mouse2" : "Mouse1", false);
             engine.Look(-.04, .05);
             check(events.Count(c => c.Id == shot.Id) == 1 && engine.Count == (rightUp ? 4 : 3), "first release never lifts shared shot");
             engine.Key(rightUp ? "Mouse1" : "Mouse2", false);
             check(events.Count(c => c.Id == shot.Id && c.Action == 1) == 1 && engine.Count == 2, "last owner lifts exactly once");
             engine.Release();
+            check(engine.CopyFingers(view) == 0, "HUD clears when play loses focus");
             for (int i = 0; i < 8; i++) engine.Move("test" + i, .2, .2);
             engine.Key("Mouse2", true); engine.Key("Mouse1", true);
             check(engine.Count == 10 && events[^1].X == .73, "group preflight counts only new contacts");
