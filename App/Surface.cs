@@ -144,7 +144,6 @@ internal sealed partial class Surface : Canvas
         Focusable = true; ClipToBounds = true;
         Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0));
         Engine = CreateEngine();
-        SelectionChanged += () => selectionLight = Editing && Selected != null && Glass.Motion ? Flash() : null;
         AllowDrop = true;
         SizeChanged += (_, _) => { Release(); Redraw(); };
         LostKeyboardFocus += (_, _) => Release();
@@ -220,7 +219,6 @@ internal sealed partial class Surface : Canvas
             if (Locked) { Locked = false; LockChanged?.Invoke(); }
             Engine.Release();
         }
-        keyLights.Clear();
         Redraw();
     }
     public void ToggleLook()
@@ -240,7 +238,6 @@ internal sealed partial class Surface : Canvas
         Engine.ReleaseForLookToggle();
         if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key) && key != Map.Fps.WalkKey);
         else held.Clear();
-        keyLights.Clear();
         Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
     internal void Redraw()
@@ -537,8 +534,6 @@ internal sealed partial class Surface : Canvas
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key))
         {
-            if (down && ShowLabels && Glass.Motion) keyLights[key] = Flash();
-            else keyLights.Remove(key);
             if (ShowLabels) Redraw();
         }
     }
