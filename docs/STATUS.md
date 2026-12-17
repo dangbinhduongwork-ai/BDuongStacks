@@ -1,6 +1,7 @@
 # Bàn giao v0.21.2 · 17/12/2026
 
 - Đã chạy build Release --warnaserror, 792 kiểm tra, --cfg, smoke WPF và scripts/integration.ps1 -Cases 0. Đã đọc SetupAPI trên Windows và xác nhận ADB đi kèm chạy được, hiện không có điện thoại. Đã thử bảng chẩn đoán 938 × 620, chọn hãng, báo cáo loại bỏ định danh, quét USB, chờ cấp quyền, hai thiết bị, nối lại đúng một máy ngoại tuyến, lỗi ADB và lỗi shell khi danh sách không đổi. Đã giới hạn đọc trạng thái ở tiến trình mô phỏng liên quan để tránh tranh chấp tệp trong bài thử phản hồi chậm.
+- Đã chạy riêng scripts/integration.ps1 -Cases 1. Khi quay về cửa sổ gốc, bài thử chờ focus thực sự trước khi đọc ảnh mẫu. Một lượt có thêm một cặp chạm sau gõ chữ, chưa xác định nguồn và không lặp lại trong hai lượt sau. Không đổi điều kiện kiểm tra gói hay focus của ứng dụng.
 - Các tình huống kết nối sử dụng dữ liệu mô phỏng. Chưa kiểm tra trên máy bạn của chủ dự án. Bước tiếp theo là thử MTP, giao diện ADB thiếu driver, cấp quyền và rút cắm trên nhiều hãng thật. Tài liệu tại docs/USB.md.
 
 ## Lịch sử v0.21.1

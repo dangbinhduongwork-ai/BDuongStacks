@@ -41,6 +41,25 @@ internal static class Program
         return app.Run();
     }
 
+    static async Task WaitForFixtureFocus(Overlay overlay, Surface surface)
+    {
+        // Let the native owner process its activation messages after a window switch.
+        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            await Task.Delay(120);
+            if (!overlay.HasInputFocus)
+            {
+                bool activated = overlay.Activate();
+                bool focused = surface.Focus();
+                Console.WriteLine($"Playback focus · activated {activated} · active {overlay.IsActive} · focused {focused} · visible {overlay.IsVisible} · owner {overlay.FocusOwner}");
+            }
+            await Task.Delay(80);
+            if (overlay.HasInputFocus) return;
+        }
+        throw new Exception("Synthetic player could not obtain input focus");
+    }
+
     static async Task Run()
     {
         if (!File.Exists(Android.Tool("fixture-only"))) throw new Exception("Use scripts/integration.ps1");
@@ -158,24 +177,7 @@ internal static class Program
             if (!prefs.Maps[initialName].Has("Z") || prefs.Selected != "Alt" || !prefs.Active.Nodes.Any(n => n.Tool == "Zoom")) throw new Exception("Live scheme save");
             overlay.NextProfile();
             Console.WriteLine("PASS · playback toolbar, live controls, undo, save and scheme switch");
-            async Task FocusPlayback()
-            {
-                // Let the native owner process its activation messages after each editor closure.
-                await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                for (int attempt = 0; attempt < 12; attempt++)
-                {
-                    await Task.Delay(120);
-                    if (!overlay.HasInputFocus)
-                    {
-                        bool activated = overlay.Activate();
-                        bool focused = surface.Focus();
-                        Console.WriteLine($"Playback focus · activated {activated} · active {overlay.IsActive} · focused {focused} · visible {overlay.IsVisible} · owner {overlay.FocusOwner}");
-                    }
-                    await Task.Delay(80);
-                    if (overlay.HasInputFocus) return;
-                }
-                throw new Exception("Overlay was not focused after closing the editor");
-            }
+            Task FocusPlayback() => WaitForFixtureFocus(overlay, surface);
             await FocusPlayback();
             surface.Engine.Key("W", true); surface.Engine.Key("Space", true);
             surface.Release();
@@ -568,8 +570,8 @@ internal static class Program
                     messages.Count(m => m.Contains("Thử lại cửa sổ gốc")) != 1)
                     throw new Exception("Standalone retry did not preserve settings and controls");
                 var classic = Application.Current.Windows.OfType<Overlay>().Single();
-                classic.Activate();
-                await Task.Delay(300);
+                var classicSurface = ((Grid)classic.Content).Children.OfType<Surface>().Single();
+                await WaitForFixtureFocus(classic, classicSurface);
                 uint pixel = FixtureColor(classic);
                 if (pixel is 0 or uint.MaxValue || pixel != integratedColor)
                     throw new Exception("Unexpected synthetic video color in classic mode");
