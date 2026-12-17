@@ -55,6 +55,8 @@ internal partial class Overlay : Window
     readonly HashSet<MouseSetup> rejected = [];
     MouseDecision? decision;
     MouseSetup? requested;
+    TouchEngine? setupOwner;
+    MouseSetup? cachedSetup;
     internal void MonitorRate(InputHealth sample, int rendered, double temperature)
     {
         if (surface.Locked && requested != null && decision is { Learned: true } learned &&
@@ -311,7 +313,12 @@ internal partial class Overlay : Window
             fireCursor = surface.FireLocked && GetCursorPos(out var origin) ? origin : null;
             var config = surface.Map.Fps;
             int rate = config.ResolveHz(videoRate);
-            var current = MouseSetup.From(surface.Map);
+            if (setupOwner != surface.Engine || cachedSetup == null || !surface.FireLocked)
+            {
+                setupOwner = surface.Engine;
+                cachedSetup = MouseSetup.From(surface.Map);
+            }
+            var current = cachedSetup;
             requested = current;
             decision = config.LookHz == 0 && (config.LearnRate || SmartRate) && SelectRate != null && !rejected.Contains(current)
                 ? SelectRate(current, rate, config.LearnWorker || SmartRate) : new(rate, config.Worker, null, null);
@@ -354,11 +361,12 @@ internal partial class Overlay : Window
     readonly TimingWindow uiTime = new();
     internal InputHealth InputStats()
     {
-        lock (surface.InputGate) return ReadInput();
+        var totals = link.Totals();
+        lock (surface.InputGate) return ReadInput(totals);
     }
-    InputHealth ReadInput() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
+    InputHealth ReadInput(SessionStats totals) => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
         frames.Rate, peakBurst, late, ticks)
-    { Session = link.Totals(), ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced), ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped), Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
+    { Session = totals, ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced), ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped), Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
     internal void ResetStudy()
     {
         lock (surface.InputGate) ResetStudyLocked();
@@ -401,30 +409,42 @@ internal partial class Overlay : Window
         }
         batching = true; batchLength = 0;
         long motion = 0;
-        bool sentPress = false;
+        bool sentEdge;
+        var engine = surface.Engine;
+        bool direction = engine.Uses("WASD") && surface.Map.Pad.Contains(key);
+        InputContext context = direction ? InputContext.Steer : InputContext.None;
         try
         {
             // Drain pre-click movement in the SAME write. WASD never forces an extra camera tick.
             if ((motionStart != 0 || frames.HasTail) && surface.Locked &&
-                !(surface.Engine.Uses("WASD") && surface.Map.Pad.Contains(key)))
+                !direction)
                 motion = DrainLook();
+            bool combat = engine.Combat;
+            if (motion != 0 && combat) context |= InputContext.MovingShot;
+            bool fire = key == "Mouse2" && engine.HoldingFire(key);
             int before = batchLength;
-            surface.Engine.Key(key, down);
-            sentPress = down && batchLength > before;
+            engine.Key(key, down);
+            sentEdge = batchLength > before;
+            if (fire || key == "Mouse2" && engine.HoldingFire(key)) context |= InputContext.Fire;
+            if (combat || engine.Combat) context |= InputContext.Combat;
             modified = surface.Engine.ModifiedLook;
             if (down && key == surface.Map.Fps.DpiKey)
                 Notify($"Bù DPI · {surface.Engine.EffectiveDpi}");
         }
         finally { batching = false; }
-        SendBatch(motion, sentPress ? start : 0, SessionLatency.Button(key));
+        SendBatch(motion, sentEdge ? start : 0, down ? SessionLatency.Button(key) : InputPath.Release, context);
         long queued = Stopwatch.GetTimestamp();
         KeyTime.Observe(Stopwatch.GetElapsedTime(start, queued).TotalMilliseconds);
         if (motion != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(motion, queued).TotalMilliseconds);
         return true;
     }
-    void SendBatch(long raw = 0, long press = 0, InputPath path = default)
+    void SendBatch(long raw = 0, long press = 0, InputPath path = default, InputContext? context = null)
     {
-        if (batchLength > 0) link.QueueContacts(batch.AsSpan(0, batchLength), width, height, raw, press, path);
+        if (batchLength > 0)
+        {
+            var flags = context ?? (raw != 0 && surface.Engine.Combat ? InputContext.MovingShot : InputContext.None);
+            link.QueueContacts(batch.AsSpan(0, batchLength), width, height, raw, press, path, flags);
+        }
         batchLength = 0;
     }
     // The pointer, active swipes and macro transitions share one tick. Check foreground

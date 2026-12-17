@@ -116,8 +116,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     // A snapshot of the actual contact coordinates and orientation at the input edge.
     // Binary encoding runs on the existing single socket writer, off the UI dispatcher.
     readonly record struct Queued(byte[]? Data, int Length, long At, Contact[]? Points = null,
-        int Width = 0, int Height = 0, long Raw = 0, long Press = 0, InputPath Path = default)
+        int Width = 0, int Height = 0, long Raw = 0, long Press = 0, InputPath Path = default, InputContext Context = default)
     {
+        internal long CombatRaw => (Context & InputContext.MovingShot) != 0 ? Raw : 0;
         internal bool CanJoin(long now) => Points != null && MovePressure.CanJoin(
             Points.AsSpan(0, Length / 32), Raw, Press, Stopwatch.GetElapsedTime(At, now).TotalMilliseconds);
         // End this write at a button boundary. Never move a shot ahead of its aim.
@@ -220,7 +221,6 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         try
         {
             var buffer = new byte[4096];
-            var presses = new (long At, InputPath Path)[128];
             var shortMoves = new Contact[128];
             var pending = frames.Reader;
             while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
@@ -228,9 +228,11 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                 if (!pending.TryRead(out var first)) continue;
                 try
                 {
-                    long raw = first.Raw;
-                    int count = 0;
-                    if (first.Press > 0) presses[count++] = (first.Press, first.Path);
+                    long raw = first.Raw, combatRaw = first.CombatRaw;
+                    // EndsWrite makes an edge the last packet in a write. Retain only its timing.
+                    long edgeAt = first.Press;
+                    InputPath edgePath = first.Path;
+                    InputContext edgeContext = first.Context;
                     ReadOnlyMemory<byte> output = first.Data;
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
@@ -246,6 +248,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                                 point.CanJoin(stamp) && n + point.Length / 32 <= shortMoves.Length && pending.TryRead(out var item))
                             {
                                 item.Points.AsSpan(0, item.Length / 32).CopyTo(shortMoves.AsSpan(n));
+                                if (item.CombatRaw != 0 && (combatRaw == 0 || item.CombatRaw < combatRaw)) combatRaw = item.CombatRaw;
                                 n += item.Length / 32;
                                 item.Return();
                             }
@@ -263,7 +266,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         while (!boundary && pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
                             boundary = next.EndsWrite;
-                            if (next.Press > 0) presses[count++] = (next.Press, next.Path);
+                            if (next.Press > 0) (edgeAt, edgePath, edgeContext) = (next.Press, next.Path, next.Context);
+                            if (next.CombatRaw != 0 && (combatRaw == 0 || next.CombatRaw < combatRaw)) combatRaw = next.CombatRaw;
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
@@ -284,8 +288,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     QueueDelay.Observe(queued); WriteTime.Observe(write);
                     session.Observe(InputPath.Queue, queued);
                     session.Observe(InputPath.Write, write);
-                    for (int i = 0; i < count; i++)
-                        session.Observe(presses[i].Path, Stopwatch.GetElapsedTime(presses[i].At, end).TotalMilliseconds);
+                    if (edgeAt > 0) session.Edge(edgePath, Stopwatch.GetElapsedTime(edgeAt, end).TotalMilliseconds, edgeContext);
+                    if (combatRaw > 0) session.Observe(InputPath.CombatMotion, Stopwatch.GetElapsedTime(combatRaw, end).TotalMilliseconds);
                     if (raw != 0)
                     {
                         double age = Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds;
@@ -305,12 +309,13 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         }
     }
     public void Queue(byte[] data) => Enqueue(new(data, data.Length, Stopwatch.GetTimestamp()));
-    public void QueueContacts(ReadOnlySpan<Contact> points, int width, int height, long raw = 0, long press = 0, InputPath path = default)
+    public void QueueContacts(ReadOnlySpan<Contact> points, int width, int height, long raw = 0, long press = 0, InputPath path = default,
+        InputContext context = default)
     {
         if (points.Length is < 1 or > 128) throw new ArgumentOutOfRangeException(nameof(points));
         var snapshot = ArrayPool<Contact>.Shared.Rent(points.Length);
         points.CopyTo(snapshot);
-        Enqueue(new(null, points.Length * 32, Stopwatch.GetTimestamp(), snapshot, width, height, raw, press, path));
+        Enqueue(new(null, points.Length * 32, Stopwatch.GetTimestamp(), snapshot, width, height, raw, press, path, context));
     }
     void Enqueue(Queued item)
     {

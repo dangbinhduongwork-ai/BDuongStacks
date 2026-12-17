@@ -2,7 +2,11 @@ namespace BDuong;
 
 // No key names, coordinates or sequence of events are retained. One histogram per
 // category, fixed memory even for a long game. Times are in milliseconds.
-public enum InputPath { Keyboard, Left, Right, Middle, X1, X2, Motion, Queue, Write }
+public enum InputPath { Keyboard, Left, Right, Middle, X1, X2, Motion, Queue, Write,
+    Release, Steer, Fire, CombatSteer, CombatFire, CombatMotion }
+
+[Flags]
+public enum InputContext : byte { None = 0, Steer = 1, Fire = 2, Combat = 4, MovingShot = 8 }
 
 public sealed record TailStats(long Count, double P95, double? P99, double Max)
 {
@@ -18,7 +22,8 @@ public sealed record SessionStats(TailStats?[] Samples)
     public string Csv() => string.Join(",", Samples.Select(t => t?.Csv() ?? ",,,"));
     public IEnumerable<string> Details()
     {
-        string[] names = ["Phím", "Trái", "Phải", "Giữa", "X1", "X2", "Lia", "Hàng đợi", "Ghi"];
+        string[] names = ["Phím", "Trái", "Phải", "Giữa", "X1", "X2", "Lia", "Hàng đợi", "Ghi",
+            "Nhả", "Cần", "Bắn phải", "Cần khi bắn và lia", "Bắn phải khi chạy và lia", "Lia khi chạy và bắn"];
         for (int i = 0; i < Samples.Length; i++)
             if (Samples[i] is { } sample) yield return names[i] + " · " + sample;
     }
@@ -72,6 +77,21 @@ public sealed class SessionLatency
     }
     readonly Histogram[] data = Enum.GetValues<InputPath>().Select(_ => new Histogram()).ToArray();
     public void Observe(InputPath path, double milliseconds) => data[(int)path].Observe(milliseconds);
+    public void Edge(InputPath path, double milliseconds, InputContext context)
+    {
+        Observe(path, milliseconds);
+        bool combat = (context & InputContext.Combat) != 0;
+        if ((context & InputContext.Steer) != 0)
+        {
+            Observe(InputPath.Steer, milliseconds);
+            if (combat) Observe(InputPath.CombatSteer, milliseconds);
+        }
+        if ((context & InputContext.Fire) != 0)
+        {
+            Observe(InputPath.Fire, milliseconds);
+            if (combat) Observe(InputPath.CombatFire, milliseconds);
+        }
+    }
     public SessionStats Snapshot() => new(Array.ConvertAll(data, h => h.Snapshot()));
     public static InputPath Button(string key) => key switch
     {

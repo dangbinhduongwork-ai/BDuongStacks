@@ -58,6 +58,9 @@ public sealed partial class TouchEngine
     // F1 uses the normal raw stream exclusively and leaves Look down after firing.
     public bool HoldingFire(string key) => latched.ContainsKey(key) && IsFire(key) &&
         (sharedOwners.ContainsKey(key) || groups.ContainsKey(key));
+    public bool Steering => active.ContainsKey("WASD");
+    public bool Looking => active.ContainsKey("Look");
+    public bool Combat => Steering && Looking && HoldingFire("Mouse2");
 
     public void BeginFireDrag(string key, double x, double y)
     {
