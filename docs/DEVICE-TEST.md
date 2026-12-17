@@ -135,3 +135,7 @@ So sánh 0 và 80 ms ADS trên cùng cm/360°, nhả trước khi hoàn tất. T
 ## v0.23.0 · Ổn định khung hình khi chơi FPS
 
 So sánh các cấu hình FPS ở cùng cảnh trên USB. Theo dõi p10, chuỗi bỏ, CPU, GPU và nhiệt độ. Thử giữ F1 suốt đợt giảm tốc, kiểm tra Auto không khởi động lại giữa lúc đang chơi khi chưa có cảnh báo nhiệt.
+
+## v0.23.1 · Phân tích độ trễ khi chơi
+
+Đo cùng một nút tĩnh 30 lượt mỗi cấu hình, xuất CSV và so p95 cùng khoảng lấy mẫu. Thử đổi game và đổi chiều ảnh. So với camera ≥240 FPS khi có thiết bị.

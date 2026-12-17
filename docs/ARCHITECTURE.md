@@ -258,3 +258,7 @@ TouchEngine dùng thời gian đơn điệu cho ADS và nhịp cử chỉ cho c�
 ## v0.23.0 · Ổn định khung hình khi chơi FPS
 
 VideoPolicy bổ sung bốn chế độ FPS và giữ thứ tự enum cũ. MonitorPolicy dùng tối thiểu 20 mẫu chuyển động, p10 thấp, ít nhất sáu lần tải cao trùng bỏ khung và kiểm tra lại mẫu hiện tại. Xóa cửa sổ khi đổi cỡ, đo hoặc ngắt mẫu. So sánh codec xét thời lượng và số mẫu.
+
+## v0.23.1 · Phân tích độ trễ khi chơi
+
+LatencyAdvice đánh giá từng tín hiệu độc lập, bỏ qua khứ hồi cũ hơn 60 giây, cần 100 mẫu cho chẩn đoán thời gian ghi và nhịp chuột. VisualResponse ghi khoảng quan sát, loại phản hồi có khoảng lấy mẫu hoặc xác nhận quá 34 ms. Xóa mẫu khi phát hiện đổi game, màn hình hoặc kích thước. Không lưu điểm ảnh.

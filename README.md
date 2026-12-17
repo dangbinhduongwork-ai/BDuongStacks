@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.23.1 · Phân tích độ trễ khi chơi
+
+- Mở **Theo dõi → Phản hồi khi chơi** để xem gợi ý khi đường ghi, nhịp chuột, tải PC hoặc khứ hồi ADB có dấu hiệu bất thường. CSV bổ sung mã gợi ý và khoảng lấy mẫu màu.
+- Mở khóa F1, trỏ chuột vào nút tĩnh, bấm **Ctrl + Shift + L**, chờ sẵn sàng rồi bấm thủ công. Lặp lại ít nhất 30 lần cùng điều kiện để so sánh. Ước lượng từ lúc tạo chạm đến khi quan sát thấy màu thay đổi không bao gồm hành trình nút vật lý.
+
 ## v0.23.0 · Ổn định khung hình khi chơi FPS
 
 - Trong **Hình và tiếng**, thử Ultra Low Latency (960 px, 8–12 Mbps), Esports (1280 px), FPS Performance (1600 px), FPS Balanced (tới 90 FPS) hoặc FPS Quality (1920 px). Cấu hình cũ vẫn có sẵn. Các mức này là giới hạn khi để Auto, không đảm bảo FPS thực.

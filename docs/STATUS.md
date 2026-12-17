@@ -1,4 +1,10 @@
-# Bàn giao v0.23.0 · 17/12/2026
+# Bàn giao v0.23.1 · 17/12/2026
+
+- LatencyAdvice đánh giá từng tín hiệu độc lập, bỏ qua khứ hồi cũ hơn 60 giây, cần 100 mẫu cho chẩn đoán thời gian ghi và nhịp chuột. VisualResponse ghi khoảng quan sát, loại phản hồi có khoảng lấy mẫu hoặc xác nhận quá 34 ms. Xóa mẫu khi phát hiện đổi game, màn hình hoặc kích thước. Không lưu điểm ảnh.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 905 kiểm tra. Đã chạy thêm smoke.ps1. Phép đo một điểm có thể bị nhiễu khi game tự đổi màu. Chưa có kết quả từ nút vật lý.
+- Chưa đo trên thiết bị thật. Đo cùng một nút tĩnh 30 lượt mỗi cấu hình, xuất CSV và so p95 cùng khoảng lấy mẫu. Thử đổi game và đổi chiều ảnh. So với camera ≥240 FPS khi có thiết bị.
+
+## Lịch sử v0.23.0
 
 - VideoPolicy bổ sung bốn chế độ FPS và giữ thứ tự enum cũ. MonitorPolicy dùng tối thiểu 20 mẫu chuyển động, p10 thấp, ít nhất sáu lần tải cao trùng bỏ khung và kiểm tra lại mẫu hiện tại. Xóa cửa sổ khi đổi cỡ, đo hoặc ngắt mẫu. So sánh codec xét thời lượng và số mẫu.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build, đạt 896 kiểm tra. Đã thử tải PC cao ngắt quãng, cảnh tĩnh, giới hạn nhiệt và thiết lập thủ công. Không suy ra độ trễ giải mã từ lượng khung bỏ.
