@@ -280,3 +280,7 @@ SharedFire dùng khóa tọa độ chuẩn hóa của Fire khi vào phiên, cùn
 ## v0.25.0 · Khóa chuột tạm khi bắn
 
 FireLock thuộc FpsControls. Surface chỉ bật khóa tạm cho điểm Fire đã nhận thành công, tách khỏi kéo tự do. Khi nhả, InputGate giữ thứ tự gửi phần lia còn lại, nhả điểm bắn và nhấc ngón Look. Trả vị trí chuột chỉ khi vẫn có focus. Đặt lại ngón ở biên giữ trục vuông góc. Không khởi động lại chuyển hướng có cùng đích.
+
+## v0.25.1 · Độ trễ khi vừa chạy vừa bắn
+
+InputContext đánh dấu trạng thái phối hợp ngay trước hoặc sau cạnh tạo gói. MovingShot chỉ đánh dấu phần lia trong lúc cả cần, Fire chuột phải và Look đang hoạt động. TouchLink ghép theo FIFO, giữ mốc Raw và mốc phối hợp cũ nhất riêng. Histogram của cả phiên tính p99 từ 100 mẫu và không lưu đường đi hay phím. Đọc thống kê phiên ngoài InputGate.

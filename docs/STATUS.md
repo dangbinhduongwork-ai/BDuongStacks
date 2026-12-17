@@ -1,4 +1,11 @@
-# Bàn giao v0.25.0 · 17/12/2026
+# Bàn giao v0.25.1 · 17/12/2026
+
+- Trong **Theo dõi** và CSV, xem riêng độ trễ cần, bắn chuột phải, nhả nút, và ba nhóm khi vừa chạy vừa bắn vừa lia. Các nhóm chỉ nhận mẫu khi có gói thật đi tới bộ ghi. Mốc cuối là lúc ghi socket xong trên PC.
+- Lệnh nhả kết thúc lượt ghi như lệnh nhấn, kể cả khi cần vẫn di chuyển. Giữ thứ tự lia trước bắn. Giảm việc tính lại hồ sơ khi khóa tạm liên tiếp.
+
+Đã build Release --warnaserror và chạy Tests, đạt 1028 kiểm tra. Bổ sung yêu cầu nhận đủ mẫu từng nhóm trong Integration. Bản 0.25.0 có lượt thử macro dừng ở trình chiếu tích hợp trong lúc một bài thử giao diện khác chạy. Chạy lại trọn bộ, không nới điều kiện nhận input. Cần thử USB thật ở 120, 144 và 240 Hz với cùng DPI.
+
+## Lịch sử v0.25.0
 
 - Bật **Khóa chuột khi giữ bắn** ở chi tiết Nút bắn chuột phải hoặc Ngắm & lia. Khi chiếu, giữ chuột phải để nhận Raw Input như F1, thả để trả con trỏ khi vẫn có focus. Nhấn F1 trong lúc giữ để tiếp tục lia. Ctrl kết thúc khóa tạm.
 - **Thiết lập WASD + bắn + lia** chọn Competitive, nhịp Auto trên luồng riêng, ưu tiên hướng mới, đổi hướng tức thì. Giữ nguyên DPI, độ nhạy và vị trí nút. Hoàn tác bằng Ctrl + Z. Cấu hình cũ mặc định tắt khóa tạm.

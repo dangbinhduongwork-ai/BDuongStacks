@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.25.1 · Độ trễ khi vừa chạy vừa bắn
+
+- Trong **Theo dõi** và CSV, xem riêng độ trễ cần, bắn chuột phải, nhả nút, và ba nhóm khi vừa chạy vừa bắn vừa lia. Các nhóm chỉ nhận mẫu khi có gói thật đi tới bộ ghi. Mốc cuối là lúc ghi socket xong trên PC.
+- Lệnh nhả kết thúc lượt ghi như lệnh nhấn, kể cả khi cần vẫn di chuyển. Giữ thứ tự lia trước bắn. Giảm việc tính lại hồ sơ khi khóa tạm liên tiếp.
+
 ## v0.25.0 · Khóa chuột tạm khi bắn
 
 - Bật **Khóa chuột khi giữ bắn** ở chi tiết Nút bắn chuột phải hoặc Ngắm & lia. Khi chiếu, giữ chuột phải để nhận Raw Input như F1, thả để trả con trỏ khi vẫn có focus. Nhấn F1 trong lúc giữ để tiếp tục lia. Ctrl kết thúc khóa tạm.
