@@ -1522,6 +1522,7 @@ FocusChecks.Run(Check);
 LookAreaChecks.Run(Check);
 FireChecks.Run(Check);
 CombatMatrix.Run(Check);
+BundleChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);
 FpsVideoChecks.Run(Check, phone, comparison);
