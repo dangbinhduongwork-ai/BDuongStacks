@@ -217,6 +217,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
+            if (value.Input != null && !value.Probing && overlay?.EditorVisible != true && value.Stats != null)
+                overlay?.MonitorRate(value.Input, value.Stats.Rendered, value.Temp);
             report(value);
             overlay?.Stats($"{latest?.Rendered.ToString() ?? "–"} FPS   •   {size}   •   {plan.Mbps} Mbps");
         }
@@ -238,7 +240,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     StopProbe();
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
-                    if (size != $"{tw} × {th}") { overlay?.ResetStudy(); overlay?.ClearTurn(); }
+                    if (size != $"{tw} × {th}") overlay?.ResetGame();
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     latest = null;
@@ -326,8 +328,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);
                             if (journal != null)
-                                overlay.SelectRate = (setup, baseline) => MousePolicy.Choose(baseline, setup, phone with { BatteryC = temp },
-                                    rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow);
+                                overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },
+                                    rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);
                             overlay.RequestStop += Stop;
                             overlay.ResponseMeasured += ms =>
                             {
@@ -355,7 +357,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (journal != null && visible)
                     {
                         int refresh = MonitorRate.Read(displayWindow);
-                        if (rateMonitor != refresh || active != ratePackage) { overlay?.ResetStudy(); overlay?.ClearTurn(); }
+                        if (rateMonitor != refresh || active != ratePackage) overlay?.ResetGame();
                         rateMonitor = refresh;
                         journal.Observe(active, rateMonitor);
                         if (active != ratePackage)

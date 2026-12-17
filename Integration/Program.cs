@@ -413,6 +413,31 @@ internal static class Program
             await Task.Delay(100);
             if (surface.Engine.Count != 0) throw new Exception("Late worker after unlocking");
             Console.WriteLine("PASS · independent frame generated a live touch while UI was blocked");
+            // Inject only a rate recommendation. No history or physical-USB flag is forged.
+            var autoTrial = new Layout { Fps = new() { Feel = MouseFeel.Competitive, LearnRate = true, LearnWorker = true } };
+            surface.Load(autoTrial, false);
+            var priorSelector = overlay.SelectRate;
+            overlay.SelectRate = (s, rate, both) => new MouseDecision(144, both, 8, 970);
+            Route(Key.F1, true);
+            var liveAuto = overlay.InputStats();
+            if (liveAuto is not { Rate: 144, Setup.Worker: true }) throw new Exception("Auto input was not selected");
+            var trialTimer = new Latency(256, 1, 1.5) { P99 = 3 };
+            var degrading = liveAuto with
+            {
+                Ui = trialTimer,
+                Write = trialTimer,
+                RawToWrite = new Latency(256, 4, 10) { P99 = 18 },
+                DispatchHz = 140,
+                PacketHz = 995,
+                LateFrames = 0
+            };
+            for (int step = 1; step <= 3; step++) overlay.MonitorRate(degrading with { Frames = 256 * step }, 120, 38);
+            if (overlay.InputStats().Rate != 144 || !surface.Locked) throw new Exception("Auto interrupted current F1");
+            Route(Key.F1, true); Route(Key.F1, true);
+            if (overlay.InputStats() is not { Rate: 120, Setup.Worker: false }) throw new Exception("Auto failed to roll back on F1");
+            Route(Key.F1, true);
+            overlay.SelectRate = priorSelector;
+            Console.WriteLine("PASS · learned worker selection and rollback at next manual F1");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);

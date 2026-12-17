@@ -42,7 +42,25 @@ internal partial class Overlay : Window
     readonly byte[] rawData = new byte[64];
     LookFrames frames;
     MotionWorker? worker;
-    internal Func<MouseSetup, int, int>? SelectRate;
+    internal Func<MouseSetup, int, bool, MouseDecision>? SelectRate;
+    readonly RateWatch rateWatch = new();
+    readonly HashSet<MouseSetup> rejected = [];
+    MouseDecision? decision;
+    MouseSetup? requested;
+    internal void MonitorRate(InputHealth sample, int rendered, double temperature)
+    {
+        if (surface.Locked && requested != null && decision is { Learned: true } learned &&
+            !rejected.Contains(requested) && rateWatch.Observe(learned, sample, videoRate, rendered, temperature))
+        {
+            rejected.Add(requested);
+            Notify("Nhịp Auto không còn ổn định. Trở về mức gốc khi khóa F1 lần sau.");
+        }
+    }
+    internal void ResetGame()
+    {
+        rejected.Clear(); decision = null; rateWatch.Reset();
+        ResetStudy(); ClearTurn();
+    }
     MouseSetup? setup;
     TurnMeter? turn;
     bool modified;
@@ -276,8 +294,11 @@ internal partial class Overlay : Window
             var config = surface.Map.Fps;
             int rate = config.ResolveHz(videoRate);
             var current = MouseSetup.From(surface.Map);
-            if (config.LookHz == 0 && config.LearnRate && SelectRate != null)
-                rate = SelectRate(current, rate);
+            requested = current;
+            decision = config.LookHz == 0 && config.LearnRate && SelectRate != null && !rejected.Contains(current)
+                ? SelectRate(current, rate, config.LearnWorker) : new(rate, config.Worker, null, null);
+            rate = decision.Rate;
+            current = current with { Worker = decision.Worker };
             if (rate != frames.Rate || setup != current)
             {
                 setup = current;
@@ -290,11 +311,11 @@ internal partial class Overlay : Window
                 turn = new();
                 modified = surface.Engine.ModifiedLook;
                 clippedAtLock = surface.Engine.ClippedSweeps;
-                if (config.Worker) worker = new(frames);
-                clock = new(frames.Rate, Dispatcher, config.Worker ? FlushIndependent : FlushLook,
-                    () => motionStart != 0 || frames.HasTail, config.Worker ? surface.InputGate : null)
+                if (current.Worker) worker = new(frames);
+                clock = new(frames.Rate, Dispatcher, current.Worker ? FlushIndependent : FlushLook,
+                    () => motionStart != 0 || frames.HasTail, current.Worker ? surface.InputGate : null)
                 { OnDispatch = MeasureUi };
-                if (rate != config.ResolveHz(videoRate)) Notify($"Auto theo lịch sử game · chuột {rate} Hz");
+                if (decision.Learned) Notify("Auto theo lịch sử game · " + decision.Label);
             }
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }
@@ -305,6 +326,7 @@ internal partial class Overlay : Window
     internal readonly TimingWindow KeyTime = new(), MouseTime = new();
     long motionStart, tailStart, late, ticks;
     int peakBurst, burst;
+    long initialReduced, initialClipped;
     readonly TimingWindow uiTime = new();
     internal InputHealth InputStats()
     {
@@ -312,13 +334,16 @@ internal partial class Overlay : Window
     }
     InputHealth ReadInput() => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
         frames.Rate, peakBurst, late, ticks)
-    { Session = link.Totals(), ReducedMoves = link.ReducedMoves, ClippedSweeps = surface.Engine.ClippedSweeps, Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
+    { Session = link.Totals(), ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced), ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped), Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
     internal void ResetStudy()
     {
         lock (surface.InputGate) ResetStudyLocked();
     }
     void ResetStudyLocked()
     {
+        rateWatch.Reset();
+        initialReduced = link.ReducedMoves;
+        initialClipped = surface.Engine.ClippedSweeps;
         uiTime.Reset(); ticks = late = peakBurst = 0;
         MouseTime.Reset(); link.RawToWrite.Reset();
         activeTicks = rawIntervals = previousRaw = 0;
