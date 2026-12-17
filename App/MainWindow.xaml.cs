@@ -328,6 +328,14 @@ public partial class MainWindow : Window
         return string.Join(",", Fields(v.KeyTime), Fields(v.MouseTime), Fields(v.QueueTime), Fields(v.ResponseTime));
     }
 
+    static LatencyAdvice AdviceFor(Live v) => LatencyAdvice.Evaluate(v.Input, v.QueueTime, v.ResponseTime,
+        v.ResponseGaps, v.Usb, v.UsbAge, v.Health, v.Temp, v.Probing);
+    static string DiagnosticCsv(Live v)
+    {
+        string gaps = v.ResponseGaps is { } g ? FormattableString.Invariant($"{g.Count},{g.Median:F4},{g.P95:F4}") : ",,";
+        return gaps + "," + AdviceFor(v).Code;
+    }
+
     static string TimingText(Live v)
     {
         List<string> lines = [];
@@ -348,7 +356,8 @@ public partial class MainWindow : Window
         }
         if (v.ResponseTime is { } response)
         {
-            lines.Add("Gửi chạm → đổi màu ≈ " + response);
+            lines.Add("Tạo chạm → đổi màu ≈ " + response);
+            if (v.ResponseGaps != null) lines.Add("Khoảng lấy mẫu trước khi đổi màu · " + v.ResponseGaps);
             if (response.Count < 30) lines.Add($"Cần thêm {30 - response.Count} lần bấm cùng điều kiện để có 30 mẫu phản hồi.");
         }
         return lines.Count == 0 ? "Khi điều khiển bằng bộ phím, thời gian xử lý trên PC sẽ hiện ở đây." : string.Join("\n", lines);
@@ -365,11 +374,11 @@ public partial class MainWindow : Window
             {
                 var v = item.Value;
                 string temp = v.Temp <= 0 ? "" : v.Temp.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
-                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)},{v.Input?.Csv(v.KeyTime, v.MouseTime, v.QueueTime, v.ResponseTime) ?? InputHealth.EmptyCsv},{(v.Probing ? 1 : 0)},{v.Trend?.Seconds},{v.Trend?.Dips},{v.Health?.Csv() ?? ",,,,,"}";
+                return $"{item.Time:O},{v.Stats!.Rendered},{v.Stats.Skipped},{v.Plan.Fps},{v.Size.Replace(" × ", "x")},{v.Plan.Mbps},{v.Plan.Codec},{temp},{TimingCsv(v)},{ResourceCsv(v)},{VideoCsv(v)},{v.Input?.Csv(v.KeyTime, v.MouseTime, v.QueueTime, v.ResponseTime) ?? InputHealth.EmptyCsv},{(v.Probing ? 1 : 0)},{v.Trend?.Seconds},{v.Trend?.Dips},{v.Health?.Csv() ?? ",,,,,"},{DiagnosticCsv(v)}";
             }).Prepend("utc,rendered_fps,skipped_frames,fps_cap,texture,requested_mbps,codec,battery_c," +
             "dispatch_n,dispatch_median_ms,dispatch_p95_ms,mouse_n,mouse_median_ms,mouse_p95_ms," +
             "queue_n,queue_median_ms,queue_p95_ms,response_n,response_median_ms,response_p95_ms," +
-            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds,player,video_buffer_ms,renderer,window_ready_ms," + InputHealth.Header + ",window_probe,continuous_seconds,high_skip_samples,short_n,short_p10_fps,short_min_fps,short_longest_loss_streak,short_loss_pct,short_busy_dips"));
+            "app_scrcpy_cpu_pct,app_scrcpy_peak_gpu_engine_pct,usb_n,usb_median_ms,usb_p95_ms,usb_age_seconds,player,video_buffer_ms,renderer,window_ready_ms," + InputHealth.Header + ",window_probe,continuous_seconds,high_skip_samples,short_n,short_p10_fps,short_min_fps,short_longest_loss_streak,short_loss_pct,short_busy_dips,response_gap_n,response_gap_p50_ms,response_gap_p95_ms,advice"));
             Note($"Đã lưu {snapshot.Length} mẫu hiệu năng.");
         }
         catch (Exception ex) { Note(ex.Message); }
@@ -401,6 +410,10 @@ public partial class MainWindow : Window
         pendingLive = null;
         DrawChart();
         ShowPerformance(l);
+        LagAdvice.Text = AdviceFor(l).Message;
+        LagContext.Text = $"Chuột {l.Input?.RawToWrite?.Count ?? 0} mẫu · đổi màu {l.ResponseTime?.Count ?? 0} mẫu · " +
+            (l.ResponseTime is { Count: >= 30 } r ? $"p95 ≈ {r.P95:0.#} ms từ lúc tạo chạm. " : "") +
+            "Để đo từ nút vật lý cần camera tốc độ cao.";
         InputSummary.Text = TimingText(l);
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
@@ -643,6 +656,8 @@ public partial class MainWindow : Window
         if (choose.Accept.IsEnabled) throw new InvalidOperationException("Empty import");
         choose.Close();
         var preview = samples.Last().Value with { KeyTime = new(32, 0.025, 0.08), MouseTime = new(215, 4.7, 8.3), QueueTime = new(256, 0.09, 0.25) };
+        if (DiagnosticCsv(preview) != ",,,motion" || !DiagnosticCsv(preview with { ResponseGaps = new(31, 5, 8) }).StartsWith("31,5.0000,8.0000,"))
+            throw new InvalidOperationException("Latency advice columns");
         if (!TimingCsv(preview).EndsWith("256,0.0900,0.2500,,,") || TimingCsv(preview).Split(',').Length != 12 ||
             !TimingText(preview).Contains("p95")) throw new InvalidOperationException("Timing report");
         if (!WindowStats.Text.Contains("60 mẫu") || !WindowStats.Text.Contains("p10") ||
