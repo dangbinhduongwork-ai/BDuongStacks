@@ -83,7 +83,10 @@ public static class MousePolicy
         double best = current.Min(r => r.Mouse!.RawToWrite!.P95);
         double tail = current.Min(r => r.Mouse!.RawToWrite!.P99!.Value);
         double packets = current.Average(r => r.Mouse!.PacketHz);
-        var better = rows.Where(g => g != current &&
+        bool compareCombat = current.All(r => r.Combat is { Count: >= 100, P99: not null });
+        bool SafeInCombat(PlayRun run) => !compareCombat || run.Combat is { Count: >= 100, P99: not null } trial &&
+            current.All(r => trial.P95 <= r.Combat!.P95 && trial.P99 <= r.Combat.P99);
+        var better = rows.Where(g => g != current && g.All(SafeInCombat) &&
             g.All(r => r.Stable && r.Mouse is { ReducedMoves: 0, ClippedSweeps: 0 } m &&
                 m.DispatchHz >= .8 * m.Rate && m.PacketHz >= m.Rate && Math.Abs(m.PacketHz - packets) <= packets * .25 &&
                 m.LateFrames <= m.Frames * .02 && m.Ui!.P95 < 1000d / m.Rate && m.Write!.P95 <= 2 &&

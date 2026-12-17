@@ -16,7 +16,7 @@ public partial class MainWindow
         ClearPlays.Visibility = HistoryRows.Visibility;
         ClearPlays.Content = "Xóa lịch sử game";
         HistoryStatus.Text = items.Length == 0
-            ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Mỗi game giữ tối đa 24 lượt trên máy này." : "Đã tắt lưu và tối ưu theo lịch sử."
+            ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Chơi 10–15 phút cùng cảnh để đối chiếu đầu và cuối lượt. Mỗi game giữ tối đa 24 lượt." : "Đã tắt lưu và tối ưu theo lịch sử."
             : $"{package} · {items.Length}/24 lượt" + (!prefs.Options.UseHistory ? " · Đã tắt tự học." : "");
         plays = items;
         if (items.Length == 0) return;

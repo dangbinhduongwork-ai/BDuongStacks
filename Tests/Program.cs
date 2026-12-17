@@ -1464,6 +1464,17 @@ foreach (int rate200 in new[] { 60, 90, 120, 144, 240 })
 }
 var rateTrials201 = records19.Take(2).Concat(records19.Skip(2).Select(r => r with { Mouse = r.Mouse! with { Setup = key19 with { Worker = false } } })).ToArray();
 MouseDecision Study201(bool both, IEnumerable<PlayRun> rows) => MousePolicy.Decide(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", rows, nowHistory, both);
+var combatTrials = rateTrials201.Select((r, i) => r with { Combat = new(200, 3, i < 2 ? 5 : 12, 15) }).ToArray();
+Check(!Study201(true, combatTrials).Learned, "combat tail regression vetoes a faster average mouse path");
+var sessionTrial = new SessionLatency();
+sessionTrial.RotateCombatSegment(true);
+sessionTrial.Observe(InputPath.CombatMotion, 2);
+Check(sessionTrial.RotateCombatSegment(false)?.Count == 1 && sessionTrial.RotateCombatSegment(false) == null,
+    "combat samples isolated between play segments");
+var warmup = Enumerable.Repeat(new Sample(119, 0), 480).Concat(Enumerable.Repeat(new Sample(80, 12), 120)).ToArray();
+Check(SustainedPlay.Measure(warmup, 600, 35, 41) is { Start.P10Fps: 119, End.P10Fps: 80 } sustained &&
+    !sustained.StableEnd(120) && SustainedPlay.Measure(warmup, 599, 35, 41) == null,
+    "long session compares first and last samples and rejects short or unstable runs");
 var result201 = Study201(true, rateTrials201);
 Check(result201 is { Learned: true, Rate: 240, Worker: false } && !Study201(false, rateTrials201).Learned, "compare paths only after explicit opt in");
 Check(!Study201(true, rateTrials201.Skip(1)).Learned, "insufficient baseline never promotes");

@@ -105,6 +105,18 @@ internal static class Program
             journalStore.Read(device.Serial, "second.example").Single().Stats.MeanFps != 99)
             throw new Exception("Mixed app session history");
         Console.WriteLine("PASS · per-game segments use the same session ID and separate frame totals");
+        var combatClock = new SessionLatency();
+        var endurance = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "long.example", 144, latency: combatClock);
+        for (int i = 0; i < 600; i++)
+        {
+            endurance.Add(observed with { Input = trialMouse, Temp = i < 300 ? 35 : 40 }, i);
+            combatClock.Observe(InputPath.CombatMotion, 4);
+        }
+        await endurance.Save(device.Serial, Console.WriteLine, journalStore);
+        var saved = journalStore.Read(device.Serial, "long.example").Single();
+        if (saved.Combat is not { Count: 600, P99: 4 } || saved.Endurance is not { StartC: 35, EndC: 40 } ||
+            !saved.Summary().Contains("120 mẫu đầu")) throw new Exception("Long combat history");
+        Console.WriteLine("PASS · 600 simulated samples with independent combat timing and temperature");
         bool integrated = Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1";
         var prefs = new Preferences { Options = new() { Audio = false, Integrated = integrated, VideoBuffer = 8 } };
         var done = new TaskCompletionSource<bool>();
