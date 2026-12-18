@@ -640,11 +640,11 @@ internal static class Program
                 MouseEdge(firstButton == MouseButton.Left ? MouseButton.Right : MouseButton.Left, true);
                 overlay.RelativeMotion(150, -8);
                 Route(Key.Space, true);
-                if (!surface.FireLocked || !surface.Engine.Combat || surface.Engine.Count != 5)
+                if (!surface.FireLocked || !surface.Engine.ScopedCombat || surface.Engine.Count != 5)
                     throw new Exception("Jump and paired camera must hold five contacts");
                 Route(Key.Space, false); Route(Key.A, true); Route(Key.D, false);
                 MouseEdge(liftButton, false);
-                if (!surface.FireLocked || surface.Engine.Count != 3) throw new Exception("Premature paired release");
+                if (!surface.FireLocked || surface.Engine.ScopedCombat || surface.Engine.Count != 3) throw new Exception("Premature paired release");
                 overlay.RelativeMotion(-400, 10);
                 MouseEdge(liftButton == MouseButton.Left ? MouseButton.Right : MouseButton.Left, false);
                 if (surface.Locked || surface.Engine.Count != 1) throw new Exception("Lost steering after paired release");

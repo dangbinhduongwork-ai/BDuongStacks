@@ -1,6 +1,6 @@
 namespace BDuong;
 
-public enum FingerRole { Other, Stick, Fire, Aim }
+public enum FingerRole { Other, Stick, Fire, Aim, Scope }
 public readonly record struct FingerView(FingerRole Role, long Id, double X, double Y);
 
 public sealed partial class TouchEngine
@@ -16,6 +16,8 @@ public sealed partial class TouchEngine
             {
                 "WASD" => FingerRole.Stick,
                 "Look" => FingerRole.Aim,
+                "Mouse1" when (adsButtons & 1) != 0 => FingerRole.Scope,
+                "Mouse2" when (adsButtons & 2) != 0 => FingerRole.Scope,
                 _ when name.StartsWith("#fire", StringComparison.Ordinal) => FingerRole.Fire,
                 _ => FingerRole.Other
             };

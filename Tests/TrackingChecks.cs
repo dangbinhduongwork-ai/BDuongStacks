@@ -4,6 +4,48 @@ static class TrackingChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        var line = Enumerable.Range(1, 13).Select(i => new Contact(9, 2, i / 32d, .3)).ToArray();
+        var old = line.ToArray();
+        check(MovePressure.Reduce(old, 8, 17, 1920, 1080, true) == 3 &&
+            old[0] == line[0] && old[1] == line[6] && old[2] == line[12], "deep combat queue keeps endpoints and midpoint");
+        check(MovePressure.Reduce(line.ToArray(), 7, 17, combat: true) == 5 &&
+              MovePressure.Reduce(line.ToArray(), 8, 16, combat: true) == 5 &&
+              MovePressure.Reduce(line.ToArray(), 8, 17) == 5, "no extra thinning outside late combat");
+        var path = line.Concat(line.Take(12).Reverse()).Append(new Contact(9, 1, .1, .3))
+            .Append(new Contact(12, 0, .3, .2)).ToArray();
+        int len = MovePressure.Reduce(path, 16, 30, combat: true);
+        check(len == 7 && path[2] == line[^1] && path[4] == line[0] && path[5].Action == 1 && path[6].Action == 0,
+            "reversal, lift and fresh press survive backlog");
+        foreach (bool rightFire in new[] { true, false })
+        foreach (bool across in new[] { true, false })
+        foreach (int rate in new[] { 60, 90, 120, 240 })
+        {
+            var map = new Layout();
+            map.PairMouse(rightFire);
+            var frames = new LookFrames(rate, 120);
+            var changes = new List<Contact>();
+            var engine = new TouchEngine(map, changes.Add);
+            engine.PreparePlayback();
+            engine.Key("W", true); engine.Key("D", true);
+            engine.Key("Mouse1", true); engine.Key("Mouse2", true);
+            frames.AddTimed(2, 2, map.Aim, 1, 800, MouseFeel.Adaptive);
+            frames.Flush(engine, .3);
+            var view = new FingerView[10];
+            check(engine.ScopedCombat && engine.CopyFingers(view) == 4 &&
+                view.Take(4).Select(p => p.Role).ToHashSet().SetEquals([FingerRole.Stick, FingerRole.Fire, FingerRole.Scope, FingerRole.Aim]),
+                "four separate roles in either mouse configuration");
+            var first = changes[^1];
+            frames.AddTimed(across ? -1 : 2, across ? 2 : -1, map.Aim, 2, 800, MouseFeel.Adaptive);
+            frames.Flush(engine, .3);
+            var second = changes[^1];
+            check(frames.HasTail && (across ? second.X < first.X : second.Y < first.Y), "immediate single-axis reversal");
+            frames.Flush(engine);
+            check(!frames.HasTail && (across ? changes[^1].X == second.X && changes[^1].Y > second.Y :
+                changes[^1].Y == second.Y && changes[^1].X > second.X), "orthogonal tail unaffected");
+            engine.Key(rightFire ? "Mouse1" : "Mouse2", false);
+            check(!engine.ScopedCombat && engine.Combat && engine.Count == 3, "leaving ADS preserves shooting");
+            engine.Release();
+        }
         // A shallow V has a positive dot product even though the minor axis reversed.
         foreach (int dpi in new[] { 800, 1600, 3200 })
         foreach (int rate in new[] { 60, 120, 240 })

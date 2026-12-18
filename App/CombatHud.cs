@@ -11,9 +11,9 @@ internal sealed class CombatHud : FrameworkElement
 {
     readonly FingerView[] visible = new FingerView[10];
     readonly Pen[] rings = [new(Brushes.White, 2), new(Brushes.Turquoise, 2),
-        new(Brushes.Salmon, 2), new(Brushes.Gold, 2)];
+        new(Brushes.Salmon, 2), new(Brushes.Gold, 2), new(Brushes.LightSkyBlue, 2)];
     readonly Pen outline = new(new SolidColorBrush(Color.FromArgb(185, 7, 14, 29)), 5);
-    readonly FormattedText?[] captions = new FormattedText?[4];
+    readonly FormattedText?[] captions = new FormattedText?[5];
     double scale;
     internal int Count { get; private set; }
 
@@ -52,7 +52,7 @@ internal sealed class CombatHud : FrameworkElement
             dc.DrawEllipse(null, rings[i], p, 13, 13);
             var text = captions[i] ??= new FormattedText(point.Role switch
             {
-                FingerRole.Stick => "CẦN", FingerRole.Fire => "BẮN", FingerRole.Aim => "LIA", _ => "CHẠM"
+                FingerRole.Stick => "CẦN", FingerRole.Fire => "BẮN", FingerRole.Aim => "LIA", FingerRole.Scope => "NGẮM", _ => "CHẠM"
             }, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Semibold"), 11, rings[i].Brush, dpi);
             double x = Math.Clamp(p.X - text.Width / 2, 5, Math.Max(5, ActualWidth - text.Width - 5));
             double y = p.Y > 40 ? p.Y - 36 : p.Y + 17;
@@ -70,6 +70,6 @@ internal sealed class CombatHud : FrameworkElement
         var temp = live.Temp > 0 ? $" · pin {live.Temp:0.#} °C" : "";
         return $"Chiếu {live.Stats?.Rendered.ToString() ?? "–"} FPS · trần {live.Plan.Fps} · {live.Size}{health}{temp}{usb}\n" +
             $"PC đến socket · p95/p99 (ms)    Cần {Tail(InputPath.Steer)}    Bắn {Tail(InputPath.Fire)}    Lia {Tail(InputPath.Motion)}\n" +
-            $"Cùng lúc    Cần {Tail(InputPath.CombatSteer)}    Bắn {Tail(InputPath.CombatFire)}    Lia {Tail(InputPath.CombatMotion)}";
+            $"Cùng lúc    Cần {Tail(InputPath.CombatSteer)}    Bắn {Tail(InputPath.CombatFire)}    Lia {Tail(InputPath.CombatMotion)}    Lia + ngắm {Tail(InputPath.ScopedMotion)}";
     }
 }
