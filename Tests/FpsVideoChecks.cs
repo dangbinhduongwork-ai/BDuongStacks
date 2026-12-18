@@ -43,18 +43,30 @@ static class FpsVideoChecks
         check(profile.Apply(phone, new() { Mbps = 77 }).Codec == "h264", "codec stays tied to tested bitrate");
         var alternate = report.Alternatives.Single(c => c.Video != null);
         check(!report.Comparable(alternate with { Video = alternate.Video! with { Seconds = 100 } }), "comparable trial duration");
-        string? Run(bool busy = true, bool gaps = false, bool probing = false)
+        string? Run(bool busy = true, bool gaps = false, bool probing = false, double interval = 1)
         {
             var policy = new MonitorPolicy();
             string? reason = null;
             for (int i = 0; i < 20; i++)
             {
                 var sample = gaps && i == 12 ? new Sample(1, 0) : i % 5 >= 3 ? new Sample(96, 24) : new Sample(120, 0);
-                reason = policy.Observe(sample, 33, TimeSpan.FromSeconds(30 + i), 120, probing, true, new(25, busy ? 92 : 20, 1));
+                reason = policy.Observe(sample, 33, TimeSpan.FromSeconds(30 + i * interval), 120, probing, true, new(25, busy ? 92 : 20, 1));
             }
             return reason;
         }
         check(Run() != null && Run(busy: false) == null && Run(gaps: true) == null && Run(probing: true) == null,
             "only act on sustained motion with recurring PC overload");
+        check(Run(interval: .01) == null, "batched intermittent drops cannot stand in for sustained PC load");
+        foreach (var (rendered, skipped, count) in new[] { (80, 40, 8), (112, 8, 12) })
+        {
+            var monitor = new MonitorPolicy();
+            string? Read(double seconds) => monitor.Observe(new(rendered, skipped), 35,
+                TimeSpan.FromSeconds(seconds), 120, lowDelay: true, load: new(90, 30, 1));
+            for (int i = 0; i < 30; i++)
+                check(Read(60 + i * .01) == null, "queued FPS reports must not trigger a downgrade");
+            for (int i = 1; i < count - 1; i++)
+                check(Read(60.29 + i) == null, "fresh overload window after queued reports");
+            check(Read(60.29 + count - 1) != null, "sustained overload still triggers after backlog");
+        }
     }
 }

@@ -238,7 +238,8 @@ Check(textMessage.SequenceEqual(new byte[] { 1, 0, 0, 0, 3, 195, 161, 90 }), "UT
 try { ControlMessages.Text(new string('á', 151)); throw new Exception("oversized text"); } catch (ArgumentOutOfRangeException) { checks++; }
 Invalid("""{"SwitchKey":"W"}""");
 var policy = new MonitorPolicy();
-string? Step(int fps, int skip, int temp = 34, int sec = 42) => policy.Observe(new(fps, skip), temp, TimeSpan.FromSeconds(sec), 120);
+int sampleSecond = 42;
+string? Step(int fps, int skip, int temp = 34) => policy.Observe(new(fps, skip), temp, TimeSpan.FromSeconds(sampleSecond++), 120);
 for (int i = 0; i < 30; i++) Check(Step(1, 0) == null, "static screen");
 for (int i = 0; i < 7; i++) Check(Step(75, 25) == null, "transient skips");
 Check(Step(75, 25) != null, "sustained overload");
@@ -754,7 +755,7 @@ foreach (var rateHz in new[] { 60, 90, 120 })
         fast.Release();
     }
 var suspendedPolicy = new MonitorPolicy();
-for (int i = 0; i < 7; i++) suspendedPolicy.Observe(new(90, 30), 45, TimeSpan.FromMinutes(1), 120);
+for (int i = 0; i < 7; i++) suspendedPolicy.Observe(new(90, 30), 45, TimeSpan.FromSeconds(53 + i), 120);
 suspendedPolicy.Reset();
 Check(suspendedPolicy.Observe(new(90, 30), 45, TimeSpan.FromMinutes(1), 120) == null, "editor resets drop streak before auto restart");
 var elapsedWindow = new TimingWindow();
@@ -836,7 +837,7 @@ var noStick = new TouchEngine(new Layout { Nodes = [new("W", .2, .3), new("Look"
 noStick.Key("W", true); noStick.ReleaseForLookToggle(); noStick.Key("W", true);
 Check(noStick.Count == 1, "standalone W is never retained as a stick");
 var inGame = new MonitorPolicy();
-for (int i = 0; i < 8; i++) inGame.Observe(new(80, 40), 35, TimeSpan.FromMinutes(1), 120);
+for (int i = 0; i < 8; i++) inGame.Observe(new(80, 40), 35, TimeSpan.FromSeconds(52 + i), 120);
 Check(inGame.DeferRestart(true, true, 120) && !inGame.DeferRestart(true, false, 120) && !inGame.DeferRestart(false, true, 120),
     "defer overload while playing only");
 Check(inGame.Observe(new(119, 0), 35, TimeSpan.FromMinutes(1), 120) == null, "discard stale overload after unlock");

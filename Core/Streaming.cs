@@ -193,14 +193,23 @@ public class MonitorPolicy
     }
     public void Reset()
     {
-        bad = hot = stable = strained = 0;
+        hot = 0;
+        ResetMotion();
+    }
+    void ResetMotion()
+    {
+        bad = stable = strained = 0;
         pressure.Reset();
     }
     public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false, bool lowDelay = false, PcLoad? load = null)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.
         // Silence between reports breaks a streak, even if the last visible frame was overloaded.
-        if (elapsed < lastSample || elapsed - lastSample > TimeSpan.FromSeconds(5)) Reset();
+        var interval = elapsed - lastSample;
+        if (interval < TimeSpan.Zero || interval > TimeSpan.FromSeconds(5)) Reset();
+        // scrcpy reports once per second. When the UI drains a queue, only the
+        // latest sample starts a new performance streak. Keep heat protection.
+        else if (interval < TimeSpan.FromMilliseconds(500)) ResetMotion();
         lastSample = elapsed;
         int total = sample.Rendered + sample.Skipped;
         bad = !probing && total >= 20 && sample.Skipped >= total * .10 ? bad + 1 : 0;
