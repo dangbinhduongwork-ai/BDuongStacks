@@ -1,5 +1,28 @@
 # BDuongStacks · chuẩn bị thương mại
 
+## v0.45.0 · Free và Pro Preview
+
+Hai bản Windows x64 để đánh giá nội bộ. Không cần tài khoản, không bán key, không dùng máy chủ cấp phép. Mã nguồn cho phép biên dịch cả hai. Chọn phiên bản lúc build chỉ phục vụ thử nghiệm, không chứng minh quyền trả phí. Không quảng cáo đã có chống sao chép, kích hoạt, gia hạn hay đồng bộ.
+
+| Quyền | Free Preview | Pro Preview |
+|---|---|---|
+| Video | Auto tối đa 60 FPS, cạnh dài tối đa 1280 px, có thể chọn thấp hơn | Auto ưu tiên 120 FPS, trần tay đến 240 FPS, chọn tới 3840 px hoặc Gốc |
+| Điều khiển | WASD, bắn và ngắm đồng thời, lia và chỉnh X/Y cơ bản | Thêm FPS Competitive, MouseLab, hiệu chuẩn, thông số riêng khi ngắm và bắn |
+| Bộ phím mỗi hồ sơ | 2 bộ, 15 nút mỗi bộ | 128 bộ, 64 nút mỗi bộ |
+| Cùng phím và lớp | 2 điểm cho một phím | 10 điểm cho một phím |
+| Sao lưu | JSON, có thể nhập QtScrcpy tương thích | Thêm nhập, xem lại và xuất CFG cơ bản |
+| Đo | FPS, đo thủ công cơ bản, xuất CSV | Thêm đo chuyên sâu, lịch sử và Auto FPS theo game |
+| Thư mục riêng | `BDuongStacks Free Preview` | `BDuongStacks Preview` như v0.43.0 và v0.44.0 |
+
+Hai điểm mỗi phím vẫn cho phép đi, giữ chuột phải bắn, chuột trái ngắm và lia cùng lúc. Cả hai dùng giới hạn 10 tiếp điểm đồng thời của engine. Mức 144–240 FPS là trần thử nghiệm. Không bảo đảm thiết bị duy trì được. Khi cần chuyển bộ phím hãy xuất JSON từ bản nguồn, nhập vào bản đích. Bản đích kiểm tra toàn bộ lựa chọn trước khi thêm. Không thay đổi thư mục nguồn. Không trộn hoặc chép đè thư mục cài đặt.
+
+### Dựng, kiểm tra, bàn giao
+
+1. Chạy `pwsh -File scripts/setup.ps1` rồi `pwsh -File scripts/check.ps1` từ thư mục gốc. Build mặc định là Free. Bản Pro dùng `-p:ProPreview=true` và đường dẫn build khác. Hai bản đều chạy smoke và kiểm tra đúng tên phiên bản.
+2. Chạy `pwsh -File scripts/preview.ps1` để dựng hai bản tự chứa .NET x64. Lấy thư mục từ `artifacts/current-preview.txt` khi lệnh thành công. Mở `Free/BDuongStacks.exe` hoặc `Pro/BDuongStacks.exe`. Bấm nhãn phiên bản cạnh tiêu đề trang để so sánh. Bộ dựng không ký, không phát hành và không cài đặt.
+3. Dùng [bài đo thiết bị](DEVICE-TEST.md) trên điện thoại được cấp quyền. Không dùng kết quả harness làm số hiệu năng thương mại.
+4. Mốc tiếp theo dự kiến là tài khoản ở v0.46 và cấp phép ở v0.47. Khi có backend, giải quyết quyền trước phiên, không khóa giữa lúc giữ phím, bảo toàn JSON khi hết hạn và xác minh độc lập phía máy chủ cho dịch vụ trả phí. Chưa quyết định giá, hạn dùng thử hay nhà cung cấp thanh toán.
+
 ## v0.43.0 · tách kênh và kiểm kê
 
 - Bản [Community v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1) ở `d67f17a` giữ nguyên bộ phím và tính năng. Updater bản cũ đọc GitHub Latest. Không đưa bản giới hạn tính năng lên kênh này, không sửa tag, khóa ký hoặc quyền truy cập repo. Nếu bảo trì Community, làm từ đúng nguồn Community với quy trình riêng.

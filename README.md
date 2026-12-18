@@ -10,6 +10,19 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.45.0 · Free và Pro Preview
+
+- Bấm nhãn phiên bản bên cạnh tên trang để xem hai gói. Free dùng tối đa 60 FPS và cạnh dài 1280 px. Pro có Auto ưu tiên 120 FPS, FPS Competitive, hiệu chuẩn X/Y, CFG và bài đo nâng cao. Cả hai vẫn giữ bốn thao tác đi, bắn, ngắm và lia.
+- [Dựng và chạy hai bản thử riêng](docs/COMMERCIAL.md). Chưa có thanh toán hoặc kích hoạt trực tuyến. Sao lưu JSON khi muốn chuyển bộ phím.
+
+## v0.44.0 · Đổi hướng khi lia chéo
+
+- Giữ đỉnh chuyển động khi một trục đổi hướng trong lúc trục kia vẫn tiến. Thử cả báo cáo nhỏ liên tiếp. Phân tích CSV phiên chơi thủ công theo [hướng dẫn đo](docs/DEVICE-TEST.md).
+
+## v0.43.0 · Tách bản cộng đồng
+
+- Tách hồ sơ, lịch sử, thư mục video và kênh cập nhật. Kiểm kê các thành phần trước khi phân phối.
+
 ## v0.42.1 · Thanh công cụ cửa sổ chiếu
 
 - Tám nút nằm ngang trên thanh tiêu đề của trình chiếu tích hợp. Chuyển sang F11 hoặc dùng cửa sổ cổ điển sẽ đưa các nút lên sát mép trên.
@@ -565,9 +578,9 @@ Máy build cần Windows x64, .NET 10 SDK và PowerShell 7. Từ v0.18.0 lần r
 pwsh -File scripts/setup.ps1
 dotnet run --project App
 pwsh -File scripts/check.ps1
-pwsh -File scripts/audit-preview.ps1
+pwsh -File scripts/preview.ps1
 ~~~
 
 Setup tải scrcpy theo SHA-256 cố định vào .cache. Check chạy test lõi, kiểm tra thanh trên ở tám chiều rộng, render 5 trang WPF, kiểm tra cấu hình và chạy luồng H.264 tổng hợp qua scrcpy trong thư mục test cô lập. Có cửa sổ video kiểm thử ngắn. Không cần điện thoại cho bài kiểm tra này.
 
-Package cần Inno Setup 6, có thể truyền -Iscc với đường dẫn ISCC.exe. Bản đóng gói nằm trong artifacts, xem artifacts/current-package.txt. Đọc [quy tắc bàn giao](AGENTS.md) và [quy trình phát hành](docs/RELEASE.md) trước khi sửa hoặc tạo tag. Chỉ dùng bản đã kiểm thử để phát hành.
+Với mã tại tag Community, Package cần Inno Setup 6, có thể truyền -Iscc với đường dẫn ISCC.exe. Bản đóng gói nằm trong artifacts, xem artifacts/current-package.txt. Đọc [quy tắc bàn giao](AGENTS.md) và [quy trình phát hành](docs/RELEASE.md) trước khi sửa hoặc tạo tag. Chỉ dùng bản đã kiểm thử để phát hành.

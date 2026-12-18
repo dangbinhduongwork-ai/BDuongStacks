@@ -22,6 +22,7 @@ $app = Join-Path $PWD 'artifacts/bin/BDuongStacks/release/BDuongStacks.exe'
 - SDK 10.0.100 với `latestFeature` theo [global.json](../global.json). Cần .NET Desktop x64 cho EXE phụ thuộc runtime. Dùng `dotnet --list-runtimes` để chẩn đoán. Setup xác minh SHA-256 scrcpy, giải nén vào `.cache`. Lần đầu cần mạng, kể cả restore các gói Windows SDK. Đừng dùng nhầm scrcpy/ADB ngẫu nhiên từ PATH.
 - Muốn xem thủ công chạy `dotnet run --project App -c Release --no-build`. Ứng dụng thật có thể đọc hồ sơ người dùng. Dùng smoke hoặc fixture trước nếu chỉ cần nghiệm thu UI. Đóng bản thử trước khi dựng lại.
 - `Tests` là chương trình console. Lệnh `dotnet test` riêng lẻ không chứng minh các assertion đã chạy. Đọc số kiểm tra thực tế trong dòng PASS. Không khóa số lượng theo phiên bản cũ.
+- Smoke mặc định chạy Free và kiểm tra lần sửa vượt giới hạn, hoàn tác, chọn trần, cấu hình bốn chạm. Dùng `-Edition Pro` với đúng EXE Pro để chạy thêm các kiểm tra nâng cao. Nếu build nhầm phiên bản, script sẽ báo lỗi.
 - Ảnh và báo cáo smoke nằm ở `artifacts/smoke-<guid>` của lần vừa chạy. Đọc `error.log` nếu có. Chọn đúng thư mục mới, không dùng ảnh cũ để chứng minh UI mới. Xem `player.png`, `player-medium.png`, `player-small.png`, `playback.png`, `competitive.png`, `lab.png` và các trang liên quan.
 
 ## 2. Trước khi đẩy hoặc phát hành
@@ -34,7 +35,7 @@ git diff --cached --check
 git status -sb
 ~~~
 
-`check.ps1` gọi build, Tests, smoke, integration. `package.ps1` đã gọi setup và check, sau đó còn thử bản publish và installer. Không chạy đồng thời hai bộ integration hoặc nhiều lần package trong cùng checkout. Chúng dùng cửa sổ, tiêu điểm và đường dẫn kết quả chung. Bản chỉ sửa tài liệu vẫn phải kiểm tra khi đẩy vì trình đóng gói sao chép cả `docs`, README và AGENTS.
+Từ v0.45.0, `check.ps1` gọi build, kiểm kê, kiểm tra tóm tắt CSV, Tests, smoke cả Free và Pro, integration. Dùng `scripts/preview.ps1` để dựng và thử EXE tự chứa sau khi check đạt. [Hướng dẫn hai phiên bản](COMMERCIAL.md). `package.ps1` và installer chỉ thuộc quy trình Community ở tag cũ. Không chạy đồng thời hai bộ integration hoặc nhiều lần package trong cùng checkout. Chúng dùng cửa sổ, tiêu điểm và đường dẫn kết quả chung. Bản chỉ sửa tài liệu vẫn phải kiểm tra khi đẩy vì trình đóng gói sao chép cả `docs`, README và AGENTS.
 
 **Thử tích hợp.** `scripts/integration.ps1` tạo `artifacts/harness-<guid>`, thay ADB bằng Fixture trong bản sao thử có dấu `fixture-only`. Hai ca mặc định 0 và 1. Để desktop tương tác đang mở khóa. Chỉ đưa cửa sổ mô phỏng thuộc harness đang chạy lên trước, tránh gõ hoặc chuyển app khi nó thử focus. Không tác động tới phiên đang dùng của chủ máy. Chạy lại một ca để chẩn đoán bằng `& ./scripts/integration.ps1 -Cases 1` hoặc `-Cases 0`. Xem `Integration/Program.cs` và `bridge.log` trong engine của harness lỗi. Khi đã đổi mã, chạy lại toàn bộ đường kiểm tra liên quan. Không bỏ ca lỗi để đóng gói.
 

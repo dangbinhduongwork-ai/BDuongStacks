@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+Ở v0.45.0, App/ProductBuild.cs cố định Free hoặc Pro Preview lúc build. Core/Entitlements.cs áp giới hạn trên bản sao Options khi tạo phiên và khi đo. Plan.Pick giữ trần đó khi Auto phục hồi. Session chọn quyền một lần khi khởi tạo rồi truyền sang Overlay và Surface. Không có kiểm tra mạng khi rê chuột. Trình chỉnh ngoại tuyến và trực tiếp dùng chung TryChange để phục hồi thao tác vượt giới hạn trước khi lưu lịch sử. Nhập nhiều bộ phải kiểm tra toàn bộ trước khi thêm.
+
+Ở v0.44.0, LookFrames giữ đỉnh X/Y trong một nhịp ở Competitive và Adaptive, tách đoạn khi đã đi ít nhất 4 đơn vị tham chiếu và lùi ít nhất 2. Tối đa ba điểm đổi hướng, bỏ dữ liệu khi Flush hoặc Clear. Không thay đổi nhịp gửi và số ngón.
+
 Từ v0.43.0, ProductBuild cô lập thư mục Preview và tắt mọi lối vào updater Community. [Kiểm kê và ranh giới thương mại](COMMERCIAL.md). Phần mô tả cập nhật bên dưới là kiến trúc kênh Community.
 
 Đọc [bản đồ kỹ thuật](ENGINEERING.md) trước để nắm luồng hiện hành. Tài liệu này lưu cả thiết kế ban đầu và thay đổi theo phiên bản. Các giới hạn cũ như xử lý phím trùng, nhịp lia và bố cục thanh công cụ có thể đã thay đổi. Đối chiếu mục mới hơn và mã trước khi sửa.
