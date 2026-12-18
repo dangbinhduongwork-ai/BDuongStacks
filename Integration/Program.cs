@@ -879,6 +879,13 @@ internal static class Program
             if (!cpuTrial.Completed || cpuTrial.Texture != diagnostic.Texture || cpuTrial.Cap != diagnostic.Cap ||
                 cpuTrial.Codec != diagnostic.Codec || cpuTrial.Decoder == "d3d11va") throw new Exception("CPU decoder control trial");
             Console.WriteLine("PASS · controlled software decode at same size, codec and cap · " + cpuTrial.Decoder);
+            bool received = false;
+            var buffered = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true, Uhid = true },
+                default, new(diagnostic.Codec, prefs.Options.Hardware, 4), _ => received = true);
+            if (!received || !buffered.Completed || buffered.Texture != diagnostic.Texture || buffered.Cap != diagnostic.Cap ||
+                buffered.Codec != diagnostic.Codec || buffered.Environment != diagnostic.Environment)
+                throw new Exception("Buffered diagnostic changed video plan");
+            Console.WriteLine("PASS · read-only 4 ms video trial and optional Windows timestamps preserve size, bitrate, codec and cap");
             if (Glass.Motion)
             {
                 var before = ReadPackets().Length;
