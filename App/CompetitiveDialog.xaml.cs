@@ -110,6 +110,10 @@ public partial class CompetitiveDialog : Window
             Status.Text = "Đã cập nhật bản thử. Bấm Lưu bản FPS để áp dụng.";
         }
     }
+    void OpenLab(object sender, RoutedEventArgs e)
+    {
+        if (Read()) new MouseLab(Draft, aspect, VideoCap) { Owner = this }.ShowDialog();
+    }
     void Simulate(object sender, RoutedEventArgs e) => Read();
     void SaveDraft(object sender, RoutedEventArgs e) { if (Read()) DialogResult = true; }
 }

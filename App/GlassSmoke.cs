@@ -174,6 +174,16 @@ internal static class GlassSmoke
             throw new InvalidOperationException("Right fire coordinate preview");
         competitive.UpdateLayout();
         Capture(competitive, Path.Combine(target, "competitive.png"));
+        var lab = new MouseLab(competitive.Draft, 20d/9, 120)
+            { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
+        lab.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        lab.Pattern.SelectedIndex = 3;
+        lab.Polling.SelectedIndex = 4;
+        lab.UpdateLayout();
+        if (lab.Trace.Points.Count < 10 || !lab.Detail.Text.Contains("4 điểm")) throw new InvalidOperationException("Aim trace missing");
+        Capture(lab, Path.Combine(target, "lab.png"));
+        lab.Close();
         competitive.Close();
         var health = new InputHealth(null, null, new Latency(160, 3, 7.3) { P99 = 10.7 }, 120, 12, 2, 450);
         var sample = new TurnSummary(MouseSetup.From(config), 8000, .98, health);
