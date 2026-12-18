@@ -1,4 +1,11 @@
-# Bàn giao v0.36.1 · 18/12/2026
+# Bàn giao v0.37.0 · 18/12/2026
+
+- Bật Bù X trong cửa sổ hiệu chuẩn để cân bằng quãng rê theo pixel trên ảnh rộng hoặc dọc. Tùy chọn mặc định tắt, lưu theo bộ phím và cấu hình A/B.
+- Mở Đo riêng Y, đo quãng rê giữa hai mốc dọc cố định, nhập mục tiêu rồi tính Y. Đo lại trong game khi đổi tỷ lệ.
+
+Kiểm tra đường chéo trên 5 tỷ lệ, hệ số Y, cấu hình cũ và smoke giao diện trong package.ps1. Chưa kiểm chứng góc trong game thật.
+
+## Lịch sử v0.36.1
 
 - Chế độ Tối ưu FPS mới chỉ nhận chuyển động từ chuột rê đầu tiên trong mỗi lần khóa. Mở khóa rồi khóa lại để chọn chuột khác. Có thể tắt trong Bộ phím. Nút bấm vẫn theo cửa sổ đang có focus.
 

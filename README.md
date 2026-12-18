@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.37.0 · Hiệu chuẩn X/Y theo màn hình Android
+
+- Bật Bù X trong cửa sổ hiệu chuẩn để cân bằng quãng rê theo pixel trên ảnh rộng hoặc dọc. Tùy chọn mặc định tắt, lưu theo bộ phím và cấu hình A/B.
+- Mở Đo riêng Y, đo quãng rê giữa hai mốc dọc cố định, nhập mục tiêu rồi tính Y. Đo lại trong game khi đổi tỷ lệ.
+
 ## v0.36.1 · Tách nguồn lia khi dùng nhiều chuột
 
 - Chế độ Tối ưu FPS mới chỉ nhận chuyển động từ chuột rê đầu tiên trong mỗi lần khóa. Mở khóa rồi khóa lại để chọn chuột khác. Có thể tắt trong Bộ phím. Nút bấm vẫn theo cửa sổ đang có focus.

@@ -368,3 +368,7 @@ ShooterProfile.Apply làm việc trên bản sao, giữ vai trò đã gán và d
 ## v0.36.1 · Tách nguồn lia khi dùng nhiều chuột
 
 MotionSource lọc theo handle tạm của gói tương đối trên cả luồng UI và luồng độc lập. Không lưu handle.
+
+## v0.37.0 · Hiệu chuẩn X/Y theo màn hình Android
+
+HorizontalFactor dùng tỷ lệ vùng cảm ứng đã xoay, độc lập với kéo giãn cửa sổ. Chỉ bù X khi được chọn. Góc quay trong game còn tùy góc nhìn và xử lý riêng của game.
