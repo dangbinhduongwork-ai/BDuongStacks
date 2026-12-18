@@ -562,6 +562,13 @@ internal partial class Overlay : Window
     }
     nint Raw(nint h, int message, nint w, nint data, ref bool handled)
     {
+        // WM_MOUSEACTIVATE can focus the surface before WPF sees MouseDown.
+        // Consume the activation click instead of sending it to the game.
+        if (message == 0x21 && !IsActive && !surface.Editing && surface.IsMouseOver)
+        {
+            handled = true;
+            return 2; // MA_ACTIVATEANDEAT
+        }
         // x64 RAWINPUTHEADER = 24 bytes; RAWMOUSE.lLastX and lLastY are at offsets 12 and 16.
         if (message == 0xff && rawPump == null && surface.Locked && HasInputFocus)
         {
