@@ -1,3 +1,21 @@
+# Đã phát hành v0.46.1 đến v0.50.0
+
+Cả năm bản đều là GitHub Release công khai trên kênh Community, từng bản được kiểm tra khi là Latest. [v0.50.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.50.0) đang là Latest tại thời điểm xác minh. Các mục theo phiên bản bên dưới mô tả thay đổi trước khi phát hành. Bảng này ghi kết quả sau phát hành.
+
+| Bản | Commit | Kiểm tra lõi | Nâng từ | Bản vá (byte) | Tệp khớp ZIP sau nâng |
+| --- | --- | ---: | --- | ---: | ---: |
+| [v0.46.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.46.1) | 398bf66 | 2.583 | v0.46.0 | 593.682 | 531 |
+| [v0.47.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.47.0) | b3e9366 | 2.638 | v0.46.1 | 646.819 | 532 |
+| [v0.48.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.48.0) | be58e7c | 2.705 | v0.47.0 | 597.116 | 533 |
+| [v0.49.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.49.0) | e14bfba | 2.729 | v0.48.0 | 599.409 | 534 |
+| [v0.50.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.50.0) | a486f4e | 2.822 | v0.49.0 | 619.859 | 535 |
+
+- Từng bản chạy `pwsh -File scripts/package.ps1` gồm check, build với cảnh báo thành lỗi, kiểm tra CSV, giao diện, hai lượt tích hợp, ZIP, khóa DLL, khôi phục lỗi và sửa tệp hỏng. Đã chạy riêng smoke trên ZIP giải nén, audit thành phần và kiểm tra chữ ký danh mục. Dùng `dotnet run --project Tests -c Release --no-build -- --cfg <đường-dẫn>` với CFG người dùng trên bản sao, thử ghép vai chuột, quét, nhả và nhóm ba điểm X2. Không chạy script nhập, không đưa CFG vào Git.
+- Trước khi công khai, chạy `--replay-update` ngoại tuyến với các cặp trên, gồm mô phỏng lỗi khởi động và khôi phục. Đẩy main, chạy `scripts/release.ps1` kiểm tra rồi `-Publish`. Xác minh commit tag, trạng thái công khai, kích thước và SHA-256 của 175 tệp qua GitHub, mỗi bản 30 bản vá và 5 tệp khác. Dùng `--verify-latest` để kiểm tra chữ ký danh mục, tải và đối chiếu ZIP cùng Setup. Chạy `--replay-update` trực tuyến, kiểm tra toàn bộ tệp, dữ liệu cục bộ và khởi động. Xem cú pháp tại [RELEASE](RELEASE.md).
+- v0.50.0 còn thử thẳng từ v0.46.0 ngoại tuyến và trực tuyến (672.977 byte), từ v0.42.1 trực tuyến (657.933 byte). Cả hai khớp 535 tệp. `scripts/integration.ps1 -WifiOnly` qua với adb thử cô lập. Mỗi lượt đo có 31 mẫu, không gộp USB, tắt thì không đo. Kiểm tra lại trên main bằng `dotnet build BDuongStacks.slnx -c Release --warnaserror`, bộ Tests và `scripts/smoke.ps1`.
+- Lần đầu v0.46.1 gặp lỗi kiểm tra con trỏ khi đợi thống kê. Đã lấy lại focus trước bước kiểm tra và chạy đầy đủ. v0.48.0 từng thiếu focus trên máy thử, chạy lại đạt. GitHub báo lỗi máy chủ khi tải lên, đã tiếp tục bản nháp cùng commit. Lần thử trực tuyến đầu v0.49.0 → v0.50.0 báo danh sách thay đổi không khớp. Kiểm tra lại danh mục và ZIP thấy đúng 10 tệp thay đổi. Năm lần chạy lại liên tiếp đều đạt, gồm ba lần giải nén mới cả hai đầu. Chưa xác định nguyên nhân lần đầu. Nếu tái hiện, ghi riêng số lượng và tên tệp chênh lệch đã lọc dữ liệu riêng trước khi dọn thư mục thử.
+- Chưa có điện thoại thật trong danh sách ADB. Các bài 40 tổ hợp chuột và mốc 15/30/60 phút dùng mô phỏng. Bước tiếp theo là [đo trên Android](QUALITY.md) cùng cảnh, cùng thiết lập và kiểm tra đổi địa chỉ mạng trên máy thật. Chưa có bằng chứng để công bố mức FPS, độ trễ hiển thị hoặc so sánh độ mượt với BlueStacks.
+
 # v0.50.0 · So sánh Wi-Fi với USB trong phiên chơi
 
 LinkComparison so khớp khóa băm thiết bị và game trong RAM tại thời điểm người dùng bấm, kích thước, Plan, bộ giải mã, hiển thị và nhiệt. Không lấy mẫu khi luồng đứt, đang sửa hoặc đo cửa sổ. Đối chiếu ScopedMotion cả phiên cần cùng cấu hình chuột, nhịp xử lý và tối thiểu 30 lượt. CSV tách Wi-Fi, USB, độ tuổi và dao động. Không tạo báo cáo nền. Xem docs/QUALITY.md về kiểm thử thủ công. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.49.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
