@@ -33,7 +33,7 @@ public partial class CompetitiveDialog : Window
         Cap.SelectedIndex = 0;
         Single.IsChecked = !source.Fps.PairedMouse || source.Fps.SingleMouse;
         Fill();
-        foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped })
+        foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped, AdsY, FireY, ScopedY })
             field.TextChanged += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
         var shot = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == Draft.FireButton);
         var scope = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == (Draft.FireButton == "Mouse1" ? "Mouse2" : "Mouse1"));
@@ -62,6 +62,10 @@ public partial class CompetitiveDialog : Window
         Ads.Text = Format(Draft.Fps.RightScale);
         Fire.Text = Format(Draft.Fps.FireScale);
         Scoped.Text = Format(Draft.Fps.ScopedFireScale);
+        static string ShowGain(double? value) => value is double v ? Format(v) : "";
+        AdsY.Text = ShowGain(Draft.Fps.Vertical?.Ads);
+        FireY.Text = ShowGain(Draft.Fps.Vertical?.Fire);
+        ScopedY.Text = ShowGain(Draft.Fps.Vertical?.Scoped);
         MatchRatio.IsChecked = Draft.Fps.MatchAspect;
     }
 
@@ -71,8 +75,11 @@ public partial class CompetitiveDialog : Window
         if (dpi is not (>= 100 and <= 32000) || dpi != Math.Truncate(dpi))
         { Status.Text = "DPI phải là số nguyên từ 100 đến 32.000."; return false; }
         if (Rate.SelectedIndex < 0 || Cap.SelectedIndex < 0 || Roles.SelectedIndex < 0) return false;
+        static double? Optional(TextBox field) => string.IsNullOrWhiteSpace(field.Text) ? null : Number(field);
+        var y = new VerticalGains(Optional(AdsY), Optional(FireY), Optional(ScopedY));
         var proposed = MousePreset.From(Draft) with
         {
+            Vertical = y is { Ads: null, Fire: null, Scoped: null } ? null : y,
             X = Number(AxisX), Y = Number(AxisY), Right = Number(Ads),
             FireScale = Number(Fire), ScopedFireScale = Number(Scoped),
             Aim = Draft.Aim with { MouseDpi = (int)dpi }, Rate = FpsControls.Rates[Rate.SelectedIndex],

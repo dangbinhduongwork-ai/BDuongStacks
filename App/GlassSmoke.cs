@@ -162,9 +162,10 @@ internal static class GlassSmoke
         competitive.Dpi.Text = "800";
         competitive.Roles.SelectedIndex = 1;
         competitive.AxisY.Text = "0,85";
+        competitive.AdsY.Text = "0,7";
         competitive.MatchRatio.IsChecked = true;
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        if (competitive.Draft.SensitivityY != .85 || competitive.Draft.FireButton != "Mouse1" ||
+        if (competitive.Draft.Fps.Vertical?.Ads != .7 || competitive.Draft.SensitivityY != .85 || competitive.Draft.FireButton != "Mouse1" ||
             !competitive.Draft.Fps.MatchAspect || !competitive.Status.Text.Contains("4 điểm") || config.Fps.PairedMouse)
             throw new InvalidOperationException("Competitive draft");
         competitive.Roles.SelectedIndex = 0;

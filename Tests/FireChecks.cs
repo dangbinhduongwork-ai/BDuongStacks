@@ -211,6 +211,28 @@ static class FireChecks
             camera.Key(aimKey, false); VerifyGain(1);
             camera.Release();
         }
+        foreach (bool right400 in new[] { false, true })
+        foreach (int mask400 in new[] {0,1,2,3})
+        {
+            var m400 = ShooterProfile.Prepare(new Layout());
+            m400.PairMouse(right400);
+            m400.Fps = m400.Fps with { RightScale = .5, FireScale = .8, ScopedFireScale = .6,
+                Vertical = new(.7, .9, .4), AdsMs = 0 };
+            var saved400 = MousePreset.From(m400);
+            var map400 = Layout.Read(m400.Export());
+            check(MousePreset.From(map400) == saved400 && !(saved400 with { Vertical = new(null,0,null) }).Valid(), "Y profile round trip");
+            var points400 = new List<Contact>();
+            var e400 = new TouchEngine(map400, points400.Add);
+            e400.PreparePlayback();
+            if ((mask400 & 1) != 0) e400.Key(right400 ? "Mouse2" : "Mouse1", true);
+            if ((mask400 & 2) != 0) e400.Key(right400 ? "Mouse1" : "Mouse2", true);
+            e400.Look(.001, .001, accelerated:true);
+            var (gx,gy) = mask400 switch { 0 => (1d,1d), 1 => (.8,.9), 2 => (.5,.7), _ => (.3,.28) };
+            double unit400 = .001 * map400.Aim.ReferenceDpi / map400.Aim.MouseDpi;
+            check(Math.Abs(points400[^1].X - points400[^2].X - gx*unit400)<1e-9 &&
+                Math.Abs(points400[^1].Y - points400[^2].Y - gy*unit400)<1e-9, "XY gain per combat state");
+            e400.Release();
+        }
         var timing = new SessionLatency();
         timing.Edge(SessionLatency.Lift("Mouse1"), 2, InputContext.None);
         timing.Edge(SessionLatency.Lift("Mouse2"), 3, InputContext.Fire);

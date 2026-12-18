@@ -1,5 +1,11 @@
 namespace BDuong;
 
+public sealed record VerticalGains(double? Ads, double? Fire, double? Scoped)
+{
+    public bool Valid() => Ads is null or >= .1 and <= 3 && Fire is null or >= .1 and <= 3 &&
+        Scoped is null or >= .1 and <= 3;
+}
+
 public sealed partial class TouchEngine
 {
     public TimeProvider Clock { get; init; } = TimeProvider.System;
@@ -18,14 +24,17 @@ public sealed partial class TouchEngine
     double AdsBlend => layout.Fps.AdsMs == 0 || adsFrom == adsTo ? adsTo :
         adsFrom + (adsTo - adsFrom) * Ease(Clock.GetElapsedTime(adsAt).TotalMilliseconds / layout.Fps.AdsMs);
 
-    double CombatGain()
+    (double X, double Y) CombatGain()
     {
         var fps = layout.Fps;
         double blend = AdsBlend;
-        double aim = 1 + (fps.RightScale - 1) * blend;
-        if ((fps.FireScale == 1 && fps.ScopedFireScale == 1) ||
-            !(HoldingFire("Mouse2") || HoldingFire("Mouse1"))) return aim;
-        return fps.FireScale + (fps.RightScale * fps.ScopedFireScale - fps.FireScale) * blend;
+        var v = fps.Vertical;
+        bool fire = (fps.FireScale != 1 || fps.ScopedFireScale != 1 || v != null) &&
+            (HoldingFire("Mouse2") || HoldingFire("Mouse1"));
+        double Axis(double ads, double hip, double scoped) => fire
+            ? hip + (ads * scoped - hip) * blend : 1 + (ads - 1) * blend;
+        double x = Axis(fps.RightScale, fps.FireScale, fps.ScopedFireScale);
+        return (x, v == null ? x : Axis(v.Ads ?? fps.RightScale, v.Fire ?? fps.FireScale, v.Scoped ?? fps.ScopedFireScale));
     }
 
     void StartAds(bool down)

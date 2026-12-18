@@ -316,9 +316,10 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         dy *= scale;
         double gain = accelerated ? 1 : FpsControls.Factor(layout.Fps.Feel, a,
             Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 240) / 120);
-        gain *= LookMultiplier;
-        dx *= layout.SensitivityX * gain * layout.Fps.HorizontalFactor(Aspect);
-        dy *= layout.SensitivityY * gain;
+        gain *= LayerGain;
+        var axes = CombatGain();
+        dx *= layout.SensitivityX * gain * axes.X * layout.Fps.HorizontalFactor(Aspect);
+        dy *= layout.SensitivityY * gain * axes.Y;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);

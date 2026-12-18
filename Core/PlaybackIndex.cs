@@ -21,7 +21,7 @@ public sealed partial class TouchEngine
             foreach (var key in source.Layers) if (key.Length != 0) Keys.Add(key);
             if (source.Fps.DpiKey.Length > 0) Keys.Add(source.Fps.DpiKey);
             if (source.Fps.WalkKey.Length > 0) Keys.Add(source.Fps.WalkKey);
-            if (source.Fps.RightScale != 1) Keys.Add("Mouse2");
+            if (source.Fps.RightScale != 1 || source.Fps.Vertical?.Ads != null) Keys.Add("Mouse2");
             if (source.SwitchKey.Length != 0) Keys.Add(source.SwitchKey);
             MapsLeft = source.MapsFreeLeft();
             Fire = source.Nodes.Where(n => n.Fire && !n.Disabled).ToArray();
