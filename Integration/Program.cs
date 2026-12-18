@@ -384,9 +384,14 @@ internal static class Program
             var sent = ReadPackets().Skip(countBefore).ToArray();
             if (sent.Length != 6 || sent.Take(3).Any(s => !s.StartsWith("0200")) || sent.Skip(3).Any(s => !s.StartsWith("0201")))
                 throw new Exception("Linked transport order");
+            await FocusPlayback();
             Route(Key.V, true); Route(Key.V, false);
-            await Task.Delay(80);
-            if (!surface.Engine.RunningMacro || surface.Engine.Count != 1) throw new Exception("Macro did not start");
+            // The first touch is created on a dispatcher tick. Sample it while the
+            // 500 ms gesture is active, including under CPU contention.
+            for (int i = 0; i < 30 && surface.Engine.RunningMacro && surface.Engine.Count == 0; i++)
+                await Task.Delay(10);
+            if (!overlay.HasInputFocus || !surface.Engine.RunningMacro || surface.Engine.Count != 1)
+                throw new Exception($"Macro did not start (focused={overlay.HasInputFocus}, touches={surface.Engine.Count})");
             Route(Key.Escape, true); Route(Key.Escape, false);
             if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Macro remained active");
             Console.WriteLine("PASS · linked down/up batch and focused macro cancellation");
