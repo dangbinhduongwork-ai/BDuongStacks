@@ -293,7 +293,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, x, y);
     }
 
-    internal (int Width, int Height) TouchPixels { get; set; }
+    public (int Width, int Height) TouchPixels { get; set; }
 
     static double CarryFraction(double prior, double next, double low, double high, double step, int pixels)
     {
