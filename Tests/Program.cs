@@ -1178,6 +1178,16 @@ Check(MovePressure.Reduce(Drift380(.0002), 6, 13, 2400, 1080) == 2 &&
     MovePressure.Reduce(Drift380(.0002), 6, 11, 2400, 1080) == 3, "bound old sensor noise to a quarter pixel");
 Check(MovePressure.CanJoin(Drift380(0), 1, 0, 10) &&
     !MovePressure.CanJoin([new(1,2,.1,.2),new(2,2,.1,.2)], 1, 0, 10), "preserve distinct finger packets");
+var sustained411 = Past(smaller380) with { Seconds = 900 };
+var point411 = new PlayCheckpoint(15, sustained411.Stats, 39, new PcLoad(40, 70, 90), 2, 1, 0);
+bool Stable411(PlayCheckpoint point) => (sustained411 with { Checkpoints = [point] }).Stable;
+Check(Stable411(point411) && !Stable411(point411 with { BatteryC = 44 }) &&
+    !Stable411(point411 with { QueueP95 = 15 }) && !Stable411(point411 with { Load = new(35, 99, 90) }) &&
+    !Stable411(point411 with { Video = point411.Video with { LossPercent = 7 } }), "reject sustained pressure at checkpoints");
+int? Choice411(double? last) => PlayPolicy.Choose(phone, gameOptions,
+    [Past(gamePlan, 8), Past(gamePlan, 7), Past(smaller380, 0, 42), Past(smaller380, 0, 43),
+     Past(lean380, 0, 32), Past(lean380, 0, last)], nowHistory).Settings.Suggestion?.Size;
+Check(Choice411(37) == 960 && Choice411(39) == 1280 && Choice411(null) == 1280, "two faster runs required for lower resolution");
 var lostRun = Past(gamePlan, 8);
 var stablePlan = gamePlan with { Size = 1280, Mbps = 18 };
 var playRuns = new[] { lostRun, Past(gamePlan, 7), Past(stablePlan), Past(stablePlan) };

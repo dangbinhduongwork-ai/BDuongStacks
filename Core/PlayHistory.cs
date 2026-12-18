@@ -52,6 +52,11 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
     [JsonIgnore]
     public bool Stable => Useful && PerformanceStudy.Cool(PeakC) && Stats.MeanFps >= .9 * Video.Fps &&
         Stats.P10Fps >= .8 * Video.Fps && Stats.LossPercent <= 2 &&
+        (Checkpoints == null || Checkpoints.All(c => c is { Video: { Count: >= 30, LossPercent: <= 2 } } &&
+            c.Video.MeanFps >= .9 * Video.Fps && c.Video.P10Fps >= .8 * Video.Fps &&
+            (c.BatteryC == 0 || PerformanceStudy.Cool(c.BatteryC)) &&
+            c.Load is not { Samples: >= 30, Cpu: >= 95 } and not { Samples: >= 30, Gpu: >= 95 } &&
+            !(c.QueueP95 > 1000d / Video.Fps))) &&
         (Endurance == null || Endurance is { End: not null } && Endurance.StableEnd(Video.Fps));
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
@@ -139,7 +144,28 @@ public static class PlayPolicy
             .GroupBy(r => (r.Video, r.Texture)).Select(g => g.Take(2).ToArray())
             .Where(g => g.Length == 2 && g.All(r => r.Stable))
             .OrderByDescending(g => g[0].Video.Fps).ThenByDescending(g => g[0].Video.Size).ToArray();
-        var better = candidates.FirstOrDefault(SafeLatency);
+        var eligible = candidates.Where(SafeLatency).ToArray();
+        var better = eligible.FirstOrDefault();
+        // Keep resolution unless BOTH runs improve beyond noise at the same cap.
+        if (better != null)
+        {
+            foreach (var pair in eligible.Skip(1))
+            {
+                if (pair[0].Video.Fps != better[0].Video.Fps) break;
+                var both = pair.Concat(better).ToArray();
+                bool visual = both.All(r => r.Response is { Count: >= 30, P95: > 0 });
+                bool combat = both.All(r => r.Combat is { Count: >= 100, P95: >= 0, P99: not null }) &&
+                    both[0].Mouse?.Setup is { } setup && both.All(r => r.Mouse?.Setup == setup);
+                if (!visual && !combat) continue;
+                if (!combat && better.Any(r => r.Combat is { Count: >= 100 })) continue;
+                if (!visual && better.Any(r => r.Response is { Count: >= 30 })) continue;
+                double visibleGain = visual ? better.Min(r => r.Response!.P95) - pair.Max(r => r.Response!.P95) : 0;
+                double inputGain = combat ? better.Min(r => r.Combat!.P95) - pair.Max(r => r.Combat!.P95) : 0;
+                if (combat && pair.Max(r => r.Combat!.P99) > better.Max(r => r.Combat!.P99)) continue;
+                if (visibleGain >= 0 && inputGain >= 0 && (visibleGain > 3 || inputGain > 2))
+                    better = pair;
+            }
+        }
         if (better == null && candidates.Length > 0)
             return (o, hint + "Mức khác chưa chứng minh được độ trễ giao tranh ổn định.");
         var target = better?[0].Video ?? requested.UnderLoad(phone, o, false);
