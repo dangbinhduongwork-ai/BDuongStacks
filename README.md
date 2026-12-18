@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.37.1 · Giữ quãng lia khi camera chạm mép
+
+- Chế độ Competitive và Raw giữ phần lẻ của từng trục khi phải nhấc điểm camera. Giúp giảm sai lệch tích lũy khi rê dài qua vùng lia hẹp.
+
 ## v0.37.0 · Hiệu chuẩn X/Y theo màn hình Android
 
 - Bật Bù X trong cửa sổ hiệu chuẩn để cân bằng quãng rê theo pixel trên ảnh rộng hoặc dọc. Tùy chọn mặc định tắt, lưu theo bộ phím và cấu hình A/B.

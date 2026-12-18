@@ -1,4 +1,10 @@
-# Bàn giao v0.37.0 · 18/12/2026
+# Bàn giao v0.37.1 · 18/12/2026
+
+- Chế độ Competitive và Raw giữ phần lẻ của từng trục khi phải nhấc điểm camera. Giúp giảm sai lệch tích lũy khi rê dài qua vùng lia hẹp.
+
+Tests kiểm tra hai hướng qua 1.200 bước mỗi hướng, cùng ma trận 125–8.000 Hz và nhịp gửi 60–240 Hz. Chạy package.ps1 với smoke và Integration. Cần thử chuột vật lý.
+
+## Lịch sử v0.37.0
 
 - Bật Bù X trong cửa sổ hiệu chuẩn để cân bằng quãng rê theo pixel trên ảnh rộng hoặc dọc. Tùy chọn mặc định tắt, lưu theo bộ phím và cấu hình A/B.
 - Mở Đo riêng Y, đo quãng rê giữa hai mốc dọc cố định, nhập mục tiêu rồi tính Y. Đo lại trong game khi đổi tỷ lệ.

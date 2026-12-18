@@ -372,3 +372,7 @@ MotionSource lọc theo handle tạm của gói tương đối trên cả luồn
 ## v0.37.0 · Hiệu chuẩn X/Y theo màn hình Android
 
 HorizontalFactor dùng tỷ lệ vùng cảm ứng đã xoay, độc lập với kéo giãn cửa sổ. Chỉ bù X khi được chọn. Góc quay trong game còn tùy góc nhìn và xử lý riêng của game.
+
+## v0.37.1 · Giữ quãng lia khi camera chạm mép
+
+CarryFraction chuyển phần lẻ theo lưới pixel thực khi tạo lại điểm Look. Không thay đổi vị trí bắn, ngắm hoặc WASD. Bỏ bù nếu bước tiếp theo vượt biên.
