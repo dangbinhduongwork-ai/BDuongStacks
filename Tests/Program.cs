@@ -483,6 +483,19 @@ Check(legacy.Nodes[0].Tool == "Tap" && legacy.ShowKeys && legacy.Visibility > .5
 var folder = Path.Combine(Path.GetTempPath(), "bduong-tests-" + Guid.NewGuid());
 try
 {
+    var comp390 = new Preferences();
+    var draft390 = ShooterProfile.Prepare(comp390.Active);
+    draft390.PairMouse(false);
+    draft390.Fps = draft390.Fps with { MatchAspect = true, LookHz = 240 };
+    draft390.SensitivityX = 1.3;
+    draft390.SensitivityY = .85;
+    ShooterProfile.Verify(draft390, 20d/9);
+    Check(comp390.Maps.Count == 1 && comp390.Active.SensitivityX == 1, "competitive preview isolated");
+    ShooterProfile.Apply(comp390, draft390, 90, 20d/9);
+    draft390.SensitivityX = 4;
+    Check(comp390.Active.SensitivityX == 1.3 && comp390.Active.FireButton == "Mouse1" &&
+        comp390.Active.Fps.LookHz == 240 && comp390.Options is { Fps: 90, SmartFps: false } &&
+        ShooterProfile.Restore(comp390), "save calibrated profile and undo manual cap");
     var store = new Profiles(folder);
     foreach (bool right in new[] { true, false })
     {

@@ -40,10 +40,9 @@ public static class ShooterProfile
         return map;
     }
 
-    public static string Apply(Preferences prefs)
+    public static Layout Prepare(Layout source)
     {
-        if (prefs.Options.Record) throw new InvalidDataException("Tắt ghi MKV trước khi bật tối ưu FPS.");
-        var map = Create(prefs.Active);
+        var map = Create(source);
         bool rightFire = map.FireButton == "Mouse2";
         string scopeKey = rightFire ? "Mouse1" : "Mouse2";
         if (!map.Nodes.Exists(b => !b.Disabled && b.Layer == 0 && b.Key == scopeKey))
@@ -54,6 +53,35 @@ public static class ShooterProfile
         }
         map.PairMouse(rightFire);
         map.CheckBindings();
+        return map;
+    }
+
+    // No socket or UI, and no injection into a live session.
+    public static void Verify(Layout map, double aspect)
+    {
+        var engine = new TouchEngine(map, static _ => { }) { Aspect = aspect };
+        engine.PreparePlayback();
+        if (!engine.CameraArea.Usable) throw new InvalidDataException("Vùng lia quá hẹp. Tách các điểm bắn, ngắm và cần di chuyển.");
+        engine.Key(map.Pad[0], true);
+        engine.Key(map.Pad[3], true);
+        engine.Key("Mouse2", true);
+        engine.Key("Mouse1", true);
+        engine.Look(.03, -.015, accelerated: true);
+        if (engine.Count != 4 || !engine.Combat)
+            throw new InvalidDataException("Kiểm tra lại hai điểm giữ và D-pad trong Bộ phím.");
+        engine.Key("Mouse2", false);
+        engine.Look(-.04, .01, accelerated: true);
+        if (engine.Count != 3 || !engine.LocksAim("Mouse1"))
+            throw new InvalidDataException("Không giữ được camera khi nhả nút phải.");
+        engine.Release();
+    }
+
+    public static string Apply(Preferences prefs, Layout? draft = null, int cap = 0, double aspect = 16d / 9)
+    {
+        if (prefs.Options.Record) throw new InvalidDataException("Tắt ghi MKV trước khi bật tối ưu FPS.");
+        if (cap is not (0 or 60 or 90 or 120)) throw new InvalidDataException("Trần FPS không hợp lệ.");
+        var map = draft == null ? Prepare(prefs.Active) : Layout.Read(draft.Export());
+        Verify(map, aspect);
         string json = map.Export();
         string? existing = prefs.Maps.FirstOrDefault(pair => pair.Value.Export() == json).Key;
         if (existing == null)
@@ -68,8 +96,8 @@ public static class ShooterProfile
         prefs.Selected = existing;
         prefs.Options = prefs.Options with
         {
-            FpsGame = true, SmartFps = true, Competition = true, MinimalHud = true, UseHistory = true, Uhid = false, Mapped = true,
-            Fps = 0, Size = 0, Mbps = 0, VideoBuffer = 0, Preset = VideoPreset.Auto
+            FpsGame = true, SmartFps = cap == 0, Competition = true, MinimalHud = true, UseHistory = true, Uhid = false, Mapped = true,
+            Fps = cap, Size = 0, Mbps = 0, VideoBuffer = 0, Preset = VideoPreset.Auto
         };
         return existing;
     }
