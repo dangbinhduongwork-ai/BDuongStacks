@@ -118,10 +118,20 @@ internal static class Program
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
             await Task.Delay(3600);
             if (EchoCount() != 0 || last?.Usb != null || last?.Wifi != null) throw new Exception("Unexpected idle Wi-Fi echo");
+            var overlay = Application.Current.Windows.OfType<Overlay>().Single(w => w.IsVisible);
+            var surface = ((Grid)overlay.Content).Children.OfType<Surface>().Single();
+            await WaitForFixtureFocus(overlay, surface);
+            surface.ToggleLook();
+            overlay.RelativeMotion(4, -2);
+            if (!surface.Locked || overlay.WifiIdle) throw new Exception("Wi-Fi probe during active look");
             enabled = true;
             await result.Task.WaitAsync(TimeSpan.FromSeconds(12));
             if (last is not { Wifi.ValidProbe: true, Usb: null, Transport: "wifi", WifiAge: >= 0 and < 5 } || EchoCount() != 1)
                 throw new Exception("Expected one scoped Wi-Fi probe and no USB measurement");
+            if (!surface.Locked || !overlay.WifiIdle || !overlay.Busy)
+                throw new Exception("Idle F1 must allow probing while blocking video restart");
+            surface.Release();
+            Console.WriteLine("PASS · Wi-Fi probe at idle F1 without unlocking or restarting");
             enabled = false;
             await Task.Delay(2300);
             if (last.Wifi != null || EchoCount() != 1) throw new Exception("Wi-Fi echo remained after disabling");

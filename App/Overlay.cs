@@ -255,6 +255,20 @@ internal partial class Overlay : Window
     }
 
     internal bool Busy => surface.Playing || response != null;
+    long lastInput;
+    internal bool RecentInput
+    {
+        get { lock (surface.InputGate) return lastInput != 0 && Stopwatch.GetElapsedTime(lastInput).TotalSeconds < 3; }
+    }
+    internal bool WifiIdle
+    {
+        get
+        {
+            lock (surface.InputGate)
+                return !ending && response == null && !surface.ProbeBlocked && motionStart == 0 && tailStart == 0 &&
+                    (lastInput == 0 || Stopwatch.GetElapsedTime(lastInput).TotalSeconds >= 3);
+        }
+    }
     internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
     public void Stats(Live value)
     {
@@ -346,6 +360,7 @@ internal partial class Overlay : Window
         rawPump?.Dispose(); rawPump = null;
         motionSource.Reset();
         lockedSince = Environment.TickCount64;
+        lastInput = Stopwatch.GetTimestamp();
         turn = null;
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
@@ -452,6 +467,7 @@ internal partial class Overlay : Window
     }
     bool CommitKey(string key, bool down, long start)
     {
+        lastInput = start;
         if (!HasInputFocus)
         {
             // Key(false) can arm a tap-on-release. Losing focus cancels the whole gesture.
@@ -602,6 +618,7 @@ internal partial class Overlay : Window
     }
     void AppendMotion(int dx, int dy, long now)
     {
+        lastInput = now;
         burst++;
         turn?.Add(dx, dy, modified);
         if (previousRaw > 0 && now > previousRaw && now - previousRaw <= Stopwatch.Frequency / 40)

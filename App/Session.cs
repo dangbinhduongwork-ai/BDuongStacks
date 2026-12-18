@@ -238,6 +238,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         string renderer = "";
         var policy = new MonitorPolicy();
         var wifiPacing = new WifiPacing();
+        double? lastFrameAt = null;
+        bool silent = false;
         bool CheckWifi() => device.Wireless && measureWifi?.Invoke() == true;
         var stability = new Stability();
         var streamWindow = new StreamWindow();
@@ -287,13 +289,21 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (size != $"{tw} × {th}") { overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); wifiPacing.Reset(); }
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
+                    lastFrameAt = null;
+                    silent = false;
                     latest = null;
                     Publish();
                 }
                 if (fps is not { } sample) return;
+                if (sample.Rendered > 0)
+                {
+                    if (silent) note("Đã nhận lại khung hình.");
+                    silent = false;
+                    lastFrameAt = watch.Elapsed.TotalSeconds;
+                }
                 latest = sample;
                 Publish();
-                if (o.Fps != 0 || o.Record || fallback) return;
+                if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && CheckWifi())) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
@@ -309,12 +319,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
                     wifiPacing.Confirming(watch.Elapsed.TotalSeconds, pc.Latest) && WifiPacing.Reduce(plan, o) != null)
                     return;
-                if (wifiLoss && !policy.ThermalLimit && WifiPacing.Reduce(plan, o) is { } lighter)
+                if (wifiLoss && !policy.ThermalLimit && WifiPacing.Reduce(plan, o, allowFixed120: true) is { } lighter)
                 {
                     next = lighter;
                     note($"Wi-Fi dao động và bỏ khung kéo dài. Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
                     return;
                 }
+                if (o.Fps != 0) return;
                 if (reason == null)
                 {
                     if (!recovered && restore == null && policy.CanRecover)
@@ -442,7 +453,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();
-                bool wifiIdle = checkWifi && visible && overlay is { Busy: false, EditorVisible: false } && pulse == null;
+                bool wifiIdle = checkWifi && visible && overlay is { WifiIdle: true, EditorVisible: false } && pulse == null;
+                if (!silent && lastFrameAt is { } at && WifiPacing.Silent(watch.Elapsed.TotalSeconds - at,
+                    overlay?.RecentInput == true, visible, pulse != null || overlay?.EditorVisible == true))
+                {
+                    silent = true;
+                    note("Đang điều khiển nhưng hơn 4 giây chưa có báo cáo khung hình mới. Kiểm tra màn hình điện thoại và kết nối nếu hình đứng.");
+                }
                 if (!wifiIdle) wifiStop?.Cancel();
                 if (!checkWifi) wifiPacing.Reset();
                 if (!checkUsb) latestUsb = null;

@@ -148,7 +148,7 @@ public partial class MainWindow
         WifiStats.Text = value.Wifi is { } wifi
             ? $"ADB Wi-Fi · {value.WifiAge:0} giây trước · {wifi}\nDao động p95 − p50 {wifi.P95 - wifi.Median:0.0} ms" +
                 (value.WifiPressure ? " · cao hai đợt liên tiếp" : "")
-            : "Cần chiếu Wi-Fi với bộ phím. Nhả F1 và tạm nghỉ để đo.";
+            : "Cần chiếu Wi-Fi với bộ phím. Nghỉ tay 3 giây, có thể giữ khóa F1.";
         UsbStats.Text = value.Usb == null ? "Đang chờ khoảng nghỉ và kết nối USB." : $"Khứ hồi USB cách đây {value.UsbAge:0} giây · {value.Usb}";
     }
 }

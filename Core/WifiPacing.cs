@@ -38,8 +38,11 @@ public sealed class WifiPacing
         return loss >= 5 && Persistent(now);
     }
 
-    public static Plan? Reduce(Plan current, Options options)
+    public static Plan? Reduce(Plan current, Options options, bool allowFixed120 = false)
     {
+        if (allowFixed120 && current is { Fps: 120, Mbps: > 14 } && options is
+            { Wireless: true, Record: false, Preset: VideoPreset.Auto, Suggestion: null, Fps: 120, Mbps: 0 })
+            return current with { Mbps = Math.Max(14, current.Mbps * 3 / 4) };
         if (options is not { Wireless: true, Record: false, Preset: VideoPreset.Auto, Suggestion: null,
             Fps: 0, Size: 0, Mbps: 0 } || current.Size == 0) return null;
         int floor = current.Fps >= 90 ? 14 : 10;
@@ -49,4 +52,9 @@ public sealed class WifiPacing
         if (current.Fps > 60) return current with { Fps = 60, Size = Math.Min(current.Size, 960), Mbps = Math.Min(current.Mbps, 8) };
         return null;
     }
+
+    // Unknown or silent video is not evidence of Wi-Fi loss. Show a single
+    // diagnostic while input is active, without restarting the stream.
+    public static bool Silent(double sinceFrame, bool recentMotion, bool visible, bool excluded) =>
+        visible && recentMotion && !excluded && sinceFrame >= 4;
 }

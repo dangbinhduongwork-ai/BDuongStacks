@@ -30,6 +30,8 @@ internal sealed partial class Surface : Canvas
     internal bool FpsGame { get; set; }
     internal bool ShowLabels => Labels && Map.ShowKeys && Map.Visibility > 0 && !(FpsGame && Locked);
     internal bool Playing => Locked || Suspended || Typing || held.Count != 0 || direct || Engine.Count > 0 || Engine.Moving;
+    internal bool ProbeBlocked => Editing || FireLocked || Suspended || Typing || held.Count != 0 || direct ||
+        Engine.Moving || Engine.Count > (Locked && Engine.Looking ? 1 : 0);
     internal bool Preview { get; set; }
     readonly Dictionary<long, Contact> indicators = [];
     void Output(Contact c)

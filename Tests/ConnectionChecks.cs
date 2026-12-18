@@ -62,6 +62,14 @@ static class ConnectionChecks
         check(LatencyAdvice.Evaluate(null, null, null, null, null, null, new(25, 90, 70, 2, 4, 0), 36, false, true).Code == "wifi",
             "wireless advice after two poor probes and dropped frames");
         var high = new Plan(120, 1600, 20, "h265", true, true);
+        var fixed120 = defaults with { Fps = 120, Size = 1600 };
+        check(WifiPacing.Reduce(high, fixed120, true) == high with { Mbps = 15 } &&
+            WifiPacing.Reduce(high with { Mbps = 14 }, fixed120, true) == null, "fixed 120 retains cap and texture");
+        foreach (var manual in new[] { fixed120 with { Record = true }, fixed120 with { Mbps = 30 },
+            fixed120.ForTransport(usb), fixed120 with { Fps = 90 } })
+            check(WifiPacing.Reduce(high, manual, true) == null, "fixed 120 opt-in guards");
+        check(WifiPacing.Silent(4, true, true, false) && !WifiPacing.Silent(20, false, true, false) &&
+            !WifiPacing.Silent(5, true, true, true) && !WifiPacing.Silent(3.99, true, true, false), "diagnose only sustained active interruptions");
         var tier = high;
         foreach (var (rate, size, fps) in new[] { (15,1600,120), (14,1600,120), (12,1280,120), (10,1280,90), (8,960,60) })
         {

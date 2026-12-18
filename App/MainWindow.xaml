@@ -381,7 +381,7 @@
                 </DockPanel>
                 <CheckBox Name="LiveUsb" Margin="0,5,0,0" Content="Đo thêm khứ hồi USB khi rảnh tay" ToolTip="Mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Không gửi thao tác. Mặc định tắt để tránh đặt thêm tải lên kết nối."/>
                 <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
-                <CheckBox Name="LiveWifi" Margin="0,5,0,0" Content="Đo Wi-Fi và giảm tải khi rảnh tay" ToolTip="Đo khứ hồi ADB, mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Khi mạng và hình ảnh cùng kém ổn định, chế độ Tự động có thể mở lại video lúc nghỉ."/>
+                <CheckBox Name="LiveWifi" Margin="0,5,0,0" Content="Đo Wi-Fi và giảm tải khi rảnh tay" ToolTip="Đo ADB sau khi nghỉ tay, kể cả khi khóa F1. Chỉ mở lại video lúc nghỉ và đã mở khóa. Với trần 120 FPS cố định và cấu hình Tự động, chỉ hạ bitrate tự động."/>
                 <TextBlock Name="WifiStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
                 <Expander Header="So sánh USB và Wi-Fi" Foreground="White" Margin="0,10,0,0">
                   <StackPanel Margin="0,6,0,0">
