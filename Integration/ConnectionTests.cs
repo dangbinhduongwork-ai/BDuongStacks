@@ -83,6 +83,22 @@ internal static class ConnectionTests
             await search.WaitAsync(TimeSpan.FromSeconds(2));
             if (!window.WifiFields.IsEnabled || !window.WifiHint.Text.Contains("hủy")) throw new Exception("Cancel Wi-Fi");
             Console.WriteLine("PASS · Wi-Fi pair via stdin, redaction, mDNS, manual fallback, port mismatch, false success and cancellation");
+            Set("wifi-ip");
+            var target = new Device("192.168.7.9:33002", "Wireless", "device");
+            var reconnect = await WifiResume.Capture(target, default) ?? throw new Exception("Wi-Fi resume");
+            int before = Trace().Count(x => x.StartsWith("connect "));
+            foreach (long now in new long[] { 0, 10, 4500, 9000, 13500 }) await reconnect.Retry(now, default);
+            if (Trace().Count(x => x.StartsWith("connect ")) != before + 3 || !await reconnect.Matches(default))
+                throw new Exception("Wi-Fi retry limit and identity");
+            Set("wifi-changed");
+            if (await reconnect.Matches(default)) throw new Exception("Different Wi-Fi phone accepted");
+            Set("wifi-unknown");
+            var unknown = await WifiResume.Capture(target, default) ?? throw new Exception("Missing transport guard");
+            await unknown.Retry(0, default);
+            if (await unknown.Matches(default) || Trace().Count(x => x.StartsWith("connect ")) != before + 3 ||
+                await WifiResume.Capture(target with { Serial = "fixture-device" }, default) != null)
+                throw new Exception("Unverified Wi-Fi or USB triggered reconnect");
+            Console.WriteLine("PASS · bounded Wi-Fi reconnect, changed identity and missing identity rejected");
         }
         finally
         {

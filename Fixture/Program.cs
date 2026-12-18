@@ -22,6 +22,11 @@ if (File.Exists(file("test-link")) && File.ReadAllText(file("test-link")) is { }
         Console.WriteLine("adb-lab _adb-tls-connect._tcp. 192.168.7.9:33002");
         return 0;
     }
+    if (command == "-s 192.168.7.9:33002 shell getprop persist.adb.wifi.guid")
+    {
+        if (wireless != "wifi-unknown") Console.WriteLine(wireless == "wifi-changed" ? "adb-another" : "adb-lab");
+        return 0;
+    }
     if (command == "pair 192.168.7.9:33001")
     {
         if (Console.ReadLine() != "012345") { Console.Error.WriteLine("fixture-secret-error"); return 1; }

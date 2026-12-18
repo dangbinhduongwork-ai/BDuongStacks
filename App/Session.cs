@@ -43,6 +43,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var token = lifetime.Token;
         try
         {
+            var resume = prefs.Options.Record ? null : await WifiResume.Capture(device, token);
             if (!await Connected(token) || token.IsCancellationRequested) return;
             if (prefs.Options.Record) throw new IOException("Đã ngắt kết nối. Bản ghi đã dừng.");
             note("Mất kết nối. Đợi đúng thiết bị trong 20 giây · Bấm Dừng chiếu để hủy.");
@@ -57,7 +58,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     try
                     {
                         var devices = Device.Parse(await Android.Adb(retry.Token, "devices", "-l"));
-                        if (!devices.Contains(device)) continue;
+                        if (!devices.Contains(device))
+                        {
+                            if (resume != null && !devices.Any(d => d.Serial == device.Serial && d.State != "offline"))
+                                await resume.Retry(Environment.TickCount64, retry.Token);
+                            continue;
+                        }
+                        if (resume != null && !await resume.Matches(retry.Token))
+                            throw new InvalidOperationException("Không xác nhận được đúng điện thoại. Mở Wi-Fi ADB và chọn lại thiết bị.");
                         phone = await Android.Probe(device.Serial, retry.Token);
                         if (phone.Api <= 0 || phone.Width <= 0) continue;
                         found = true;
@@ -68,11 +76,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             }
             catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
             token.ThrowIfCancellationRequested();
-            if (!found) throw new IOException("Không tìm lại được điện thoại sau 20 giây.");
+            if (!found) throw new IOException(device.Wireless
+                ? "Mất kết nối Wi-Fi. Mở Wi-Fi ADB và tìm lại cổng gỡ lỗi hiện tại."
+                : "Không tìm lại được điện thoại sau 20 giây.");
             channelBroken = false;
             temp = phone.BatteryC;
             note("Đã tìm lại điện thoại. Mở phiên mới, không phát lại thao tác cũ.");
-            if (await Connected(token)) throw new IOException("Kết nối tiếp tục gián đoạn. Kiểm tra cáp và mở lại phiên.");
+            if (await Connected(token)) throw new IOException(device.Wireless
+                ? "Kết nối tiếp tục gián đoạn. Kiểm tra mạng Wi-Fi và mở lại phiên."
+                : "Kết nối tiếp tục gián đoạn. Kiểm tra cáp và mở lại phiên.");
         }
         finally { Glass.QuietSession = false; stopping = true; lifetime.Dispose(); }
     }
