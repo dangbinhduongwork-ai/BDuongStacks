@@ -20,6 +20,12 @@ Cập nhật docs/STATUS.md. Báo phần đã kiểm chứng, phần chưa đo v
 
 Nếu công cụ chỉ nhận vài tệp, gửi [AGENTS](../AGENTS.md), tài liệu này, [trạng thái](STATUS.md) và mã liên quan trước. Khi cần sửa hoặc kiểm thử hãy cung cấp toàn repo. ZIP Portable trên GitHub chứa chương trình đã biên dịch. Chọn **Code → Download ZIP** để đọc nguồn hoặc dùng Git để có lịch sử và tag.
 
+## Chuyển dự án sang máy hoặc AI khác
+
+- Nếu có quyền đọc GitHub, dùng `git clone https://github.com/dangbinhduongwork-ai/BDuongStacks.git` vào thư mục mới rồi mở gốc repo. Chọn main để có cả tài liệu mới nhất. Chọn tag chỉ khi tái hiện một bản phát hành.
+- Khi cần một tệp để gửi thủ công, kiểm tra `git status -sb` và `git ls-files`, xác nhận đã commit mọi thay đổi muốn chia sẻ, rồi dùng `git archive --format=zip --prefix=BDuongStacks/ -o ../BDuongStacks-source.zip HEAD` với tên đích chưa tồn tại. ZIP chỉ có nội dung được theo dõi tại HEAD, không gồm lịch sử Git. Đừng nén nguyên thư mục làm việc chứa cache và dữ liệu cá nhân.
+- AI nhận ZIP đọc `AGENTS.md` và tài liệu này đầu tiên. Trước khi tích hợp thay đổi vào repo thật, so SHA nguồn do người giao cung cấp với lịch sử nhánh chính, xem diff và chạy lại kiểm thử. Không gửi khóa ký hay thông tin GitHub theo ZIP. Quyền ký và phát hành vẫn thuộc máy và tài khoản được cấp quyền.
+
 ## Mục tiêu và thứ tự ưu tiên
 
 1. **Bảo vệ dữ liệu và quyền điều khiển.** Khi người dùng chuyển cửa sổ hay rút cáp, phải thả chuột và hủy thao tác. Cập nhật thất bại phải còn đường khôi phục.

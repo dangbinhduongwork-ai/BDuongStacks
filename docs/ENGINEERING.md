@@ -11,14 +11,15 @@ App/Session → Plan + PlayerMode → scrcpy.exe → video, âm thanh, ghi hình
         │                           ├─ HWND gốc
         │                           └─ HWND con trong PlayerWindow
         └─ khi dùng bộ phím
-           Overlay + Surface → TouchEngine → ContactGate → TouchLink
-                ↑                                            ↓
-      Raw Input tương đối                     socket qua adb forward
-                ↑                                            ↓
-        LookClock / LookFrames                  scrcpy-server điều khiển
+           Phím và nút chuột → Overlay / Surface ──────┐
+           Rê tương đối → LookClock / LookFrames ─────┤
+                                                      ↓
+                 TouchLink ← ContactGate ← Contact ← TouchEngine
+                     ↓
+              socket qua adb forward → scrcpy-server điều khiển
 ~~~
 
-Sơ đồ chỉ quan hệ giữa các phần. Đầu vào thực đi từ Raw Input qua bộ gom chuyển động tới engine. Xem `App/Overlay.cs` để phân biệt luồng UI và luồng phụ.
+Sơ đồ rút gọn đường đi của video và thao tác chạm. Xem `App/Overlay.cs` để phân biệt luồng UI và luồng phụ.
 
 - **Core** sở hữu mô hình, xác thực, toán học, giao thức, chính sách, nhập/xuất và logic cập nhật độc lập WPF. Dùng kiểu dữ liệu kiểm thử được, tránh buộc test phải có cửa sổ hay điện thoại.
 - **App** sở hữu WPF, HWND, Win32, thiết bị, socket, tiến trình và vòng đời tác vụ. `MainWindow`, `Overlay`, `Surface` và `TouchEngine` có phần triển khai ở nhiều tệp. Tìm cả khai báo `partial` và nơi gọi.

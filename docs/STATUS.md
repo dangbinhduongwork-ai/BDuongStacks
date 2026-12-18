@@ -1,3 +1,20 @@
+# Bàn giao sau v0.42.1 · 18/12/2026
+
+**Mở [HANDOFF](HANDOFF.md) nếu bạn chưa có lịch sử chat.** Đợt này chỉ thay tài liệu, giữ nguyên mã ứng dụng, phiên bản và tag. Nhánh main có thể đi trước bản người dùng đang chạy.
+
+## Điểm xuất phát đã xác minh
+
+- [GitHub Release v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1) tại `d67f17a`. Đã kiểm tra Latest, SHA, kích thước và SHA-256 cả 34 tài sản, gồm 29 gói chênh lệch. Setup và Portable có chữ ký danh sách hash của updater. Setup chưa ký Authenticode.
+- Đã chạy lại lệnh trong [RELEASE](RELEASE.md) bằng gói đúng tag, gồm smoke trên ZIP giải nén, kiểm tra ZIP nguồn bằng khóa công khai, `--verify-latest v0.42.1` và `--replay-update` offline/online từ 0.42.0. Bản vá 575.031 byte, 8 thay đổi, 525 tệp đích khớp. Bài giả lập khởi động lỗi khôi phục được 0.42.0. Không suy ra đã thử cài đủ cả 29 đường nâng cấp.
+- Đã chạy `pwsh -File scripts/setup.ps1` và `pwsh -File scripts/check.ps1` trong clone sạch tại `83fc3b3`, cùng mã ứng dụng với v0.42.1. Scrcpy 5.1, build Release, 1.438 kiểm tra, smoke EXE, integration cửa sổ gốc và tích hợp đều đạt. Cần desktop tương tác và đưa đúng cửa sổ mô phỏng lên trước. Chưa đo trên Android thật trong đợt này.
+- Đã bổ sung [quy tắc](../AGENTS.md), [bản đồ kỹ thuật](ENGINEERING.md), [cách kiểm tra](QUALITY.md), [quy trình phát hành](RELEASE.md) và mẫu bàn giao. Các mục dưới đây là nhật ký theo thời điểm. Lỗi runtime cũ và trạng thái “trước khi phát hành” bên dưới đã được xử lý cho v0.42.1.
+
+## Việc tiếp theo đề xuất, chưa triển khai
+
+1. Nếu ưu tiên FPS, lấy mốc chuẩn trên Android thật trước khi chỉnh policy. Thử W+D → giữ phải + trái → lia → thay D bằng A → nhả hai thứ tự. Đo [theo cùng điều kiện](QUALITY.md), ghi p10 FPS, p95/p99 Raw → ghi, nhiệt, khung bỏ và thay đổi ở 15/30/60 phút. Không tự bật đo hoặc báo cáo nền.
+2. Khi có yêu cầu bản kế, kiểm tra Latest thực tế. Nếu vẫn là 0.42.1, thêm dòng `0.42.1` vào `scripts/delta-bases.txt` trong đợt phát hành đó. Danh sách hiện có 29/30. Giữ manifest trong 4096 byte và ghi rõ chiến lược hỗ trợ khi chạm giới hạn.
+3. Không phát hành lại v0.42.1 để đưa tài liệu mới vào ZIP. Dùng nguồn main để tiếp quản. Tài liệu sẽ đi vào gói ứng dụng ở lần phát hành tiếp theo.
+
 # Bàn giao v0.42.1
 
 ### Thanh công cụ trên cửa sổ chiếu
