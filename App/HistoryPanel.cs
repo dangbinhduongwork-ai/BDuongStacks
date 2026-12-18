@@ -11,7 +11,7 @@ public partial class MainWindow
     void ShowHistory(string? package, PlayRun[]? preview = null)
     {
         var items = preview ?? (package != null && !smoke && phone != null ?
-            PlayJournal.Store.Read(serial, package) : []);
+            PlayJournal.Store.Read(device?.Serial ?? serial, package) : []);
         HistoryRows.Visibility = items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ClearPlays.Visibility = HistoryRows.Visibility;
         ClearPlays.Content = "Xóa lịch sử game";
@@ -62,7 +62,7 @@ public partial class MainWindow
         }
         try
         {
-            PlayJournal.Store.Clear(serial, tuningPackage);
+            PlayJournal.Store.Clear(device?.Serial ?? serial, tuningPackage);
             ShowHistory(tuningPackage);
             Note("Đã xóa lịch sử game trên thiết bị này. Bộ phím và bài đo USB vẫn được giữ.");
         }

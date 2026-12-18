@@ -8,7 +8,54 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
-    internal enum WifiAction { Discover, Pair, Connect }
+    internal enum WifiAction { Discover, Pair, Connect, Resume }
+    static string BookmarkPath => Path.Combine(DataDirectory, "last-wifi.txt");
+    string? lastWifi;
+    string? wifiUsbId, wifiKey;
+    bool sharedProfile;
+    async void ResumeWifi(object sender, RoutedEventArgs e) => await RunWifi(WifiAction.Resume);
+
+    async Task RememberWifi(Device d, CancellationToken token)
+    {
+        string? identity = await WifiResume.Identity(d.Serial, token);
+        if (identity == null || device != d || token.IsCancellationRequested) return;
+        wifiKey = lastWifi = Profiles.Key(identity);
+        if (smoke) return;
+        Directory.CreateDirectory(DataDirectory);
+        File.WriteAllText(BookmarkPath, wifiKey);
+        string id = await Android.Adb(token, "-s", d.Serial, "shell", "getprop", "ro.serialno");
+        if (device != d || token.IsCancellationRequested) return;
+        if (id.Length is >= 4 and <= 128 && id is not ("unknown" or "default") && id.All(c =>
+            char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.') && store.Exists(id)) wifiUsbId = id;
+        sharedProfile = wifiUsbId != null && File.Exists(ShareFile);
+        LoadWirelessProfile(d);
+    }
+
+    string ShareFile => Path.Combine(DataDirectory, "usb-" + wifiKey + ".link");
+    void LoadWirelessProfile(Device d)
+    {
+        string id = sharedProfile ? wifiUsbId! : "wifi:" + wifiKey;
+        if (serial != id) LoadProfile(id, d.Serial);
+        ShareWifi.Visibility = wifiUsbId != null ? Visibility.Visible : Visibility.Collapsed;
+        ShareWifi.Content = sharedProfile ? "Dùng hồ sơ Wi-Fi riêng" : "Dùng chung hồ sơ USB";
+    }
+
+    void SwitchWifiProfile(object sender, RoutedEventArgs e)
+    {
+        if (!CanDiscover || probe != null || device is not { Wireless: true, Online: true } d ||
+            wifiUsbId == null || wifiKey == null || smoke) return;
+        try
+        {
+            if (sharedProfile) File.Delete(ShareFile);
+            else File.WriteAllText(ShareFile, "on");
+            sharedProfile = !sharedProfile;
+            LoadWirelessProfile(d);
+            WifiHint.Text = sharedProfile ? "Đang dùng chung bộ phím và thiết lập USB. Các thay đổi sẽ lưu vào hồ sơ USB."
+                : "Đã trở lại hồ sơ Wi-Fi riêng.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        { WifiHint.Text = "Chưa đổi được hồ sơ. Kiểm tra quyền lưu cấu hình."; }
+    }
     CancellationTokenSource? wifiOperation;
     bool wifiBusy => wifiOperation != null;
 
@@ -53,7 +100,7 @@ public partial class MainWindow
         WifiHint.Text = "Đối chiếu địa chỉ với điện thoại trước khi " + (row.Pairing ? "nhập mã ghép đôi." : "kết nối.");
     }
 
-    static async Task<WifiService[]> DiscoverWifi(CancellationToken token)
+    internal static async Task<WifiService[]> DiscoverWifi(CancellationToken token)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(2500);
@@ -81,7 +128,7 @@ public partial class MainWindow
         if (!CanDiscover) return;
         bool pairing = action == WifiAction.Pair;
         string target = "";
-        if (action != WifiAction.Discover && !LocalEndpoint.TryParse((pairing ? PairEndpoint : Endpoint).Text.Trim(), out target))
+        if (action is WifiAction.Pair or WifiAction.Connect && !LocalEndpoint.TryParse((pairing ? PairEndpoint : Endpoint).Text.Trim(), out target))
         {
             WifiHint.Text = "Nhập IPv4 riêng và cổng theo dạng 192.168.1.10:37001.";
             return;
@@ -100,7 +147,7 @@ public partial class MainWindow
         using var op = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         var token = op.Token;
         wifiOperation = op;
-        WifiFields.IsEnabled = WifiServices.IsEnabled = WifiFind.IsEnabled = Devices.IsEnabled = false;
+        WifiResumeButton.IsEnabled = WifiFields.IsEnabled = WifiServices.IsEnabled = WifiFind.IsEnabled = Devices.IsEnabled = false;
         WifiCancel.Visibility = Visibility.Visible;
         WifiHint.Text = action switch
         {
@@ -123,6 +170,17 @@ public partial class MainWindow
                 WifiHint.Text = "Đã ghép đôi. Đang tìm cổng kết nối…";
             }
             var services = await DiscoverWifi(token);
+            if (action == WifiAction.Resume)
+            {
+                if (!smoke && lastWifi == null && File.Exists(BookmarkPath)) lastWifi = File.ReadAllText(BookmarkPath);
+                var match = WifiService.Remembered(services, lastWifi);
+                if (match == null)
+                {
+                    WifiHint.Text = "Không xác định được máy cũ. Kiểm tra Gỡ lỗi không dây, mạng khách hoặc cách ly thiết bị. Thử nhập cổng hiện tại.";
+                    return;
+                }
+                target = Endpoint.Text = match.Endpoint;
+            }
             WifiServices.ItemsSource = services;
             WifiServices.Visibility = services.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
             if (action == WifiAction.Discover)
@@ -166,10 +224,15 @@ public partial class MainWindow
                     : "Máy chưa trực tuyến. Kiểm tra cổng kết nối, cùng mạng và quyền ghép đôi.";
                 return;
             }
+            if (action == WifiAction.Resume && (await WifiResume.Identity(online.Serial, token) is not { } id || Profiles.Key(id) != lastWifi))
+            {
+                WifiHint.Text = "Không khớp điện thoại đã nhớ. Hãy chọn thiết bị thủ công.";
+                return;
+            }
             selectedSerial = online.Serial;
         }
         catch (OperationCanceledException) { WifiHint.Text = paired ? "Đã ghép đôi, đã dừng tìm cổng." : "Đã hủy thao tác Wi-Fi."; return; }
-        catch (Exception ex) when (ex is IOException or TimeoutException or System.ComponentModel.Win32Exception)
+        catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
             WifiHint.Text = paired ? "Đã ghép đôi. Nhập lại IP và cổng kết nối ở bước 02."
                 : pairing ? "Không ghép được. Kiểm tra cùng mạng, mã mới và cổng ghép đôi."
@@ -180,7 +243,7 @@ public partial class MainWindow
         {
             if (pairing) WifiCode.Clear();
             wifiOperation = null;
-            WifiFields.IsEnabled = WifiServices.IsEnabled = WifiFind.IsEnabled = true;
+            WifiResumeButton.IsEnabled = WifiFields.IsEnabled = WifiServices.IsEnabled = WifiFind.IsEnabled = true;
             Devices.IsEnabled = list.Count > 0;
             WifiCancel.Visibility = Visibility.Collapsed;
         }

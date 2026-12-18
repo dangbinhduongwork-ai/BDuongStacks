@@ -27,6 +27,13 @@ public sealed record WifiService(string Name, string Endpoint, bool Pairing)
 
     public static bool ValidCode(string code) => code.Length == 6 && code.All(char.IsAsciiDigit);
 
+    public static WifiService? Remembered(IEnumerable<WifiService> rows, string? fingerprint)
+    {
+        if (fingerprint == null) return null;
+        var matches = rows.Where(s => !s.Pairing && Profiles.Key(s.Name) == fingerprint).Distinct().Take(2).ToArray();
+        return matches.Length == 1 ? matches[0] : null;
+    }
+
     public static WifiService? Partner(IEnumerable<WifiService> rows, string pairing)
     {
         if (!LocalEndpoint.TryParse(pairing, out var endpoint)) return null;

@@ -13,7 +13,7 @@ internal sealed class WifiResume
     long retryAt;
     WifiResume(string address, string? identity) => (this.address, this.identity) = (address, identity);
 
-    static async Task<string?> Identity(string address, CancellationToken token)
+    internal static async Task<string?> Identity(string address, CancellationToken token)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(1800);
@@ -32,24 +32,41 @@ internal sealed class WifiResume
 
     public static async Task<WifiResume?> Capture(Device device, CancellationToken token)
     {
-        if (!device.Online || !LocalEndpoint.TryParse(device.Serial, out var address)) return null;
+        if (!device.Online || !device.Wireless) return null;
+        string address = device.Serial;
         return new(address, await Identity(address, token));
     }
 
     public async Task<bool> Matches(CancellationToken token) =>
         identity != null && identity == await Identity(address, token);
 
-    public async Task Retry(long now, CancellationToken token)
+    public async Task<Device?> Retry(long now, CancellationToken token)
     {
-        if (identity == null || attempts >= 3 || now < retryAt) return;
+        if (identity == null || attempts >= 3 || now < retryAt) return null;
         attempts++;
         retryAt = now + 4500;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(2400);
-        try { await Android.Adb(timeout.Token, "connect", address); }
+        try
+        {
+            var services = await MainWindow.DiscoverWifi(timeout.Token);
+            var match = WifiService.Remembered(services, Profiles.Key(identity));
+            if (match == null && services.Any(s => s.Name == identity && !s.Pairing)) return null;
+            if (!LocalEndpoint.TryParse(match?.Endpoint ?? address, out var endpoint)) return null;
+            var rows = Device.Parse(await Android.Adb(timeout.Token, "devices", "-l"));
+            var result = WifiService.Online(rows, endpoint, match);
+            if (result == null)
+            {
+                if (rows.Any(d => (d.Serial == endpoint || d.Serial == match?.Serial) && d.State != "offline")) return null;
+                await Android.Adb(timeout.Token, "connect", endpoint);
+                result = WifiService.Online(Device.Parse(await Android.Adb(timeout.Token, "devices", "-l")), endpoint, match);
+            }
+            if (result != null && await Identity(result.Serial, timeout.Token) == identity) return result;
+        }
         catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException)
         {
             token.ThrowIfCancellationRequested();
         }
+        return null;
     }
 }

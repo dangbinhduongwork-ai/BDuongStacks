@@ -180,6 +180,9 @@ public partial class MainWindow
     async Task Choose(Device? d)
     {
         probe?.Cancel();
+        ShareWifi.Visibility = Visibility.Collapsed;
+        sharedProfile = false;
+        wifiKey = wifiUsbId = null;
         phone = null; UpdateRatio(); Start.IsEnabled = MeasureButton.IsEnabled = false;
         if (d == null)
         {
@@ -191,7 +194,7 @@ public partial class MainWindow
         PresentTuning(null, null);
         device = d;
         var profileId = d.Online ? d.Serial : "default";
-        if (serial != profileId) LoadProfile(profileId);
+        if (serial != profileId && !(d.Wireless && d.Online)) LoadProfile(profileId);
         Dot.Fill = Brushes.Goldenrod;
         ShowConnection(ConnectionPolicy.Diagnose(d, windowsUsb, false));
         if (!d.Online) return;
@@ -205,6 +208,18 @@ public partial class MainWindow
                 ShowConnection(LinkIssue.ProbeFailed);
             }, t.Token);
             if (t.IsCancellationRequested || device != d) return;
+            if (d.Wireless)
+            {
+                try { await RememberWifi(d, t.Token); }
+                catch (Exception ex) when (ex is IOException or TimeoutException or UnauthorizedAccessException)
+                {
+                    if (t.IsCancellationRequested || device != d) return;
+                    if (wifiKey != null) LoadWirelessProfile(d);
+                    Note("Không đọc được liên kết hồ sơ Wi-Fi. Bạn vẫn có thể chiếu.");
+                }
+                if (t.IsCancellationRequested || device != d) return;
+                if ((wifiKey == null || smoke) && serial != profileId) LoadProfile(profileId);
+            }
             phone = info; UpdateRatio();
             connectionRetry.ResetProbe();
             DeviceName.Text = d.Model == d.Serial ? "Điện thoại Android" : d.Model;

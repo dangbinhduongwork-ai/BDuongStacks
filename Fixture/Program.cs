@@ -19,10 +19,11 @@ if (File.Exists(file("test-link")) && File.ReadAllText(file("test-link")) is { }
         if (wireless == "wifi-slow") await Task.Delay(4000);
         if (wireless == "wifi-manual") return 1;
         Console.WriteLine("adb-lab _adb-tls-pairing._tcp 192.168.7.9:33001");
-        Console.WriteLine("adb-lab _adb-tls-connect._tcp. 192.168.7.9:33002");
+        Console.WriteLine(wireless == "wifi-roamed" ? "adb-lab _adb-tls-connect._tcp. 192.168.7.19:44002" :
+            "adb-lab _adb-tls-connect._tcp. 192.168.7.9:33002");
         return 0;
     }
-    if (command == "-s 192.168.7.9:33002 shell getprop persist.adb.wifi.guid")
+    if (command.EndsWith(" shell getprop persist.adb.wifi.guid"))
     {
         if (wireless != "wifi-unknown") Console.WriteLine(wireless == "wifi-changed" ? "adb-another" : "adb-lab");
         return 0;
@@ -45,6 +46,7 @@ if (File.Exists(file("test-link")) && File.ReadAllText(file("test-link")) is { }
         Console.WriteLine("List of devices attached\nfixture-device device model:USB");
         if (wireless == "wifi-paired") Console.WriteLine("adb-lab._adb-tls-connect._tcp device model:Wireless");
         if (wireless == "wifi-ip") Console.WriteLine("192.168.7.9:33002 device model:Wireless");
+        if (wireless == "wifi-roamed") Console.WriteLine("192.168.7.19:44002 device model:Wireless");
         return 0;
     }
 }

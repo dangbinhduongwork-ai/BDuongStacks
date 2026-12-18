@@ -140,7 +140,7 @@ public partial class MainWindow : Window
         catch (Exception e) { Note("Không thể lưu cấu hình. " + e.Message); }
     }
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
-    void LoadProfile(string id)
+    void LoadProfile(string id, string? fallback = null)
     {
         if (saveTimer.IsEnabled) Save();
         loading = true;
@@ -148,7 +148,8 @@ public partial class MainWindow : Window
         try
         {
             prefs = smoke ? new() : store.Load(id);
-            if (id != "default" && !smoke && !store.Exists(id)) prefs = store.Load("default");
+            if (id != "default" && !smoke && !store.Exists(id))
+                prefs = store.Load(fallback != null && store.Exists(fallback) ? fallback : "default");
         }
         catch (Exception e) { Note(e.Message); prefs = new(); }
         SyncOptions();

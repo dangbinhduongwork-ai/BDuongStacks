@@ -60,11 +60,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         var devices = Device.Parse(await Android.Adb(retry.Token, "devices", "-l"));
                         if (!devices.Contains(device))
                         {
-                            if (resume != null && !devices.Any(d => d.Serial == device.Serial && d.State != "offline"))
-                                await resume.Retry(Environment.TickCount64, retry.Token);
-                            continue;
+                            if (resume == null || devices.Any(d => d.Serial == device.Serial && d.State != "offline") ||
+                                await resume.Retry(Environment.TickCount64, retry.Token) is not { } matched) continue;
+                            device = matched;
                         }
-                        if (resume != null && !await resume.Matches(retry.Token))
+                        else if (resume != null && !await resume.Matches(retry.Token))
                             throw new InvalidOperationException("Không xác nhận được đúng điện thoại. Mở Wi-Fi ADB và chọn lại thiết bị.");
                         phone = await Android.Probe(device.Serial, retry.Token);
                         if (phone.Api <= 0 || phone.Width <= 0) continue;

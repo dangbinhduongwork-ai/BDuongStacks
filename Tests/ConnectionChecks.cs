@@ -37,6 +37,10 @@ static class ConnectionChecks
             malformed  _adb-tls-connect._tcp     10.0.0.5:+123
             """);
         var partner = WifiService.Partner(hosts, "10.0.0.5:45678");
+        check(WifiService.Remembered(hosts, Profiles.Key("adb-xxx")) == partner &&
+            WifiService.Remembered(hosts, Profiles.Key("adb-abc")) == null &&
+            WifiService.Remembered([.. hosts, new("adb-xxx", "10.0.1.1:40001", false)], Profiles.Key("adb-xxx")) == null,
+            "only a single matching TLS service can be remembered");
         check(hosts.Length == 3 && hosts[0].Pairing && partner?.Endpoint == wifi.Serial, "filter and match private TLS services");
         check(WifiService.Partner([.. hosts, new("adb-second", "10.0.0.5:34567", false)], "10.0.0.5:45678") == null,
             "no automatic selection for ambiguous mDNS");
