@@ -98,6 +98,14 @@ public partial class MainWindow
         if (!PcStats.Text.Contains("12%") || !UsbStats.IsVisible || !InputSummary.Text.Contains("thêm 10"))
             throw new InvalidOperationException("Incomplete performance summary");
         GlassSmoke.Capture((FrameworkElement)Content, System.IO.Path.Combine(folder, "metrics.png"));
+        if (LiveWifi.IsChecked == true) throw new InvalidOperationException("Wi-Fi probing must be opt in");
+        LiveWifi.IsChecked = true;
+        ShowPerformance(test with { Usb = null, UsbAge = null, Wifi = new(31, 6, 21), WifiAge = 4, WifiPressure = true });
+        if (!WifiStats.IsVisible || !WifiStats.Text.Contains("hai đợt") || !UsbStats.Text.Contains("Đang chờ"))
+            throw new InvalidOperationException("Separate Wi-Fi and USB results");
+        LiveWifi.IsChecked = false;
+        ShowPerformance(test);
+        if (WifiStats.IsVisible) throw new InvalidOperationException("Wi-Fi result still visible");
     }
 
     void ShowPerformance(Live value)
@@ -119,6 +127,11 @@ public partial class MainWindow
             $"{value.Mode.Label()} · {(value.Renderer.Length == 0 ? "SDL" : value.Renderer)} · mở cửa sổ {ms} ms" : "";
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");
         UsbStats.Visibility = LiveUsb.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        WifiStats.Visibility = LiveWifi.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        WifiStats.Text = value.Wifi is { } wifi
+            ? $"ADB Wi-Fi · {value.WifiAge:0} giây trước · {wifi}\nDao động p95 − p50 {wifi.P95 - wifi.Median:0.0} ms" +
+                (value.WifiPressure ? " · cao hai đợt liên tiếp" : "")
+            : "Đang chờ khoảng nghỉ và kết nối Wi-Fi.";
         UsbStats.Text = value.Usb == null ? "Đang chờ khoảng nghỉ và kết nối USB." : $"Khứ hồi USB cách đây {value.UsbAge:0} giây · {value.Usb}";
     }
 }

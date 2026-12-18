@@ -490,7 +490,7 @@ public partial class MainWindow : Window
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
-        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true);
+        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true, () => LiveWifi.IsChecked == true);
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
         catch (Exception ex) { Note(ex.Message); }

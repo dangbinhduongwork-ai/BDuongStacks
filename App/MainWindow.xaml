@@ -381,6 +381,8 @@
                 </DockPanel>
                 <CheckBox Name="LiveUsb" Margin="0,5,0,0" Content="Đo thêm khứ hồi USB khi rảnh tay" ToolTip="Mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Không gửi thao tác. Mặc định tắt để tránh đặt thêm tải lên kết nối."/>
                 <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
+                <CheckBox Name="LiveWifi" Margin="0,5,0,0" Content="Đo Wi-Fi và giảm tải khi rảnh tay" ToolTip="Đo khứ hồi ADB, mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Khi mạng và hình ảnh cùng kém ổn định, chế độ Tự động có thể mở lại video lúc nghỉ."/>
+                <TextBlock Name="WifiStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
               </StackPanel>
             </Border>
             <Border BorderBrush="#5275D6CF" BorderThickness="1" Background="#171BC9C1" CornerRadius="14" Padding="15,11" Margin="0,0,0,12">

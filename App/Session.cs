@@ -10,9 +10,11 @@ namespace BDuongStacks;
 internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string Decoder,
     Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
-    StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null);
+    StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null,
+    Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false);
 
-internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
+internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
+    Func<bool>? measureUsb = null, Func<bool>? measureWifi = null)
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly CancellationTokenSource lifetime = new();
@@ -234,6 +236,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         int rateMonitor = initial != null ? o.MonitorHz : 0;
         string renderer = "";
         var policy = new MonitorPolicy();
+        var wifiPacing = new WifiPacing();
+        bool CheckWifi() => device.Wireless && measureWifi?.Invoke() == true;
         var stability = new Stability();
         var streamWindow = new StreamWindow();
         Sample? latest = null;
@@ -250,7 +254,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
-                player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot());
+                player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot(),
+                wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds));
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
@@ -277,7 +282,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     StopProbe();
                     tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
-                    if (size != $"{tw} × {th}") { overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); }
+                    if (size != $"{tw} × {th}") { overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); wifiPacing.Reset(); }
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     latest = null;
@@ -288,15 +293,23 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 Publish();
                 if (o.Fps != 0 || o.Record || fallback) return;
                 // A restart would dispose the editor and discard unsaved layouts.
-                if (overlay?.EditorVisible == true) { policy.Reset(); return; }
+                if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
+                bool wifiLoss = CheckWifi() && pulse == null && overlay != null && restore == null &&
+                    wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession, overlay?.Busy == true, plan.Fps, watch.Elapsed))
+                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(), overlay?.Busy == true, plan.Fps, watch.Elapsed))
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;
                 }
                 warned = false;
+                if (wifiLoss && !policy.ThermalLimit && WifiPacing.Reduce(plan, o) is { } lighter)
+                {
+                    next = lighter;
+                    note($"Wi-Fi dao động và bỏ khung kéo dài. Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
+                    return;
+                }
                 if (reason == null)
                 {
                     if (!recovered && restore == null && policy.CanRecover)
@@ -346,6 +359,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var readFocus = TimeSpan.Zero;
         Task<string>? focus = null;
         Task<Latency?>? echo = null;
+        CancellationTokenSource? wifiStop = null;
         var nextProbe = TimeSpan.FromSeconds(3);
         using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
@@ -422,10 +436,21 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if ((overlay?.TrackPackage == true || journal != null && visible) && focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
+                bool checkWifi = CheckWifi();
+                bool wifiIdle = checkWifi && visible && overlay?.Busy != true && overlay?.EditorVisible != true && pulse == null;
+                if (!wifiIdle) wifiStop?.Cancel();
+                if (!checkWifi) wifiPacing.Reset();
                 if (!checkUsb) latestUsb = null;
                 if (echo is { IsCompleted: true })
                 {
                     latestUsb = checkUsb && echo.IsCompletedSuccessfully ? echo.Result : null;
+                    if (wifiStop != null)
+                    {
+                        if (!wifiStop.IsCancellationRequested)
+                            wifiPacing.Record(echo.IsCompletedSuccessfully ? echo.Result : null, watch.Elapsed.TotalSeconds);
+                        wifiStop.Dispose();
+                        wifiStop = null;
+                    }
                     usbAt = watch.Elapsed.TotalSeconds;
                     if (PlayPolicy.Unsteady(latestUsb)) note("Khứ hồi USB dao động trên 5 ms giữa trung vị và p95. Thử lại với cổng USB trực tiếp.");
                     _ = echo.Exception;
@@ -434,6 +459,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 if (visible && checkUsb && echo == null && watch.Elapsed >= nextProbe && overlay?.Busy != true)
                     echo = Diagnostics.Echo(device.Serial, poll.Token);
+                else if (wifiIdle && echo == null && watch.Elapsed >= nextProbe)
+                {
+                    wifiStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
+                    echo = Diagnostics.Echo(device.Serial, wifiStop.Token);
+                }
                 if (battery is { IsCompleted: true })
                 {
                     if (battery.IsCompletedSuccessfully) temp = Phone.Temperature(battery.Result);
@@ -453,6 +483,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             poll.Cancel();
             Detach();
             if (echo != null) await ((Task)echo).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            wifiStop?.Dispose();
             if (focus != null) await ((Task)focus).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             await Android.Stop(p);
             await p.WaitForExitAsync();
