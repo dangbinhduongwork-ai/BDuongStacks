@@ -183,6 +183,12 @@ static class FireChecks
             e.Release();
             check(e.Count == 0, "paired mouse focus release");
         }
+        var timing = new SessionLatency();
+        timing.Edge(SessionLatency.Lift("Mouse1"), 2, InputContext.None);
+        timing.Edge(SessionLatency.Lift("Mouse2"), 3, InputContext.Fire);
+        var samples = timing.Snapshot().Samples;
+        check(samples[(int)InputPath.LeftUp]?.Count == 1 && samples[(int)InputPath.RightUp]?.Count == 1 &&
+            samples[(int)InputPath.Release]?.Count == 2, "separate mouse releases preserve global counters");
         Replay(new Layout(), check);
         var empty = new Layout { Nodes = [] };
         int index = empty.PlaceFire(.8, .8);

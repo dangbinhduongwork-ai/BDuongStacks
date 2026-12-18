@@ -461,7 +461,7 @@ internal partial class Overlay : Window
                 Notify($"Bù DPI · {surface.Engine.EffectiveDpi}");
         }
         finally { batching = false; }
-        SendBatch(motion, sentEdge ? start : 0, down ? SessionLatency.Button(key) : InputPath.Release, context);
+        SendBatch(motion, sentEdge ? start : 0, down ? SessionLatency.Button(key) : SessionLatency.Lift(key), context);
         long queued = Stopwatch.GetTimestamp();
         KeyTime.Observe(Stopwatch.GetElapsedTime(start, queued).TotalMilliseconds);
         if (motion != 0) MouseTime.Observe(Stopwatch.GetElapsedTime(motion, queued).TotalMilliseconds);

@@ -50,6 +50,13 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         {
             double length2 = x * x + y * y;
             double dot = x * dx + y * dy;
+            // Monotonic raw bursts need no angle or DPI calculations.
+            if (dot > 0)
+            {
+                x += dx * gain;
+                y += dy * gain;
+                return;
+            }
             double dpi = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
             double sample2 = (double)dx * dx + (double)dy * dy;
             bool reversal = dot < 0 && dot * dot >= .5 * length2 * sample2;

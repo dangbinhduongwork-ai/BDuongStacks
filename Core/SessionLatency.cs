@@ -3,7 +3,7 @@ namespace BDuong;
 // No key names, coordinates or sequence of events are retained. One histogram per
 // category, fixed memory even for a long game. Times are in milliseconds.
 public enum InputPath { Keyboard, Left, Right, Middle, X1, X2, Motion, Queue, Write,
-    Release, Steer, Fire, CombatSteer, CombatFire, CombatMotion }
+    Release, Steer, Fire, CombatSteer, CombatFire, CombatMotion, LeftUp, RightUp }
 
 [Flags]
 public enum InputContext : byte { None = 0, Steer = 1, Fire = 2, Combat = 4, MovingShot = 8 }
@@ -23,7 +23,7 @@ public sealed record SessionStats(TailStats?[] Samples)
     public IEnumerable<string> Details()
     {
         string[] names = ["Phím", "Trái", "Phải", "Giữa", "X1", "X2", "Lia", "Hàng đợi", "Ghi",
-            "Nhả", "Cần", "Bắn phải", "Cần khi bắn và lia", "Bắn phải khi chạy và lia", "Lia khi chạy và bắn"];
+            "Nhả", "Cần", "Bắn phải", "Cần khi bắn và lia", "Bắn phải khi chạy và lia", "Lia khi chạy và bắn", "Nhả trái", "Nhả phải"];
         for (int i = 0; i < Samples.Length; i++)
             if (Samples[i] is { } sample) yield return names[i] + " · " + sample;
     }
@@ -91,6 +91,7 @@ public sealed class SessionLatency
     public void Edge(InputPath path, double milliseconds, InputContext context)
     {
         Observe(path, milliseconds);
+        if (path is InputPath.LeftUp or InputPath.RightUp) Observe(InputPath.Release, milliseconds);
         bool combat = (context & InputContext.Combat) != 0;
         if ((context & InputContext.Steer) != 0)
         {
@@ -104,6 +105,12 @@ public sealed class SessionLatency
         }
     }
     public SessionStats Snapshot() => new(Array.ConvertAll(data, h => h.Snapshot()));
+    public static InputPath Lift(string key) => key switch
+    {
+        "Mouse1" => InputPath.LeftUp,
+        "Mouse2" => InputPath.RightUp,
+        _ => InputPath.Release
+    };
     public static InputPath Button(string key) => key switch
     {
         "Mouse1" => InputPath.Left,

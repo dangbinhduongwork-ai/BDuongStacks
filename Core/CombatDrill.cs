@@ -8,6 +8,7 @@ public sealed partial class TouchEngine
     // consumes state, never synthesizes a key, a motion or a touch.
     public sealed class CombatDrill(TouchEngine engine)
     {
+        readonly string triggerKey = engine.layout.FireButton;
         long stick, shot;
         long resets = engine.CameraResets;
         readonly long start = Environment.TickCount64;
@@ -52,7 +53,7 @@ public sealed partial class TouchEngine
             bool right = forward && Held(3) && !Held(1);
             bool left = forward && Held(1) && !Held(3);
             long steering = engine.active.GetValueOrDefault("WASD").Id;
-            long shooting = engine.RightFinger();
+            long shooting = engine.FireFinger(triggerKey);
             if (Step == DrillStep.Diagonal)
             {
                 if (steering != 0 && right && shooting == 0)
@@ -90,9 +91,8 @@ public sealed partial class TouchEngine
     }
 
     string[] PadKeys => layout.Pad;
-    long RightFinger()
+    long FireFinger(string trigger)
     {
-        string trigger = layout.FireButton;
         if (!HoldingFire(trigger)) return 0;
         if (sharedOwners.TryGetValue(trigger, out var slot)) return active.GetValueOrDefault(slot).Id;
         if (groups.TryGetValue(trigger, out var members))

@@ -575,6 +575,30 @@ internal static class Program
             if (hud.Count != 0) throw new Exception("HUD retained contacts after disabling");
             Console.WriteLine("PASS · non-interactive combat HUD, four contacts and clean dismissal");
             Console.WriteLine("PASS · temporary RMB lock, shared shot, F1 promotion, Ctrl and capture loss");
+            foreach (bool rightFire in new[] { true, false })
+            foreach (var firstButton in new[] { MouseButton.Left, MouseButton.Right })
+            foreach (var liftButton in new[] { MouseButton.Left, MouseButton.Right })
+            {
+                var paired = new Layout();
+                paired.PairMouse(rightFire);
+                surface.Load(paired, false);
+                await FocusPlayback();
+                Route(Key.W, true); Route(Key.D, true);
+                MouseEdge(firstButton, true);
+                MouseEdge(firstButton == MouseButton.Left ? MouseButton.Right : MouseButton.Left, true);
+                overlay.RelativeMotion(150, -8);
+                Route(Key.Space, true);
+                if (!surface.FireLocked || !surface.Engine.Combat || surface.Engine.Count != 5)
+                    throw new Exception("Jump and paired camera must hold five contacts");
+                Route(Key.Space, false); Route(Key.A, true); Route(Key.D, false);
+                MouseEdge(liftButton, false);
+                if (!surface.FireLocked || surface.Engine.Count != 3) throw new Exception("Premature paired release");
+                overlay.RelativeMotion(-400, 10);
+                MouseEdge(liftButton == MouseButton.Left ? MouseButton.Right : MouseButton.Left, false);
+                if (surface.Locked || surface.Engine.Count != 1) throw new Exception("Lost steering after paired release");
+                Route(Key.W, false); Route(Key.A, false);
+            }
+            Console.WriteLine("PASS · paired ADS, shoot, jump, diagonal reversal and both release orders");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
             overlay.TogglePanel();
             await Task.Delay(150);
