@@ -41,7 +41,7 @@ internal partial class Overlay
         if (package == null || package == lastPackage) return;
         if (lastPackage != null) surface.Release();
         lastPackage = package;
-        if (profiles.AppMaps.TryGetValue(package, out var scheme)) SelectScheme(scheme);
+        if (!profiles.Pinned && profiles.AppMaps.TryGetValue(package, out var scheme)) SelectScheme(scheme);
     }
 
     void UpdateLinkButton()

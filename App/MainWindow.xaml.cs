@@ -65,6 +65,7 @@ public partial class MainWindow : Window
         TunePicker.ItemsSource = new[] { "Tắt gợi ý", "Auto · theo bài đo", "Thi đấu", "Cân bằng", "Hình ảnh đẹp", "Máy yếu" };
         Editor.Note += s => MapTip.Text = s;
         Editor.Changed += QueueSave;
+        Editor.Changed += RefreshQuick;
         Nav.SelectedIndex = 0;
         LoadProfile("default");
         Empty();
@@ -202,6 +203,7 @@ public partial class MainWindow : Window
         Maps.SelectedItem = prefs.Selected;
         Editor.Load(prefs.Active, true);
         TestButton.Content = "Thử phím";
+        RefreshQuick();
         loading = old;
     }
     void ApplyGlass()
@@ -485,16 +487,43 @@ public partial class MainWindow : Window
         ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = !on;
         State.Text = on ? "Đang mở…" : "Sẵn sàng";
     }
+    void RefreshQuick()
+    {
+        QuickCard.Visibility = phone == null ? Visibility.Collapsed : Visibility.Visible;
+        QuickTitle.Text = prefs.Selected + (prefs.Active.FireButton == "Mouse2" ? " · Phải bắn, trái ngắm" : " · Trái bắn, phải ngắm");
+        QuickHint.Text = "Chỉ phiên này · FPS tự động tới 120 · đệm 0 ms · ghim bộ phím. Bấm Lưu trong trình sửa để giữ bản FPS.";
+    }
+
     async void Toggle(object sender, RoutedEventArgs e)
     {
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
         if (phone == null || device == null || !CanDiscover) return;
+        QuickPlay? quick = null;
+        if (sender == PlayFps)
+        {
+            try
+            {
+                if (phone.Width <= 0 || phone.Height <= 0)
+                    throw new InvalidDataException("Chưa đọc được kích thước Android. Bấm Tìm thiết bị để thử lại.");
+                double aspect = (double)Math.Max(phone.Width, phone.Height) / Math.Min(phone.Width, phone.Height);
+                quick = new QuickPlay(prefs, aspect);
+            }
+            catch (InvalidDataException ex)
+            {
+                QuickHint.Text = ex.Message;
+                Note(ex.Message);
+                return;
+            }
+        }
         Save();
         pendingLive = null; performance.Clear(); samples.Clear(); recentFrames.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);
         Nav.SelectedIndex = 3;
-        Note("Đang mở phiên chiếu · " + prefs.Selected);
-        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true,
+        var settings = quick?.Session ?? prefs;
+        Note("Đang mở phiên chiếu · " + settings.Selected);
+        if (quick != null) Note("Chơi FPS · chỉ dùng cấu hình tạm. Ctrl + Shift + A để chỉnh và lưu bộ phím.");
+        void Persist() { quick?.Persist(); QueueSave(); }
+        session = new(device, phone, settings, Persist, Note, LiveData, () => LiveUsb.IsChecked == true,
             () => LiveWifi.IsChecked == true, WifiWarmup.IsChecked == true, wifiKey);
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
@@ -639,6 +668,13 @@ public partial class MainWindow : Window
         {
             var previous = prefs;
             prefs = new();
+            var priorPhone = phone;
+            phone = new(33, 2400, 1080, 120, 8192, 32);
+            RefreshQuick();
+            if (QuickCard.Visibility != Visibility.Visible || !QuickTitle.Text.Contains("Phải bắn"))
+                throw new InvalidOperationException("Quick FPS card");
+            phone = priorPhone;
+            RefreshQuick();
             OptimizeShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (!prefs.Active.Fps.FireLock || !prefs.Options.SmartFps || !prefs.Options.UseOverlay || prefs.Maps.Count != 2)
                 throw new InvalidOperationException("Shooter preset did not create an isolated layout");

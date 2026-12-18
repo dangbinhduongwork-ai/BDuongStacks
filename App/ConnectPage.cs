@@ -135,6 +135,7 @@ public partial class MainWindow
     void Empty()
     {
         phone = null; UpdateRatio(); device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
+        RefreshQuick();
         PresentTuning(null, null);
         State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
         DeviceName.Text = "Kết nối điện thoại Android";
@@ -184,6 +185,7 @@ public partial class MainWindow
         sharedProfile = false;
         wifiKey = wifiUsbId = null;
         phone = null; UpdateRatio(); Start.IsEnabled = MeasureButton.IsEnabled = false;
+        RefreshQuick();
         if (d == null)
         {
             if (serial != "default") LoadProfile("default");
@@ -231,6 +233,7 @@ public partial class MainWindow
             await ReadTuning(d, info, t.Token);
             if (t.IsCancellationRequested) return;
             Start.IsEnabled = MeasureButton.IsEnabled = updating == null;
+            RefreshQuick();
             Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
             await TryAutoMeasure();
         }
@@ -240,6 +243,7 @@ public partial class MainWindow
             if (!t.IsCancellationRequested && device == d)
             {
                 phone = null;
+                RefreshQuick();
                 Start.IsEnabled = MeasureButton.IsEnabled = false;
                 Dot.Fill = Brushes.Goldenrod;
                 int seconds = connectionRetry.Failed(Environment.TickCount64);

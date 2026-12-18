@@ -95,6 +95,19 @@
             <local:ConnectionArt Grid.Column="1" MaxHeight="174" Margin="8,0,0,0"/>
           </Grid>
         </Border>
+        <Border Name="QuickCard" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="23,14"
+                Visibility="Collapsed">
+          <DockPanel>
+            <Button Name="PlayFps" DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource Action}"
+                    Content="Chơi FPS" Click="Toggle" IsEnabled="{Binding IsEnabled, ElementName=Start}"
+                    local:Glass.Icon="M1 8H5M11 8H15M8 1V5M8 11V15M14 8A6 6 0 1 1 2 8A6 6 0 1 1 14 8"
+                    ToolTip="Kiểm tra nút bắn, ngắm, cần và vùng lia rồi bắt đầu. Giữ bộ phím đang chọn trong phiên. Nhấn Ctrl + Shift + A để sửa và lưu."/>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Name="QuickTitle" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Name="QuickHint" Style="{StaticResource Meta}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
         <Border Name="LinkPanel" Visibility="Collapsed" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="23,16">
           <StackPanel>
             <DockPanel LastChildFill="True">
