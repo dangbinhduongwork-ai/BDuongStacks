@@ -12,6 +12,13 @@
 - Dùng Hiệu chuẩn để đo X và Y, Thử mô phỏng kiểm tra bốn chạm, Lưu bản FPS để tạo hoặc dùng lại bản riêng. Kiểm tra vị trí bắn và ngắm trong Bộ phím. F1 khóa lia, Ctrl + Shift + H hiện thanh công cụ. Hoàn tác FPS để trở về lựa chọn ban đầu.
 - Vùng lia tránh cả cần di chuyển, điểm ngắm và bắn trước khi nhấn và trong lúc giữ. Bản gốc và liên kết theo game được giữ lại.
 
+**Hiệu chuẩn trong game**
+
+1. Dùng khu tập luyện và chọn một mốc cố định. Nhập đúng DPI. Nếu bật bù X, áp dụng rồi đo lại. Bù X cân bằng quãng chạm theo pixel, còn góc quay thực phụ thuộc game.
+2. Rê ngang 180° hoặc 360° khi khóa F1 và nhập quãng rê đo được. Mục tiêu ngang luôn tính theo cm cho 360°. Để đo riêng Y, chọn hai mốc dọc tránh giới hạn góc nhìn rồi nhập quãng rê thực và quãng mong muốn cho cùng hai mốc.
+3. Kiểm tra vị trí bắn và ngắm theo phần trăm X/Y, kéo từng nút vào HUD trong Bộ phím. Nếu game đã liên kết với bộ cũ, chuyển liên kết sang bản FPS vừa lưu. Dùng Ctrl + Shift + G để tập. Khi bật lọc một chuột, di chuyển chuột muốn dùng đầu tiên sau mỗi lần khóa.
+4. Bắt đầu với nhịp gửi Auto và trần Auto. Dùng các phiên USB tương đương để so sánh trước khi chọn cố định. Ctrl + Shift + H hiện công cụ. Nếu cần, Hoàn tác FPS phục hồi các tùy chọn cũ và giữ bản sao đã chỉnh.
+
 ## v0.38.1 · Theo dõi độ ổn định khi chơi lâu
 
 - Lịch sử game có mốc 15, 30 và 60 phút. Mỗi mốc lưu FPS của 120 mẫu gần nhất, nhiệt độ, tải PC, độ trễ hàng đợi và Raw → ghi khi đủ mẫu.

@@ -6,6 +6,13 @@
 
 Chạy Tests, bài thử CFG cục bộ, smoke và package.ps1. Ma trận tổ hợp có 6 polling × 5 nhịp gửi × 2 vai trò, cùng kiểm tra mất focus, đảo hướng và vùng lia. Cần thử 15–60 phút trên điện thoại thật, so p10, số lần đặt lại camera và độ trễ. Không thay thế phép đo game bằng mô phỏng.
 
+Kết quả cục bộ trước phát hành
+
+- `dotnet build BDuongStacks.slnx -c Release --warnaserror` không có cảnh báo hoặc lỗi. `dotnet run --project Tests -c Release --no-build` đạt 1.346 kiểm tra.
+- `dotnet run --project Tests -c Release --no-build -- --cfg <tệp-cục-bộ>` đạt bài thử gialap.cfg 120 lượt lia và nhả hai nút, kiểm tra nhóm Mouse5, giữ 4 script bất hoạt. Xuất CFG cơ bản bỏ qua 7 mục. Dùng JSON để lưu đầy đủ.
+- `pwsh -File scripts/smoke.ps1 -AppPath <exe>` thử DPI sai, giá trị Y dùng dấu phẩy, đảo chuột và bản nháp. Chạy `pwsh -File scripts/package.ps1` để thử lại giao diện, phiên chiếu mô phỏng, trình cài và bản vá. Tránh chạy hai phiên thử có yêu cầu focus cùng lúc.
+- Chưa có thiết bị ADB sẵn sàng lúc kiểm tra. Với game thật, dùng cùng cảnh, mức nhạy trong game và DPI. Ghi model, tần số màn hình, thời lượng, codec, kích thước ảnh trước khi so p10, p95 và số lần đặt lại camera. Đo p95 đổi màu riêng ở vị trí tĩnh. Không giả định số đo gửi lệnh bằng độ trễ đầu cuối.
+
 ## Lịch sử v0.38.1
 
 - Lịch sử game có mốc 15, 30 và 60 phút. Mỗi mốc lưu FPS của 120 mẫu gần nhất, nhiệt độ, tải PC, độ trễ hàng đợi và Raw → ghi khi đủ mẫu.
