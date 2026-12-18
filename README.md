@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.35.0 · Ổn định trần FPS khi PC chịu tải
+
+- Khi hạ độ phân giải tự động, giữ bộ giải mã và giới hạn bitrate theo phiên hiện tại.
+- Chỉ thử tăng FPS sau 90 mẫu ổn định trải dài ít nhất 89 giây, khi máy tính còn dư tải. Chế độ Smart FPS và độ trễ thấp giới hạn mức tăng bitrate theo tỉ lệ tăng FPS.
+
 ## v0.34.1 · Độ nhạy riêng khi bắn và ngắm
 
 - Chỉnh hệ số bắn thường và bắn khi ngắm trong bộ phím. Hệ số khi ngắm nhân với độ nhạy ADS. Các giá trị mới mặc định bằng 1.

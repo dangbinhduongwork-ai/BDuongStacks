@@ -1,4 +1,11 @@
-# Bàn giao v0.34.1 · 18/12/2026
+# Bàn giao v0.35.0 · 18/12/2026
+
+- Khi hạ độ phân giải tự động, giữ bộ giải mã và giới hạn bitrate theo phiên hiện tại.
+- Chỉ thử tăng FPS sau 90 mẫu ổn định trải dài ít nhất 89 giây, khi máy tính còn dư tải. Chế độ Smart FPS và độ trễ thấp giới hạn mức tăng bitrate theo tỉ lệ tăng FPS.
+
+Chạy Tests, smoke và package.ps1. Cần kiểm tra tải CPU/GPU và nhiệt độ trên máy thật trong phiên dài.
+
+## Lịch sử v0.34.1
 
 - Chỉnh hệ số bắn thường và bắn khi ngắm trong bộ phím. Hệ số khi ngắm nhân với độ nhạy ADS. Các giá trị mới mặc định bằng 1.
 - Hiệu chuẩn bằng lượt 180° hoặc 360°, nhập mục tiêu theo cm cho 360°.

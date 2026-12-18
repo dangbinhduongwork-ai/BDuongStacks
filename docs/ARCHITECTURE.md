@@ -352,3 +352,7 @@ LookFrames giữ đường xử lý đổi hướng. Integration thử tám th�
 ## v0.34.1 · Độ nhạy riêng khi bắn và ngắm
 
 CombatGain nội suy theo thời gian chuyển ADS. MousePreset lưu cả hai hệ số khi đổi cấu hình A/B.
+
+## v0.35.0 · Ổn định trần FPS khi PC chịu tải
+
+MonitorPolicy bỏ chuỗi hồi phục khi CPU từ 80% hoặc GPU từ 90%. Plan giữ codec và chế độ giải mã khi đổi mức, tránh khởi động lại giữa giao tranh, trừ ngưỡng nhiệt khẩn cấp.
