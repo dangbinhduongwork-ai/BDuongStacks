@@ -69,6 +69,17 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     // Change only one video tier at a time. The caller owns the restart and the learned cap.
     public Plan UnderLoad(Phone phone, Options o, bool heat)
     {
+        var reduced = Reduce(phone, o, heat);
+        // A lower resolution must never increase transport or change the active decoder path.
+        return reduced with
+        {
+            Mbps = o.Mbps == 0 ? Math.Min(Mbps, reduced.Mbps) : reduced.Mbps,
+            Codec = Codec, Hardware = Hardware
+        };
+    }
+
+    Plan Reduce(Phone phone, Options o, bool heat)
+    {
         if (o.Fps != 0 || o.Record) return this;
         if ((o.FpsGame || VideoPolicy.FpsProfile(o.Preset)) && Fps > 60)
         {
@@ -88,6 +99,21 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     }
 
     public Plan Recover(Phone phone, Options o)
+    {
+        var next = Increase(phone, o);
+        if (next.Fps <= Fps) return this;
+        // When recovering a high-rate plan, avoid jumping from a reduced stream
+        // straight back to its initial bitrate at the same pixel count.
+        int limit = (int)Math.Ceiling((double)Mbps * next.Fps / Fps);
+        return next with
+        {
+            Codec = Codec, Hardware = Hardware,
+            Mbps = o.Mbps == 0 && (o.SmartFps || VideoPolicy.LowDelay(o.Preset))
+                ? Math.Min(next.Mbps, limit) : next.Mbps
+        };
+    }
+
+    Plan Increase(Phone phone, Options o)
     {
         if (o.Fps != 0 || o.Record) return this;
         int upper = Pick(phone, o with { Learned = 0 }).Fps;
@@ -143,7 +169,8 @@ public class MonitorPolicy
     int bad, hot, stable, strained;
     readonly StreamWindow pressure = new();
     TimeSpan lastSample;
-    public bool CanRecover => stable >= 90;
+    TimeSpan stableSince;
+    public bool CanRecover => stable >= 90 && lastSample - stableSince >= TimeSpan.FromSeconds(89);
     public bool ThermalLimit => hot >= 15;
     public bool DeferRestart(bool game, bool busy, int cap) =>
         game && busy && !(ThermalLimit && cap > 60);
@@ -177,7 +204,9 @@ public class MonitorPolicy
         var recent = !probing && lowDelay && total >= Math.Max(20, cap * .6)
             ? pressure.Add(elapsed.TotalSeconds, sample, load) : null;
         // Retry at most once per session and only with sustained motion and thermal headroom.
-        stable = !probing && sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
+        if (stable == 0) stableSince = elapsed;
+        stable = !probing && load is not ({ Cpu: >= 80 } or { Gpu: >= 90 }) &&
+            sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
         if (ThermalLimit && cap > 60) return "Nhiệt độ pin cao";
         if (strained >= 12) return "Tải PC cao và bỏ từ 5% khung liên tiếp";

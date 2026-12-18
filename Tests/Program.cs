@@ -230,7 +230,21 @@ policy = new();
 for (int i = 0; i < 14; i++) Check(Step(120, 0, 45) == null, "short heat spike");
 Check(Step(120, 0, 45) != null, "sustained heat");
 policy = new();
-for (int i = 0; i < 89; i++) policy.Observe(new(60, 0), 36, TimeSpan.FromSeconds(100), 60);
+for (int i = 0; i < 90; i++) policy.Observe(new(60, 0), 36, TimeSpan.FromSeconds(10), 60);
+Check(!policy.CanRecover, "batched reports cannot trigger recovery");
+foreach (var highLoad in new[] { new PcLoad(80, null, 1), new PcLoad(35, 90, 1) })
+{
+    policy.Reset();
+    for (int i = 0; i < 100; i++) policy.Observe(new(60, 0), 36, TimeSpan.FromSeconds(i), 60, load: highLoad);
+    Check(!policy.CanRecover, "no recovery with overloaded decoder host");
+}
+var lean350 = target with { Mbps = 9, Hardware = false, Codec = "h265" };
+Check(lean350.UnderLoad(phone, smart260, false) is { Fps: 120, Size: 1280, Mbps: 9, Codec: "h265", Hardware: false },
+    "preserve working decoder and bitrate ceiling under load");
+Check((small260 with { Fps = 90, Mbps = 9, Hardware = false }).Recover(phone, smart260)
+    is { Fps: 120, Size: 960, Mbps: <= 12, Hardware: false }, "bounded recovery");
+policy.Reset();
+for (int i = 0; i < 89; i++) policy.Observe(new(60, 0), 36, TimeSpan.FromSeconds(i + 11), 60);
 Check(!policy.CanRecover, "recovery delay");
 policy.Observe(new(60, 0), 36, TimeSpan.FromSeconds(100), 60);
 Check(policy.CanRecover, "recovery headroom");
