@@ -435,12 +435,20 @@ internal partial class Overlay : Window
     internal InputHealth InputStats()
     {
         var totals = link.Totals();
-        lock (surface.InputGate) return ReadInput(totals);
+        // Session publication runs on the dispatcher. Sort the bounded timing
+        // windows before taking the gate shared with the raw mouse worker.
+        var ui = uiTime.Snapshot();
+        var write = link.WriteTime.Snapshot();
+        var path = link.RawToWrite.Snapshot();
+        lock (surface.InputGate)
+            return new(ui, write, path, frames.Rate, peakBurst, late, ticks)
+            {
+                Session = totals, CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
+                ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced),
+                ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped),
+                Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz
+            };
     }
-    InputHealth ReadInput(SessionStats totals) => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
-        frames.Rate, peakBurst, late, ticks)
-    { Session = totals, CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
-        ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced), ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped), Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
     internal void ResetStudy()
     {
         lock (surface.InputGate) ResetStudyLocked();

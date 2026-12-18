@@ -30,7 +30,11 @@ internal sealed class CombatHud : FrameworkElement
         int n = 0;
         if (show)
         {
-            lock (surface.InputGate) n = surface.Engine.CopyFingers(points);
+            // A diagnostic frame can wait for the next refresh. Never make
+            // the dispatcher wait for a pending aim packet to update it.
+            if (!surface.InputGate.TryEnter()) return;
+            try { n = surface.Engine.CopyFingers(points); }
+            finally { surface.InputGate.Exit(); }
         }
         if (n == Count && points[..n].SequenceEqual(visible.AsSpan(0, n))) return;
         points[..n].CopyTo(visible);
