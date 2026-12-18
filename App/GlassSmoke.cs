@@ -318,15 +318,31 @@ internal static class GlassSmoke
         };
         try
         {
+            static void Noop() { }
+            var tools = new PlaybackToolbar(Noop, Noop, Noop, Noop, Noop, Noop, Noop, Noop) { Margin = new Thickness(0) };
+            player.ToolSlot.Child = tools;
             player.Show();
             player.UpdateStats(114, "Dữ liệu thử", "direct3d11", 0);
             player.UpdateLayout();
             CheckButtons(player.Caption);
             Capture(player.Caption, Path.Combine(folder, "player.png"));
-            player.Width = 360;
-            player.UpdateLayout();
-            if (player.Rate.ActualWidth < 30 || player.MaxButton.ActualWidth < 28)
-                throw new InvalidOperationException("Narrow video caption");
+            foreach (int width in new[] { 810, 670, 530, 450, 356 })
+            {
+                player.Width = width;
+                player.UpdateLayout();
+                double last = 0;
+                foreach (var button in tools.Actions.OrderBy(b => b.TranslatePoint(new Point(), player.Caption).X))
+                {
+                    var p = button.TranslatePoint(new Point(16, 16), player.Caption);
+                    if (p.X <= last || Math.Abs(p.Y - 23) > 2 ||
+                        player.Caption.InputHitTest(p) is not DependencyObject hit || hit != button && !button.IsAncestorOf(hit))
+                        throw new InvalidOperationException($"Header button at {width}: {p}");
+                    last = p.X;
+                }
+                if (player.MaxButton.ActualWidth < 28 || last >= player.MaxButton.TranslatePoint(new Point(), player.Caption).X - 28)
+                    throw new InvalidOperationException("Narrow video caption");
+                if (width == 810) Capture(player.Caption, Path.Combine(folder, "player-medium.png"));
+            }
             Capture(player.Caption, Path.Combine(folder, "player-small.png"));
         }
         finally { player.Finish(); }

@@ -204,7 +204,7 @@ internal static class Program
             }
             var children = ((Grid)overlay.Content).Children;
             var surface = children.OfType<Surface>().Single();
-            var rail = children.OfType<PlaybackToolbar>().Single();
+            var rail = player?.ToolSlot.Child as PlaybackToolbar ?? children.OfType<PlaybackToolbar>().Single();
             if (!overlay.IsVisible || surface.ActualWidth < 100) throw new Exception("overlay dimensions");
             prefs.Maps["Alt"] = new Layout();
             var metricsButton = rail.Actions[6];
@@ -346,13 +346,13 @@ internal static class Program
                 integratedColor = await PresentedFixture(overlay);
                 Route(Key.F11, true); Route(Key.F11, false);
                 await Task.Delay(350);
-                if (!player.Fullscreen || player.Caption.IsVisible) throw new Exception("Missing fullscreen");
+                if (!player.Fullscreen || player.Caption.IsVisible || !children.Contains(rail)) throw new Exception("Missing fullscreen");
                 await FocusPlayback();
                 await PresentedFixture(overlay, integratedColor);
                 Aligned();
                 Route(Key.F11, true); Route(Key.F11, false);
                 await Task.Delay(350);
-                if (player.Fullscreen || !player.Caption.IsVisible) throw new Exception("Missing titlebar");
+                if (player.Fullscreen || !player.Caption.IsVisible || player.ToolSlot.Child != rail) throw new Exception("Missing titlebar");
                 Aligned();
                 await FocusPlayback();
                 Console.WriteLine("PASS · integrated child, resize and F11 alignment");
