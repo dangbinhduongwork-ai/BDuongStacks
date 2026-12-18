@@ -10,6 +10,7 @@ static class TransitionChecks
     }
     public static void Run(Action<bool, string> check)
     {
+        CheckFullPad(check);
         var map = new Layout { Fps = new(RightScale: .4) { AdsMs = 100, SteeringMs = 40, LastDirection = true } };
         var time = new Manual();
         List<Contact> output = [];
@@ -60,5 +61,76 @@ static class TransitionChecks
         check(output.Count(c => c.Action == 1) is >= 3 and <= 4 && output.TakeLast(100).All(c => c.Y == y),
             "long sweep keeps vertical position on every horizontal restart");
         e.Release();
+    }
+
+    static void CheckFullPad(Action<bool, string> check)
+    {
+        foreach (bool indexed in new[] { false, true })
+        foreach (bool rightFire in new[] { false, true })
+        foreach (bool group in new[] { false, true })
+        {
+            var map = ShooterProfile.Prepare(new Layout());
+            map.PairMouse(rightFire);
+            map.Fps = map.Fps with { RightScale = .4, AdsMs = 0 };
+            string aim = rightFire ? "Mouse1" : "Mouse2";
+            if (group) map.AddTouch(map.Nodes.FindIndex(n => n.Key == aim && !n.Disabled), .77, .4);
+            List<Contact> output = [];
+            var e = new TouchEngine(map, output.Add);
+            if (indexed) e.PreparePlayback();
+            e.Key("W", true);
+            e.Key("D", true);
+            e.Look(.001, 0);
+            double hip = output[^1].X - output[^2].X;
+            int need = group ? 2 : 1;
+            for (int i = 0; i < 9 - need; i++) e.Move("other" + i, .1, .3);
+            var warnings = new List<(string, int, int)>();
+            e.InsufficientContacts += (k, left, n) => warnings.Add((k, left, n));
+            int before = output.Count;
+            e.Key(aim, true);
+            e.Key(aim, true);
+            check(!e.LocksAim(aim) && !e.ModifiedLook && warnings.SequenceEqual([(aim, need - 1, need)]) &&
+                output.Count == before, "a rejected ADS must not lock the cursor or emit a partial group");
+            e.Look(.001, 0);
+            e.Look(.001, 0);
+            check(hip > 0 && Math.Abs(output[^1].X - output[^2].X - hip) < 1e-8,
+                "a rejected ADS must preserve hip sensitivity");
+            e.Up("other0");
+            e.Key(aim, false);
+            e.Key(aim, true);
+            check(e.Count == 10 && e.LocksAim(aim) && e.ModifiedLook, "retry ADS on next press with enough slots");
+            e.Look(.001, 0);
+            e.Look(.001, 0);
+            check(Math.Abs(output[^1].X - output[^2].X - hip * .4) < 1e-8, "ADS gain on an accepted press");
+            e.Key(map.FireButton, true);
+            check(!e.HoldingFire(map.FireButton) && !e.LocksAim(map.FireButton) && e.LocksAim(aim) &&
+                warnings.Count == 2 && warnings[^1] == (map.FireButton, 0, 1), "rejected fire preserves existing ADS");
+            e.Key(map.FireButton, false);
+            e.Up("other1");
+            e.Key(map.FireButton, true);
+            check(e.Combat && e.LocksAim(aim) && e.Count == 10, "accepted fire after a rejected press keeps ADS and WASD");
+            e.Release();
+            check(e.Count == 0 && !e.ModifiedLook && output.GroupBy(c => c.Id).All(g => g.Count(c => c.Action == 1) == 1),
+                "blur after capacity retry releases each touch exactly once");
+        }
+        var paired = ShooterProfile.Prepare(new Layout());
+        paired.Layers[0] = "RightShift";
+        paired.Nodes.Add(new("Mouse2", .85, .25) { Layer = 1 });
+        paired.Fps = paired.Fps with { RightScale = .5, AdsMs = 0 };
+        List<Contact> events = [];
+        var layered = new TouchEngine(paired, events.Add);
+        layered.PreparePlayback();
+        layered.Key("Mouse1", true);
+        layered.Key("RightShift", true);
+        layered.Key("Mouse2", true);
+        layered.Key("RightShift", false);
+        layered.Key("Mouse1", false);
+        layered.Look(.001, 0);
+        check(layered.LocksAim("Mouse2") && !layered.HoldingFire("Mouse2") &&
+            Math.Abs(events[^1].X - events[^2].X - .0005) < 1e-8, "second ADS owner survives a layer change and first release");
+        double lastLook = events[^1].X;
+        layered.Key("Mouse2", false);
+        layered.Look(.001, 0);
+        check(!layered.ModifiedLook && Math.Abs(events[^1].X - lastLook - .001) < 1e-8, "last ADS owner restores gain");
+        layered.Release();
     }
 }

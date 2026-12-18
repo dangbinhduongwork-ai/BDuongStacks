@@ -37,10 +37,15 @@ public sealed partial class TouchEngine
         return (x, v == null ? x : Axis(v.Ads ?? fps.RightScale, v.Fire ?? fps.FireScale, v.Scoped ?? fps.ScopedFireScale));
     }
 
-    void StartAds(bool down)
+    int adsButtons;
+    void SetAds(string key, bool down)
     {
+        int button = key == "Mouse1" ? 1 : 2;
+        adsButtons = down ? adsButtons | button : adsButtons & ~button;
+        double target = adsButtons != 0 ? 1 : 0;
+        if (adsTo == target) return;
         adsFrom = AdsBlend;
-        adsTo = down ? 1 : 0;
+        adsTo = target;
         if (layout.Fps.AdsMs > 0) adsAt = Clock.GetTimestamp();
     }
 
@@ -67,6 +72,7 @@ public sealed partial class TouchEngine
 
     void ResetTransitions(bool keepPad)
     {
+        adsButtons = 0;
         adsFrom = adsTo = 0;
         if (keepPad && steering) AdvanceSteering(80);
         steering = false;

@@ -15,35 +15,35 @@ public sealed partial class TouchEngine
     readonly List<Motion> frameMotions = new(10);
     public bool Moving => steering || motions.Count > 0 || pointTimers.Exists(static p => p.State != Phase.Release);
 
-    void Begin(Binding node)
+    bool Begin(Binding node)
     {
-        if (motions.ContainsKey(node.Key)) return;
+        if (motions.ContainsKey(node.Key)) return false;
         bool two = node.Tool == "Zoom";
-        if (!HasSlots(node.Key, two ? 2 : 1)) return;
+        if (!HasSlots(node.Key, two ? 2 : 1)) return false;
         if (node.Macro != null)
         {
-            if (!node.Macro.Valid()) return;
+            if (!node.Macro.Valid()) return false;
             var macro = motions[node.Key] = new Motion(node);
             Play(macro);
-            return;
+            return true;
         }
         if (node.Pulse)
         {
-            motions[node.Key] = new(node); Move(node.Key, node.X, node.Y); return;
+            motions[node.Key] = new(node); Move(node.Key, node.X, node.Y); return true;
         }
-        if (node.Tool == "Moba") return; // Wait until the pointer exits the deadzone.
+        if (node.Tool == "Moba") return true; // Wait until the pointer exits the deadzone.
         if (node.Tool == "Sequence")
         {
             var motion = new Motion(node);
             motions[node.Key] = motion;
             Sequence(motion);
-            return;
+            return true;
         }
         if (node.Tool == "Drag")
         {
             motions[node.Key] = new(node);
             Move(node.Key, node.X, node.Y);
-            return;
+            return true;
         }
         if (node.Tool is "Repeat" or "Swipe" or "Zoom" or "Rotate" or "Scroll")
         {
@@ -51,6 +51,7 @@ public sealed partial class TouchEngine
             Animate(node, 0);
         }
         else Move(node.Key, node.X, node.Y);
+        return true;
     }
 
     // Each step waits for its own delay, presses for at least 20 ms, then releases.

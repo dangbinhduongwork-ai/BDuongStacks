@@ -64,6 +64,7 @@ public sealed partial class TouchEngine
 {
     public bool Alternate { get; private set; }
     public int EffectiveDpi => Alternate ? layout.Fps.AlternateDpi : layout.Aim.MouseDpi;
-    public bool ModifiedLook => Alternate || Layer != 0 || pressed.Contains("Mouse2") || layout.Fps.PairedMouse && pressed.Contains("Mouse1");
+    public bool ModifiedLook => Alternate || Layer != 0 || adsButtons != 0 || HoldingFire("Mouse2") ||
+        layout.Fps.PairedMouse && HoldingFire("Mouse1");
     double LayerGain => Layer switch { 1 => layout.Fps.Layer1, 2 => layout.Fps.Layer2, _ => 1 };
 }

@@ -44,12 +44,13 @@ public sealed partial class TouchEngine
         return slots;
     }
 
-    void Hold(Binding b, string name)
+    bool Hold(Binding b, string name)
     {
         var slot = SharedSlot(b);
-        if (slot != null && active.ContainsKey(slot)) { sharedOwners[name] = slot; return; }
-        if (!HasSlots(b.Key, 1)) return;
+        if (slot != null && active.ContainsKey(slot)) { sharedOwners[name] = slot; return true; }
+        if (!HasSlots(b.Key, 1)) return false;
         if (slot != null) sharedOwners[name] = slot;
         Move(slot ?? name, b.X, b.Y);
+        return true;
     }
 }

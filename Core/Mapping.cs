@@ -183,7 +183,6 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
-        if ((name == "Mouse2" || name == "Mouse1" && layout.Fps.PairedMouse) && !IsFire(name)) StartAds(down);
         if (down && motions.TryGetValue(name, out var running) && running.Node.Macro != null)
         {
             Up(name);
@@ -223,48 +222,66 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         }
         else if (!down)
         {
+            if (name is "Mouse1" or "Mouse2") SetAds(name, false);
             if (dragFire == name) { dragFire = null; Up("Look"); }
             latched.Remove(name);
             if (groups.Remove(name, out var ids)) foreach (string id in ids) PointUp(id);
             if (motions.TryGetValue(name, out var motion) && (motion.Node.Tool == "Drag" || motion.Node.UntilUp)) motions.Remove(name);
             if (!motions.ContainsKey(name)) PointUp(name);
         }
-        else if (BindingFor(name) is { } node && !motions.ContainsKey(name))
+        else
         {
-            for (int i = pointTimers.Count - 1; i >= 0; i--)
+            // Remember even rejected physical presses until UP, but only an accepted
+            // binding can capture the mouse or change the camera gain.
+            if (BindingFor(name) is { } node)
             {
-                var timer = pointTimers[i];
-                if (timer.Node.Key != name || timer.State == Phase.Second && timer.Node.Layer == node.Layer) continue;
-                if (timer.State == Phase.Active) Up(timer.Id);
-                pointTimers.RemoveAt(i);
+                if (motions.ContainsKey(name) || !TryPress(node)) return;
+                latched[name] = node;
             }
-            latched[name] = node;
-            if (!node.Together)
-            {
-                if (Layout.HeldPoint(node)) Hold(node, name);
-                else if (node.When != TapMode.Press || node.ContactMs != 0) PointDown(node, name);
-                else Begin(node);
-                return;
-            }
-            var members = playback?.Layers[node.Layer][name];
-            int count = members?.Length ?? layout.TouchCount(node);
-            if (!HasSlots(name, GroupSlots(node, members))) return;
-            if (!groupSlots.TryGetValue(name, out var ids) || ids.Length != count)
-            {
-                groupSlots[name] = ids = new string[count];
-                for (int i = 0; i < count; i++) ids[i] = name + "#tap" + i;
-            }
-            groups[name] = ids;
-            int index = 0;
-            if (members != null)
-            {
-                foreach (var member in members) PointDown(member, ids[index++]);
-                return;
-            }
-            foreach (var member in layout.Nodes)
-                if (!member.Disabled && member.Key == name && member.Layer == node.Layer && member.Tool == "Tap")
-                    PointDown(member, ids[index++]);
+            if ((name == "Mouse2" || name == "Mouse1" && layout.Fps.PairedMouse) && !IsFire(name))
+                SetAds(name, true);
         }
+    }
+
+    bool TryPress(Binding node)
+    {
+        string name = node.Key;
+        for (int i = pointTimers.Count - 1; i >= 0; i--)
+        {
+            var timer = pointTimers[i];
+            if (timer.Node.Key != name || timer.State == Phase.Second && timer.Node.Layer == node.Layer) continue;
+            if (timer.State == Phase.Active) Up(timer.Id);
+            pointTimers.RemoveAt(i);
+        }
+        if (!node.Together)
+        {
+            if (Layout.HeldPoint(node)) return Hold(node, name);
+            if (node.When != TapMode.Press || node.ContactMs != 0)
+            {
+                PointDown(node, name);
+                return node.When != TapMode.Press || active.ContainsKey(name);
+            }
+            return Begin(node);
+        }
+        var members = playback?.Layers[node.Layer][name];
+        int count = members?.Length ?? layout.TouchCount(node);
+        if (!HasSlots(name, GroupSlots(node, members))) return false;
+        if (!groupSlots.TryGetValue(name, out var ids) || ids.Length != count)
+        {
+            groupSlots[name] = ids = new string[count];
+            for (int i = 0; i < count; i++) ids[i] = name + "#tap" + i;
+        }
+        groups[name] = ids;
+        int index = 0;
+        if (members != null)
+        {
+            foreach (var member in members) PointDown(member, ids[index++]);
+            return true;
+        }
+        foreach (var member in layout.Nodes)
+            if (!member.Disabled && member.Key == name && member.Layer == node.Layer && member.Tool == "Tap")
+                PointDown(member, ids[index++]);
+        return true;
     }
 
     void Steer(Binding stick, double dx, double dy)
