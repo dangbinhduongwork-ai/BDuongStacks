@@ -243,6 +243,25 @@ static class FireChecks
         var samples = timing.Snapshot().Samples;
         check(samples[(int)InputPath.LeftUp]?.Count == 1 && samples[(int)InputPath.RightUp]?.Count == 1 &&
             samples[(int)InputPath.Release]?.Count == 2, "separate mouse releases preserve global counters");
+        var lab = ShooterProfile.Prepare(new Layout());
+        lab.Fps = lab.Fps with { MatchAspect = true, Feel = MouseFeel.Raw, AdsMs = 0 };
+        lab.SensitivityX = lab.SensitivityY = 1;
+        string savedLab = lab.Export();
+        foreach (int hz in new[] { 125, 500, 1000, 2000, 8000 })
+        foreach (var pattern in Enum.GetValues<AimPattern>())
+        {
+            var trial = AimTrial.Run(lab, 20d / 9, pattern, hz, 120);
+            var end = trial.Output[^1];
+            check(trial.Fingers == 4 && trial.Clipped == 0 && double.IsFinite(end.X + end.Y), "lab holds four fingers");
+            check(pattern switch
+            {
+                AimPattern.Horizontal => Math.Abs(end.Y) < .001 && end.X > 0,
+                AimPattern.Vertical => Math.Abs(end.X) < .001 && end.Y > 0,
+                AimPattern.Diagonal => Math.Abs(end.X + end.Y) < .001 && end.X > 0,
+                _ => Math.Abs(end.X) + Math.Abs(end.Y) < .001
+            }, "trial axis or return to origin");
+        }
+        check(savedLab == lab.Export(), "preview leaves original bindings intact");
         Replay(new Layout(), check);
         var empty = new Layout { Nodes = [] };
         int index = empty.PlaceFire(.8, .8);
