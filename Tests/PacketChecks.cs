@@ -17,6 +17,18 @@ static class PacketChecks
             packet[offset]--;
         }
         check(!RelativePackets.TryRead(packet[..47], out _, out _), "reject truncated input");
+        var motion361 = new MotionSource();
+        packet[8] = 1;
+        packet[24] = 1;
+        check(!motion361.Read(packet, true, out _, out _), "absolute pointer cannot claim camera");
+        packet[24] = 0;
+        packet[8] = 2;
+        check(motion361.Read(packet, true, out _, out _), "first mouse owns current lock");
+        packet[8] = 1;
+        check(!motion361.Read(packet, true, out x, out y) && x == 0 && y == 0, "foreign mouse discarded");
+        check(motion361.Read(packet, false, out _, out _), "legacy all sources");
+        motion361.Reset();
+        check(motion361.Read(packet, true, out _, out _), "new lock can switch devices");
         foreach (int poll in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int rate in new[] { 60, 90, 120, 144, 240 })
         {

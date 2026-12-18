@@ -55,6 +55,7 @@ internal partial class Overlay : Window
     readonly byte[] rawData = new byte[64];
     LookFrames frames;
     MotionWorker? worker;
+    readonly MotionSource motionSource = new();
     RawMousePump? rawPump;
     internal bool DedicatedReceiver => rawPump != null;
     bool RegisterMouse(nint target) => RegisterRawInputDevices(
@@ -330,6 +331,7 @@ internal partial class Overlay : Window
         clock?.Dispose(); clock = null;
         worker?.Dispose(); worker = null;
         rawPump?.Dispose(); rawPump = null;
+        motionSource.Reset();
         turn = null;
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
@@ -365,7 +367,7 @@ internal partial class Overlay : Window
             }
             if (current.Worker)
             {
-                var pump = new RawMousePump(ReceiveIndependent);
+                var pump = new RawMousePump(config.SingleMouse, ReceiveIndependent);
                 var target = pump.Start();
                 if (target != 0 && RegisterMouse(target)) rawPump = pump;
                 else pump.Dispose();
@@ -549,7 +551,7 @@ internal partial class Overlay : Window
         {
             uint n = (uint)rawData.Length;
             uint got = GetRawInputData(data, 0x10000003, rawData, ref n, 24);
-            if (got == 48 && RelativePackets.TryRead(rawData, out int dx, out int dy)) AccumulateMotion(dx, dy);
+            if (got == 48 && motionSource.Read(rawData, surface.Map.Fps.SingleMouse, out int dx, out int dy)) AccumulateMotion(dx, dy);
         }
         return 0;
     }

@@ -60,6 +60,9 @@ internal sealed partial class ToolsPanel
             target.Change(); target.FocusBoard();
         };
         options.Children.Add(Pair(Text("Nhịp lia"), hz));
+        Flag("Chỉ lia bằng chuột di chuyển đầu tiên", map.Fps.SingleMouse, on =>
+        { map.Fps = map.Fps with { SingleMouse = on }; target.Change(); });
+        Explain("Mỗi lần khóa lia, di chuyển chuột muốn dùng trước. Mở khóa rồi khóa lại để đổi chuột.");
         Flag("Nhịp lia độc lập với UI", map.Fps.Worker, on =>
         { map.Fps = map.Fps with { Worker = on }; target.Change(); });
         Flag("Gom bước lia khi kênh chạm đang bận", map.Fps.CompactLook, on =>

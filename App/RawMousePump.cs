@@ -6,7 +6,7 @@ namespace BDuongStacks;
 
 // One foreground-only raw mouse target per active independent F1 lock.
 // A message-only STATIC owns its queue on a background thread. No keyboard, hooks or INPUTSINK.
-internal sealed class RawMousePump(Action<RawMousePump, int, int, long> receive) : IDisposable
+internal sealed class RawMousePump(bool single, Action<RawMousePump, int, int, long> receive) : IDisposable
 {
     [StructLayout(LayoutKind.Sequential)]
     struct Msg { public nint Window; public uint Id; public nuint Param; public nint Data; public uint Time; public int X, Y; public uint Private; }
@@ -63,9 +63,10 @@ internal sealed class RawMousePump(Action<RawMousePump, int, int, long> receive)
         }
         finally { DestroyWindow(hwnd); }
     }
+    readonly MotionSource motion = new();
     void Forward(ReadOnlySpan<byte> packet)
     {
-        if (RelativePackets.TryRead(packet, out int x, out int y))
+        if (motion.Read(packet, single, out int x, out int y))
             receive(this, x, y, Stopwatch.GetTimestamp());
     }
     public void Dispose()

@@ -4,6 +4,23 @@ namespace BDuong;
 
 // x64 RAWINPUT only. Ignore absolute pointers, background input and button-only packets.
 // Buttons stay on the ordinary focused surface to avoid duplicate edges.
+public sealed class MotionSource
+{
+    ulong? owner;
+    public void Reset() => owner = null;
+    public bool Read(ReadOnlySpan<byte> packet, bool single, out int x, out int y)
+    {
+        if (!RelativePackets.TryRead(packet, out x, out y)) return false;
+        if (!single) return true;
+        // Only a valid relative movement can claim a lock. Never persist device handles.
+        ulong device = BinaryPrimitives.ReadUInt64LittleEndian(packet[8..]);
+        owner ??= device;
+        if (device == owner) return true;
+        x = y = 0;
+        return false;
+    }
+}
+
 public static class RelativePackets
 {
     public static bool TryRead(ReadOnlySpan<byte> packet, out int x, out int y)
