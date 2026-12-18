@@ -4,6 +4,8 @@
 
 **[Tải bản mới nhất cho Windows](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest)** · [Kiến trúc](docs/ARCHITECTURE.md) · [Tình trạng kiểm thử](docs/STATUS.md) · [Thành phần mã nguồn mở](THIRD-PARTY.md)
 
+**Tiếp tục phát triển bằng AI khác?** Bắt đầu từ [sổ tay tiếp quản và lời nhắn mẫu](docs/HANDOFF.md). Xem [quy tắc](AGENTS.md), [bản đồ mã nguồn](docs/ENGINEERING.md), [dựng và kiểm thử](docs/QUALITY.md) và [cập nhật, phát hành](docs/RELEASE.md). Các mục vX.Y.Z bên dưới là lịch sử. Xem [Bắt đầu](#bắt-đầu) để dùng bản hiện hành.
+
 ![Kết nối Android](docs/images/connect.png)
 
 ## v0.42.1 · Thanh công cụ cửa sổ chiếu
@@ -518,8 +520,8 @@ Hai chế độ scrcpy dùng trực tiếp cửa sổ video. Các phím tắt d�
 ![Trình sửa bộ phím](docs/images/editor.png)
 
 - Với bộ phím mặc định, chuột trái chạm hoặc kéo trực tiếp trước khi bạn gán lại. Nhấn F1 để điều khiển góc nhìn bằng chuột và dùng các nút được gán. WASD điều khiển cần ảo. Kéo điểm điều khiển trùng vị trí nút cảm ứng trong game trước khi chơi.
-- **F4** chuyển sang gõ chữ. Bấm vào ô nhập rồi gõ, dùng Esc để trở về bộ phím. Nếu bộ phím đã dùng F4 hoặc có phím chuyển riêng, dùng **Ctrl + Shift + T** hoặc biểu tượng chữ trên thanh bên. Khả năng nhập ký tự có dấu phụ thuộc Android và ứng dụng. BDuongStacks không đọc clipboard để nhập chữ.
-- **F2** hoặc **Ctrl + Shift + A** mở bảng chỉnh phím. Có thể bấm biểu tượng bàn phím ở thanh bên phải khi chưa khóa chuột. Kéo công cụ từ bảng vào hình, chọn nút và nhấn phím để gán. Bấm vào chỗ trống rồi nhấn phím để thêm nhanh.
+- **F4** chuyển sang gõ chữ. Bấm vào ô nhập rồi gõ, dùng Esc để trở về bộ phím. Nếu bộ phím đã dùng F4 hoặc có phím chuyển riêng, dùng **Ctrl + Shift + T** hoặc biểu tượng chữ trên thanh công cụ ngang. Khả năng nhập ký tự có dấu phụ thuộc Android và ứng dụng. BDuongStacks không đọc clipboard để nhập chữ.
+- **F2** hoặc **Ctrl + Shift + A** mở bảng chỉnh phím. Có thể bấm biểu tượng bàn phím ở thanh công cụ trên cùng khi chưa khóa chuột. Nếu công cụ đang ẩn, thử **Ctrl + Shift + H**. Kéo công cụ từ bảng vào hình, chọn nút và nhấn phím để gán. Bấm vào chỗ trống rồi nhấn phím để thêm nhanh.
 - **Đổi theo ứng dụng**. Mở game trên Android, nhấn F2, chọn bộ phím rồi bấm **Gắn với** tên gói và **Lưu**. Mở lại F2 để bỏ liên kết. Khi có liên kết, ứng dụng kiểm tra cửa sổ Android khoảng 2 giây một lần trong lúc chơi. Đổi thủ công được giữ đến khi chuyển ứng dụng. Nếu thiết bị không trả tên gói, dùng Ctrl + Shift + Q.
 - **Chuột phải** hoặc bánh răng mở thuộc tính. Delete xóa nút. Chọn từng hướng trên D-pad để đổi phím, dùng con lăn trên D-pad để chỉnh bán kính. F5/F6/F7 gán chuột trái/phải/giữa cho điểm chạm. Gán con lăn bằng cách cuộn khi đã chọn một điểm.
 - Ctrl + Z và Ctrl + Y để hoàn tác/làm lại khi đang chọn trên màn hình. Thay đổi tự lưu theo hồ sơ. **Lưu** đặt mốc hoàn nguyên. **Hoàn nguyên** quay về mốc gần nhất trong lần mở bộ phím này. Trên cửa sổ chiếu, F2 áp dụng, Esc hoàn nguyên khi đang sửa. Có thể kéo tiêu đề bảng điều khiển để tránh che hình.

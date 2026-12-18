@@ -1,0 +1,119 @@
+# Bản đồ kỹ thuật BDuongStacks
+
+Mốc biên soạn v0.42.1. Tài liệu này mô tả cách các phần phối hợp. Xem [ARCHITECTURE](ARCHITECTURE.md) để tra lịch sử, [QUALITY](QUALITY.md) để chứng minh thay đổi, [RELEASE](RELEASE.md) để đóng gói.
+
+## Ai sở hữu việc gì
+
+~~~text
+App/MainWindow → kết nối và chọn thiết bị → Preferences / Layout / Options
+        ↓
+App/Session → Plan + PlayerMode → scrcpy.exe → video, âm thanh, ghi hình
+        │                           ├─ HWND gốc
+        │                           └─ HWND con trong PlayerWindow
+        └─ khi dùng bộ phím
+           Overlay + Surface → TouchEngine → ContactGate → TouchLink
+                ↑                                            ↓
+      Raw Input tương đối                     socket qua adb forward
+                ↑                                            ↓
+        LookClock / LookFrames                  scrcpy-server điều khiển
+~~~
+
+Sơ đồ chỉ quan hệ giữa các phần. Đầu vào thực đi từ Raw Input qua bộ gom chuyển động tới engine. Xem `App/Overlay.cs` để phân biệt luồng UI và luồng phụ.
+
+- **Core** sở hữu mô hình, xác thực, toán học, giao thức, chính sách, nhập/xuất và logic cập nhật độc lập WPF. Dùng kiểu dữ liệu kiểm thử được, tránh buộc test phải có cửa sổ hay điện thoại.
+- **App** sở hữu WPF, HWND, Win32, thiết bị, socket, tiến trình và vòng đời tác vụ. `MainWindow`, `Overlay`, `Surface` và `TouchEngine` có phần triển khai ở nhiều tệp. Tìm cả khai báo `partial` và nơi gọi.
+- **Tests** là chương trình chạy các kiểm tra và chế độ CLI. **Fixture** giả lập đầu ADB trong thư mục thử. **Integration** ghép nó với scrcpy và WPF thật. Không đặt bản ADB giả trong `.cache`, engine dùng thật hoặc gói phát hành.
+- **scripts** dựng ứng dụng, thử cài, tạo delta, ký và phát hành. `Directory.Build.props` xác định phiên bản và tên thư mục engine. `global.json` đặt SDK. `artifacts` chỉ là đầu ra cục bộ có thể dựng lại.
+
+## 1. Thiết bị, phiên và video
+
+**Kết nối.** Xem `App/ConnectPage.cs`, `ConnectionScan.cs`, `ConnectionPanel.cs`, `UsbInventory.cs` và `Core/Connection.cs`. Windows nhận MTP, ADB thấy serial, ADB ở trạng thái `device` và app đọc được Android là các bước riêng. Chọn đúng thiết bị trước mọi lệnh theo máy. Khi chưa cấp quyền, hướng dẫn xác nhận trên điện thoại. Không tự chấp nhận RSA, cài driver tùy tiện hoặc dừng ADB dùng chung. Xem [USB](USB.md).
+
+**Luồng.** `App/Android.cs` bao bọc công cụ đã ghim trong engine. `App/Session.cs` quản lý tiến trình và chuyển trạng thái. Đọc cả các nhánh lỗi trước khung đầu, kênh điều khiển bị ngắt, xoay máy, reconnect, dừng và hủy. Chỉ thu dọn tài nguyên do chính phiên tạo. Session mới không được nhận phím cũ hoặc bản ghi đo của session trước.
+
+| Chế độ | Điều kiện và hệ quả |
+|---|---|
+| Bộ phím | `Options.UseOverlay = Mapped && !Uhid`. Dùng kênh TouchLink riêng cho đa chạm. |
+| Gốc / UHID | scrcpy xử lý trực tiếp. UHID dành cho ứng dụng nhận thiết bị phần cứng. Không gửi thêm chạm cho cùng thao tác. |
+| Tích hợp | `PlayerMode.Pick` yêu cầu tùy chọn Integrated, có overlay, đã kết nối và không ghi. `PlayerWindow` gắn HWND video con. Nếu không gắn được, phải còn đường chạy cửa sổ gốc. |
+| Ghi MKV / đo chỉ đọc | Giữ đường xử lý riêng. Không dùng kết quả từ chế độ này như số đo chơi tích hợp cùng điều kiện. |
+
+**Chọn cấu hình.** `Core/Streaming.cs` phân biệt `Options` đã lưu và `Plan` chạy thật. `Options.Fps = 0` là Auto. `Options.Size = 0` là Auto, `-1` là gốc, nhưng `Plan.Size = 0` lại là gốc. `Mbps = 0` ở tùy chọn là tự chọn. Khi sửa giá trị, kiểm tra cả lúc nạp, thay trên UI, tạo tham số và ghi lịch sử.
+
+- `Plan.Pick` xét Hz máy, giới hạn màn hình PC nếu bật, RAM/API, nhiệt, preset, gợi ý và mức đã học. Giá trị FPS thủ công hợp lệ được áp dụng sau cùng. Auto nhắm tối đa 120. Các mức thủ công cao hơn chỉ là trần yêu cầu. Codec mặc định H.264, âm thanh cần API từ 30 và ứng dụng cho phép.
+- `VideoPreset.cs` định nghĩa giới hạn theo preset và bitrate. Video tích hợp hỗ trợ đệm 0/4/8/16 ms. `LowDelay` dùng 0. Khi tạm ép 0, giữ giá trị người dùng để trả lại khi rời preset.
+- Đọc `StreamHealth.cs`, `Stability.cs`, `SmartPlayback.cs`, `Plan.UnderLoad` và vòng lặp trong Session cùng nhau. Auto có thể giảm cạnh ảnh trước FPS trong chế độ game, ưu tiên bảo vệ khi nóng. Không đổi codec/decoder âm thầm để so hai cấu hình. Khởi động lại luồng có chi phí và có thể cắt giao tranh. Kiểm tra điều kiện hoãn, số lần hồi phục, trần thủ công và ghi hình.
+- `PlayHistory.cs`, `MousePolicy.cs`, `Tuning.cs` và `App/PlayJournal.cs` xử lý các quyết định khác nhau. Phân biệt đề xuất từ lịch sử, lựa chọn tạm trong phiên, cấu hình lưu và mức học sau nhiều lượt. Không học từ bài mô phỏng, dữ liệu quá cũ, thiếu điều kiện hoặc trộn game, thiết bị, màn hình, chế độ và đệm. Không đổi nhịp đã chọn ngay giữa một lượt khóa F1.
+
+## 2. Phím, chuột và đa chạm
+
+### Từ phím vật lý tới điểm Android
+
+1. `Overlay` kiểm tra cửa sổ foreground, trạng thái phiên và tiêu điểm bàn phím. `Surface` chuyển thao tác thành lệnh engine. Tách gõ chữ, sửa, chơi, điều khiển tự do và khóa chuột. Không cài hook phím toàn máy.
+2. `Core/RelativePackets.cs` giải mã RAWINPUT x64. Chỉ nhận chuyển động tương đối hợp lệ. Bỏ mẫu chỉ có nút và mẫu tuyệt đối. Sự kiện nút đã đi qua Surface. `SingleMouse` nhận thiết bị rê đầu tiên trong lượt khóa, đặt lại khi kết thúc. Kiểm tra tuổi bản tin và tràn bộ đếm bằng `MotionSource.Current` trên đường UI.
+3. `App/RawMousePump.cs`, `LookClock.cs`, `Core/MotionWorker.cs` và `LookFrames.cs` tách tần số chuột khỏi nhịp gửi. Cộng dồn delta đúng thứ tự, giữ góc và đảo chiều, xả phần đã nhận đúng biên nhấn/nhả. Không cộng lại gia tốc, DPI hoặc phần dư sau đổi khóa. Không chạy song song hai đường phát cùng delta.
+4. `TouchEngine` biến hướng, thao tác, vùng hợp lệ và trạng thái ngắm thành `Contact`. `ContactGate` kiểm tra vòng đời. Một chạm dùng ID riêng, DOWN 0, MOVE 2, UP 1. Không MOVE sau UP. Cho phép nhả nhóm đã nhận khi mất focus nhưng chặn tương tác mới.
+5. `TouchLink` trong `App/Android.cs` dùng scrcpy-server riêng với video/audio tắt, scid và chuyển tiếp loopback riêng. Điều khiển liên tục qua socket. Không gọi `adb shell input` cho từng phím. `Contact.Write` mã hóa gói chạm 32 byte big-endian. Các loại lệnh khác xem `ControlMessages.cs`.
+6. Mất focus, mở trình sửa, đổi phiên, xoay hoặc mất kênh phải hủy tác vụ đang chờ, nhả điểm, dừng khóa con trỏ và xóa mẫu cũ. Khi đường truyền đã đứt chỉ có thể bảo đảm dọn trạng thái cục bộ. Không tự bắn lại DOWN sau khi kết nối lại.
+
+### Các điều kiện không được phá
+
+| Tình huống | Điều kiện cần giữ | Nơi kiểm tra |
+|---|---|---|
+| W + D, đổi D sang A | Một hướng chéo trên cùng tiếp điểm cần. Tôn trọng LastDirection, đi bộ và chuyển hướng. | `Mapping.cs`, `Transitions.cs`, `FpsControls.cs` |
+| W + D + bắn + ngắm + rê | Với bản FPS có hai điểm riêng, tổng cộng bốn điểm là cần, bắn, ngắm, lia. Nhả một nút vẫn còn cần, nút kia và lia. | `ShooterProfile.cs`, `Fire.cs`, `SharedFire.cs`, `Tests/CombatMatrix.cs` |
+| Rê chạm mép | Nhấc rồi neo lại chỉ ngón lia, giữ quãng đường và phần lẻ, không quét qua cần hoặc nút tĩnh. | `LookArea.cs`, `Mapping.cs`, `Tests/LookAreaChecks.cs` |
+| Bấm giữ tạm và F1 | Phân biệt khóa để bắn với F1 chủ động. Kiểm tra Ctrl, Alt+Tab, nhả hai nút theo cả hai thứ tự và thao tác khi chưa khóa. | `App/Surface.cs`, `App/Overlay.cs`, `Tests/FireChecks.cs` |
+| Một phím nhiều điểm | Ghép các Tap tương thích, cùng lớp, khác vị trí. Phân biệt chạm đồng thời với chuỗi có chờ. Bản đồ tối đa 64 nút, một nhóm tối đa 10, tổng sức chứa runtime 10 ngón kể cả cần và camera. | `MultiTouch.cs`, `Layers.cs`, `PointTimers.cs` |
+| Nhiều thao tác cùng tọa độ | Giữ cơ chế chia sẻ tiếp điểm của SharedFire khi phù hợp. Nhả chủ cuối mới thực sự nhấc. Không suy từ bốn điểm mẫu rằng mọi map đều cần bốn ID. | `SharedFire.cs`, `FireChecks.cs` trong Tests |
+
+**Độ nhạy.** Lưu X/Y chuẩn hóa 0..1 cho tọa độ. `FrameArea.Fit` tính vùng ảnh theo pixel sau khi trừ viền. Tách DPI chuột, DPI Windows, tỷ lệ texture, kích thước nội dung WPF và lưới chạm Android. Khi bật MatchAspect, hệ số ngang quy đổi từ khung 16:9. `CombatGain` lấy cùng thời điểm trộn ADS cho hai trục. Bỏ trống hệ số Y của trạng thái nào thì kế thừa hệ số X của trạng thái đó. Lúc đã vào ngắm hoàn toàn, hệ số bắn khi ngắm nhân với hệ số ADS. Không ghi đè độ nhạy trục Y cơ sở. Xem `Calibration.cs` và `CompetitiveDialog.xaml.cs`.
+
+**Nhịp và hàng đợi.** `FpsControls.ResolveHz` có Auto, 60, 90, 120, 144, 240. Competitive Auto bắt đầu ở 120 Hz. `TouchLink` dùng hàng đợi hữu hạn 256, báo nghẽn ở 240 để chừa chỗ nhả. `MovePressure` chỉ giảm phần giữa các MOVE cũ cùng ID khi đủ điều kiện. Không gộp qua DOWN/UP, qua hai ngón hay làm mất đảo hướng. Theo dõi p95/p99 và khung trễ trước khi đổi ngưỡng. Không dùng log chi tiết từng phím trên đường nóng.
+
+## 3. Hồ sơ, bộ phím, CFG và macro
+
+- `Core/Profiles.cs` lưu Preferences theo thiết bị, dùng 20 ký tự hex đầu SHA-256 làm tên. Không đưa tên đã băm vào báo cáo nếu không cần. Khi lưu phải xác thực, ghi tạm và thay tệp. Giữ cơ chế `.previous` và lưu bản hỏng `.bak`. Không xóa hồ sơ để chữa lỗi đọc.
+- Thêm thuộc tính bằng mặc định tương thích. Kiểm tra cả đọc JSON thiếu trường mới, giá trị sai, cấu hình cũ, đổi máy, sao chép, lưu rồi đọc lại. Đừng đổi thứ tự enum đang ghi dạng số. Tách cấu hình người dùng khỏi giá trị chỉ có trong phiên.
+- `Layout` và `Binding` là dữ liệu gốc. `PlaybackIndex.cs` chuẩn bị tra cứu cho lượt chơi. Không đột biến map đang chạy hoặc giữ vùng camera cũ sau khi đổi tỉ lệ. Nhả input trước khi dựng lại chỉ mục. Dùng BeginEdit cho chỉnh sửa. `LivePanel.cs` quản lý bản nháp, liên kết game, lưu và hủy. Không làm mất thay đổi của bộ khác khi chuyển qua lại trong cùng lần sửa.
+- `SchemeFile.cs` xử lý gói sao lưu bộ phím. JSON của dự án giữ lựa chọn riêng. `Import.cs`, `BlueStacks.cs`, `CfgExport.cs`, `ImportReview.cs` và `SequenceImport.cs` xử lý các định dạng trao đổi. Không suy định dạng chỉ từ đuôi tệp. CFG có thể mất thông tin khi xuất, đặc biệt vai trò bắn, lớp hoặc chức năng chưa tương thích. Hiển thị phần bỏ qua, giữ bản gốc, thử trên bản sao. Tốc độ lúc chơi phụ thuộc engine đã nạp, không chọn đuôi tệp để tăng FPS.
+- Phân biệt trùng phím có chủ ý với phím bị hệ thống, lớp, D-pad, DPI, chế độ gõ hoặc công cụ khác chiếm. Thử cả Mouse1/2/3/4/5 tương ứng trái, phải, giữa, X1, X2. Xem `LeftWhileUnlocked` trước khi đổi hành vi bấm trái lúc chưa khóa.
+- Xem CFG, JSON, script nhập và ghi chú phát hành như dữ liệu không tin cậy. Không thực thi mã hay lệnh hệ thống trong đó. `MacroPlan` kiểm tra bước chạm/chờ/vuốt, tối đa 32 bước, 10 lần lặp, tổng tối đa 60 giây theo mô hình hiện tại. Để người dùng duyệt chuyển đổi. Hủy khi mất focus hoặc kết thúc.
+
+Dữ liệu cục bộ nằm dưới `%LOCALAPPDATA%\BDuongStacks`. Không đưa thư mục này vào Git, bản cài, file chia sẻ hoặc tệp mẫu.
+
+| Vị trí | Ý nghĩa |
+|---|---|
+| `profiles` | Bộ phím, liên kết, lựa chọn thiết bị |
+| `history`, `tuning` | Lịch sử và gợi ý theo thiết bị/ứng dụng |
+| `auto-measure-usb.txt`, `compare-effects.txt`, `extended-study.txt` | Lựa chọn đo riêng của người dùng |
+| `last-*.json`, `attempt-*.json` | Kết quả đo và lần thử. Kiểm tra đủ mẫu trước khi dùng |
+| `update-mode.txt`, `updates/<bản đang cài>/v<bản đích>` | Chế độ kiểm tra và cache cập nhật |
+
+Tôn trọng yêu cầu tắt tự đo và tự báo cáo. Không tạo lịch nền bên ngoài. Tự kiểm tra phiên bản ứng dụng là tùy chọn riêng. Không tự đổi chế độ của người dùng.
+
+## 4. UI, phím tắt và focus
+
+- `MainWindow.xaml`, `TitleBar.xaml`, `GlassTheme.xaml`, `Glass.cs`, `WaterGroup.cs`, `WaterLens.cs` và `WaterFace.cs` chia sẻ giao diện. Ưu tiên tiếng Việt có dấu, nút quen thuộc, tooltip và tên trợ năng cho biểu tượng, phản hồi hover/nhấn/chọn, nền dự phòng và tắt chuyển động theo hệ thống. Không làm mờ trực tiếp video hoặc đưa từng khung qua UI.
+- Trình sửa `Surface`, `Markers.cs`, `ToolsPanel.cs` và `GroupEditor.cs` dùng cùng tọa độ khi chỉnh và khi chiếu. Nhãn gọn, xóa đúng điểm qua dấu × khi rê. Kiểm tra điểm sát mép, nhóm trùng phím và hoàn tác.
+- `Overlay.PlaceTools` giữ một `PlaybackToolbar`. Khi tích hợp, nó thuộc `PlayerWindow.ToolSlot`. Khi F11 hoặc cửa sổ gốc, nó nằm ở mép trên overlay. Gỡ khỏi cây cũ trước khi gắn cây mới, không tạo lại handler mỗi lần. `WindowChrome.IsHitTestVisibleInChrome` cho nút nhận click, phần trống vẫn kéo cửa sổ được. `FitCaption` và `FitDetails` thu gọn khi thiếu chỗ. Không phủ vùng bấm lên nút hệ thống.
+- Trái sang phải gồm sửa bộ phím, gõ chữ, nhãn, đổi bộ, bảng đo, toàn màn hình, ẩn số đo, thu thanh. Chuột phải ở nút bảng đo mở bài tập. Nút nhãn, ẩn số đo, thu thanh và ẩn HUD là bốn trạng thái khác nhau. Kiểm tra nút mở lại sau khi thu. Chế độ FPS có thể bật MinimalHud. Khi không thấy thanh hãy mở khóa chuột, rời trình sửa rồi thử Ctrl+Shift+H.
+- `Overlay.Follow` chỉ được thử lấy lại tiêu điểm từ cửa sổ video của phiên. `HasInputFocus` yêu cầu cửa sổ điều khiển đang hoạt động, Surface có tiêu điểm bàn phím, HWND ở foreground và phiên chưa kết thúc. Không bỏ bất kỳ điều kiện nào để chữa lỗi test. Không giành focus khi người dùng đã Alt+Tab.
+
+| Lệnh khi dùng bộ phím | Thao tác |
+|---|---|
+| F1, F11 | Khóa lia, chuyển toàn màn hình |
+| Ctrl+Shift+A / T / H / Q | Mở trình sửa / đổi chế độ gõ / bật tắt HUD / đổi bộ |
+| F2 / F3 / F4 | Phím tắt tương ứng sửa / HUD / gõ khi map không chiếm hoặc thay phím chuyển |
+| Ctrl+Shift+P / G / L | Chi tiết điểm và độ trễ / bài tập / đo đổi màu |
+| Esc | Hủy tác vụ hiện hành tùy trạng thái. Thử riêng khi gõ, sửa và đo |
+
+## 5. Hai đường nâng cấp cần giữ độc lập
+
+**Trong ứng dụng.** `UpdateSchedule.cs` và `Core/UpdatePolicy.cs` có Auto, Notify, Manual. Auto chỉ tải trước bản vá phù hợp khi rảnh. Không tự cài. `UpdateWindow.cs` cho người dùng chọn. Tránh kiểm tra nền khi đang chiếu, đo, đóng hoặc cập nhật. `Core/Updates.cs` xét bản ổn định mới hơn bằng phiên bản số. `UpdateBundle.cs` xác thực manifest, chọn bản vá khớp bản cài hoặc ZIP đầy đủ. `UpdateFiles.MatchesBase` kiểm tra phần nền, giữ đường sửa bằng gói đầy đủ.
+
+**Chuyển giao.** `App/UpdateWorker.cs` chạy bản sao runtime trong `.bd-update-<id>` ở thư mục ứng dụng. Kiểm tra tiến trình cha, khóa thư mục, đợi ứng dụng cũ thoát, xác thực lại. `Core/UpdateFiles.cs` kiểm soát đường dẫn và reparse point, chuẩn bị tệp, kiểm tra hash và quyền ghi, sao lưu trước thay đổi, thay EXE sau. Giữ tệp ngoài danh mục. Chỉ gỡ tệp đã nghỉ khi khớp hash cũ. Xác nhận khởi động bằng probe và cửa sổ WPF. Lỗi thì thử khôi phục, giữ bản sao nếu không khôi phục đủ. Không tự xóa thư mục khôi phục.
+
+**Setup Windows.** `scripts/installer.iss` và `scripts/upgrade.iss` dùng Inno Setup theo người dùng, mặc định `%LOCALAPPDATA%\Programs\BDuongStacks`. Giữ AppId khi nâng cấp. Xem `compile-installer.ps1` và `test-installer.ps1`. Lỗi 5 khi thay DLL USB có thể do tệp đang được dùng hoặc thiếu quyền. Kiểm tra engine có thư mục theo phiên bản và hash, giữ tệp trùng đang khóa. Không chọn bỏ qua DLL, xóa engine cũ bừa bãi hoặc dừng ADB của công cụ khác.
+
+**Khi nâng scrcpy.** Đối chiếu `scripts/setup.ps1`, `Directory.Build.props`, `App/BDuongStacks.csproj`, `App/Android.cs`, `Core/Streaming.cs` và Fixture. Tìm toàn repo theo phiên bản và hash cũ. Cập nhật giấy phép, `THIRD-PARTY.md`, tên engine, server, handshake, SCID, cờ CLI, control packet, log FPS/texture/decoder. Chạy lại hai chế độ, nâng cấp khi DLL cũ đang dùng và kiểm tra Android thật. Không đổi riêng số phiên bản hoặc tắt so khớp hash để vượt lỗi.

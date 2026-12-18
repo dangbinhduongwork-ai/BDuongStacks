@@ -10,7 +10,7 @@
 
 ## Thiết lập nhanh và bài tập sáu bước
 
-Trong **Hình và tiếng**, chọn **Tối ưu FPS + chuột phải**. Ứng dụng tạo hoặc chọn lại một bản FPS riêng, bật điều khiển đa chạm, lịch sử và Auto FPS. FPS, cạnh dài và bitrate về Auto, đệm về 0 ms. Cấu hình giữ nguyên DPI, độ nhạy, codec, lựa chọn giải mã và trần thiết bị đã học. Các liên kết game cũ vẫn dùng bộ đã gắn. Để dùng bản FPS cho riêng game, vào F2 khi đang chiếu, chọn bộ FPS rồi bấm **Gắn với ứng dụng** và **Lưu**.
+Trong **Hình và tiếng**, chọn **Tối ưu FPS + hai nút chuột** để áp dụng nhanh. Nếu cần xem trước, chọn **FPS Competitive**. Trong hộp thoại, chọn vai trò chuột, chỉnh DPI và hệ số theo trạng thái rồi bấm **Thử giữ phím** và **Thử đường lia** trên bản nháp. Đây là mô phỏng cục bộ. Để trống hệ số Y để dùng hệ số X của cùng trạng thái. Chọn **Lưu bản FPS** khi ưng ý. Ứng dụng tạo hoặc chọn lại một bản FPS riêng, bật điều khiển đa chạm và lịch sử. Khi áp dụng nhanh, trần FPS, cạnh dài và bitrate về Auto, đệm về 0 ms. Trong FPS Competitive có thể khóa trần FPS. Cấu hình giữ nguyên DPI, độ nhạy, codec, lựa chọn giải mã và trần thiết bị đã học. Các liên kết game cũ vẫn dùng bộ đã gắn. Để dùng bản FPS cho riêng game, vào F2 khi đang chiếu, chọn bộ FPS rồi bấm **Gắn với ứng dụng** và **Lưu**.
 
 Nếu CFG có vị trí bắn liên kết Pan và một điểm chạm phải riêng, bản FPS giữ điểm chuột phải cũ ở trạng thái tắt để có thể gán lại. Cử chỉ riêng hoặc nhóm xung đột cần xử lý trong trình sửa. Bấm **Gán lại** trước khi dùng con lăn để đổi phím của một điểm có sẵn.
 

@@ -1,0 +1,110 @@
+# Dựng, sửa lỗi và đo hiệu năng
+
+Chạy từ thư mục chứa `BDuongStacks.slnx`. Các ví dụ dùng PowerShell 7 trên Windows x64. Kiểm tra mã thoát của lệnh native. `$ErrorActionPreference = 'Stop'` một mình không đảm bảo dừng khi `dotnet`, `git` hoặc một tiến trình `pwsh` con trả lỗi.
+
+## 1. Máy mới và vòng kiểm tra nhanh
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+git status -sb
+dotnet --list-sdks
+dotnet --version
+pwsh -File scripts/setup.ps1
+if ($LASTEXITCODE) { throw 'Setup failed' }
+dotnet build BDuongStacks.slnx -c Release --warnaserror
+if ($LASTEXITCODE) { throw 'Build failed' }
+dotnet run --project Tests -c Release --no-build
+if ($LASTEXITCODE) { throw 'Tests failed' }
+$app = Join-Path $PWD 'artifacts/bin/BDuongStacks/release/BDuongStacks.exe'
+& ./scripts/smoke.ps1 -AppPath $app
+~~~
+
+- SDK 10.0.100 với `latestFeature` theo [global.json](../global.json). Cần .NET Desktop x64 cho EXE phụ thuộc runtime. Dùng `dotnet --list-runtimes` để chẩn đoán. Setup xác minh SHA-256 scrcpy, giải nén vào `.cache`. Lần đầu cần mạng, kể cả restore các gói Windows SDK. Đừng dùng nhầm scrcpy/ADB ngẫu nhiên từ PATH.
+- Muốn xem thủ công chạy `dotnet run --project App -c Release --no-build`. Ứng dụng thật có thể đọc hồ sơ người dùng. Dùng smoke hoặc fixture trước nếu chỉ cần nghiệm thu UI. Đóng bản thử trước khi dựng lại.
+- `Tests` là chương trình console. Lệnh `dotnet test` riêng lẻ không chứng minh các assertion đã chạy. Đọc số kiểm tra thực tế trong dòng PASS. Không khóa số lượng theo phiên bản cũ.
+- Ảnh và báo cáo smoke nằm ở `artifacts/smoke-<guid>` của lần vừa chạy. Đọc `error.log` nếu có. Chọn đúng thư mục mới, không dùng ảnh cũ để chứng minh UI mới. Xem `player.png`, `player-medium.png`, `player-small.png`, `playback.png`, `competitive.png`, `lab.png` và các trang liên quan.
+
+## 2. Trước khi đẩy hoặc phát hành
+
+~~~powershell
+pwsh -File scripts/check.ps1
+if ($LASTEXITCODE) { throw 'Check failed' }
+git diff --check
+git diff --cached --check
+git status -sb
+~~~
+
+`check.ps1` gọi build, Tests, smoke, integration. `package.ps1` đã gọi setup và check, sau đó còn thử bản publish và installer. Không chạy đồng thời hai bộ integration hoặc nhiều lần package trong cùng checkout. Chúng dùng cửa sổ, tiêu điểm và đường dẫn kết quả chung. Bản chỉ sửa tài liệu vẫn phải kiểm tra khi đẩy vì trình đóng gói sao chép cả `docs`, README và AGENTS.
+
+**Thử tích hợp.** `scripts/integration.ps1` tạo `artifacts/harness-<guid>`, thay ADB bằng Fixture trong bản sao thử có dấu `fixture-only`. Hai ca mặc định 0 và 1. Để desktop tương tác đang mở khóa. Chỉ đưa cửa sổ mô phỏng thuộc harness đang chạy lên trước, tránh gõ hoặc chuyển app khi nó thử focus. Không tác động tới phiên đang dùng của chủ máy. Chạy lại một ca để chẩn đoán bằng `& ./scripts/integration.ps1 -Cases 1` hoặc `-Cases 0`. Xem `Integration/Program.cs` và `bridge.log` trong engine của harness lỗi. Khi đã đổi mã, chạy lại toàn bộ đường kiểm tra liên quan. Không bỏ ca lỗi để đóng gói.
+
+| Phần sửa | Tệp thử nên mở | Dấu hiệu cần thấy |
+|---|---|---|
+| Kết nối | `ConnectionChecks.cs`, Integration | Không máy, nhiều máy, unauthorized, offline, rút/cắm và không phát lại thao tác |
+| Chạm, F1, bắn và ngắm | `FireChecks.cs`, `CombatMatrix.cs`, `FocusChecks.cs`, `TransitionChecks.cs` | Đúng số ngón, cả hai thứ tự nhả, đổi cửa sổ, không kẹt |
+| X/Y, polling, chia bước | `PacketChecks.cs`, `LookAreaChecks.cs`, `FireChecks.cs` | Không nhảy cần, giữ hướng và quãng, tách chuột, bỏ gói cũ |
+| FPS và Auto | `FpsVideoChecks.cs`, `AutoPlaybackChecks.cs`, `AdviceChecks.cs`, `Program.cs` | Không hồi quy cấu hình thủ công, không so nhầm trường hợp, thiếu dữ liệu phải an toàn |
+| Header, bộ phím, kính | `App/GlassSmoke.cs`, `App/TitleBarSmoke.cs`, Integration | Xem ảnh và kiểm tra vùng click thật, F11, thu/mở, ẩn/hiện, lưu/hủy |
+| Updater | `Updates.cs`, `BundleChecks.cs`, `UpgradeReplay.cs` | Từ chối tệp sai, ngắt tải và tải tiếp, giữ dữ liệu cục bộ, thử khôi phục |
+| Installer, engine | `scripts/test-installer.ps1`, [RELEASE](RELEASE.md) | DLL bị khóa, lỗi 5, rollback, sửa tệp, gỡ và chạy smoke |
+
+Tệp kiểm tra C# trong bảng mặc định ở `Tests/`. Khi thêm lớp test, gọi nó từ chương trình chạy test hoặc lệnh chuyên biệt. Xác nhận có thể làm bài thử thất bại với lỗi cũ, rồi thấy đạt sau khi sửa.
+
+## 3. Các bài thử theo yêu cầu
+
+**Nhập bộ phím.** Dùng bản sao CFG do người dùng cho phép. Không commit tệp này. Ví dụ dưới dùng biến cục bộ `$cfg` trỏ tới bản sao đặt trong thư mục bỏ qua của Git. Chỉ chạy khi có tệp.
+
+~~~powershell
+$cfg = Join-Path $PWD 'artifacts/private/gialap.cfg'
+if (!(Test-Path -LiteralPath $cfg)) { throw 'Cần bản sao CFG được phép dùng' }
+dotnet run --project Tests -c Release --no-build -- --cfg $cfg
+if ($LASTEXITCODE) { throw 'CFG failed' }
+dotnet run --project Tests -c Release --no-build -- --lookup $cfg
+if ($LASTEXITCODE) { throw 'Lookup failed' }
+~~~
+
+`--cfg` kiểm tra chuyển đổi, đếm phần bỏ qua và thực hiện các ca phù hợp với nội dung. `--lookup` đo tra cứu trong bộ nhớ, không đo chạm qua USB. Nếu thiếu CFG, ghi rõ không chạy được ca riêng. Vẫn chạy dữ liệu tổng hợp có sẵn.
+
+**Hồi quy chơi FPS.** Đầu tiên dùng **Hình và tiếng → FPS Competitive → Thử giữ phím / Thử đường lia**. Mô phỏng ở PC không phát thao tác Android. Sau đó dùng ứng dụng vẽ đa chạm hoặc phòng tập được phép trên máy thật. Bài Ctrl+Shift+G trong phiên chơi nhận thao tác thật.
+
+1. Ghi preset, vai trò chuột, DPI, polling, nhịp lia, hệ số từng trục, vùng lia, trạng thái F1 và tỷ lệ màn hình. Thử khi thả chuột tự do, khi khóa bằng F1 và khi chỉ khóa tạm lúc giữ bắn.
+2. Giữ W+D, giữ phải, thêm trái rồi lia chậm và nhanh tới biên. Dùng bản đồ có điểm bắn và ngắm riêng. Xem Ctrl+Shift+P và quan sát Android. Kỳ vọng một ngón cần, một bắn, một ngắm, một lia.
+3. Vẫn giữ W, đổi D sang A, lia ngược, nhảy nếu có phím riêng. Nhả phải trước, sau đó nhả trái. Lặp với thứ tự nhấn/nhả ngược. Thử cả bản đồ đảo vai trò chuột. Không được ngắt ngón còn lại.
+4. Mở gõ chữ, sửa phím, Alt+Tab, F11, xoay, rút cáp và kết nối lại trong từng lượt riêng. Xác minh không còn giữ ngón, không bắn lại và chuột PC thoát giới hạn. Thử thêm chuột thứ hai, cả X1/X2, một phím ba điểm và trường hợp không đủ chỗ cho cả nhóm.
+5. Với X/Y, dùng cùng DPI và quãng rê. Thử ngang, dọc, chéo, vòng tròn, đảo hướng. Kiểm tra 16:9, màn hình dài và dọc, Windows DPI khác nhau, MatchAspect bật/tắt, ADS có và không có hệ số Y riêng. So điểm cuối và số lần đặt lại/giới hạn. Không mặc định vòng tròn phải tròn nếu cố ý đặt X khác Y.
+
+**Giao diện.** Kiểm tra trình sửa độc lập và trực tiếp. Với header thử 1040, 810, 670, 530, 450, 356 đơn vị WPF và hai phía ngưỡng co giãn. Rê và bấm từng nút, click phải nút đo, kéo vùng trống, thu/mở, nút hệ thống, bật/tắt HUD, thoát khóa, F11 hai chiều, thu nhỏ/phục hồi. Xem có mất vùng bấm, cắt chữ hoặc nhân đôi handler không.
+
+## 4. Đo trước khi tối ưu
+
+Đọc [FPS](FPS.md), [ma trận Android](DEVICE-TEST.md) và [luồng kỹ thuật](ENGINEERING.md). Không bật tự đo USB hay khôi phục tự báo cáo chỉ để tiện test. Chỉ thử trên thiết bị đã chọn, cấp quyền và được phép dùng. Khi cần kiểm tra trạng thái, `adb devices -l` là lệnh liệt kê. Với lệnh tác động vào một máy, dùng ADB đã ghim cùng `-s $serial`. Không đăng serial, địa chỉ, video, CFG, CSV gốc hoặc ảnh màn hình riêng.
+
+| Đại lượng | Diễn giải đúng |
+|---|---|
+| Trần FPS, Hz màn hình, polling và nhịp lia | Bốn thiết lập khác nhau. 120 FPS tương ứng khoảng 8,33 ms mỗi khung lý tưởng. Đây không phải độ trễ đầu cuối. |
+| FPS hiển thị, p10, khung bỏ | Đọc mẫu từ scrcpy. Cảnh tĩnh có thể gần 0. Hãy đo cảnh chuyển động. p10 thấp cho thấy các khoảng chậm mà trung bình che mất. |
+| Nhịp cửa sổ / HWUI | `WindowPulse` lấy mốc thời gian cửa sổ, HWUI chỉ có ý nghĩa khi ứng dụng cung cấp dữ liệu phù hợp. Không coi là FPS nội bộ mọi game hoặc thời điểm pixel vật lý sáng. |
+| Raw → ghi, hàng đợi, ghi socket | Từng đoạn trên PC, xem p50/p95/p99 và số mẫu, đặc biệt trong giao tranh. Không cộng các percentile thành tổng. |
+| ADB RTT | Khứ hồi đầu dò riêng. Đừng chia đôi để tuyên bố độ trễ một chiều. |
+| Ctrl+Shift+L | Từ gửi chạm đến phát hiện đổi màu hiển thị. Dùng điểm tĩnh đổi màu rõ, loại nhiễu hoạt ảnh. Đo từ nút vật lý cần camera độc lập. |
+
+**So A/B.** Cố định thiết bị, game, cảnh, nhiệt ban đầu, nguồn điện, USB hoặc Wi-Fi, chế độ cửa sổ, chiều ảnh thực, codec, bitrate, âm thanh, GPU/CPU, đệm, tần số và cấu hình input. So bản chuẩn và bản sửa. Mỗi lượt đổi một biến, lặp đảo thứ tự, loại lượt mất focus hoặc thay cảnh có ghi lý do. Ghi riêng thời gian mở lại video. Đo 15 giây để sàng lọc. Dùng bốn lượt tắt/bật/bật/tắt nếu đang so chuyển động kính. Chạy 15/30/60 phút khi đánh giá nhiệt và độ bền. Xuất CSV trước phiên kế tiếp.
+
+**Chọn chỗ sửa.** Mất ngón thì kiểm tra focus, lớp, nhóm và ID trước. Lia giật thì so delta, đặt lại neo, bộ lọc, tuổi hàng đợi và p99. FPS thấp thì đối chiếu tải, nhiệt, decoder, tốc độ khung đến và khung bỏ. Đối chứng bằng H.264, cạnh dài 1280, 60 FPS và thử giải mã phần mềm riêng khi cần. Nếu chỉ có p95 Raw → ghi tốt hơn, chỉ được kết luận đoạn đó tốt hơn. Không chấp nhận cải thiện FPS đổi lấy phím bị kẹt hoặc cạnh nhấn/nhả bị mất.
+
+~~~text
+Bản A/B và commit … | máy thật hay mô phỏng … | số lượt … | thời lượng mỗi lượt …
+Model, Android, game/cảnh, nhiệt đầu/cuối, nguồn, kết nối … | CPU/GPU, màn PC …
+Chế độ chiếu, codec, decoder, texture, bitrate, trần, đệm … | DPI, polling, nhịp lia …
+FPS TB/p10, khung bỏ, khoảng khung … | Raw → ghi p95/p99 (n) … | ADB RTT p95 (n) …
+Đổi màu p50/p95 (n) … | camera nếu có … | kẹt/mất ngón, lần reset, lần hạ tải …
+Biến đã đổi … | kết luận trong phạm vi … | còn thiếu … | giữ thay đổi hay hoàn tác …
+~~~
+
+## 5. Khi bài thử thất bại
+
+- **EXE im lặng nhưng chạy DLL được.** Kiểm tra `dotnet --list-runtimes` và `artifacts/bin/BDuongStacks/release/hostfxr.dll`. Nếu tệp này lẫn vào đầu ra phụ thuộc runtime, đóng đúng bản thử, xác minh đường dẫn rồi chuyển thư mục build đó sang thư mục sao lưu mới trong artifacts và dựng lại. Bản publish tự chứa runtime có hostfxr.dll là bình thường.
+- **Smoke timeout.** Xem đúng `error.log`, ảnh cuối, mã thoát và desktop tương tác. `scripts/smoke.ps1` ẩn hộp thoại lỗi .NET và giới hạn 40 giây cho chính tiến trình thử. Không dừng mọi BDuongStacks.exe hoặc adb.exe trên máy.
+- **Synthetic player could not obtain input focus.** Phân biệt mất foreground, Surface chưa nhận phím và lỗi logic sau khi đóng panel. Đóng cửa sổ thử thừa, đưa đúng harness đang chạy lên trước, chạy lại ca lỗi. Nếu tái hiện khi ở foreground, xem `Overlay.Follow`, `LivePanel.ClosePanel` và `HasInputFocus` trước khi sửa. Không gửi input vào nền.
+- **Assertion Linked press hoặc Auto interrupted current F1.** Lưu tên ca, dòng lỗi, thứ tự hành động, nhịp và trạng thái focus. So trước/sau khi chuyển cửa sổ. Không coi một lượt chạy lại đạt là bằng chứng đã sửa nguyên nhân.
+- **Lỗi hash, chữ ký, update, GitHub.** Dừng ở đúng bước và làm theo [quy trình khôi phục](RELEASE.md). Không dùng bản cũ trong `current-package.txt` như kết quả của lần chạy thất bại.
