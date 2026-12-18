@@ -7,7 +7,7 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
-    static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks");
+    static readonly string DataDirectory = ProductBuild.DataRoot;
     static string MeasurePreference => Path.Combine(DataDirectory, "auto-measure-usb.txt");
     static string ComparePreference => Path.Combine(DataDirectory, "compare-effects.txt");
     readonly HashSet<string> measured = [];

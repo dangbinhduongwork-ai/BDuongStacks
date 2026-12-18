@@ -10,8 +10,7 @@ internal static class UpdateWorker
     const string Exe = "BDuongStacks.exe";
     internal static readonly Version Current = typeof(App).Assembly.GetName().Version!;
     internal static string Cache(ReleaseInfo target) => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "BDuongStacks", "updates", Current.ToString(3), target.Tag);
+        ProductBuild.DataRoot, "updates", Current.ToString(3), target.Tag);
 
     static Process Start(string root, params string[] args)
     {

@@ -3,6 +3,9 @@ param([switch]$Publish)
 $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    if (([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.ProductChannel -cne 'Community') {
+        throw 'Do not publish previews to the Community update feed.'
+    }
     $repo='dangbinhduongwork-ai/BDuongStacks'
     if ((git remote get-url origin) -ne "https://github.com/$repo.git") { throw 'Unexpected remote' }
     $version=([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version

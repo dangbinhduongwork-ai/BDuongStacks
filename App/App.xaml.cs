@@ -11,6 +11,11 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (!ProductBuild.CanUpdate && e.Args.FirstOrDefault() is "--apply-update" or "--confirm-update" or "--after-update")
+        {
+            Shutdown(1);
+            return;
+        }
         if (e.Args.FirstOrDefault() == "--apply-update") { Shutdown(UpdateWorker.Run(e.Args)); return; }
         bool probe = e.Args is ["--update-probe"];
         bool smoke = e.Args is ["--smoke", _] or ["--smoke", _, "--cfg", _];

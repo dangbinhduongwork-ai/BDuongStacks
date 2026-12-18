@@ -80,6 +80,14 @@ public partial class MainWindow
         Check(test.IsCancellationRequested, "Cannot cancel from caption");
         updating = null;
         SetUpdateAction();
+        if (!ProductBuild.CanUpdate)
+        {
+            Nav.SelectedIndex = 0;
+            UpdateButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(Nav.SelectedIndex == 4 && !updateTimer.IsEnabled && updating == null &&
+                  UpdatePreference.Visibility == Visibility.Collapsed && BuildLabel.Text.Contains(Title) &&
+                  ProductBuild.Folder != "BDuongStacks", "Preview must stay off Community feed");
+        }
         Width = originalWidth;
         Nav.SelectedIndex = originalPage;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

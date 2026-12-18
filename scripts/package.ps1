@@ -3,6 +3,9 @@ param([string]$Iscc="$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe")
 $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    if (([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.ProductChannel -cne 'Community') {
+        throw 'Community packaging is disabled for preview builds. Use the isolated preview build instead.'
+    }
     if (!(Test-Path $Iscc)) {throw "Supply -Iscc with Inno Setup 6 compiler path"}
     $version=([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
     $base="BDuongStacks-$version-win-x64"

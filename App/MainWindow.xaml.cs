@@ -14,7 +14,7 @@ public partial class MainWindow : Window
     static readonly int[] Buffers = [0, 4, 8, 16], Caps = [0, 30, 45, 60, 90, 120, 144, 165, 240], Sizes = [0, 960, 1280, 1600, 1920, 2560, 3840, -1],
        Bitrates = [0, 3, 5, 8, 10, 15, 18, 20, 25, 30, 35, 40, 50, 60, 80, 100, 120, 150];
     static readonly string[] Codecs = ["h264", "h265", "av1"];
-    readonly Profiles store = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "profiles"));
+    readonly Profiles store = new(Path.Combine(ProductBuild.DataRoot, "profiles"));
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(4) };
     readonly bool smoke;
     readonly CancellationTokenSource life = new();
@@ -32,6 +32,13 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
+        Title = ProductBuild.Title;
+        BuildLabel.Text = $"{Title}  ·  Windows x64";
+        if (!ProductBuild.CanUpdate)
+        {
+            UpdatePreference.Visibility = Visibility.Collapsed;
+            UpdateDetail.Text = $"Bản thử nghiệm lưu dữ liệu riêng. Cập nhật tự động đang tắt. Bản cộng đồng {ProductBuild.CommunityTag} vẫn có trên GitHub.";
+        }
         saveTimer.Tick += (_, _) => Save();
         SetUpdateAction();
         Loaded += (_, _) => StartUpdates();

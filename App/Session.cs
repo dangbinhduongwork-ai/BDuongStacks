@@ -198,7 +198,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         string? path = null;
         if (o.Record)
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "BDuongStacks");
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), ProductBuild.Folder);
             Directory.CreateDirectory(folder);
             path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".mkv");
         }
