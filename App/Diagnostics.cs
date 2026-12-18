@@ -70,15 +70,23 @@ internal static class Diagnostics
         finally { if (!list.HasExited) await Android.Stop(list); }
     }
 
-    public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token)
+    public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token,
+        VideoTrial? trial = null, Action<WindowCadence?>? cadence = null)
     {
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
         var plan = Plan.Pick(phone, o.ForTransport(device));
-        var args = plan.Arguments(device.Serial, o, null).Where(a => !a.StartsWith("--window-title="));
+        var args = plan.Arguments(device.Serial, o, null).Where(a => !a.StartsWith("--window-title=")).ToList();
+        if (trial != null)
+        {
+            if (trial.Buffer is not (0 or 4 or 8 or 16) || trial.Codec != plan.Codec || trial.Hardware != plan.Hardware)
+                throw new ArgumentException(nameof(trial));
+            args.Add("--render-driver=direct3d11");
+            args.Add($"--video-buffer={trial.Buffer}");
+        }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(40));
         using var video = Android.Start("scrcpy", [..args, "--no-control", "--no-power-on", "--time-limit=15",
-            "--window-title=BDuongStacks · Đo FPS trong 15 giây"]);
+            "--window-title=BDuongStacks · " + (trial?.Label ?? "Đo FPS trong 15 giây")]);
         await using var pc = new PcSampler(video.Id);
         var watch = Stopwatch.StartNew();
         var streaming = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -101,12 +109,28 @@ internal static class Diagnostics
             await Task.Delay(1000, limit.Token).ConfigureAwait(false);
             return video.HasExited ? null : await Echo(device.Serial, limit.Token).ConfigureAwait(false);
         }
+        async Task<WindowCadence?> SampleWindow()
+        {
+            if (trial == null || !await streaming.Task.ConfigureAwait(false)) return null;
+            try
+            {
+                await Task.Delay(2000, limit.Token).ConfigureAwait(false);
+                video.Refresh();
+                if (video.HasExited) return null;
+                return await WindowPulse.Measure(video.MainWindowHandle, video.Id, TimeSpan.FromSeconds(9), limit.Token)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or UnauthorizedAccessException
+                or System.Runtime.InteropServices.COMException or System.ComponentModel.Win32Exception) { return null; }
+        }
+        var pulses = SampleWindow();
         var roundTrip = UnderLoad();
         try
         {
             await video.WaitForExitAsync(limit.Token).ConfigureAwait(false);
             watch.Stop();
             streaming.TrySetResult(false);
+            if (cadence != null) cadence(await pulses.ConfigureAwait(false));
             var started = records.FirstOrDefault(r => r.Line.Contains("Texture")).At;
             var lines = records.Select(r => r.Line).ToArray();
             var samples = lines.Select(Sample.Parse).OfType<Sample>().ToArray();
@@ -127,6 +151,7 @@ internal static class Diagnostics
             limit.Cancel();
             if (!video.HasExited) await Android.Stop(video).ConfigureAwait(false);
             await ((Task)roundTrip).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            await ((Task)pulses).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
 }

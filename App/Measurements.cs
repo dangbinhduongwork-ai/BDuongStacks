@@ -93,13 +93,16 @@ public partial class MainWindow
         File.Move(path + ".tmp", path, true);
     }
 
-    async Task MeasureNow(bool automatic)
+    async void CompareVideoClick(object sender, RoutedEventArgs e) => await MeasureNow(false, true);
+
+    async Task MeasureNow(bool automatic, bool compareVideo = false)
     {
         if (!CanDiscover ||
             phone is not { } info || device is not { Online: true } d) return;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         backgroundUpdate?.Cancel();
         measurement = cts;
+        CompareVideoPanel.IsEnabled = false;
         TunePanel.IsEnabled = false;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;
         AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = false;
@@ -114,6 +117,11 @@ public partial class MainWindow
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
+            if (compareVideo)
+            {
+                await ComparePlayback(d, info, cts.Token);
+                return;
+            }
             bool physical;
             try { physical = await Diagnostics.PhysicalPhone(d, cts.Token); }
             catch (Exception ex) when (automatic && ex is IOException or TimeoutException)
@@ -178,6 +186,7 @@ public partial class MainWindow
         finally
         {
             measurement = null;
+            CompareVideoPanel.IsEnabled = true;
             TunePanel.IsEnabled = true;
             ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = true;
             AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = true;
