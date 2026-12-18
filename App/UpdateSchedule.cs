@@ -21,7 +21,7 @@ public partial class MainWindow
 
     void StartUpdates()
     {
-        if (smoke || !ProductBuild.CanUpdate) return;
+        if (smoke) return;
         UpdateMode value = UpdateMode.Auto;
         try
         {
@@ -42,7 +42,7 @@ public partial class MainWindow
     void Schedule(TimeSpan delay)
     {
         updateTimer.Stop();
-        if (ProductBuild.CanUpdate && !closing && !smoke && Mode != UpdateMode.Manual)
+        if (!closing && !smoke && Mode != UpdateMode.Manual)
         {
             updateTimer.Interval = delay;
             updateTimer.Start();

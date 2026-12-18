@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     if (([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.ProductChannel -cne 'Community') {
-        throw 'Community packaging is disabled for preview builds. Use the isolated preview build instead.'
+        throw 'Only Community builds may be packaged.'
     }
     if (!(Test-Path $Iscc)) {throw "Supply -Iscc with Inno Setup 6 compiler path"}
     $version=([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version

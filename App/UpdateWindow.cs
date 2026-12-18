@@ -32,7 +32,7 @@ public partial class MainWindow
             UpdatePhase.Checking => "Đang kiểm tra bản mới · Bấm để hủy",
             UpdatePhase.Downloading => $"Đang tải {percent}% · Bấm để hủy",
             UpdatePhase.Current => "Bạn đang dùng bản mới nhất · Bấm để kiểm tra lại",
-            _ => ProductBuild.CanUpdate ? "Kiểm tra cập nhật trên GitHub" : "Xem thông tin bản thử nghiệm"
+            _ => "Kiểm tra cập nhật trên GitHub"
         };
         if (phase == UpdatePhase.Idle && offered != null)
             hint = prepared ? $"{offered.Tag} đã tải · Bấm để xem và cập nhật" : $"Có {offered.Tag} · Bấm để xem thay đổi";
@@ -74,7 +74,6 @@ public partial class MainWindow
     async void UpdateClick(object sender, RoutedEventArgs e)
     {
         if (updating != null) { updating.Cancel(); return; }
-        if (!ProductBuild.CanUpdate) { Guide(sender, e); return; }
         if (closing || session != null || measurement != null) return;
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         updating = lifetime;
@@ -161,8 +160,7 @@ public partial class MainWindow
 
     void OpenReleases(object sender, RoutedEventArgs e)
     {
-        var page = ProductBuild.CanUpdate ? "latest" : $"tag/{ProductBuild.CommunityTag}";
-        try { Process.Start(new ProcessStartInfo($"https://github.com/{ReleaseInfo.Repository}/releases/{page}") { UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo($"https://github.com/{ReleaseInfo.Repository}/releases/latest") { UseShellExecute = true }); }
         catch (Exception) { Note("Không mở được trình duyệt."); }
     }
 }

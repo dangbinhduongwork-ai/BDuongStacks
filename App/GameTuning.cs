@@ -6,7 +6,7 @@ namespace BDuongStacks;
 internal static class GameTuning
 {
     internal static readonly TuningStore Store = new(Path.Combine(
-        ProductBuild.DataRoot, "tuning"));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "tuning"));
 
     internal static async Task<string?> Focus(Device d, CancellationToken token)
     {

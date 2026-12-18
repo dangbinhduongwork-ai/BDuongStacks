@@ -3,9 +3,9 @@ param([string]$BuildRoot = "$PSScriptRoot/../artifacts/bin/BDuongStacks/release"
 $ErrorActionPreference='Stop'
 $root = Split-Path $PSScriptRoot
 $props = ([xml](Get-Content -Raw "$root/Directory.Build.props")).Project.PropertyGroup
-if ($props.ProductChannel -cne 'Preview') { throw 'Expected Preview' }
+if ($props.ProductChannel -cne 'Community') { throw 'Expected Community' }
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo((Resolve-Path "$BuildRoot/BDuongStacks.dll")).FileVersion
-if ($version -ne "$($props.Version).0") { throw 'Rebuild the preview before the audit' }
+if ($version -ne "$($props.Version).0") { throw 'Rebuild the app before the audit' }
 $zip = "$root/.cache/scrcpy.zip"
 $pin = 'c605b06a5875f54dcceecc499dcee0eca0e3102ecfacf738660c12dbcbdc78d4'
 if ((Get-FileHash $zip).Hash -ne $pin) { throw 'Unexpected engine archive' }

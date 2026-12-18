@@ -11,11 +11,6 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (!ProductBuild.CanUpdate && e.Args.FirstOrDefault() is "--apply-update" or "--confirm-update" or "--after-update")
-        {
-            Shutdown(1);
-            return;
-        }
         if (e.Args.FirstOrDefault() == "--apply-update") { Shutdown(UpdateWorker.Run(e.Args)); return; }
         bool probe = e.Args is ["--update-probe"];
         bool smoke = e.Args is ["--smoke", _] or ["--smoke", _, "--cfg", _];
@@ -94,13 +89,6 @@ public partial class App : Application
                 image.Save(file);
             }
             window.ExerciseConnection(target);
-            if (!ProductBuild.Access.Pro)
-            {
-                window.ExerciseFree();
-                File.WriteAllText(Path.Combine(target, "edition.txt"), ProductBuild.Edition);
-                Shutdown(0);
-                return;
-            }
             await GlassSmoke.MouseGroups(window, target);
             var sample = BDuong.LayoutImport.Parse("""{"ControlSchemes":[{"Name":"Bộ phím mẫu","GameControls":[{"Type":"Tap","Key":"MouseXButton1","X":24,"Y":80},{"Type":"Tap","Key":"MouseXButton1","X":78,"Y":51},{"Type":"Pan","X":64,"Y":35},{"Type":"Script","Key":"Tab","Commands":["loop"]},{"Type":"Script","Key":"7","Commands":["tap 4 9","WAIT 0.2","TAP 80 56"]}]}]}""");
             if (e.Args.Length == 4) sample = BDuong.LayoutImport.Parse(File.ReadAllText(e.Args[3]));
@@ -135,7 +123,6 @@ public partial class App : Application
             window.ExerciseHistory(target);
             await window.Exercise();
             window.ExerciseStats(target);
-            File.WriteAllText(Path.Combine(target, "edition.txt"), ProductBuild.Edition);
             Shutdown(0);
         }
         catch (Exception ex)

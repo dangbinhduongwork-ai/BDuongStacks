@@ -7,7 +7,7 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
-    static readonly string DataDirectory = ProductBuild.DataRoot;
+    static readonly string DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks");
     static string MeasurePreference => Path.Combine(DataDirectory, "auto-measure-usb.txt");
     static string ComparePreference => Path.Combine(DataDirectory, "compare-effects.txt");
     readonly HashSet<string> measured = [];
@@ -23,7 +23,7 @@ public partial class MainWindow
             static bool Enabled(string file) => File.Exists(file) && File.ReadAllText(file).Trim() == "on";
             AutoMeasure.IsChecked = Enabled(MeasurePreference);
             CompareEffects.IsChecked = Enabled(ComparePreference);
-            ExtendedStudy.IsChecked = ProductBuild.Access.Pro && Enabled(StudyPreference);
+            ExtendedStudy.IsChecked = Enabled(StudyPreference);
             ShowLastResult();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -134,7 +134,7 @@ public partial class MainWindow
             bool complete;
             if (Compare && Glass.Motion)
             {
-                var report = await EffectsProbe.Run(d, info, ProductBuild.Access.Video(prefs.Options), cts.Token);
+                var report = await EffectsProbe.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
                 report = report with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token), Pacing = lastPacing };
                 MeasureResult.Text = report.Summary();
@@ -146,7 +146,7 @@ public partial class MainWindow
             else
             {
                 if (Compare) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
-                var result = await Diagnostics.Run(d, info, ProductBuild.Access.Video(prefs.Options), cts.Token);
+                var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
                 result = result with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token), Pacing = lastPacing };
                 MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();

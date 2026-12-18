@@ -14,7 +14,7 @@ public partial class MainWindow : Window
     static readonly int[] Buffers = [0, 4, 8, 16], Caps = [0, 30, 45, 60, 90, 120, 144, 165, 240], Sizes = [0, 960, 1280, 1600, 1920, 2560, 3840, -1],
        Bitrates = [0, 3, 5, 8, 10, 15, 18, 20, 25, 30, 35, 40, 50, 60, 80, 100, 120, 150];
     static readonly string[] Codecs = ["h264", "h265", "av1"];
-    readonly Profiles store = new(Path.Combine(ProductBuild.DataRoot, "profiles"));
+    readonly Profiles store = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "profiles"));
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(4) };
     readonly bool smoke;
     readonly CancellationTokenSource life = new();
@@ -32,13 +32,6 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
-        Title = ProductBuild.Title;
-        BuildLabel.Text = $"{Title}  ·  Windows x64";
-        if (!ProductBuild.CanUpdate)
-        {
-            UpdatePreference.Visibility = Visibility.Collapsed;
-            UpdateDetail.Text = $"Bản thử nghiệm lưu dữ liệu riêng. Cập nhật tự động đang tắt. Bản cộng đồng {ProductBuild.CommunityTag} vẫn có trên GitHub.";
-        }
         saveTimer.Tick += (_, _) => Save();
         SetUpdateAction();
         Loaded += (_, _) => StartUpdates();
@@ -60,9 +53,8 @@ public partial class MainWindow : Window
         PreviewKeyDown += MainShortcut;
         StateChanged += (_, _) => RenderLatest();
         Activated += (_, _) => RenderLatest();
-        ConfigureEdition();
-        Fps.ItemsSource = Caps.Where(n => n <= ProductBuild.Access.MaxFps).Select(n => n == 0 ? $"Auto · ưu tiên {AutoTarget} FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
-        Resolution.ItemsSource = Sizes.Where(n => ProductBuild.Access.Pro || n >= 0 && n <= ProductBuild.Access.MaxSize).Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
+        Fps.ItemsSource = Caps.Select(n => n == 0 ? "Auto · ưu tiên 120 FPS" : n + " FPS" + (n > 120 ? " · thử nghiệm" : "")).ToList();
+        Resolution.ItemsSource = Sizes.Select(n => n switch { 0 => "Auto", -1 => "Gốc điện thoại", _ => n + " px" }).ToList();
         Rate.ItemsSource = Bitrates.Select(n => n == 0 ? "Auto" : n + " Mbps").ToList();
         PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · 1600 px · 16–28 Mbps", "Balanced · 1920 px · 20–35 Mbps", "Quality · 2560 px · tới 90 FPS", "Light · 960 px · tới 60 FPS", "Esports · 1280 px · 12–18 Mbps · đệm 0 ms",
             "Ultra Low Latency · 960 px · 8–12 Mbps", "FPS Performance · 1600 px · 16–24 Mbps",
@@ -164,7 +156,7 @@ public partial class MainWindow : Window
     }
     void SyncOptions()
     {
-        var o = ProductBuild.Access.Video(prefs.Options);
+        var o = prefs.Options;
         StartMinimal.IsChecked = o.MinimalHud;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
@@ -175,7 +167,7 @@ public partial class MainWindow : Window
         SmartFps.IsChecked = o.SmartFps;
         CapDisplay.IsChecked = o.LimitDisplay;
         QuietPlay.IsChecked = o.Competition;
-        Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, prefs.Options.Size == 0 ? 0 : o.Size);
+        Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
         Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
         Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
         Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
@@ -225,7 +217,7 @@ public partial class MainWindow : Window
     }
     void Edited(object sender, RoutedEventArgs e)
     {
-        if (loading || Fps.SelectedIndex < 0 || Resolution.SelectedIndex < 0) return;
+        if (loading) return;
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
@@ -253,9 +245,9 @@ public partial class MainWindow : Window
     void Summary()
     {
         UndoShooter.Visibility = prefs.BeforeShooter == null ? Visibility.Collapsed : Visibility.Visible;
-        var o = ProductBuild.Access.Video(prefs.Options with { MonitorHz = MonitorRate.Current(this) });
+        var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
         bool competitive = VideoPolicy.LowDelay(o.Preset);
-        SmartFps.IsEnabled = ProductBuild.Access.Pro && o.UseHistory && o.FpsGame && !o.Record;
+        SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
         BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
         bool savedLoading = loading;
         loading = true;
@@ -268,7 +260,7 @@ public partial class MainWindow : Window
             "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
         var p = phone == null ? null : Plan.Pick(phone, o);
-        P0.Text = p == null ? (o.Fps == 0 ? $"Auto · {AutoTarget}" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
+        P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
         P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
         P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";
         P3.Text = Codec.SelectedIndex switch { 1 => "H.265", 2 => "AV1", _ => "H.264" };
@@ -277,13 +269,13 @@ public partial class MainWindow : Window
         string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Tốc độ thực tùy game và thiết bị." :
             o.Learned > 0 ? $"Auto đã lưu trần {o.Learned} FPS. Đánh giá lại để thử mức cao hơn." :
             o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :
-            $"Auto ưu tiên {AutoTarget} FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
+            "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
         if (o.SmartFps)
             mode = !SmartFps.IsEnabled ? "Auto FPS tạm dừng. Bật lịch sử và ưu tiên FPS, tắt ghi hình. " :
                 o.Fps != 0 || o.Mbps != 0 || o.Size != 0 ? "Auto FPS giữ các giá trị đặt tay. " :
                 "Auto FPS dùng bài đo USB chuyên sâu và lịch sử của game. ";
         Learned.Text = mode + detail;
-        if (ProductBuild.Access.Pro) PreviewTuning();
+        PreviewTuning();
     }
     void RestoreShooter(object sender, RoutedEventArgs e)
     {
@@ -305,20 +297,18 @@ public partial class MainWindow : Window
             CompetitiveDialog? dialog = null;
             if (sender == CompetitiveSetup)
             {
-                if (!ProductBuild.Access.Pro) { Guide(sender, e); return; }
                 var owner = prefs;
                 dialog = new CompetitiveDialog(original, aspect) { Owner = this };
                 if (dialog.ShowDialog() != true) return;
                 if (!CanDiscover || prefs != owner || prefs.Active != original)
                 { ShooterHint.Text = "Thiết bị hoặc bộ phím đã đổi. Mở lại FPS Competitive."; return; }
             }
-            string selected = ShooterProfile.Apply(prefs, dialog?.Draft, dialog?.VideoCap ?? 0, aspect, ProductBuild.Access);
+            string selected = ShooterProfile.Apply(prefs, dialog?.Draft, dialog?.VideoCap ?? 0, aspect);
             loading = true;
             try
             {
                 QuietPlay.IsChecked = StartMinimal.IsChecked = true;
-                FpsGame.IsChecked = true;
-                RememberPlays.IsChecked = prefs.Options.UseHistory;
+                FpsGame.IsChecked = RememberPlays.IsChecked = true;
                 SmartFps.IsChecked = prefs.Options.SmartFps;
                 PresetPicker.SelectedIndex = (int)VideoPreset.Auto;
                 Fps.SelectedIndex = Index(Caps, prefs.Options.Fps);
@@ -520,7 +510,7 @@ public partial class MainWindow : Window
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
-        session = new(device, phone, prefs, ProductBuild.Access, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true);
+        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true);
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
         catch (Exception ex) { Note(ex.Message); }
@@ -542,17 +532,8 @@ public partial class MainWindow : Window
     {
         if (!loading && Maps.SelectedItem is string name) { prefs.Selected = name; LoadMap(); Save(); }
     }
-    void Insert(Layout layout, string name, bool rename = false)
+    void Insert(Layout layout, string name)
     {
-        if (!rename)
-        {
-            try
-            {
-                ProductBuild.Access.RequireSpace(prefs.Maps.Count, 1);
-                ProductBuild.Access.RequireLayout(layout);
-            }
-            catch (InvalidDataException ex) { MapTip.Text = ex.Message; return; }
-        }
         name = name.Trim();
         if (name.Length == 0) name = "Bộ phím";
         string key = name;
@@ -572,7 +553,7 @@ public partial class MainWindow : Window
         var original = prefs.Active;
         prefs.UpdateLinks(prefs.Selected, name);
         prefs.Maps.Remove(prefs.Selected);
-        Insert(original, name, rename: true);
+        Insert(original, name);
     }
     void AddMap(object sender, RoutedEventArgs e) => Insert(new(), "Bộ phím");
     void RemoveMap(object sender, RoutedEventArgs e)
@@ -592,8 +573,6 @@ public partial class MainWindow : Window
             string owner = serial;
             if (!GlassDialog.Confirm(this, "Khôi phục bộ phím", $"Khôi phục {previous.Maps.Count} bộ phím cùng liên kết ứng dụng từ bản trước? Cấu hình video giữ nguyên.", "Khôi phục", true)
                 || owner != serial || measurement != null || session != null) return;
-            ProductBuild.Access.RequireSpace(0, previous.Maps.Count);
-            foreach (var map in previous.Maps.Values) ProductBuild.Access.RequireLayout(map);
             previous.Options = prefs.Options;
             store.Save(serial, previous);
             saveTimer.Stop();
@@ -605,20 +584,18 @@ public partial class MainWindow : Window
     }
     void ReviewMap(object sender, RoutedEventArgs e)
     {
-        if (!ProductBuild.Access.Pro) { MapTip.Text = "Xem lại CFG cần Pro."; return; }
         var draft = Layout.Read(prefs.Active.Export());
         if (draft.Items.Count == 0) { MapTip.Text = "Bộ phím này chưa có dữ liệu CFG."; return; }
         if (new ImportReview(draft) { Owner = this }.ShowDialog() == true) Insert(draft, prefs.Selected + " · chỉnh sửa");
     }
     void Import(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = ProductBuild.Access.Pro ? "BDuongStacks, QtScrcpy, BlueStacks|*.json;*.cfg" : "BDuongStacks, QtScrcpy|*.json" };
+        var dialog = new OpenFileDialog { Filter = "BDuongStacks, QtScrcpy, BlueStacks|*.json;*.cfg" };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
             if (new FileInfo(dialog.FileName).Length > SchemeFile.MaxBytes) throw new InvalidDataException("Tệp vượt 8 MB.");
             var source = new SchemeFile(File.ReadAllText(dialog.FileName), Path.GetFileNameWithoutExtension(dialog.FileName));
-            ProductBuild.Access.RequireImport(source);
             var selected = PickSchemes(this, source);
             if (selected.Count == 0) return;
             var chosen = new List<(string, Layout, bool)>();
@@ -630,7 +607,7 @@ public partial class MainWindow : Window
                 chosen.Add((choice.Name, imported.Map, choice.Selected));
                 skipped += imported.Ignored;
             }
-            ProductBuild.Access.AddCopies(prefs, chosen);
+            SchemeFile.AddCopies(prefs, chosen);
             LoadMap(); Save();
             MapTip.Text = $"Đã nhập {chosen.Count} bộ · {skipped} mục chưa chuyển. Dùng Thử phím để kiểm tra.";
         }
@@ -639,8 +616,7 @@ public partial class MainWindow : Window
     void Export(object sender, RoutedEventArgs e)
     {
         var safe = new string(prefs.Selected.Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '_' : c).ToArray());
-        var d = new SaveFileDialog { FileName = safe + "-export", Filter = "BDuongStacks đầy đủ (*.json)|*.json" +
-            (ProductBuild.Access.Pro ? "|CFG cơ bản · thử nghiệm (*.cfg)|*.cfg" : "") };
+        var d = new SaveFileDialog { FileName = safe + "-export", Filter = "BDuongStacks đầy đủ (*.json)|*.json|CFG cơ bản · thử nghiệm (*.cfg)|*.cfg" };
         if (d.ShowDialog(this) != true) return;
         try
         {

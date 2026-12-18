@@ -470,13 +470,6 @@ internal sealed partial class ToolsPanel : Border
         }
         else if (n.Tool == "Look")
         {
-            if (!target.Access.Pro)
-            {
-                Sensitivity(map);
-                Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
-                Explain("Pro thêm hiệu chuẩn DPI, hệ số khi ngắm và bắn, cùng phòng thử đường lia.");
-                return;
-            }
             var calibrate = ButtonOf("Hiệu chỉnh chuột");
             calibrate.Style = Glass.Style("Action");
             calibrate.Click += (_, _) =>

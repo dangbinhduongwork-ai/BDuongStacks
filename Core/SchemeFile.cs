@@ -9,7 +9,6 @@ public sealed class SchemeFile
     readonly JsonElement root;
     readonly string text;
     readonly bool blue, bundle;
-    public bool IsBlueStacks => blue;
     public IReadOnlyList<SchemeChoice> Choices { get; }
     public const int MaxBytes = 8_000_000;
     public SchemeFile(string text, string fileName)

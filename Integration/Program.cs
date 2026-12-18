@@ -169,7 +169,7 @@ internal static class Program
         var timed = new TaskCompletionSource<bool>();
         var resourceProbe = new TaskCompletionSource<Live>();
         SessionStats? wholeSession = null;
-        var session = new Session(device, phone, prefs, Entitlements.ProPreview, () => { }, Console.WriteLine, l =>
+        var session = new Session(device, phone, prefs, () => { }, Console.WriteLine, l =>
         {
             Console.WriteLine($"{l.Size} {l.Stats} {l.Decoder}");
             wholeSession = l.Input?.Session ?? wholeSession;
@@ -765,7 +765,7 @@ internal static class Program
             var messages = new List<string>();
             var fallback = new TaskCompletionSource<Live>(TaskCreationOptions.RunContinuationsAsynchronously);
             File.WriteAllText(Android.Tool("reject-video-once"), "1");
-            var retry = new Session(device, phone, prefs, Entitlements.ProPreview, () => { }, m => { Console.WriteLine(m); messages.Add(m); },
+            var retry = new Session(device, phone, prefs, () => { }, m => { Console.WriteLine(m); messages.Add(m); },
                 current => { if (current.Stats?.Rendered > 0) fallback.TrySetResult(current); });
             var rerun = retry.Run();
             try
@@ -789,33 +789,6 @@ internal static class Program
         }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
         {
-            var library = new Preferences { Options = new() { Fps = 240, Size = -1, Audio = false, SmartFps = true } };
-            library.Maps["Advanced"] = new() { Fps = new() { MatchAspect = true } };
-            library.AppMaps["demo.example"] = "Advanced";
-            var ready = new TaskCompletionSource<Live>(TaskCreationOptions.RunContinuationsAsynchronously);
-            var free = new Session(device, phone, library, Entitlements.Free, () => { }, Console.WriteLine,
-                frame => { if (frame.Stats?.Rendered > 0) ready.TrySetResult(frame); });
-            var play = free.Run();
-            try
-            {
-                var frame = await ready.Task.WaitAsync(TimeSpan.FromSeconds(20));
-                if (frame.Plan is not { Fps: 60, Size: 1280 } || library.Options.Fps != 240 || library.Options.Size != -1)
-                    throw new Exception("Free must cap the stream without changing saved options");
-                var window = Application.Current.Windows.OfType<Overlay>().Single();
-                var board = ((Grid)window.Content).Children.OfType<Surface>().Single();
-                window.ObservePackage("demo.example");
-                window.NextProfile();
-                if (board.Access.Pro || library.Active.Fps.MatchAspect) throw new Exception("Free switched to Pro layout");
-                window.TogglePanel();
-                board.Add("Z");
-                board.AddLinkedTouch(.1, .8);
-                board.AddLinkedTouch(.3, .7);
-                window.ClosePanel(true);
-                if (window.EditorVisible || library.Active.Nodes.Count(n => n.Key == "Z") != 2)
-                    throw new Exception("Free live editor did not preserve the two valid points");
-                Console.WriteLine("PASS · Free capped real scrcpy launch, app link, live two-point edit and preserved preferences");
-            }
-            finally { free.Stop(); await play.WaitAsync(TimeSpan.FromSeconds(9)); }
             var available = await Diagnostics.Encoders(device, default);
             if (!available.SequenceEqual(["h264", "h265"]) || await GameTuning.Focus(device, default) != "demo.example")
                 throw new Exception("Encoder discovery or foreground detection failed");

@@ -37,7 +37,6 @@ public partial class MainWindow
 
     async Task ReadTuning(Device d, Phone info, CancellationToken token)
     {
-        if (!ProductBuild.Access.Pro) return;
         if (smoke || !GameTuning.Store.HasDevice(d.Serial) && !PlayJournal.Store.Exists(d.Serial)) { PresentTuning(null, null); return; }
         int stamp = ++tuningRequest;
         string? package = await GameTuning.Focus(d, token);

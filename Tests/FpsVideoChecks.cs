@@ -5,12 +5,11 @@ static class FpsVideoChecks
     public static void Run(Action<bool, string> check, Phone phone, TuneReport report)
     {
         var auto = new Options { Preset = VideoPreset.Ultra, VideoBuffer = 16 };
-        foreach (var edition in new[] { Entitlements.Free, Entitlements.ProPreview })
         foreach (int cap in new[] { 0, 30, 45, 60, 120, 240 })
         foreach (int size in new[] { -1, 0, 960, 1280, 1920 })
         foreach (int bitrate in new[] { 0, 3, 10, 50 })
         {
-            var o = edition.Video(new Options { Fps = cap, Size = size, Mbps = bitrate, Codec = "h265" });
+            var o = new Options { Fps = cap, Size = size, Mbps = bitrate, Codec = "h265" };
             var original = Plan.Pick(phone, o);
             var retry = original.StartupFallback();
             check(retry == new Plan(Math.Min(60, original.Fps), original.Size == 960 ? 960 : 1280,

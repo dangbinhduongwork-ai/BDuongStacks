@@ -7,7 +7,7 @@ namespace BDuongStacks;
 public partial class MainWindow
 {
     static string StudyPreference => Path.Combine(DataDirectory, "extended-study.txt");
-    bool Extended => ProductBuild.Access.Pro && ExtendedStudy.IsChecked == true;
+    bool Extended => ExtendedStudy.IsChecked == true;
 
     void LoadStudy()
     {

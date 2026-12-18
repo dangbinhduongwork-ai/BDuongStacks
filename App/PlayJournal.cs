@@ -7,7 +7,7 @@ namespace BDuongStacks;
 internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display, PlayerMode mode = default, SessionLatency? latency = null)
 {
     internal static readonly PlayHistory Store = new(Path.Combine(
-        ProductBuild.DataRoot, "history"));
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
     readonly bool initialMotion = Glass.Motion;
     bool mixedMotion;
     string? package = initial;
