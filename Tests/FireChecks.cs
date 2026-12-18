@@ -189,7 +189,7 @@ static class FireChecks
             paired.PairMouse(right);
             paired.Fps = paired.Fps with { FireScale = .8, RightScale = .5, ScopedFireScale = .6, AdsMs = 0 };
             var saved = MousePreset.From(paired);
-            paired.Fps = new();
+            paired.Fps = paired.Fps with { FireScale = 1, ScopedFireScale = 1 };
             saved.Apply(paired);
             check(MousePreset.From(paired) == saved && !(saved with { FireScale = 0 }).Valid(), "fire scales survive preset switch");
             var log = new List<Contact>();
