@@ -8,6 +8,7 @@ public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrit
     public MouseSetup? Setup { get; init; }
     public int DispatchHz { get; init; }
     public int PacketHz { get; init; }
+    public long CameraResets { get; init; }
     public long ReducedMoves { get; init; }
     public long ClippedSweeps { get; init; }
 
@@ -16,6 +17,7 @@ public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrit
         (Setup == null ? "" : $" · {Setup.Feel} · {Setup.Dpi} DPI · {(Setup.Worker ? "luồng phụ" : "giao diện")}") +
         (DispatchHz > 0 ? $" · ~{DispatchHz} nhịp/s khi lia" : "") +
         (PacketHz > 0 ? $" · ~{PacketHz} gói/s khi lia" : "") +
+        (CameraResets > 0 ? $" · đặt lại camera {CameraResets} lần" : "") +
         (ReducedMoves + ClippedSweeps == 0 ? "" : $" · gộp {ReducedMoves} bước cũ · giới hạn {ClippedSweeps} lượt lia");
     public string Csv(Latency? key, Latency? mouse, Latency? queue, Latency? response)
     {

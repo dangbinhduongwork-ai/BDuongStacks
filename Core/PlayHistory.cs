@@ -23,11 +23,24 @@ public sealed record SustainedPlay(PlaybackStats Start, PlaybackStats End, doubl
         (StartC > 0 && EndC > 0 ? $" · pin {StartC:0.#} → {EndC:0.#} °C" : "");
 }
 
+public sealed record PlayCheckpoint(int Minute, PlaybackStats Video, double BatteryC, PcLoad? Load,
+    double? QueueP95, double? RawP95, long? Resets)
+{
+    public string Summary() =>
+        $"\n{Minute} phút · 120 mẫu cuối · TB {Video.MeanFps:0.#} FPS · p10 {Video.P10Fps} · bỏ {Video.LossPercent:0.##}%" +
+        (BatteryC > 0 ? $" · pin {BatteryC:0.#} °C" : "") +
+        (Load == null ? "" : " · " + Load.Summary()) +
+        (QueueP95 is double q ? $" · hàng đợi p95 {q:0.##} ms" : "") +
+        (RawP95 is double r ? $" · Raw → ghi p95 {r:0.##} ms" : "") +
+        (Resets is long count ? $" · đặt lại camera {count}" : "");
+}
+
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
+    public PlayCheckpoint[]? Checkpoints { get; init; }
     public bool? GlassMotion { get; init; }
     public InputHealth? Mouse { get; init; }
     [JsonIgnore]
@@ -44,14 +57,16 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
     public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
     public string Summary() => (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
-        (Endurance != null && Seconds >= 900 ? (Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") : "") +
+        (Endurance != null && Seconds >= 900 ? (Seconds >= 3600 ? "Đủ 60 phút · " : Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") : "") +
         $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
         (Response is { Count: >= 30 } r ? $" · chạm → đổi màu ({r.Count} mẫu) p50 {r.Median:0.#} · p95 {r.P95:0.#} ms" : "") +
         (Mouse is { Setup: { } s, RawToWrite: { } t } m ?
             $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "") +
         (Combat is { Count: >= 30 } ? $"\nChạy + bắn + lia · Raw → ghi {Combat}" : "") +
-        (Endurance is { Start: not null, End: not null } longRun ? longRun.Describe() : "");
+        (Endurance is { Start: not null, End: not null } longRun ? longRun.Describe() : "") +
+        (Checkpoints is { Length: > 0 and <= 3 } milestones
+            ? string.Concat(milestones.Where(m => m?.Video != null).Select(m => m.Summary())) : "");
 }
 
 public static class PlayPolicy

@@ -21,6 +21,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     bool mixed;
     InputHealth? mouse;
     bool changedMouse;
+    readonly List<PlayCheckpoint> checkpoints = new(3);
 
     internal void Interrupt()
     {
@@ -44,6 +45,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             texture = value.Size;
         }
         if (package == null || value.Stats == null || value.Size.Length == 0) return;
+        if (samples.Count > 0 && (seconds < ended || seconds - ended > 5)) Interrupt();
         if (samples.Count == 0)
         {
             started = seconds;
@@ -64,6 +66,19 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
                 changedMouse = true;
             mouse = current;
         }
+        int minute = checkpoints.Count switch { 0 => 15, 1 => 30, 2 => 60, _ => 0 };
+        double duration = ended - started + 1;
+        if (minute != 0 && duration >= minute * 60 && duration < minute * 60 + 5 &&
+            Math.Abs(duration - samples.Count) <= duration * .05)
+        {
+            // Frame statistics describe only the last 120 samples. Input values are
+            // snapshots of the active measurement windows, never differences of percentiles.
+            var window = PlaybackStats.Calculate(samples.TakeLast(120), null, null)!;
+            var input = changedMouse ? null : value.Input;
+            checkpoints.Add(new(minute, window, last, value.Pc,
+                !mixed && value.QueueTime is { Count: >= 30 } q ? q.P95 : null,
+                input?.RawToWrite is { Count: >= 100 } raw ? raw.P95 : null, input?.CameraResets));
+        }
         if (samples.Count >= 21600) CloseSegment();
     }
 
@@ -76,6 +91,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
             {
+                Checkpoints = checkpoints.Count > 0 ? checkpoints.ToArray() : null,
                 GlassMotion = mixedMotion ? null : initialMotion,
                 Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null,
                 Combat = changedMouse ? null : combat,
@@ -88,7 +104,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             }
         }
         mouse = null; changedMouse = false;
-        samples.Clear(); response = null; echo = null; peak = 0;
+        checkpoints.Clear(); samples.Clear(); response = null; echo = null; peak = 0;
     }
 
     internal async Task Save(string serial, Action<string> note, PlayHistory? store = null)

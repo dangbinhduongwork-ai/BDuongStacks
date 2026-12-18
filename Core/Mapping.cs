@@ -305,7 +305,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         return aligned >= low && aligned <= high && aligned + step >= low && aligned + step <= high ? aligned : next;
     }
 
-    internal long CameraResets { get; private set; }
+    public long CameraResets { get; private set; }
     public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32, bool compact = false)
     {
         var anchor = Match("Look", 0);

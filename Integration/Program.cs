@@ -132,6 +132,21 @@ internal static class Program
         if (savedCombat.Combat is not { Count: 600, P99: 4 } || savedCombat.Endurance is not { StartC: 35, EndC: 40 } ||
             !savedCombat.Summary().Contains("120 mẫu đầu")) throw new Exception("Long combat history");
         Console.WriteLine("PASS · 600 simulated samples with independent combat timing and temperature");
+        var hour = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "hour.example", 144);
+        for (int i = 0; i < 3600; i++)
+            hour.Add(observed with { Input = trialMouse, Stats = new(i < 900 ? 115 : i < 1800 ? 107 : 98, 1),
+                Temp = 35 + i / 900, QueueTime = new(45, .3, 1.2) }, i);
+        await hour.Save(device.Serial, Console.WriteLine, journalStore);
+        var longRun = journalStore.Read(device.Serial, "hour.example").Single();
+        if (longRun.Checkpoints is not [{ Minute: 15, Video.P10Fps: 115 }, { Minute: 30, Video.P10Fps: 107 },
+            { Minute: 60, Video.P10Fps: 98, QueueP95: 1.2 }] || !longRun.Summary().Contains("Đủ 60 phút"))
+            throw new Exception("Missing milestone telemetry");
+        var gap = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "gap.example", 144);
+        for (int i = 0; i < 900; i++) gap.Add(observed, i < 450 ? i : i + 9);
+        await gap.Save(device.Serial, Console.WriteLine, journalStore);
+        if (journalStore.Read(device.Serial, "gap.example").Any(r => r.Checkpoints != null))
+            throw new Exception("A reporting gap must split endurance");
+        Console.WriteLine("PASS · simulated 15/30/60 minute checkpoints, persistence and gap handling");
         bool integrated = Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1";
         var prefs = new Preferences { Options = new() { Audio = false, Integrated = integrated, VideoBuffer = 8 } };
         var done = new TaskCompletionSource<bool>();

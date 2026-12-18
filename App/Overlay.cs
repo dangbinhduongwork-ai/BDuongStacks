@@ -394,7 +394,7 @@ internal partial class Overlay : Window
     internal readonly TimingWindow KeyTime = new(), MouseTime = new();
     long motionStart, tailStart, late, ticks;
     int peakBurst, burst;
-    long initialReduced, initialClipped;
+    long initialReduced, initialClipped, initialResets;
     readonly TimingWindow uiTime = new();
     internal InputHealth InputStats()
     {
@@ -403,7 +403,8 @@ internal partial class Overlay : Window
     }
     InputHealth ReadInput(SessionStats totals) => new(uiTime.Snapshot(), link.WriteTime.Snapshot(), link.RawToWrite.Snapshot(),
         frames.Rate, peakBurst, late, ticks)
-    { Session = totals, ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced), ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped), Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
+    { Session = totals, CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
+        ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced), ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped), Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz };
     internal void ResetStudy()
     {
         lock (surface.InputGate) ResetStudyLocked();
@@ -412,6 +413,7 @@ internal partial class Overlay : Window
     {
         rateWatch.Reset();
         initialReduced = link.ReducedMoves;
+        initialResets = surface.Engine.CameraResets;
         initialClipped = surface.Engine.ClippedSweeps;
         uiTime.Reset(); ticks = late = peakBurst = 0;
         MouseTime.Reset(); link.RawToWrite.Reset();

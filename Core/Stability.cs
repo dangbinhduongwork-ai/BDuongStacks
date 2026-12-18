@@ -8,7 +8,7 @@ public record StabilitySnapshot(int Seconds, int Count, double Mean, double? Los
         string trend = Change is double change ? $" · Δ đầu/cuối {change:+0.0;-0.0;0} FPS" : "";
         string lost = LostPercent is double drop ? $" · bỏ {drop:0.00}%" : "";
         string hot = PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "";
-        string progress = Seconds >= 3600 ? "đủ 60 phút" : Seconds >= 1800 ? "đủ 30 phút" : "mốc 30 và 60 phút";
+        string progress = Seconds >= 3600 ? "đủ 60 phút" : Seconds >= 1800 ? "đủ 30 phút" : Seconds >= 900 ? "đủ 15 phút" : "mốc 15, 30 và 60 phút";
         return $"Phiên {Seconds / 60:D2}:{Seconds % 60:D2} · {progress} · TB {Mean:0.#} FPS{lost}{hot} · {Dips} mẫu bỏ từ 5%{trend}";
     }
 }
