@@ -1,4 +1,10 @@
-# Bàn giao v0.39.1 · 18/12/2026
+# Bàn giao v0.40.0 · 18/12/2026
+
+- FPS Competitive hỗ trợ hệ số X/Y riêng khi ngắm, bắn và vừa ngắm vừa bắn. Để trống hệ số Y để theo X như cấu hình cũ. Hệ số bắn khi ngắm nhân với ADS trên từng trục.
+
+Kiểm thử bốn trạng thái với hai cách đảo nút, lưu và đọc lại cấu hình, chạy package.ps1 với smoke và Integration. Cần hiệu chuẩn theo game.
+
+## Lịch sử v0.39.1
 
 - Loại gói rê tồn từ lần khóa trước trên luồng giao diện. Tách lỗi bộ hẹn giờ của lần khóa cũ khỏi phiên mới.
 - Giữ gói cập nhật cho các phiên bản cũ trong giới hạn tệp chữ ký hiện tại.

@@ -392,3 +392,7 @@ CompetitiveDialog chỉnh bản sao của ShooterProfile.Prepare. Verify mô ph�
 ## v0.39.1 · Chặn chuyển động cũ sau khi khóa lại chuột
 
 Nhánh WM_INPUT trên giao diện so tuổi thông điệp với thời gian giữ khóa, xử lý tràn bộ đếm. Luồng độc lập vẫn kiểm tra đúng đối tượng nhận và cửa sổ foreground.
+
+## v0.40.0 · Độ nhạy X và Y theo trạng thái
+
+VerticalGains tùy chọn được lưu trong bản đồ và MousePreset. CombatGain lấy cùng một thời điểm chuyển ADS cho cả hai trục.

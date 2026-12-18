@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.40.0 · Độ nhạy X và Y theo trạng thái
+
+- FPS Competitive hỗ trợ hệ số X/Y riêng khi ngắm, bắn và vừa ngắm vừa bắn. Để trống hệ số Y để theo X như cấu hình cũ. Hệ số bắn khi ngắm nhân với ADS trên từng trục.
+
 ## v0.39.1 · Chặn chuyển động cũ sau khi khóa lại chuột
 
 - Loại gói rê tồn từ lần khóa trước trên luồng giao diện. Tách lỗi bộ hẹn giờ của lần khóa cũ khỏi phiên mới.
