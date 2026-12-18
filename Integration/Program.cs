@@ -28,6 +28,22 @@ internal static class Program
         finally { ReleaseDC(0, dc); }
     }
 
+    static async Task<uint> PresentedFixture(Overlay window, uint? expected = null)
+    {
+        // The first rendered counter may precede DWM presentation after an owner
+        // change. Require two matching visible frames within one second.
+        uint previous = 0;
+        for (int i = 0; i < 20; i++)
+        {
+            uint current = FixtureColor(window);
+            if (current is not (0 or uint.MaxValue) && current == previous &&
+                (expected == null || expected == current)) return current;
+            previous = current;
+            await Task.Delay(50);
+        }
+        throw new Exception($"Fixture did not settle (expected {expected:X}, last {previous:X})");
+    }
+
     static string[] ReadPackets()
     {
         // The fixture may still be appending the previous release on another process.
@@ -327,12 +343,12 @@ internal static class Program
                 await Task.Delay(300);
                 Aligned();
                 await FocusPlayback();
-                integratedColor = FixtureColor(overlay);
+                integratedColor = await PresentedFixture(overlay);
                 Route(Key.F11, true); Route(Key.F11, false);
                 await Task.Delay(350);
                 if (!player.Fullscreen || player.Caption.IsVisible) throw new Exception("Missing fullscreen");
                 await FocusPlayback();
-                if (FixtureColor(overlay) != integratedColor) throw new Exception("Fullscreen video changed");
+                await PresentedFixture(overlay, integratedColor);
                 Aligned();
                 Route(Key.F11, true); Route(Key.F11, false);
                 await Task.Delay(350);
@@ -760,9 +776,7 @@ internal static class Program
                 var classic = Application.Current.Windows.OfType<Overlay>().Single();
                 var classicSurface = ((Grid)classic.Content).Children.OfType<Surface>().Single();
                 await WaitForFixtureFocus(classic, classicSurface);
-                uint pixel = FixtureColor(classic);
-                if (pixel is 0 or uint.MaxValue || pixel != integratedColor)
-                    throw new Exception("Unexpected synthetic video color in classic mode");
+                await PresentedFixture(classic, integratedColor);
                 Console.WriteLine("PASS · same test video visible through classic, resized and fullscreen players");
                 Console.WriteLine("PASS · failed startup retries once standalone with the same plan");
             }
