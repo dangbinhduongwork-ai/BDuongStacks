@@ -89,6 +89,12 @@ if (args is ["--cfg", var path])
         {
             var prepared360 = new Preferences();
             prepared360.Maps[prepared360.Selected] = importedCfg;
+            var play = new QuickPlay(prepared360, 20d / 9);
+            ShooterProfile.Verify(play.Session.Active, 20d / 9);
+            play.Persist();
+            if (!play.Session.Pinned || play.Session.Active.FireButton != "Mouse2" || prepared360.Maps.Count != 1)
+                throw new Exception("Quick CFG launch");
+            Console.WriteLine("PASS · quick FPS from CFG, pinned role pair, source unchanged");
             ShooterProfile.Apply(prepared360);
             var e360 = new TouchEngine(prepared360.Active, _ => { });
             e360.PreparePlayback();
@@ -1647,6 +1653,7 @@ CombatMatrix.Run(Check);
 TrackingChecks.Run(Check);
 CombatEndurance.Run(Check);
 VideoComparisonChecks.Run(Check);
+QuickPlayChecks.Run(Check);
 BundleChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);

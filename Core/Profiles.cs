@@ -133,6 +133,8 @@ public sealed class Profiles(string folder)
 
 public sealed class Preferences
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Pinned { get; init; }
     public ShooterBackup? BeforeShooter { get; set; }
     public Options Options { get; set; } = new();
     public Dictionary<string, string> AppMaps { get; set; } = new();
