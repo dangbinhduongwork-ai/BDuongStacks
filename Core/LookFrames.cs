@@ -14,6 +14,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     bool timed, adaptive;
     double peakSpeed;
     readonly (double X, double Y)[] turns = new (double, double)[3];
+    (double X, double Y) peakX, peakY;
     int turnCount;
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
@@ -50,11 +51,23 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         {
             double length2 = x * x + y * y;
             double dot = x * dx + y * dy;
-            // Monotonic raw bursts need no angle or DPI calculations.
+            // A shallow turn can still advance along the other axis. Keep its vertex
+            // until there is enough return travel, even across many small reports.
             if (dot > 0)
             {
+                if (Math.Abs(x) > Math.Abs(peakX.X)) peakX = (x, y);
+                if (Math.Abs(y) > Math.Abs(peakY.Y)) peakY = (x, y);
                 x += dx * gain;
                 y += dy * gain;
+                if (peakX.X * dx >= 0 && peakY.Y * dy >= 0) return;
+                double unit = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
+                var vertex = Reversed(peakX.X, x, unit) ? peakX :
+                             Reversed(peakY.Y, y, unit) ? peakY : default;
+                if (vertex == default) return;
+                turns[turnCount++] = vertex;
+                x -= vertex.X;
+                y -= vertex.Y;
+                peakX = peakY = default;
                 return;
             }
             double dpi = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
@@ -65,15 +78,20 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             {
                 turns[turnCount++] = (x, y);
                 x = y = 0;
+                peakX = peakY = default;
             }
         }
         x += dx * gain;
         y += dy * gain;
     }
 
+    static bool Reversed(double peak, double current, double unit) =>
+        Math.Abs(peak) >= 4 * unit && (peak > 0 ? peak - current : current - peak) >= 2 * unit;
+
     public void Clear()
     {
         previous = null;
+        peakX = peakY = default;
         distance = duration = x = y = tailX = tailY = peakSpeed = 0;
         adaptive = false;
         turnCount = 0;
@@ -82,6 +100,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
 
     public void Flush(TouchEngine engine, double smooth = 0, bool compact = false)
     {
+        peakX = peakY = default;
         // Two-tap FIR, at most one extra tick. Button boundaries flush the full tail.
         double weight = Math.Clamp(smooth, 0, .5);
         // On reversal spend the entire accumulated displacement now, so a stale tail
