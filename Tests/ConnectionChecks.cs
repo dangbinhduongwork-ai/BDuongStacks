@@ -22,6 +22,32 @@ static class ConnectionChecks
 
         var usb = new Device("sensitive-id", "private name", "device");
         var wifi = new Device("10.0.0.5:5555", "private name", "device");
+        var pacing = new WifiPacing();
+        var slow = new Latency(31, 5, 24);
+        pacing.Record(slow, 4);
+        for (int i = 5; i <= 34; i++)
+            check(!pacing.Observe(new(100, 10), 120, null, i), "one Wi-Fi spike cannot reduce the plan");
+        pacing.Record(slow, 36);
+        check(pacing.Persistent(36) && !pacing.Observe(new(120, 0), 120, null, 36), "high jitter without drops");
+        for (int i = 37; i <= 41; i++)
+            check(!pacing.Observe(new(100, 10), 120, new(85, 10, 1), i), "host pressure independent");
+        for (int i = 42; i <= 46; i++)
+            check(pacing.Observe(new(100, 10), 120, null, i) == (i == 46), "fresh wireless pressure and sustained drops");
+        check(!pacing.Persistent(82) && !pacing.Observe(new(90, 30), 120, null, 82), "no stale decisions");
+        pacing.Record(new(12, 1, 100), 85);
+        check(pacing.Last == null, "incomplete echo discarded");
+        var defaults = new Options().ForTransport(wifi);
+        var high = new Plan(120, 1600, 20, "h265", true, true);
+        var tier = high;
+        foreach (var (rate, size, fps) in new[] { (15,1600,120), (14,1600,120), (12,1280,120), (10,1280,90), (8,960,60) })
+        {
+            tier = WifiPacing.Reduce(tier, defaults)!;
+            check(tier == (high with { Mbps = rate, Size = size, Fps = fps }), "Wi-Fi tier " + rate);
+        }
+        check(WifiPacing.Reduce(tier, defaults) == null, "no identical Wi-Fi restart");
+        foreach (var choice in new[] { defaults.ForTransport(usb), defaults with { Record = true }, defaults with { Fps = 120 },
+            defaults with { Mbps = 8 }, defaults with { Size = -1 }, defaults with { Preset = VideoPreset.Light } })
+            check(WifiPacing.Reduce(high, choice) == null, "respect manual and recording settings");
         var emu = new Device("emulator-5554", "test", "device");
         var denied = usb with { State = "unauthorized" };
         var offline = usb with { State = "offline" };
