@@ -1,3 +1,13 @@
+# v0.45.1 · Sửa lỗi điều khiển và ổn định trình chiếu
+
+- Tạm dừng thương mại hóa. Giữ hai cấu hình thử của v0.45.0. Không thêm key, tài khoản hoặc đo nền. Community v0.42.1 ở `d67f17a` giữ nguyên. Chỉ commit cục bộ và dựng Preview. Không đẩy mã, gắn tag hoặc phát hành.
+- Đã tái hiện và sửa lỗi mất đỉnh khi chuột trả nhiều bước nhỏ sau khi dừng một trục, khóa chuột và đổi độ nhạy khi hết chỗ cho điểm ngắm, cùng lệnh MOVE thừa khi nhả phím WASD bị hướng mới lấn át. Thử cả hai trục và chiều, 800/1600/3200 DPI, nhịp xử lý 60/120/240 Hz, đổi vai trò chuột, đổi lớp, nhóm nhiều điểm, nhấn lại và nhả hết. [Chi tiết kỹ thuật](ARCHITECTURE.md).
+- Đã tái hiện lỗi Auto FPS hạ chất lượng vì báo cáo đến dồn. Giữ bảo vệ nhiệt. Thêm mức Auto 45 FPS khi điện thoại báo 45–58 Hz. Kiểm tra kế hoạch và tham số scrcpy cho lần thử lại H.264 trên hai cấu hình, bao gồm 30 FPS, 960 px, 3 Mbps. Chưa thử lỗi codec trên điện thoại.
+- `pwsh -File scripts/setup.ps1` và `pwsh -File scripts/check.ps1` đạt. Build không cảnh báo, 2.777 kiểm tra, CSV, kiểm kê, smoke Free và Pro. Integration dùng scrcpy thật với H.264 tổng hợp 480 × 240 trong cửa sổ gốc và tích hợp. Đã đưa đúng cửa sổ thử lên trước. Kiểm tra đi chéo, ngắm, bắn, đảo hướng và hai thứ tự nhả, mất bắt chuột, F1, F11, thu nhỏ, xoay, ngắt, kết nối lại và bốn giai đoạn hiệu ứng chỉ đọc.
+- `dotnet run --project Tests -c Release --no-build -- --cfg <tệp được phép>` đạt. Đọc 35 mục, 32 nút, 25 nút bật, không chạy 4 script. Thử 120 lượt lia với cặp chuột, thêm 60 lượt giữ WASD và bắn, nhóm ba điểm X2. Xuất CFG cơ bản giữ 25 nút, bỏ 7 mục. Dùng JSON để sao lưu đầy đủ.
+- `pwsh -File scripts/preview.ps1` ở `ae4eac6` dựng và chạy smoke hai bản x64 tự chứa. Đã kiểm tra phiên bản EXE và 24 tệp mỗi bản, đọc lại diff và chạy `git diff --check`. Đường dẫn ở `artifacts/current-preview.txt` trên máy dựng.
+- ADB có 0 máy sẵn sàng. Chưa xác nhận FPS, độ trễ hay nhiệt trên Android thật. Bước tiếp theo là [đo thủ công trên cùng thiết bị](DEVICE-TEST.md) để so sánh v0.45.0 và v0.45.1 khi giữ WASD, chuột phải bắn, chuột trái ngắm và lia chéo. Ghi model, thời lượng, codec, chiều ảnh, FPS và độ trễ từng chặng. Không dùng kết quả mô phỏng làm số đo thực tế.
+
 # v0.45.0 · Free và Pro Preview nội bộ
 
 - [Community v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1) giữ nguyên ở `d67f17a`. Đợt này chỉ commit cục bộ, không đẩy, gắn tag, ký, tạo bộ cài hay công bố. [Ma trận tính năng và điều kiện thương mại](COMMERCIAL.md). Tách ba thư mục dữ liệu, không tự chuyển hồ sơ hoặc bật đo nền.
