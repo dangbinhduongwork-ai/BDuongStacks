@@ -170,7 +170,11 @@ static class FireChecks
             var pair = new Layout();
             pair.PairMouse(right);
             var e = new TouchEngine(Layout.Read(pair.Export()), _ => { });
+            var area390 = e.CameraArea;
+            var scope390 = pair.Nodes.Single(n => n.Key == (right ? "Mouse1" : "Mouse2"));
+            check(area390.Usable && !area390.Contains(scope390.X, scope390.Y), "camera avoids paired scope");
             e.PreparePlayback();
+            check(area390 == e.CameraArea, "playback and preview share scope exclusion");
             e.Key("W", true); e.Key("D", true);
             e.Key(first ? "Mouse1" : "Mouse2", true);
             e.Key(first ? "Mouse2" : "Mouse1", true);

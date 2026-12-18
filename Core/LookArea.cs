@@ -63,6 +63,15 @@ public sealed partial class TouchEngine
         }
         else foreach (var fire in layout.Nodes)
             if (fire.Fire && !fire.Disabled) area = area.Exclude(fire.X, fire.Y, .045, Aspect, x, y);
+        // Scoped aim is a separate stationary finger. Keep its exclusion active
+        // even before the button goes down, exactly like the shot exclusion.
+        if (layout.Fps.PairedMouse)
+        {
+            foreach (string key in MousePair)
+                if (Match(key, 0) is { Fire: false } scope)
+                    area = area.Exclude(scope.X, scope.Y, .045, Aspect, x, y);
+        }
         return area;
     }
+    static readonly string[] MousePair = ["Mouse1", "Mouse2"];
 }
