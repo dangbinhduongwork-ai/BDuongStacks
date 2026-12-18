@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.33.1 · Bắn và ngắm bằng hai nút chuột
+
+- Trong Điều khiển FPS chọn Phải bắn hoặc Trái bắn. Kéo nhãn còn lại tới nút ngắm. Giữ một trong hai nút để tiếp tục lia. Cần hai điểm giữ đơn ở lớp chính.
+
 ## v0.33.0 · So sánh đầu và cuối phiên chơi FPS
 
 - Bật lịch sử theo game, chơi 10–15 phút qua USB trong cùng cảnh rồi xem Theo dõi. So sánh 120 mẫu đầu và cuối về FPS, p10, tỷ lệ bỏ khung và nhiệt độ.

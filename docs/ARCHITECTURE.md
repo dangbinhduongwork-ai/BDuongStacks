@@ -340,3 +340,7 @@ ToolsPanel dùng chung bảng nhanh cho phiên chiếu và bộ chỉnh. Các th
 ## v0.33.0 · So sánh đầu và cuối phiên chơi FPS
 
 PlayJournal tách thống kê theo từng đoạn chơi, loại thời gian chỉnh phím. Mẫu độ trễ giao tranh được tổng hợp cả đoạn. p99 cần 100 mẫu. Kiểm tra cuối lượt trong PlayRun.Stable ngăn tự học từ cấu hình hụt FPS cuối lượt.
+
+## v0.33.1 · Bắn và ngắm bằng hai nút chuột
+
+PairMouse gán vai trò theo điểm, bảo toàn tọa độ khi đảo nút. Ưu tiên lấy lại điểm ngắm từ CFG, nếu hai điểm trùng nhau dùng vị trí tạm và người chơi có thể kéo lại.

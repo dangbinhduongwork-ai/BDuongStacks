@@ -1,4 +1,10 @@
-# Bàn giao v0.33.0 · 18/12/2026
+# Bàn giao v0.33.1 · 18/12/2026
+
+- Trong Điều khiển FPS chọn Phải bắn hoặc Trái bắn. Kéo nhãn còn lại tới nút ngắm. Giữ một trong hai nút để tiếp tục lia. Cần hai điểm giữ đơn ở lớp chính.
+
+Kiểm tra hai thứ tự nhấn, nhả, đổi hướng và mất focus trong scripts/package.ps1. Chưa có số đo thực tế.
+
+## Lịch sử v0.33.0
 
 - Bật lịch sử theo game, chơi 10–15 phút qua USB trong cùng cảnh rồi xem Theo dõi. So sánh 120 mẫu đầu và cuối về FPS, p10, tỷ lệ bỏ khung và nhiệt độ.
 - Xem độ trễ khi chạy, bắn và lia từ lúc PC nhận chuyển động đến khi ghi socket. Auto kiểm tra p95 và p99 giao tranh trước khi chọn cấu hình đã học nếu có đủ dữ liệu.
