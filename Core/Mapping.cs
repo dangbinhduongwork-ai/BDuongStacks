@@ -183,7 +183,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public void Key(string name, bool down)
     {
         if (!(down ? pressed.Add(name) : pressed.Remove(name))) return;
-        if (name == "Mouse2" && !IsFire(name)) StartAds(down);
+        if ((name == "Mouse2" || name == "Mouse1" && layout.Fps.PairedMouse) && !IsFire(name)) StartAds(down);
         if (down && motions.TryGetValue(name, out var running) && running.Node.Macro != null)
         {
             Up(name);

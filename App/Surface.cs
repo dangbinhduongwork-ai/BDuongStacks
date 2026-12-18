@@ -394,8 +394,8 @@ internal sealed partial class Surface : Canvas
             Handle(key, true);
             if (!Locked && !Suspended && held.Contains(key) && ActualWidth > 0 && ActualHeight > 0)
             {
-                if (key == "Mouse2" && !Preview && !direct && Map.Fps.FireLock && LockChanged != null &&
-                    Engine.HoldingFire(key) && Engine.CameraArea.Usable)
+                if (key is "Mouse1" or "Mouse2" && !Preview && !direct && Map.Fps.FireLock && LockChanged != null &&
+                    Engine.LocksAim(key) && Engine.CameraArea.Usable)
                 {
                     lock (InputGate)
                     {
@@ -444,13 +444,13 @@ internal sealed partial class Surface : Canvas
         {
             if (InputActive?.Invoke() == false) { Release(); return; }
             FlushPointer();
-            if (FireLocked && e.ChangedButton == MouseButton.Right)
+            if (FireLocked && e.ChangedButton is MouseButton.Right or MouseButton.Left)
             {
                 lock (InputGate)
                 {
                     // CommitKey drains the last pending deltas before releasing the shot.
-                    Handle("Mouse2", false);
-                    if (FireLocked)
+                    Handle(MouseName(e.ChangedButton), false);
+                    if (FireLocked && !Engine.LocksAim("Mouse1") && !Engine.LocksAim("Mouse2"))
                     {
                         Engine.Up("Look");
                         Locked = false;

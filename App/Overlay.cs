@@ -449,12 +449,12 @@ internal partial class Overlay : Window
             if (motion != 0) exercise?.Observe(true, link.TouchBacklog);
             bool combat = engine.Combat;
             if (motion != 0 && combat) context |= InputContext.MovingShot;
-            bool fire = key == "Mouse2" && engine.HoldingFire(key);
+            bool fire = engine.HoldingFire(key);
             int before = batchLength;
             engine.Key(key, down);
             exercise?.Observe();
             sentEdge = batchLength > before;
-            if (fire || key == "Mouse2" && engine.HoldingFire(key)) context |= InputContext.Fire;
+            if (fire || engine.HoldingFire(key)) context |= InputContext.Fire;
             if (combat || engine.Combat) context |= InputContext.Combat;
             modified = surface.Engine.ModifiedLook;
             if (down && key == surface.Map.Fps.DpiKey)

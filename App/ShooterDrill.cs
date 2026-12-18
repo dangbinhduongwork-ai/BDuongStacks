@@ -22,19 +22,20 @@ internal partial class Overlay
             // Ctrl or Shift may itself be mapped. Let the player release the
             // shortcut normally without mistaking that contact for a drill step.
             if (surface.Locked || surface.Suspended || surface.Engine.Steering ||
-                surface.Engine.Looking || surface.Engine.HoldingFire("Mouse2"))
+                surface.Engine.Looking || surface.Engine.HoldingFire(map.FireButton))
             { Notify("Nhả điều khiển và mở khóa F1 trước khi tập."); return; }
             if (!map.Fps.FireLock || !map.Has("WASD") || !surface.Engine.CameraArea.Usable ||
-                !map.Nodes.Exists(b => b is { Key: "Mouse2", Fire: true, Layer: 0, Disabled: false }))
+                !map.Nodes.Exists(b => b.Key == map.FireButton && b is { Fire: true, Layer: 0, Disabled: false }))
             { Notify("Chọn Tối ưu FPS + chuột phải ở Hình và tiếng trước khi tập."); return; }
             var pad = map.Pad;
+            string trigger = map.FireButton == "Mouse1" ? "chuột trái" : "chuột phải";
             prompts =
             [
                 $"1/6   Giữ {pad[0]} + {pad[3]} để chạy chéo. Tập trong khu luyện tập của game.",
-                $"2/6   Vẫn giữ {pad[0]} + {pad[3]}, nhấn và giữ chuột phải.",
+                $"2/6   Vẫn giữ {pad[0]} + {pad[3]}, nhấn và giữ {trigger}.",
                 "3/6   Giữ nguyên và di chuột để lia tâm.",
-                $"4/6   Giữ {pad[0]} và chuột phải. Đổi {pad[3]} sang {pad[1]} rồi tiếp tục lia.",
-                $"5/6   Nhả chuột phải, vẫn giữ {pad[0]}.",
+                $"4/6   Giữ {pad[0]} và {trigger}. Đổi {pad[3]} sang {pad[1]} rồi tiếp tục lia.",
+                $"5/6   Nhả {trigger}, vẫn giữ {pad[0]}.",
                 "6/6   Nhả toàn bộ phím và nút chuột."
             ];
             exercise = new(surface.Engine);

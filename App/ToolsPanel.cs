@@ -174,6 +174,20 @@ internal sealed partial class ToolsPanel : Border
     {
         var map = target.Map;
         if (!map.Has("Look")) return;
+        void PairButtons(bool right)
+        {
+            try { map.PairMouse(right); }
+            catch (System.IO.InvalidDataException ex) { Explain(ex.Message); return; }
+            target.Change();
+            Palette();
+            target.FocusBoard();
+        }
+        var rightFire = ButtonOf("Phải bắn");
+        var leftFire = ButtonOf("Trái bắn");
+        rightFire.Click += (_, _) => PairButtons(true);
+        leftFire.Click += (_, _) => PairButtons(false);
+        options.Children.Add(Pair(rightFire, leftFire));
+        if (map.Fps.PairedMouse) Explain(map.FireButton == "Mouse2" ? "Phải bắn · Trái ngắm. Kéo LMB tới nút ngắm." : "Trái bắn · Phải ngắm. Kéo RMB tới nút ngắm.");
         Sensitivity(map);
         var zone = ButtonOf("Vẽ vùng lia");
         zone.Click += (_, _) => target.ArmZone();

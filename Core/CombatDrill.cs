@@ -92,9 +92,10 @@ public sealed partial class TouchEngine
     string[] PadKeys => layout.Pad;
     long RightFinger()
     {
-        if (!HoldingFire("Mouse2")) return 0;
-        if (sharedOwners.TryGetValue("Mouse2", out var slot)) return active.GetValueOrDefault(slot).Id;
-        if (groups.TryGetValue("Mouse2", out var members))
+        string trigger = layout.FireButton;
+        if (!HoldingFire(trigger)) return 0;
+        if (sharedOwners.TryGetValue(trigger, out var slot)) return active.GetValueOrDefault(slot).Id;
+        if (groups.TryGetValue(trigger, out var members))
             foreach (string name in members)
                 if (sharedOwners.TryGetValue(name, out slot)) return active.GetValueOrDefault(slot).Id;
         return 0;

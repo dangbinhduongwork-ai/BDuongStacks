@@ -4,6 +4,33 @@ public partial record Layout
 {
     // Pan's linked shoot point survives CFG import as a tap with the same source ID.
     [System.Text.Json.Serialization.JsonIgnore]
+    public string FireButton => Nodes.Exists(n => n is { Key: "Mouse1", Fire: true, Disabled: false, Layer: 0 }) &&
+        !Nodes.Exists(n => n is { Key: "Mouse2", Fire: true, Disabled: false, Layer: 0 }) ? "Mouse1" : "Mouse2";
+
+    public void PairMouse(bool rightFire)
+    {
+        CheckTrigger("Mouse1");
+        CheckTrigger("Mouse2");
+        var pair = Nodes.Where(n => !n.Disabled && n.Layer == 0 && n.Key is "Mouse1" or "Mouse2").ToArray();
+        if (pair.Length != 2 || pair[0].Key == pair[1].Key || pair.Any(n => !HeldPoint(n) || n.Together))
+            throw new InvalidDataException("Cần một điểm giữ đơn cho mỗi nút chuột ở lớp chính.");
+        var fire = pair.FirstOrDefault(n => n.Fire) ?? pair.First(n => n.Key == "Mouse1");
+        var aim = pair.First(n => n.Key != fire.Key);
+        if (fire.X == aim.X && fire.Y == aim.Y)
+        {
+            var scope = Nodes.Find(n => n.Disabled && n.Key == "Mouse2" && n.Layer == 0 && n.SourceId > 0 &&
+                (n.X != fire.X || n.Y != fire.Y));
+            aim = aim with { X = scope?.X ?? .88, Y = scope?.Y ?? .42 };
+            if (aim.X == fire.X && aim.Y == fire.Y) aim = aim with { Y = .6 };
+        }
+        int i = Nodes.IndexOf(fire), j = Nodes.IndexOf(pair.First(n => n.Key != fire.Key));
+        Nodes[i] = fire with { Key = rightFire ? "Mouse2" : "Mouse1", Fire = true };
+        Nodes[j] = aim with { Key = rightFire ? "Mouse1" : "Mouse2", Fire = false };
+        LeftWhileUnlocked = true;
+        Fps = Fps with { PairedMouse = true, FireLock = true };
+    }
+
+    [System.Text.Json.Serialization.JsonIgnore]
     public Binding? SuggestedFire => Nodes.Find(n => n is { Disabled: false, Fire: true, Key: "Mouse2", Layer: 0 })
         ?? Nodes.Find(n => !n.Disabled && n is { Tool: "Tap", Key: "Mouse1", Layer: 0, SourceId: > 0 } &&
             Items[n.SourceId - 1].Type == "Pan")
@@ -12,7 +39,7 @@ public partial record Layout
     // A single undoable edit, including the camera anchor for a new, empty layout.
     public int PlaceFire(double x, double y)
     {
-        const string key = "Mouse2";
+        string key = FireButton;
         CheckTrigger(key);
         if (x is not (>= 0 and <= 1) || y is not (>= 0 and <= 1))
             throw new InvalidDataException("Đặt nút bắn trong khung hình.");
@@ -60,7 +87,9 @@ public sealed partial class TouchEngine
         (sharedOwners.ContainsKey(key) || groups.ContainsKey(key));
     public bool Steering => active.ContainsKey("WASD");
     public bool Looking => active.ContainsKey("Look");
-    public bool Combat => Steering && Looking && HoldingFire("Mouse2");
+    public bool Combat => Steering && Looking && (HoldingFire("Mouse2") || HoldingFire("Mouse1"));
+    public bool LocksAim(string key) => key is "Mouse1" or "Mouse2" &&
+        (HoldingFire(key) || layout.Fps.PairedMouse && latched.ContainsKey(key) && !IsFire(key));
 
     public void BeginFireDrag(string key, double x, double y)
     {

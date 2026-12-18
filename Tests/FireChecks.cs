@@ -163,6 +163,26 @@ static class FireChecks
                 Math.Abs(normal.End.Y - grouped.End.Y) < 1e-9 && grouped.Writes < normal.Writes,
                 "queue pressure reduces camera writes with identical displacement in combat");
         }
+        foreach (bool right in new[] { false, true })
+        foreach (bool first in new[] { false, true })
+        foreach (bool lift in new[] { false, true })
+        {
+            var pair = new Layout();
+            pair.PairMouse(right);
+            var e = new TouchEngine(Layout.Read(pair.Export()), _ => { });
+            e.PreparePlayback();
+            e.Key("W", true); e.Key("D", true);
+            e.Key(first ? "Mouse1" : "Mouse2", true);
+            e.Key(first ? "Mouse2" : "Mouse1", true);
+            e.Look(.25, .03);
+            check(e.Count == 4 && e.Combat && e.HoldingFire(right ? "Mouse2" : "Mouse1"), "dual mouse combat");
+            e.Key("A", true); e.Key("D", false);
+            e.Key(lift ? "Mouse1" : "Mouse2", false);
+            e.Look(-.33, -.02);
+            check(e.Count == 3 && e.LocksAim(lift ? "Mouse2" : "Mouse1"), "other button keeps camera");
+            e.Release();
+            check(e.Count == 0, "paired mouse focus release");
+        }
         Replay(new Layout(), check);
         var empty = new Layout { Nodes = [] };
         int index = empty.PlaceFire(.8, .8);
