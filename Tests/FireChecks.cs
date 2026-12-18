@@ -197,7 +197,7 @@ static class FireChecks
             void VerifyGain(double expected)
             {
                 camera.Look(.001, 0, accelerated: true);
-                check(Math.Abs(log[^1].X - log[^2].X - .001 * expected * paired.SensitivityX *
+                check(Math.Abs(log[^1].X - log.Take(log.Count - 1).Last(c => c.Id == log[^1].Id).X - .001 * expected * paired.SensitivityX *
                     paired.Aim.ReferenceDpi / paired.Aim.MouseDpi) < 1e-8, "independent scoped fire sensitivity");
             }
             string fireKey = right ? "Mouse2" : "Mouse1", aimKey = right ? "Mouse1" : "Mouse2";
