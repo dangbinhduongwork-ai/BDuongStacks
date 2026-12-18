@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**Bản cộng đồng được giữ tại [v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1).** Mã mới trên main là bản thử nghiệm có hồ sơ riêng. [Phạm vi thương mại và kiểm kê](docs/COMMERCIAL.md). Hướng dẫn cập nhật và đóng gói Community bên dưới áp dụng cho mã ở tag cộng đồng.
+
 Ứng dụng Windows x64 chiếu Android thật và chuyển chuột, bàn phím thành thao tác chạm qua scrcpy 5.1. Game chạy trên điện thoại. Không yêu cầu root, tài khoản hay cài APK cố định.
 
 **[Tải bản mới nhất cho Windows](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest)** · [Kiến trúc](docs/ARCHITECTURE.md) · [Tình trạng kiểm thử](docs/STATUS.md) · [Thành phần mã nguồn mở](THIRD-PARTY.md)
@@ -563,7 +565,7 @@ Máy build cần Windows x64, .NET 10 SDK và PowerShell 7. Từ v0.18.0 lần r
 pwsh -File scripts/setup.ps1
 dotnet run --project App
 pwsh -File scripts/check.ps1
-pwsh -File scripts/package.ps1
+pwsh -File scripts/audit-preview.ps1
 ~~~
 
 Setup tải scrcpy theo SHA-256 cố định vào .cache. Check chạy test lõi, kiểm tra thanh trên ở tám chiều rộng, render 5 trang WPF, kiểm tra cấu hình và chạy luồng H.264 tổng hợp qua scrcpy trong thư mục test cô lập. Có cửa sổ video kiểm thử ngắn. Không cần điện thoại cho bài kiểm tra này.

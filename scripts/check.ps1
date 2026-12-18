@@ -8,6 +8,7 @@ try {
     }
     dotnet build BDuongStacks.slnx -c Release --warnaserror
     if ($LASTEXITCODE) { throw 'Build failed' }
+    & "$PSScriptRoot/audit-preview.ps1" -BuildRoot $output
     dotnet run --project Tests -c Release --no-build
     if ($LASTEXITCODE) { throw 'Core tests failed' }
     & "$PSScriptRoot/smoke.ps1" -AppPath "$PWD/artifacts/bin/BDuongStacks/release/BDuongStacks.exe"

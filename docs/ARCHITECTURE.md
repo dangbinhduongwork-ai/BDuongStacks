@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+Từ v0.43.0, ProductBuild cô lập thư mục Preview và tắt mọi lối vào updater Community. [Kiểm kê và ranh giới thương mại](COMMERCIAL.md). Phần mô tả cập nhật bên dưới là kiến trúc kênh Community.
+
 Đọc [bản đồ kỹ thuật](ENGINEERING.md) trước để nắm luồng hiện hành. Tài liệu này lưu cả thiết kế ban đầu và thay đổi theo phiên bản. Các giới hạn cũ như xử lý phím trùng, nhịp lia và bố cục thanh công cụ có thể đã thay đổi. Đối chiếu mục mới hơn và mã trước khi sửa.
 
 ## Bối cảnh

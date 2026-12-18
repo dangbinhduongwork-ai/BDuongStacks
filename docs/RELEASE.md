@@ -1,5 +1,7 @@
 # Phát hành BDuongStacks Windows x64
 
+> **Chỉ cho Community.** Kể từ v0.43.0, mã thử nghiệm dùng dữ liệu riêng. Không dùng quy trình này cho Free hoặc Pro Preview. Hai script package và release từ chối kênh Preview. Không đổi cờ để vượt kiểm tra. Xem [tài liệu thương mại](COMMERCIAL.md).
+
 Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, trong cùng phiên PowerShell 7, đọc kết quả trước bước kế tiếp. Nếu chỉ sửa hoặc kiểm thử, dừng ở [QUALITY](QUALITY.md). Nếu đang tiếp quản một lần phát hành bị ngắt, xem bảng khôi phục cuối trang trước. Không dùng script tạm trong artifacts làm điều kiện phát hành.
 
 **Điều kiện hoàn tất** gồm commit đúng trên main, gói Windows đã kiểm tra, tag đúng SHA, Release công khai được chọn làm Latest, tệp đúng kích thước và hash, updater xác thực chữ ký, nâng cấp online khởi động được. Tạo tag riêng lẻ không đáp ứng các điều kiện này.

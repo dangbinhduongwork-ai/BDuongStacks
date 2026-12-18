@@ -1,5 +1,7 @@
 # Thành phần bên thứ ba
 
+Xem [kiểm kê cho bản thử nghiệm](docs/COMMERCIAL.md). Danh sách dưới đây mô tả các thành phần dự kiến. Đối chiếu đúng tệp và mã nguồn tương ứng trước khi phân phối thương mại.
+
 Giấy phép đi kèm nằm trong licenses và engine/LICENSE.txt. Không đóng gói mã thực thi của QtScrcpy hoặc DarkStacks.
 
 - scrcpy 5.1, Genymobile, Apache-2.0. [Mã nguồn](https://github.com/Genymobile/scrcpy/tree/v5.1) · [Bản Windows](https://github.com/Genymobile/scrcpy/releases/tag/v5.1).

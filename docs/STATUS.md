@@ -1,3 +1,8 @@
+# v0.43.0 · Preview cục bộ
+
+- Đã cô lập dữ liệu, lịch sử, video và tải cập nhật khỏi Community v0.42.1. Nút cập nhật mở thông tin thử nghiệm. Cả package và release Community đều từ chối Preview. Không thay tag, không bật đo nền.
+- Đã chạy setup, build Release --warnaserror, Tests (1.438), smoke EXE. Đã sửa lỗi thứ tự hủy trên nút cập nhật và kiểm thử lại. `scripts/audit-preview.ps1` qua 24 tệp, thử bản sao có DLL FFmpeg bị sửa đã bị từ chối. [Còn việc trước khi mở bán](COMMERCIAL.md). Chưa có Android sẵn sàng.
+
 # Bàn giao sau v0.42.1 · 18/12/2026
 
 **Mở [HANDOFF](HANDOFF.md) nếu bạn chưa có lịch sử chat.** Đợt này chỉ thay tài liệu, giữ nguyên mã ứng dụng, phiên bản và tag. Nhánh main có thể đi trước bản người dùng đang chạy.
