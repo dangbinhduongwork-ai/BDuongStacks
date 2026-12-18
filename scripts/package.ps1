@@ -40,6 +40,28 @@ try {
         $relative=[IO.Path]::GetRelativePath($out,$_.FullName).Replace('\','/')
         "$((Get-FileHash -LiteralPath $_.FullName).Hash)  $relative"
     } | Set-Content -LiteralPath $inventory -Encoding ascii
+    # The outer ZIP digest cannot detect corruption introduced during compression.
+    $remaining = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    foreach ($line in Get-Content -LiteralPath $inventory) {
+        $remaining.Add($line.Substring(66), $line.Substring(0,64))
+    }
+    $portable = [IO.Compression.ZipFile]::OpenRead("$dist/$base.zip")
+    try {
+        foreach ($entry in $portable.Entries) {
+            if (!$entry.FullName.StartsWith("$base/", [StringComparison]::Ordinal)) {throw 'Unexpected portable archive root'}
+            if (!$entry.Name) {continue}
+            $name = $entry.FullName.Substring($base.Length + 1)
+            $stream = $entry.Open()
+            try {
+                if (!$remaining.ContainsKey($name) -or (Get-FileHash -InputStream $stream).Hash -ne $remaining[$name]) {
+                    throw "Portable archive mismatch: $name"
+                }
+            } finally { $stream.Dispose() }
+            [void]$remaining.Remove($name)
+        }
+        if ($remaining.Count) {throw 'Portable archive incomplete'}
+        Write-Host "PASS · verified every portable file against $inventory"
+    } finally { $portable.Dispose() }
     & "$PSScriptRoot/build-deltas.ps1" -Dist $dist -Payload $out -Version $version
     $files=Get-ChildItem $dist -File
     $bases=@(Get-Content "$PSScriptRoot/delta-bases.txt" | Where-Object {$_})

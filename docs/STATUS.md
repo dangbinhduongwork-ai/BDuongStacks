@@ -5,6 +5,10 @@
 
 Kiểm tra 25 tổ hợp quỹ đạo và tần số, giữ nguyên bản đồ, chạy package.ps1, smoke và Integration. Cần đo trên điện thoại thật.
 
+- Đã chạy Tests --cfg trên bản sao CFG, kiểm tra giữ bắn và nhả nhóm điểm. Không chạy script nhập.
+- package.ps1 đọc lại từng tệp trong ZIP trước khi tạo bản vá. Đã thử với hai ZIP v0.40.0 trước phát hành, chặn bản sai System.Private.Xml.dll và chấp nhận bản đóng gói lại. Smoke yêu cầu ảnh phòng thử.
+- Tiếp theo đo trên cùng thiết bị, game, codec và kích thước ảnh trong 15/30/60 phút. So p10 FPS, khung bỏ và p95/p99 khi giữ đồng thời. Không suy ra độ trễ đầu cuối từ Raw → ghi.
+
 ## Lịch sử v0.41.1
 
 - Loại ứng viên thiếu ổn định ở mốc chơi dài. Cùng trần FPS, chỉ ưu tiên ảnh nhỏ hơn khi hai lượt đều chứng minh phản hồi nhanh hơn.
