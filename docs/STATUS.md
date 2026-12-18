@@ -1,3 +1,8 @@
+# v0.44.0 · Đảo trục khi giao tranh
+
+- Tái hiện mất đỉnh khi X vẫn tiến và Y đổi hướng trong một nhịp. Đã sửa trên Competitive và Adaptive. Build Release --warnaserror, 1.654 kiểm tra, smoke EXE, kiểm kê 24 tệp, test-session-summary và Tests --cfg đạt. CFG đọc 35 mục, 32 nút, 25 nút bật. Đã thử bốn chạm, nhả, đảo hướng và nhóm ba điểm. Không đưa CFG vào Git.
+- ADB có 0 thiết bị sẵn sàng. Chưa có số liệu vật lý. Đo thủ công theo [DEVICE-TEST](DEVICE-TEST.md), không bật lại báo cáo nền.
+
 # v0.43.0 · Preview cục bộ
 
 - Đã cô lập dữ liệu, lịch sử, video và tải cập nhật khỏi Community v0.42.1. Nút cập nhật mở thông tin thử nghiệm. Cả package và release Community đều từ chối Preview. Không thay tag, không bật đo nền.

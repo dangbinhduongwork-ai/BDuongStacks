@@ -1,3 +1,9 @@
+# Phân tích phiên từ v0.44.0
+
+Trong Theo dõi chọn Xuất CSV sau khi chơi. Chạy thủ công `pwsh -File scripts/session-summary.ps1 -Path '<đường dẫn CSV>'`. Ghi model, bản ứng dụng, cảnh thử, cáp và thời lượng riêng, không ghi serial. Thử cả hai thứ tự nhả khi đi W+D, giữ chuột phải và trái, lia chéo đổi hướng đơn trục rồi đảo sang A. Ghi nhận nếu camera giật hoặc mất ngón.
+
+Script chỉ đọc CSV cục bộ. Tách đoạn khi đổi tham số hình hoặc chuột, gián đoạn trên 5 giây hay mốc thời gian không tăng. Bỏ mẫu đo nhịp cửa sổ khỏi thống kê video. Xem FPS trung bình, p10 theo giây khi đủ 10 mẫu, tỷ lệ bỏ, nhiệt cao nhất và khoảng từ mẫu đầu đến cuối. Mốc giao tranh là ảnh chụp tích lũy cuối có dữ liệu của phiên, kể cả khi mở lại video hoặc đo cửa sổ. Không lấy trung bình p95, không suy ra độ trễ đầu cuối hay xác nhận nguồn là Android thật chỉ từ CSV.
+
 # Kiểm thử trên Android thật
 
 Ghi model và phiên bản Android, không ghi định danh cá nhân. Tách USB và Wi-Fi. Ưu tiên thiết bị 60 Hz đời cũ, 90 Hz, và máy 120 Hz trở lên từ nhiều hãng. Với mỗi máy, thử H.264 mặc định rồi HEVC nếu có. Không dùng tài khoản nhạy cảm để kiểm thử.
