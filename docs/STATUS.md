@@ -1,7 +1,9 @@
 # v0.46.0 · Bản hợp nhất và Wi-Fi
 
 - Đã khôi phục một bản đầy đủ tính năng, đường dẫn dữ liệu và updater Community. Giữ sửa lỗi phím chuột, Auto FPS và phân tích CSV của các bản nội bộ. Bổ sung ghép mã, tìm cổng, xác minh đúng thiết bị, thử nối lại Wi-Fi và điều chỉnh bitrate tự động.
-- Đã chạy build Release với cảnh báo thành lỗi, `dotnet run --project Tests -c Release --no-build` đạt 2.582 kiểm tra và `scripts/smoke.ps1` đạt. Đã xem cửa sổ Wi-Fi ở 938 × 620. Bước kế tiếp là đóng gói, thử tích hợp, kiểm tra cập nhật từ v0.42.1, xác nhận Latest và ghi lại kết quả sau phát hành.
+- [GitHub Release v0.46.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.46.0) công khai, Latest trỏ đúng tag `93db23a`. Đã chạy `scripts/release.ps1` kiểm tra rồi `-Publish`. Đối chiếu kích thước và SHA-256 đủ 35 tài sản, gồm Setup 76.408.244 byte, ZIP 89.427.988 byte, 30 delta và 3 tệp kiểm chứng. Chữ ký updater riêng, chưa ký Authenticode.
+- `pwsh -File scripts/package.ps1` đã chạy setup, check, build Release với cảnh báo thành lỗi, 2.582 kiểm tra, kiểm kê, CSV, smoke, integration và thử cài đặt trong thư mục cô lập. Đã xem giao diện Wi-Fi ở 938 × 620. Fixture kiểm tra ghép mã qua stdin, phân biệt hai cổng, thiếu mDNS, ưu tiên đúng máy khi có USB, hủy, từ chối khi đổi định danh. Lượt đầu có một cặp chạm thừa trước ca W + Space trên desktop tương tác. Lượt sau chạy lại cùng commit và giữ nguyên tiêu chí, đạt ở cửa sổ gốc và tích hợp. Chưa xác định nguyên nhân cặp chạm thừa. Thử CFG bằng `Tests --cfg` đạt, không chạy script nhập.
+- `scripts/sign.ps1`, `Tests --verify-latest v0.46.0` xác thực chữ ký và hash hai gói tải về. `Tests --replay-update` từ v0.42.1 đạt cả offline và online. Khôi phục đúng sau lỗi khởi động mô phỏng, bản vá 688.557 byte thay đổi 54 tệp, giữ tệp cục bộ, khớp đủ 530 tệp với ZIP mới và qua đầu dò khởi động. Chưa thử cài trực tiếp từng delta còn lại.
 - Chưa có Android sẵn sàng. Chưa đo ghép đôi, gián đoạn, FPS, nhiệt hoặc độ trễ thực tế trên mạng Wi-Fi. Dùng [quy trình đo](DEVICE-TEST.md), tách kết quả USB và Wi-Fi. Không tự bật đo nền.
 
 # v0.45.1 · Sửa lỗi điều khiển và ổn định trình chiếu
