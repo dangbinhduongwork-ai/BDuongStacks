@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.42.1 · Thanh công cụ cửa sổ chiếu
+
+- Tám nút nằm ngang trên thanh tiêu đề của trình chiếu tích hợp. Chuyển sang F11 hoặc dùng cửa sổ cổ điển sẽ đưa các nút lên sát mép trên.
+- Thu gọn thông tin theo chiều rộng cửa sổ. Nút ẩn thông số áp dụng cho cả FPS trên tiêu đề và thông báo đo trong vùng chiếu.
+- Giữ nút mở lại thanh công cụ khi thu nhỏ cửa sổ, cải thiện việc nhận lại phím từ cửa sổ video sau khi chỉnh bộ phím.
+
 ## v0.42.0 · Phòng thử quỹ đạo chuột trong FPS Competitive
 
 - Mở Hình và tiếng → FPS Competitive → Thử đường lia. Chọn ngang, dọc, chéo, vòng tròn hoặc đảo hướng. So sánh đường chuẩn 1× với đầu ra X/Y khi di chuyển chéo, giữ bắn và ngắm.

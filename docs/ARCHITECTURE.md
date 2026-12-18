@@ -412,3 +412,7 @@ PlayPolicy giữ phạm vi thiết bị, game và chế độ hiện tại. Xét
 ## v0.42.0 · Phòng thử quỹ đạo chuột trong FPS Competitive
 
 AimTrial cấp mẫu một giây vào LookFrames và TouchEngine bằng đồng hồ riêng. MouseLab vẽ đầu ra từng bước theo tỉ lệ, bỏ dịch chuyển do nhấc và neo lại. Không gửi chạm ra Android.
+
+## v0.42.1 · Thanh công cụ cửa sổ chiếu
+
+Overlay giữ một PlaybackToolbar duy nhất. PlaceTools chuyển nó giữa ToolSlot trong PlayerWindow và lớp phủ khi đổi F11. FitCaption thu gọn nội dung theo chiều rộng. Follow chỉ thử lấy lại tiêu điểm khi cửa sổ video của phiên đang ở phía trước. HasInputFocus vẫn bắt buộc trước khi gửi thao tác.

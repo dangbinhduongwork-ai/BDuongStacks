@@ -1,4 +1,14 @@
-# Sau v0.42.0 · Bản thử cục bộ
+# Bàn giao v0.42.1
+
+### Thanh công cụ trên cửa sổ chiếu
+
+- Tám nút nằm ngang trên thanh tiêu đề của trình chiếu tích hợp. Chuyển sang F11 hoặc dùng cửa sổ cổ điển sẽ đưa các nút lên sát mép trên.
+- Thu gọn thông tin theo chiều rộng cửa sổ. Nút ẩn thông số áp dụng cho cả FPS trên tiêu đề và thông báo đo trong vùng chiếu.
+- Giữ nút mở lại thanh công cụ khi thu nhỏ cửa sổ, cải thiện việc nhận lại phím từ cửa sổ video sau khi chỉnh bộ phím.
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests (1.438 kiểm tra) và scripts/smoke.ps1 bằng EXE. Tệp hostfxr.dll tồn dư trong thư mục build làm EXE tìm sai runtime. Đã cách ly đầu ra cũ và bổ sung kiểm tra vào check.ps1. Khi kiểm thử tích hợp cần cửa sổ mô phỏng ở phía trước. Chạy scripts/package.ps1 và kiểm tra nâng cấp từ v0.42.0 trước khi phát hành. Chưa đo trên điện thoại thật.
+
+## Trước v0.42.1 · Bản thử cục bộ
 
 - Tám nút nằm ngang trong tiêu đề cửa sổ chiếu tích hợp. Khi F11 hoặc chiếu kiểu cổ điển, thanh nổi ở cạnh trên. Thông báo chuyển xuống góc dưới bên trái. Thu gọn thông số và tên ứng dụng theo chiều rộng.
 - Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests (1.438 kiểm tra), smoke bằng DLL và bản publish Windows x64, kiểm tra điểm bấm tới chiều rộng 356. Bản chạy trực tiếp bằng EXE trong bin/release bị timeout, cần kiểm tra lại trước khi phát hành.
