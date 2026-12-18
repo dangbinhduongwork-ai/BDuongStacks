@@ -1,3 +1,9 @@
+# Sau v0.42.0 · Bản thử cục bộ
+
+- Tám nút nằm ngang trong tiêu đề cửa sổ chiếu tích hợp. Khi F11 hoặc chiếu kiểu cổ điển, thanh nổi ở cạnh trên. Thông báo chuyển xuống góc dưới bên trái. Thu gọn thông số và tên ứng dụng theo chiều rộng.
+- Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror, Tests (1.438 kiểm tra), smoke bằng DLL và bản publish Windows x64, kiểm tra điểm bấm tới chiều rộng 356. Bản chạy trực tiếp bằng EXE trong bin/release bị timeout, cần kiểm tra lại trước khi phát hành.
+- scripts/integration.ps1 qua chế độ cổ điển. Chế độ tích hợp từng mất tiêu điểm khi chạy nền. Chạy lại -Cases 1 với cửa sổ mô phỏng ở phía trước đã qua chỉnh phím, đổi kích thước và F11 hai chiều. Chưa thử trên điện thoại thật.
+
 # Bàn giao v0.42.0 · 18/12/2026
 
 - Mở Hình và tiếng → FPS Competitive → Thử đường lia. Chọn ngang, dọc, chéo, vòng tròn hoặc đảo hướng. So sánh đường chuẩn 1× với đầu ra X/Y khi di chuyển chéo, giữ bắn và ngắm.
