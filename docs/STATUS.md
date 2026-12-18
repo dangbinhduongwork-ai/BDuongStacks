@@ -1,4 +1,10 @@
-# Bàn giao v0.41.0 · 18/12/2026
+# Bàn giao v0.41.1 · 18/12/2026
+
+- Loại ứng viên thiếu ổn định ở mốc chơi dài. Cùng trần FPS, chỉ ưu tiên ảnh nhỏ hơn khi hai lượt đều chứng minh phản hồi nhanh hơn.
+
+Kiểm tra ngưỡng, thiếu dữ liệu và quá tải, chạy package.ps1, smoke và Integration. Chưa xác minh Android thật.
+
+## Lịch sử v0.41.0
 
 - Tái sử dụng vùng lia trong khi chơi và tính lại khi đổi tỉ lệ. Thêm đệm 4 ms cho video tích hợp. Chế độ ưu tiên độ trễ vẫn dùng 0 ms.
 

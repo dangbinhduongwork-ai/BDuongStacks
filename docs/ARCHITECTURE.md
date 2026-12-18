@@ -404,3 +404,7 @@ RestartAxis dùng quãng rê theo bề rộng vùng cho phép và nhịp gửi. 
 ## v0.41.0 · Giảm tính toán khi lia và thêm đệm 4 ms
 
 Vùng lia được lưu theo điểm neo, bản đồ phát và tỉ lệ. Trình chỉnh sửa luôn tính lại.
+
+## v0.41.1 · Auto xét tải dài hạn và độ trễ giao tranh
+
+PlayPolicy giữ phạm vi thiết bị, game và chế độ hiện tại. Xét p95 phản hồi và p95/p99 chuột cùng cấu hình, tải CPU/GPU kéo dài, nhiệt và hàng đợi ở mốc 15/30/60 phút.

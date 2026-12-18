@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.41.1 · Auto xét tải dài hạn và độ trễ giao tranh
+
+- Loại ứng viên thiếu ổn định ở mốc chơi dài. Cùng trần FPS, chỉ ưu tiên ảnh nhỏ hơn khi hai lượt đều chứng minh phản hồi nhanh hơn.
+
 ## v0.41.0 · Giảm tính toán khi lia và thêm đệm 4 ms
 
 - Tái sử dụng vùng lia trong khi chơi và tính lại khi đổi tỉ lệ. Thêm đệm 4 ms cho video tích hợp. Chế độ ưu tiên độ trễ vẫn dùng 0 ms.
