@@ -10,6 +10,8 @@ foreach ($field in $fields + @('utc','rendered_fps','skipped_frames','battery_c'
     if ($field -notin $rows[0].PSObject.Properties.Name) { throw "Missing column $field" }
 }
 $segments = [Collections.Generic.List[object]]::new()
+if ('transport' -in $rows[0].PSObject.Properties.Name) { $fields += 'transport' }
+$scoped = $null
 $last = $null
 $combat = $null
 $probe = 0
@@ -23,15 +25,32 @@ foreach ($row in $rows) {
         $combat = [ordered]@{ samples=[long]$row.session_combatmotion_n; p95ms=$row.session_combatmotion_p95_ms; p99ms=$row.session_combatmotion_p99_ms }
     }
     if ($row.window_probe -eq '1') { $probe++; $last = $null; continue }
+    if ($row.session_scopedmotion_n -match '^[1-9]\d{0,14}$') {
+        $scoped = [ordered]@{ samples=[long]$row.session_scopedmotion_n; p95ms=$row.session_scopedmotion_p95_ms; p99ms=$row.session_scopedmotion_p99_ms }
+    }
     $config = $row | Select-Object -Property $fields
     $key = $config | ConvertTo-Json -Compress
     if (!$last -or $previous -cne $key -or ($at-$last).TotalSeconds -gt 5 -or $at -le $last) {
-        $segment = [pscustomobject]@{ config=$config; started=$at; elapsed=0; fps=[Collections.Generic.List[int]]::new(); skipped=0L; peakC=$null }
+        $segment = [pscustomobject]@{ config=$config; started=$at; elapsed=0; fps=[Collections.Generic.List[int]]::new(); skipped=0L; peakC=$null; wifi=$null; maxBurst=0; burst=0 }
         $segments.Add($segment)
     }
     $segment.elapsed = ($at-$segment.started).TotalSeconds
     $segment.fps.Add([int]$row.rendered_fps)
     $segment.skipped += [long]$row.skipped_frames
+    $totalHere = [long]$row.rendered_fps + [long]$row.skipped_frames
+    if ($totalHere -ge 20 -and [long]$row.skipped_frames * 20 -ge $totalHere) {
+        $segment.burst++
+        $segment.maxBurst = [Math]::Max($segment.maxBurst, $segment.burst)
+    } else { $segment.burst = 0 }
+    # The same probe appears on several frames. Report only a fresh reading
+    # at the end of its segment, never a mean of repeated percentiles.
+    $segment.wifi = $null
+    if ($row.transport -eq 'wifi' -and $row.wifi_n -eq '31' -and $row.wifi_age_seconds -match '^\d{1,3}(\.\d+)?$' -and
+        [double]$row.wifi_age_seconds -le [Math]::Min(45.0, $segment.elapsed + 0.05) -and
+        $row.wifi_p95_ms -match '^\d{1,5}(\.\d+)?$' -and $row.wifi_median_ms -match '^\d{1,5}(\.\d+)?$' -and
+        [double]$row.wifi_p95_ms -ge [double]$row.wifi_median_ms) {
+        $segment.wifi = [ordered]@{ p95ms=[double]$row.wifi_p95_ms; medianMs=[double]$row.wifi_median_ms; ageSeconds=[double]$row.wifi_age_seconds }
+    }
     if ($row.battery_c -match '^\d{1,3}(\.\d+)?$' -and [double]$row.battery_c -gt $segment.peakC) { $segment.peakC=[double]$row.battery_c }
     $previous=$key
     $last=$at
@@ -46,6 +65,8 @@ $streams = foreach ($s in $segments) {
         p10Fps=if ($stats.Count -ge 10) { $s.fps[[int][Math]::Ceiling($stats.Count/10)-1] }
         skippedPct=if ($total -gt 0) { [Math]::Round(100*$s.skipped/$total,3) }
         peakBatteryC=$s.peakC
+        longestHighSkipSamples=$s.maxBurst
+        lastWifiAdbProbe=$s.wifi
     }
 }
-[ordered]@{ videoSegments=@($streams); excludedWindowProbes=$probe; lastSessionCombatMotionToSocket=$combat } | ConvertTo-Json -Depth 5
+[ordered]@{ videoSegments=@($streams); excludedWindowProbes=$probe; lastSessionCombatMotionToSocket=$combat; lastSessionScopedMotionToSocket=$scoped } | ConvertTo-Json -Depth 5

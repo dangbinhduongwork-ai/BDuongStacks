@@ -66,7 +66,8 @@ internal sealed class CombatHud : FrameworkElement
         string Tail(InputPath path) => live.Input?.Session?.Samples[(int)path] is { } t
             ? t.P99 is { } high ? $"{t.P95:0.##}/{high:0.##}" : $"{t.P95:0.##}/–" : "–";
         var health = live.Health is { } h ? $" · p10 {h.P10} · bỏ {h.Loss:0.#}%" : "";
-        var usb = live.Usb is { } r && live.UsbAge is <= 15 ? $" · ADB p95 {r.P95:0.##} ms" : "";
+        var usb = live.Usb is { } r && live.UsbAge is <= 15 ? $" · USB p95 {r.P95:0.##} ms" :
+            live.Wifi is { } w && live.WifiAge is <= 15 ? $" · Wi-Fi p95 {w.P95:0.##} ms" : "";
         var temp = live.Temp > 0 ? $" · pin {live.Temp:0.#} °C" : "";
         return $"Chiếu {live.Stats?.Rendered.ToString() ?? "–"} FPS · trần {live.Plan.Fps} · {live.Size}{health}{temp}{usb}\n" +
             $"PC đến socket · p95/p99 (ms)    Cần {Tail(InputPath.Steer)}    Bắn {Tail(InputPath.Fire)}    Lia {Tail(InputPath.Motion)}\n" +

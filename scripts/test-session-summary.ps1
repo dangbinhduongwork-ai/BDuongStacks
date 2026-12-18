@@ -21,6 +21,17 @@ try {
         $report.lastSessionCombatMotionToSocket.p95ms -ne 15 -or $null -ne $report.videoSegments[1].p10Fps) {
         throw 'Session summary mismatch'
     }
+    $new = $rows | Select-Object *,@{n='transport';e={'wifi'}},@{n='wifi_n';e={31}},@{n='wifi_age_seconds';e={'0.5'}},
+        @{n='wifi_p95_ms';e={'12.5'}},@{n='wifi_median_ms';e={'5.0'}},@{n='session_scopedmotion_n';e={50}},
+        @{n='session_scopedmotion_p95_ms';e={'8.0'}},@{n='session_scopedmotion_p99_ms';e={''}}
+    $new[3].skipped_frames = $new[4].skipped_frames = 10
+    $new[-1].transport='usb'
+    $new | Export-Csv -LiteralPath $file -NoTypeInformation
+    $report = & "$PSScriptRoot/session-summary.ps1" -Path $file | ConvertFrom-Json
+    if ($report.videoSegments[0].lastWifiAdbProbe.p95ms -ne 12.5 -or $report.videoSegments[0].longestHighSkipSamples -ne 2 -or
+        $null -ne $report.videoSegments[-1].lastWifiAdbProbe -or $report.lastSessionScopedMotionToSocket.samples -ne 50) {
+        throw 'Transport or scoped timing mismatch'
+    }
     Set-Content -LiteralPath $file -Value "utc,unknown","bad,0"
     try { & "$PSScriptRoot/session-summary.ps1" -Path $file; throw 'Missing columns accepted' }
     catch { if ($_.Exception.Message -notmatch 'Missing column') { throw } }
