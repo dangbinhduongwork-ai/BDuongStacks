@@ -364,3 +364,7 @@ PlayJournal đánh dấu trạng thái hiệu ứng khi đồng nhất. So sánh
 ## v0.36.0 · Tối ưu FPS và hai nút chuột trong một bước
 
 ShooterProfile.Apply làm việc trên bản sao, giữ vai trò đã gán và dùng PairMouse trước khi ghi. BeforeShooter lưu mốc đầu tiên theo thiết bị. Restore chỉ khôi phục trường cấu hình liên quan. Smart FPS và MousePolicy tiếp tục sử dụng lịch sử phù hợp.
+
+## v0.36.1 · Tách nguồn lia khi dùng nhiều chuột
+
+MotionSource lọc theo handle tạm của gói tương đối trên cả luồng UI và luồng độc lập. Không lưu handle.

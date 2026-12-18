@@ -1,4 +1,10 @@
-# Bàn giao v0.36.0 · 18/12/2026
+# Bàn giao v0.36.1 · 18/12/2026
+
+- Chế độ Tối ưu FPS mới chỉ nhận chuyển động từ chuột rê đầu tiên trong mỗi lần khóa. Mở khóa rồi khóa lại để chọn chuột khác. Có thể tắt trong Bộ phím. Nút bấm vẫn theo cửa sổ đang có focus.
+
+Kiểm tra gói tuyệt đối, nguồn thứ hai và đổi nguồn, chạy package.ps1 kèm Tests, smoke và Integration. Cần kiểm tra nhiều chuột vật lý.
+
+## Lịch sử v0.36.0
 
 - Vào Hình và tiếng → Tối ưu FPS + hai nút chuột. Mặc định giữ chuột phải để bắn, trái để ngắm, rê để lia và dùng WASD. Nếu đã đảo vai trò thì giữ lựa chọn đó. Kiểm tra vị trí trong Bộ phím trước khi chơi.
 - Giảm chuyển động kính, ẩn công cụ và nhãn khi vào phiên. F3 để hiện. Hoàn tác FPS khôi phục bộ phím và tùy chọn đã đổi, giữ bản FPS riêng và liên kết game cũ.

@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.36.1 · Tách nguồn lia khi dùng nhiều chuột
+
+- Chế độ Tối ưu FPS mới chỉ nhận chuyển động từ chuột rê đầu tiên trong mỗi lần khóa. Mở khóa rồi khóa lại để chọn chuột khác. Có thể tắt trong Bộ phím. Nút bấm vẫn theo cửa sổ đang có focus.
+
 ## v0.36.0 · Tối ưu FPS và hai nút chuột trong một bước
 
 - Vào Hình và tiếng → Tối ưu FPS + hai nút chuột. Mặc định giữ chuột phải để bắn, trái để ngắm, rê để lia và dùng WASD. Nếu đã đảo vai trò thì giữ lựa chọn đó. Kiểm tra vị trí trong Bộ phím trước khi chơi.
