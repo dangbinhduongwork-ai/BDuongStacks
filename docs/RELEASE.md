@@ -1,32 +1,205 @@
-# Phát hành Windows x64 từ v0.4.0
+# Phát hành BDuongStacks Windows x64
 
-1. Đọc AGENTS, kiểm tra git status. Cập nhật Version trong Directory.Build.props, tên phiên bản trong App/MainWindow.xaml, docs/STATUS.md và docs/releases/vX.Y.Z.md. Commit từng phần trên main. Giữ tag đã công khai.
-2. Dùng Windows x64, .NET 10 SDK, PowerShell 7 và Inno Setup 6. Chạy pwsh -File scripts/package.ps1. Script kiểm hash scrcpy, build với cảnh báo thành lỗi, test, smoke và integration. Cần desktop Windows tương tác để cửa sổ thử nhận focus. Đầu ra ghi ở artifacts/current-package.txt.
-3. Giải nén ZIP vào thư mục mới. Dùng scripts/smoke.ps1 -AppPath với EXE giải nén và bản cài theo người dùng. Kiểm tra mã sản phẩm trong EXE đúng commit. Chạy ma trận DEVICE-TEST.md khi có máy thật. Ghi rõ phạm vi chưa xác minh trong release notes.
-4. Đẩy main sau khi test qua. Chạy pwsh -File scripts/release.ps1 để kiểm tra revision, tệp, hash và tạo chữ ký. Khi đã được yêu cầu phát hành, chạy pwsh -File scripts/release.ps1 -Publish. Dùng Git Credential Manager hoặc GH_TOKEN trong môi trường. Không ghi token ra file hay log.
-5. Script tạo draft, đăng ZIP, Setup, Files-vX.Y.Z.sha256, gói chênh lệch cho từng phiên bản gốc, SHA256SUMS.txt và SHA256SUMS.sig rồi kiểm tra kích thước, digest. Có thể tiếp tục draft cùng commit với chính thư mục dist đã ký. Sau đó công khai dưới dạng Release thường, make_latest=true. Không tạo lại chữ ký cho draft đang tải vì chữ ký ECDSA có thể khác. Không di chuyển tag đã phát hành.
-6. Kiểm tra GitHub /releases/latest và SHA commit tag. Chạy dotnet run --project Tests -c Release -- --verify-latest vX.Y.Z để thử tải hai gói bằng chính trình cập nhật, kiểm tra chữ ký, hash và điều kiện không đề nghị cài lại cùng bản. Lệnh không chạy file tải.
+Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, trong cùng phiên PowerShell 7, đọc kết quả trước bước kế tiếp. Nếu chỉ sửa hoặc kiểm thử, dừng ở [QUALITY](QUALITY.md). Nếu đang tiếp quản một lần phát hành bị ngắt, xem bảng khôi phục cuối trang trước. Không dùng script tạm trong artifacts làm điều kiện phát hành.
 
-## Gói cập nhật theo phiên bản gốc
+**Điều kiện hoàn tất** gồm commit đúng trên main, gói Windows đã kiểm tra, tag đúng SHA, Release công khai được chọn làm Latest, tệp đúng kích thước và hash, updater xác thực chữ ký, nâng cấp online khởi động được. Tạo tag riêng lẻ không đáp ứng các điều kiện này.
 
-Trước mỗi bản mới thêm phiên bản đã phát hành gần nhất vào scripts/delta-bases.txt. Mỗi dòng là một phiên bản từ 0.27.1, bỏ chữ v. Giữ tối đa 24 phiên bản để đáp ứng giới hạn 4096 byte của trình cập nhật cũ. Khi không có gói trực tiếp, ứng dụng báo trước khi tải ZIP đầy đủ.
+## 1. Trước khi đổi phiên bản
 
-scripts/package.ps1 tạo danh mục đường dẫn và SHA-256 từ chính payload. scripts/build-deltas.ps1 tải danh mục cũ từ GitHub, xác minh chữ ký và mã băm trước khi so sánh. Khi đóng gói ngoại tuyến, đặt BD_CATALOG_CACHE trỏ tới thư mục chứa các thư mục vX.Y.Z có Files-vX.Y.Z.sha256, SHA256SUMS.txt và SHA256SUMS.sig gốc. Không bỏ qua xác thực. Mỗi ZIP chênh lệch chỉ chứa tệp được thêm hoặc thay đổi, kèm removed.sha256 khi cần loại tệp cũ còn nguyên nội dung.
+- Xem `git status -sb`, `git fetch origin --tags`, `git log --left-right --oneline HEAD...origin/main`, [Latest](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest) và draft nếu có quyền. Kiểm tra bản nguồn đã công khai, nhánh không phân kỳ. Không ghi đè công việc khác. Không force-push, tái sử dụng hoặc di chuyển tag công khai.
+- Máy cần Windows x64, desktop tương tác, .NET 10 SDK, PowerShell 7, Git, mạng, Inno Setup 6. Có thể truyền `-Iscc` với đường dẫn tuyệt đối tới ISCC.exe. Dự trù dung lượng cho thư mục publish, ZIP, thử cài và các bản giải nén. Dùng đúng tài khoản ký. Tách build với việc công khai.
+- Dùng `X.Y.Z` trong mã và `vX.Y.Z` cho tag. Dùng số phiên bản đã thống nhất, không tự suy ra chuỗi bản trung gian. Khi được yêu cầu nhiều bản, lặp trọn quy trình theo thứ tự. Xác minh bản trước xong mới dùng nó làm nguồn bản vá tiếp theo.
 
-Sau khi chạy smoke và giải nén ZIP, dùng scripts/sign.ps1 -Directory $dist. Với từng phiên bản gốc, chạy lệnh sau trên bản giải nén đã kiểm tra. $from và $to là chuỗi phiên bản không có v, hai đường dẫn đầu trỏ đến thư mục chứa EXE cũ và mới. Sau khi đăng, thay offline bằng online để tải qua UpdateClient. Chỉ thử với gói phát hành của dự án.
+| Thay đổi trong commit phát hành | Kiểm tra |
+|---|---|
+| `Directory.Build.props` | Sửa Version. Chỉ đổi EngineDirectory khi thay engine đã kiểm tra. |
+| `App/MainWindow.xaml` | Cập nhật cả tiêu đề cửa sổ và phần giới thiệu, tìm theo chuỗi phiên bản cũ. |
+| `scripts/delta-bases.txt` | Thêm bản ổn định gần nhất, mỗi dòng một phiên bản không có v. Không thêm chính đích. |
+| `README.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md` | Tóm tắt hành vi, giới hạn, bằng chứng và thay đổi thiết kế. Giữ lịch sử cũ. |
+| `docs/releases/vX.Y.Z.md` | Ghi chú tiếng Việt ngắn cho người dùng, cách dùng, tương thích, phần chưa đo. Xem [ví dụ](releases/v0.42.1.md). Đưa nội dung quan trọng lên đầu vì UI rút gọn văn bản. |
 
-```powershell
-dotnet run --project Tests -c Release -- --replay-update $oldRoot $newRoot $dist $from $to offline
-```
+**Giới hạn bản vá.** `scripts/build-deltas.ps1` chấp nhận 1–30 bản gốc. `SHA256SUMS.txt` không quá 4096 byte, kể cả khi còn dưới 30 bản. Tại v0.42.1 có 29 bản gốc, kết thúc ở 0.42.0. Lần kế thêm 0.42.1 thành 30 nếu chưa có thay đổi khác. Khi vượt giới hạn, xem lại danh sách được hỗ trợ, ưu tiên giữ các bản gần nhất, nêu rõ bản nào phải tải ZIP đầy đủ. Không xóa tài sản của các bản đã phát hành hoặc tăng giới hạn đơn phương vì updater cũ vẫn kiểm tra giới hạn cũ.
 
-## Khóa ký của dự án
+**Kiểm tra nội dung đưa vào gói.** Ngoài App, script sao chép cả `licenses`, `docs`, `README.md`, `THIRD-PARTY.md` và `AGENTS.md` từ ổ đĩa. Xem cả tệp bỏ qua bằng `git status --ignored --short -- docs licenses`. Đặt báo cáo cục bộ ngoài đó. Dùng tên đường dẫn ASCII đơn giản, không dùng tên ẩn, tên dành riêng Windows, liên kết hay đường dẫn ra ngoài gói. Nội dung tiếng Việt dùng UTF-8. Không đưa Fixture, thư mục người dùng, khóa và dữ liệu riêng vào gói.
 
-- Công khai Core/UpdateTrust.pem, nhúng dưới tên BDuong.UpdateTrust.pem. Ký nguyên byte SHA256SUMS.txt bằng ECDSA P-256, SHA-256 và chữ ký P1363 64 byte. Khóa này dùng cho updater riêng. Bộ cài chưa có Authenticode.
-- Khóa riêng BDuongStacks.Release.v1 ở Microsoft Software Key Storage Provider của tài khoản Windows phát hành, không cho xuất. Không ghi khóa vào repo, gói cài hay log. Build và kiểm thử offline không cần khóa riêng. Không tạo khóa thay thế tự động.
-- Giữ tài khoản và máy ký. Khi đổi khóa, cần phát hành bản chuyển tiếp có khóa công khai mới, ký bản chuyển tiếp bằng khóa cũ và lên kế hoạch cho người dùng bỏ qua bản đó. Nếu mất khóa, người dùng phải kiểm tra và cài thủ công bản tin cậy mới.
+## 2. Chốt commit và kiểm tra trước khi build
 
-## Kiểm tra nâng cấp từ v0.21.1
+Commit các thay đổi đã soát. Các biến dưới đây lấy từ repo, không cần sửa ví dụ theo mỗi phiên bản. Khối này dành cho **bản mới** chưa có tag.
 
-Package chạy scripts/test-installer.ps1 trên đúng nội dung phát hành. Bài thử dùng AppId riêng, đường dẫn có dấu, không tạo shortcut hay khóa gỡ cài đặt, không khởi chạy ADB. Chỉ bản biên dịch với SandboxTest hỗ trợ ép lỗi. Khi cần chạy lại, dùng `pwsh -File scripts/test-installer.ps1 -Payload "<thư mục publish>" -Smoke`. Truyền thư mục chứa BDuongStacks.exe và engine. Phải thấy kiểm tra tệp bận, khôi phục, lỗi 5, DLL trùng, sửa tệp, smoke và gỡ đều đạt.
+~~~powershell
+$ErrorActionPreference = 'Stop'
+$repo = 'dangbinhduongwork-ai/BDuongStacks'
+$api = "https://api.github.com/repos/$repo/releases"
+$head = git rev-parse HEAD
+if ($LASTEXITCODE -or !$head) { throw 'Cần bản clone Git' }
+if ((git branch --show-current) -ne 'main' -or (git status --porcelain)) { throw 'Kiểm tra main và thay đổi chưa commit' }
+if ((git remote get-url origin) -ne "https://github.com/$repo.git") { throw 'Sai remote hoặc URL chưa đúng định dạng release.ps1' }
+$to = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+if ($to -notmatch '^\d+\.\d+\.\d+$') { throw 'Sai phiên bản' }
+$tag = "v$to"
+$base = "BDuongStacks-$to-win-x64"
+$bases = @(Get-Content scripts/delta-bases.txt | Where-Object { $_ })
+if (!$bases.Count -or $bases.Count -gt 30 -or @($bases | Sort-Object -Unique).Count -ne $bases.Count) { throw 'Kiểm tra delta-bases' }
+foreach ($v in $bases) {
+    if ($v -notmatch '^\d+\.\d+\.\d+$' -or [version]$v -ge [version]$to) { throw "Sai bản gốc $v" }
+}
+$from = @($bases | Sort-Object { [version]$_ } -Descending)[0]
+$prior = Invoke-RestMethod -Uri "$api/latest"
+if ($prior.tag_name -ne "v$from") { throw 'Đối chiếu Latest và bản nguồn' }
+if (!(Test-Path "docs/releases/$tag.md")) { throw 'Thiếu release notes' }
+git fetch origin --tags
+if ($LASTEXITCODE) { throw 'Fetch lỗi' }
+git merge-base --is-ancestor origin/main HEAD
+if ($LASTEXITCODE) { throw 'Cần soát khác biệt với origin/main' }
+$remoteTag = git ls-remote origin "refs/tags/$tag"
+if ($LASTEXITCODE -or $remoteTag -or (git tag --list $tag)) { throw 'Kiểm tra tag đã có hoặc lỗi mạng' }
+git diff --check "v$from..HEAD"
+if ($LASTEXITCODE) { throw 'Kiểm tra diff' }
+git log --oneline "v$from..HEAD"
+~~~
 
-Sau nâng cấp tại chỗ, xác minh tệp thực thi và mọi tệp thuộc ZIP trùng với bản cài, kiểm tra phiên bản ứng dụng, đường dẫn engine mới, hash các tệp engine cũ và tùy chọn người dùng. Không coi việc engine cũ còn tồn tại là lỗi. Không dừng ADB chung để kiểm thử.
+Nếu đang xem tài liệu của bản đã phát hành, kiểm tra trên sẽ chặn đúng vì tag hoặc Latest đã thay đổi. Để kiểm tra lại riêng bản đã công khai, đặt biến theo đúng tag và SHA rồi dùng mục 6. Không bấm Publish để thử.
+
+## 3. Đóng gói và thử bản Windows
+
+~~~powershell
+pwsh -File scripts/package.ps1
+if ($LASTEXITCODE) { throw 'Package lỗi. Không dùng đường dẫn lần trước' }
+$dist = (Get-Content artifacts/current-package.txt -Raw).Trim()
+if ((Get-Content "$dist/../revision.txt" -Raw).Trim() -ne $head -or (git rev-parse HEAD) -ne $head) { throw 'Sai revision' }
+if ((git status --porcelain)) { throw 'Có thay đổi trong khi build' }
+if ((Get-Item "$dist/SHA256SUMS.txt").Length -gt 4096) { throw 'Manifest quá lớn' }
+$work = (New-Item -ItemType Directory -Path "artifacts/verify-$([guid]::NewGuid())").FullName
+[IO.Compression.ZipFile]::ExtractToDirectory("$dist/$base.zip","$work/new")
+$newRoot = "$work/new/$base"
+$exe = Join-Path $newRoot 'BDuongStacks.exe'
+if ((Get-Item $exe).VersionInfo.ProductVersion -ne "$to+$head") { throw 'ZIP sai commit' }
+& ./scripts/smoke.ps1 -AppPath $exe
+~~~
+
+- `package.ps1` gọi setup, check, publish App tự chứa .NET cho win-x64, kiểm tra từng tệp engine với ZIP đã ghim, smoke, nén ZIP, biên dịch Setup, thử installer sandbox, tạo inventory và đọc lại từng tệp ZIP. Tiếp đó tạo các delta, tính hash, ghi revision và con trỏ. Không lấy đại thư mục mới nhất theo thời gian. Chỉ tin con trỏ sau khi lệnh thành công và SHA trùng.
+- `scripts/test-installer.ps1` chạy trên payload thật với AppId sandbox, đường dẫn Unicode, không tạo shortcut hay đăng ký gỡ cài đặt thật. Xem kết quả khóa tệp, phục hồi, lỗi 5, giữ DLL USB, sửa tệp, smoke và gỡ. Muốn chạy lại riêng dùng `& ./scripts/test-installer.ps1 -Payload "$dist/../$base" -Smoke`. Không cài đè lên máy đang làm việc để thử.
+- `BD_CATALOG_CACHE` là tùy chọn. Nếu đặt, mỗi thư mục `vX.Y.Z` dưới nó chứa `Files-vX.Y.Z.sha256`, `SHA256SUMS.txt`, `SHA256SUMS.sig` nguyên bản đã phát hành. Tệp thiếu được lấy từ GitHub. Không cần clone các bản cũ. Không trộn tệp của hai lần ký.
+- Khi nâng scrcpy phải làm thêm [kiểm tra engine](ENGINEERING.md) và [thử Android thật](DEVICE-TEST.md). Với thay đổi khác ghi rõ phạm vi và số đo thực sự có.
+
+## 4. Ký và thử nâng cấp trước khi đẩy
+
+`Core/UpdateTrust.pem` là khóa công khai nhúng dưới tên `BDuong.UpdateTrust.pem`. `scripts/sign.ps1` ký nguyên byte SHA256SUMS.txt bằng ECDSA P-256, SHA-256, chữ ký P1363 dài 64 byte. Khóa riêng `BDuongStacks.Release.v1` trong Windows CNG của tài khoản phát hành, không cho xuất. Không ghi khóa, token, kết quả credential fill hay thông tin máy riêng vào Git hoặc log. Không tự tạo khóa thay thế. Chữ ký updater tách biệt với Authenticode. Setup hiện chưa có Authenticode.
+
+**Danh sách tệp trong dist** sau khi ký gồm 5 tệp cố định cộng số bản gốc. Ví dụ 29 bản gốc cho 34 tệp. Không tính các ZIP/tar mã nguồn GitHub tạo tự động.
+
+| Tệp | Vai trò |
+|---|---|
+| `BDuongStacks-X.Y.Z-win-x64-Setup.exe` | Cài theo người dùng hoặc sửa cài đặt |
+| `BDuongStacks-X.Y.Z-win-x64.zip` | Toàn bộ thư mục Portable |
+| `Files-vX.Y.Z.sha256` | Đường dẫn tương đối và hash từng tệp của bản đích |
+| `BDuongStacks-X.Y.Z-from-A.B.C.zip` | Tệp thêm/đổi so với A.B.C, có thể có `removed.sha256` ghi hash tệp cũ |
+| `SHA256SUMS.txt`, `SHA256SUMS.sig` | Danh sách hash của ba tệp đầu và mọi patch, cùng chữ ký riêng |
+
+**Lấy bản gốc trên máy mới.** Dùng thư mục giải nén của ZIP phát hành đã xác minh, không dùng thư mục cài có tệp người dùng. Nếu chưa có, ví dụ dưới tải bản gốc từ đúng repo, xác thực bằng khóa công khai trong bản clone tin cậy rồi mới giải nén. `$work` là thư mục mới từ mục 3. Mỗi lần thử một bản gốc khác cần đường dẫn riêng. Không chạy tệp tải về khi chữ ký hay hash sai.
+
+~~~powershell
+$oldBase = "BDuongStacks-$from-win-x64"
+$oldDir = (New-Item -ItemType Directory -Path "$work/source-$from").FullName
+$oldUrl = "https://github.com/$repo/releases/download/v$from"
+foreach ($name in 'SHA256SUMS.txt','SHA256SUMS.sig',"$oldBase.zip") {
+    Invoke-WebRequest -Uri "$oldUrl/$name" -OutFile "$oldDir/$name"
+}
+$manifest = [IO.File]::ReadAllBytes("$oldDir/SHA256SUMS.txt")
+$sig = [IO.File]::ReadAllBytes("$oldDir/SHA256SUMS.sig")
+$trust = [Security.Cryptography.ECDsa]::Create()
+try {
+    $trust.ImportFromPem((Get-Content Core/UpdateTrust.pem -Raw))
+    if ($manifest.Length -gt 4096 -or $sig.Length -ne 64 -or
+        !$trust.VerifyData($manifest,$sig,[Security.Cryptography.HashAlgorithmName]::SHA256)) {
+        throw 'Sai chữ ký bản gốc'
+    }
+} finally { $trust.Dispose() }
+$hash = (Get-FileHash -LiteralPath "$oldDir/$oldBase.zip" -Algorithm SHA256).Hash
+$rows = @([Text.Encoding]::ASCII.GetString($manifest) -split '\r?\n' |
+    Where-Object { $_.EndsWith("  $oldBase.zip", [StringComparison]::Ordinal) })
+if ($rows.Count -ne 1 -or $rows[0] -ne "$hash  $oldBase.zip") { throw 'Sai hash ZIP gốc' }
+[IO.Compression.ZipFile]::ExtractToDirectory("$oldDir/$oldBase.zip","$oldDir/unpacked")
+$oldRoot = "$oldDir/unpacked/$oldBase"
+~~~
+
+**Thử bản vá.** Chỉ dùng bản chính thức của dự án. `$oldRoot` và `$newRoot` phải trỏ tới thư mục chứa EXE. `$from` và `$to` không có v. Lệnh replay sao chép vào thư mục tạm và thực sự chạy đầu dò khởi động. Chạy với từng bản gốc cần xác minh, ưu tiên bản liền trước và các biên tương thích. Khi kiểm tra toàn bộ đường nâng cấp, lặp cho từng dòng trong delta-bases ở cả hai chế độ. Ghi rõ những cặp đã thử. Kiểm tra hash tất cả ZIP chênh lệch trong package không thay cho việc thử nâng cấp từng bản.
+
+~~~powershell
+& ./scripts/sign.ps1 -Directory $dist
+if (!(Test-Path "$oldRoot/BDuongStacks.exe") -or !(Test-Path "$newRoot/BDuongStacks.exe")) { throw 'Sai thư mục giải nén' }
+dotnet run --project Tests -c Release --no-build -- --replay-update $oldRoot $newRoot $dist $from $to offline
+if ($LASTEXITCODE) { throw 'Thử nâng cấp hoặc rollback thất bại' }
+~~~
+
+Cần thấy khôi phục bản nguồn sau lỗi khởi động giả lập, bản vá chỉ chứa phần chênh lệch, tệp cục bộ còn nguyên và kết quả khớp ZIP mới khi khởi động thành công. Thử UI tải, hủy, mở lại và xác nhận trên bản sao riêng nếu sửa chính quy trình cập nhật. `--replay-update` kiểm tra gói và áp dụng tệp, không đi hết luồng xác nhận WPF của người dùng.
+
+## 5. Đẩy, kiểm tra rồi công khai
+
+**Chỉ chạy khi đã được giao đẩy main** và đã kiểm tra đúng commit. Dùng remote chuẩn `https://github.com/dangbinhduongwork-ai/BDuongStacks.git`. Dừng nếu có thay đổi lạ. Không sửa URL hoặc ép đẩy trên fork chỉ để qua kiểm tra.
+
+~~~powershell
+if ((git status --porcelain) -or (git branch --show-current) -ne 'main' -or
+    (git rev-parse HEAD) -ne $head -or (Get-Content "$dist/../revision.txt" -Raw).Trim() -ne $head -or
+    (Get-Content artifacts/current-package.txt -Raw).Trim() -ne $dist) { throw 'Đầu ra đã thay đổi' }
+git push origin main
+if ($LASTEXITCODE) { throw 'Đẩy main thất bại' }
+git fetch origin --tags
+if ($LASTEXITCODE -or (git rev-parse origin/main) -ne $head) { throw 'Sai commit trên origin/main' }
+pwsh -File scripts/release.ps1
+if ($LASTEXITCODE) { throw 'Kiểm tra phát hành thất bại' }
+~~~
+
+Lệnh cuối xác minh revision, tên, số lượng, hash và chữ ký. Nếu chưa có chữ ký script có thể tạo nó. Chưa có Release công khai ở bước này. Không tạo hoặc đẩy tag thủ công trước lệnh sau. GitHub cần quyền ghi nội dung repo qua Git Credential Manager hoặc `GH_TOKEN` trong môi trường. Lệnh Git và API có thể dùng thông tin xác thực khác nhau.
+
+**Chỉ chạy khi có yêu cầu phát hành đúng phiên bản này.** Dùng đúng dist vừa thử. Script tạo hoặc tiếp tục draft có cùng tag và SHA, tải phần còn thiếu, so digest và kích thước từng tệp, đếm lại rồi công khai Release thường với `make_latest=true`.
+
+~~~powershell
+pwsh -File scripts/release.ps1 -Publish
+if ($LASTEXITCODE) { throw 'Đọc trạng thái GitHub và bảng khôi phục trước khi tiếp tục' }
+~~~
+
+## 6. Xác nhận sau khi công khai
+
+Đợi GitHub cập nhật Latest nếu cần. Xác nhận tag đã xuất hiện, cùng SHA, đúng Release, đủ tài sản và không ở draft hay pre-release. Khi chạy lại độc lập phải lấy `$head` từ bản build đúng tag, `$dist` từ gói đã đăng và dùng đúng biến phiên bản. Không suy ra SHA phát hành từ HEAD nếu sau đó đã có commit mới.
+
+~~~powershell
+git fetch origin --tags
+if ($LASTEXITCODE -or (git rev-parse "$tag^{commit}") -ne $head) { throw 'Sai commit tag' }
+$live = Invoke-RestMethod -Uri "$api/latest" -Headers @{'Cache-Control'='no-cache'}
+if ($live.tag_name -ne $tag -or $live.draft -or $live.prerelease -or $live.target_commitish -ne $head) {
+    throw 'Kiểm tra Latest và SHA'
+}
+$files = @(Get-ChildItem -LiteralPath $dist -File)
+if ($live.assets.Count -ne $files.Count -or $files.Count -ne $bases.Count + 5) { throw 'Sai số tài sản' }
+foreach ($file in $files) {
+    $asset = @($live.assets | Where-Object { $_.name -ceq $file.Name })
+    $expected = 'sha256:' + (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    if ($asset.Count -ne 1 -or $asset[0].size -ne $file.Length -or $asset[0].digest -ne $expected) {
+        throw "Sai tài sản $($file.Name)"
+    }
+}
+$live.html_url
+dotnet run --project Tests -c Release --no-build -- --verify-latest $tag
+if ($LASTEXITCODE) { throw 'Updater chưa xác minh được Latest' }
+dotnet run --project Tests -c Release --no-build -- --replay-update $oldRoot $newRoot $dist $from $to online
+if ($LASTEXITCODE) { throw 'Nâng cấp trực tuyến thất bại' }
+~~~
+
+`--verify-latest` tải và xác minh Setup và ZIP bằng UpdateClient, kiểm tra không đề nghị cài lại cùng phiên bản. Lệnh này không chạy tệp tải. `online` tải đúng delta, kiểm tra không phải tải cả bộ cài hoặc ZIP, áp dụng ở thư mục thử và chạy probe. Ghi kết quả, cỡ gói, số tệp khớp, bản đã thử, liên kết Release và phần chưa đo vào [STATUS](STATUS.md). Không công bố kết quả thiết bị thật từ fixture.
+
+## 7. Tiếp tục sau khi bị ngắt
+
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Không có Git, SDK, desktop, khóa hoặc quyền GitHub | Hoàn tất phần có thể thực hiện, ghi chính xác bước còn thiếu. Dùng máy ký đã được cấp quyền. Không tạo khóa mới hoặc đưa bí mật vào repo. |
+| Lỗi cửa sổ test, EXE không chạy | Xem [QUALITY](QUALITY.md), kiểm tra focus, đầu ra cũ và runtime. Nếu đổi mã, commit lại và package từ commit mới. |
+| ZIP có DLL khác inventory, patch lệch hoặc chữ ký sai | Cách ly đầu ra lỗi. So đầu vào, hash từng tệp, cache và bản gốc đã ký. Trước khi đăng hãy tạo gói sạch, ký và thử lại từ SHA đã xác nhận. Không sửa tay hash để che lệch. |
+| Draft tải dở, lỗi mạng, giới hạn API | Kiểm tra draft qua tài khoản có quyền, SHA và tài sản đã có. Giữ nguyên dist, manifest và chữ ký. Chạy lại `-Publish` cùng commit sau khi hết lỗi. Không ký lại cùng dữ liệu vì chữ ký ECDSA có thể khác. |
+| Draft khác SHA, có tài sản sai hoặc trùng tag | Dừng đăng. Xác minh chủ sở hữu và trạng thái bản công khai. Chỉ xử lý draft hoặc tài sản lỗi khi được phép. Script từ chối dùng lại tag rời đã tồn tại. Không di chuyển tag. |
+| Đã công khai nhưng Latest chậm, 404 hoặc xác minh lỗi | Xem trang tag và API, đợi rồi chạy lại mục 6. Không phát hành trùng. Nếu tệp công khai sai, báo ngay và chuẩn bị bản vá mới theo yêu cầu. |
+| Ứng dụng cũ không báo có bản mới | Xem phiên bản số, chế độ Manual/Notify/Auto, đang bận, Latest, chữ ký và mạng. Từ v0.27.1 mới có áp dụng delta. Bản cũ hơn cần nâng một lần bằng Setup hoặc ZIP. |
+| Không có delta hoặc nền cài đã khác | Phân biệt thiếu bản vá với hash sai. Giữ xác thực. Dùng đường tải đầy đủ đã xác minh khi cần, kiểm tra quyền ghi thư mục và bản đang mở. |
+| Setup báo lỗi 5, rollback không đầy đủ | Không bỏ qua DLL hoặc dừng ADB chung. Giữ bản sao trong thư mục cập nhật, đóng phiên liên quan, thử sửa bằng Setup tin cậy theo người dùng. Kiểm tra hồ sơ, engine, khởi động và quyền ghi. |
+
+Đổi khóa phải có kế hoạch chuyển tiếp được ký bằng khóa cũ, gồm cả cách hỗ trợ người dùng bỏ qua bản chuyển tiếp. Nếu mất khóa cũ, cần kênh phân phối bản tin cậy để người dùng kiểm tra và cài thủ công. Không tắt xác thực trong updater.
