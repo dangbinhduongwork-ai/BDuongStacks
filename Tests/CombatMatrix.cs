@@ -4,6 +4,34 @@ static class CombatMatrix
 {
     public static void Run(Action<bool, string> check)
     {
+        foreach (int poll in new[] { 125, 500, 1000, 2000, 4000, 8000 })
+        foreach (int hz in new[] { 60, 90, 120, 144, 240 })
+        foreach (bool right in new[] { false, true })
+        {
+            var pair = ShooterProfile.Prepare(new Layout());
+            pair.PairMouse(right);
+            pair.Fps = pair.Fps with { MatchAspect = true, RightScale = .75 };
+            var events = new List<Contact>();
+            var touch = new TouchEngine(pair, events.Add) { Aspect = 20d / 9, TouchPixels = (2400, 1080) };
+            touch.PreparePlayback();
+            var region = touch.CameraArea;
+            touch.Key("W", true); touch.Key("D", true);
+            touch.Key("Mouse2", true); touch.Key("Mouse1", true);
+            var pinned = events.Where(c => c.Action == 0).Select(c => c.Id).ToHashSet();
+            var frames = new LookFrames(hz, poll);
+            for (int i = 1; i <= poll; i++)
+            {
+                frames.AddTimed((i * 10 / poll) % 2 == 0 ? 8 : -8, i % 3 - 1, pair.Aim, i, 800, MouseFeel.Competitive);
+                if (i * hz / poll != (i - 1) * hz / poll) frames.Flush(touch);
+                if (i == poll / 2) { touch.Key("A", true); touch.Key("D", false); }
+            }
+            bool holds = touch.Combat && touch.Count == 4 && pinned.Count == 3 &&
+                events.Where(c => !pinned.Contains(c.Id)).All(c => region.Contains(c.X, c.Y));
+            touch.Release();
+            check(holds && touch.Count == 0 && events.GroupBy(c => c.Id).All(g =>
+                g.First().Action == 0 && g.Last().Action == 1 && g.Count(c => c.Action == 1) == 1),
+                $"paired raw input and blur {poll}/{hz}/{right}");
+        }
         var source = new Layout();
         source.PlaceFire(.84, .74);
         source.PlaceTouch("Mouse1", .73, .65);
