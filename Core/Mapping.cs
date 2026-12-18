@@ -216,7 +216,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if (layout.KeepPadCenter && dx == 0 && dy == 0 && (Held(layout.Pad[0]) != 0 || Held(layout.Pad[1]) != 0))
             {
                 steering = false;
-                if (active.ContainsKey(stick.Key)) Move(stick.Key, stick.X, stick.Y);
+                if (active.TryGetValue(stick.Key, out var current) && (current.X != stick.X || current.Y != stick.Y))
+                    Move(stick.Key, stick.X, stick.Y);
             }
             else Steer(stick, dx, dy);
         }
@@ -306,7 +307,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             StartSteering(origin, x, y);
             return;
         }
-        if (stick.Key == "WASD") steering = false;
+        if (stick.Key == "WASD")
+        {
+            steering = false;
+            // Releasing an overridden key leaves the winning direction unchanged.
+            if (heldStick && origin.X == Math.Clamp(x, 0, 1) && origin.Y == Math.Clamp(y, 0, 1)) return;
+        }
         Move(stick.Key, x, y);
     }
 

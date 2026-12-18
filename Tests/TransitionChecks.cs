@@ -54,6 +54,37 @@ static class TransitionChecks
         var saved = Layout.Read(map.Export()).Fps;
         check(saved.FireLock && saved.LastDirection && saved.SteeringMs == 0 && saved.Worker &&
             saved.Feel == MouseFeel.Competitive && saved.RightScale == .4 && saved.ResolveHz(60) == 120, "shooter profile round trip");
+        foreach (bool vertical in new[] { false, true })
+        {
+            string first = vertical ? "W" : "D", winner = vertical ? "S" : "A";
+            string held = vertical ? "D" : "W";
+            var pair = ShooterProfile.Prepare(new Layout());
+            pair.Fps = pair.Fps with { WalkKey = "LeftShift" };
+            output.Clear();
+            var combat = new TouchEngine(pair, output.Add);
+            combat.PreparePlayback();
+            combat.Key(held, true);
+            combat.Key(first, true);
+            combat.Key("Mouse2", true);
+            combat.Key("Mouse1", true);
+            combat.Look(.001, 0);
+            combat.Key(winner, true);
+            var destination = output[^1];
+            int writes = output.Count;
+            combat.Key(first, false);
+            check(combat.Combat && combat.Count == 4 && output.Count == writes,
+                "releasing the overridden direction sends no redundant MOVE");
+            combat.Key("LeftShift", true);
+            check(output.Count == writes + 1 && output[^1].Id == destination.Id && output[^1] != destination,
+                "walk changes the radius of the same diagonal contact");
+            combat.Key("LeftShift", false);
+            check(output[^1] == destination, "running restores the original destination");
+            combat.Key(winner, false);
+            combat.Key(held, false);
+            check(output[^1].Id == destination.Id && output[^1].Action == 1 && combat.Count == 3,
+                "only steering ends when the last direction is released");
+            combat.Release();
+        }
         output.Clear();
         e.Look(0, .023);
         double y = output[^1].Y;
