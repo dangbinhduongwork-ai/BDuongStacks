@@ -1,6 +1,6 @@
 # BDuongStacks · chuẩn bị thương mại
 
-**Từ v0.45.1, tạm dừng lộ trình thương mại hóa.** Ưu tiên sửa lỗi điều khiển và ổn định trình chiếu. Duy trì hai cấu hình thử hiện có để kiểm tra hồi quy. Chưa có lịch triển khai tài khoản, key hoặc máy chủ.
+**Từ v0.46.0 chỉ có một bản đầy đủ tính năng.** Tạm dừng thương mại hóa. Các mô tả Free và Pro dưới đây chỉ là lịch sử. Quy trình hiện hành ở [QUALITY](QUALITY.md) và [RELEASE](RELEASE.md).
 
 ## Từ v0.45.0 · Free và Pro Preview
 
@@ -33,7 +33,7 @@ Hai điểm mỗi phím vẫn cho phép đi, giữ chuột phải bắn, chuột
 
 ### Bằng chứng kiểm tra được
 
-Sau setup và build Release, chạy `pwsh -File scripts/audit-preview.ps1`. `check.ps1` đã gọi bước này. Báo cáo cục bộ `artifacts/audit-<version>.json` ghi SHA-256 của 14 tệp engine đối chiếu ZIP scrcpy 5.1 đã ghim, hai DLL Windows SDK và tám thông báo, cùng cờ configure trích từ bốn DLL FFmpeg. Chặn tệp engine thiếu, dư, lệch nội dung, dấu hiệu GPL, nonfree, version3 hoặc thiếu liên kết động. Đây là kiểm kê kỹ thuật cho bản build phụ thuộc runtime. Nó không xác minh bản quyền, toàn bộ chuỗi thư viện tĩnh hay runtime của một bộ cài tương lai.
+Sau setup và build Release, chạy `pwsh -File scripts/audit-package.ps1`. `check.ps1` đã gọi bước này. Báo cáo cục bộ `artifacts/audit-<version>.json` ghi SHA-256 của 14 tệp engine đối chiếu ZIP scrcpy 5.1 đã ghim, hai DLL Windows SDK và tám thông báo, cùng cờ configure trích từ bốn DLL FFmpeg. Chặn tệp engine thiếu, dư, lệch nội dung, dấu hiệu GPL, nonfree, version3 hoặc thiếu liên kết động. Đây là kiểm kê kỹ thuật cho bản build phụ thuộc runtime. Nó không xác minh bản quyền, toàn bộ chuỗi thư viện tĩnh hay runtime của một bộ cài tương lai.
 
 ### Các việc còn mở trước khi thu tiền
 

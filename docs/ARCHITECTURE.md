@@ -1,5 +1,12 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.46.0 · Một bản và kết nối Wi-Fi
+
+- App trở lại đường dẫn hồ sơ và cập nhật Community. Không còn phân nhánh tính năng theo phiên bản. Dữ liệu thử nội bộ giữ nguyên, chuyển bộ phím bằng JSON. Các mục v0.43.0–v0.45.1 bên dưới ghi lại lịch sử.
+- `Core/Wireless.cs` lọc dịch vụ TLS từ `adb mdns services` theo IPv4 riêng, phân biệt ghép và kết nối. `App/Wireless.cs` khóa thao tác đồng thời, gửi mã ghép qua stdin của tiến trình ADB rồi xác minh danh sách thiết bị. Không dựa vào chuỗi thành công của connect. Chỉ chuyển sang địa chỉ trùng khớp hoặc dịch vụ có cùng địa chỉ. Xem [giao thức Android](https://android.googlesource.com/platform/packages/modules/adb/+/refs/heads/main/docs/dev/adb_wifi.md).
+- Trong phiên chiếu qua địa chỉ IP riêng, `WifiResume` chỉ giữ định danh gỡ lỗi TLS trong bộ nhớ. Nếu mất kết nối và đã đọc được định danh, thử tối đa ba lần cách nhau ít nhất 4,5 giây trong khoảng chờ 20 giây. Không nối sang địa chỉ khác. Kiểm tra lại định danh trước khi mở phiên mới. Với thiết bị mDNS, chờ tên ADB cũ xuất hiện. Không phát lại phím, không tự nối lại khi ghi MKV.
+- `Options.ForTransport` chỉ đánh dấu bản sao dùng trong phiên. Cấu hình Auto cho game qua Wi-Fi giới hạn bitrate mặc định ở 16 Mbps tại 90 FPS và 20 Mbps từ 120 FPS khi không có bài đo, không ghi, kích thước và bitrate tự động. Giữ trần FPS, ngưỡng nhiệt, cơ chế hạ chất lượng và lựa chọn thủ công.
+
 ## v0.45.1 · Đầu vào và phục hồi video
 
 - Trong `TouchEngine`, `pressed` nhớ cả lần nhấn bị từ chối cho tới khi nhả để chống lặp. `latched` chỉ giữ ánh xạ được chấp nhận. Với nút giữ và nhóm chạm, kiểm tra đủ chỗ trước khi cho phép khóa chuột. `adsButtons` theo dõi riêng hai nút, kể cả khi thay lớp. Chỉ đổi đích nội suy khi nút ngắm đầu tiên được nhận hoặc nút cuối được nhả. Vẫn hỗ trợ chuột phải chỉ chỉnh độ nhạy. Khi mất tiêu điểm, xóa cả trạng thái này.

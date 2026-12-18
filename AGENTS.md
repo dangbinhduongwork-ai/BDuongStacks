@@ -2,10 +2,10 @@
 
 Đọc README.md, docs/ARCHITECTURE.md và docs/STATUS.md trước khi sửa. Giao tiếp tiếng Việt. Đây là ứng dụng Windows x64 chiếu và điều khiển Android thật qua scrcpy. Game chạy trên điện thoại. Mục tiêu 120 FPS nếu thiết bị duy trì được, ưu tiên phản hồi nhanh và độ ổn định. Không hứa hỗ trợ mọi máy hay đánh đồng trần FPS với FPS thực.
 
-## Bản cộng đồng và bản thử thương mại
+## Một bản BDuongStacks
 
-- Giữ nguyên Community [v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1). Cập nhật bản cũ dựa trên GitHub Latest. Không phát hành Preview qua kênh này. Đọc [COMMERCIAL](docs/COMMERCIAL.md) trước khi sửa quyền, đường dẫn, cách dựng bản thử và chính sách phân phối.
-- Từ v0.45.0 kiểm thử hai bản bằng `scripts/check.ps1`, dựng nội bộ bằng `scripts/preview.ps1`. Chọn gói lúc biên dịch chỉ để thử, chưa có kích hoạt hoặc thanh toán. Không thêm xác thực vào đường xử lý từng khung hình hoặc sự kiện chuột.
+- Từ v0.46.0 chỉ có một bản đầy đủ, kênh Community. Cập nhật qua GitHub Latest từ v0.42.1. Giữ nguyên các tag cũ. Các bản Preview v0.43.0–v0.45.1 là lịch sử nội bộ, không làm nguồn bản vá, không tự chuyển hồ sơ. Tạm dừng thương mại hóa.
+- Kiểm tra bằng `scripts/check.ps1`, đóng gói bằng `scripts/package.ps1`. Giữ USB và Wi-Fi tách biệt. Với Wi-Fi, dùng ADB mDNS, xác nhận địa chỉ riêng, chuyển mã ghép qua stdin, không lưu mã trong log hay tham số. Chỉ nối lại địa chỉ IP của phiên khi kiểm chứng được định danh TLS. Không dò cổng mạng, không bật tcpip trên máy người dùng.
 
 ## Cách bắt đầu trên máy mới
 

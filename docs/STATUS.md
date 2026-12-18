@@ -1,3 +1,9 @@
+# v0.46.0 · Bản hợp nhất và Wi-Fi
+
+- Đã khôi phục một bản đầy đủ tính năng, đường dẫn dữ liệu và updater Community. Giữ sửa lỗi phím chuột, Auto FPS và phân tích CSV của các bản nội bộ. Bổ sung ghép mã, tìm cổng, xác minh đúng thiết bị, thử nối lại Wi-Fi và điều chỉnh bitrate tự động.
+- Đã chạy build Release với cảnh báo thành lỗi, `dotnet run --project Tests -c Release --no-build` đạt 2.582 kiểm tra và `scripts/smoke.ps1` đạt. Đã xem cửa sổ Wi-Fi ở 938 × 620. Bước kế tiếp là đóng gói, thử tích hợp, kiểm tra cập nhật từ v0.42.1, xác nhận Latest và ghi lại kết quả sau phát hành.
+- Chưa có Android sẵn sàng. Chưa đo ghép đôi, gián đoạn, FPS, nhiệt hoặc độ trễ thực tế trên mạng Wi-Fi. Dùng [quy trình đo](DEVICE-TEST.md), tách kết quả USB và Wi-Fi. Không tự bật đo nền.
+
 # v0.45.1 · Sửa lỗi điều khiển và ổn định trình chiếu
 
 - Tạm dừng thương mại hóa. Giữ hai cấu hình thử của v0.45.0. Không thêm key, tài khoản hoặc đo nền. Community v0.42.1 ở `d67f17a` giữ nguyên. Chỉ commit cục bộ và dựng Preview. Không đẩy mã, gắn tag hoặc phát hành.

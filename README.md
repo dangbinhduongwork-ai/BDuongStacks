@@ -1,6 +1,6 @@
 # BDuongStacks
 
-**Bản cộng đồng được giữ tại [v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1).** Mã mới trên main là bản thử nghiệm có hồ sơ riêng. [Phạm vi thương mại và kiểm kê](docs/COMMERCIAL.md). Hướng dẫn cập nhật và đóng gói Community bên dưới áp dụng cho mã ở tag cộng đồng.
+**Từ v0.46.0 chỉ có một bản BDuongStacks đầy đủ tính năng.** Dùng nút cập nhật trong bản v0.42.1 hoặc tải gói Windows bên dưới. Setup và Portable có cùng tính năng. Nếu từng dùng bản Preview nội bộ, hãy xuất bộ phím thành JSON rồi nhập trong bản mới. Ứng dụng giữ hồ sơ Community và để nguyên thư mục Preview.
 
 Ứng dụng Windows x64 chiếu Android thật và chuyển chuột, bàn phím thành thao tác chạm qua scrcpy 5.1. Game chạy trên điện thoại. Không yêu cầu root, tài khoản hay cài APK cố định.
 
@@ -9,6 +9,15 @@
 **Tiếp tục phát triển bằng AI khác?** Bắt đầu từ [sổ tay tiếp quản và lời nhắn mẫu](docs/HANDOFF.md). Xem [quy tắc](AGENTS.md), [bản đồ mã nguồn](docs/ENGINEERING.md), [dựng và kiểm thử](docs/QUALITY.md) và [cập nhật, phát hành](docs/RELEASE.md). Các mục vX.Y.Z bên dưới là lịch sử. Xem [Bắt đầu](#bắt-đầu) để dùng bản hiện hành.
 
 ![Kết nối Android](docs/images/connect.png)
+
+## v0.46.0 · Kết nối Wi-Fi
+
+1. Kết nối điện thoại Android 11 trở lên và PC vào cùng mạng tin cậy. Bật **Tùy chọn nhà phát triển → Gỡ lỗi không dây**. Mở **Kết nối → Wi-Fi ADB** trên PC.
+2. Lần đầu, chọn ghép nối bằng mã trên điện thoại. Bấm **Tìm cổng**, đối chiếu địa chỉ hoặc nhập IP và cổng của cửa sổ ghép đôi vào bước 01. Nhập 6 chữ số rồi bấm **Ghép đôi**.
+3. Nếu máy chưa tự hiện, xem địa chỉ ở trang Gỡ lỗi không dây sau khi đóng cửa sổ mã. Dùng cổng kết nối ở bước 02 rồi bấm **Kết nối Wi-Fi**. Máy đã ghép có thể đi thẳng đến bước này. Khi thấy đúng máy và trạng thái **Sẵn sàng**, bấm **Bắt đầu chiếu**.
+4. Nếu danh sách trống, nhập trực tiếp IPv4 riêng và cổng đang hiển thị, ví dụ `192.168.1.10:37001`. Kiểm tra mạng khách có chặn thiết bị tìm nhau hay không. Sau khi đổi mạng hoặc bật lại gỡ lỗi, tìm lại cổng. Tắt Gỡ lỗi không dây khi không cần.
+
+Auto cho game qua Wi-Fi dùng 20 Mbps ở trần 120 FPS và 16 Mbps ở 90 FPS khi để kích thước và bitrate tự động. Tùy chọn đặt tay, ghi hình và cấu hình từ bài đo được ưu tiên. Khi bị gián đoạn, ứng dụng chờ tối đa 20 giây. Nếu không xác nhận được cùng máy, hãy chọn lại thiết bị. Xem [hướng dẫn Android](https://developer.android.com/tools/adb#connect-to-a-device-over-wi-fi).
 
 ## v0.45.1 · Ưu tiên độ ổn định
 
@@ -499,7 +508,7 @@ Chọn **Hình và tiếng → Độ trong của kính** để chỉnh nền c�
 
 1. Chạy bản Setup cho người dùng hiện tại hoặc giải nén toàn bộ ZIP rồi mở BDuongStacks.exe. Để nguyên thư mục engine. Bản tự chạy đã gồm .NET Desktop và scrcpy. Từ 0.4.0, danh sách SHA-256 có chữ ký riêng của dự án. Bộ cài chưa có chữ ký Authenticode của Windows.
 2. Trên Android, mở Thông tin điện thoại, chạm Số bản dựng 7 lần. Bật **Gỡ lỗi USB** trong Tùy chọn nhà phát triển. Dùng cáp truyền dữ liệu, mở khóa và chỉ cho phép máy tính tin cậy. Một số máy Xiaomi cần thêm Gỡ lỗi USB (Cài đặt bảo mật) và khởi động lại.
-3. Chọn điện thoại ở trang **Kết nối**. Nếu đã ghép đôi ADB qua Wi-Fi, mở Wi-Fi ADB và nhập IP riêng cùng cổng gỡ lỗi đang hiển thị trên máy. Bản này chưa ghép đôi bằng mã. Ưu tiên USB khi chơi.
+3. Chọn điện thoại ở trang **Kết nối**. Với Wi-Fi, mở **Wi-Fi ADB** để ghép bằng mã hoặc nhập IP riêng và cổng kết nối nếu đã ghép. Ưu tiên USB khi chơi nếu mạng thiếu ổn định.
 4. Trong **Hình và tiếng**, dùng Auto để ưu tiên 120 FPS. Chọn 120 thủ công để giữ trần này, không tự hạ theo tải. Để H.264 và giải mã GPU mặc định cho lần thử đầu.
 5. Bấm **Bắt đầu chiếu**. Chuyển về trang **Theo dõi** để xem FPS, khung bỏ, độ phân giải, giải mã, nhiệt độ pin và lưu ảnh. Dùng **Xuất CSV** để lưu tối đa 21.600 mẫu gần nhất của phiên trước khi bắt đầu phiên kế tiếp. Tệp có thời gian UTC, FPS hiển thị, khung bỏ, trần FPS, kích thước ảnh, bitrate yêu cầu, codec và nhiệt độ pin. Khi ghi hình, video MKV nằm trong Videos/BDuongStacks. Dừng phiên trước khi đổi cấu hình.
 
@@ -585,7 +594,7 @@ Máy build cần Windows x64, .NET 10 SDK và PowerShell 7. Từ v0.18.0 lần r
 pwsh -File scripts/setup.ps1
 dotnet run --project App
 pwsh -File scripts/check.ps1
-pwsh -File scripts/preview.ps1
+pwsh -File scripts/package.ps1
 ~~~
 
 Setup tải scrcpy theo SHA-256 cố định vào .cache. Check chạy test lõi, kiểm tra thanh trên ở tám chiều rộng, render 5 trang WPF, kiểm tra cấu hình và chạy luồng H.264 tổng hợp qua scrcpy trong thư mục test cô lập. Có cửa sổ video kiểm thử ngắn. Không cần điện thoại cho bài kiểm tra này.

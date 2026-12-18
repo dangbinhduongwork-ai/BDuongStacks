@@ -1,6 +1,6 @@
 # Phát hành BDuongStacks Windows x64
 
-> **Chỉ cho Community.** Kể từ v0.43.0, mã thử nghiệm dùng dữ liệu riêng. Không dùng quy trình này cho Free hoặc Pro Preview. Hai script package và release từ chối kênh Preview. Không đổi cờ để vượt kiểm tra. Xem [tài liệu thương mại](COMMERCIAL.md).
+> **Từ v0.46.0 chỉ phát hành một bản đầy đủ trên kênh Community.** Các bản nội bộ v0.43.0 đến v0.45.1 chưa từng phát hành. Dùng v0.42.1 làm bản nguồn gần nhất khi lên v0.46.0. Không dùng Preview để tạo delta.
 
 Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, trong cùng phiên PowerShell 7, đọc kết quả trước bước kế tiếp. Nếu chỉ sửa hoặc kiểm thử, dừng ở [QUALITY](QUALITY.md). Nếu đang tiếp quản một lần phát hành bị ngắt, xem bảng khôi phục cuối trang trước. Không dùng script tạm trong artifacts làm điều kiện phát hành.
 
@@ -20,7 +20,7 @@ Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, 
 | `README.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md` | Tóm tắt hành vi, giới hạn, bằng chứng và thay đổi thiết kế. Giữ lịch sử cũ. |
 | `docs/releases/vX.Y.Z.md` | Ghi chú tiếng Việt ngắn cho người dùng, cách dùng, tương thích, phần chưa đo. Xem [ví dụ](releases/v0.42.1.md). Đưa nội dung quan trọng lên đầu vì UI rút gọn văn bản. |
 
-**Giới hạn bản vá.** `scripts/build-deltas.ps1` chấp nhận 1–30 bản gốc. `SHA256SUMS.txt` không quá 4096 byte, kể cả khi còn dưới 30 bản. Tại v0.42.1 có 29 bản gốc, kết thúc ở 0.42.0. Lần kế thêm 0.42.1 thành 30 nếu chưa có thay đổi khác. Khi vượt giới hạn, xem lại danh sách được hỗ trợ, ưu tiên giữ các bản gần nhất, nêu rõ bản nào phải tải ZIP đầy đủ. Không xóa tài sản của các bản đã phát hành hoặc tăng giới hạn đơn phương vì updater cũ vẫn kiểm tra giới hạn cũ.
+**Giới hạn bản vá.** `scripts/build-deltas.ps1` chấp nhận 1–30 bản gốc. `SHA256SUMS.txt` không quá 4096 byte, kể cả khi còn dưới 30 bản. Tại v0.46.0 có 30 bản gốc, kết thúc ở 0.42.1. Khi vượt giới hạn, xem lại danh sách được hỗ trợ, ưu tiên giữ các bản gần nhất, nêu rõ bản nào phải tải ZIP đầy đủ. Không xóa tài sản của các bản đã phát hành hoặc tăng giới hạn đơn phương vì updater cũ vẫn kiểm tra giới hạn cũ.
 
 **Kiểm tra nội dung đưa vào gói.** Ngoài App, script sao chép cả `licenses`, `docs`, `README.md`, `THIRD-PARTY.md` và `AGENTS.md` từ ổ đĩa. Xem cả tệp bỏ qua bằng `git status --ignored --short -- docs licenses`. Đặt báo cáo cục bộ ngoài đó. Dùng tên đường dẫn ASCII đơn giản, không dùng tên ẩn, tên dành riêng Windows, liên kết hay đường dẫn ra ngoài gói. Nội dung tiếng Việt dùng UTF-8. Không đưa Fixture, thư mục người dùng, khóa và dữ liệu riêng vào gói.
 

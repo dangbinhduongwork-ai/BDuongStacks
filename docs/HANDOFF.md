@@ -2,7 +2,7 @@
 
 Đây là điểm vào cho lập trình viên và AI chưa từng đọc lịch sử chat. Chỉ cần bản sao repo để hiểu thiết kế. Để chạy cần Windows x64. Để công bố bản cập nhật còn cần quyền GitHub và khóa ký của dự án.
 
-**Từ v0.45.0** xem [Free, Pro Preview và kênh Community](COMMERCIAL.md) trước. Bản cộng đồng ở tag v0.42.1. Các ví dụ về cập nhật, đóng gói và phát hành Community trong tài liệu cũ không áp dụng cho Preview.
+**Từ v0.46.0** dùng một bản BDuongStacks với đủ tính năng. Duy trì kênh Community, hồ sơ v0.42.1 và cập nhật đã ký. Không dùng các bản Preview nội bộ làm nguồn bản vá. Đọc [cách kiểm thử](QUALITY.md) và [phát hành](RELEASE.md).
 
 ## Lời nhắn để dán vào AI khác
 
