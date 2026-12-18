@@ -396,3 +396,7 @@ Nhánh WM_INPUT trên giao diện so tuổi thông điệp với thời gian gi�
 ## v0.40.0 · Độ nhạy X và Y theo trạng thái
 
 VerticalGains tùy chọn được lưu trong bản đồ và MousePreset. CombatGain lấy cùng một thời điểm chuyển ADS cho cả hai trục.
+
+## v0.40.1 · Lia liên tục qua mép vùng camera
+
+RestartAxis dùng quãng rê theo bề rộng vùng cho phép và nhịp gửi. Áp dụng khi FireLock bật. Không thay đổi thời gian giữ nút bắn hoặc ngắm.

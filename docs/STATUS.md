@@ -1,4 +1,10 @@
-# Bàn giao v0.40.0 · 18/12/2026
+# Bàn giao v0.40.1 · 18/12/2026
+
+- Chọn vị trí đặt lại theo hướng và tốc độ từng trục. Lượt vẩy nhanh có thêm quãng rê, chỉnh chậm giữ khoảng trống để đảo hướng. Vẫn bảo toàn phần lẻ pixel khi dùng Competitive hoặc Raw.
+
+Tests mô phỏng 72.000 nhịp 120 Hz giữ bốn chạm trong 600 giây mô phỏng và kiểm tra trôi Y, số điểm nhấn nhả. Chạy package.ps1 kèm smoke và Integration. Chưa đo trên máy thật.
+
+## Lịch sử v0.40.0
 
 - FPS Competitive hỗ trợ hệ số X/Y riêng khi ngắm, bắn và vừa ngắm vừa bắn. Để trống hệ số Y để theo X như cấu hình cũ. Hệ số bắn khi ngắm nhân với ADS trên từng trục.
 
