@@ -11,6 +11,7 @@ static class CombatEndurance
         {
             var map = ShooterProfile.Prepare(new Layout());
             map.PairMouse(rightFire);
+            map.Fps = map.Fps with { Feel = hz switch { 125 => MouseFeel.Raw, 500 or 4000 => MouseFeel.Competitive, _ => MouseFeel.Adaptive } };
             var before = MouseSetup.From(map);
             var bound = map.Nodes.FindIndex(n => !n.Fire && n.Key == (rightFire ? "Mouse1" : "Mouse2"));
             map.Nodes[bound] = map.Nodes[bound] with { X = .92 };
@@ -27,7 +28,10 @@ static class CombatEndurance
             });
             engine.PreparePlayback();
             engine.Key("W", true); engine.Key("D", true);
-            engine.Key("Mouse2", true); engine.Key("Mouse1", true);
+            string first = fps is 60 or 120 ? "Mouse2" : "Mouse1";
+            string second = first == "Mouse2" ? "Mouse1" : "Mouse2";
+            engine.Key(first, true); engine.Key(second, true);
+            engine.Key("Space", true); engine.Key("C", true);
             var frames = new LookFrames(fps, hz);
             var roles = new FingerView[10];
             int packet = 0;
@@ -45,24 +49,28 @@ static class CombatEndurance
                 {
                     packet++;
                     frames.AddTimed((packet / 17 % 2 == 0 ? 1 : -1) * 3, packet / 8 % 2 == 0 ? 1 : -1,
-                        map.Aim, packet, 800, MouseFeel.Adaptive);
+                        map.Aim, packet, 800, map.Fps.Feel);
                 }
-                frames.Flush(engine, .22, tick % 12 < 4);
+                frames.Flush(engine, map.Fps.Filter(), tick % 12 < 4);
                 if (tick % fps != 0) continue;
                 int count = engine.CopyFingers(roles);
-                if (count != 4 || !engine.ScopedCombat || contacts.Count != count)
+                if (count != 6 || !engine.ScopedCombat || contacts.Count != count)
                     throw new Exception($"Missing combat finger at {hz}/{fps} after {tick} ticks");
                 foreach (var p in roles.AsSpan(0, count))
                 {
                     long expected = p.Role switch
                     {
                         FingerRole.Stick => stick ??= p.Id, FingerRole.Fire => fire ??= p.Id,
-                        FingerRole.Scope => ads ??= p.Id, FingerRole.Aim => p.Id, _ => -1
+                        FingerRole.Scope => ads ??= p.Id, FingerRole.Aim or FingerRole.Other => p.Id, _ => -1
                     };
                     if (expected != p.Id) throw new Exception("Steer, ADS or shot changed finger during sweep");
                 }
             }
             frames.Clear();
+            engine.Key(first, false);
+            engine.Look(-.01, .01, accelerated: true, compact: true);
+            check(engine.Count == 5 && engine.Steering && engine.Looking && engine.LocksAim(second) && !engine.ScopedCombat,
+                "six touches and independent release " + first + "/" + hz + "/" + fps);
             engine.Release();
             frames.Flush(engine);
             check(downs == ups && contacts.Count == 0 && engine.Count == 0 && packet == hz * 60,

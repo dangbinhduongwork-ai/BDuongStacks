@@ -67,12 +67,21 @@ public static class ShooterProfile
         engine.Key("Mouse2", true);
         engine.Key("Mouse1", true);
         engine.Look(.03, -.015, accelerated: true);
-        if (engine.Count != 4 || !engine.Combat)
+        if (engine.Count != 4 || !engine.ScopedCombat)
             throw new InvalidDataException("Kiểm tra lại hai điểm giữ và D-pad trong Bộ phím.");
         engine.Key("Mouse2", false);
         engine.Look(-.04, .01, accelerated: true);
         if (engine.Count != 3 || !engine.LocksAim("Mouse1"))
             throw new InvalidDataException("Không giữ được camera khi nhả nút phải.");
+        engine.Key("Mouse2", true);
+        engine.Key(map.Pad[2], true);
+        engine.Key(map.Pad[3], false);
+        engine.Look(-.015, .02, accelerated: true, compact: map.Fps.CompactLook);
+        if (engine.Count != 4 || !engine.ScopedCombat)
+            throw new InvalidDataException("Mất điểm bắn hoặc ngắm khi đổi hướng di chuyển.");
+        engine.Key("Mouse1", false);
+        if (engine.Count != 3 || !engine.LocksAim("Mouse2") || !engine.Steering || !engine.Looking)
+            throw new InvalidDataException("Không giữ được camera khi nhả nút trái.");
         engine.Release();
     }
 
