@@ -26,6 +26,28 @@ static class ConnectionChecks
         var denied = usb with { State = "unauthorized" };
         var offline = usb with { State = "offline" };
         var mdns = new Device("adb-xxx._adb-tls-connect._tcp", "private name", "device");
+        var hosts = WifiService.Parse("""
+            List of discovered mdns services
+            adb-xxx    _adb-tls-connect._tcp.    10.0.0.5:5555
+            adb-xxx    _adb-tls-connect._tcp     10.0.0.5:5555
+            adb-abc    _adb-tls-pairing._tcp     10.0.0.5:45678
+            adb-other  _adb-tls-connect._tcp     10.0.0.50:37891
+            adb-abc    _adb-tls-connect._tcp     8.8.8.8:38002
+            adb-abc    _adb._tcp                  10.0.0.5:5555
+            malformed  _adb-tls-connect._tcp     10.0.0.5:+123
+            """);
+        var partner = WifiService.Partner(hosts, "10.0.0.5:45678");
+        check(hosts.Length == 3 && hosts[0].Pairing && partner?.Endpoint == wifi.Serial, "filter and match private TLS services");
+        check(WifiService.Partner([.. hosts, new("adb-second", "10.0.0.5:34567", false)], "10.0.0.5:45678") == null,
+            "no automatic selection for ambiguous mDNS");
+        check(WifiService.Online([usb, mdns, emu], wifi.Serial, partner) == mdns &&
+            WifiService.Online([mdns, wifi], wifi.Serial, partner) == wifi &&
+            WifiService.Online([usb, mdns], "10.0.0.50:37891", partner) == null &&
+            WifiService.Online([wifi with { State = "offline" }], wifi.Serial, null) == null, "only the selected online Wi-Fi device");
+        check(WifiService.ValidCode("001234") && !WifiService.ValidCode("12345") && !WifiService.ValidCode("12345 ") &&
+            !WifiService.ValidCode("１２３４５６") && !WifiService.ValidCode("1234567"), "six ASCII digits including leading zero");
+        check(wifi.Wireless && mdns.Wireless && !usb.Wireless && !emu.Wireless &&
+            (mdns with { State = "unauthorized" }).Hint.Contains("Wi-Fi"), "Wi-Fi hints are independent of USB");
         check(ConnectionPolicy.Select([emu, wifi, usb], null, emu) == usb, "USB outranks virtual and network rows");
         check(ConnectionPolicy.Select([emu, denied], null, emu) == denied, "show real phone permission before emulator");
         check(ConnectionPolicy.Select([wifi, usb], wifi.Serial, usb) == wifi, "manual choice wins");

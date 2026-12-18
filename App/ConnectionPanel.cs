@@ -53,9 +53,9 @@ public partial class MainWindow
         Set(Link2, r.AndroidStatus, ready);
         var prefix = r.Count > 0 ? $"Đang chọn {r.Transport} · " : "";
         LinkAdvice.Text = prefix + r.Advice.Next;
-        if (r.UsbCandidates == 0 && r.Count > 0 && r.Usb.Available)
+        if (r.UsbCandidates == 0 && r.Count > 0 && r.Usb.Available && device?.Wireless != true)
             LinkAdvice.Text += "\nUSB · " + (r with { Issue = ConnectionPolicy.Diagnose(null, r.Usb, false) }).Advice.Next;
-        BrandGroup.Visibility = ready && r.SelectedUsb ? Visibility.Collapsed : Visibility.Visible;
+        BrandGroup.Visibility = device?.Wireless == true || ready && r.SelectedUsb ? Visibility.Collapsed : Visibility.Visible;
         if (PhoneMaker.Items.Count == 0)
         {
             PhoneMaker.ItemsSource = new[] { "Tự nhận diện" }.Concat(Brands);
@@ -115,6 +115,17 @@ public partial class MainWindow
         GlassSmoke.CheckButtons(this);
         if (Scroll.ScrollableWidth > 1 || LinkPanel.ActualWidth < 400) throw new InvalidOperationException("USB layout");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "usb-help.png"));
+        LinkPanel.Visibility = Visibility.Collapsed;
+        WifiPanel.Visibility = Visibility.Visible;
+        UpdateLayout();
+        GlassSmoke.CheckButtons(this);
+        if (Scroll.ScrollableWidth > 1 || Endpoint.ActualWidth < 160 || PairEndpoint.ActualWidth < 150)
+            throw new InvalidOperationException("Wi-Fi compact layout");
+        Scroll.ScrollToVerticalOffset(WifiPanel.TranslatePoint(new Point(), ConnectPage).Y - 110);
+        UpdateLayout();
+        GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "wifi.png"));
+        WifiPanel.Visibility = Visibility.Collapsed;
+        LinkPanel.Visibility = Visibility.Visible;
         device = new("redacted-id", "private-name", "unauthorized");
         list = [device];
         ShowConnection(LinkIssue.Permission);

@@ -9,9 +9,12 @@ public record Device(string Serial, string Model, string State)
     public bool Emulator => Serial.StartsWith("emulator-", StringComparison.OrdinalIgnoreCase);
     public bool UsbCandidate => !Emulator && !Serial.Contains(':') &&
         !Serial.Contains("_adb-tls-connect", StringComparison.OrdinalIgnoreCase);
+    public bool Wireless => !Emulator && !UsbCandidate;
     public string Hint => State switch
     {
         "device" => Emulator ? "Giả lập" : UsbCandidate ? "USB · ADB" : "Wi-Fi · ADB",
+        "unauthorized" when Wireless => "Chưa cấp quyền · ghép đôi lại qua Wi-Fi",
+        "offline" when Wireless => "Wi-Fi ngoại tuyến · kiểm tra cổng gỡ lỗi",
         "unauthorized" => "Mở khóa điện thoại và cho phép gỡ lỗi USB",
         "offline" => "Ngoại tuyến · kiểm tra cáp và quyền USB",
         _ => State

@@ -147,11 +147,44 @@
               <ComboBox Name="Devices" SelectionChanged="SelectDevice" ToolTip="Chọn một thiết bị ADB đã được cấp quyền"/>
             </DockPanel>
             <StackPanel Name="WifiPanel" Visibility="Collapsed" Margin="0,12,0,0">
-              <TextBlock Style="{StaticResource Label}" Text="Thiết bị đã ghép đôi · nhập IP và cổng gỡ lỗi trong cùng mạng, ví dụ 192.168.1.10:37001"/>
-              <DockPanel>
-                <Button Name="WifiButton" Content="Kết nối Wi-Fi" Click="ConnectWifi" DockPanel.Dock="Right" Margin="10,0,0,0"/>
-                <TextBox Name="Endpoint" MaxLength="21" VerticalContentAlignment="Center" Padding="13,6"/>
+              <DockPanel Margin="0,2,0,10">
+                <Button Name="WifiCancel" DockPanel.Dock="Right" Content="Hủy" Click="CancelWifi" Visibility="Collapsed" Padding="14,6"/>
+                <Button Name="WifiFind" DockPanel.Dock="Right" Content="Tìm cổng" Click="FindWifi" Padding="15,6" local:Glass.Icon="M11 11L15 15M12 6.5A5.5 5.5 0 1 1 1 6.5A5.5 5.5 0 1 1 12 6.5"/>
+                <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" Text="Android 11 trở lên · Kết nối cùng mạng Wi-Fi, mở Tùy chọn nhà phát triển → Gỡ lỗi không dây."/>
               </DockPanel>
+              <ComboBox Name="WifiServices" Visibility="Collapsed" Margin="0,0,0,10" SelectionChanged="SelectWifiService" ToolTip="Đối chiếu IP và cổng trên điện thoại trước khi chọn"/>
+              <Grid Name="WifiFields">
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <Border Background="#3214213B" BorderBrush="#28DBEDFF" BorderThickness="1" CornerRadius="15" Padding="14,11">
+                  <StackPanel>
+                    <TextBlock Text="01    Ghép đôi lần đầu" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource Meta}" Text="Chọn Ghép nối bằng mã trên điện thoại." TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Right" Margin="10,0,0,0" Width="100">
+                        <TextBlock Text="Mã 6 số" Style="{StaticResource Label}"/>
+                        <Border Background="#50102236" CornerRadius="10" BorderThickness="1" BorderBrush="#45CEF4FF">
+                          <PasswordBox Name="WifiCode" MaxLength="6" Height="34" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Background="Transparent" Foreground="White" BorderThickness="0" CaretBrush="White" ToolTip="Mã ghép đôi chỉ dùng một lần" KeyDown="WifiEnter"/>
+                        </Border>
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="IP và cổng ghép đôi"/>
+                        <TextBox Name="PairEndpoint" Height="36" MaxLength="21" VerticalContentAlignment="Center" Padding="10,4" ToolTip="Ví dụ 192.168.1.10:42135" KeyDown="WifiEnter"/>
+                      </StackPanel>
+                    </DockPanel>
+                    <Button Name="PairButton" Content="Ghép đôi" Click="PairWifi" Padding="12,6" Margin="0,12,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="#26104250" BorderBrush="#427FE5DE" BorderThickness="1" CornerRadius="15" Padding="14,11">
+                  <StackPanel>
+                    <TextBlock Text="02    Kết nối thiết bị đã ghép" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    <TextBlock Style="{StaticResource Meta}" Text="Dùng cổng ở màn hình Gỡ lỗi không dây." TextWrapping="Wrap" Margin="0,4,0,10"/>
+                    <TextBlock Style="{StaticResource Label}" Text="IP và cổng kết nối"/>
+                    <TextBox Name="Endpoint" Height="36" MaxLength="21" VerticalContentAlignment="Center" Padding="10,4" ToolTip="Ví dụ 192.168.1.10:37001" KeyDown="WifiEnter"/>
+                    <Button Name="WifiButton" Content="Kết nối Wi-Fi" Click="ConnectWifi" Style="{StaticResource Action}" Padding="12,6" Margin="0,12,0,0"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <TextBlock Name="WifiHint" TextWrapping="Wrap" Foreground="#CBF1F4" Margin="0,10,0,0" Text="Chọn Tìm cổng hoặc nhập IP:cổng. Nếu đã ghép đôi, chuyển thẳng đến bước 02."/>
             </StackPanel>
             <TextBlock Name="Help" Style="{StaticResource Meta}" Margin="0,11,0,0" Text="Đang kiểm tra kết nối…"/>
           </StackPanel>

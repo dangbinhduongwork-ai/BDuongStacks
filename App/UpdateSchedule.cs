@@ -17,7 +17,7 @@ public partial class MainWindow
     ReleaseInfo? offered;
     bool prepared, updateSettingsReady;
     UpdateMode Mode => UpdatePreference.SelectedIndex switch { 0 => UpdateMode.Auto, 1 => UpdateMode.Notify, _ => UpdateMode.Manual };
-    bool UpdateBusy => smoke || closing || session != null || measurement != null || updating != null;
+    bool UpdateBusy => smoke || !CanDiscover;
 
     void StartUpdates()
     {

@@ -105,6 +105,7 @@ public partial class MainWindow : Window
     {
         if (Nav.SelectedIndex < 0) return;
         int index = Nav.SelectedIndex;
+        if (index != 0) { wifiOperation?.Cancel(); WifiCode.Clear(); }
         if (index == 3) RenderLatest();
         PositionDrop(true);
         TitleText.Text = index == 2 ? "Trình chỉnh sửa điều khiển" : titles[index]; Subtitle.Text = descriptions[index];
@@ -331,28 +332,6 @@ public partial class MainWindow : Window
         prefs.Options = prefs.Options with { Learned = 0 }; Save(); Summary();
         if (device != null) _ = Choose(device);
     }
-    void Wifi(object sender, RoutedEventArgs e)
-    {
-        WifiPanel.Visibility = WifiPanel.IsVisible ? Visibility.Collapsed : Visibility.Visible;
-        if (WifiPanel.IsVisible) Endpoint.Focus();
-    }
-    async void ConnectWifi(object sender, RoutedEventArgs e)
-    {
-        if (!LocalEndpoint.TryParse(Endpoint.Text.Trim(), out var endpoint))
-        {
-            Note("Nhập IPv4 riêng và cổng ADB, ví dụ 192.168.1.10:37001."); return;
-        }
-        WifiButton.IsEnabled = false;
-        try
-        {
-            string result = await Android.Adb(life.Token, "connect", endpoint);
-            if (result.Contains("connected to", StringComparison.OrdinalIgnoreCase)) selectedSerial = endpoint;
-            Note(result);
-            await RefreshList(true);
-        }
-        catch (Exception ex) { Note(ex.Message); }
-        finally { WifiButton.IsEnabled = true; }
-    }
 
     async void Capture(object sender, RoutedEventArgs e)
     {
@@ -504,7 +483,7 @@ public partial class MainWindow : Window
     async void Toggle(object sender, RoutedEventArgs e)
     {
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
-        if (phone == null || device == null || updating != null || measurement != null) return;
+        if (phone == null || device == null || !CanDiscover) return;
         Save();
         pendingLive = null; performance.Clear(); samples.Clear(); recentFrames.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);

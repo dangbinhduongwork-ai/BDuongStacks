@@ -18,6 +18,7 @@ if (!$proc.WaitForExit(40000)) {
 if ($proc.ExitCode -ne 0 -and !(Test-Path "$folder/error.log")) {
     throw "Smoke process exited with $($proc.ExitCode) for $AppPath. Check the build output for stale runtime files."
 }
+if ($proc.ExitCode -eq 0 -and !(Test-Path "$folder/wifi.png")) { throw 'Missing wireless connection UI' }
 if ($proc.ExitCode -ne 0 -or !(Test-Path "$folder/lab.png") -or !(Test-Path "$folder/usb-help.png") -or !(Test-Path "$folder/support.txt") -or !(Test-Path "$folder/titlebar.png") -or !(Test-Path "$folder/review.png") -or !(Test-Path "$folder/fire.png") -or !(Test-Path "$folder/mouse-feel.png") -or !(Test-Path "$folder/multitouch.png") -or !(Test-Path "$folder/macro.png") -or !(Test-Path "$folder/metrics.png") -or !(Test-Path "$folder/player.png") -or !(Test-Path "$folder/player-small.png") -or !(Test-Path "$folder/history.png") -or !(Test-Path "$folder/tuning.png") -or !(Test-Path "$folder/dialog.png") -or !(Test-Path "$folder/playback.png") -or @(Get-ChildItem -LiteralPath $folder -Filter 'page-*.png').Count -ne 5) {
     if (Test-Path "$folder/error.log") {Get-Content "$folder/error.log"}
     throw "UI smoke failed for $AppPath"

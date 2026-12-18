@@ -35,14 +35,34 @@ internal static class Android
         return Process.Start(psi) ?? throw new IOException("Không chạy được " + name);
     }
 
-    internal static async Task<string> Adb(CancellationToken cancel, params string[] args)
+    internal static Task<string> Adb(CancellationToken cancel, params string[] args) => RunAdb(cancel, args, null);
+
+    internal static async Task<bool> PairWifi(string address, string code, CancellationToken token)
     {
-        using var proc = Start("adb", args);
+        if (!LocalEndpoint.TryParse(address, out var endpoint) || !WifiService.ValidCode(code)) return false;
+        // Never expose the short-lived secret in argv or in the connection report.
+        var output = await RunAdb(token, ["pair", endpoint], code);
+        return output.Contains("Successfully paired to " + endpoint, StringComparison.OrdinalIgnoreCase);
+    }
+
+    static async Task<string> RunAdb(CancellationToken cancel, string[] args, string? input)
+    {
+        cancel.ThrowIfCancellationRequested();
+        using var proc = Start("adb", args, input != null);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(TimeSpan.FromSeconds(10));
         var output = proc.StandardOutput.ReadToEndAsync();
         var err = proc.StandardError.ReadToEndAsync();
-        try { await proc.WaitForExitAsync(timeout.Token); }
+        try
+        {
+            if (input != null)
+            {
+                proc.StandardInput.NewLine = "\n";
+                await proc.StandardInput.WriteLineAsync(input.AsMemory(), timeout.Token);
+                proc.StandardInput.Close();
+            }
+            await proc.WaitForExitAsync(timeout.Token);
+        }
         catch (OperationCanceledException)
         {
             try { proc.Kill(); } catch (InvalidOperationException) { }
@@ -50,7 +70,7 @@ internal static class Android
             throw new TimeoutException("ADB không phản hồi sau 10 giây.");
         }
         var error = (await err).Trim();
-        if (proc.ExitCode != 0) throw new IOException(error.Length == 0 ? "ADB không thể kết nối thiết bị." : error);
+        if (proc.ExitCode != 0) throw new IOException(input != null || error.Length == 0 ? "ADB không thể kết nối thiết bị." : error);
         return (await output).Trim();
     }
 

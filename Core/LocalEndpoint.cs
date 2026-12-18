@@ -6,7 +6,8 @@ public static class LocalEndpoint
     {
         normalized = "";
         var parts = value.Split(':');
-        if (parts.Length != 2 || !ushort.TryParse(parts[1], out var port) || port == 0) return false;
+        if (parts.Length != 2 || parts[1].Length is < 1 or > 5 || !parts[1].All(char.IsAsciiDigit) ||
+            !ushort.TryParse(parts[1], out var port) || port == 0) return false;
         var numbers = parts[0].Split('.');
         if (numbers.Length != 4 || numbers.Any(n => n.Length is < 1 or > 3 || !n.All(char.IsAsciiDigit) || !byte.TryParse(n, out _))) return false;
         var a = numbers.Select(byte.Parse).ToArray();

@@ -73,7 +73,7 @@ public partial class MainWindow
 
     async Task TryAutoMeasure()
     {
-        if (smoke || closing || updating != null || session != null || measurement != null || phone == null ||
+        if (smoke || !CanDiscover || phone == null ||
             AutoMeasure.IsChecked != true || device is not { Online: true } d || !Diagnostics.IsUsb(d) ||
             list.Count(Diagnostics.IsUsb) != 1 || !measured.Add(d.Serial)) return;
         await MeasureNow(true);
@@ -95,7 +95,7 @@ public partial class MainWindow
 
     async Task MeasureNow(bool automatic)
     {
-        if (measurement != null || session != null || updating != null || closing ||
+        if (!CanDiscover ||
             phone is not { } info || device is not { Online: true } d) return;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         backgroundUpdate?.Cancel();

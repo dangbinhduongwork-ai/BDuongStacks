@@ -15,7 +15,7 @@ public partial class MainWindow
     ConnectionReport connection = new(LinkIssue.Searching, UsbEvidence.Unknown, 0, 0, 0, false, false, false);
     string? selectedSerial;
     bool recovered;
-    bool CanDiscover => !closing && session == null && measurement == null && updating == null;
+    bool CanDiscover => !closing && !wifiBusy && session == null && measurement == null && updating == null;
 
     void ListenForDeviceChanges()
     {
@@ -165,6 +165,7 @@ public partial class MainWindow
             Help.Text = issue switch
             {
                 LinkIssue.Offline when recovered => "Đã thử nối lại riêng thiết bị USB này. Đang chờ Android phản hồi.",
+                LinkIssue.Permission when device?.Wireless == true => "Mở Wi-Fi ADB để ghép lại bằng mã mới.",
                 LinkIssue.Permission => "Cho phép truyền tệp và cho phép gỡ lỗi USB là hai quyền riêng.",
                 _ => "Tự kiểm tra kết nối mỗi 4 giây khi ứng dụng đang rảnh."
             };

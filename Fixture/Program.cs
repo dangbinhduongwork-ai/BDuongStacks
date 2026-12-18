@@ -12,6 +12,37 @@ for (int retry = 0; ; retry++)
     try { File.AppendAllText(file("bridge.log"), command + Environment.NewLine); break; }
     catch (IOException) when (retry < 30) { await Task.Delay(15); }
 }
+if (File.Exists(file("test-link")) && File.ReadAllText(file("test-link")) is { } wireless && wireless.StartsWith("wifi-"))
+{
+    if (command == "mdns services")
+    {
+        if (wireless == "wifi-slow") await Task.Delay(4000);
+        if (wireless == "wifi-manual") return 1;
+        Console.WriteLine("adb-lab _adb-tls-pairing._tcp 192.168.7.9:33001");
+        Console.WriteLine("adb-lab _adb-tls-connect._tcp. 192.168.7.9:33002");
+        return 0;
+    }
+    if (command == "pair 192.168.7.9:33001")
+    {
+        if (Console.ReadLine() != "012345") { Console.Error.WriteLine("fixture-secret-error"); return 1; }
+        File.WriteAllText(file("test-link"), "wifi-paired");
+        Console.WriteLine("Enter pairing code: Successfully paired to 192.168.7.9:33001 [guid=adb-lab]");
+        return 0;
+    }
+    if (command == "connect 192.168.7.9:33002")
+    {
+        if (wireless == "wifi-manual") File.WriteAllText(file("test-link"), "wifi-ip");
+        Console.WriteLine("connected to 192.168.7.9:33002");
+        return 0;
+    }
+    if (command == "devices -l")
+    {
+        Console.WriteLine("List of devices attached\nfixture-device device model:USB");
+        if (wireless == "wifi-paired") Console.WriteLine("adb-lab._adb-tls-connect._tcp device model:Wireless");
+        if (wireless == "wifi-ip") Console.WriteLine("192.168.7.9:33002 device model:Wireless");
+        return 0;
+    }
+}
 if (command is ("devices -l" or "-s fixture-device reconnect" or "-s fixture-device shell getprop ro.build.version.sdk") && File.Exists(file("test-link")))
 {
     var mode = File.ReadAllText(file("test-link"));
