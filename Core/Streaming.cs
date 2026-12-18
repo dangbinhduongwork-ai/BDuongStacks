@@ -4,6 +4,8 @@ namespace BDuong;
 public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
+    internal bool Wireless { get; init; }
+    public Options ForTransport(Device? device) => this with { Wireless = device?.Wireless == true };
     public bool UseHistory { get; init; } = true;
     public bool SmartFps { get; init; }
     public bool LimitDisplay { get; init; }
@@ -64,6 +66,10 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.Size == 0 && o.Preset != VideoPreset.Auto) rate = VideoPolicy.Bitrate(o.Preset, size, fps, rate);
         if (!VideoPolicy.FpsProfile(o.Preset) && o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
             rate = Math.Max(5, tuned.Mbps * fps / tuned.Fps);
+        // Reduce network demand before sacrificing FPS. Never replace a measured
+        // profile, chosen bitrate, recording target or explicit resolution.
+        if (o.Wireless && highRate && !o.Record && o is { Preset: VideoPreset.Auto, Size: 0, Mbps: 0, Suggestion: null })
+            rate = Math.Min(rate, fps <= 90 ? 16 : 20);
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
             o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
     }

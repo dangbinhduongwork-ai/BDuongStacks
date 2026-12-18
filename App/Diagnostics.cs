@@ -73,7 +73,7 @@ internal static class Diagnostics
     public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token)
     {
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
-        var plan = Plan.Pick(phone, o);
+        var plan = Plan.Pick(phone, o.ForTransport(device));
         var args = plan.Arguments(device.Serial, o, null).Where(a => !a.StartsWith("--window-title="));
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(40));

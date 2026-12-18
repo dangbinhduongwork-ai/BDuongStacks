@@ -5,6 +5,19 @@ static class FpsVideoChecks
     public static void Run(Action<bool, string> check, Phone phone, TuneReport report)
     {
         var auto = new Options { Preset = VideoPreset.Ultra, VideoBuffer = 16 };
+        var wireless = new Device("192.168.7.9:37000", "Test", "device");
+        var normal = new Options();
+        var network = normal.ForTransport(wireless);
+        var stream = Plan.Pick(phone, network);
+        check(stream is { Fps: 120, Size: 1600, Mbps: 20 } &&
+            Plan.Pick(phone with { Hz = 90 }, network) is { Fps: 90, Mbps: 16 } &&
+            Plan.Pick(phone, network.ForTransport(wireless with { Serial = "usb" })).Mbps == 30 &&
+            Plan.Pick(phone, normal).Mbps == 30, "Wi-Fi transport keeps FPS and does not change USB");
+        check(stream.UnderLoad(phone, network, false) is { Fps: 120, Size: 1280, Mbps: <= 20 } &&
+            stream.UnderLoad(phone, network, true).Fps == 60, "network plan keeps adaptive and thermal limits");
+        foreach (var keep in new[] { normal with { Mbps = 48 }, normal with { Size = -1 }, normal with { Size = 1920 },
+            normal with { Record = true }, normal with { Preset = VideoPreset.FpsQuality }, normal with { FpsGame = false } })
+            check(Plan.Pick(phone, keep.ForTransport(wireless)) == Plan.Pick(phone, keep), "preserve explicit settings on Wi-Fi");
         foreach (int cap in new[] { 0, 30, 45, 60, 120, 240 })
         foreach (int size in new[] { -1, 0, 960, 1280, 1920 })
         foreach (int bitrate in new[] { 0, 3, 10, 50 })

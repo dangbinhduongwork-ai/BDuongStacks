@@ -100,7 +100,7 @@ internal sealed class EffectsProbe : Window
     {
         if (!Glass.Motion) throw new InvalidOperationException("Windows đang giảm chuyển động. Chọn Đo 15 giây để đo riêng FPS.");
         var readOnly = options with { Record = false, ScreenOff = false, Mapped = false, Uhid = false, Audio = false };
-        var plan = Plan.Pick(phone, readOnly);
+        var plan = Plan.Pick(phone, readOnly.ForTransport(device));
         var args = plan.Arguments(device.Serial, readOnly, null).Where(a => !a.StartsWith("--window-title="));
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(55));

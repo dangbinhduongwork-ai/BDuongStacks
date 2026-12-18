@@ -70,7 +70,7 @@ public partial class MainWindow
         bool enabled = off || candidate.Suggestion != null;
         SaveGameTune.IsEnabled = enabled && tuningPackage != null;
         SavePhoneTune.IsEnabled = enabled;
-        var plan = Plan.Pick(phone, candidate with { MonitorHz = MonitorRate.Current(this) });
+        var plan = Plan.Pick(phone, candidate.ForTransport(device) with { MonitorHz = MonitorRate.Current(this) });
         string size = plan.Size == 0 ? "ảnh gốc" : $"tối đa {plan.Size} px";
         string description = off ? "Dùng thiết lập Hình và tiếng" :
             profile.Mode == TuneMode.Auto ? "Theo bài đo" : "Gợi ý chưa đo riêng";
