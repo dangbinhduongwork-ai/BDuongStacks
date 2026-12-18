@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.48.0 · Chạy, bắn, ngắm và lia đồng thời
+
+Bật lớp hiển thị điểm chạm để thấy riêng **Cần · Bắn · Ngắm · Lia**. Khi giữ cả hai chuột, Theo dõi có thêm thời gian từ chuột đến lúc PC ghi xong lệnh lia. Chế độ Thích ứng tách hai trục khi đổi hướng. Lúc hàng đợi chậm, ứng dụng rút gọn các đoạn lia thẳng cũ, giữ điểm đầu, cuối, góc và thứ tự nhấn nhả.
+
 ## v0.47.0 · Giảm tải Wi-Fi khi rảnh tay
 
 Trong **Theo dõi**, bật **Đo Wi-Fi và giảm tải khi rảnh tay** để xem khứ hồi ADB và dao động p95 − p50. Mặc định tắt. Khi mạng và hình ảnh cùng bất ổn, chế độ Tự động có thể mở lại video lúc nghỉ, giảm bitrate trước khi hạ độ phân giải hoặc trần FPS. Chỉ số ADB đo đường truyền hai chiều, chưa bao gồm cảm ứng và hiển thị.

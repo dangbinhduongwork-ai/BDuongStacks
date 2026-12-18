@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.48.0 · Chạy, bắn, ngắm và lia đồng thời
+
+ScopedMotion trong SessionLatency và CSV chỉ tính khi có tiếp xúc ngắm độc lập, cần, bắn và lia. Đo ở PC. Không suy ra thời gian game hiển thị. Chỉ rút dày hơn với MOVE khi giao chiến, hàng đợi ≥ 8 và gói mới nhất trong nhóm đã chờ ≥ 16,67 ms. Không ghép qua ranh giới ngón hay ngữ cảnh. LookFrames lọc độc lập theo trục trong Adaptive. Kiểm tra cả hai cách phân vai chuột và 60–240 Hz.
+
 ## v0.47.0 · Giảm tải Wi-Fi khi rảnh tay
 
 WifiPacing tách khỏi số đo USB. Đòi hỏi hai đợt 31 mẫu cách 30–55 giây, p95 ≥ 35 ms hoặc p95 − p50 ≥ 12 ms, và năm mẫu video liên tiếp bỏ ≥ 5% khi có chuyển động, tải PC chưa cao. Chỉ áp dụng khi có lớp điều khiển, không ghi hình, không cấu hình tay hay hồ sơ đo. Hủy phép đo khi bận. Giữ cơ chế bảo vệ nhiệt và chờ ít nhất 3 giây sau thao tác. Mỗi lần mở lại cần thu mẫu mới.
