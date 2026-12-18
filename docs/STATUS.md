@@ -1,3 +1,12 @@
+# v0.45.0 · Free và Pro Preview nội bộ
+
+- [Community v0.42.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.42.1) giữ nguyên ở `d67f17a`. Đợt này chỉ commit cục bộ, không đẩy, gắn tag, ký, tạo bộ cài hay công bố. [Ma trận tính năng và điều kiện thương mại](COMMERCIAL.md). Tách ba thư mục dữ liệu, không tự chuyển hồ sơ hoặc bật đo nền.
+- Free giữ WASD, bắn, ngắm, lia, X/Y cơ bản, tối đa hai bộ mỗi hồ sơ, 15 nút và hai điểm mỗi phím mỗi lớp. Kiểm tra trần 60 FPS, 1280 px cho cả luồng video và đo. Pro Preview có Auto ưu tiên 120, cấu hình nâng cao, CFG, MouseLab và đo chuyên sâu. Nhãn phiên bản mở bảng so sánh. Quyền do build quyết định, chưa có xác thực thuê bao.
+- `pwsh -File scripts/check.ps1` đạt. Build cảnh báo thành lỗi, 1.742 kiểm tra, kiểm kê 24 tệp, test CSV, smoke cả Free và Pro, integration H.264 tổng hợp 480 × 240 qua scrcpy thật ở cửa sổ gốc và tích hợp. Đã thử chuột phải bắn, trái ngắm, đổi hướng chéo, hai thứ tự nhả, xoay, ngắt và kết nối lại, chuyển về trình chiếu gốc. Ca Free kiểm tra giới hạn khi cấu hình lưu 240 FPS và cạnh gốc, chuyển theo ứng dụng, thêm điểm thứ ba và lưu trực tiếp. Cần desktop tương tác, đã đưa đúng cửa sổ harness lên trước.
+- `dotnet run --project Tests -c Release --no-build -- --cfg <bản CFG được phép>` đạt. Thử 120 lượt lia, phục hồi, chuột phụ ba điểm. Xuất CFG cơ bản giữ 25 điều khiển, bỏ 7 mục. Dùng JSON để sao lưu đầy đủ. Không chạy Script.
+- `pwsh -File scripts/preview.ps1` ở `4dbe5b4` dựng hai EXE x64 tự chứa và chạy smoke từng bản. Đọc `artifacts/current-preview.txt` trên máy dựng. Đã đối chiếu 24 tệp trong mỗi thư mục, thử cả ba tham số apply/confirm/after của updater đều bị chặn. Đã xem ảnh hai trang so sánh, kiểm tra Git và `git diff --check`.
+- ADB vẫn có 0 máy sẵn sàng. Chưa xác nhận FPS, nhiệt hoặc độ trễ trên điện thoại. Cần [đo thật](DEVICE-TEST.md) trước khi đưa ra số liệu hiệu năng. Chưa cấp phép trả phí, thanh toán, cập nhật riêng, Authenticode hay hoàn tất rà soát quyền phân phối. Bước tiếp theo dự kiến là tài khoản và cấp phép máy chủ. Không dùng Preview làm GitHub Latest của Community.
+
 # v0.44.0 · Đảo trục khi giao tranh
 
 - Tái hiện mất đỉnh khi X vẫn tiến và Y đổi hướng trong một nhịp. Đã sửa trên Competitive và Adaptive. Build Release --warnaserror, 1.654 kiểm tra, smoke EXE, kiểm kê 24 tệp, test-session-summary và Tests --cfg đạt. CFG đọc 35 mục, 32 nút, 25 nút bật. Đã thử bốn chạm, nhả, đảo hướng và nhóm ba điểm. Không đưa CFG vào Git.
