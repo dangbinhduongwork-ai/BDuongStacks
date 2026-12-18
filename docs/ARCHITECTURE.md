@@ -356,3 +356,7 @@ CombatGain nội suy theo thời gian chuyển ADS. MousePreset lưu cả hai h�
 ## v0.35.0 · Ổn định trần FPS khi PC chịu tải
 
 MonitorPolicy bỏ chuỗi hồi phục khi CPU từ 80% hoặc GPU từ 90%. Plan giữ codec và chế độ giải mã khi đổi mức, tránh khởi động lại giữa giao tranh, trừ ngưỡng nhiệt khẩn cấp.
+
+## v0.35.1 · Đối chiếu phiên chơi và độ trễ
+
+PlayJournal đánh dấu trạng thái hiệu ứng khi đồng nhất. So sánh phản hồi yêu cầu cùng luồng video. Phản hồi theo điểm ảnh bắt đầu từ lúc tạo chạm, không đo thời gian cơ học của chuột.

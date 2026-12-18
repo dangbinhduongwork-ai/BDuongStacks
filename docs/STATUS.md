@@ -1,4 +1,11 @@
-# Bàn giao v0.35.0 · 18/12/2026
+# Bàn giao v0.35.1 · 18/12/2026
+
+- Lịch sử hiển thị trạng thái chuyển động kính, mốc 15 và 30 phút, p50 và p95 chạm đến đổi màu khi đủ 30 mẫu. Có nút sao chép so sánh.
+- Đối chiếu Raw → ghi ở các nhịp gửi chuột, kèm p95 khi chạy, bắn và lia.
+
+Chạy Tests, smoke và package.ps1. So sánh hai cảnh tương đương qua USB, không bật tự động gửi báo cáo.
+
+## Lịch sử v0.35.0
 
 - Khi hạ độ phân giải tự động, giữ bộ giải mã và giới hạn bitrate theo phiên hiện tại.
 - Chỉ thử tăng FPS sau 90 mẫu ổn định trải dài ít nhất 89 giây, khi máy tính còn dư tải. Chế độ Smart FPS và độ trễ thấp giới hạn mức tăng bitrate theo tỉ lệ tăng FPS.

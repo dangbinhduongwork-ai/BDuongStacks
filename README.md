@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.35.1 · Đối chiếu phiên chơi và độ trễ
+
+- Lịch sử hiển thị trạng thái chuyển động kính, mốc 15 và 30 phút, p50 và p95 chạm đến đổi màu khi đủ 30 mẫu. Có nút sao chép so sánh.
+- Đối chiếu Raw → ghi ở các nhịp gửi chuột, kèm p95 khi chạy, bắn và lia.
+
 ## v0.35.0 · Ổn định trần FPS khi PC chịu tải
 
 - Khi hạ độ phân giải tự động, giữ bộ giải mã và giới hạn bitrate theo phiên hiện tại.
