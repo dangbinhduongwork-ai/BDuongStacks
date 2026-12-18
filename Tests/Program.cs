@@ -1646,6 +1646,7 @@ FireChecks.Run(Check);
 CombatMatrix.Run(Check);
 TrackingChecks.Run(Check);
 CombatEndurance.Run(Check);
+VideoComparisonChecks.Run(Check);
 BundleChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);
