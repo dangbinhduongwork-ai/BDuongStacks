@@ -1,3 +1,7 @@
+# v0.50.1 · Giữ trần 120 FPS khi giảm tải Wi-Fi
+
+Overlay.WifiIdle tách khỏi Busy. Cho phép một ngón Look đứng yên, cấm đo khi đang giữ phím, gõ, chỉnh, có cử chỉ hoặc đang lia. Giữ nguyên hàng rào mở lại video. Với trần 120 cố định chỉ thay bitrate tự động đến sàn 14 Mbps. UpgradeReplay kiểm tra trùng và in mã băm tên tương đối nếu lệch. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.50.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
+
 # Đã phát hành v0.46.1 đến v0.50.0
 
 Cả năm bản đều là GitHub Release công khai trên kênh Community, từng bản được kiểm tra khi là Latest. [v0.50.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.50.0) đang là Latest tại thời điểm xác minh. Các mục theo phiên bản bên dưới mô tả thay đổi trước khi phát hành. Bảng này ghi kết quả sau phát hành.

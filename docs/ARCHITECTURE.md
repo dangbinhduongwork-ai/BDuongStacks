@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.50.1 · Giữ trần 120 FPS khi giảm tải Wi-Fi
+
+Overlay.WifiIdle tách khỏi Busy. Cho phép một ngón Look đứng yên, cấm đo khi đang giữ phím, gõ, chỉnh, có cử chỉ hoặc đang lia. Giữ nguyên hàng rào mở lại video. Với trần 120 cố định chỉ thay bitrate tự động đến sàn 14 Mbps. UpgradeReplay kiểm tra trùng và in mã băm tên tương đối nếu lệch.
+
 ## v0.50.0 · So sánh Wi-Fi với USB trong phiên chơi
 
 LinkComparison so khớp khóa băm thiết bị và game trong RAM tại thời điểm người dùng bấm, kích thước, Plan, bộ giải mã, hiển thị và nhiệt. Không lấy mẫu khi luồng đứt, đang sửa hoặc đo cửa sổ. Đối chiếu ScopedMotion cả phiên cần cùng cấu hình chuột, nhịp xử lý và tối thiểu 30 lượt. CSV tách Wi-Fi, USB, độ tuổi và dao động. Không tạo báo cáo nền. Xem docs/QUALITY.md về kiểm thử thủ công.

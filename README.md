@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.50.1 · Giữ trần 120 FPS khi giảm tải Wi-Fi
+
+Trong **Theo dõi**, bật đo Wi-Fi nếu cần. Sau 3 giây nghỉ tay, F1 vẫn khóa được khi đo. Mở khóa và nghỉ để áp dụng thay đổi video. Khi đặt trần 120 FPS, chọn cấu hình Tự động và bitrate tự động, ứng dụng chỉ giảm bitrate nếu đường truyền và hình ảnh đều kém ổn định. Có thông báo nếu đang điều khiển mà thiếu báo cáo khung hình hơn 4 giây.
+
 ## v0.50.0 · So sánh Wi-Fi với USB trong phiên chơi
 
 Trong **Theo dõi → So sánh USB và Wi-Fi**, bấm **Lấy A** rồi đổi kết nối, chơi lại cùng cảnh và bấm **Lấy B**. Mỗi lượt dùng 60 mẫu chiếu. Ứng dụng kiểm tra điện thoại, game và thiết lập, hiển thị FPS trung bình, p10 và phần trăm bỏ khung. Có thể bật đo khứ hồi riêng cho từng kết nối. Kết quả A/B chỉ ở bộ nhớ, CSV chỉ tạo khi bạn bấm xuất.
