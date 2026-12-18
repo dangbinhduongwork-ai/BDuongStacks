@@ -1,4 +1,12 @@
-# Bàn giao v0.38.1 · 18/12/2026
+# Bàn giao v0.39.0 · 18/12/2026
+
+- Mở Hình và tiếng → FPS Competitive. Chọn chuột phải bắn và trái ngắm hoặc đảo vai trò. Chỉnh DPI, X/Y, ADS, hệ số khi bắn và nhịp gửi. Mặc định Auto ưu tiên trần 120 FPS nếu thiết bị cho phép. Mức cố định tắt tự điều chỉnh FPS.
+- Dùng Hiệu chuẩn để đo X và Y, Thử mô phỏng kiểm tra bốn chạm, Lưu bản FPS để tạo hoặc dùng lại bản riêng. Kiểm tra vị trí bắn và ngắm trong Bộ phím. F1 khóa lia, Ctrl + Shift + H hiện thanh công cụ. Hoàn tác FPS để trở về lựa chọn ban đầu.
+- Vùng lia tránh cả cần di chuyển, điểm ngắm và bắn trước khi nhấn và trong lúc giữ. Bản gốc và liên kết theo game được giữ lại.
+
+Chạy Tests, bài thử CFG cục bộ, smoke và package.ps1. Ma trận tổ hợp có 6 polling × 5 nhịp gửi × 2 vai trò, cùng kiểm tra mất focus, đảo hướng và vùng lia. Cần thử 15–60 phút trên điện thoại thật, so p10, số lần đặt lại camera và độ trễ. Không thay thế phép đo game bằng mô phỏng.
+
+## Lịch sử v0.38.1
 
 - Lịch sử game có mốc 15, 30 và 60 phút. Mỗi mốc lưu FPS của 120 mẫu gần nhất, nhiệt độ, tải PC, độ trễ hàng đợi và Raw → ghi khi đủ mẫu.
 - Đếm số lần camera đặt lại. Chia đoạn khi mất báo cáo quá 5 giây. Giữ nguyên tùy chọn lịch sử, không tự gửi báo cáo.

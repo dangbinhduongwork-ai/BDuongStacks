@@ -384,3 +384,7 @@ MovePressure chỉ xử lý gói Raw cũ. Từ 12 ms cho phép sai lệch hướ
 ## v0.38.1 · Theo dõi độ ổn định khi chơi lâu
 
 PlayJournal chụp tối đa ba PlayCheckpoint cho một đoạn liên tục. Chỉ dùng mẫu FPS theo giây để tính trung bình và p10. Không suy ra 1% Low từ log scrcpy. Thời gian gửi là ảnh chụp cửa sổ đo tại mốc.
+
+## v0.39.0 · FPS Competitive · điều khiển và hiệu chuẩn
+
+CompetitiveDialog chỉnh bản sao của ShooterProfile.Prepare. Verify mô phỏng bốn chạm bằng TouchEngine không có kết nối. Chỉ Apply sau khi kiểm tra. LookArea loại trừ vị trí ADS ở lớp chính cho cả chỉnh và chơi khi PairedMouse bật.

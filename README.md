@@ -6,6 +6,12 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.39.0 · FPS Competitive · điều khiển và hiệu chuẩn
+
+- Mở Hình và tiếng → FPS Competitive. Chọn chuột phải bắn và trái ngắm hoặc đảo vai trò. Chỉnh DPI, X/Y, ADS, hệ số khi bắn và nhịp gửi. Mặc định Auto ưu tiên trần 120 FPS nếu thiết bị cho phép. Mức cố định tắt tự điều chỉnh FPS.
+- Dùng Hiệu chuẩn để đo X và Y, Thử mô phỏng kiểm tra bốn chạm, Lưu bản FPS để tạo hoặc dùng lại bản riêng. Kiểm tra vị trí bắn và ngắm trong Bộ phím. F1 khóa lia, Ctrl + Shift + H hiện thanh công cụ. Hoàn tác FPS để trở về lựa chọn ban đầu.
+- Vùng lia tránh cả cần di chuyển, điểm ngắm và bắn trước khi nhấn và trong lúc giữ. Bản gốc và liên kết theo game được giữ lại.
+
 ## v0.38.1 · Theo dõi độ ổn định khi chơi lâu
 
 - Lịch sử game có mốc 15, 30 và 60 phút. Mỗi mốc lưu FPS của 120 mẫu gần nhất, nhiệt độ, tải PC, độ trễ hàng đợi và Raw → ghi khi đủ mẫu.
