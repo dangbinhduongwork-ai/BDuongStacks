@@ -698,13 +698,17 @@ internal static class Program
             if (wholeSession == null || wholeSession.Samples.Any(t => t == null || t.Max < t.P95)) throw new Exception("Missing session input category");
             Console.WriteLine("PASS · session keyboard, five mouse buttons, release, combat aim, steering, firing, queue and write histograms");
             Console.WriteLine("PASS · key handling, UI dispatch, raw-to-write, burst and queue timings without synthetic response data");
+            // Waiting for the histograms yields to Windows. Re-establish the same
+            // foreground precondition as the mapped mouse test above.
+            await FocusPlayback();
             foreach (bool mapped in new[] { false, true })
                 foreach (bool preview in new[] { true, false })
                 {
                     surface.Preview = preview;
                     surface.Load(saved with { LeftWhileUnlocked = mapped }, false);
                     MouseEdge(MouseButton.Left, true);
-                    if (surface.Engine.Count != (mapped ? 3 : 1)) throw new Exception("Free pointer mismatch");
+                    if (surface.Engine.Count != (mapped ? 3 : 1))
+                        throw new Exception($"Free pointer mismatch · mapped {mapped}, preview {preview}, count {surface.Engine.Count}, focused {overlay.HasInputFocus}, capture {surface.IsMouseCaptured}");
                     MouseEdge(MouseButton.Left, false);
                     if (surface.Engine.Count != 0) throw new Exception("Free pointer stuck");
                 }
