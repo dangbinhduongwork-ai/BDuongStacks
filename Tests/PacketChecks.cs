@@ -44,6 +44,23 @@ static class PacketChecks
                 Calibration.Vertical(preset370, preset370, 3, 0) == null, "independent pitch calibration");
             check(new FpsControls().HorizontalFactor(aspect) == 1, "legacy aspect behavior");
         }
+        foreach (int sign in new[] { -1, 1 })
+        {
+            var map371 = new Layout { Fps = new() { Feel = MouseFeel.Competitive, FireLock = true },
+                Aim = new(Left: .64, Right: .72, Top: .25, Bottom: .4, UseZone: true, StartX: .7) };
+            var history = new List<Contact>();
+            var camera = new TouchEngine(map371, history.Add) { TouchPixels = (2400, 1080) };
+            for (int i = 0; i < 1200; i++) camera.Look(sign * 11.37 / 2400, .34 / 1080, accelerated: true);
+            int totalX = 0, totalY = 0, priorX = 0, priorY = 0;
+            foreach (var c in history)
+            {
+                int px = Contact.Pixel(c.X, 2400), py = Contact.Pixel(c.Y, 1080);
+                if (c.Action == 2) { totalX += px - priorX; totalY += py - priorY; }
+                priorX = px; priorY = py;
+            }
+            check(camera.CameraResets > 40 && Math.Abs(totalX - sign * 13644) <= 1 && Math.Abs(totalY - 408) <= 1,
+                "carry subpixel aim through repeated boundary lifts");
+        }
         foreach (int poll in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int rate in new[] { 60, 90, 120, 144, 240 })
         {

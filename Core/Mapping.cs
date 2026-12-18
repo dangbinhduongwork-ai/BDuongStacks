@@ -293,6 +293,18 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, x, y);
     }
 
+    internal (int Width, int Height) TouchPixels { get; set; }
+
+    static double CarryFraction(double prior, double next, double low, double high, double step, int pixels)
+    {
+        if (pixels < 2 || prior == next) return next;
+        // A lift has no displacement in the game. Keep the fractional pixel of the old
+        // endpoint so each new DOWN does not discard a fraction of the user's sweep.
+        double position = prior * pixels;
+        double aligned = (Math.Floor(next * pixels) + (position - Math.Floor(position))) / pixels;
+        return aligned >= low && aligned <= high && aligned + step >= low && aligned + step <= high ? aligned : next;
+    }
+
     internal long CameraResets { get; private set; }
     public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32, bool compact = false)
     {
@@ -364,6 +376,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                     startX = dx > 0 ? left + (right - left) * .1 : right - (right - left) * .1;
                 if (startY + remainingY < top || startY + remainingY > bottom)
                     startY = dy > 0 ? top + (bottom - top) * .1 : bottom - (bottom - top) * .1;
+                if (held && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Raw)
+                {
+                    startX = CarryFraction(p.X, startX, left, right, dx / steps, TouchPixels.Width);
+                    startY = CarryFraction(p.Y, startY, top, bottom, dy / steps, TouchPixels.Height);
+                }
                 Move("Look", startX, startY);
                 if (!active.TryGetValue("Look", out p)) return;
             }
