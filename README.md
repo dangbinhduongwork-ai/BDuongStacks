@@ -1,5 +1,11 @@
 # BDuongStacks
 
+## v0.52.0 · Khóa chuột nhanh và kiểm tra sáu điểm chạm
+
+Bản FPS có ba lựa chọn lia tâm. Thi đấu ưu tiên 120 Hz khi để Auto, Trực tiếp theo nhịp video và Thích ứng giảm nhạy lúc rê chậm. Có thể bật gom bước trung gian khi đường truyền chạm bị dồn.
+
+Cửa sổ chiếu chuẩn bị sẵn bộ nhận chuột. Khi bấm liên tiếp, ứng dụng dùng cửa sổ đang có tiêu điểm nếu bộ nhận riêng chưa sẵn sàng. Kiểm tra trước khi lưu gồm đi chéo, đảo hướng, giữ bắn và ngắm rồi nhả từng nút.
+
 ## v0.51.0 · Chọn chất lượng theo mạng Wi-Fi
 
 Trong **Hình và tiếng**, bật **Đo Wi-Fi trước khi chiếu và nhớ mức ổn định**. Để cấu hình, độ phân giải và bitrate ở Tự động, bật chế độ game FPS. Chọn trần tự động để thử 5 mức hoặc cố định 120 để chỉ đổi bitrate. Đánh giá lại thiết bị sẽ xóa các mức đã lưu. Trong **Theo dõi**, bật đo khi nghỉ nếu muốn giảm tải và thử phục hồi một mức.

@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.52.0 · Khóa chuột nhanh và kiểm tra sáu điểm chạm
+
+RawMousePump chuẩn bị cửa sổ trống trước khi khóa, chỉ đăng ký nhận chuột lúc khóa, không chờ 200 ms trên UI. Mỗi lượt dùng bộ nhận mới, dự phòng bằng cửa sổ chiếu. MouseSetup pipeline 6. CombatEndurance mô phỏng 40 tổ hợp tốc độ chuột, nhịp gửi và vai trò, giữ thêm Space và C. Không tự đổi bộ phím đang lưu.
+
 ## v0.51.0 · Chọn chất lượng theo mạng Wi-Fi
 
 WifiStart đo tối đa 8 giây. WifiGuide lấy mức thận trọng hơn của hai đợt ADB. Chỉ thử mức cao nhất khi đã có lịch sử ổn định, pin dưới 40 °C và đủ độ phân giải. Lưu tối đa 4 mức qua khóa băm hồ sơ mạng Windows và điện thoại sau ít nhất 90 mẫu ổn định. Bỏ qua dữ liệu quá 14 ngày hoặc nhiều mạng. Không lưu tên mạng. Cảnh báo gửi chậm cần 3 cửa sổ có số đo mới kèm mất khung. Phục hồi tối đa một bước mỗi phiên sau hai đợt tốt, khi đủ mẫu, rảnh tay và đã mở khóa.
