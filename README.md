@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.34.1 · Độ nhạy riêng khi bắn và ngắm
+
+- Chỉnh hệ số bắn thường và bắn khi ngắm trong bộ phím. Hệ số khi ngắm nhân với độ nhạy ADS. Các giá trị mới mặc định bằng 1.
+- Hiệu chuẩn bằng lượt 180° hoặc 360°, nhập mục tiêu theo cm cho 360°.
+
 ## v0.34.0 · Lia liên tục và đo nhả từng nút chuột
 
 - Giảm phép tính khi chuột gửi nhiều mẫu cùng hướng. Tách thống kê nhả chuột trái và phải trong phiên.

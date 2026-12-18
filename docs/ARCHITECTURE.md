@@ -348,3 +348,7 @@ PairMouse gán vai trò theo điểm, bảo toàn tọa độ khi đảo nút. �
 ## v0.34.0 · Lia liên tục và đo nhả từng nút chuột
 
 LookFrames giữ đường xử lý đổi hướng. Integration thử tám thứ tự bắn, ngắm, nhảy, đảo chéo và nhả.
+
+## v0.34.1 · Độ nhạy riêng khi bắn và ngắm
+
+CombatGain nội suy theo thời gian chuyển ADS. MousePreset lưu cả hai hệ số khi đổi cấu hình A/B.

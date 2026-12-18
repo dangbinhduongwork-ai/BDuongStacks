@@ -1,4 +1,11 @@
-# Bàn giao v0.34.0 · 18/12/2026
+# Bàn giao v0.34.1 · 18/12/2026
+
+- Chỉnh hệ số bắn thường và bắn khi ngắm trong bộ phím. Hệ số khi ngắm nhân với độ nhạy ADS. Các giá trị mới mặc định bằng 1.
+- Hiệu chuẩn bằng lượt 180° hoặc 360°, nhập mục tiêu theo cm cho 360°.
+
+Kiểm tra bốn trạng thái chuột với hai cách gán trong Tests, chạy package.ps1 kèm smoke và Integration. Cần đo lại góc trong từng game.
+
+## Lịch sử v0.34.0
 
 - Giảm phép tính khi chuột gửi nhiều mẫu cùng hướng. Tách thống kê nhả chuột trái và phải trong phiên.
 
