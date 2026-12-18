@@ -380,3 +380,7 @@ CarryFraction chuyển phần lẻ theo lưới pixel thực khi tạo lại đi
 ## v0.38.0 · Giảm tồn đọng khi lia và bảo vệ độ trễ
 
 MovePressure chỉ xử lý gói Raw cũ. Từ 12 ms cho phép sai lệch hướng nhỏ tối đa 0,25 pixel tại điểm giữa. PlayPolicy giữ thứ tự ưu tiên FPS rồi kích thước trong các mức đã đo và kiểm tra cả đuôi độ trễ giao tranh.
+
+## v0.38.1 · Theo dõi độ ổn định khi chơi lâu
+
+PlayJournal chụp tối đa ba PlayCheckpoint cho một đoạn liên tục. Chỉ dùng mẫu FPS theo giây để tính trung bình và p10. Không suy ra 1% Low từ log scrcpy. Thời gian gửi là ảnh chụp cửa sổ đo tại mốc.

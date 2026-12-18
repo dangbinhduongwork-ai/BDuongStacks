@@ -1,4 +1,11 @@
-# Bàn giao v0.38.0 · 18/12/2026
+# Bàn giao v0.38.1 · 18/12/2026
+
+- Lịch sử game có mốc 15, 30 và 60 phút. Mỗi mốc lưu FPS của 120 mẫu gần nhất, nhiệt độ, tải PC, độ trễ hàng đợi và Raw → ghi khi đủ mẫu.
+- Đếm số lần camera đặt lại. Chia đoạn khi mất báo cáo quá 5 giây. Giữ nguyên tùy chọn lịch sử, không tự gửi báo cáo.
+
+Integration mô phỏng 3.600 mẫu và phiên gián đoạn, kiểm tra dữ liệu sau khi lưu đọc lại. Chạy package.ps1 kèm smoke và Tests. Cần phiên dài thật để đánh giá nhiệt và FPS.
+
+## Lịch sử v0.38.0
 
 - Gom các lượt lia cũ khi hàng đợi bận. Giữ thứ tự bấm, nhả, đổi hướng và các ngón độc lập.
 - Auto xét thêm p95 chạm đến đổi màu khi có hai phiên đủ mẫu. Nếu mức ảnh lớn hơn phản hồi chậm, xét mức ổn định tiếp theo.

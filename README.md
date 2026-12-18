@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.38.1 · Theo dõi độ ổn định khi chơi lâu
+
+- Lịch sử game có mốc 15, 30 và 60 phút. Mỗi mốc lưu FPS của 120 mẫu gần nhất, nhiệt độ, tải PC, độ trễ hàng đợi và Raw → ghi khi đủ mẫu.
+- Đếm số lần camera đặt lại. Chia đoạn khi mất báo cáo quá 5 giây. Giữ nguyên tùy chọn lịch sử, không tự gửi báo cáo.
+
 ## v0.38.0 · Giảm tồn đọng khi lia và bảo vệ độ trễ
 
 - Gom các lượt lia cũ khi hàng đợi bận. Giữ thứ tự bấm, nhả, đổi hướng và các ngón độc lập.
