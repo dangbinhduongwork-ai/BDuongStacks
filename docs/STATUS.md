@@ -1,3 +1,21 @@
+# Đã phát hành từ v0.50.1 đến v0.54.0
+
+Một bản đầy đủ Windows x64. Đã xác minh từng Release công khai trên GitHub, không ở trạng thái nháp hay thử nghiệm. Latest khi kết thúc đợt này là v0.54.0. Mỗi hàng ghi bản vá từ phiên bản liền trước, tính bằng byte. Số tệp khớp lấy từ lần chạy nâng cấp và khởi động sau khi tải bản vá thật.
+
+| Release | Commit | Số kiểm tra | Bản vá | Tệp khớp |
+|---|---|---:|---:|---:|
+| [v0.50.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.50.1) | 7948085 | 2828 | 608684 | 536 |
+| [v0.51.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.51.0) | 9c532ae | 2849 | 615109 | 537 |
+| [v0.52.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.52.0) | 3cad5b2 | 2889 | 616519 | 538 |
+| [v0.53.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.53.0) | 4e5afa1 | 2904 | 624064 | 539 |
+| [v0.54.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.54.0) | ff437db | 2912 | 633697 | 540 |
+
+- Với từng mốc đã chạy `scripts/package.ps1`, kiểm tra tích hợp hai chế độ, `scripts/smoke.ps1`, `scripts/audit-package.ps1`, `scripts/sign.ps1`, `Tests --cfg` và `Tests --replay-update` ngoại tuyến trước phát hành. Thử khôi phục khi khởi động lỗi, thử cập nhật khi DLL ADB còn mở và sửa tệp hỏng. Dùng `scripts/release.ps1` để kiểm tra trước rồi phát hành. Kiểm tra lại `--verify-latest`, chữ ký bảng SHA-256, bộ cài, ZIP và `--replay-update` trực tuyến. Đối chiếu 175 tệp bằng dung lượng và mã băm trên GitHub, gồm 150 bản vá.
+- Đã thử thêm cập nhật thẳng qua GitHub lên v0.54.0 từ v0.50.0 (636438 byte), v0.42.1 (681322 byte) và v0.33.0 (693415 byte). Cả bốn đường nâng cấp lên v0.54.0 đều khớp 540 tệp và khởi động được. Chạy lại `dotnet build BDuongStacks.slnx -c Release --warnaserror`, `dotnet run --project Tests -c Release --no-build`, thử CFG, smoke và `git diff --check` trên main.
+- Thử riêng `scripts/integration.ps1 -WifiOnly` với scrcpy thật và Android mô phỏng. Xác minh bốn điểm chạm trên Wi-Fi giả lập và nhả sạch, ghim bộ phím, đệm 0 ms, kiểm tra F1 khi nghỉ tay. Ca CFG dùng bản sao, không thực thi script nhập. Các bài thử dài giữ thêm Space và C. Bài video thử đệm 4 ms ở cùng trần, kích thước, bitrate và codec.
+- Trong đợt dựng, v0.50.1 phải chạy lại ca chờ ADB mô phỏng. Hai lần chạy v0.54.0 dừng khi cửa sổ thử mất tiêu điểm. Chọn lại đúng cửa sổ mô phỏng và chạy qua toàn bộ kiểm tra với cùng mã, giữ nguyên điều kiện tiêu điểm. Khi Windows giữ tệp nguồn trong lúc đồng bộ main, đã kiểm tra từng tệp, đối chiếu cây Git đúng commit đã dựng rồi mới đẩy.
+- Chưa có Android thật trực tuyến qua ADB. Chưa xác nhận độ trễ đầu cuối, mức FPS duy trì, ảnh hưởng của hiệu ứng hoặc so sánh trực tiếp với BlueStacks. Bước tiếp theo là chạy cùng cảnh chuyển động trên USB và Wi-Fi theo [quy trình đo](QUALITY.md), thử Chơi FPS và ghi nhận các lần tụt khung khi giữ nhiều nút. Giữ mặc định tắt đo tự động.
+
 # v0.54.0 · Chơi FPS ngay khi kết nối
 
 QuickPlay tạo Preferences trong phiên và xác minh điều khiển trước khi bắt đầu. Không đổi lựa chọn, cài đặt video, tùy chọn lịch sử, liên kết hay bản hoàn tác gốc. Giữ thay đổi đã bấm Lưu và mức Wi-Fi học được khi bật đo. LivePanel vẫn nhả chạm khi đổi ứng dụng và cho đổi bộ thủ công. Xem docs/QUALITY.md về ca mạng mô phỏng, CFG, video đối chứng và thử máy thật. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.53.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
