@@ -61,6 +61,31 @@ static class PacketChecks
             check(camera.CameraResets > 40 && Math.Abs(totalX - sign * 13644) <= 1 && Math.Abs(totalY - 408) <= 1,
                 "carry subpixel aim through repeated boundary lifts");
         }
+        // Ten minutes of synthetic time, with real contact lifetimes and no sleeps.
+        var long401 = ShooterProfile.Prepare(new Layout());
+        int down401 = 0, up401 = 0;
+        double? last401 = null;
+        bool level401 = true;
+        var camera401 = new TouchEngine(long401, c =>
+        {
+            if (c.Action == 0) down401++;
+            if (c.Action == 1) up401++;
+            if (down401 <= 3 || c.Action == 1) return;
+            last401 ??= c.Y;
+            level401 &= Math.Abs(last401.Value - c.Y) < 1e-10;
+        }) { TouchPixels = (2400,1080), Aspect = 20d/9 };
+        camera401.PreparePlayback();
+        camera401.Key("W", true); camera401.Key("D", true);
+        camera401.Key("Mouse2", true); camera401.Key("Mouse1", true);
+        for (int i = 0; i < 72000; i++)
+        {
+            camera401.Look(i % 240 < 120 ? .074 : -.074, 0, 120, true);
+            if (camera401.Count != 4 || !camera401.Combat) throw new Exception("sweep lost combat");
+        }
+        long resets401 = camera401.CameraResets;
+        camera401.Release();
+        check(level401 && resets401 > 1000 && down401 == up401 && camera401.Count == 0,
+            "600 simulated seconds horizontal under paired fire with no Y drift or stale fingers");
         foreach (int poll in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int rate in new[] { 60, 90, 120, 144, 240 })
         {

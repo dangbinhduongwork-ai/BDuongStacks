@@ -305,6 +305,17 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         return aligned >= low && aligned <= high && aligned + step >= low && aligned + step <= high ? aligned : next;
     }
 
+    static double RestartAxis(double position, double delta, double low, double high, int steps, int rate)
+    {
+        double next = position + delta / steps;
+        if (next >= low && next <= high) return position;
+        // Slow corrections need room for reversals. Leave more runway for a fast flick.
+        double span = high - low;
+        double speed = Math.Abs(delta) * Math.Clamp(rate, 60, 240) / (120 * span);
+        double margin = span * (.14 - .10 * Math.Clamp(speed / .22, 0, 1));
+        return next < low ? high - margin : low + margin;
+    }
+
     public long CameraResets { get; private set; }
     public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32, bool compact = false)
     {
@@ -365,11 +376,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 {
                     // Keep the perpendicular coordinate across a long pan. Leave
                     // headroom to reverse, rather than pressing on the screen edge.
-                    double nx = p.X + dx / steps, ny = p.Y + dy / steps;
-                    startX = nx < left ? right - .14 * (right - left) :
-                        nx > right ? left + .14 * (right - left) : p.X;
-                    startY = ny < top ? bottom - .14 * (bottom - top) :
-                        ny > bottom ? top + .14 * (bottom - top) : p.Y;
+                    startX = RestartAxis(p.X, dx, left, right, steps, rate);
+                    startY = RestartAxis(p.Y, dy, top, bottom, steps, rate);
                 }
                 // Leave enough space for the rest of the current batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
