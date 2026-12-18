@@ -31,6 +31,16 @@
         <Button Content="Ước tính DPI" Name="Estimate" Click="EstimateClick" Padding="6,7" ToolTip="Dùng số cm đo bằng thước và số đếm trong lượt F1"/>
         <Button Content="Tính độ nhạy" Name="Calculate" Click="CalculateClick" Padding="6,7"/>
        </UniformGrid></local:WaterGroup>
+       <CheckBox Name="AspectMatch" Content="Bù X theo tỷ lệ ảnh cảm ứng" Click="BalanceClick" Margin="0,8,0,0" ToolTip="Cân bằng quãng rê theo pixel khi X = Y. Đo lại nếu thay đổi chế độ."/>
+       <Expander Header="Đo riêng Y giữa hai mốc cố định" Foreground="White" Margin="0,8,0,0">
+        <StackPanel>
+         <UniformGrid Columns="2">
+          <StackPanel Margin="0,4,5,0"><TextBlock Text="Rê dọc đã đo (cm)" Style="{StaticResource Label}"/><TextBox Name="MeasuredY" MaxLength="8"/></StackPanel>
+          <StackPanel Margin="5,4,0,0"><TextBlock Text="Mục tiêu dọc (cm)" Style="{StaticResource Label}"/><TextBox Name="DesiredY" MaxLength="8"/></StackPanel>
+         </UniformGrid>
+         <Button Content="Tính riêng Y" Click="CalculateY" Margin="0,5,0,0"/>
+        </StackPanel>
+       </Expander>
        <CheckBox Name="Both" Content="Giữ tỉ lệ X/Y khi tính" IsChecked="True" Margin="0,10,0,8"/>
        <Separator Background="#40C8EAFF" Margin="0,3,0,10"/>
        <TextBlock Text="B   ·   Thiết lập thử" Style="{StaticResource Heading}" Margin="0,0,0,9"/>

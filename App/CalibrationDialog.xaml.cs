@@ -9,12 +9,13 @@ namespace BDuongStacks;
 public partial class CalibrationDialog : Window
 {
     readonly Layout map;
+    readonly double aspect;
     readonly MousePreset original;
     readonly TurnSummary? turn;
     bool fast, updating;
     internal MousePreset? Result { get; private set; }
 
-    internal CalibrationDialog(Layout source, TurnSummary? recent)
+    internal CalibrationDialog(Layout source, TurnSummary? recent, double aspect = 16d / 9)
     {
         InitializeComponent();
         var area = SystemParameters.WorkArea;
@@ -24,6 +25,7 @@ public partial class CalibrationDialog : Window
         Width = Math.Min(Width, Math.Max(MinWidth, area.Width - 12));
         SourceInitialized += (_, _) => Glass.Enable(this);
         map = source;
+        this.aspect = aspect;
         original = MousePreset.From(map);
         var setup = MouseSetup.From(map);
         turn = recent != null && (recent.Setup == setup || map.Fps.LearnWorker && recent.Setup == (setup with { Worker = !setup.Worker })) ? recent : null;
@@ -51,6 +53,7 @@ public partial class CalibrationDialog : Window
         var draft = original with
         {
             Aim = aim with { MouseDpi = (int)dpi },
+            MatchAspect = AspectMatch.IsChecked == true,
             X = Number(AxisX),
             Y = Number(AxisY),
             Right = Number(RightScale),
@@ -63,6 +66,8 @@ public partial class CalibrationDialog : Window
     void ResetClick(object sender, RoutedEventArgs args)
     {
         updating = true;
+        AspectMatch.IsChecked = original.MatchAspect;
+        MeasuredY.Clear(); DesiredY.Clear();
         Balance.IsChecked = false;
         Put(Dpi, original.Aim.MouseDpi);
         Put(AxisX, original.X); Put(AxisY, original.Y);
@@ -90,9 +95,18 @@ public partial class CalibrationDialog : Window
             Put(Dpi, dpi);
         else Tip.Text = "Nhập khoảng rê đo bằng thước (1–250 cm) để ước tính DPI.";
     }
+    void CalculateY(object sender, RoutedEventArgs args)
+    {
+        if (Read() is not { } draft || Calibration.Vertical(original, draft, Number(MeasuredY), Number(DesiredY)) is not double y)
+        { Tip.Text = "Đo cùng hai mốc dọc, từ 0,1 đến 250 cm. Y phải từ 0,1 đến 5."; return; }
+        Both.IsChecked = false;
+        Put(AxisY, y);
+    }
     void CalculateClick(object sender, RoutedEventArgs args)
     {
         if (Read() is not { } draft) return;
+        if (draft.MatchAspect != original.MatchAspect)
+        { Tip.Text = "Áp dụng thay đổi bù X rồi đo lại với cùng tỷ lệ ảnh."; return; }
         var result = Calibration.Rescale(original, draft, Number(Measured) * (HalfTurn.IsChecked == true ? 2 : 1), Number(Desired), Both.IsChecked == true);
         if (result == null)
         {
@@ -129,8 +143,8 @@ public partial class CalibrationDialog : Window
         Tip.Text = Number(Desired) is >= 1 and <= 250 ?
             $"Mục tiêu ≈ {Number(Desired) * draft.Aim.MouseDpi / 2.54:N0} đơn vị chuột. Đo lại trong game sau khi chỉnh." :
             "Dùng cùng tốc độ khi đo lại. Đường cong tăng tốc và chế độ thích ứng có thể làm thay đổi kết quả.";
-        var a = Calibration.Trace(map, original, fast);
-        var b = Calibration.Trace(map, draft, fast);
+        var a = Calibration.Trace(map, original, fast, aspect);
+        var b = Calibration.Trace(map, draft, fast, aspect);
         double min = Math.Min(a.Min(), b.Min()), max = Math.Max(a.Max(), b.Max());
         PointCollection Points(double[] data) => new(data.Select((v, i) =>
             new Point(362d * i / (data.Length - 1), 94 - 88 * (v - min) / Math.Max(.01, max - min))));

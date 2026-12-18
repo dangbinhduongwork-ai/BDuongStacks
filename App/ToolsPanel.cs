@@ -474,7 +474,7 @@ internal sealed partial class ToolsPanel : Border
             calibrate.Style = Glass.Style("Action");
             calibrate.Click += (_, _) =>
             {
-                var dialog = new CalibrationDialog(map, target.LastTurn) { Owner = Window.GetWindow(this) };
+                var dialog = new CalibrationDialog(map, target.LastTurn, target.Engine.Aspect) { Owner = Window.GetWindow(this) };
                 if (dialog.ShowDialog() != true || dialog.Result is not { } result || !target.Editing || !ReferenceEquals(target.Map, map)) return;
                 result.Apply(map);
                 target.Change(); Details(); target.FocusBoard();

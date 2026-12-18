@@ -29,6 +29,21 @@ static class PacketChecks
         check(motion361.Read(packet, false, out _, out _), "legacy all sources");
         motion361.Reset();
         check(motion361.Read(packet, true, out _, out _), "new lock can switch devices");
+        foreach (double aspect in new[] { 16d/9, 19.5/9, 20d/9, 21d/9, 9d/20 })
+        {
+            var map370 = new Layout { Fps = new() { MatchAspect = true, Feel = MouseFeel.Competitive } };
+            var log370 = new List<Contact>();
+            var e370 = new TouchEngine(Layout.Read(map370.Export()), log370.Add) { Aspect = aspect };
+            var f370 = new LookFrames(120);
+            f370.AddTimed(5, 5, map370.Aim, 1, 800, MouseFeel.Competitive);
+            f370.Flush(e370);
+            double sx = log370[^1].X - log370[0].X, sy = log370[^1].Y - log370[0].Y;
+            check(sx > 0 && Math.Abs(sx * aspect - sy) < 1e-10, "diagonal calibration in device pixels");
+            var preset370 = MousePreset.From(map370);
+            check(preset370.MatchAspect && Calibration.Vertical(preset370, preset370, 3, 4) == .75 &&
+                Calibration.Vertical(preset370, preset370, 3, 0) == null, "independent pitch calibration");
+            check(new FpsControls().HorizontalFactor(aspect) == 1, "legacy aspect behavior");
+        }
         foreach (int poll in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int rate in new[] { 60, 90, 120, 144, 240 })
         {

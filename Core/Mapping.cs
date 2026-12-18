@@ -305,7 +305,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double gain = accelerated ? 1 : FpsControls.Factor(layout.Fps.Feel, a,
             Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 240) / 120);
         gain *= LookMultiplier;
-        dx *= layout.SensitivityX * gain;
+        dx *= layout.SensitivityX * gain * layout.Fps.HorizontalFactor(Aspect);
         dy *= layout.SensitivityY * gain;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);

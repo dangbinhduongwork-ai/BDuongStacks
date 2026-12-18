@@ -197,6 +197,8 @@ internal partial class Overlay : Window
     {
         CancelDrill(); EndResponse(); surface.Release();
         (width, height) = phone.Oriented(w, h);
+        surface.TouchAspect = height > 0 ? width / (double)height : 0;
+        surface.Redraw();
         player?.Display(w, h);
         if (width == 0) return;
         last = default;

@@ -4,10 +4,10 @@ namespace BDuong;
 
 // Only camera controls are exchanged. Neither key bindings nor scripts are stored in a slot.
 public sealed record MousePreset(Aim Aim, double X, double Y, double Right, double One, double Two,
-    MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth, bool LearnWorker = false, int AdsMs = 0, double FireScale = 1, double ScopedFireScale = 1)
+    MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth, bool LearnWorker = false, int AdsMs = 0, double FireScale = 1, double ScopedFireScale = 1, bool MatchAspect = false)
 {
     public static MousePreset From(Layout map) => new(map.Aim, map.SensitivityX, map.SensitivityY,
-        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker, map.Fps.AdsMs, map.Fps.FireScale, map.Fps.ScopedFireScale);
+        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker, map.Fps.AdsMs, map.Fps.FireScale, map.Fps.ScopedFireScale, map.Fps.MatchAspect);
 
     public bool Valid() => Aim?.Valid() == true && X is >= .1 and <= 5 && Y is >= .1 and <= 5 &&
         Right is >= .1 and <= 3 && One is >= .1 and <= 3 && Two is >= .1 and <= 3 &&
@@ -24,6 +24,7 @@ public sealed record MousePreset(Aim Aim, double X, double Y, double Right, doub
         map.SensitivityY = Y;
         map.Fps = map.Fps with
         {
+            MatchAspect = MatchAspect,
             RightScale = Right,
             AdsMs = AdsMs, FireScale = FireScale, ScopedFireScale = ScopedFireScale,
             Layer1 = One,
@@ -87,9 +88,18 @@ public static class Calibration
         return result.Valid() ? result : null;
     }
 
+    // Use the same two vertical landmarks for both distances. Pitch may be limited by the game.
+    public static double? Vertical(MousePreset source, MousePreset draft, double measured, double desired)
+    {
+        if (!source.Valid() || !draft.Valid() || measured is not (>= .1 and <= 250) ||
+            desired is not (>= .1 and <= 250)) return null;
+        double y = source.Y * measured / desired * draft.Aim.MouseDpi / source.Aim.MouseDpi;
+        return y is >= .1 and <= 5 ? y : null;
+    }
+
     // Displacement from the real mapping engine on a fixed 120 Hz synthetic timeline.
     // Ignore lifts and anchor changes. No socket or hardware is involved.
-    public static double[] Trace(Layout source, MousePreset preset, bool fast)
+    public static double[] Trace(Layout source, MousePreset preset, bool fast, double aspect = 16d / 9)
     {
         var map = source with { };
         preset.Apply(map);
@@ -99,6 +109,7 @@ public static class Calibration
             if (c.Action == 2) sum += (c.X - previous) * 1920;
             previous = c.X;
         });
+        engine.Aspect = aspect;
         var frames = new LookFrames(120, 120);
         double[] result = new double[65];
         for (int i = 1; i < result.Length; i++)

@@ -240,9 +240,10 @@ internal sealed partial class Surface : Canvas
         else held.Clear();
         Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
+    internal double TouchAspect { get; set; }
     internal void Redraw()
     {
-        if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
+        if (ActualHeight > 0) Engine.Aspect = TouchAspect > 0 ? TouchAspect : ActualWidth / ActualHeight;
         Cursor = Locked ? Cursors.None : Editing ? Cursors.Cross : Cursors.Arrow; InvalidateVisual();
     }
     internal void Place(string tool, double x = .5, double y = .5, MacroPlan? macro = null)
