@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.41.0 · Giảm tính toán khi lia và thêm đệm 4 ms
+
+- Tái sử dụng vùng lia trong khi chơi và tính lại khi đổi tỉ lệ. Thêm đệm 4 ms cho video tích hợp. Chế độ ưu tiên độ trễ vẫn dùng 0 ms.
+
 ## v0.40.1 · Lia liên tục qua mép vùng camera
 
 - Chọn vị trí đặt lại theo hướng và tốc độ từng trục. Lượt vẩy nhanh có thêm quãng rê, chỉnh chậm giữ khoảng trống để đảo hướng. Vẫn bảo toàn phần lẻ pixel khi dùng Competitive hoặc Raw.

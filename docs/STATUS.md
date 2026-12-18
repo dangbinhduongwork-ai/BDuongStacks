@@ -1,4 +1,10 @@
-# Bàn giao v0.40.1 · 18/12/2026
+# Bàn giao v0.41.0 · 18/12/2026
+
+- Tái sử dụng vùng lia trong khi chơi và tính lại khi đổi tỉ lệ. Thêm đệm 4 ms cho video tích hợp. Chế độ ưu tiên độ trễ vẫn dùng 0 ms.
+
+Kiểm tra xoay máy và bốn mức đệm, chạy package.ps1, smoke và Integration. Chưa xác minh Android thật.
+
+## Lịch sử v0.40.1
 
 - Chọn vị trí đặt lại theo hướng và tốc độ từng trục. Lượt vẩy nhanh có thêm quãng rê, chỉnh chậm giữ khoảng trống để đảo hướng. Vẫn bảo toàn phần lẻ pixel khi dùng Competitive hoặc Raw.
 

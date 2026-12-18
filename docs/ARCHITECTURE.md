@@ -400,3 +400,7 @@ VerticalGains tùy chọn được lưu trong bản đồ và MousePreset. Comba
 ## v0.40.1 · Lia liên tục qua mép vùng camera
 
 RestartAxis dùng quãng rê theo bề rộng vùng cho phép và nhịp gửi. Áp dụng khi FireLock bật. Không thay đổi thời gian giữ nút bắn hoặc ngắm.
+
+## v0.41.0 · Giảm tính toán khi lia và thêm đệm 4 ms
+
+Vùng lia được lưu theo điểm neo, bản đồ phát và tỉ lệ. Trình chỉnh sửa luôn tính lại.
