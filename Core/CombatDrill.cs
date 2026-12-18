@@ -4,11 +4,12 @@ public enum DrillStep { Diagonal, Shoot, Sweep, Reverse, LiftFire, LiftPad, Comp
 
 public sealed partial class TouchEngine
 {
+    string DrillButton => layout.FireButton;
     // Passive only. Called under the same gate as input dispatch. The drill
     // consumes state, never synthesizes a key, a motion or a touch.
     public sealed class CombatDrill(TouchEngine engine)
     {
-        readonly string triggerKey = engine.layout.FireButton;
+        readonly string triggerKey = engine.DrillButton;
         long stick, shot;
         long resets = engine.CameraResets;
         readonly long start = Environment.TickCount64;
