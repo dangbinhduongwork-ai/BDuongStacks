@@ -167,6 +167,10 @@ internal static class GlassSmoke
         if (competitive.Draft.SensitivityY != .85 || competitive.Draft.FireButton != "Mouse1" ||
             !competitive.Draft.Fps.MatchAspect || !competitive.Status.Text.Contains("4 điểm") || config.Fps.PairedMouse)
             throw new InvalidOperationException("Competitive draft");
+        competitive.Roles.SelectedIndex = 0;
+        competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!competitive.Points.Text.Contains("Bắn (Phải)") || competitive.Draft.FireButton != "Mouse2")
+            throw new InvalidOperationException("Right fire coordinate preview");
         competitive.UpdateLayout();
         Capture(competitive, Path.Combine(target, "competitive.png"));
         competitive.Close();

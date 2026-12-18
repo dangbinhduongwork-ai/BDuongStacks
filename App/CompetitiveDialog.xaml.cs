@@ -35,6 +35,19 @@ public partial class CompetitiveDialog : Window
         Fill();
         foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped })
             field.TextChanged += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
+        var shot = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == Draft.FireButton);
+        var scope = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == (Draft.FireButton == "Mouse1" ? "Mouse2" : "Mouse1"));
+        void Locations()
+        {
+            string side = Roles.SelectedIndex == 0 ? "Phải" : "Trái";
+            string aim = Roles.SelectedIndex == 0 ? "Trái" : "Phải";
+            Points.Text = $"Bắn ({side})   X {shot.X * 100:0.#}%   Y {shot.Y * 100:0.#}%       •       Ngắm ({aim})   X {scope.X * 100:0.#}%   Y {scope.Y * 100:0.#}%";
+        }
+        Locations();
+        foreach (var choice in new[] { Roles, Rate, Cap })
+            choice.SelectionChanged += (_, _) => { Locations(); Status.Text = "Đã thay đổi. Thử lại trước khi chơi."; };
+        foreach (var toggle in new[] { Single, MatchRatio })
+            toggle.Click += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
         Status.Text = "Kiểm tra vị trí bắn và ngắm trong Bộ phím. Bản gốc được giữ lại.";
     }
 
