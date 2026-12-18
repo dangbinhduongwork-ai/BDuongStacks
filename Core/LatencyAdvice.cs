@@ -4,7 +4,7 @@ namespace BDuong;
 public sealed record LatencyAdvice(string Code, string Message)
 {
     public static LatencyAdvice Evaluate(InputHealth? input, Latency? queue, Latency? response, Latency? gap,
-        Latency? usb, double? age, StreamHealth? video, double temperature, bool probing)
+        Latency? usb, double? age, StreamHealth? video, double temperature, bool probing, bool wifiPressure = false)
     {
         if (probing) return new("probe", "Đang đo nhịp cửa sổ. Chờ đo xong trước khi so sánh.");
         if (temperature >= 43) return new("heat", "Nhiệt độ pin cao. Để máy nguội rồi đo lại ở cùng cảnh.");
@@ -22,6 +22,8 @@ public sealed record LatencyAdvice(string Code, string Message)
                     ? new("timer", "Nhịp lia độc lập đang trễ. So với nhịp thấp hơn ở cùng DPI.")
                     : new("dispatcher", "Lia chuột có nhịp trễ. Thử nhịp độc lập với UI và so p95, p99.");
         }
+        if (wifiPressure && video is { Samples: >= 10, Loss: > 2, BusySamples: < 2 })
+            return new("wifi", "Khứ hồi Wi-Fi cao kèm bỏ khung. Thử giảm bitrate trước, sau đó đối chiếu với USB trong cùng cảnh.");
         if (video is { Samples: >= 10, Loss: > 2, LongestBurst: >= 2 })
             return video.BusySamples >= 2
                 ? new("pc", "Tải PC cao trùng lúc bỏ khung. So giải mã CPU/GPU ở cùng độ phân giải.")

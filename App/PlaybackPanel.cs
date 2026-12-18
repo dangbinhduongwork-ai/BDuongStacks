@@ -106,6 +106,23 @@ public partial class MainWindow
         LiveWifi.IsChecked = false;
         ShowPerformance(test);
         if (WifiStats.IsVisible) throw new InvalidOperationException("Wi-Fi result still visible");
+        var frames = Enumerable.Range(1, 60).Select(n => test with
+        {
+            Trend = new StabilitySnapshot(n - 1, n, 118, 1, 36, 0, 0)
+        }).ToArray();
+        if (!Continuous(frames)) throw new InvalidOperationException("Continuous A/B window");
+        frames[34] = frames[34] with { Probing = true };
+        if (Continuous(frames)) throw new InvalidOperationException("Probe leaked into comparison");
+        frames[34] = frames[0];
+        if (Continuous(frames)) throw new InvalidOperationException("Restart leaked into comparison");
+        linkA = new("same", false, test.Plan, test.Size, test.Mode, test.Decoder, test.Renderer, 120,
+            new(60, 118, 115, 1, .1, 0), 36, null, null, null, test.Pc);
+        linkB = linkA with { Wireless = true };
+        RenderLinks();
+        if (!LinkDiff.Text.Contains("B trừ A") || !LinkSnapshots.Text.Contains("Wi-Fi"))
+            throw new InvalidOperationException("Comparison panel");
+        ClearLinksClick(this, new());
+        if (LinkDiff.Text.Length + LinkSnapshots.Text.Length != 0) throw new InvalidOperationException("Clear comparison");
     }
 
     void ShowPerformance(Live value)

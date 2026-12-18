@@ -383,6 +383,21 @@
                 <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
                 <CheckBox Name="LiveWifi" Margin="0,5,0,0" Content="Đo Wi-Fi và giảm tải khi rảnh tay" ToolTip="Đo khứ hồi ADB, mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Khi mạng và hình ảnh cùng kém ổn định, chế độ Tự động có thể mở lại video lúc nghỉ."/>
                 <TextBlock Name="WifiStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
+                <Expander Header="So sánh USB và Wi-Fi" Foreground="White" Margin="0,10,0,0">
+                  <StackPanel Margin="0,6,0,0">
+                    <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Lấy A khi chơi qua USB, B khi chơi qua Wi-Fi hoặc ngược lại. Giữ cùng cảnh, thiết lập và game. Mỗi lần lấy dùng 60 mẫu chiếu gần nhất và kiểm tra điện thoại, ứng dụng đang mở. Chỉ giữ trong bộ nhớ."/>
+                    <local:WaterGroup Margin="0,8,0,5">
+                      <UniformGrid Columns="3">
+                        <Button Name="TakeLinkA" Content="Lấy A" Click="TakeLink" Padding="5,7"/>
+                        <Button Name="TakeLinkB" Content="Lấy B" Click="TakeLink" Padding="5,7"/>
+                        <Button Name="ClearLinks" Content="Xóa A/B" Click="ClearLinksClick" Padding="5,7"/>
+                      </UniformGrid>
+                    </local:WaterGroup>
+                    <TextBlock Name="LinkSnapshots" Style="{StaticResource Meta}" TextWrapping="Wrap"/>
+                    <TextBlock Name="LinkDiff" Foreground="#94F0D8" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Bật đo khứ hồi trước khi chơi nếu cần so ADB. Lia 4 ngón đo từ chuột tới khi PC ghi xong lệnh. Các số đo này chưa bao gồm thời gian game hiển thị."/>
+                  </StackPanel>
+                </Expander>
               </StackPanel>
             </Border>
             <Border BorderBrush="#5275D6CF" BorderThickness="1" Background="#171BC9C1" CornerRadius="14" Padding="15,11" Margin="0,0,0,12">

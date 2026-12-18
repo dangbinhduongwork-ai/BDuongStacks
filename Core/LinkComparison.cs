@@ -1,0 +1,43 @@
+namespace BDuong;
+
+// One user-selected snapshot per link. Match is an in-memory device + app key.
+// No raw identifiers, input events or game content are part of the summary.
+public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, string Size, PlayerMode Mode,
+    string Decoder, string Renderer, int DisplayHz, PlaybackStats Stats, double Temp,
+    Latency? Echo, MouseSetup? Setup, TailStats? Scoped, PcLoad? Host, int Rate = 0)
+{
+    public static PlaybackStats? Video(IReadOnlyList<Sample> frames, double start, double end)
+    {
+        if (frames.Count != 60 || frames.Count(s => s.Rendered + s.Skipped >= 20) < 48) return null;
+        return PlaybackStats.Calculate(frames, start, end);
+    }
+
+    public static Latency? Fresh(Latency? probe, double? age) =>
+        probe is { ValidProbe: true } && age is >= 0 and <= 45 ? probe : null;
+
+    public string Summary()
+    {
+        string rtt = Echo == null ? "" : $" · ADB p95 {Echo.P95:0.##} ms";
+        string aim = Scoped is { Count: >= 30 } ? $" · lia 4 ngón cả phiên p95 {Scoped.P95:0.##} ms" : "";
+        return $"{(Wireless ? "Wi-Fi" : "USB")} · {Size} · {Plan.Codec} · {Plan.Mbps} Mbps · trần {Plan.Fps} FPS\n" +
+            $"TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
+            (Temp > 0 ? $" · pin {Temp:0.#} °C" : "") + rtt + aim + (Host == null ? "" : " · " + Host.Summary());
+    }
+
+    public static string Compare(LinkComparison a, LinkComparison b)
+    {
+        if (a.Match.Length == 0 || a.Match != b.Match) return "Cần cùng điện thoại và game.";
+        if (a.Plan != b.Plan || a.Size != b.Size || a.Mode != b.Mode || a.Decoder != b.Decoder ||
+            a.Renderer != b.Renderer || a.DisplayHz != b.DisplayHz)
+            return "Khác cấu hình chiếu. Đặt cùng trần FPS, kích thước, bitrate, codec, âm thanh, bộ đệm, bộ giải mã và màn hình rồi đo lại.";
+        if (a.Temp >= 43 || b.Temp >= 43 || a.Temp > 0 && b.Temp > 0 && Math.Abs(a.Temp - b.Temp) > 3)
+            return "Nhiệt độ pin cao hoặc chênh quá 3 °C. Hãy để máy nguội và đo lại.";
+        string echo = a.Echo != null && b.Echo != null ? $" · ADB p95 {b.Echo.P95 - a.Echo.P95:+0.00;-0.00;0} ms" : "";
+        string aim = a.Setup != null && a.Setup == b.Setup && a.Rate > 0 && a.Rate == b.Rate &&
+            a.Scoped is { Count: >= 30 } x && b.Scoped is { Count: >= 30 } y
+            ? $" · lia 4 ngón cả phiên p95 {y.P95 - x.P95:+0.00;-0.00;0} ms" : "";
+        return $"B trừ A · TB {b.Stats.MeanFps - a.Stats.MeanFps:+0.0;-0.0;0} FPS · p10 {b.Stats.P10Fps - a.Stats.P10Fps:+0;-0;0}" +
+            $" · bỏ {b.Stats.LossPercent - a.Stats.LossPercent:+0.00;-0.00;0} điểm %" + echo + aim +
+            (a.Temp <= 0 || b.Temp <= 0 ? " · thiếu nhiệt độ pin" : "");
+    }
+}

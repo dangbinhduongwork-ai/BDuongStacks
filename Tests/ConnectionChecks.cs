@@ -37,6 +37,28 @@ static class ConnectionChecks
         pacing.Record(new(12, 1, 100), 85);
         check(pacing.Last == null, "incomplete echo discarded");
         var defaults = new Options().ForTransport(wifi);
+        var full = Enumerable.Repeat(new Sample(115, 1), 60).ToArray();
+        var stats = LinkComparison.Video(full, 34, 36);
+        check(stats is { P10Fps: 115, DeltaC: 2 } && LinkComparison.Video(full[..59], 35, 36) == null &&
+            LinkComparison.Video(Enumerable.Repeat(new Sample(1, 0), 60).ToArray(), 35, 36) == null, "60 moving samples only");
+        check(LinkComparison.Fresh(slow, 45) == slow && LinkComparison.Fresh(slow, 46) == null &&
+            LinkComparison.Fresh(slow with { Count = 3 }, 1) == null, "fresh echo for comparison");
+        var usbTest = new LinkComparison("comparison", false, new(120, 1600, 20, "h264", true, true), "1600x720",
+            new(true, 8), "software", "SDL", 144, stats!, 35, new(31, 3, 4), MouseSetup.From(new Layout()),
+            new(100, 7, 10, 12), new(15, 20, 2), 120);
+        var wifiTest = usbTest with { Wireless = true, Temp = 37, Echo = slow, Scoped = new(31, 8, null, 11) };
+        string summary = LinkComparison.Compare(usbTest, wifiTest);
+        check(summary.Contains("ADB") && summary.Contains("lia 4 ngón") && !usbTest.Summary().Contains("comparison"),
+            "manual A/B contains transport and combat readings only");
+        foreach (var mismatched in new[] { wifiTest with { Match = "other" }, wifiTest with { Temp = 40 },
+            wifiTest with { DisplayHz = 60 }, wifiTest with { Plan = wifiTest.Plan with { Mbps = 30 } },
+            wifiTest with { Mode = new(false, 0) }, wifiTest with { Renderer = "d3d" }, wifiTest with { Decoder = "hw" } })
+            check(!LinkComparison.Compare(usbTest, mismatched).Contains("B trừ A"), "no comparison across devices, apps, plans or heat");
+        check(!LinkComparison.Compare(usbTest, wifiTest with { Setup = null }).Contains("lia 4 ngón") &&
+            !LinkComparison.Compare(usbTest, wifiTest with { Rate = 90 }).Contains("lia 4 ngón") &&
+            !LinkComparison.Compare(usbTest, wifiTest with { Scoped = new(29, 8, null, 11) }).Contains("lia 4 ngón"), "guard combat deltas");
+        check(LatencyAdvice.Evaluate(null, null, null, null, null, null, new(25, 90, 70, 2, 4, 0), 36, false, true).Code == "wifi",
+            "wireless advice after two poor probes and dropped frames");
         var high = new Plan(120, 1600, 20, "h265", true, true);
         var tier = high;
         foreach (var (rate, size, fps) in new[] { (15,1600,120), (14,1600,120), (12,1280,120), (10,1280,90), (8,960,60) })
