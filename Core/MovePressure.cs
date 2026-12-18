@@ -4,13 +4,23 @@ public static class MovePressure
 {
     public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs)
     {
-        if (raw <= 0 || press != 0 || ageMs < 8 || contacts.Length is < 1 or > 2) return false;
-        foreach (var c in contacts) if (c.Action != 2) return false;
+        if (raw <= 0 || press != 0 || ageMs < 8 || contacts.Length is < 1 or > 32) return false;
+        foreach (var c in contacts) if (c.Action != 2 || c.Id != contacts[0].Id) return false;
         return true;
     }
+    // The second sample may be slightly off a line due to sensor quantization.
+    // Bound the permitted perpendicular error to a quarter pixel on the touch grid.
+    static bool NearLine(double x, double y, double u, double v, int width, int height)
+    {
+        if (width <= 0 || height <= 0) return false;
+        x *= width; y *= height; u *= width; v *= height;
+        double cross = x * v - y * u;
+        return x * u + y * v > 0 && cross * cross * 16 <= (x + u) * (x + u) + (y + v) * (y + v);
+    }
+
     // Compact only the interior of short collinear runs within old raw packets.
     // Keep every edge, corner and reversal, and sample at least one move in three.
-    public static int Reduce(Span<Contact> points, int backlog, double ageMs)
+    public static int Reduce(Span<Contact> points, int backlog, double ageMs, int width = 0, int height = 0)
     {
         if (backlog < 4 || ageMs < 8 || points.Length < 3) return points.Length;
         int kept = 1, skipped = 0;
@@ -23,7 +33,8 @@ public static class MovePressure
             {
                 double x = b.X - a.X, y = b.Y - a.Y, u = c.X - b.X, v = c.Y - b.Y;
                 double dot = x * u + y * v;
-                if (dot > 0 && Math.Abs(x * v - y * u) <= dot * 1e-6)
+                if (dot > 0 && (Math.Abs(x * v - y * u) <= dot * 1e-6 ||
+                    skipped == 0 && ageMs >= 12 && NearLine(x, y, u, v, width, height)))
                 {
                     skipped++;
                     continue;

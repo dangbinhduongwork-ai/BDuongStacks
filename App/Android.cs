@@ -138,7 +138,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
             if (Raw != 0 && backlog >= 4)
-                count = MovePressure.Reduce(Points.AsSpan(0, count), backlog, Stopwatch.GetElapsedTime(At).TotalMilliseconds);
+                count = MovePressure.Reduce(Points.AsSpan(0, count), backlog, Stopwatch.GetElapsedTime(At).TotalMilliseconds, Width, Height);
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
         }
@@ -242,7 +242,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         long stamp = backlog >= 4 ? Stopwatch.GetTimestamp() : 0;
                         if (stamp != 0 && first.CanJoin(stamp))
                         {
-                            // Small slow-aim packets otherwise never reach the three-point reducer.
+                            // Coalesce only stale motion, never pass a press, lift or display change.
                             int n = first.Length / 32;
                             first.Points.AsSpan(0, n).CopyTo(shortMoves);
                             while (pending.TryPeek(out var point) && point.Width == first.Width && point.Height == first.Height &&
@@ -253,7 +253,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                                 n += item.Length / 32;
                                 item.Return();
                             }
-                            int used = MovePressure.Reduce(shortMoves.AsSpan(0, n), backlog, Stopwatch.GetElapsedTime(first.At, stamp).TotalMilliseconds);
+                            int used = MovePressure.Reduce(shortMoves.AsSpan(0, n), backlog, Stopwatch.GetElapsedTime(first.At, stamp).TotalMilliseconds, first.Width, first.Height);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
                             saved = 32 * (n - used);
                             length = 32 * used;

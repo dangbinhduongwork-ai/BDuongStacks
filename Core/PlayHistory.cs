@@ -109,15 +109,23 @@ public static class PlayPolicy
         }
         if (baseline.Any(r => r.Stats.LossPercent < 5) || baseline[0].Texture != baseline[1].Texture)
             return (o, hint);
-        var better = rows.Where(r => r.Video.Codec == requested.Codec && r.Video.Fps <= requested.Fps &&
+        bool SafeLatency(PlayRun[] pair)
+        {
+            if (baseline.All(r => r.Combat is { Count: >= 100, P99: not null }) &&
+                pair.Any(r => r.Combat is not { Count: >= 100, P99: not null } combat ||
+                    baseline.Any(b => combat.P95 > b.Combat!.P95 || combat.P99 > b.Combat.P99))) return false;
+            return !baseline.All(r => r.Response is { Count: >= 30 }) ||
+                pair.All(r => r.Response is { Count: >= 30 } probe &&
+                    probe.P95 <= baseline.Max(b => b.Response!.P95) + 3);
+        }
+        var candidates = rows.Where(r => r.Video.Codec == requested.Codec && r.Video.Fps <= requested.Fps &&
                 r.Video.Size > 0 && (requested.Size == 0 || r.Video.Size <= requested.Size) &&
                 (o.Size == 0 || r.Video.Size == o.Size) && (o.Mbps == 0 || o.Mbps == r.Video.Mbps))
             .GroupBy(r => (r.Video, r.Texture)).Select(g => g.Take(2).ToArray())
             .Where(g => g.Length == 2 && g.All(r => r.Stable))
-            .OrderByDescending(g => g[0].Video.Fps).ThenByDescending(g => g[0].Video.Size).FirstOrDefault();
-        if (better != null && baseline.All(r => r.Combat is { Count: >= 100, P99: not null }) &&
-            better.Any(r => r.Combat is not { Count: >= 100, P99: not null } combat ||
-                baseline.Any(b => combat.P95 > b.Combat!.P95 || combat.P99 > b.Combat.P99)))
+            .OrderByDescending(g => g[0].Video.Fps).ThenByDescending(g => g[0].Video.Size).ToArray();
+        var better = candidates.FirstOrDefault(SafeLatency);
+        if (better == null && candidates.Length > 0)
             return (o, hint + "Mức khác chưa chứng minh được độ trễ giao tranh ổn định.");
         var target = better?[0].Video ?? requested.UnderLoad(phone, o, false);
         if (target == requested || target.Fps > requested.Fps) return (o, hint);

@@ -1153,6 +1153,18 @@ PlayRun Past(Plan plan, double loss = 0, double? ms = null) => new(Guid.NewGuid(
     phone, 144, plan, plan.Size == 1280 ? "1280x576" : "1600x720", 64,
     new(61, plan.Fps * (1 - loss / 100), (int)(plan.Fps * .92), 0, loss, 1), 39, 3,
     ms.HasValue ? new Latency(30, 20, ms.Value) : null);
+var smaller380 = gamePlan with { Size = 1280, Mbps = 16 };
+var lean380 = gamePlan with { Size = 960, Mbps = 13 };
+var measured380 = new[] { Past(gamePlan, 8, 40), Past(gamePlan, 7, 41), Past(smaller380, 0, 57), Past(smaller380, 0, 58) };
+Check(PlayPolicy.Choose(phone, gameOptions, measured380, nowHistory).Settings == gameOptions, "avoid slower visible response");
+Check(PlayPolicy.Choose(phone, gameOptions, measured380.Concat([Past(lean380, 0, 37), Past(lean380, 0, 39)]),
+    nowHistory).Settings.Suggestion?.Size == 960, "choose next stable rate with proven response");
+Contact[] Drift380(double d) => [new(1,2,.1,.3), new(1,2,.11,.3+d), new(1,2,.12,.3)];
+Check(MovePressure.Reduce(Drift380(.0002), 6, 13, 2400, 1080) == 2 &&
+    MovePressure.Reduce(Drift380(.0003), 6, 13, 2400, 1080) == 3 &&
+    MovePressure.Reduce(Drift380(.0002), 6, 11, 2400, 1080) == 3, "bound old sensor noise to a quarter pixel");
+Check(MovePressure.CanJoin(Drift380(0), 1, 0, 10) &&
+    !MovePressure.CanJoin([new(1,2,.1,.2),new(2,2,.1,.2)], 1, 0, 10), "preserve distinct finger packets");
 var lostRun = Past(gamePlan, 8);
 var stablePlan = gamePlan with { Size = 1280, Mbps = 18 };
 var playRuns = new[] { lostRun, Past(gamePlan, 7), Past(stablePlan), Past(stablePlan) };
