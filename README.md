@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.42.0 · Phòng thử quỹ đạo chuột trong FPS Competitive
+
+- Mở Hình và tiếng → FPS Competitive → Thử đường lia. Chọn ngang, dọc, chéo, vòng tròn hoặc đảo hướng. So sánh đường chuẩn 1× với đầu ra X/Y khi di chuyển chéo, giữ bắn và ngắm.
+- Chọn chuột mô phỏng từ 125 đến 8.000 Hz. Xem biên độ, số lần đặt lại và giới hạn. Đây là mô phỏng cục bộ, chưa đo FPS hay độ trễ điện thoại.
+
 ## v0.41.1 · Auto xét tải dài hạn và độ trễ giao tranh
 
 - Loại ứng viên thiếu ổn định ở mốc chơi dài. Cùng trần FPS, chỉ ưu tiên ảnh nhỏ hơn khi hai lượt đều chứng minh phản hồi nhanh hơn.

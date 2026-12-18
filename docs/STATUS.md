@@ -1,4 +1,11 @@
-# Bàn giao v0.41.1 · 18/12/2026
+# Bàn giao v0.42.0 · 18/12/2026
+
+- Mở Hình và tiếng → FPS Competitive → Thử đường lia. Chọn ngang, dọc, chéo, vòng tròn hoặc đảo hướng. So sánh đường chuẩn 1× với đầu ra X/Y khi di chuyển chéo, giữ bắn và ngắm.
+- Chọn chuột mô phỏng từ 125 đến 8.000 Hz. Xem biên độ, số lần đặt lại và giới hạn. Đây là mô phỏng cục bộ, chưa đo FPS hay độ trễ điện thoại.
+
+Kiểm tra 25 tổ hợp quỹ đạo và tần số, giữ nguyên bản đồ, chạy package.ps1, smoke và Integration. Cần đo trên điện thoại thật.
+
+## Lịch sử v0.41.1
 
 - Loại ứng viên thiếu ổn định ở mốc chơi dài. Cùng trần FPS, chỉ ưu tiên ảnh nhỏ hơn khi hai lượt đều chứng minh phản hồi nhanh hơn.
 

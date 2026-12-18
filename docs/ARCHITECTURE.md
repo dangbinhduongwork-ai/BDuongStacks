@@ -408,3 +408,7 @@ Vùng lia được lưu theo điểm neo, bản đồ phát và tỉ lệ. Trìn
 ## v0.41.1 · Auto xét tải dài hạn và độ trễ giao tranh
 
 PlayPolicy giữ phạm vi thiết bị, game và chế độ hiện tại. Xét p95 phản hồi và p95/p99 chuột cùng cấu hình, tải CPU/GPU kéo dài, nhiệt và hàng đợi ở mốc 15/30/60 phút.
+
+## v0.42.0 · Phòng thử quỹ đạo chuột trong FPS Competitive
+
+AimTrial cấp mẫu một giây vào LookFrames và TouchEngine bằng đồng hồ riêng. MouseLab vẽ đầu ra từng bước theo tỉ lệ, bỏ dịch chuyển do nhấc và neo lại. Không gửi chạm ra Android.
