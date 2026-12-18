@@ -28,6 +28,21 @@ internal static class Program
         finally { ReleaseDC(0, dc); }
     }
 
+    static string[] ReadPackets()
+    {
+        // The fixture may still be appending the previous release on another process.
+        // Share with the writer and only consume newline-terminated records.
+        for (int attempt = 0; ; attempt++)
+        {
+            using var file = File.Open(Android.Tool("packet.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var reader = new StreamReader(file);
+            string text = reader.ReadToEnd();
+            if (text.EndsWith('\n')) return text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            if (attempt == 20) throw new IOException("Incomplete fixture packet");
+            Thread.Sleep(5);
+        }
+    }
+
     [STAThread]
     public static int Main()
     {
@@ -207,7 +222,7 @@ internal static class Program
             surface.Engine.Key("W", true); surface.Engine.Key("Space", true);
             surface.Release();
             await Task.Delay(300);
-            var packets = File.ReadAllLines(Android.Tool("packet.log"));
+            var packets = ReadPackets();
             if (packets.Length != 5 || !packets[0].StartsWith("0200") || !packets[1].StartsWith("0202") ||
                 !packets[4].StartsWith("0201") || packets[0].Substring(36, 8) != "08700438") throw new Exception("touch");
             overlay.TogglePanel();
@@ -264,7 +279,7 @@ internal static class Program
             }
             finally { surface.Release(); }
             await Task.Delay(250);
-            var extra = File.ReadAllLines(Android.Tool("packet.log")).Skip(5).ToArray();
+            var extra = ReadPackets().Skip(5).ToArray();
             if (extra.Length < 13 || !extra[0].StartsWith("0200") || !extra[^4].StartsWith("0201") ||
                 !extra.TakeLast(3).SequenceEqual(new[] { "text 1", "key 0", "key 1" })) throw new Exception("Look/text framing: " + extra.Length);
             Console.WriteLine("PASS · focused mouse timer, packet batching, typing and Android key pairs");
@@ -329,12 +344,13 @@ internal static class Program
             combined.AddTouch(0, .8, .5); combined.AddTouch(0, .6, .2);
             surface.Load(combined, false);
             await FocusPlayback();
-            int countBefore = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            await Task.Delay(140); // drain the preceding F3 and OEM releases before counting B
+            int countBefore = ReadPackets().Length;
             Route(Key.B, true);
             if (surface.Engine.Count != 3) throw new Exception("Linked press");
             Route(Key.B, false);
             await Task.Delay(140);
-            var sent = File.ReadAllLines(Android.Tool("packet.log")).Skip(countBefore).ToArray();
+            var sent = ReadPackets().Skip(countBefore).ToArray();
             if (sent.Length != 6 || sent.Take(3).Any(s => !s.StartsWith("0200")) || sent.Skip(3).Any(s => !s.StartsWith("0201")))
                 throw new Exception("Linked transport order");
             Route(Key.V, true); Route(Key.V, false);
@@ -387,7 +403,7 @@ internal static class Program
             surface.Load(new Layout { Fps = new() { Feel = MouseFeel.Competitive, LookHz = 240, Worker = true, LastDirection = true } }, false);
             await FocusPlayback();
             await Task.Delay(120);
-            int beforeAim = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            int beforeAim = ReadPackets().Length;
             Route(Key.W, true);
             Route(Key.F1, true);
             if (overlay.InputStats().Rate != 240) throw new Exception("Look rate still follows video");
@@ -404,13 +420,13 @@ internal static class Program
             if (surface.LastTurn is not { Counts: 12, Usable: false }) throw new Exception("Manual F1 totals");
             Route(Key.W, false);
             await Task.Delay(180);
-            var aimPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(beforeAim).ToArray();
+            var aimPackets = ReadPackets().Skip(beforeAim).ToArray();
             if (!aimPackets.Select(p => p[..4]).SequenceEqual(["0200", "0202", "0200", "0202", "0200", "0202", "0201", "0201", "0201"]) ||
                 aimPackets[0][4..20] != aimPackets[8][4..20] || aimPackets[2][4..20] != aimPackets[5][4..20] ||
                 aimPackets[2][4..20] != aimPackets[7][4..20] || aimPackets[4][4..20] != aimPackets[6][4..20] ||
                 surface.Engine.Count != 0 || overlay.Busy) throw new Exception("Out of order look/button packets " + aimPackets.Length);
             Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
-            int startBlur = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            int startBlur = ReadPackets().Length;
             Route(Key.F1, true);
             Route(Key.W, true); Route(Key.D, true); Route(Key.W, false);
             overlay.RelativeMotion(-3, 2);
@@ -427,7 +443,7 @@ internal static class Program
             if (surface.LastTurn != null) throw new Exception("Focus loss saved a partial turn");
             overlay.RelativeMotion(1, 0);
             await Task.Delay(150);
-            var blurPackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(startBlur).ToArray();
+            var blurPackets = ReadPackets().Skip(startBlur).ToArray();
             if (blurPackets.Length != 12 ||
                 !blurPackets.Take(8).Select(p => p[..4]).SequenceEqual(["0200", "0202", "0202", "0202", "0200", "0202", "0200", "0200"]) ||
                 !blurPackets.TakeLast(4).All(p => p.StartsWith("0201")) ||
@@ -625,7 +641,7 @@ internal static class Program
             overlay.ClosePanel(true);
             surface.Load(saved, false);
             await FocusPlayback();
-            int startMouse = File.ReadAllLines(Android.Tool("packet.log")).Length;
+            int startMouse = ReadPackets().Length;
             foreach (var button in buttons)
             {
                 MouseEdge(button, true);
@@ -637,7 +653,7 @@ internal static class Program
             if (surface.Engine.Count != 3) throw new Exception("Three points on the same keyboard key");
             surface.Release();
             await Task.Delay(250);
-            var mousePackets = File.ReadAllLines(Android.Tool("packet.log")).Skip(startMouse).ToArray();
+            var mousePackets = ReadPackets().Skip(startMouse).ToArray();
             if (mousePackets.Length != 36 || mousePackets.Where((p, i) => !p.StartsWith(i % 6 < 3 ? "0200" : "0201")).Any())
                 throw new Exception("Unexpected mouse packet order · " + mousePackets.Length);
             Console.WriteLine("PASS · live remap, L/R/middle/X1/X2 and Q each send three down and three up");
@@ -685,13 +701,13 @@ internal static class Program
                 if (overlay.IsVisible || surface.Engine.Count != 0 || player?.IsVisible == true) throw new Exception("orphaned overlay or player");
                 File.Delete(Android.Tool("drop-stream"));
                 await Task.Delay(300);
-                int afterDrop = File.ReadAllLines(Android.Tool("packet.log")).Length;
+                int afterDrop = ReadPackets().Length;
                 for (int i = 0; i < 120 && !run.IsCompleted && !Application.Current.Windows.OfType<Overlay>().Any(w => w.IsVisible); i++)
                     await Task.Delay(100);
                 var replacement = Application.Current.Windows.OfType<Overlay>().SingleOrDefault(w => w.IsVisible);
                 await Task.Delay(200);
                 if (replacement == null || replacement == overlay || replacement.Busy ||
-                    afterDrop != File.ReadAllLines(Android.Tool("packet.log")).Length)
+                    afterDrop != ReadPackets().Length)
                     throw new Exception("Reconnect did not start cleanly");
                 var replacementPlayer = Application.Current.Windows.OfType<PlayerWindow>().Single();
                 if (!replacementPlayer.Attached || player == replacementPlayer) throw new Exception("Stale child");
@@ -756,11 +772,11 @@ internal static class Program
             Console.WriteLine("PASS · controlled software decode at same size, codec and cap · " + cpuTrial.Decoder);
             if (Glass.Motion)
             {
-                var before = File.ReadAllLines(Android.Tool("packet.log")).Length;
+                var before = ReadPackets().Length;
                 var effect = await EffectsProbe.Run(device, phone, prefs.Options, default);
                 if (effect.Environment != diagnostic.Environment || effect.P10On == null || effect.P10Off == null ||
                     string.IsNullOrWhiteSpace(effect.Decoder) || effect.Periods.Any(p => p.Pc == null) || !effect.SamplesComplete || effect.Completed || effect.Texture != "480x240" || effect.Periods.Length != 4 ||
-                    File.ReadAllLines(Android.Tool("packet.log")).Length != before)
+                    ReadPackets().Length != before)
                     throw new Exception("Read-only comparison failed " + string.Join(", ", effect.Periods.Select(p => $"{p.Samples}/{p.Rtt?.Count}/{p.Animations}")));
                 Console.WriteLine("PASS · four read-only phases with the actual toolbar, no touch packets");
             }
