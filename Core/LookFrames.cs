@@ -107,25 +107,29 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
+                if (adaptive && tailX * leg.X < 0) tailX = 0;
+                if (adaptive && tailY * leg.Y < 0) tailY = 0;
                 engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, budget, compact);
                 tailX = tailY = 0;
             }
             turnCount = 0;
             weight = 0;
         }
+        double wx = weight, wy = weight;
         if (adaptive)
         {
-            weight *= 1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1);
-            // The adaptive profile prioritizes the new direction over any delayed sub-step.
-            if (tailX * x < 0) { tailX = 0; weight = 0; }
-            if (tailY * y < 0) { tailY = 0; weight = 0; }
+            wx = wy = weight * (1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1));
+            // A horizontal correction must not dump a vertical smoothing tail
+            // into the same frame (or vice versa) during a diagonal sweep.
+            if (tailX * x < 0) { tailX = 0; wx = 0; }
+            if (tailY * y < 0) { tailY = 0; wy = 0; }
         }
-        if (tailX * x + tailY * y < 0) weight = 0;
+        else if (tailX * x + tailY * y < 0) wx = wy = 0;
         peakSpeed = 0;
         bool scaled = timed || HasTail;
-        double dx = tailX + x * (1 - weight), dy = tailY + y * (1 - weight);
-        tailX = x * weight;
-        tailY = y * weight;
+        double dx = tailX + x * (1 - wx), dy = tailY + y * (1 - wy);
+        tailX = x * wx;
+        tailY = y * wy;
         x = y = 0;
         timed = false;
         if (dx == 0 && dy == 0) return;

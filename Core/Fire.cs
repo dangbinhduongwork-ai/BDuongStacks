@@ -88,6 +88,11 @@ public sealed partial class TouchEngine
     public bool Steering => active.ContainsKey("WASD");
     public bool Looking => active.ContainsKey("Look");
     public bool Combat => Steering && Looking && (HoldingFire("Mouse2") || HoldingFire("Mouse1"));
+    // Count a real fourth contact only. A modifier or a shared fire slot alone
+    // must not move the shot into the scoped histogram.
+    public bool ScopedCombat => adsButtons != 0 && Combat &&
+        ((adsButtons & 1) != 0 && active.ContainsKey("Mouse1") ||
+         (adsButtons & 2) != 0 && active.ContainsKey("Mouse2"));
     public bool LocksAim(string key) => key is "Mouse1" or "Mouse2" &&
         (HoldingFire(key) || layout.Fps.PairedMouse && latched.ContainsKey(key) && !IsFire(key));
 

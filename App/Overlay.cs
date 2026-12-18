@@ -473,6 +473,7 @@ internal partial class Overlay : Window
             if (motion != 0) exercise?.Observe(true, link.TouchBacklog);
             bool combat = engine.Combat;
             if (motion != 0 && combat) context |= InputContext.MovingShot;
+            if (motion != 0 && engine.ScopedCombat) context |= InputContext.ScopedShot;
             bool fire = engine.HoldingFire(key);
             int before = batchLength;
             engine.Key(key, down);
@@ -496,6 +497,7 @@ internal partial class Overlay : Window
         if (batchLength > 0)
         {
             var flags = context ?? (raw != 0 && surface.Engine.Combat ? InputContext.MovingShot : InputContext.None);
+            if (context == null && raw != 0 && surface.Engine.ScopedCombat) flags |= InputContext.ScopedShot;
             link.QueueContacts(batch.AsSpan(0, batchLength), width, height, raw, press, path, flags);
         }
         batchLength = 0;

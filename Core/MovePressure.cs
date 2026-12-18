@@ -19,17 +19,19 @@ public static class MovePressure
     }
 
     // Compact only the interior of short collinear runs within old raw packets.
-    // Keep every edge, corner and reversal, and sample at least one move in three.
-    public static int Reduce(Span<Contact> points, int backlog, double ageMs, int width = 0, int height = 0)
+    // Keep every edge, corner and reversal. In combat, only thin dense straight
+    // runs further if already two 120 Hz frames behind and eight packets deep.
+    public static int Reduce(Span<Contact> points, int backlog, double ageMs, int width = 0, int height = 0, bool combat = false)
     {
         if (backlog < 4 || ageMs < 8 || points.Length < 3) return points.Length;
         int kept = 1, skipped = 0;
+        int limit = combat && ageMs >= 1000d / 60 && backlog >= 8 ? 5 : 2;
         for (int i = 1; i < points.Length - 1; i++)
         {
             var a = points[kept - 1];
             var b = points[i];
             var c = points[i + 1];
-            if (skipped < 2 && a.Action == 2 && b.Action == 2 && c.Action == 2 && a.Id == b.Id && b.Id == c.Id)
+            if (skipped < limit && a.Action == 2 && b.Action == 2 && c.Action == 2 && a.Id == b.Id && b.Id == c.Id)
             {
                 double x = b.X - a.X, y = b.Y - a.Y, u = c.X - b.X, v = c.Y - b.Y;
                 double dot = x * u + y * v;

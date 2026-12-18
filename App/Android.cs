@@ -139,6 +139,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         int Width = 0, int Height = 0, long Raw = 0, long Press = 0, InputPath Path = default, InputContext Context = default)
     {
         internal long CombatRaw => (Context & InputContext.MovingShot) != 0 ? Raw : 0;
+        internal long ScopedRaw => (Context & InputContext.ScopedShot) != 0 ? Raw : 0;
         internal bool CanJoin(long now) => Points != null && MovePressure.CanJoin(
             Points.AsSpan(0, Length / 32), Raw, Press, Stopwatch.GetElapsedTime(At, now).TotalMilliseconds);
         // End this write at a button boundary. Never move a shot ahead of its aim.
@@ -158,7 +159,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
             if (Raw != 0 && backlog >= 4)
-                count = MovePressure.Reduce(Points.AsSpan(0, count), backlog, Stopwatch.GetElapsedTime(At).TotalMilliseconds, Width, Height);
+                count = MovePressure.Reduce(Points.AsSpan(0, count), backlog, Stopwatch.GetElapsedTime(At).TotalMilliseconds,
+                    Width, Height, CombatRaw != 0 && Press == 0);
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
         }
@@ -249,7 +251,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                 if (!pending.TryRead(out var first)) continue;
                 try
                 {
-                    long raw = first.Raw, combatRaw = first.CombatRaw;
+                    long raw = first.Raw, combatRaw = first.CombatRaw, scopedRaw = first.ScopedRaw;
                     // EndsWrite makes an edge the last packet in a write. Retain only its timing.
                     long edgeAt = first.Press;
                     InputPath edgePath = first.Path;
@@ -264,16 +266,21 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         {
                             // Coalesce only stale motion, never pass a press, lift or display change.
                             int n = first.Length / 32;
+                            long newest = first.At;
                             first.Points.AsSpan(0, n).CopyTo(shortMoves);
                             while (pending.TryPeek(out var point) && point.Width == first.Width && point.Height == first.Height &&
+                                point.Context == first.Context && point.Points?[0].Id == shortMoves[0].Id &&
                                 point.CanJoin(stamp) && n + point.Length / 32 <= shortMoves.Length && pending.TryRead(out var item))
                             {
+                                newest = item.At;
                                 item.Points.AsSpan(0, item.Length / 32).CopyTo(shortMoves.AsSpan(n));
                                 if (item.CombatRaw != 0 && (combatRaw == 0 || item.CombatRaw < combatRaw)) combatRaw = item.CombatRaw;
+                                if (item.ScopedRaw != 0 && (scopedRaw == 0 || item.ScopedRaw < scopedRaw)) scopedRaw = item.ScopedRaw;
                                 n += item.Length / 32;
                                 item.Return();
                             }
-                            int used = MovePressure.Reduce(shortMoves.AsSpan(0, n), backlog, Stopwatch.GetElapsedTime(first.At, stamp).TotalMilliseconds, first.Width, first.Height);
+                            int used = MovePressure.Reduce(shortMoves.AsSpan(0, n), backlog, Stopwatch.GetElapsedTime(newest, stamp).TotalMilliseconds,
+                                first.Width, first.Height, combatRaw != 0);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
                             saved = 32 * (n - used);
                             length = 32 * used;
@@ -289,6 +296,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             boundary = next.EndsWrite;
                             if (next.Press > 0) (edgeAt, edgePath, edgeContext) = (next.Press, next.Path, next.Context);
                             if (next.CombatRaw != 0 && (combatRaw == 0 || next.CombatRaw < combatRaw)) combatRaw = next.CombatRaw;
+                            if (next.ScopedRaw != 0 && (scopedRaw == 0 || next.ScopedRaw < scopedRaw)) scopedRaw = next.ScopedRaw;
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
@@ -311,6 +319,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     session.Observe(InputPath.Write, write);
                     if (edgeAt > 0) session.Edge(edgePath, Stopwatch.GetElapsedTime(edgeAt, end).TotalMilliseconds, edgeContext);
                     if (combatRaw > 0) session.Observe(InputPath.CombatMotion, Stopwatch.GetElapsedTime(combatRaw, end).TotalMilliseconds);
+                    if (scopedRaw > 0) session.Observe(InputPath.ScopedMotion, Stopwatch.GetElapsedTime(scopedRaw, end).TotalMilliseconds);
                     if (raw != 0)
                     {
                         double age = Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds;

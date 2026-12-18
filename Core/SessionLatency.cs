@@ -3,10 +3,10 @@ namespace BDuong;
 // No key names, coordinates or sequence of events are retained. One histogram per
 // category, fixed memory even for a long game. Times are in milliseconds.
 public enum InputPath { Keyboard, Left, Right, Middle, X1, X2, Motion, Queue, Write,
-    Release, Steer, Fire, CombatSteer, CombatFire, CombatMotion, LeftUp, RightUp }
+    Release, Steer, Fire, CombatSteer, CombatFire, CombatMotion, LeftUp, RightUp, ScopedMotion }
 
 [Flags]
-public enum InputContext : byte { None = 0, Steer = 1, Fire = 2, Combat = 4, MovingShot = 8 }
+public enum InputContext : byte { None = 0, Steer = 1, Fire = 2, Combat = 4, MovingShot = 8, ScopedShot = 16 }
 
 public sealed record TailStats(long Count, double P95, double? P99, double Max)
 {
@@ -23,7 +23,7 @@ public sealed record SessionStats(TailStats?[] Samples)
     public IEnumerable<string> Details()
     {
         string[] names = ["Phím", "Trái", "Phải", "Giữa", "X1", "X2", "Lia", "Hàng đợi", "Ghi",
-            "Nhả", "Cần", "Bắn phải", "Cần khi bắn và lia", "Bắn phải khi chạy và lia", "Lia khi chạy và bắn", "Nhả trái", "Nhả phải"];
+            "Nhả", "Cần", "Bắn", "Cần khi bắn và lia", "Bắn khi chạy và lia", "Lia khi chạy và bắn", "Nhả trái", "Nhả phải", "Lia khi chạy, bắn và ngắm"];
         for (int i = 0; i < Samples.Length; i++)
             if (Samples[i] is { } sample) yield return names[i] + " · " + sample;
     }
