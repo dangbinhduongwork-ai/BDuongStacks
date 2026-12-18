@@ -105,13 +105,16 @@ internal static class Program
         int Before() => File.ReadLines(Android.Tool("bridge.log")).Count(line => line == "-s " + serial + " shell -T cat");
         var start = await WifiStart.Pick(target, phone, baseline, auto, null, Console.WriteLine, default);
         if (start.Key != null || start.Plan.Fps > baseline.Fps || Before() != 2) throw new Exception("Two Wi-Fi probes and anonymous fallback");
-        var prefs = new Preferences { Options = new() { Audio = false, UseHistory = false } };
+        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16 } };
+        saved.AppMaps["demo.example"] = saved.Selected;
+        var quick = new QuickPlay(saved, 2);
+        var prefs = quick.Session;
         bool enabled = false;
         Live? last = null;
         var ready = new TaskCompletionSource();
         var result = new TaskCompletionSource();
         int EchoCount() => Before() - 2;
-        var session = new Session(target, phone, prefs, () => { }, Console.WriteLine, value =>
+        var session = new Session(target, phone, prefs, quick.Persist, Console.WriteLine, value =>
         {
             last = value;
             if (value.Stats != null) ready.TrySetResult();
@@ -126,6 +129,28 @@ internal static class Program
             var overlay = Application.Current.Windows.OfType<Overlay>().Single(w => w.IsVisible);
             var surface = ((Grid)overlay.Content).Children.OfType<Surface>().Single();
             await WaitForFixtureFocus(overlay, surface);
+            overlay.ObservePackage("demo.example");
+            if (last?.Mode != new PlayerMode(true, 0) || prefs.Selected == saved.Selected ||
+                !surface.Map.Fps.PairedMouse || saved.Options.VideoBuffer != 16)
+                throw new Exception("Quick FPS layout or temporary video settings");
+            void MoveKey(Key key, bool down) => surface.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(surface), 0, key) { RoutedEvent = down ? Keyboard.KeyDownEvent : Keyboard.KeyUpEvent });
+            void Button(MouseButton button, bool down) => surface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,
+                Environment.TickCount, button) { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent });
+            MoveKey(Key.W, true); MoveKey(Key.D, true);
+            Button(MouseButton.Right, true); Button(MouseButton.Left, true);
+            overlay.RelativeMotion(27, -4);
+            await Task.Delay(140);
+            lock (surface.InputGate)
+            {
+                if (!surface.Engine.ScopedCombat || surface.Engine.Count != 4)
+                    throw new Exception("Quick Wi-Fi scoped combat");
+            }
+            Button(MouseButton.Left, false); Button(MouseButton.Right, false);
+            MoveKey(Key.D, false); MoveKey(Key.W, false);
+            if (surface.Locked || surface.Engine.Count != 0 || saved.Maps.Count != 1)
+                throw new Exception("Quick Wi-Fi release");
+            Console.WriteLine("PASS · quick Wi-Fi D3D, zero buffer, pinned FPS, walk, shoot, scope, aim, clean release");
             surface.ToggleLook();
             overlay.RelativeMotion(4, -2);
             if (!surface.Locked || overlay.WifiIdle) throw new Exception("Wi-Fi probe during active look");
