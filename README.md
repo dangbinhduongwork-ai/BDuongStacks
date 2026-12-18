@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.39.1 · Chặn chuyển động cũ sau khi khóa lại chuột
+
+- Loại gói rê tồn từ lần khóa trước trên luồng giao diện. Tách lỗi bộ hẹn giờ của lần khóa cũ khỏi phiên mới.
+- Giữ gói cập nhật cho các phiên bản cũ trong giới hạn tệp chữ ký hiện tại.
+
 ## v0.39.0 · FPS Competitive · điều khiển và hiệu chuẩn
 
 - Mở Hình và tiếng → FPS Competitive. Chọn chuột phải bắn và trái ngắm hoặc đảo vai trò. Chỉnh DPI, X/Y, ADS, hệ số khi bắn và nhịp gửi. Mặc định Auto ưu tiên trần 120 FPS nếu thiết bị cho phép. Mức cố định tắt tự điều chỉnh FPS.

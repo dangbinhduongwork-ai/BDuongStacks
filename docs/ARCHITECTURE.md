@@ -388,3 +388,7 @@ PlayJournal chụp tối đa ba PlayCheckpoint cho một đoạn liên tục. Ch
 ## v0.39.0 · FPS Competitive · điều khiển và hiệu chuẩn
 
 CompetitiveDialog chỉnh bản sao của ShooterProfile.Prepare. Verify mô phỏng bốn chạm bằng TouchEngine không có kết nối. Chỉ Apply sau khi kiểm tra. LookArea loại trừ vị trí ADS ở lớp chính cho cả chỉnh và chơi khi PairedMouse bật.
+
+## v0.39.1 · Chặn chuyển động cũ sau khi khóa lại chuột
+
+Nhánh WM_INPUT trên giao diện so tuổi thông điệp với thời gian giữ khóa, xử lý tràn bộ đếm. Luồng độc lập vẫn kiểm tra đúng đối tượng nhận và cửa sổ foreground.

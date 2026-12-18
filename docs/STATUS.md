@@ -1,4 +1,11 @@
-# Bàn giao v0.39.0 · 18/12/2026
+# Bàn giao v0.39.1 · 18/12/2026
+
+- Loại gói rê tồn từ lần khóa trước trên luồng giao diện. Tách lỗi bộ hẹn giờ của lần khóa cũ khỏi phiên mới.
+- Giữ gói cập nhật cho các phiên bản cũ trong giới hạn tệp chữ ký hiện tại.
+
+Tests kiểm tra 200.000 thao tác giả lập gồm nhấn lặp, đảo hướng và mất focus. Chạy package.ps1 kèm smoke và Integration trước khi phát hành. Cần xác nhận trên Android thật.
+
+## Lịch sử v0.39.0
 
 - Mở Hình và tiếng → FPS Competitive. Chọn chuột phải bắn và trái ngắm hoặc đảo vai trò. Chỉnh DPI, X/Y, ADS, hệ số khi bắn và nhịp gửi. Mặc định Auto ưu tiên trần 120 FPS nếu thiết bị cho phép. Mức cố định tắt tự điều chỉnh FPS.
 - Dùng Hiệu chuẩn để đo X và Y, Thử mô phỏng kiểm tra bốn chạm, Lưu bản FPS để tạo hoặc dùng lại bản riêng. Kiểm tra vị trí bắn và ngắm trong Bộ phím. F1 khóa lia, Ctrl + Shift + H hiện thanh công cụ. Hoàn tác FPS để trở về lựa chọn ban đầu.
