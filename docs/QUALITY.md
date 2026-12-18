@@ -1,5 +1,13 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Bài thử từ v0.54.0
+
+1. Chạy `pwsh -File scripts/integration.ps1 -WifiOnly` và kiểm tra đủ bốn điểm khi đi chéo, bắn phải, ngắm trái và lia, nhả hết khi kết thúc. Kiểm tra cấu hình ứng dụng cũ không thay thế bộ phím ghim trong phiên Chơi FPS. Bộ thử dài còn giữ đồng thời Space và C. Ca CFG đọc bản sao, không thực thi kịch bản nhập.
+2. Trên Android thật, thử Bắt đầu chiếu và Chơi FPS với cùng bộ phím. Kiểm tra vị trí nút trên HUD của game, đổi hướng A/D khi giữ W, nhả lần lượt hai nút chuột theo cả hai thứ tự, thử Alt+Tab và ngắt kết nối. Xác nhận cài đặt video, liên kết cũ và tùy chọn lưu lịch sử sau khi dừng. Thử lại với vai trò đảo và hệ số X/Y riêng. Chỉ bấm Lưu nếu cần giữ bản đã chỉnh.
+3. Đo Wi-Fi trước phiên và đo trong phiên là hai tùy chọn độc lập. Khi bật đo trong phiên, nghỉ tay ít nhất ba giây. F1 có thể giữ khóa nếu chỉ còn điểm lia đứng yên. Đợi hết thời gian nghỉ giữa hai lần lấy mẫu. Không được mở lại luồng để đổi mức khi còn khóa hay đang giữ nút. Tắt đo để thử lại.
+4. Trong Theo dõi chọn Thử video, giữ máy mát và cùng một cảnh động qua 6–7 lượt. Kiểm tra nút Dừng đo. Đối chiếu hai lượt 0 ms trước và sau, p10 FPS theo giây, số khung bị bỏ, RTT p95 và nhịp Windows nếu có. Cửa sổ thử dùng Direct3D 11, tắt âm thanh và điều khiển. Thử lại gợi ý khi chơi thật trước khi chọn lâu dài.
+5. Ghi model, độ phân giải thực, phiên bản hệ điều hành, game, tần số màn hình, nhiệt độ, thời lượng, codec, giải mã thực, trần FPS, bitrate và loại kết nối. Đo phản hồi bằng Ctrl + Shift + L hoặc camera ngoài. Thời gian đến socket, khứ hồi ADB và nhịp lấy mẫu Windows không cho biết toàn bộ độ trễ từ chuột đến hình.
+
 ## Đối chiếu từ v0.50.0
 
 Chạy `pwsh -File scripts/integration.ps1 -WifiOnly` để kiểm tra nhanh mDNS, xác nhận đúng máy sau đổi địa chỉ, ghép đôi và bật/tắt khứ hồi ADB trên bộ giả lập thiết bị thử. Kiểm tra đầy đủ bằng `pwsh -File scripts/check.ps1`. Bộ thử dài gồm 40 tổ hợp 125/500/1.000/4.000/8.000 Hz đầu vào, 60/90/120/240 Hz xử lý và hai cách gán nút bắn. Mỗi tổ hợp dùng dấu thời gian mô phỏng 60 giây. Không dùng tốc độ chạy bộ thử để công bố FPS hoặc độ trễ.
