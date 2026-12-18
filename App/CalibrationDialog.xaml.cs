@@ -11,6 +11,7 @@ public partial class CalibrationDialog : Window
     readonly Layout map;
     readonly double aspect;
     readonly MousePreset original;
+    MousePreset trial;
     readonly TurnSummary? turn;
     bool fast, updating;
     internal MousePreset? Result { get; private set; }
@@ -27,6 +28,9 @@ public partial class CalibrationDialog : Window
         map = source;
         this.aspect = aspect;
         original = MousePreset.From(map);
+        trial = original;
+        CombatMode.SelectionChanged += (_, _) => ClearTrials();
+        CombatAxis.SelectionChanged += (_, _) => ClearTrials();
         var setup = MouseSetup.From(map);
         turn = recent != null && (recent.Setup == setup || map.Fps.LearnWorker && recent.Setup == (setup with { Worker = !setup.Worker })) ? recent : null;
         Mode.Text = $"{original.Feel}   ·   {(original.Rate == 0 ? "Auto" : original.Rate + " Hz")}";
@@ -50,7 +54,7 @@ public partial class CalibrationDialog : Window
         double milliseconds = Number(AdsTime);
         if (milliseconds is not (>= 0 and <= 250) || milliseconds != Math.Truncate(milliseconds)) return null;
         var aim = Balance.IsChecked == true ? original.Aim.Balanced() : original.Aim;
-        var draft = original with
+        var draft = trial with
         {
             Aim = aim with { MouseDpi = (int)dpi },
             MatchAspect = AspectMatch.IsChecked == true,
@@ -66,6 +70,8 @@ public partial class CalibrationDialog : Window
     void ResetClick(object sender, RoutedEventArgs args)
     {
         updating = true;
+        trial = original;
+        ClearTrials();
         AspectMatch.IsChecked = original.MatchAspect;
         MeasuredY.Clear(); DesiredY.Clear();
         Balance.IsChecked = false;
@@ -76,6 +82,29 @@ public partial class CalibrationDialog : Window
         Measured.Clear(); Desired.Clear(); Both.IsChecked = true;
         updating = false;
         UpdatePreview();
+    }
+    void ClearTrials()
+    {
+        Trial1.Clear(); Trial2.Clear(); Trial3.Clear(); Goal.Clear();
+        CombatHint.Text = "Dùng trung vị. Chênh lệch lớn nhất cho phép là 10% trung vị.";
+        if (!updating) UpdatePreview();
+    }
+    void FitClick(object sender, RoutedEventArgs args)
+    {
+        if (Read() is not { } draft) { CombatHint.Text = "Kiểm tra lại thông số B."; return; }
+        if (Balance.IsChecked == true || draft.MatchAspect != original.MatchAspect)
+        { CombatHint.Text = "Áp dụng thay đổi vùng lia hoặc tỷ lệ trước, rồi đo lại."; return; }
+        var fit = CombatCalibration.Fit(original, draft, (AimState)CombatMode.SelectedIndex, CombatAxis.SelectedIndex == 1,
+            Number(Trial1), Number(Trial2), Number(Trial3), Number(Goal));
+        if (fit == null)
+        {
+            CombatHint.Text = "Nhập 0,1–250 cm. Đo lại nếu ba lần lệch quá 10% hoặc hệ số ngoài 0,1–3.";
+            return;
+        }
+        trial = fit;
+        Put(RightScale, fit.Right);
+        UpdatePreview();
+        CombatHint.Text = "Đã tính vào B. Kiểm tra lại trong game sau khi áp dụng.";
     }
     void ReadTurn(object sender, RoutedEventArgs args)
     {
@@ -130,6 +159,10 @@ public partial class CalibrationDialog : Window
     {
         var draft = Read();
         Accept.IsEnabled = draft != null && draft != original;
+        FitCombat.IsEnabled = draft != null;
+        var state = (AimState)CombatMode.SelectedIndex;
+        string Ratios(MousePreset p) => $"X {CombatCalibration.Gain(p, state, false):0.###}×   Y {CombatCalibration.Gain(p, state, true):0.###}×";
+        CombatResult.Text = draft == null || !Enum.IsDefined(state) ? "" : $"A   {Ratios(original)}\nB   {Ratios(draft)}";
         Calculate.IsEnabled = draft != null;
         UseTurn.IsEnabled = draft != null && turn?.Usable == true;
         Micro.Style = fast ? (Style)FindResource(typeof(Button)) : Glass.Style("Action");

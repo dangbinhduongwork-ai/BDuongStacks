@@ -91,6 +91,30 @@
         <TextBlock Name="Stats" Style="{StaticResource Meta}"/>
         <StackPanel Name="Bars" Margin="0,6,0,3"/>
         <TextBlock Name="Stability" Style="{StaticResource Meta}"/>
+        <Separator Background="#40C8EAFF" Margin="0,10,0,8"/>
+        <Expander Name="CombatPanel" Header="Hiệu chỉnh X/Y khi ngắm và bắn" Foreground="White">
+         <StackPanel Margin="0,8,0,0">
+          <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Chọn hai mốc trong game. Đo quãng rê với A sau khi ngắm ổn định, cùng tốc độ và cùng chiều. Tránh lúc súng giật. Chỉnh ngắm trước khi chỉnh cả hai."/>
+          <UniformGrid Columns="2" Margin="0,8,0,8">
+           <ComboBox Name="CombatMode" SelectedIndex="0" Margin="0,0,4,0">
+            <ComboBoxItem Content="Ngắm ADS"/><ComboBoxItem Content="Giữ bắn"/><ComboBoxItem Content="Ngắm + bắn"/>
+           </ComboBox>
+           <ComboBox Name="CombatAxis" SelectedIndex="0" Margin="4,0,0,0">
+            <ComboBoxItem Content="Ngang X"/><ComboBoxItem Content="Dọc Y"/>
+           </ComboBox>
+          </UniformGrid>
+          <TextBlock Style="{StaticResource Label}" Text="Ba lần đo và mục tiêu (cm)"/>
+          <UniformGrid Columns="4" Margin="0,4,0,8">
+           <TextBox Name="Trial1" MaxLength="8" ToolTip="Lần 1" Margin="0,0,4,0"/>
+           <TextBox Name="Trial2" MaxLength="8" ToolTip="Lần 2" Margin="0,0,4,0"/>
+           <TextBox Name="Trial3" MaxLength="8" ToolTip="Lần 3" Margin="0,0,4,0"/>
+           <TextBox Name="Goal" MaxLength="8" ToolTip="Mục tiêu" BorderBrush="#75ECD7"/>
+          </UniformGrid>
+          <Button Name="FitCombat" Content="Tính cho trục đã chọn" Click="FitClick" Padding="8,7"/>
+          <TextBlock Name="CombatHint" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,6,0,0"/>
+          <TextBlock Name="CombatResult" TextWrapping="Wrap" Foreground="#87FFE0" Margin="0,4,0,0"/>
+         </StackPanel>
+        </Expander>
        </StackPanel>
       </Border>
      </Grid>

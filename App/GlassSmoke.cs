@@ -203,6 +203,17 @@ internal static class GlassSmoke
             calibration.LineB.Points.Count != 65 || config.SensitivityX != 1 || calibration.Viewport.ScrollableWidth > 1)
             throw new InvalidOperationException("Calibration preview");
         Capture(calibration, Path.Combine(target, "calibration.png"));
+        calibration.CombatPanel.IsExpanded = true;
+        calibration.CombatMode.SelectedIndex = 2;
+        calibration.CombatAxis.SelectedIndex = 1;
+        calibration.Trial1.Text = "12"; calibration.Trial2.Text = "12,1"; calibration.Trial3.Text = "11.9";
+        calibration.Goal.Text = "10";
+        calibration.FitCombat.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        calibration.UpdateLayout();
+        if (!calibration.CombatHint.Text.Contains("Đã tính") || calibration.CombatResult.Text.Length == 0 ||
+            calibration.Viewport.ScrollableWidth > 1 || config.SensitivityY != 1) throw new InvalidOperationException("Scoped calibration");
+        calibration.CombatAxis.SelectedIndex = 0;
+        if (calibration.Trial1.Text != "" || calibration.Goal.Text != "") throw new InvalidOperationException("Stale axis trial");
         calibration.Dpi.Text = "0";
         if (calibration.Accept.IsEnabled) throw new InvalidOperationException("Invalid mouse DPI");
         calibration.UndoTest.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
