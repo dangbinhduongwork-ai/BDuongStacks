@@ -63,6 +63,40 @@ static class ConnectionChecks
             "wireless advice after two poor probes and dropped frames");
         var high = new Plan(120, 1600, 20, "h265", true, true);
         var fixed120 = defaults with { Fps = 120, Size = 1600 };
+        var now = DateTimeOffset.UtcNow;
+        var panel = new Phone(34, 1080, 2400, 120, 8192, 35);
+        var quick = new Latency(31, 2, 3);
+        var watch = new WifiWatch();
+        check(!watch.Add(quick, null, new(100, 9), null, 1) &&
+            !watch.Add(quick, null, new(100, 9), null, 2) &&
+            !watch.Add(quick with { }, null, new(100, 9), null, 3) &&
+            !watch.Add(quick with { }, null, new(100, 9), null, 4) &&
+            watch.Add(quick with { }, null, new(100, 9), null, 5) &&
+            !watch.Add(quick with { }, null, new(100, 9), new(82, 30, 1), 6), "passive warning needs fresh writes plus loss without PC pressure");
+        var history = WifiGuide.Remember(null, "one", high, now);
+        check(WifiGuide.Choose(quick, quick, history, "one", now) == 0 &&
+            WifiGuide.Choose(quick, quick, history, "other", now) == 1 &&
+            WifiGuide.Choose(quick, quick, history, "one", now.AddDays(15)) == 1 &&
+            WifiGuide.Choose(quick, null, history, "one", now) == null, "warmup needs a stable matching phone and network");
+        foreach (var (level, fps, size, mbps) in new[] { (0,120,1920,26), (1,120,1600,20), (2,120,1280,14), (3,90,1280,10), (4,60,960,7) })
+        {
+            var guided = WifiGuide.Start(high, defaults, level, panel);
+            check(guided == high with { Fps = fps, Size = size, Mbps = mbps }, "warmup tier " + level);
+            check(WifiGuide.Start(high, defaults with { Fps = 120 }, level, panel) ==
+                high with { Mbps = Math.Clamp(mbps, 14, 20) }, "warmup fixed cap " + level);
+            check(WifiGuide.Start(high, fixed120, level, panel) == high, "manual size is not a warmup candidate");
+        }
+        var poor = new Latency(31, 20, 51);
+        check(WifiGuide.Choose(quick, poor, history, "one", now) == 4 &&
+            WifiGuide.Start(high, defaults.ForTransport(usb), 4, panel) == high &&
+            WifiGuide.Start(high, defaults, 0, panel with { BatteryC = 42 }) == high, "avoid aggressive link when hot or slow");
+        for (int i = 0; i < 10; i++) history = WifiGuide.Remember(history, i.ToString(), high, now);
+        check(history.Length == 4 && history[0].Key == "9", "four recent networks only");
+        var low = high with { Size = 1280, Fps = 90, Mbps = 10 };
+        check(WifiGuide.StepUp(low, high, defaults) == low with { Fps = 120 } &&
+            WifiGuide.StepUp(high, high, defaults) == null, "one quality axis per recovery");
+        pacing.Record(quick, 90); pacing.Record(quick, 125);
+        check(pacing.ReadyToRecover(130) && !pacing.ReadyToRecover(167), "recovery needs fresh low jitter probes");
         check(WifiPacing.Reduce(high, fixed120, true) == high with { Mbps = 15 } &&
             WifiPacing.Reduce(high with { Mbps = 14 }, fixed120, true) == null, "fixed 120 retains cap and texture");
         foreach (var manual in new[] { fixed120 with { Record = true }, fixed120 with { Mbps = 30 },

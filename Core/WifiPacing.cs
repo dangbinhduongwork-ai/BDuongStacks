@@ -5,7 +5,8 @@ namespace BDuong;
 public sealed class WifiPacing
 {
     double measured, lastFrame;
-    int stressed, loss;
+    int stressed, loss, good;
+    public bool ReadyToRecover(double now) => good >= 2 && Age(now) is >= 0 and <= 40;
     public Latency? Last { get; private set; }
     public double? Age(double now) => Last == null ? null : Math.Max(0, now - measured);
     public bool Persistent(double now) => stressed >= 2 && Age(now) <= 45;
@@ -17,12 +18,13 @@ public sealed class WifiPacing
     public void Reset()
     {
         Last = null;
-        stressed = loss = 0;
+        stressed = loss = good = 0;
     }
     public void Record(Latency? probe, double now)
     {
         if (probe is not { ValidProbe: true }) { Reset(); return; }
-        if (Last == null || now - measured is < 30 or > 55) stressed = 0;
+        if (Last == null || now - measured is < 30 or > 55) stressed = good = 0;
+        good = WifiGuide.Level(probe) is <= 1 ? good + 1 : 0;
         Last = probe;
         measured = now;
         stressed = probe.P95 >= 35 || probe.P95 - probe.Median >= 12 ? stressed + 1 : 0;

@@ -5,6 +5,7 @@ public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
     internal bool Wireless { get; init; }
+    public WifiMemory[]? WifiHistory { get; init; }
     public Options ForTransport(Device? device) => this with { Wireless = device?.Wireless == true };
     public bool UseHistory { get; init; } = true;
     public bool SmartFps { get; init; }
