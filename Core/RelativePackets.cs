@@ -7,6 +7,10 @@ namespace BDuong;
 public sealed class MotionSource
 {
     ulong? owner;
+    // GetMessageTime and TickCount both wrap every 2^32 ms. Compare age at
+    // dispatch, so a long-running lock does not start rejecting fresh packets.
+    public static bool Current(int message, int now, long lockAge) =>
+        unchecked((uint)(now - message)) <= lockAge;
     public void Reset() => owner = null;
     public bool Read(ReadOnlySpan<byte> packet, bool single, out int x, out int y)
     {

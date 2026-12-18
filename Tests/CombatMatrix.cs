@@ -32,6 +32,31 @@ static class CombatMatrix
                 g.First().Action == 0 && g.Last().Action == 1 && g.Count(c => c.Action == 1) == 1),
                 $"paired raw input and blur {poll}/{hz}/{right}");
         }
+        check(MotionSource.Current(int.MaxValue - 1, int.MinValue + 1, 3) &&
+            !MotionSource.Current(int.MaxValue - 1, int.MinValue + 1, 2), "discard prior lock at clock wrap");
+        var stress = ShooterProfile.Prepare(new Layout());
+        var random = new Random(391);
+        string[] keys = ["W","A","S","D","Mouse1","Mouse2","Space","R","C"];
+        var active = new HashSet<long>();
+        bool valid391 = true;
+        var core = new TouchEngine(stress, c =>
+        {
+            valid391 &= c.Action switch { 0 => active.Add(c.Id), 1 => active.Remove(c.Id), 2 => active.Contains(c.Id), _ => false };
+        });
+        core.PreparePlayback();
+        for (int i = 1; i <= 200000; i++)
+        {
+            if (i % 317 == 0)
+            {
+                core.Release();
+                valid391 &= active.Count == 0 && !core.Combat && !core.LocksAim("Mouse1") && !core.LocksAim("Mouse2");
+            }
+            else if (i % 4 == 0) core.Look(random.Next(-200,201)/1920d, random.Next(-80,81)/1080d, accelerated: true);
+            else core.Key(keys[random.Next(keys.Length)], random.Next(2) == 0);
+            valid391 &= active.Count == core.Count && active.Count <= 10;
+        }
+        core.Release();
+        check(valid391 && active.Count == 0, "200000 randomized input, repeat, release and focus events");
         var source = new Layout();
         source.PlaceFire(.84, .74);
         source.PlaceTouch("Mouse1", .73, .65);

@@ -55,6 +55,8 @@ internal partial class Overlay : Window
     readonly byte[] rawData = new byte[64];
     LookFrames frames;
     MotionWorker? worker;
+    [DllImport("user32")] static extern int GetMessageTime();
+    long lockedSince;
     readonly MotionSource motionSource = new();
     RawMousePump? rawPump;
     internal bool DedicatedReceiver => rawPump != null;
@@ -334,6 +336,7 @@ internal partial class Overlay : Window
         worker?.Dispose(); worker = null;
         rawPump?.Dispose(); rawPump = null;
         motionSource.Reset();
+        lockedSince = Environment.TickCount64;
         turn = null;
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
@@ -554,6 +557,8 @@ internal partial class Overlay : Window
         if (message == 0xff && rawPump == null && surface.Locked && HasInputFocus)
         {
             uint n = (uint)rawData.Length;
+            long nowMs = Environment.TickCount64;
+            if (!MotionSource.Current(GetMessageTime(), unchecked((int)nowMs), nowMs - lockedSince)) return 0;
             uint got = GetRawInputData(data, 0x10000003, rawData, ref n, 24);
             if (got == 48 && motionSource.Read(rawData, surface.Map.Fps.SingleMouse, out int dx, out int dy)) AccumulateMotion(dx, dy);
         }
@@ -594,9 +599,10 @@ internal partial class Overlay : Window
         if (clock?.Schedule() != true)
         {
             var failed = clock;
+            long priorLock = lockedSince;
             void Cancel()
             {
-                if (clock != failed) return;
+                if (clock != failed || lockedSince != priorLock) return;
                 surface.Release(); Notify("Không khởi động được bộ đếm nhịp chuột.");
             }
             if (Dispatcher.CheckAccess()) Cancel();
