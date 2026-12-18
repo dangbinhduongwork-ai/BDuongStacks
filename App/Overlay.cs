@@ -58,8 +58,14 @@ internal partial class Overlay : Window
     [DllImport("user32")] static extern int GetMessageTime();
     long lockedSince;
     readonly MotionSource motionSource = new();
-    RawMousePump? rawPump;
+    RawMousePump? rawPump, standby;
+    void PrepareReceiver()
+    {
+        if (!ending && IsLoaded && standby == null)
+            standby = new RawMousePump(ReceiveIndependent);
+    }
     internal bool DedicatedReceiver => rawPump != null;
+    internal bool StandbyReady => standby?.Available == true;
     bool RegisterMouse(nint target) => RegisterRawInputDevices(
         [new() { Page = 1, Usage = 2, Flags = target == 0 ? 1u : 0u, Target = target }], 1, Marshal.SizeOf<RawDevice>());
     internal bool SmartRate { get; set; }
@@ -188,12 +194,14 @@ internal partial class Overlay : Window
         };
         Deactivated += (_, _) => { CancelDrill(); EndResponse(); surface.Release(); hud.Refresh(surface, false); };
         Activated += (_, _) => surface.Focus();
+        Loaded += (_, _) => PrepareReceiver();
         PreviewKeyDown += Shortcut;
         if (player != null) player.LayoutReady += Follow;
         tracker.Tick += (_, _) => Follow();
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
         Closed += (_, _) =>
         {
+            standby?.Dispose(); standby = null;
             tracker.Stop();
             EndResponse();
             surface.Release();
@@ -394,12 +402,13 @@ internal partial class Overlay : Window
                 frames = new(rate);
                 ResetStudy();
             }
-            if (current.Worker)
+            if (current.Worker && standby is { } pump)
             {
-                var pump = new RawMousePump(config.SingleMouse, ReceiveIndependent);
-                var target = pump.Start();
+                standby = null;
+                var target = pump.Take(config.SingleMouse);
                 if (target != 0 && RegisterMouse(target)) rawPump = pump;
                 else pump.Dispose();
+                Dispatcher.BeginInvoke(DispatcherPriority.Background, PrepareReceiver);
             }
             if ((rawPump != null || RegisterMouse(handle)) && Confine())
             {

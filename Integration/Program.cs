@@ -556,6 +556,14 @@ internal static class Program
             if (surface.LastTurn is not { Counts: 200, Usable: true } || surface.Engine.Count != 0 || surface.Locked)
                 throw new Exception("Incomplete calibration at immediate F1 unlock");
             Console.WriteLine("PASS · manual F1 captures all 100 pending packets, blur cancels the previous trial");
+            // Relock before the dispatcher can prepare another receiver.
+            Route(Key.F1, true);
+            if (!surface.Locked || overlay.DedicatedReceiver) throw new Exception("Expected immediate foreground fallback");
+            overlay.RelativeMotion(9, 2);
+            Route(Key.F1, true);
+            if (surface.Locked || surface.Engine.Count != 0) throw new Exception("Immediate relock left contacts");
+            for (int i = 0; i < 100 && !overlay.StandbyReady; i++) await Task.Delay(10);
+            Console.WriteLine("PASS · immediate relock without a standby mouse receiver");
             Route(Key.F1, true);
             if (!overlay.DedicatedReceiver) throw new Exception("No foreground raw mouse receiver");
             long previousTicks = overlay.IndependentTicks;
