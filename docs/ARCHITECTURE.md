@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.49.0 · Hiệu chỉnh ngắm và bắn theo từng trục
+
+CombatCalibration tính trung vị ba số đo cùng trạng thái, giới hạn độ trải 10%, bảo toàn trục còn lại, xét DPI và hệ số ADS đã nhân vào ngắm + bắn. Dùng MousePreset, VerticalGains và PreviousMouse có sẵn. Từ chối sai tỷ lệ hoặc ngoài khoảng hỗ trợ. Đây là ước tính cần kiểm chứng trong game, nhất là khi bật tăng tốc.
+
 ## v0.48.0 · Chạy, bắn, ngắm và lia đồng thời
 
 ScopedMotion trong SessionLatency và CSV chỉ tính khi có tiếp xúc ngắm độc lập, cần, bắn và lia. Đo ở PC. Không suy ra thời gian game hiển thị. Chỉ rút dày hơn với MOVE khi giao chiến, hàng đợi ≥ 8 và gói mới nhất trong nhóm đã chờ ≥ 16,67 ms. Không ghép qua ranh giới ngón hay ngữ cảnh. LookFrames lọc độc lập theo trục trong Adaptive. Kiểm tra cả hai cách phân vai chuột và 60–240 Hz.

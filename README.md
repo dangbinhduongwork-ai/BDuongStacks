@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.49.0 · Hiệu chỉnh ngắm và bắn theo từng trục
+
+Mở **Hiệu chỉnh chuột → Hiệu chỉnh X/Y khi ngắm và bắn**. Chọn Ngắm ADS, Giữ bắn hoặc Ngắm + bắn. Nhập ba lần đo giữa cùng hai mốc và khoảng rê mong muốn theo cm. Bản thử B chỉ đổi trục đã chọn. Chỉnh ADS trước, sau đó đo lại với cả hai nút. Dùng **Đặt lại B** để hủy thử, hoặc áp dụng và lưu bộ phím.
+
 ## v0.48.0 · Chạy, bắn, ngắm và lia đồng thời
 
 Bật lớp hiển thị điểm chạm để thấy riêng **Cần · Bắn · Ngắm · Lia**. Khi giữ cả hai chuột, Theo dõi có thêm thời gian từ chuột đến lúc PC ghi xong lệnh lia. Chế độ Thích ứng tách hai trục khi đổi hướng. Lúc hàng đợi chậm, ứng dụng rút gọn các đoạn lia thẳng cũ, giữ điểm đầu, cuối, góc và thứ tự nhấn nhả.
