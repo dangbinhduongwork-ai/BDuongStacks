@@ -183,6 +183,30 @@ static class FireChecks
             e.Release();
             check(e.Count == 0, "paired mouse focus release");
         }
+        foreach (bool right in new[] { false, true })
+        {
+            var paired = new Layout();
+            paired.PairMouse(right);
+            paired.Fps = paired.Fps with { FireScale = .8, RightScale = .5, ScopedFireScale = .6, AdsMs = 0 };
+            var saved = MousePreset.From(paired);
+            paired.Fps = new();
+            saved.Apply(paired);
+            check(MousePreset.From(paired) == saved && !(saved with { FireScale = 0 }).Valid(), "fire scales survive preset switch");
+            var log = new List<Contact>();
+            var camera = new TouchEngine(paired, log.Add);
+            void VerifyGain(double expected)
+            {
+                camera.Look(.001, 0, accelerated: true);
+                check(Math.Abs(log[^1].X - log[^2].X - .001 * expected * paired.SensitivityX *
+                    paired.Aim.ReferenceDpi / paired.Aim.MouseDpi) < 1e-8, "independent scoped fire sensitivity");
+            }
+            string fireKey = right ? "Mouse2" : "Mouse1", aimKey = right ? "Mouse1" : "Mouse2";
+            camera.Key(fireKey, true); VerifyGain(.8);
+            camera.Key(aimKey, true); VerifyGain(.3);
+            camera.Key(fireKey, false); VerifyGain(.5);
+            camera.Key(aimKey, false); VerifyGain(1);
+            camera.Release();
+        }
         var timing = new SessionLatency();
         timing.Edge(SessionLatency.Lift("Mouse1"), 2, InputContext.None);
         timing.Edge(SessionLatency.Lift("Mouse2"), 3, InputContext.Fire);

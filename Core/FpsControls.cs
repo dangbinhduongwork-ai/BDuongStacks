@@ -23,6 +23,8 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     public bool LearnWorker { get; init; }
     public int LookHz { get; init; }
     public bool LastDirection { get; init; }
+    public double FireScale { get; init; } = 1;
+    public double ScopedFireScale { get; init; } = 1;
     public int AdsMs { get; init; }
     public int SteeringMs { get; init; }
     public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];
@@ -43,7 +45,7 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     {
         bool Available(string k) => k == "" || Keys.Contains(k) && !l.Modifier(k) && !l.Has(k) &&
             l.SwitchKey != k && !(l.Has("WASD") && l.Pad.Contains(k));
-        return AdsMs is >= 0 and <= 250 && SteeringMs is >= 0 and <= 80 &&
+        return FireScale is >= .1 and <= 3 && ScopedFireScale is >= .1 and <= 3 && AdsMs is >= 0 and <= 250 && SteeringMs is >= 0 and <= 80 &&
             Enum.IsDefined(Feel) && Rates.Contains(LookHz) && RightScale is >= .1 and <= 3 && Layer1 is >= .1 and <= 3 && Layer2 is >= .1 and <= 3 &&
             Smooth is >= 0 and <= .5 && WalkScale is >= .1 and <= 1 && AlternateDpi is >= 100 and <= 32000 &&
             Available(WalkKey) && Available(DpiKey) && (DpiKey == "" || DpiKey != WalkKey);
@@ -54,7 +56,7 @@ public sealed partial class TouchEngine
 {
     public bool Alternate { get; private set; }
     public int EffectiveDpi => Alternate ? layout.Fps.AlternateDpi : layout.Aim.MouseDpi;
-    public bool ModifiedLook => Alternate || Layer != 0 || pressed.Contains("Mouse2");
-    double LookMultiplier => AdsGain *
+    public bool ModifiedLook => Alternate || Layer != 0 || pressed.Contains("Mouse2") || layout.Fps.PairedMouse && pressed.Contains("Mouse1");
+    double LookMultiplier => CombatGain() *
         (Layer switch { 1 => layout.Fps.Layer1, 2 => layout.Fps.Layer2, _ => 1 });
 }

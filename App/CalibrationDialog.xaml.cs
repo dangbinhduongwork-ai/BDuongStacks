@@ -30,8 +30,8 @@ public partial class CalibrationDialog : Window
         Mode.Text = $"{original.Feel}   ·   {(original.Rate == 0 ? "Auto" : original.Rate + " Hz")}";
         UseTurn.IsEnabled = Estimate.IsEnabled = turn?.Usable == true;
         Guide.Text = turn?.Usable == true ?
-            $"Lượt F1 vừa rồi có {turn.Counts:N0} đơn vị ngang. Chỉ dùng nếu đã quay đúng một vòng trong game." :
-            "Đo bằng thước hoặc bấm F1 khi chiếu, rê ngang đủ một vòng rồi bấm F1 lần nữa. Giữ nguyên DPI.";
+            $"Lượt F1 vừa rồi có {turn.Counts:N0} đơn vị ngang. Chỉ dùng nếu đã quay đúng góc đã chọn trong game." :
+            "Đo bằng thước hoặc bấm F1 khi chiếu, rê ngang 180° hoặc 360° rồi bấm F1 lần nữa. Giữ nguyên DPI.";
         ShowHealth(turn?.Health);
         foreach (var field in new[] { Dpi, AxisX, AxisY, RightScale, AdsTime, Layer1, Layer2, Measured, Desired })
             field.TextChanged += (_, _) => { if (!updating) UpdatePreview(); };
@@ -93,7 +93,7 @@ public partial class CalibrationDialog : Window
     void CalculateClick(object sender, RoutedEventArgs args)
     {
         if (Read() is not { } draft) return;
-        var result = Calibration.Rescale(original, draft, Number(Measured), Number(Desired), Both.IsChecked == true);
+        var result = Calibration.Rescale(original, draft, Number(Measured) * (HalfTurn.IsChecked == true ? 2 : 1), Number(Desired), Both.IsChecked == true);
         if (result == null)
         {
             Tip.Text = "Nhập hai khoảng từ 1 tới 250 cm. Kết quả độ nhạy phải từ 0,1 tới 5.";

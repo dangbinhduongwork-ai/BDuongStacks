@@ -4,7 +4,7 @@ public sealed partial class TouchEngine
 {
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     long adsAt;
-    double adsFrom = 1, adsTo = 1;
+    double adsFrom, adsTo;
     bool steering;
     Contact stickStart;
     double stickX, stickY, travel;
@@ -15,13 +15,23 @@ public sealed partial class TouchEngine
         return t * t * (3 - 2 * t);
     }
 
-    double AdsGain => layout.Fps.AdsMs == 0 || adsFrom == adsTo ? adsTo :
+    double AdsBlend => layout.Fps.AdsMs == 0 || adsFrom == adsTo ? adsTo :
         adsFrom + (adsTo - adsFrom) * Ease(Clock.GetElapsedTime(adsAt).TotalMilliseconds / layout.Fps.AdsMs);
+
+    double CombatGain()
+    {
+        var fps = layout.Fps;
+        double blend = AdsBlend;
+        double aim = 1 + (fps.RightScale - 1) * blend;
+        if ((fps.FireScale == 1 && fps.ScopedFireScale == 1) ||
+            !(HoldingFire("Mouse2") || HoldingFire("Mouse1"))) return aim;
+        return fps.FireScale + (fps.RightScale * fps.ScopedFireScale - fps.FireScale) * blend;
+    }
 
     void StartAds(bool down)
     {
-        adsFrom = AdsGain;
-        adsTo = down ? layout.Fps.RightScale : 1;
+        adsFrom = AdsBlend;
+        adsTo = down ? 1 : 0;
         if (layout.Fps.AdsMs > 0) adsAt = Clock.GetTimestamp();
     }
 
@@ -48,7 +58,7 @@ public sealed partial class TouchEngine
 
     void ResetTransitions(bool keepPad)
     {
-        adsFrom = adsTo = 1;
+        adsFrom = adsTo = 0;
         if (keepPad && steering) AdvanceSteering(80);
         steering = false;
     }

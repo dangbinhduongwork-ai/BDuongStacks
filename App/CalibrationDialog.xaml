@@ -20,14 +20,14 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="1.04*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Card}" Padding="18,15">
       <StackPanel>
-       <TextBlock Text="Khoảng rê cho một vòng 360°" Style="{StaticResource Heading}" Margin="0,0,0,6"/>
+       <CheckBox Name="HalfTurn" Content="Đo 180° · bỏ chọn để đo 360°" Margin="0,0,0,6" ToolTip="Nhập mục tiêu theo cm cho 360°. Số đo 180° được nhân đôi khi tính."/>
        <TextBlock Name="Guide" Style="{StaticResource Meta}" MinHeight="43"/>
        <UniformGrid Columns="2" Margin="0,6,0,9">
         <StackPanel Margin="0,0,6,0"><TextBlock Text="Đã đo (cm)" Style="{StaticResource Label}"/><TextBox Name="Measured" MaxLength="8"/></StackPanel>
-        <StackPanel Margin="6,0,0,0"><TextBlock Text="Mong muốn (cm)" Style="{StaticResource Label}"/><TextBox Name="Desired" MaxLength="8"/></StackPanel>
+        <StackPanel Margin="6,0,0,0"><TextBlock Text="Mục tiêu 360° (cm)" Style="{StaticResource Label}"/><TextBox Name="Desired" MaxLength="8"/></StackPanel>
        </UniformGrid>
        <local:WaterGroup><UniformGrid Columns="3">
-        <Button Content="Dùng lượt F1" Name="UseTurn" Click="ReadTurn" Padding="6,7" ToolTip="Chỉ dùng nếu lượt F1 vừa rồi quay đủ 360°"/>
+        <Button Content="Dùng lượt F1" Name="UseTurn" Click="ReadTurn" Padding="6,7" ToolTip="Chỉ dùng nếu lượt F1 vừa rồi quay đúng góc đã chọn"/>
         <Button Content="Ước tính DPI" Name="Estimate" Click="EstimateClick" Padding="6,7" ToolTip="Dùng số cm đo bằng thước và số đếm trong lượt F1"/>
         <Button Content="Tính độ nhạy" Name="Calculate" Click="CalculateClick" Padding="6,7"/>
        </UniformGrid></local:WaterGroup>
@@ -38,11 +38,11 @@
         <StackPanel Margin="0,0,8,8"><TextBlock Text="DPI chuột" Style="{StaticResource Label}"/><TextBox Name="Dpi" MaxLength="5"/></StackPanel>
         <StackPanel Margin="0,0,8,8"><TextBlock Text="Độ nhạy X" Style="{StaticResource Label}"/><TextBox Name="AxisX" MaxLength="12"/></StackPanel>
         <StackPanel Margin="0,0,0,8"><TextBlock Text="Độ nhạy Y" Style="{StaticResource Label}"/><TextBox Name="AxisY" MaxLength="12"/></StackPanel>
-        <StackPanel Margin="0,0,8,0"><TextBlock Text="Chuột phải" Style="{StaticResource Label}"/><TextBox Name="RightScale" MaxLength="12"/></StackPanel>
+        <StackPanel Margin="0,0,8,0"><TextBlock Text="Ngắm ADS" Style="{StaticResource Label}"/><TextBox Name="RightScale" MaxLength="12"/></StackPanel>
         <StackPanel Margin="0,0,8,0"><TextBlock Text="Giữ lớp 1" Style="{StaticResource Label}"/><TextBox Name="Layer1" MaxLength="12"/></StackPanel>
         <StackPanel><TextBlock Text="Giữ lớp 2" Style="{StaticResource Label}"/><TextBox Name="Layer2" MaxLength="12"/></StackPanel>
        </UniformGrid>
-       <DockPanel Margin="0,8,0,0"><TextBox DockPanel.Dock="Right" Name="AdsTime" Width="84" MaxLength="3" ToolTip="0–250 ms để chuyển độ nhạy chuột phải"/><TextBlock VerticalAlignment="Center" Text="Chuyển ADS · ms" Style="{StaticResource Label}"/></DockPanel>
+       <DockPanel Margin="0,8,0,0"><TextBox DockPanel.Dock="Right" Name="AdsTime" Width="84" MaxLength="3" ToolTip="0–250 ms để chuyển độ nhạy ADS"/><TextBlock VerticalAlignment="Center" Text="Chuyển ADS · ms" Style="{StaticResource Label}"/></DockPanel>
        <TextBlock Name="Tip" Style="{StaticResource Meta}" Margin="0,10,0,0" Foreground="#AFEFED"/>
       </StackPanel>
      </Border>
