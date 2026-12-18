@@ -13,5 +13,9 @@ try {
     dotnet run --project Tests -c Release --no-build
     if ($LASTEXITCODE) { throw 'Core tests failed' }
     & "$PSScriptRoot/smoke.ps1" -AppPath "$PWD/artifacts/bin/BDuongStacks/release/BDuongStacks.exe"
+    $pro = Join-Path $PWD 'artifacts/pro'
+    dotnet build App -c Release --warnaserror -p:ProPreview=true --artifacts-path $pro
+    if ($LASTEXITCODE) { throw 'Pro Preview build failed' }
+    & "$PSScriptRoot/smoke.ps1" -AppPath "$pro/bin/BDuongStacks/release/BDuongStacks.exe" -Edition Pro
     & "$PSScriptRoot/integration.ps1"
 } finally { Pop-Location }
