@@ -39,9 +39,10 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     public static Plan Pick(Phone p, Options o)
     {
         bool limited = p.RamMb is > 0 and < 3600 || p.Api is > 0 and < 29;
-        var fps = p.Hz switch { 0 => 120, >= 119 => 120, >= 89 => 90, >= 59 => 60, _ => 30 };
+        static int Tier(int hz) => hz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 };
+        var fps = p.Hz == 0 ? 120 : Tier(p.Hz);
         if (o.LimitDisplay && o.MonitorHz > 0)
-            fps = Math.Min(fps, o.MonitorHz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 });
+            fps = Math.Min(fps, Tier(o.MonitorHz));
         if (limited || o.Preset == VideoPreset.Light) fps = Math.Min(fps, 60);
         if (o.Preset is VideoPreset.Quality or VideoPreset.FpsBalanced) fps = Math.Min(fps, 90);
         if (p.BatteryC >= 43) fps = Math.Min(fps, 60);
@@ -68,6 +69,11 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
             o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
     }
+
+    // Retry the software path within the active plan, including learned and manual limits.
+    // A zero size on Plan means native, so the retry still needs a maximum dimension.
+    public Plan StartupFallback() => new(Math.Min(Fps, 60), Size == 0 ? 1280 : Math.Min(Size, 1280),
+        Math.Min(Mbps, 10), "h264", false, false);
 
     // Change only one video tier at a time. The caller owns the restart and the learned cap.
     public Plan UnderLoad(Phone phone, Options o, bool heat)

@@ -163,8 +163,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Ent
                 if (!started && !fallback && code == 1)
                 {
                     fallback = true;
-                    plan = new(60, 1280, 10, "h264", false, false);
-                    note("Bộ mã hóa hoặc giải mã không khả dụng. Thử lại 720p60 H.264, không âm thanh.");
+                    plan = plan.StartupFallback();
+                    note($"Không mở được video. Thử lại H.264, cạnh dài tối đa {plan.Size} px, trần {plan.Fps} FPS, {plan.Mbps} Mbps, không âm thanh.");
                     continue;
                 }
                 throw new IOException(code == 2 ? "Đã ngắt kết nối điện thoại." : lastError.Length > 0 ? lastError : "Không thể mở video. Kiểm tra quyền USB hoặc đổi codec.");

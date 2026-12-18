@@ -5,6 +5,26 @@ static class FpsVideoChecks
     public static void Run(Action<bool, string> check, Phone phone, TuneReport report)
     {
         var auto = new Options { Preset = VideoPreset.Ultra, VideoBuffer = 16 };
+        foreach (var edition in new[] { Entitlements.Free, Entitlements.ProPreview })
+        foreach (int cap in new[] { 0, 30, 45, 60, 120, 240 })
+        foreach (int size in new[] { -1, 0, 960, 1280, 1920 })
+        foreach (int bitrate in new[] { 0, 3, 10, 50 })
+        {
+            var o = edition.Video(new Options { Fps = cap, Size = size, Mbps = bitrate, Codec = "h265" });
+            var original = Plan.Pick(phone, o);
+            var retry = original.StartupFallback();
+            check(retry == new Plan(Math.Min(60, original.Fps), original.Size == 960 ? 960 : 1280,
+                Math.Min(10, original.Mbps), "h264", false, false) && retry.StartupFallback() == retry,
+                "decoder fallback respects active video caps");
+        }
+        var light = new Options { Size = 960, Fps = 30, Mbps = 3 };
+        var args = Plan.Pick(phone, light).StartupFallback().Arguments("test", light, null);
+        check(new[] { "--max-fps=30", "--max-size=960", "--video-bit-rate=3M", "--video-codec=h264",
+            "--hwdec=disabled", "--no-audio" }.All(args.Contains), "low-bandwidth retry reaches scrcpy");
+        check(Plan.Pick(phone with { Hz = 45 }, auto).Fps == 45 &&
+            Plan.Pick(phone with { Hz = 50 }, auto).Fps == 45 &&
+            Plan.Pick(phone with { Hz = 50 }, auto with { LimitDisplay = true, MonitorHz = 30 }).Fps == 30 &&
+            Plan.Pick(phone with { Hz = 50 }, auto with { Fps = 60 }).Fps == 60, "45 Hz Auto tier and explicit overrides");
         foreach (var (style, fps, size, mb) in new[] {
             (VideoPreset.Ultra, 120, 960, 12), (VideoPreset.FpsPerformance, 120, 1600, 24),
             (VideoPreset.FpsBalanced, 90, 1600, 20), (VideoPreset.FpsQuality, 120, 1920, 35) })
