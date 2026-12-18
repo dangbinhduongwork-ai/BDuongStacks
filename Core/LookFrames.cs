@@ -49,36 +49,31 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         // sub-pixel noise and avoid an unbounded list of mouse samples.
         if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive)
         {
-            double length2 = x * x + y * y;
+            // A turn may arrive as several small reports even after the main axis
+            // stops. Use the last point on a plateau as the start of the return.
+            if (Math.Abs(x) >= Math.Abs(peakX.X)) peakX = (x, y);
+            if (Math.Abs(y) >= Math.Abs(peakY.Y)) peakY = (x, y);
             double dot = x * dx + y * dy;
-            // A shallow turn can still advance along the other axis. Keep its vertex
-            // until there is enough return travel, even across many small reports.
-            if (dot > 0)
+            if (dot <= 0 || peakX.X * dx < 0 || peakY.Y * dy < 0)
             {
-                if (Math.Abs(x) > Math.Abs(peakX.X)) peakX = (x, y);
-                if (Math.Abs(y) > Math.Abs(peakY.Y)) peakY = (x, y);
-                x += dx * gain;
-                y += dy * gain;
-                if (peakX.X * dx >= 0 && peakY.Y * dy >= 0) return;
                 double unit = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
-                var vertex = Reversed(peakX.X, x, unit) ? peakX :
-                             Reversed(peakY.Y, y, unit) ? peakY : default;
-                if (vertex == default) return;
-                turns[turnCount++] = vertex;
-                x -= vertex.X;
-                y -= vertex.Y;
-                peakX = peakY = default;
-                return;
-            }
-            double dpi = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
-            double sample2 = (double)dx * dx + (double)dy * dy;
-            bool reversal = dot < 0 && dot * dot >= .5 * length2 * sample2;
-            bool corner = dot <= 0 && sample2 >= 4 * dpi * dpi;
-            if ((reversal || corner) && length2 >= 16 * dpi * dpi)
-            {
-                turns[turnCount++] = (x, y);
-                x = y = 0;
-                peakX = peakY = default;
+                var vertex = Reversed(peakX.X, x + dx * gain, unit) ? peakX :
+                             Reversed(peakY.Y, y + dy * gain, unit) ? peakY : default;
+                if (vertex == default && dot <= 0)
+                {
+                    double length2 = x * x + y * y;
+                    double sample2 = (double)dx * dx + (double)dy * dy;
+                    bool reversal = dot < 0 && dot * dot >= .5 * length2 * sample2;
+                    if ((reversal || sample2 >= 4 * unit * unit) && length2 >= 16 * unit * unit)
+                        vertex = (x, y);
+                }
+                if (vertex != default)
+                {
+                    turns[turnCount++] = vertex;
+                    x -= vertex.X;
+                    y -= vertex.Y;
+                    peakX = peakY = default;
+                }
             }
         }
         x += dx * gain;
