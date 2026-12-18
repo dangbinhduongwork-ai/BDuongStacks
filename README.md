@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.51.0 · Chọn chất lượng theo mạng Wi-Fi
+
+Trong **Hình và tiếng**, bật **Đo Wi-Fi trước khi chiếu và nhớ mức ổn định**. Để cấu hình, độ phân giải và bitrate ở Tự động, bật chế độ game FPS. Chọn trần tự động để thử 5 mức hoặc cố định 120 để chỉ đổi bitrate. Đánh giá lại thiết bị sẽ xóa các mức đã lưu. Trong **Theo dõi**, bật đo khi nghỉ nếu muốn giảm tải và thử phục hồi một mức.
+
 ## v0.50.1 · Giữ trần 120 FPS khi giảm tải Wi-Fi
 
 Trong **Theo dõi**, bật đo Wi-Fi nếu cần. Sau 3 giây nghỉ tay, F1 vẫn khóa được khi đo. Mở khóa và nghỉ để áp dụng thay đổi video. Khi đặt trần 120 FPS, chọn cấu hình Tự động và bitrate tự động, ứng dụng chỉ giảm bitrate nếu đường truyền và hình ảnh đều kém ổn định. Có thông báo nếu đang điều khiển mà thiếu báo cáo khung hình hơn 4 giây.

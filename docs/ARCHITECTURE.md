@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.51.0 · Chọn chất lượng theo mạng Wi-Fi
+
+WifiStart đo tối đa 8 giây. WifiGuide lấy mức thận trọng hơn của hai đợt ADB. Chỉ thử mức cao nhất khi đã có lịch sử ổn định, pin dưới 40 °C và đủ độ phân giải. Lưu tối đa 4 mức qua khóa băm hồ sơ mạng Windows và điện thoại sau ít nhất 90 mẫu ổn định. Bỏ qua dữ liệu quá 14 ngày hoặc nhiều mạng. Không lưu tên mạng. Cảnh báo gửi chậm cần 3 cửa sổ có số đo mới kèm mất khung. Phục hồi tối đa một bước mỗi phiên sau hai đợt tốt, khi đủ mẫu, rảnh tay và đã mở khóa.
+
 ## v0.50.1 · Giữ trần 120 FPS khi giảm tải Wi-Fi
 
 Overlay.WifiIdle tách khỏi Busy. Cho phép một ngón Look đứng yên, cấm đo khi đang giữ phím, gõ, chỉnh, có cử chỉ hoặc đang lia. Giữ nguyên hàng rào mở lại video. Với trần 120 cố định chỉ thay bitrate tự động đến sàn 14 Mbps. UpgradeReplay kiểm tra trùng và in mã băm tên tương đối nếu lệch.
