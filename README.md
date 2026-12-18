@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.47.0 · Giảm tải Wi-Fi khi rảnh tay
+
+Trong **Theo dõi**, bật **Đo Wi-Fi và giảm tải khi rảnh tay** để xem khứ hồi ADB và dao động p95 − p50. Mặc định tắt. Khi mạng và hình ảnh cùng bất ổn, chế độ Tự động có thể mở lại video lúc nghỉ, giảm bitrate trước khi hạ độ phân giải hoặc trần FPS. Chỉ số ADB đo đường truyền hai chiều, chưa bao gồm cảm ứng và hiển thị.
+
 ## v0.46.1 · Nối lại Wi-Fi
 
 Trong **Kết nối → Wi-Fi ADB**, bấm **Nối lại** để tìm máy Wi-Fi gần nhất kể cả khi đổi cổng. Cần cùng mạng và dịch vụ mDNS. Nếu đã có hồ sơ USB khớp, chọn **Dùng chung hồ sơ USB** để dùng chung cả bộ phím và thiết lập. Có thể quay lại hồ sơ riêng.

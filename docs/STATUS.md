@@ -1,3 +1,7 @@
+# v0.47.0 · Giảm tải Wi-Fi khi rảnh tay
+
+WifiPacing tách khỏi số đo USB. Đòi hỏi hai đợt 31 mẫu cách 30–55 giây, p95 ≥ 35 ms hoặc p95 − p50 ≥ 12 ms, và năm mẫu video liên tiếp bỏ ≥ 5% khi có chuyển động, tải PC chưa cao. Chỉ áp dụng khi có lớp điều khiển, không ghi hình, không cấu hình tay hay hồ sơ đo. Hủy phép đo khi bận. Giữ cơ chế bảo vệ nhiệt và chờ ít nhất 3 giây sau thao tác. Mỗi lần mở lại cần thu mẫu mới. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.46.1 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
+
 # v0.46.1 · Nối lại Wi-Fi
 
 Nhớ mã băm định danh TLS. Khi đổi địa chỉ chỉ nối lại dịch vụ duy nhất khớp và kiểm chứng lại qua ADB. Dùng địa chỉ cũ khi mDNS không trả kết quả, không quét mạng. Giữ riêng hồ sơ Wi-Fi nếu chưa chọn dùng chung. Chặn nhấn chuột kích hoạt cửa sổ chiếu ngoài trình sửa để tránh chạm ngoài ý muốn. Chưa xác định nguyên nhân duy nhất của cặp chạm thừa v0.46.0. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.46.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
