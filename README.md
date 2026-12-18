@@ -11,6 +11,8 @@
 - Vào Hình và tiếng → Tối ưu FPS + hai nút chuột. Mặc định giữ chuột phải để bắn, trái để ngắm, rê để lia và dùng WASD. Nếu đã đảo vai trò thì giữ lựa chọn đó. Kiểm tra vị trí trong Bộ phím trước khi chơi.
 - Giảm chuyển động kính, ẩn công cụ và nhãn khi vào phiên. F3 để hiện. Hoàn tác FPS khôi phục bộ phím và tùy chọn đã đổi, giữ bản FPS riêng và liên kết game cũ.
 
+Nếu F3 đã được gán trong game, dùng Ctrl + Shift + H để hiện lại thanh công cụ. Ctrl + Shift + A mở bộ phím. Ctrl + Shift + G hướng dẫn tập chạy và bắn. Kiểm tra điểm bắn và ngắm trên HUD thực tế. Với bộ có nhiều hành động phức tạp dùng chung nút chuột, hãy tách các điểm giữ trước khi tối ưu.
+
 ## v0.35.1 · Đối chiếu phiên chơi và độ trễ
 
 - Lịch sử hiển thị trạng thái chuyển động kính, mốc 15 và 30 phút, p50 và p95 chạm đến đổi màu khi đủ 30 mẫu. Có nút sao chép so sánh.

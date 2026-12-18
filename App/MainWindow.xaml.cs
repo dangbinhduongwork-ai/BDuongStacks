@@ -308,7 +308,7 @@ public partial class MainWindow : Window
             finally { loading = false; }
             Save(); Summary();
             string roles = prefs.Active.FireButton == "Mouse2" ? "Phải bắn, trái ngắm" : "Trái bắn, phải ngắm";
-            ShooterHint.Text = $"{selected} · {roles}. Kéo hai điểm vào đúng vị trí trong game. F3 hiện công cụ. Ctrl + Shift + G tập, Ctrl + Shift + P xem điểm chạm. Liên kết game giữ nguyên.";
+            ShooterHint.Text = $"{selected} · {roles}. Kéo hai điểm vào đúng vị trí trong game. F3 hoặc Ctrl + Shift + H hiện công cụ. Ctrl + Shift + G tập, Ctrl + Shift + P xem điểm chạm. Liên kết game giữ nguyên.";
             if (original.Nodes.Any(b => b is { Key: "Mouse2", Disabled: false } && prefs.Active.Nodes.Contains(b with { Disabled = true })))
                 ShooterHint.Text += " Điểm chuột phải cũ của CFG được giữ ở trạng thái tắt trên bản FPS.";
         }

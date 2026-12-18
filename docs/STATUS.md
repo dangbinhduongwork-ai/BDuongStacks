@@ -5,6 +5,12 @@
 
 Chạy dotnet build, Tests, scripts/smoke.ps1 và scripts/package.ps1 với kiểm thử tích hợp, hoàn tác và cập nhật. Tiếp theo cần đối chiếu 15–30 phút trên Android thật, ghi rõ model, codec, kích thước ảnh và điều kiện đo.
 
+Kết quả trước đóng gói v0.36.0 trên Windows x64
+
+- dotnet build BDuongStacks.slnx -c Release --warnaserror và dotnet run --project Tests -c Release --no-build đạt 1.242 kiểm tra. scripts/smoke.ps1 đã chạy thành công, gồm bật và hoàn tác cấu hình FPS.
+- dotnet run --project Tests -c Release --no-build -- --cfg <đường-dẫn-cục-bộ> xác minh bản sao gialap.cfg có 35 mục, 25 nút hoạt động. Giữ WASD, bắn, ngắm và lia 120 lượt, sau đó nhả và khôi phục thành công. Bốn script giữ nguyên ở trạng thái không thực thi. Xuất CFG cơ bản bỏ qua 7 mục. Không đưa tệp riêng vào Git.
+- Bộ kiểm thử tích hợp đọc nhật ký đồng thời với tiến trình ghi để tránh xung đột chia sẻ tệp. Chạy lại toàn bộ trước khi đẩy. ADB chưa có thiết bị, chưa đo FPS hoặc độ trễ game.
+
 ## Lịch sử v0.35.1
 
 - Lịch sử hiển thị trạng thái chuyển động kính, mốc 15 và 30 phút, p50 và p95 chạm đến đổi màu khi đủ 30 mẫu. Có nút sao chép so sánh.
