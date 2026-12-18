@@ -12,7 +12,7 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
     StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null);
 
-internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
+internal sealed class Session(Device device, Phone phone, Preferences prefs, Entitlements access, Action save, Action<string> note, Action<Live> report, Func<bool>? measureUsb = null)
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly CancellationTokenSource lifetime = new();
@@ -80,7 +80,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     {
         int current = ++generation;
         var display = MonitorRate.Current(Application.Current.MainWindow);
-        choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
+        var settings = access.Video(prefs.Options with { MonitorHz = display });
+        if (settings.UseOverlay)
+        {
+            if (!access.Pro) access.RequireSpace(0, prefs.Maps.Count);
+            access.RequireLayout(prefs.Active);
+        }
+        choice = access.Pro ? await GameTuning.Resolve(device, phone, settings, token)
+            : new GameTuning.Choice(settings, null, false, "");
         var o = choice.Settings;
         restore = choice.Restore;
         Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);
@@ -357,7 +364,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                             journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {
-                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);
+                            overlay = new(hwnd, phone, prefs, access, link, o.Stretch, save, plan.Fps, player);
                             overlay.SmartRate = journal != null && o.SmartFps && o.FpsGame;
                             if (journal != null)
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },

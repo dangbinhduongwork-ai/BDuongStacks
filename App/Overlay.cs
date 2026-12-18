@@ -131,8 +131,9 @@ internal partial class Overlay : Window
     string message = "", metrics = "";
     public event Action? RequestStop;
 
-    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps, PlayerWindow? player = null)
+    public Overlay(nint target, Phone device, Preferences prefs, Entitlements access, TouchLink channel, bool fill, Action save, int fps, PlayerWindow? player = null)
     {
+        surface.Access = access;
         videoRate = fps;
         frames = new(prefs.Active.Fps.ResolveHz(fps));
         surface.MotionRate = Math.Clamp(fps, 60, 120);

@@ -87,14 +87,18 @@ internal partial class Overlay
 
     internal void NextProfile()
     {
-        var all = profiles.Maps.Keys.ToList();
+        var all = AvailableSchemes().ToList();
         if (all.Count < 2) { Notify("Chỉ có một bộ phím. Thêm bộ mới ở trang Bộ phím."); return; }
         SelectScheme(all[(all.IndexOf(ActiveName) + 1) % all.Count]);
     }
 
+    IEnumerable<string> AvailableSchemes() => profiles.Maps
+        .Where(p => surface.Access.Restriction(p.Value) == null).Select(p => p.Key);
+
     void SelectScheme(string key)
     {
         if (ActiveName == key || !profiles.Maps.ContainsKey(key)) return;
+        if (surface.Access.Restriction(profiles.Maps[key]) is { } reason) { Notify(reason); return; }
         if (draftName != null)
         {
             EditScheme(key);
@@ -128,7 +132,7 @@ internal partial class Overlay
         DockPanel.SetDock(close, Dock.Right); bar.Children.Add(close); bar.Children.Add(head);
         WindowChrome.SetIsHitTestVisibleInChrome(close, true);
         DockPanel.SetDock(bar, Dock.Top); root.Children.Add(bar);
-        schemes = new ComboBox { ItemsSource = profiles.Maps.Keys.ToArray(), SelectedItem = profiles.Selected, Margin = new(12, 2, 12, 8) };
+        schemes = new ComboBox { ItemsSource = AvailableSchemes().ToArray(), SelectedItem = profiles.Selected, Margin = new(12, 2, 12, 8) };
         schemes.SelectionChanged += (_, _) => { if (schemes?.SelectedItem is string key) SelectScheme(key); };
         DockPanel.SetDock(schemes, Dock.Top); root.Children.Add(schemes);
         currentPackage = null; pendingLinks = new(profiles.AppMaps);
@@ -184,7 +188,14 @@ internal partial class Overlay
         if (panel == null || closingPanel) return;
         if (apply)
         {
-            try { foreach (var draft in drafts.Values) draft.CheckBindings(); }
+            try
+            {
+                foreach (var draft in drafts.Values)
+                {
+                    draft.CheckBindings();
+                    surface.Access.RequireLayout(draft);
+                }
+            }
             catch (System.IO.InvalidDataException e) { Notify(e.Message); return; }
         }
         closingPanel = true;

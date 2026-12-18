@@ -100,7 +100,8 @@ internal sealed partial class Surface : Canvas
         try
         {
             Map.JoinAllTouches(selected);
-            Change(); SelectionChanged?.Invoke(); AssignmentNote(n.Key); FocusBoard();
+            if (!TryChange()) return;
+            SelectionChanged?.Invoke(); AssignmentNote(n.Key); FocusBoard();
         }
         catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); }
     }
@@ -113,7 +114,7 @@ internal sealed partial class Surface : Canvas
             selection.Clear();
             selected = Map.AddTouch(selected, x, y);
             pending = null;
-            Change();
+            if (!TryChange()) return;
             SelectionChanged?.Invoke();
             AssignmentNote(Selected!.Key);
         }
@@ -159,6 +160,7 @@ internal sealed partial class Surface : Canvas
                 Release();
         };
     }
+    internal Entitlements Access { get; set; } = ProductBuild.Access;
     internal void Load(Layout map, bool editing)
     {
         if (Editing) histories.AddOrUpdate(Map, new(checkpoint, baseline, [.. undo], [.. redo]));
@@ -182,16 +184,26 @@ internal sealed partial class Surface : Canvas
     }
     internal bool SavePoint()
     {
-        try { Map.CheckBindings(); }
+        try { Map.CheckBindings(); Access.RequireLayout(Map); }
         catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return false; }
         Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); return true;
     }
     internal void Revert() { Release(); Map.CopyFrom(Layout.Read(baseline)); Edit(true); Change(); }
     internal void ShowInspector() { if (Selected != null) Inspect?.Invoke(); }
-    internal void Change()
+    internal void Change() => TryChange();
+    bool TryChange()
     {
         addingTouch = listening = false;
         Map.UngroupSingletons();
+        if (!Access.Pro && Access.Restriction(Map) is { } reason)
+        {
+            // Reject the whole gesture, including group membership and disabled peers.
+            Map.CopyFrom(Layout.Read(checkpoint));
+            dragging = false;
+            Edit(true);
+            Note?.Invoke(reason);
+            return false;
+        }
         var value = Map.Export();
         if (value != checkpoint)
         {
@@ -199,6 +211,7 @@ internal sealed partial class Surface : Canvas
             redo.Clear(); checkpoint = value; Changed?.Invoke();
         }
         Redraw();
+        return true;
     }
     internal void History(bool forward)
     {
@@ -256,7 +269,8 @@ internal sealed partial class Surface : Canvas
             try { selected = Map.PlaceFire(x, y); }
             catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return; }
             selection.Clear(); pending = null; padIndex = -1; picking = false;
-            Change(); SelectionChanged?.Invoke(); FocusBoard();
+            if (!TryChange()) return;
+            SelectionChanged?.Invoke(); FocusBoard();
             Note?.Invoke("Giữ chuột phải để bắn và rê để lia. Kéo nhãn RMB đến nút bắn trong game. Ctrl+Z để hoàn tác.");
             return;
         }
@@ -284,7 +298,8 @@ internal sealed partial class Surface : Canvas
             try { selected = Map.PlaceTouch(key, x, y); }
             catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return; }
             pending = null; padIndex = -1; picking = false;
-            Change(); SelectionChanged?.Invoke(); FocusBoard(); AssignmentNote(key);
+            if (!TryChange()) return;
+            SelectionChanged?.Invoke(); FocusBoard(); AssignmentNote(key);
             return;
         }
         if (Map.Uses(key) || (key == "WASD" && Map.Pad.Any(Map.Uses))) { Note?.Invoke("Chọn phím riêng cho công cụ này."); return; }
@@ -563,7 +578,8 @@ internal sealed partial class Surface : Canvas
             }
             else if (CanAssign) Map.Resolve(selected, "assign", key);
             else return;
-            Change(); SelectionChanged?.Invoke(); AssignmentNote(key);
+            if (!TryChange()) return;
+            SelectionChanged?.Invoke(); AssignmentNote(key);
         }
         catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); }
     }
