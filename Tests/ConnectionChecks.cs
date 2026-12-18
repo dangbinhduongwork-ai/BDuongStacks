@@ -27,6 +27,8 @@ static class ConnectionChecks
         pacing.Record(slow, 4);
         for (int i = 5; i <= 34; i++)
             check(!pacing.Observe(new(100, 10), 120, null, i), "one Wi-Fi spike cannot reduce the plan");
+        check(pacing.Confirming(34, null) && !pacing.Confirming(45, null) && !pacing.Confirming(34, new(90, 30, 1)),
+            "allow second probe without hiding sustained host pressure");
         pacing.Record(slow, 36);
         check(pacing.Persistent(36) && !pacing.Observe(new(120, 0), 120, null, 36), "high jitter without drops");
         for (int i = 37; i <= 41; i++)

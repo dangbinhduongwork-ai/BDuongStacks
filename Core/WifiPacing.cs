@@ -9,6 +9,11 @@ public sealed class WifiPacing
     public Latency? Last { get; private set; }
     public double? Age(double now) => Last == null ? null : Math.Max(0, now - measured);
     public bool Persistent(double now) => stressed >= 2 && Age(now) <= 45;
+    // Allow the second 31-sample probe to finish before the generic 30 s
+    // video guard lowers resolution. One spike cannot suppress it indefinitely.
+    public bool Confirming(double now, PcLoad? load) =>
+        stressed == 1 && loss >= 5 && Age(now) is >= 0 and <= 40 &&
+        load is not ({ Cpu: >= 80 } or { Gpu: >= 90 });
     public void Reset()
     {
         Last = null;

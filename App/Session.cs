@@ -306,6 +306,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     return;
                 }
                 warned = false;
+                if (reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
+                    wifiPacing.Confirming(watch.Elapsed.TotalSeconds, pc.Latest) && WifiPacing.Reduce(plan, o) != null)
+                    return;
                 if (wifiLoss && !policy.ThermalLimit && WifiPacing.Reduce(plan, o) is { } lighter)
                 {
                     next = lighter;
@@ -439,7 +442,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();
-                bool wifiIdle = checkWifi && visible && overlay?.Busy != true && overlay?.EditorVisible != true && pulse == null;
+                bool wifiIdle = checkWifi && visible && overlay is { Busy: false, EditorVisible: false } && pulse == null;
                 if (!wifiIdle) wifiStop?.Cancel();
                 if (!checkWifi) wifiPacing.Reset();
                 if (!checkUsb) latestUsb = null;
