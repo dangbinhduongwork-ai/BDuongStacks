@@ -43,10 +43,10 @@ public partial record Layout
         CheckTrigger(key);
         if (x is not (>= 0 and <= 1) || y is not (>= 0 and <= 1))
             throw new InvalidDataException("Đặt nút bắn trong khung hình.");
-        int index = Nodes.FindIndex(n => n is { Key: key, Layer: 0, Disabled: false, Fire: true });
+        int index = Nodes.FindIndex(n => n.Key == key && n is { Layer: 0, Disabled: false, Fire: true });
         if (index < 0)
         {
-            index = Nodes.FindIndex(n => n is { Key: key, Layer: 0, Disabled: false });
+            index = Nodes.FindIndex(n => n.Key == key && n is { Layer: 0, Disabled: false });
             if (index >= 0 && Nodes[index] is not { Tool: "Tap", Pulse: false, Together: false, When: TapMode.Press, ContactMs: 0 })
                 throw new InvalidDataException("Chuột phải đã có nhóm hoặc cử chỉ riêng. Chọn một điểm giữ để bật Nút bắn hoặc gán lại cử chỉ trước.");
         }
