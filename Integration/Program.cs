@@ -93,9 +93,56 @@ internal static class Program
         throw new Exception("Synthetic player could not obtain input focus");
     }
 
+    static async Task VerifyWirelessProbe(Phone phone)
+    {
+        if (!File.Exists(Android.Tool("fixture-only"))) throw new Exception("Missing isolated fixture");
+        const string serial = "adb-lab._adb-tls-connect._tcp";
+        var modeFile = Android.Tool("test-link");
+        File.WriteAllText(modeFile, "wifi-paired");
+        var target = new Device(serial, "Synthetic", "device");
+        var prefs = new Preferences { Options = new() { Audio = false, UseHistory = false } };
+        bool enabled = false;
+        Live? last = null;
+        var ready = new TaskCompletionSource();
+        var result = new TaskCompletionSource();
+        int EchoCount() => File.ReadLines(Android.Tool("bridge.log")).Count(line => line == "-s " + serial + " shell -T cat");
+        var session = new Session(target, phone, prefs, () => { }, Console.WriteLine, value =>
+        {
+            last = value;
+            if (value.Stats != null) ready.TrySetResult();
+            if (value.Wifi != null) result.TrySetResult();
+        }, () => true, () => enabled);
+        var task = session.Run();
+        try
+        {
+            await ready.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await Task.Delay(3600);
+            if (EchoCount() != 0 || last?.Usb != null || last?.Wifi != null) throw new Exception("Unexpected idle Wi-Fi echo");
+            enabled = true;
+            await result.Task.WaitAsync(TimeSpan.FromSeconds(12));
+            if (last is not { Wifi.ValidProbe: true, Usb: null, Transport: "wifi", WifiAge: >= 0 and < 5 } || EchoCount() != 1)
+                throw new Exception("Expected one scoped Wi-Fi probe and no USB measurement");
+            enabled = false;
+            await Task.Delay(2300);
+            if (last.Wifi != null || EchoCount() != 1) throw new Exception("Wi-Fi echo remained after disabling");
+            Console.WriteLine("PASS · opt-in Wi-Fi echo on synthetic scrcpy, separate USB, cancellation and stale result reset");
+        }
+        finally
+        {
+            try { session.Stop(); await task.WaitAsync(TimeSpan.FromSeconds(9)); }
+            finally { File.Delete(modeFile); }
+        }
+    }
+
     static async Task Run()
     {
         if (!File.Exists(Android.Tool("fixture-only"))) throw new Exception("Use scripts/integration.ps1");
+        if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--wifi-only"]))
+        {
+            await ConnectionTests.Run();
+            await VerifyWirelessProbe(await Android.Probe("fixture-device", default));
+            return;
+        }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
             await ConnectionTests.Run();
         var device = Device.Parse(await Android.Adb(default, "devices", "-l")).Single();
@@ -793,6 +840,7 @@ internal static class Program
         }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
         {
+            await VerifyWirelessProbe(phone);
             var available = await Diagnostics.Encoders(device, default);
             if (!available.SequenceEqual(["h264", "h265"]) || await GameTuning.Focus(device, default) != "demo.example")
                 throw new Exception("Encoder discovery or foreground detection failed");

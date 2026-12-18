@@ -98,7 +98,7 @@ if (command == "-s fixture-device shell dumpsys gfxinfo demo.example framestats"
         Console.WriteLine("0,2000,8002000,\n0,3000,9003000,");
     else File.WriteAllText(file("hwui-read"), "");
 }
-if (command == "-s fixture-device shell -T cat")
+if (command is "-s fixture-device shell -T cat" or "-s adb-lab._adb-tls-connect._tcp shell -T cat")
 {
     await Console.OpenStandardInput().CopyToAsync(Console.OpenStandardOutput());
     return 0;
