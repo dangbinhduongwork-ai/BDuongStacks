@@ -4,6 +4,25 @@ static class TrackingChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        var a = MousePreset.From(new Layout()) with { Right = .8, FireScale = .7, ScopedFireScale = .9 };
+        var b = a with { X = 1.25, Y = 1.5, Right = .6, Aim = a.Aim with { MouseDpi = 1200 } };
+        foreach (var state in Enum.GetValues<AimState>())
+        foreach (bool y in new[] { false, true })
+        {
+            var fit = CombatCalibration.Fit(a, b, state, y, 10.1, 9.9, 10, 12)!;
+            double Speed(MousePreset p) => CombatCalibration.Gain(p, state, y) * (y ? p.Y : p.X) / p.Aim.MouseDpi;
+            check(Math.Abs(Speed(fit) / Speed(a) - 10d / 12) < 1e-8 &&
+                CombatCalibration.Gain(fit, state, !y) == CombatCalibration.Gain(b, state, !y), "calibrate one combat axis " + state);
+            check(CombatCalibration.Fit(a, fit, state, y, 10, 9.9, 10.1, 12) == fit, "repeat calculation is idempotent");
+            var copy = new Layout();
+            fit.Apply(copy);
+            var saved = Layout.Read(copy.Export());
+            check(MousePreset.From(saved) == fit && saved.PreviousMouse != null, "combat gains and undo survive save");
+        }
+        foreach (double bad in new[] { .01, 8.9, 11.1, double.NaN, double.PositiveInfinity })
+            check(CombatCalibration.Fit(a, b, AimState.Ads, false, 10, bad, 10, 11) == null, "reject unreliable measurements");
+        check(CombatCalibration.Fit(a, b with { MatchAspect = !a.MatchAspect }, AimState.Fire, false, 9, 9, 9, 10) == null &&
+            CombatCalibration.Fit(a, b, AimState.Ads, true, 10, 10, 10, .1) == null, "reject aspect changes and out-of-range scale");
         var line = Enumerable.Range(1, 13).Select(i => new Contact(9, 2, i / 32d, .3)).ToArray();
         var old = line.ToArray();
         check(MovePressure.Reduce(old, 8, 17, 1920, 1080, true) == 3 &&
