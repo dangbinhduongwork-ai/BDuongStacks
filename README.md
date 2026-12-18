@@ -10,6 +10,13 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.45.1 · Ưu tiên độ ổn định
+
+- Competitive và Adaptive giữ đoạn đổi hướng nhỏ sau khi một trục chuột dừng. Khi đổi hướng WASD, nhả phím cũ sẽ không gửi lại vị trí cần đã giữ.
+- Nếu thiếu điểm chạm cho nút ngắm hoặc nhóm điểm, phần mềm giữ nguyên độ nhạy. Nhả nút rồi nhấn lại khi đã có chỗ.
+- Auto FPS bỏ qua chuỗi báo cáo hiệu năng đến dồn, hỗ trợ mức 45 FPS cho điện thoại 45–58 Hz. Lần thử lại bằng H.264 giữ các giới hạn thấp đã chọn.
+- Tạm gác thương mại hóa. Bản thử nội bộ giữ nguyên hai cấu hình Free và Pro của v0.45.0. Xem [kết quả kiểm thử](docs/STATUS.md).
+
 ## v0.45.0 · Free và Pro Preview
 
 - Bấm nhãn phiên bản bên cạnh tên trang để xem hai gói. Free dùng tối đa 60 FPS và cạnh dài 1280 px. Pro có Auto ưu tiên 120 FPS, FPS Competitive, hiệu chuẩn X/Y, CFG và bài đo nâng cao. Cả hai vẫn giữ bốn thao tác đi, bắn, ngắm và lia.

@@ -1,5 +1,13 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.45.1 · Đầu vào và phục hồi video
+
+- Trong `TouchEngine`, `pressed` nhớ cả lần nhấn bị từ chối cho tới khi nhả để chống lặp. `latched` chỉ giữ ánh xạ được chấp nhận. Với nút giữ và nhóm chạm, kiểm tra đủ chỗ trước khi cho phép khóa chuột. `adsButtons` theo dõi riêng hai nút, kể cả khi thay lớp. Chỉ đổi đích nội suy khi nút ngắm đầu tiên được nhận hoặc nút cuối được nhả. Vẫn hỗ trợ chuột phải chỉ chỉnh độ nhạy. Khi mất tiêu điểm, xóa cả trạng thái này.
+- `LookFrames` ghi nhận cả đoạn dừng của một trục. Nếu trục kia còn tiến, lấy điểm cuối của đoạn ngang hoặc dọc làm đỉnh trước khi đổi hướng. Áp dụng cùng ngưỡng theo DPI và vẫn giữ tối đa ba đỉnh mỗi nhịp. Với WASD tức thời, bỏ MOVE trùng tọa độ sau khi giới hạn vào khung. Không bỏ DOWN hay UP.
+- `MonitorPolicy` coi báo cáo scrcpy cách nhau dưới 500 ms là một đợt đến dồn. Mẫu mới nhất mở lại chuỗi đánh giá hiệu năng. Giữ riêng bảo vệ nhiệt, thời gian chờ sau giao tranh và điều kiện phục hồi. `Plan.StartupFallback()` giới hạn lần thử lại ở mức thấp hơn giữa cấu hình đang dùng và 60 FPS, cạnh dài 1280 px, 10 Mbps. Dùng H.264, giải mã phần mềm và tắt âm thanh trong lần thử này.
+
+## Các phiên bản trước
+
 Ở v0.45.0, App/ProductBuild.cs cố định Free hoặc Pro Preview lúc build. Core/Entitlements.cs áp giới hạn trên bản sao Options khi tạo phiên và khi đo. Plan.Pick giữ trần đó khi Auto phục hồi. Session chọn quyền một lần khi khởi tạo rồi truyền sang Overlay và Surface. Không có kiểm tra mạng khi rê chuột. Trình chỉnh ngoại tuyến và trực tiếp dùng chung TryChange để phục hồi thao tác vượt giới hạn trước khi lưu lịch sử. Nhập nhiều bộ phải kiểm tra toàn bộ trước khi thêm.
 
 Ở v0.44.0, LookFrames giữ đỉnh X/Y trong một nhịp ở Competitive và Adaptive, tách đoạn khi đã đi ít nhất 4 đơn vị tham chiếu và lùi ít nhất 2. Tối đa ba điểm đổi hướng, bỏ dữ liệu khi Flush hoặc Clear. Không thay đổi nhịp gửi và số ngón.

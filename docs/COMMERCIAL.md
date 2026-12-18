@@ -1,6 +1,8 @@
 # BDuongStacks · chuẩn bị thương mại
 
-## v0.45.0 · Free và Pro Preview
+**Từ v0.45.1, tạm dừng lộ trình thương mại hóa.** Ưu tiên sửa lỗi điều khiển và ổn định trình chiếu. Duy trì hai cấu hình thử hiện có để kiểm tra hồi quy. Chưa có lịch triển khai tài khoản, key hoặc máy chủ.
+
+## Từ v0.45.0 · Free và Pro Preview
 
 Hai bản Windows x64 để đánh giá nội bộ. Không cần tài khoản, không bán key, không dùng máy chủ cấp phép. Mã nguồn cho phép biên dịch cả hai. Chọn phiên bản lúc build chỉ phục vụ thử nghiệm, không chứng minh quyền trả phí. Không quảng cáo đã có chống sao chép, kích hoạt, gia hạn hay đồng bộ.
 
@@ -21,7 +23,7 @@ Hai điểm mỗi phím vẫn cho phép đi, giữ chuột phải bắn, chuột
 1. Chạy `pwsh -File scripts/setup.ps1` rồi `pwsh -File scripts/check.ps1` từ thư mục gốc. Build mặc định là Free. Bản Pro dùng `-p:ProPreview=true` và đường dẫn build khác. Hai bản đều chạy smoke và kiểm tra đúng tên phiên bản.
 2. Chạy `pwsh -File scripts/preview.ps1` để dựng hai bản tự chứa .NET x64. Lấy thư mục từ `artifacts/current-preview.txt` khi lệnh thành công. Mở `Free/BDuongStacks.exe` hoặc `Pro/BDuongStacks.exe`. Bấm nhãn phiên bản cạnh tiêu đề trang để so sánh. Bộ dựng không ký, không phát hành và không cài đặt.
 3. Dùng [bài đo thiết bị](DEVICE-TEST.md) trên điện thoại được cấp quyền. Không dùng kết quả harness làm số hiệu năng thương mại.
-4. Mốc tiếp theo dự kiến là tài khoản ở v0.46 và cấp phép ở v0.47. Khi có backend, giải quyết quyền trước phiên, không khóa giữa lúc giữ phím, bảo toàn JSON khi hết hạn và xác minh độc lập phía máy chủ cho dịch vụ trả phí. Chưa quyết định giá, hạn dùng thử hay nhà cung cấp thanh toán.
+4. Nếu sau này tiếp tục phần cấp phép, giải quyết quyền trước phiên, không khóa giữa lúc giữ phím, bảo toàn JSON khi hết hạn và xác minh độc lập phía máy chủ cho dịch vụ trả phí. Chưa quyết định giá, hạn dùng thử hay nhà cung cấp thanh toán.
 
 ## v0.43.0 · tách kênh và kiểm kê
 
