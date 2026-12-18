@@ -1,4 +1,11 @@
-# Bàn giao v0.35.1 · 18/12/2026
+# Bàn giao v0.36.0 · 18/12/2026
+
+- Vào Hình và tiếng → Tối ưu FPS + hai nút chuột. Mặc định giữ chuột phải để bắn, trái để ngắm, rê để lia và dùng WASD. Nếu đã đảo vai trò thì giữ lựa chọn đó. Kiểm tra vị trí trong Bộ phím trước khi chơi.
+- Giảm chuyển động kính, ẩn công cụ và nhãn khi vào phiên. F3 để hiện. Hoàn tác FPS khôi phục bộ phím và tùy chọn đã đổi, giữ bản FPS riêng và liên kết game cũ.
+
+Chạy dotnet build, Tests, scripts/smoke.ps1 và scripts/package.ps1 với kiểm thử tích hợp, hoàn tác và cập nhật. Tiếp theo cần đối chiếu 15–30 phút trên Android thật, ghi rõ model, codec, kích thước ảnh và điều kiện đo.
+
+## Lịch sử v0.35.1
 
 - Lịch sử hiển thị trạng thái chuyển động kính, mốc 15 và 30 phút, p50 và p95 chạm đến đổi màu khi đủ 30 mẫu. Có nút sao chép so sánh.
 - Đối chiếu Raw → ghi ở các nhịp gửi chuột, kèm p95 khi chạy, bắn và lia.

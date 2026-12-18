@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.36.0 · Tối ưu FPS và hai nút chuột trong một bước
+
+- Vào Hình và tiếng → Tối ưu FPS + hai nút chuột. Mặc định giữ chuột phải để bắn, trái để ngắm, rê để lia và dùng WASD. Nếu đã đảo vai trò thì giữ lựa chọn đó. Kiểm tra vị trí trong Bộ phím trước khi chơi.
+- Giảm chuyển động kính, ẩn công cụ và nhãn khi vào phiên. F3 để hiện. Hoàn tác FPS khôi phục bộ phím và tùy chọn đã đổi, giữ bản FPS riêng và liên kết game cũ.
+
 ## v0.35.1 · Đối chiếu phiên chơi và độ trễ
 
 - Lịch sử hiển thị trạng thái chuyển động kính, mốc 15 và 30 phút, p50 và p95 chạm đến đổi màu khi đủ 30 mẫu. Có nút sao chép so sánh.

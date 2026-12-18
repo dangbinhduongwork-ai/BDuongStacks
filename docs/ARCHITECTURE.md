@@ -360,3 +360,7 @@ MonitorPolicy bỏ chuỗi hồi phục khi CPU từ 80% hoặc GPU từ 90%. Pl
 ## v0.35.1 · Đối chiếu phiên chơi và độ trễ
 
 PlayJournal đánh dấu trạng thái hiệu ứng khi đồng nhất. So sánh phản hồi yêu cầu cùng luồng video. Phản hồi theo điểm ảnh bắt đầu từ lúc tạo chạm, không đo thời gian cơ học của chuột.
+
+## v0.36.0 · Tối ưu FPS và hai nút chuột trong một bước
+
+ShooterProfile.Apply làm việc trên bản sao, giữ vai trò đã gán và dùng PairMouse trước khi ghi. BeforeShooter lưu mốc đầu tiên theo thiết bị. Restore chỉ khôi phục trường cấu hình liên quan. Smart FPS và MousePolicy tiếp tục sử dụng lịch sử phù hợp.
