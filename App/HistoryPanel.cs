@@ -16,7 +16,7 @@ public partial class MainWindow
         ClearPlays.Visibility = HistoryRows.Visibility;
         ClearPlays.Content = "Xóa lịch sử game";
         HistoryStatus.Text = items.Length == 0
-            ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Chơi 10–15 phút cùng cảnh để đối chiếu đầu và cuối lượt. Mỗi game giữ tối đa 24 lượt." : "Đã tắt lưu và tối ưu theo lịch sử."
+            ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Chơi 15–30 phút cùng cảnh để đối chiếu đầu và cuối lượt. Mỗi game giữ tối đa 24 lượt." : "Đã tắt lưu và tối ưu theo lịch sử."
             : $"{package} · {items.Length}/24 lượt" + (!prefs.Options.UseHistory ? " · Đã tắt tự học." : "");
         plays = items;
         if (items.Length == 0) return;
@@ -36,6 +36,19 @@ public partial class MainWindow
         HistoryDetail.Text = "A · " + Describe(a) + (b == null ? "" : "\nB · " + Describe(b));
         HistoryDelta.Text = (b == null ? "Chơi thêm một phiên để so sánh." : PlayPolicy.Compare(a, b)) +
             "\n" + MousePolicy.Coverage(a, plays, DateTimeOffset.UtcNow);
+    }
+
+    void CopyComparison(object sender, RoutedEventArgs e)
+    {
+        if ((uint)PreviousA.SelectedIndex >= plays.Length) return;
+        try
+        {
+            Clipboard.SetText(string.Join("\n", "BDuongStacks · USB", PreviousA.SelectedItem, PreviousB.SelectedItem,
+                HistoryDetail.Text, HistoryDelta.Text,
+                "Chạm → đổi màu đo từ lúc tạo chạm đến khi điểm ảnh thay đổi trên PC. Raw → ghi chỉ đo đường gửi."));
+            Note("Đã sao chép kết quả so sánh.");
+        }
+        catch (System.Runtime.InteropServices.ExternalException) { Note("Clipboard đang bận. Thử lại sau."); }
     }
 
     void ClearHistory(object sender, RoutedEventArgs e)

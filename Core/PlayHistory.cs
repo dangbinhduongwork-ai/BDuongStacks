@@ -28,6 +28,7 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
 {
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
+    public bool? GlassMotion { get; init; }
     public InputHealth? Mouse { get; init; }
     [JsonIgnore]
     public bool Useful => SessionId != Guid.Empty && Device != null && Video != null && Stats != null &&
@@ -42,9 +43,11 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
     public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
-    public string Summary() => $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
+    public string Summary() => (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
+        (Endurance != null && Seconds >= 900 ? (Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") : "") +
+        $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
-        (Response is { Count: >= 30 } r ? $" · chạm đến đổi màu p95 {r.P95:0.#} ms" : "") +
+        (Response is { Count: >= 30 } r ? $" · chạm → đổi màu ({r.Count} mẫu) p50 {r.Median:0.#} · p95 {r.P95:0.#} ms" : "") +
         (Mouse is { Setup: { } s, RawToWrite: { } t } m ?
             $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "") +
         (Combat is { Count: >= 30 } ? $"\nChạy + bắn + lia · Raw → ghi {Combat}" : "") +
@@ -64,10 +67,15 @@ public static class PlayPolicy
             mouse = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode && sa.Key == sb.Key
                 ? $" · Raw → ghi p95 {ma.P95 - mb.P95:+0.00;-0.00;0} ms · p99 {ma.P99 - mb.P99:+0.00;-0.00;0} ms"
                 : " · Cấu hình khác nhau, bỏ so sánh chuột";
-        string response = a.Response is { Count: >= 30 } ra && b.Response is { Count: >= 30 } rb ?
-            $" · p95 đổi màu {ra.P95 - rb.P95:+0.0;-0.0;0} ms" : "";
+        bool sameStream = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode;
+        if (sameStream && a.Mouse?.Setup is { } setup && b.Mouse?.Setup == setup &&
+            a.Combat is { Count: >= 30 } ca && b.Combat is { Count: >= 30 } cb)
+            mouse += $" · Chạy + bắn + lia p95 {ca.P95 - cb.P95:+0.00;-0.00;0} ms";
+        string response = sameStream && a.Response is { Count: >= 30 } ra && b.Response is { Count: >= 30 } rb ?
+            $" · p50 đổi màu {ra.Median - rb.Median:+0.0;-0.0;0} ms · p95 đổi màu {ra.P95 - rb.P95:+0.0;-0.0;0} ms" : "";
         return $"A trừ B · {a.Stats.MeanFps - b.Stats.MeanFps:+0.0;-0.0;0} FPS · bỏ {a.Stats.LossPercent - b.Stats.LossPercent:+0.00;-0.00;0} điểm %"
-            + response + mouse + ". Đối chiếu cùng cảnh và tải.";
+            + response + mouse + (sameStream ? "" : " · Khác cấu hình video, chỉ đối chiếu FPS và bỏ khung") +
+            ". Đối chiếu cùng cảnh và tải.";
     }
 
     // Each session gets one vote for each configuration even after reconnects or rotation.

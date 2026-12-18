@@ -313,6 +313,7 @@
                     <ComboBox Name="PreviousA" Margin="0,0,5,0" SelectionChanged="CompareRuns" ToolTip="Lượt A"/>
                     <ComboBox Name="PreviousB" Margin="5,0,0,0" SelectionChanged="CompareRuns" ToolTip="Lượt B"/>
                   </UniformGrid>
+                  <Button Content="Sao chép so sánh" HorizontalAlignment="Left" Click="CopyComparison" Margin="0,6,0,8" Padding="12,6"/>
                   <TextBlock Name="HistoryDetail" LineHeight="21" TextWrapping="Wrap"/>
                   <TextBlock Name="HistoryDelta" Foreground="#94F0D8" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 </StackPanel>

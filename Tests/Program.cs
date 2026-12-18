@@ -1360,6 +1360,13 @@ var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240
 int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", history, nowHistory);
 Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
 var candidate19 = records19[^1];
+var trial351 = candidate19 with { Response = new(31, 30, 46), GlassMotion = false, Combat = new(50, 4, null, 6) };
+var rival351 = trial351 with { SessionId = Guid.NewGuid(), Response = new(35, 31, 49), Combat = new(34, 5, null, 7) };
+Check(trial351.Summary().Contains("kính tắt") && PlayPolicy.Compare(trial351, rival351).Contains("p50 đổi màu") &&
+    PlayPolicy.Compare(trial351, rival351).Contains("Chạy + bắn + lia"), "visual and combat comparison");
+Check(!PlayPolicy.Compare(trial351, rival351 with { Texture = "720x340" }).Contains("p50 đổi màu") &&
+    !PlayPolicy.Compare(trial351, rival351 with { Response = new(29, 10, 15) }).Contains("p50 đổi màu"), "omit unmatched response");
+Check(MousePolicy.Coverage(candidate19, records19, nowHistory).Contains("p99 ≤"), "paired tail latency per input rate");
 Check(Choose19(records19.Take(3).Append(candidate19 with { Mouse = candidate19.Mouse! with { DispatchHz = 130 } })) == 120,
     "target Hz cannot substitute for active tick delivery");
 foreach (var mismatch in new[]{candidate19 with { PeakC=45 },candidate19 with { Texture="1920x1080" },candidate19 with { Ended=nowHistory.AddDays(-35) },

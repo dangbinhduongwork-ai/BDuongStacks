@@ -8,6 +8,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
 {
     internal static readonly PlayHistory Store = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
+    readonly bool initialMotion = Glass.Motion;
+    bool mixedMotion;
     string? package = initial;
     int hz = display;
     string texture = "";
@@ -48,6 +50,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             first = value.Temp;
             latency?.RotateCombatSegment(true);
         }
+        mixedMotion |= initialMotion != Glass.Motion;
         samples.Add(value.Stats);
         peak = Math.Max(peak, value.Temp);
         last = value.Temp;
@@ -73,6 +76,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
             {
+                GlassMotion = mixedMotion ? null : initialMotion,
                 Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null,
                 Combat = changedMouse ? null : combat,
                 Endurance = SustainedPlay.Measure(samples, ended - started + 1, first, last)

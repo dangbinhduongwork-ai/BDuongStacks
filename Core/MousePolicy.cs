@@ -61,9 +61,15 @@ public static class MousePolicy
             return "Chưa đủ mẫu chuột. Cần 100 mẫu thời gian và thông tin màn hình trong mỗi lượt.";
         var group = Matching(anchor.Mouse!.Setup!, anchor.Device, anchor.MonitorHz, anchor.Video, anchor.Mode,
             anchor.Texture, history, now, true).Select(r => r.Mouse!).ToArray();
-        string Path(bool worker) => string.Join(" · ", Candidates(anchor.Video.Fps).Select(rate =>
-            $"{rate} Hz {Math.Min(2, group.Count(m => m.Setup!.Worker == worker && m.Rate == rate))}/2"));
-        return "Phiên có mẫu khớp A trong 30 ngày (còn xét hiệu năng)\nGiao diện · " + Path(false) +
+        string Cell(bool worker, int rate)
+        {
+            var pair = group.Where(m => m.Setup!.Worker == worker && m.Rate == rate).Take(2).ToArray();
+            string text = $"{rate} Hz {pair.Length}/2";
+            return pair.Length < 2 ? text : text +
+                $" (p95 ≤ {pair.Max(m => m.RawToWrite!.P95):0.##} · p99 ≤ {pair.Max(m => m.RawToWrite!.P99):0.##} ms)";
+        }
+        string Path(bool worker) => string.Join(" · ", Candidates(anchor.Video.Fps).Select(rate => Cell(worker, rate)));
+        return "Phiên có mẫu khớp A trong 30 ngày · Raw → ghi cao nhất của hai lượt gần nhất\nGiao diện · " + Path(false) +
             "\nĐộc lập · " + Path(true);
     }
 
