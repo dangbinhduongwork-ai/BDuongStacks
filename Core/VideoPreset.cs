@@ -38,5 +38,5 @@ public static class VideoPolicy
         };
     }
     public static int Buffer(Options o) =>
-        LowDelay(o.Preset) ? 0 : o.VideoBuffer is 8 or 16 ? o.VideoBuffer : 0;
+        LowDelay(o.Preset) ? 0 : o.VideoBuffer is 4 or 8 or 16 ? o.VideoBuffer : 0;
 }

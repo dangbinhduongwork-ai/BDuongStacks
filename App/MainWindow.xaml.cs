@@ -11,7 +11,7 @@ namespace BDuongStacks;
 
 public partial class MainWindow : Window
 {
-    static readonly int[] Caps = [0, 30, 45, 60, 90, 120, 144, 165, 240], Sizes = [0, 960, 1280, 1600, 1920, 2560, 3840, -1],
+    static readonly int[] Buffers = [0, 4, 8, 16], Caps = [0, 30, 45, 60, 90, 120, 144, 165, 240], Sizes = [0, 960, 1280, 1600, 1920, 2560, 3840, -1],
        Bitrates = [0, 3, 5, 8, 10, 15, 18, 20, 25, 30, 35, 40, 50, 60, 80, 100, 120, 150];
     static readonly string[] Codecs = ["h264", "h265", "av1"];
     readonly Profiles store = new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "profiles"));
@@ -59,7 +59,7 @@ public partial class MainWindow : Window
         PresetPicker.ItemsSource = new[] { "Tự thích ứng · theo thiết bị và bài đo", "Competitive · tối đa 1280 px · đệm 0 ms", "Performance · 1600 px · 16–28 Mbps", "Balanced · 1920 px · 20–35 Mbps", "Quality · 2560 px · tới 90 FPS", "Light · 960 px · tới 60 FPS", "Esports · 1280 px · 12–18 Mbps · đệm 0 ms",
             "Ultra Low Latency · 960 px · 8–12 Mbps", "FPS Performance · 1600 px · 16–24 Mbps",
             "FPS Balanced · 1600 px · tới 90 FPS", "FPS Quality · 1920 px · 20–35 Mbps" };
-        BufferChoice.ItemsSource = new[] { "Đệm video · 0 ms", "Đệm video · 8 ms", "Đệm video · 16 ms" };
+        BufferChoice.ItemsSource = Buffers.Select(ms => $"Đệm video · {ms} ms").ToArray();
         InputMode.ItemsSource = new[] { "Bộ phím BDuongStacks · đa chạm", "scrcpy · điều khiển gốc", "UHID · bàn phím và chuột ngoài" };
         Codec.ItemsSource = new[] { "H.264 · độ trễ thấp", "H.265 · HEVC", "AV1 · thử nghiệm" };
         TunePicker.ItemsSource = new[] { "Tắt gợi ý", "Auto · theo bài đo", "Thi đấu", "Cân bằng", "Hình ảnh đẹp", "Máy yếu" };
@@ -162,7 +162,7 @@ public partial class MainWindow : Window
         FpsGame.IsChecked = o.FpsGame;
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
-        BufferChoice.SelectedIndex = o.VideoBuffer switch { 8 => 1, 16 => 2, _ => 0 };
+        BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
         RememberPlays.IsChecked = o.UseHistory;
         SmartFps.IsChecked = o.SmartFps;
         CapDisplay.IsChecked = o.LimitDisplay;
@@ -223,7 +223,7 @@ public partial class MainWindow : Window
             FpsGame = FpsGame.IsChecked == true,
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
-            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : BufferChoice.SelectedIndex switch { 1 => 8, 2 => 16, _ => 0 },
+            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
@@ -251,7 +251,7 @@ public partial class MainWindow : Window
         BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
         bool savedLoading = loading;
         loading = true;
-        BufferChoice.SelectedIndex = VideoPolicy.Buffer(o) / 8;
+        BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(o));
         loading = savedLoading;
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
@@ -683,7 +683,9 @@ public partial class MainWindow : Window
         if (prefs.Options != priorOptions) throw new InvalidOperationException("Auto FPS opt-out");
         DockVideo.IsChecked = true;
         DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-        BufferChoice.SelectedIndex = 2;
+        BufferChoice.SelectedIndex = 1;
+        if (PlayerMode.Pick(prefs.Options).BufferMs != 4) throw new InvalidOperationException("Short buffer");
+        BufferChoice.SelectedIndex = 3;
         if (!BufferChoice.IsEnabled || PlayerMode.Pick(prefs.Options) != new PlayerMode(true, 16)) throw new InvalidOperationException("Video buffer");
         PresetPicker.SelectedIndex = 1;
         if (BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0 || prefs.Options.VideoBuffer != 16)
@@ -695,7 +697,7 @@ public partial class MainWindow : Window
         if (prefs.Options.Preset != VideoPreset.Ultra || BufferChoice.IsEnabled || BufferChoice.SelectedIndex != 0)
             throw new InvalidOperationException("Ultra buffer");
         PresetPicker.SelectedIndex = 0;
-        if (BufferChoice.SelectedIndex != 2) throw new InvalidOperationException("Restore video buffer");
+        if (BufferChoice.SelectedIndex != 3) throw new InvalidOperationException("Restore video buffer");
         InputMode.SelectedIndex = 2;
         if (BufferChoice.IsEnabled) throw new InvalidOperationException("UHID must use classic video");
         if (!prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("UHID");

@@ -1214,6 +1214,8 @@ try
 }
 finally { if (Directory.Exists(archiveRoot)) Directory.Delete(archiveRoot, true); }
 var dockOptions = gameOptions with { Integrated = true, VideoBuffer = 8 };
+foreach (int delay in new[] { 0, 4, 8, 16 })
+    Check(PlayerMode.Pick(dockOptions with { VideoBuffer = delay }).BufferMs == delay, "integrated buffer choice");
 var dock = PlayerMode.Pick(dockOptions);
 Check(dock == new PlayerMode(true, 8) && PlayerMode.Pick(gameOptions) == default, "opt-in player");
 Check(PlayerMode.Pick(dockOptions with { VideoBuffer = 2000 }).BufferMs == 0, "buffer allowlist");

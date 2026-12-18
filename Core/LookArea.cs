@@ -50,7 +50,17 @@ public sealed partial class TouchEngine
 {
     public LookArea CameraArea => Match("Look", 0) is { } anchor ? AreaFor(anchor) : default;
 
+    (Binding? Anchor, double Aspect, LookArea Area) areaCache;
+
     LookArea AreaFor(Binding anchor)
+    {
+        if (playback == null) return ComputeArea(anchor);
+        if (!ReferenceEquals(areaCache.Anchor, anchor) || areaCache.Aspect != Aspect)
+            areaCache = (anchor, Aspect, ComputeArea(anchor));
+        return areaCache.Area;
+    }
+
+    LookArea ComputeArea(Binding anchor)
     {
         var aim = layout.Aim;
         var area = LookArea.For(aim, anchor, Match("WASD", 0), layout.Radius, Aspect);

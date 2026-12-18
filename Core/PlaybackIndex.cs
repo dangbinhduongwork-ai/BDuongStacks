@@ -33,6 +33,7 @@ public sealed partial class TouchEngine
     public void PreparePlayback()
     {
         if (pressed.Count != 0 || active.Count != 0 || Moving) throw new InvalidOperationException("Release input before rebuilding the layout.");
+        areaCache = default;
         playback = new PlaybackIndex(layout);
     }
     public bool Uses(string key) => playback?.Keys.Contains(key) ?? layout.Uses(key);

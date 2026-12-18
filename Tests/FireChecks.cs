@@ -176,6 +176,10 @@ static class FireChecks
             e.PreparePlayback();
             check(area390 == e.CameraArea, "playback and preview share scope exclusion");
             e.Key("W", true); e.Key("D", true);
+            e.Aspect = .6;
+            check(e.CameraArea == new TouchEngine(pair, _ => { }) { Aspect = .6 }.CameraArea, "rotation refreshes camera bounds");
+            e.Aspect = 16d / 9;
+            check(e.CameraArea == area390, "landscape restored");
             e.Key(first ? "Mouse1" : "Mouse2", true);
             e.Key(first ? "Mouse2" : "Mouse1", true);
             e.Look(.25, .03);
