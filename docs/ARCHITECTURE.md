@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.53.0 · Thử video trên Wi-Fi và USB
+
+VideoTrial và VideoReading giữ cùng trần, kích thước, bitrate, loại mẫu thiếu chuyển động, kiểm tra biến động RTT và ưu tiên đệm thấp. Diagnostics dùng Direct3D 11, chỉ đọc, tối đa bảy lượt theo yêu cầu. WindowPulse chỉ lấy mốc thời gian từ cửa sổ thuộc tiến trình đang thử. [Lệnh điều khiển scrcpy 5.1](https://github.com/Genymobile/scrcpy/blob/v5.1/app/src/control_msg.h) có reset video, chưa có lệnh đổi bitrate. [SurfaceEncoder](https://github.com/Genymobile/scrcpy/blob/v5.1/server/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java) lấy bitrate từ tùy chọn khởi tạo. Giữ điều kiện nghỉ tay và mở khóa trước khi điều chỉnh bằng cách mở lại luồng.
+
 ## v0.52.0 · Khóa chuột nhanh và kiểm tra sáu điểm chạm
 
 RawMousePump chuẩn bị cửa sổ trống trước khi khóa, chỉ đăng ký nhận chuột lúc khóa, không chờ 200 ms trên UI. Mỗi lượt dùng bộ nhận mới, dự phòng bằng cửa sổ chiếu. MouseSetup pipeline 6. CombatEndurance mô phỏng 40 tổ hợp tốc độ chuột, nhịp gửi và vai trò, giữ thêm Space và C. Không tự đổi bộ phím đang lưu.

@@ -1,5 +1,11 @@
 # BDuongStacks
 
+## v0.53.0 · Thử video trên Wi-Fi và USB
+
+Mở Theo dõi → Thử video khi điện thoại đã kết nối. Giữ cùng một cảnh chuyển động trong khoảng hai phút. Ứng dụng thử bộ mã hóa được hỗ trợ, giải mã Auto và CPU, đệm 0 / 4 / 8 / 16 ms rồi đo lại mức 0. Không gửi phím, không lưu ảnh và giữ nguyên cài đặt. Bấm Dừng đo để hủy.
+
+Chỉ gợi ý khi kết quả tốt hơn cả hai lượt đối chứng. FPS p10 tính theo mẫu mỗi giây, RTT là khứ hồi ADB và mốc thời gian Windows có thể lặp khung. Khi chơi, thao tác thống kê và vẽ HUD giảm thời gian giữ khóa dùng chung với chuột.
+
 ## v0.52.0 · Khóa chuột nhanh và kiểm tra sáu điểm chạm
 
 Bản FPS có ba lựa chọn lia tâm. Thi đấu ưu tiên 120 Hz khi để Auto, Trực tiếp theo nhịp video và Thích ứng giảm nhạy lúc rê chậm. Có thể bật gom bước trung gian khi đường truyền chạm bị dồn.
