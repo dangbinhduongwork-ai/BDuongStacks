@@ -185,6 +185,7 @@
             <WrapPanel>
               <Button Name="OptimizeShooter" Click="OptimizeForShooter" Style="{StaticResource Action}" Margin="0,0,12,6" Content="Tối ưu FPS + hai nút chuột"
                       ToolTip="Tạo bản FPS riêng. Nếu CFG có điểm bắn Pan, ưu tiên điểm này và tắt điểm chạm phải cũ trong bản sao. Bật lịch sử theo game, điều khiển BDuongStacks và khóa chuột tạm thời khi giữ bắn."/>
+              <Button Name="CompetitiveSetup" Click="OptimizeForShooter" Margin="0,0,12,6" Content="FPS Competitive" ToolTip="Chỉnh X/Y, DPI, vai trò chuột và trần FPS trên bản thử riêng."/>
               <Button Name="UndoShooter" Click="RestoreShooter" Content="Hoàn tác FPS" Margin="0,0,12,6" Visibility="Collapsed" ToolTip="Khôi phục lựa chọn trước lần tối ưu đầu tiên, giữ lại bản FPS."/>
               <Button Click="Forget" local:Glass.Icon="M1 7A7 7 0 1 1 3 13 M1 2V7H6" Margin="0,0,0,6" Content="Đánh giá lại thiết bị"/>
             </WrapPanel>

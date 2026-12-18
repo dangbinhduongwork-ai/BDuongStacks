@@ -152,6 +152,24 @@ internal static class GlassSmoke
         if (!macro.Accept.IsEnabled || macro.Code.IsReadOnly) throw new InvalidOperationException("Macro preview stop");
         macro.Close();
         var config = new Layout();
+        var competitive = new CompetitiveDialog(config, 20d/9)
+        { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
+        competitive.Show();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        competitive.Dpi.Text = "0";
+        competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!competitive.Status.Text.Contains("DPI")) throw new InvalidOperationException("Competitive accepted invalid DPI");
+        competitive.Dpi.Text = "800";
+        competitive.Roles.SelectedIndex = 1;
+        competitive.AxisY.Text = "0,85";
+        competitive.MatchRatio.IsChecked = true;
+        competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (competitive.Draft.SensitivityY != .85 || competitive.Draft.FireButton != "Mouse1" ||
+            !competitive.Draft.Fps.MatchAspect || !competitive.Status.Text.Contains("4 điểm") || config.Fps.PairedMouse)
+            throw new InvalidOperationException("Competitive draft");
+        competitive.UpdateLayout();
+        Capture(competitive, Path.Combine(target, "competitive.png"));
+        competitive.Close();
         var health = new InputHealth(null, null, new Latency(160, 3, 7.3) { P99 = 10.7 }, 120, 12, 2, 450);
         var sample = new TurnSummary(MouseSetup.From(config), 8000, .98, health);
         var calibration = new CalibrationDialog(config, sample)

@@ -1,0 +1,95 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using BDuong;
+
+namespace BDuongStacks;
+
+public partial class CompetitiveDialog : Window
+{
+    static readonly int[] Caps = [0, 120, 90, 60];
+    readonly double aspect;
+    internal Layout Draft { get; }
+    internal int VideoCap => Caps[Cap.SelectedIndex];
+
+    internal CompetitiveDialog(Layout source, double aspect)
+    {
+        Draft = ShooterProfile.Prepare(source);
+        this.aspect = aspect;
+        InitializeComponent();
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height - 12);
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width - 12);
+        SourceInitialized += (_, _) => Glass.Enable(this);
+        Roles.ItemsSource = new[] { "Phải bắn · Trái ngắm", "Trái bắn · Phải ngắm" };
+        Roles.SelectedIndex = Draft.FireButton == "Mouse2" ? 0 : 1;
+        Movement.Text = string.Join("  ", Draft.Pad);
+        Rate.ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray();
+        Rate.SelectedIndex = Array.IndexOf(FpsControls.Rates, source.Fps.LookHz);
+        Cap.ItemsSource = new[] { "Auto · tới 120", "120 FPS", "90 FPS", "60 FPS" };
+        Cap.SelectionChanged += (_, _) => Hint.Text = (Cap.SelectedIndex == 0
+            ? "Auto chọn theo thiết bị và lịch sử game. "
+            : "Mức cố định tắt Auto FPS. ") + "Đệm 0 ms · giảm hiệu ứng kính · ẩn công cụ lúc mở phiên.";
+        Cap.SelectedIndex = 0;
+        Single.IsChecked = !source.Fps.PairedMouse || source.Fps.SingleMouse;
+        Fill();
+        foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped })
+            field.TextChanged += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
+        Status.Text = "Kiểm tra vị trí bắn và ngắm trong Bộ phím. Bản gốc được giữ lại.";
+    }
+
+    static double Number(TextBox field) => double.TryParse(field.Text.Trim().Replace(',', '.'),
+        NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double v) ? v : double.NaN;
+    static string Format(double v) => v.ToString("0.##########", CultureInfo.InvariantCulture);
+    void Fill()
+    {
+        AxisX.Text = Format(Draft.SensitivityX);
+        AxisY.Text = Format(Draft.SensitivityY);
+        Dpi.Text = Format(Draft.Aim.MouseDpi);
+        Ads.Text = Format(Draft.Fps.RightScale);
+        Fire.Text = Format(Draft.Fps.FireScale);
+        Scoped.Text = Format(Draft.Fps.ScopedFireScale);
+        MatchRatio.IsChecked = Draft.Fps.MatchAspect;
+    }
+
+    bool Read()
+    {
+        double dpi = Number(Dpi);
+        if (dpi is not (>= 100 and <= 32000) || dpi != Math.Truncate(dpi))
+        { Status.Text = "DPI phải là số nguyên từ 100 đến 32.000."; return false; }
+        if (Rate.SelectedIndex < 0 || Cap.SelectedIndex < 0 || Roles.SelectedIndex < 0) return false;
+        var proposed = MousePreset.From(Draft) with
+        {
+            X = Number(AxisX), Y = Number(AxisY), Right = Number(Ads),
+            FireScale = Number(Fire), ScopedFireScale = Number(Scoped),
+            Aim = Draft.Aim with { MouseDpi = (int)dpi }, Rate = FpsControls.Rates[Rate.SelectedIndex],
+            MatchAspect = MatchRatio.IsChecked == true
+        };
+        if (!proposed.Valid())
+        { Status.Text = "X và Y từ 0,1 đến 5. Hệ số bắn và ADS từ 0,1 đến 3."; return false; }
+        try
+        {
+            Draft.PairMouse(Roles.SelectedIndex == 0);
+            proposed.Apply(Draft);
+            Draft.Fps = Draft.Fps with { SingleMouse = Single.IsChecked == true };
+            ShooterProfile.Verify(Draft, aspect);
+            Status.Text = "Mô phỏng đạt · 4 điểm chạm khi chạy, bắn, ngắm và lia. Nhả nút phải còn 3 điểm.";
+            return true;
+        }
+        catch (InvalidDataException ex) { Status.Text = ex.Message; return false; }
+    }
+
+    void Calibrate(object sender, RoutedEventArgs e)
+    {
+        if (!Read()) return;
+        var dialog = new CalibrationDialog(Draft, null, aspect) { Owner = this };
+        if (dialog.ShowDialog() == true && dialog.Result is { } result)
+        {
+            result.Apply(Draft);
+            Fill();
+            Status.Text = "Đã cập nhật bản thử. Bấm Lưu bản FPS để áp dụng.";
+        }
+    }
+    void Simulate(object sender, RoutedEventArgs e) => Read();
+    void SaveDraft(object sender, RoutedEventArgs e) { if (Read()) DialogResult = true; }
+}

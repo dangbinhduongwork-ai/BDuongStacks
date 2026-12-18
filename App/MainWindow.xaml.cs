@@ -292,14 +292,26 @@ public partial class MainWindow : Window
         try
         {
             var original = prefs.Active;
-            string selected = ShooterProfile.Apply(prefs);
+            double aspect = phone is { Width: > 0, Height: > 0 } p
+                ? (double)Math.Max(p.Width, p.Height) / Math.Min(p.Width, p.Height) : 16d / 9;
+            CompetitiveDialog? dialog = null;
+            if (sender == CompetitiveSetup)
+            {
+                var owner = prefs;
+                dialog = new CompetitiveDialog(original, aspect) { Owner = this };
+                if (dialog.ShowDialog() != true) return;
+                if (!CanDiscover || prefs != owner || prefs.Active != original)
+                { ShooterHint.Text = "Thiết bị hoặc bộ phím đã đổi. Mở lại FPS Competitive."; return; }
+            }
+            string selected = ShooterProfile.Apply(prefs, dialog?.Draft, dialog?.VideoCap ?? 0, aspect);
             loading = true;
             try
             {
                 QuietPlay.IsChecked = StartMinimal.IsChecked = true;
-                FpsGame.IsChecked = SmartFps.IsChecked = RememberPlays.IsChecked = true;
+                FpsGame.IsChecked = RememberPlays.IsChecked = true;
+                SmartFps.IsChecked = prefs.Options.SmartFps;
                 PresetPicker.SelectedIndex = (int)VideoPreset.Auto;
-                Fps.SelectedIndex = Index(Caps, 0);
+                Fps.SelectedIndex = Index(Caps, prefs.Options.Fps);
                 Resolution.SelectedIndex = Index(Sizes, 0);
                 Rate.SelectedIndex = Index(Bitrates, 0);
                 BufferChoice.SelectedIndex = InputMode.SelectedIndex = 0;
