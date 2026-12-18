@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.50.0 · So sánh Wi-Fi với USB trong phiên chơi
+
+LinkComparison so khớp khóa băm thiết bị và game trong RAM tại thời điểm người dùng bấm, kích thước, Plan, bộ giải mã, hiển thị và nhiệt. Không lấy mẫu khi luồng đứt, đang sửa hoặc đo cửa sổ. Đối chiếu ScopedMotion cả phiên cần cùng cấu hình chuột, nhịp xử lý và tối thiểu 30 lượt. CSV tách Wi-Fi, USB, độ tuổi và dao động. Không tạo báo cáo nền. Xem docs/QUALITY.md về kiểm thử thủ công.
+
 ## v0.49.0 · Hiệu chỉnh ngắm và bắn theo từng trục
 
 CombatCalibration tính trung vị ba số đo cùng trạng thái, giới hạn độ trải 10%, bảo toàn trục còn lại, xét DPI và hệ số ADS đã nhân vào ngắm + bắn. Dùng MousePreset, VerticalGains và PreviousMouse có sẵn. Từ chối sai tỷ lệ hoặc ngoài khoảng hỗ trợ. Đây là ước tính cần kiểm chứng trong game, nhất là khi bật tăng tốc.

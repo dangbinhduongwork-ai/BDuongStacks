@@ -1,5 +1,11 @@
 # BDuongStacks
 
+## v0.50.0 · So sánh Wi-Fi với USB trong phiên chơi
+
+Trong **Theo dõi → So sánh USB và Wi-Fi**, bấm **Lấy A** rồi đổi kết nối, chơi lại cùng cảnh và bấm **Lấy B**. Mỗi lượt dùng 60 mẫu chiếu. Ứng dụng kiểm tra điện thoại, game và thiết lập, hiển thị FPS trung bình, p10 và phần trăm bỏ khung. Có thể bật đo khứ hồi riêng cho từng kết nối. Kết quả A/B chỉ ở bộ nhớ, CSV chỉ tạo khi bạn bấm xuất.
+
+Khi dùng bộ phím, chỉ đo Wi-Fi lúc rảnh. Ưu tiên chờ lần đo thứ hai trước khi hạ chất lượng nếu máy đủ mát và PC chưa quá tải. Dữ liệu học nhịp chuột được phân biệt theo cặp nút bắn và ngắm.
+
 ## v0.49.0 · Hiệu chỉnh ngắm và bắn theo từng trục
 
 Mở **Hiệu chỉnh chuột → Hiệu chỉnh X/Y khi ngắm và bắn**. Chọn Ngắm ADS, Giữ bắn hoặc Ngắm + bắn. Nhập ba lần đo giữa cùng hai mốc và khoảng rê mong muốn theo cm. Bản thử B chỉ đổi trục đã chọn. Chỉnh ADS trước, sau đó đo lại với cả hai nút. Dùng **Đặt lại B** để hủy thử, hoặc áp dụng và lưu bộ phím.
