@@ -236,12 +236,14 @@ internal partial class Overlay : Window
         }
         var fg = GetForegroundWindow();
         bool reclaim = fg == owner && (player == null || Mouse.LeftButton != MouseButtonState.Pressed);
-        if (IsVisible && reclaim && !wasActive) Activate();
-        wasActive = reclaim;
+        // Only reclaim from our own video window, never from another foreground app.
+        if (!reclaim) wasActive = false;
+        else if (IsVisible && !wasActive && Activate()) wasActive = surface.Focus();
         if (surface.Locked && fg != handle) surface.Release();
         if (ending) return;
         bool showDetails = detailed && !metricsHidden && !hidden && !surface.Editing && !surface.Typing && fg == handle && response == null;
         if (showDetails || hud.Count > 0) hud.Refresh(surface, showDetails);
+        player?.SetMetricsHidden(metricsHidden);
         rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !metricsHidden && !hidden);
         rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
         var text = DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?

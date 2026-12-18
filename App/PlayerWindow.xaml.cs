@@ -52,13 +52,21 @@ internal partial class PlayerWindow : Window
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(() => ArrangeVideo());
     }
 
+    bool metricsHidden;
+    internal void SetMetricsHidden(bool value)
+    {
+        if (metricsHidden == value) return;
+        metricsHidden = value;
+        FitCaption();
+    }
+
     void FitCaption()
     {
         double width = Caption.ActualWidth;
         bool expanded = ToolSlot.ActualWidth > 60;
-        Brand.Visibility = expanded && width < 670 ? Visibility.Collapsed : Visibility.Visible;
-        RateChip.Visibility = expanded && width < 530 ? Visibility.Collapsed : Visibility.Visible;
-        Details.Visibility = width >= (expanded ? 790 : 510) ? Visibility.Visible : Visibility.Collapsed;
+        Brand.Visibility = width < (expanded ? 670 : 410) ? Visibility.Collapsed : Visibility.Visible;
+        RateChip.Visibility = metricsHidden || expanded && width < 530 ? Visibility.Collapsed : Visibility.Visible;
+        Details.Visibility = !metricsHidden && width >= (expanded ? 790 : 510) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     internal bool Attach(nint window, int pid, int width, int height, bool fill)

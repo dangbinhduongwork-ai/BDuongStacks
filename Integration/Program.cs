@@ -211,7 +211,7 @@ internal static class Program
             overlay.Stats(observed);
             metricsButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await Task.Delay(120);
-            if (children.OfType<PlaybackBadge>().Single().IsVisible) throw new Exception("Metrics still visible");
+            if (children.OfType<PlaybackBadge>().Single().IsVisible || player?.RateChip.IsVisible == true || player?.Details.IsVisible == true) throw new Exception("Metrics still visible");
             rail.Actions[7].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (rail.Actions[0].IsVisible || !rail.Actions[7].IsVisible) throw new Exception("Toolbar did not collapse");
             rail.Actions[7].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

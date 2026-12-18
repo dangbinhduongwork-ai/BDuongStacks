@@ -344,6 +344,20 @@ internal static class GlassSmoke
                 if (width == 810) Capture(player.Caption, Path.Combine(folder, "player-medium.png"));
             }
             Capture(player.Caption, Path.Combine(folder, "player-small.png"));
+            tools.SetCollapsed(true);
+            player.UpdateLayout();
+            if (!tools.Actions[7].IsVisible || tools.ActualWidth < 40 || !player.RateChip.IsVisible)
+                throw new InvalidOperationException("Cannot restore toolbar at minimum width");
+            player.Width = 1040;
+            tools.SetCollapsed(false);
+            player.SetMetricsHidden(true);
+            player.UpdateLayout();
+            if (player.RateChip.IsVisible || player.Details.IsVisible || !tools.Actions[6].IsVisible)
+                throw new InvalidOperationException("Header metrics did not hide");
+            player.SetMetricsHidden(false);
+            player.UpdateLayout();
+            if (!player.RateChip.IsVisible || !player.Details.IsVisible)
+                throw new InvalidOperationException("Header metrics did not return");
         }
         finally { player.Finish(); }
     }
