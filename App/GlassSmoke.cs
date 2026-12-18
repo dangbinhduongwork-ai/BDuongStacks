@@ -160,6 +160,14 @@ internal static class GlassSmoke
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (!competitive.Status.Text.Contains("DPI")) throw new InvalidOperationException("Competitive accepted invalid DPI");
         competitive.Dpi.Text = "800";
+        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Adaptive), (0, MouseFeel.Competitive) })
+        {
+            competitive.FeelChoice.SelectedIndex = index;
+            competitive.Compact.IsChecked = index != 1;
+            competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (competitive.Draft.Fps.Feel != feel || competitive.Draft.Fps.CompactLook != (index != 1))
+                throw new InvalidOperationException("Shooter feel and backlog");
+        }
         competitive.Roles.SelectedIndex = 1;
         competitive.AxisY.Text = "0,85";
         competitive.AdsY.Text = "0,7";
