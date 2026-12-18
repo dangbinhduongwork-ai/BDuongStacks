@@ -344,3 +344,7 @@ PlayJournal tách thống kê theo từng đoạn chơi, loại thời gian ch�
 ## v0.33.1 · Bắn và ngắm bằng hai nút chuột
 
 PairMouse gán vai trò theo điểm, bảo toàn tọa độ khi đảo nút. Ưu tiên lấy lại điểm ngắm từ CFG, nếu hai điểm trùng nhau dùng vị trí tạm và người chơi có thể kéo lại.
+
+## v0.34.0 · Lia liên tục và đo nhả từng nút chuột
+
+LookFrames giữ đường xử lý đổi hướng. Integration thử tám thứ tự bắn, ngắm, nhảy, đảo chéo và nhả.

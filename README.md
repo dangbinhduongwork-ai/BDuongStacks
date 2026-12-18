@@ -6,6 +6,10 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.34.0 · Lia liên tục và đo nhả từng nút chuột
+
+- Giảm phép tính khi chuột gửi nhiều mẫu cùng hướng. Tách thống kê nhả chuột trái và phải trong phiên.
+
 ## v0.33.1 · Bắn và ngắm bằng hai nút chuột
 
 - Trong Điều khiển FPS chọn Phải bắn hoặc Trái bắn. Kéo nhãn còn lại tới nút ngắm. Giữ một trong hai nút để tiếp tục lia. Cần hai điểm giữ đơn ở lớp chính.

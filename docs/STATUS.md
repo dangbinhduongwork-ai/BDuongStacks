@@ -1,4 +1,10 @@
-# Bàn giao v0.33.1 · 18/12/2026
+# Bàn giao v0.34.0 · 18/12/2026
+
+- Giảm phép tính khi chuột gửi nhiều mẫu cùng hướng. Tách thống kê nhả chuột trái và phải trong phiên.
+
+Chạy scripts/package.ps1 với kiểm thử Core, smoke và phiên mô phỏng trước khi phát hành. Cần đối chiếu chuột polling cao trên máy thật.
+
+## Lịch sử v0.33.1
 
 - Trong Điều khiển FPS chọn Phải bắn hoặc Trái bắn. Kéo nhãn còn lại tới nút ngắm. Giữ một trong hai nút để tiếp tục lia. Cần hai điểm giữ đơn ở lớp chính.
 
