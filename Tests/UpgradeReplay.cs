@@ -54,8 +54,17 @@ static class UpgradeReplay
             using (var zip = ZipFile.OpenRead(archive))
             {
                 var names = zip.Entries.Where(e => e.FullName != "removed.sha256")
-                    .Select(e => e.FullName[(e.FullName.IndexOf('/') + 1)..]);
-                Require(changed.SetEquals(names), "archive must contain exactly the changed files");
+                    .Select(e => e.FullName[(e.FullName.IndexOf('/') + 1)..]).ToArray();
+                if (changed.Count != names.Length || !changed.SetEquals(names))
+                {
+                    // Keep local paths out of test logs. Compare these short IDs
+                    // with hashes of the relative names in the signed inventory.
+                    static string Id(string name) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)))[..12];
+                    string Sample(IEnumerable<string> values) => string.Join(",", values.Take(8).Select(Id));
+                    throw new Exception($"Update replay {from} → {to} expected {changed.Count}, patch {names.Length}, " +
+                        $"missing [{Sample(changed.Except(names))}], extra [{Sample(names.Except(changed))}], " +
+                        $"duplicates {names.Length - names.Distinct(StringComparer.Ordinal).Count()}");
+                }
             }
             bool StartProbe()
             {
