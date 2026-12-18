@@ -1,3 +1,7 @@
+# v0.46.1 · Nối lại Wi-Fi
+
+Nhớ mã băm định danh TLS. Khi đổi địa chỉ chỉ nối lại dịch vụ duy nhất khớp và kiểm chứng lại qua ADB. Dùng địa chỉ cũ khi mDNS không trả kết quả, không quét mạng. Giữ riêng hồ sơ Wi-Fi nếu chưa chọn dùng chung. Chặn nhấn chuột kích hoạt cửa sổ chiếu ngoài trình sửa để tránh chạm ngoài ý muốn. Chưa xác định nguyên nhân duy nhất của cặp chạm thừa v0.46.0. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.46.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
+
 # v0.46.0 · Bản hợp nhất và Wi-Fi
 
 - Đã khôi phục một bản đầy đủ tính năng, đường dẫn dữ liệu và updater Community. Giữ sửa lỗi phím chuột, Auto FPS và phân tích CSV của các bản nội bộ. Bổ sung ghép mã, tìm cổng, xác minh đúng thiết bị, thử nối lại Wi-Fi và điều chỉnh bitrate tự động.

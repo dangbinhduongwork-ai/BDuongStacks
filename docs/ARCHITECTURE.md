@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v0.46.1 · Nối lại Wi-Fi
+
+Nhớ mã băm định danh TLS. Khi đổi địa chỉ chỉ nối lại dịch vụ duy nhất khớp và kiểm chứng lại qua ADB. Dùng địa chỉ cũ khi mDNS không trả kết quả, không quét mạng. Giữ riêng hồ sơ Wi-Fi nếu chưa chọn dùng chung. Chặn nhấn chuột kích hoạt cửa sổ chiếu ngoài trình sửa để tránh chạm ngoài ý muốn. Chưa xác định nguyên nhân duy nhất của cặp chạm thừa v0.46.0.
+
 ## v0.46.0 · Một bản và kết nối Wi-Fi
 
 - App trở lại đường dẫn hồ sơ và cập nhật Community. Không còn phân nhánh tính năng theo phiên bản. Dữ liệu thử nội bộ giữ nguyên, chuyển bộ phím bằng JSON. Các mục v0.43.0–v0.45.1 bên dưới ghi lại lịch sử.

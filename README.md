@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.46.1 · Nối lại Wi-Fi
+
+Trong **Kết nối → Wi-Fi ADB**, bấm **Nối lại** để tìm máy Wi-Fi gần nhất kể cả khi đổi cổng. Cần cùng mạng và dịch vụ mDNS. Nếu đã có hồ sơ USB khớp, chọn **Dùng chung hồ sơ USB** để dùng chung cả bộ phím và thiết lập. Có thể quay lại hồ sơ riêng.
+
 **Từ v0.46.0 chỉ có một bản BDuongStacks đầy đủ tính năng.** Dùng nút cập nhật trong bản v0.42.1 hoặc tải gói Windows bên dưới. Setup và Portable có cùng tính năng. Nếu từng dùng bản Preview nội bộ, hãy xuất bộ phím thành JSON rồi nhập trong bản mới. Ứng dụng giữ hồ sơ Community và để nguyên thư mục Preview.
 
 Ứng dụng Windows x64 chiếu Android thật và chuyển chuột, bàn phím thành thao tác chạm qua scrcpy 5.1. Game chạy trên điện thoại. Không yêu cầu root, tài khoản hay cài APK cố định.
