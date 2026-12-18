@@ -26,7 +26,7 @@ internal partial class Overlay
             { Notify("Nhả điều khiển và mở khóa F1 trước khi tập."); return; }
             if (!map.Fps.FireLock || !map.Has("WASD") || !surface.Engine.CameraArea.Usable ||
                 !map.Nodes.Exists(b => b.Key == map.FireButton && b is { Fire: true, Layer: 0, Disabled: false }))
-            { Notify("Chọn Tối ưu FPS + chuột phải ở Hình và tiếng trước khi tập."); return; }
+            { Notify("Chọn Tối ưu FPS + hai nút chuột ở Hình và tiếng trước khi tập."); return; }
             var pad = map.Pad;
             string trigger = map.FireButton == "Mouse1" ? "chuột trái" : "chuột phải";
             prompts =

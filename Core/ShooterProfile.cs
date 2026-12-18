@@ -1,5 +1,7 @@
 namespace BDuong;
 
+public sealed record ShooterBackup(string Selected, Options Options);
+
 public static class ShooterProfile
 {
     // Work entirely on a copy. Never overwrite the source layout or its game links.
@@ -8,7 +10,7 @@ public static class ShooterProfile
         var map = Layout.Read(source.Export());
         if (!map.Has("WASD"))
             throw new InvalidDataException("Thêm D-pad cho cần di chuyển trong Bộ phím trước khi tối ưu.");
-        var fire = map.Nodes.Find(b => b is { Fire: true, Disabled: false, Layer: 0, Key: "Mouse2" });
+        var fire = map.Nodes.Find(b => b is { Fire: true, Disabled: false, Layer: 0 } && b.Key == map.FireButton);
         if (fire == null)
         {
             var point = map.Nodes.Find(b => b is { Fire: true, Disabled: false, Layer: 0 }) ?? map.SuggestedFire
@@ -42,6 +44,16 @@ public static class ShooterProfile
     {
         if (prefs.Options.Record) throw new InvalidDataException("Tắt ghi MKV trước khi bật tối ưu FPS.");
         var map = Create(prefs.Active);
+        bool rightFire = map.FireButton == "Mouse2";
+        string scopeKey = rightFire ? "Mouse1" : "Mouse2";
+        if (!map.Nodes.Exists(b => !b.Disabled && b.Layer == 0 && b.Key == scopeKey))
+        {
+            // Let PairMouse recover the imported ADS position, or suggest a movable starting point.
+            var shot = map.Nodes.First(b => b.Fire && !b.Disabled && b.Layer == 0 && b.Key == map.FireButton);
+            map.PlaceTouch(scopeKey, shot.X, shot.Y);
+        }
+        map.PairMouse(rightFire);
+        map.CheckBindings();
         string json = map.Export();
         string? existing = prefs.Maps.FirstOrDefault(pair => pair.Value.Export() == json).Key;
         if (existing == null)
@@ -52,12 +64,28 @@ public static class ShooterProfile
             for (int i = 2; prefs.Maps.ContainsKey(existing); i++) existing = name + " " + i;
             prefs.Maps.Add(existing, map);
         }
+        prefs.BeforeShooter ??= new(prefs.Selected, prefs.Options);
         prefs.Selected = existing;
         prefs.Options = prefs.Options with
         {
-            FpsGame = true, SmartFps = true, UseHistory = true, Uhid = false, Mapped = true,
+            FpsGame = true, SmartFps = true, Competition = true, MinimalHud = true, UseHistory = true, Uhid = false, Mapped = true,
             Fps = 0, Size = 0, Mbps = 0, VideoBuffer = 0, Preset = VideoPreset.Auto
         };
         return existing;
+    }
+
+    public static bool Restore(Preferences prefs)
+    {
+        if (prefs.BeforeShooter is not { Selected: not null, Options: { } old } saved ||
+            !prefs.Maps.ContainsKey(saved.Selected)) return false;
+        prefs.Selected = saved.Selected;
+        prefs.Options = prefs.Options with
+        {
+            FpsGame = old.FpsGame, SmartFps = old.SmartFps, Competition = old.Competition,
+            MinimalHud = old.MinimalHud, UseHistory = old.UseHistory, Uhid = old.Uhid, Mapped = old.Mapped,
+            Fps = old.Fps, Size = old.Size, Mbps = old.Mbps, VideoBuffer = old.VideoBuffer, Preset = old.Preset
+        };
+        prefs.BeforeShooter = null;
+        return true;
     }
 }

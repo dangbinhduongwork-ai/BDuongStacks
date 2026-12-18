@@ -150,7 +150,14 @@ public partial class MainWindow : Window
             if (id != "default" && !smoke && !store.Exists(id)) prefs = store.Load("default");
         }
         catch (Exception e) { Note(e.Message); prefs = new(); }
+        SyncOptions();
+        if (!smoke && store.Warning is string warning) { MapTip.Text = warning; Note(warning); }
+        Summary();
+    }
+    void SyncOptions()
+    {
         var o = prefs.Options;
+        StartMinimal.IsChecked = o.MinimalHud;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
@@ -165,8 +172,6 @@ public partial class MainWindow : Window
         Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
         Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
         LoadMap(); loading = false;
-        if (!smoke && store.Warning is string warning) { MapTip.Text = warning; Note(warning); }
-        Summary();
     }
     void ChangeRatio(object sender, SelectionChangedEventArgs e) => UpdateRatio();
     void UpdateRatio()
@@ -222,7 +227,7 @@ public partial class MainWindow : Window
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
-            Competition = QuietPlay.IsChecked == true,
+            Competition = QuietPlay.IsChecked == true, MinimalHud = StartMinimal.IsChecked == true,
             Fps = Caps[Fps.SelectedIndex],
             Size = Sizes[Resolution.SelectedIndex],
             Mbps = Bitrates[Rate.SelectedIndex],
@@ -239,6 +244,7 @@ public partial class MainWindow : Window
     }
     void Summary()
     {
+        UndoShooter.Visibility = prefs.BeforeShooter == null ? Visibility.Collapsed : Visibility.Visible;
         var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
         bool competitive = VideoPolicy.LowDelay(o.Preset);
         SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
@@ -271,6 +277,15 @@ public partial class MainWindow : Window
         Learned.Text = mode + detail;
         PreviewTuning();
     }
+    void RestoreShooter(object sender, RoutedEventArgs e)
+    {
+        if (loading || !CanDiscover || !ShooterProfile.Restore(prefs)) return;
+        loading = true;
+        try { SyncOptions(); }
+        finally { loading = false; }
+        Save(); Summary();
+        ShooterHint.Text = $"Đã khôi phục {prefs.Selected} và tùy chọn trước khi tối ưu. Bản FPS vẫn nằm trong Bộ phím.";
+    }
     void OptimizeForShooter(object sender, RoutedEventArgs e)
     {
         if (loading || !CanDiscover) return;
@@ -281,6 +296,7 @@ public partial class MainWindow : Window
             loading = true;
             try
             {
+                QuietPlay.IsChecked = StartMinimal.IsChecked = true;
                 FpsGame.IsChecked = SmartFps.IsChecked = RememberPlays.IsChecked = true;
                 PresetPicker.SelectedIndex = (int)VideoPreset.Auto;
                 Fps.SelectedIndex = Index(Caps, 0);
@@ -291,7 +307,8 @@ public partial class MainWindow : Window
             }
             finally { loading = false; }
             Save(); Summary();
-            ShooterHint.Text = $"Đang dùng {selected}. Giữ chuột phải để bắn và lia. Ctrl + Shift + G tập trong game. Ctrl + Shift + P xem điểm chạm. Nếu game tự đổi bộ, chọn lại bản FPS trong trình sửa.";
+            string roles = prefs.Active.FireButton == "Mouse2" ? "Phải bắn, trái ngắm" : "Trái bắn, phải ngắm";
+            ShooterHint.Text = $"{selected} · {roles}. Kéo hai điểm vào đúng vị trí trong game. F3 hiện công cụ. Ctrl + Shift + G tập, Ctrl + Shift + P xem điểm chạm. Liên kết game giữ nguyên.";
             if (original.Nodes.Any(b => b is { Key: "Mouse2", Disabled: false } && prefs.Active.Nodes.Contains(b with { Disabled = true })))
                 ShooterHint.Text += " Điểm chuột phải cũ của CFG được giữ ở trạng thái tắt trên bản FPS.";
         }
@@ -628,6 +645,11 @@ public partial class MainWindow : Window
             OptimizeShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (!prefs.Active.Fps.FireLock || !prefs.Options.SmartFps || !prefs.Options.UseOverlay || prefs.Maps.Count != 2)
                 throw new InvalidOperationException("Shooter preset did not create an isolated layout");
+            if (!prefs.Active.Fps.PairedMouse || !prefs.Options.MinimalHud || !prefs.Options.Competition)
+                throw new InvalidOperationException("Shooter mouse and HUD configuration");
+            UndoShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (prefs.BeforeShooter != null || prefs.Options.MinimalHud || prefs.Active.Fps.PairedMouse)
+                throw new InvalidOperationException("Shooter undo");
             prefs = previous;
             LoadProfile("default");
         }

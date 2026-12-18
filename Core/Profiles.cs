@@ -40,6 +40,15 @@ public sealed class Profiles(string folder)
             try { data.Options = options.Deserialize<Options>() ?? new(); }
             catch (JsonException) { issues.Add("Đã đặt lại tùy chọn video bị lỗi."); }
         }
+        if (root.TryGetProperty("BeforeShooter", out var backup))
+        {
+            try
+            {
+                if (backup.Deserialize<ShooterBackup>() is { Selected: not null, Options: not null } prior &&
+                    data.Maps.ContainsKey(prior.Selected)) data.BeforeShooter = prior;
+            }
+            catch (JsonException) { issues.Add("Không đọc được mốc hoàn tác FPS."); }
+        }
         if (root.TryGetProperty("AppMaps", out var links) && links.ValueKind == JsonValueKind.Object)
             foreach (var link in links.EnumerateObject())
                 if (ForegroundApp.Valid(link.Name) && link.Value.ValueKind == JsonValueKind.String &&
@@ -124,10 +133,13 @@ public sealed class Profiles(string folder)
 
 public sealed class Preferences
 {
+    public ShooterBackup? BeforeShooter { get; set; }
     public Options Options { get; set; } = new();
     public Dictionary<string, string> AppMaps { get; set; } = new();
     public void UpdateLinks(string name, string? replacement)
     {
+        if (BeforeShooter?.Selected == name)
+            BeforeShooter = replacement == null ? null : BeforeShooter with { Selected = replacement };
         foreach (string package in AppMaps.Where(p => p.Value == name).Select(p => p.Key).ToList())
         {
             if (replacement == null) AppMaps.Remove(package);

@@ -468,6 +468,23 @@ var folder = Path.Combine(Path.GetTempPath(), "bduong-tests-" + Guid.NewGuid());
 try
 {
     var store = new Profiles(folder);
+    foreach (bool right in new[] { true, false })
+    {
+        var fps360 = new Preferences { Options = new() { Size = 1920, Fps = 60, Uhid = true, VideoBuffer = 16 } };
+        if (!right) fps360.Active.PairMouse(false);
+        var old360 = fps360.Options;
+        string source360 = fps360.Selected;
+        string created360 = ShooterProfile.Apply(fps360);
+        Check(fps360.Active.Fps.PairedMouse && fps360.Active.FireButton == (right ? "Mouse2" : "Mouse1") &&
+            fps360.Options.MinimalHud && fps360.Options.Competition && ShooterProfile.Apply(fps360) == created360,
+            "one click preserves paired roles across repeated activation");
+        store.Save("quick360", fps360);
+        var loaded360 = store.Load("quick360");
+        loaded360.Options = loaded360.Options with { Audio = false };
+        Check(ShooterProfile.Restore(loaded360) && loaded360.Selected == source360 &&
+            loaded360.Options == old360 with { Audio = false } && loaded360.Maps.ContainsKey(created360) &&
+            !ShooterProfile.Restore(loaded360), "persist scoped shooter undo, retain unrelated edits");
+    }
     var profile = new Preferences { Options = new() { Learned = 90 } };
     Check(ForegroundApp.Parse("  mCurrentFocus=Window{24a123 u10 com.example.game/.MainActivity}") == "com.example.game", "foreground component");
     Check(ForegroundApp.Parse("mCurrentFocus=null\nmFocusedApp=ActivityRecord{a u0 com.example.game/.Other}") == null, "no focus");

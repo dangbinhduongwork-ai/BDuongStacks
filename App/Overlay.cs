@@ -150,6 +150,12 @@ internal partial class Overlay : Window
         handle = interop.EnsureHandle();
         HwndSource.FromHwnd(handle)?.AddHook(Raw);
         surface.Load(prefs.Active, false);
+        if (prefs.Options.MinimalHud)
+        {
+            hidden = true;
+            surface.Labels = false;
+            surface.Redraw();
+        }
         surface.CommitRequested += () => ClosePanel(true);
         surface.Note += Notify;
         surface.LockChanged += Lock;
