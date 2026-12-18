@@ -1,3 +1,7 @@
+# v0.54.0 · Chơi FPS ngay khi kết nối
+
+QuickPlay tạo Preferences trong phiên và xác minh điều khiển trước khi bắt đầu. Không đổi lựa chọn, cài đặt video, tùy chọn lịch sử, liên kết hay bản hoàn tác gốc. Giữ thay đổi đã bấm Lưu và mức Wi-Fi học được khi bật đo. LivePanel vẫn nhả chạm khi đổi ứng dụng và cho đổi bộ thủ công. Xem docs/QUALITY.md về ca mạng mô phỏng, CFG, video đối chứng và thử máy thật. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.53.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.
+
 # v0.53.0 · Thử video trên Wi-Fi và USB
 
 VideoTrial và VideoReading giữ cùng trần, kích thước, bitrate, loại mẫu thiếu chuyển động, kiểm tra biến động RTT và ưu tiên đệm thấp. Diagnostics dùng Direct3D 11, chỉ đọc, tối đa bảy lượt theo yêu cầu. WindowPulse chỉ lấy mốc thời gian từ cửa sổ thuộc tiến trình đang thử. [Lệnh điều khiển scrcpy 5.1](https://github.com/Genymobile/scrcpy/blob/v5.1/app/src/control_msg.h) có reset video, chưa có lệnh đổi bitrate. [SurfaceEncoder](https://github.com/Genymobile/scrcpy/blob/v5.1/server/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java) lấy bitrate từ tùy chọn khởi tạo. Giữ điều kiện nghỉ tay và mở khóa trước khi điều chỉnh bằng cách mở lại luồng. Kiểm tra bằng scripts/package.ps1, bài thử CFG, nâng cấp từ v0.52.0 và xác minh sau phát hành. Kết quả thực tế sẽ ghi sau khi công khai. Chưa có số đo Android thật.

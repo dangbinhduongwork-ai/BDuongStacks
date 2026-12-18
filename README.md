@@ -1,5 +1,11 @@
 # BDuongStacks
 
+## v0.54.0 · Chơi FPS ngay khi kết nối
+
+Trong Kết nối, chọn Chơi FPS sau khi máy đã sẵn sàng. Phiên này dùng video tích hợp, đệm 0 ms, FPS tự động tới 120 tùy máy, giảm hiệu ứng và ghim bộ phím. Mặc định giữ chuột phải bắn, trái ngắm và rê để lia khi đang đi chéo. Giữ vai trò đảo và độ nhạy đã chỉnh trên bộ phím ghép đôi.
+
+Dùng Ctrl + Shift + A để chỉnh đúng vị trí theo game và bấm Lưu nếu muốn giữ bản đã sửa. Khi dừng, lựa chọn ban đầu và thông số video vẫn còn. Đo Wi-Fi là tùy chọn. Chọn Theo dõi → Thử video để so cấu hình trước khi chơi.
+
 ## v0.53.0 · Thử video trên Wi-Fi và USB
 
 Mở Theo dõi → Thử video khi điện thoại đã kết nối. Giữ cùng một cảnh chuyển động trong khoảng hai phút. Ứng dụng thử bộ mã hóa được hỗ trợ, giải mã Auto và CPU, đệm 0 / 4 / 8 / 16 ms rồi đo lại mức 0. Không gửi phím, không lưu ảnh và giữ nguyên cài đặt. Bấm Dừng đo để hủy.
