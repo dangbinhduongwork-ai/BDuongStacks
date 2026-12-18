@@ -145,9 +145,10 @@ internal partial class Overlay : Window
         Background = Brushes.Transparent;
         Width = 10; Height = 10;
         Title = "BDuongStacks • Điều khiển";
-        host.Children.Add(surface); host.Children.Add(hud); host.Children.Add(badge); rail = CreateToolbar(); host.Children.Add(rail);
+        host.Children.Add(surface); host.Children.Add(hud); host.Children.Add(badge); rail = CreateToolbar();
         Content = host;
         this.player = player;
+        PlaceTools();
         owner = player?.Handle ?? target;
         var interop = new WindowInteropHelper(this) { Owner = owner };
         handle = interop.EnsureHandle();
@@ -191,7 +192,13 @@ internal partial class Overlay : Window
         if (player != null) player.LayoutReady += Follow;
         tracker.Tick += (_, _) => Follow();
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
-        Closed += (_, _) => { tracker.Stop(); EndResponse(); surface.Release(); };
+        Closed += (_, _) =>
+        {
+            tracker.Stop();
+            EndResponse();
+            surface.Release();
+            if (player?.ToolSlot.Child == rail) player.ToolSlot.Child = null;
+        };
         Notify("F1 khóa chuột  ·  Ctrl + Shift + A sửa phím  ·  Ctrl + Shift + H ẩn HUD  ·  Ctrl + Shift + T gõ chữ");
     }
 
@@ -609,12 +616,29 @@ internal partial class Overlay : Window
             else Dispatcher.BeginInvoke(Cancel);
         }
     }
+    void PlaceTools()
+    {
+        if (player != null && !player.Fullscreen)
+        {
+            host.Children.Remove(rail);
+            rail.Margin = new Thickness(0);
+            player.ToolSlot.Child = rail;
+        }
+        else
+        {
+            if (player != null) player.ToolSlot.Child = null;
+            rail.Margin = new Thickness(8, 6, 8, 0);
+            host.Children.Add(rail);
+        }
+    }
+
     void Full()
     {
         if (player != null)
         {
             player.ToggleFullscreen();
             fullscreen = player.Fullscreen;
+            PlaceTools();
             Follow();
             return;
         }

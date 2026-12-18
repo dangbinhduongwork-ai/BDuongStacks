@@ -21,11 +21,13 @@
        <Button Style="{StaticResource WindowAction}" Content="&#xE8BB;" Click="StopPlayback" ToolTip="Dừng chiếu" Tag="Close"/>
       </StackPanel>
      </local:WaterGroup>
-     <TextBlock VerticalAlignment="Center" FontSize="15" FontWeight="Bold" Margin="0,0,14,0">BDuong<Run Foreground="#81F4DA">Stacks</Run></TextBlock>
-     <Border DockPanel.Dock="Left" CornerRadius="14" BorderThickness="1" VerticalAlignment="Center"
+     <TextBlock Name="Brand" VerticalAlignment="Center" FontSize="15" FontWeight="Bold" Margin="0,0,14,0">BDuong<Run Foreground="#81F4DA">Stacks</Run></TextBlock>
+     <Border Name="RateChip" DockPanel.Dock="Left" CornerRadius="14" BorderThickness="1" VerticalAlignment="Center"
              Background="#2536DCC9" BorderBrush="#405EE9CF" Padding="10,4">
       <TextBlock Name="Rate" Text="– FPS" FontSize="12" Foreground="#AAF9EC" FontWeight="SemiBold"/>
      </Border>
+     <Border Name="ToolSlot" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+             WindowChrome.IsHitTestVisibleInChrome="True"/>
      <TextBlock Name="Details" FontSize="12" Foreground="#CCD9F0" VerticalAlignment="Center"
                 Margin="12,0" TextTrimming="CharacterEllipsis"/>
     </DockPanel>

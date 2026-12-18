@@ -46,8 +46,19 @@ internal partial class PlayerWindow : Window
         Closing += (_, e) => { if (!ending) { e.Cancel = true; stop(); } };
         StateChanged += (_, _) => MaxButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
         Stage.SizeChanged += (_, _) => ArrangeVideo();
-        Caption.SizeChanged += (_, _) => Details.Visibility = Caption.ActualWidth < 455 ? Visibility.Collapsed : Visibility.Visible;
+        Caption.SizeChanged += (_, _) => FitCaption();
+        ToolSlot.SizeChanged += (_, _) => FitCaption();
+        Details.SizeChanged += (_, _) => FitDetails();
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(() => ArrangeVideo());
+    }
+
+    void FitCaption()
+    {
+        double width = Caption.ActualWidth;
+        bool expanded = ToolSlot.ActualWidth > 60;
+        Brand.Visibility = expanded && width < 670 ? Visibility.Collapsed : Visibility.Visible;
+        RateChip.Visibility = expanded && width < 530 ? Visibility.Collapsed : Visibility.Visible;
+        Details.Visibility = width >= (expanded ? 790 : 510) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     internal bool Attach(nint window, int pid, int width, int height, bool fill)
@@ -114,10 +125,26 @@ internal partial class PlayerWindow : Window
         finally { arranging = false; }
     }
 
+    string resolution = "", videoInfo = "", fullInfo = "";
+
+    void FitDetails()
+    {
+        Details.Text = Details.ActualWidth switch
+        {
+            < 205 => resolution,
+            < 360 => videoInfo,
+            _ => fullInfo
+        };
+    }
+
     internal void UpdateStats(int? fps, string size, string renderer, int buffer)
     {
         Rate.Text = (fps?.ToString() ?? "–") + " FPS";
-        Details.Text = $"{size}   ·   {renderer}   ·   Đệm {buffer} ms   ·   F11 toàn màn hình";
+        resolution = size;
+        videoInfo = $"{size}   ·   {renderer}   ·   Đệm {buffer} ms";
+        fullInfo = videoInfo + "   ·   F11 toàn màn hình";
+        Details.ToolTip = fullInfo;
+        FitDetails();
     }
 
     internal void ToggleFullscreen()

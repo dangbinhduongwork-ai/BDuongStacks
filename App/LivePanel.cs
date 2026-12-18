@@ -71,7 +71,13 @@ internal partial class Overlay
 
     PlaybackToolbar CreateToolbar()
     {
-        Action WithFocus(Action run) => () => { run(); if (!ending) surface.Focus(); };
+        Action WithFocus(Action run) => () =>
+        {
+            if (ending) return;
+            if (player?.IsActive == true && !IsActive) Activate();
+            run();
+            if (!ending) surface.Focus();
+        };
         return new(WithFocus(TogglePanel), WithFocus(ToggleTyping),
             WithFocus(() => { surface.Labels = !surface.Labels; surface.Redraw(); }),
             WithFocus(NextProfile), WithFocus(Full), WithFocus(ToggleDetails),

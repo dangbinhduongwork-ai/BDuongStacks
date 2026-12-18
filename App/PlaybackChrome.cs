@@ -11,17 +11,17 @@ namespace BDuongStacks;
 internal sealed class PlaybackToolbar : Viewbox
 {
     readonly Button[] buttons = new Button[8];
-    readonly StackPanel stack = new();
+    readonly StackPanel stack = new() { Orientation = Orientation.Horizontal };
     internal IReadOnlyList<Button> Actions => buttons;
     internal WaterGroup Group { get; } = new();
 
     internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details, Action metrics, Action collapse, Action? train = null)
     {
         HorizontalAlignment = HorizontalAlignment.Right;
-        VerticalAlignment = VerticalAlignment.Center;
+        VerticalAlignment = VerticalAlignment.Top;
         Stretch = Stretch.Uniform;
         StretchDirection = StretchDirection.DownOnly;
-        Margin = new(0, 6, 8, 6);
+        Margin = new(8, 6, 8, 0);
         Group.Child = stack;
         var glass = new Border
         {
@@ -29,7 +29,7 @@ internal sealed class PlaybackToolbar : Viewbox
             BorderThickness = new(1),
             BorderBrush = Glass.Brush("Rim"),
             Background = Glass.Brush("DeepGlass"),
-            Padding = new(4, 6, 4, 6),
+            Padding = new(3, 2, 3, 2),
             Child = Group
         };
         Child = glass;
@@ -49,7 +49,7 @@ internal sealed class PlaybackToolbar : Viewbox
             AutomationProperties.SetName(buttons[5], hint);
             buttons[5].PreviewMouseRightButtonDown += (_, e) => { e.Handled = true; train(); };
         }
-        stack.Children.Add(new Border { Height = 1, Width = 24, Margin = new Thickness(0, 5, 0, 5), Background = Glass.Brush("Rim") });
+        stack.Children.Add(new Border { Height = 18, Width = 1, Margin = new Thickness(5, 0, 5, 0), Background = Glass.Brush("Rim") });
         Add(4, "M8 2H2V8 M12 2H18V8 M2 12V18H8 M12 18H18V12", "Toàn màn hình  ·  F11", full);
         Add(6, "M2 16V9 M7 16V5 M12 16V2 M17 16V7 M1 1L19 19", "Ẩn / hiện thông số đo", metrics);
         Add(7, "M5 3L12 10L5 17 M16 3V17", "Thu thanh công cụ", collapse);
@@ -91,10 +91,10 @@ internal sealed class PlaybackToolbar : Viewbox
         };
         var button = buttons[index] = new Button
         {
-            Width = 36,
-            Height = 36,
+            Width = 32,
+            Height = 32,
             Padding = new Thickness(0),
-            Margin = new Thickness(1, 2, 1, 2),
+            Margin = new Thickness(2, 0, 2, 0),
             Focusable = false,
             Content = icon,
             ToolTip = name,
@@ -102,7 +102,7 @@ internal sealed class PlaybackToolbar : Viewbox
         };
         icon.SetBinding(Path.StrokeProperty, new System.Windows.Data.Binding("Foreground") { Source = button });
         AutomationProperties.SetName(button, name);
-        ToolTipService.SetPlacement(button, PlacementMode.Left);
+        ToolTipService.SetPlacement(button, PlacementMode.Bottom);
         ToolTipService.SetInitialShowDelay(button, 350);
         button.Click += (_, _) => invoke();
         stack.Children.Add(button);
@@ -138,8 +138,8 @@ internal sealed class PlaybackBadge : Border
     {
         IsHitTestVisible = false;
         HorizontalAlignment = HorizontalAlignment.Left;
-        VerticalAlignment = VerticalAlignment.Top;
-        Padding = new Thickness(13, 6, 14, 6); Margin = new Thickness(10, 9, 64, 0);
+        VerticalAlignment = VerticalAlignment.Bottom;
+        Padding = new Thickness(13, 6, 14, 6); Margin = new Thickness(10, 0, 10, 9);
         CornerRadius = new CornerRadius(17); BorderThickness = new Thickness(1);
         BorderBrush = Glass.Brush("Rim"); Background = Glass.Brush("DeepGlass");
         var row = new DockPanel();
