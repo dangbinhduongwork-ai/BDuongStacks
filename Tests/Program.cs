@@ -87,6 +87,22 @@ if (args is ["--cfg", var path])
         if (importedCfg.Has("WASD") && importedCfg.SuggestedFire is { Key: "Mouse1" } &&
             importedCfg.Nodes.Any(n => n is { Key: "Mouse2", Disabled: false, Tool: "Tap", Together: false }))
         {
+            var prepared360 = new Preferences();
+            prepared360.Maps[prepared360.Selected] = importedCfg;
+            ShooterProfile.Apply(prepared360);
+            var e360 = new TouchEngine(prepared360.Active, _ => { });
+            e360.PreparePlayback();
+            e360.Key(prepared360.Active.Pad[0], true);
+            e360.Key(prepared360.Active.Pad[3], true);
+            e360.Key("Mouse2", true);
+            e360.Key("Mouse1", true);
+            for (int sweep = 0; sweep < 120; sweep++) e360.Look(sweep % 2 == 0 ? -.24 : .33, -.03);
+            if (e360.Count != 4 || !e360.Combat) throw new Exception("CFG ADS and fire");
+            e360.Key("Mouse2", false);
+            if (e360.Count != 3 || !e360.LocksAim("Mouse1")) throw new Exception("CFG ADS release order");
+            e360.Release();
+            if (e360.Count != 0 || !ShooterProfile.Restore(prepared360)) throw new Exception("CFG undo");
+            Console.WriteLine("PASS · paired CFG, 120 sweeps, release and restore");
             FireChecks.Replay(importedCfg, (ok, label) => { if (!ok) throw new Exception(label); });
             Console.WriteLine("PASS · CFG linked shot on RMB, held WASD and 60 camera sweeps on a copy");
         }
@@ -478,8 +494,9 @@ try
         Check(fps360.Active.Fps.PairedMouse && fps360.Active.FireButton == (right ? "Mouse2" : "Mouse1") &&
             fps360.Options.MinimalHud && fps360.Options.Competition && ShooterProfile.Apply(fps360) == created360,
             "one click preserves paired roles across repeated activation");
-        store.Save("quick360", fps360);
-        var loaded360 = store.Load("quick360");
+        var store360 = new Profiles(Path.Combine(folder, "shooter"));
+        store360.Save("quick360", fps360);
+        var loaded360 = store360.Load("quick360");
         loaded360.Options = loaded360.Options with { Audio = false };
         Check(ShooterProfile.Restore(loaded360) && loaded360.Selected == source360 &&
             loaded360.Options == old360 with { Audio = false } && loaded360.Maps.ContainsKey(created360) &&
