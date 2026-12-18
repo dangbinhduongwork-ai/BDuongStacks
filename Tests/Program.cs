@@ -1644,6 +1644,7 @@ LookAreaChecks.Run(Check);
 FireChecks.Run(Check);
 CombatMatrix.Run(Check);
 TrackingChecks.Run(Check);
+EditionChecks.Run(Check);
 BundleChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);

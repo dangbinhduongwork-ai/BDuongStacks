@@ -76,16 +76,19 @@ public static class ShooterProfile
         engine.Release();
     }
 
-    public static string Apply(Preferences prefs, Layout? draft = null, int cap = 0, double aspect = 16d / 9)
+    public static string Apply(Preferences prefs, Layout? draft = null, int cap = 0, double aspect = 16d / 9,
+        Entitlements? access = null)
     {
         if (prefs.Options.Record) throw new InvalidDataException("Tắt ghi MKV trước khi bật tối ưu FPS.");
         if (cap is not (0 or 60 or 90 or 120)) throw new InvalidDataException("Trần FPS không hợp lệ.");
         var map = draft == null ? Prepare(prefs.Active) : Layout.Read(draft.Export());
         Verify(map, aspect);
+        access?.RequireLayout(map);
         string json = map.Export();
         string? existing = prefs.Maps.FirstOrDefault(pair => pair.Value.Export() == json).Key;
         if (existing == null)
         {
+            access?.RequireSpace(prefs.Maps.Count, 1);
             if (prefs.Maps.Count >= 128) throw new InvalidDataException("Đã đủ 128 bộ phím. Hãy dọn bớt trước khi tạo bản FPS.");
             string name = prefs.Selected + " · FPS";
             existing = name;
@@ -96,7 +99,8 @@ public static class ShooterProfile
         prefs.Selected = existing;
         prefs.Options = prefs.Options with
         {
-            FpsGame = true, SmartFps = cap == 0, Competition = true, MinimalHud = true, UseHistory = true, Uhid = false, Mapped = true,
+            FpsGame = true, SmartFps = cap == 0 && access?.Pro != false, Competition = true, MinimalHud = true,
+            UseHistory = access?.Pro != false, Uhid = false, Mapped = true,
             Fps = cap, Size = 0, Mbps = 0, VideoBuffer = 0, Preset = VideoPreset.Auto
         };
         return existing;

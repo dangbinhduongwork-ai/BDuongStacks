@@ -4,6 +4,7 @@ namespace BDuong;
 public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
+    internal int AutoCeiling { get; init; } = 240;
     public bool UseHistory { get; init; } = true;
     public bool SmartFps { get; init; }
     public bool LimitDisplay { get; init; }
@@ -47,6 +48,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.Suggestion != null) fps = Math.Min(fps, o.Suggestion.Fps);
         if (o.Learned is 30 or 45 or 60 or 90) fps = Math.Min(fps, o.Learned);
         if (o.Fps is 30 or 45 or 60 or 90 or 120 or 144 or 165 or 240) fps = o.Fps;
+        fps = Math.Min(fps, o.AutoCeiling);
         bool highRate = o.FpsGame && fps >= 90;
         int wanted = o.Size == 0 && o.Suggestion != null ? o.Suggestion.Size : o.Size;
         int bound = VideoPolicy.Size(o.Preset);
