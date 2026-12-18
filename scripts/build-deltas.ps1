@@ -30,7 +30,7 @@ function Read-PreviousAsset([string]$Tag,[string]$Asset) {
 }
 try {
     $sources=@(Get-Content "$PSScriptRoot/delta-bases.txt" | Where-Object {$_})
-    if(!$sources.Count -or $sources.Count -gt 24){throw 'Expected 1-24 supported base versions'}
+    if(!$sources.Count -or $sources.Count -gt 30){throw 'Expected 1-30 supported base versions'}
     foreach($base in $sources) {
         if($base -cnotmatch '^\d+\.\d+\.\d+$' -or [version]$base -ge [version]$Version){throw 'Invalid delta source'}
         $tag="v$base"
