@@ -1,4 +1,11 @@
-# Bàn giao v0.37.1 · 18/12/2026
+# Bàn giao v0.38.0 · 18/12/2026
+
+- Gom các lượt lia cũ khi hàng đợi bận. Giữ thứ tự bấm, nhả, đổi hướng và các ngón độc lập.
+- Auto xét thêm p95 chạm đến đổi màu khi có hai phiên đủ mẫu. Nếu mức ảnh lớn hơn phản hồi chậm, xét mức ổn định tiếp theo.
+
+Tests kiểm tra ngưỡng sai lệch, hai nguồn chạm và chọn cấu hình đã đo. Chạy smoke và Integration trong package.ps1. Chưa có số đo độ trễ USB thực.
+
+## Lịch sử v0.37.1
 
 - Chế độ Competitive và Raw giữ phần lẻ của từng trục khi phải nhấc điểm camera. Giúp giảm sai lệch tích lũy khi rê dài qua vùng lia hẹp.
 

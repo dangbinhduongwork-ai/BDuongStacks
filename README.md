@@ -6,6 +6,11 @@
 
 ![Kết nối Android](docs/images/connect.png)
 
+## v0.38.0 · Giảm tồn đọng khi lia và bảo vệ độ trễ
+
+- Gom các lượt lia cũ khi hàng đợi bận. Giữ thứ tự bấm, nhả, đổi hướng và các ngón độc lập.
+- Auto xét thêm p95 chạm đến đổi màu khi có hai phiên đủ mẫu. Nếu mức ảnh lớn hơn phản hồi chậm, xét mức ổn định tiếp theo.
+
 ## v0.37.1 · Giữ quãng lia khi camera chạm mép
 
 - Chế độ Competitive và Raw giữ phần lẻ của từng trục khi phải nhấc điểm camera. Giúp giảm sai lệch tích lũy khi rê dài qua vùng lia hẹp.
