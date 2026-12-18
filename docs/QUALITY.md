@@ -1,5 +1,16 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Đối chiếu từ v0.50.0
+
+Chạy `pwsh -File scripts/integration.ps1 -WifiOnly` để kiểm tra nhanh mDNS, xác nhận đúng máy sau đổi địa chỉ, ghép đôi và bật/tắt khứ hồi ADB trên bộ giả lập thiết bị thử. Kiểm tra đầy đủ bằng `pwsh -File scripts/check.ps1`. Bộ thử dài gồm 40 tổ hợp 125/500/1.000/4.000/8.000 Hz đầu vào, 60/90/120/240 Hz xử lý và hai cách gán nút bắn. Mỗi tổ hợp dùng dấu thời gian mô phỏng 60 giây. Không dùng tốc độ chạy bộ thử để công bố FPS hoặc độ trễ.
+
+1. Với điện thoại đã cấp quyền, chọn cùng một game, màn chơi, trần FPS, codec, bitrate cố định, kích thước, âm thanh, bộ đệm và màn hình. Giữ máy mát. Thử USB và Wi-Fi theo cả hai thứ tự. Tắt ghi hình. Ghi lại model, bản Android, thời lượng, đường kết nối và điều kiện mạng.
+2. Trong Theo dõi, tự chọn đo khứ hồi cho từng đường nếu cần. Dùng bộ phím khi đo Wi-Fi, nhả khóa F1, ngừng thao tác để lấy 31 mẫu một đợt. Đo lại sau ít nhất 30 giây. Khứ hồi ADB có cả thời gian lập lịch trên PC và điện thoại. Đây là tín hiệu tham khảo cho mạng.
+3. Kiểm tra W+D, giữ chuột phải bắn, trái ngắm, lia ngang và dọc, thay D bằng A, nhảy, nhả hai nút theo cả hai thứ tự. Thử Alt+Tab, khóa F1, gõ chữ, xoay máy và ngắt kết nối. Kiểm tra không còn ngón khi mất focus. Thử lại khi đảo hai vai chuột.
+4. Khi phiên chiếu vẫn chạy, vào Theo dõi → So sánh USB và Wi-Fi → Lấy A. Chuyển kết nối, chờ đủ mẫu rồi Lấy B. Cần 60 mẫu liên tục, ít nhất 48 mẫu đạt tổng 20 khung/giây. So sánh nhận diện điện thoại và ứng dụng tại thời điểm bấm. Người đo giữ cùng cảnh chơi trong cả khoảng. A/B chỉ ở RAM. Xóa A/B hoặc đóng ứng dụng để bỏ.
+5. FPS/p10 là số liệu scrcpy. Đối chiếu FPS thật của game riêng trên Android. Thời gian lia bốn ngón là p95 từ chuột đến ghi socket trên PC trong phiên, cần ít nhất 30 mẫu và cùng thiết lập, nhịp lia. Đo từ nút bấm vật lý tới màn hình cần camera tốc độ cao. Thử kéo dài 15, 30, 60 phút để đánh giá nhiệt, chuỗi bỏ khung và ổn định.
+6. Nếu tự chọn xuất CSV, chạy `pwsh -File scripts/session-summary.ps1 -Path <tệp.csv>`. Các cột mới tách Wi-Fi, USB và phiên lia khi giữ cả hai nút. Số đo khứ hồi có thể lặp theo khung, không lấy trung bình nhiều p95. Tóm tắt đọc được cả CSV cũ thiếu cột mới. Tệp riêng tư luôn nằm ngoài Git.
+
 Chạy từ thư mục chứa `BDuongStacks.slnx`. Các ví dụ dùng PowerShell 7 trên Windows x64. Kiểm tra mã thoát của lệnh native. `$ErrorActionPreference = 'Stop'` một mình không đảm bảo dừng khi `dotnet`, `git` hoặc một tiến trình `pwsh` con trả lỗi.
 
 ## 1. Máy mới và vòng kiểm tra nhanh

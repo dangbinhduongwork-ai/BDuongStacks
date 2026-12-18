@@ -1,5 +1,9 @@
 # BDuongStacks · Tiếp quản từ một phiên làm việc mới
 
+**v0.50.0** · Xem [quy trình A/B và thử trên máy thật](QUALITY.md). Lõi kết nối nằm ở Wireless, WifiResume và WifiPacing. Đo mạng lúc nghỉ là tùy chọn. LinkPanel chỉ lấy mẫu khi người dùng bấm. So sánh không ghi nhận dạng thô vào báo cáo. Đừng đổi trần FPS thành chỉ số thực. Cần xác minh trên Android trước khi kết luận so với BlueStacks.
+
+Mỗi lần đổi đường xử lý chuột hãy kiểm tra chữ ký cấu hình ở MousePolicy, đánh giá lại dữ liệu học cũ và chạy CombatEndurance. Từ v0.50.0 chữ ký dùng Pipeline 5, phân biệt cả nút ngắm. Giữ khả năng đổi vai hai nút, nhóm chạm và nhả hết khi mất focus. Với hiệu chỉnh theo trạng thái, hệ số ngắm + bắn nhân với ADS trên từng trục. Đọc CombatCalibration và Transitions cùng nhau.
+
 Đây là điểm vào cho lập trình viên và AI chưa từng đọc lịch sử chat. Chỉ cần bản sao repo để hiểu thiết kế. Để chạy cần Windows x64. Để công bố bản cập nhật còn cần quyền GitHub và khóa ký của dự án.
 
 **Từ v0.46.0** dùng một bản BDuongStacks với đủ tính năng. Duy trì kênh Community, hồ sơ v0.42.1 và cập nhật đã ký. Không dùng các bản Preview nội bộ làm nguồn bản vá. Đọc [cách kiểm thử](QUALITY.md) và [phát hành](RELEASE.md).
