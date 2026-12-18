@@ -2,6 +2,10 @@
 $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
+    $output=Join-Path $PWD 'artifacts/bin/BDuongStacks/release'
+    if (Test-Path "$output/hostfxr.dll") {
+        throw "Unexpected local runtime in $output. Move the old build directory aside before rebuilding."
+    }
     dotnet build BDuongStacks.slnx -c Release --warnaserror
     if ($LASTEXITCODE) { throw 'Build failed' }
     dotnet run --project Tests -c Release --no-build
