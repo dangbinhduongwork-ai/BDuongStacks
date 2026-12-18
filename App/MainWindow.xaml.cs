@@ -330,7 +330,7 @@ public partial class MainWindow : Window
     }
     void Forget(object sender, RoutedEventArgs e)
     {
-        prefs.Options = prefs.Options with { Learned = 0 }; Save(); Summary();
+        prefs.Options = prefs.Options with { Learned = 0, WifiHistory = null }; Save(); Summary();
         if (device != null) _ = Choose(device);
     }
 
@@ -373,7 +373,9 @@ public partial class MainWindow : Window
         return string.Join(",", Fields(v.KeyTime), Fields(v.MouseTime), Fields(v.QueueTime), Fields(v.ResponseTime));
     }
 
-    static LatencyAdvice AdviceFor(Live v) => LatencyAdvice.Evaluate(v.Input, v.QueueTime, v.ResponseTime,
+    static LatencyAdvice AdviceFor(Live v) => v.WritePressure && !v.Probing && v.Temp < 43
+        ? new("wifi_write", "Lệnh chạm chậm cùng lúc bỏ khung. Nghỉ tay để đo Wi-Fi hoặc so sánh cùng cảnh qua USB.")
+        : LatencyAdvice.Evaluate(v.Input, v.QueueTime, v.ResponseTime,
         v.ResponseGaps, v.Usb, v.UsbAge, v.Health, v.Temp, v.Probing, v.WifiPressure);
     static string DiagnosticCsv(Live v)
     {
@@ -492,7 +494,8 @@ public partial class MainWindow : Window
         Running(true);
         Nav.SelectedIndex = 3;
         Note("Đang mở phiên chiếu · " + prefs.Selected);
-        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true, () => LiveWifi.IsChecked == true);
+        session = new(device, phone, prefs, QueueSave, Note, LiveData, () => LiveUsb.IsChecked == true,
+            () => LiveWifi.IsChecked == true, WifiWarmup.IsChecked == true, wifiKey);
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
         catch (Exception ex) { Note(ex.Message); }

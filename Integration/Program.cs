@@ -100,12 +100,17 @@ internal static class Program
         var modeFile = Android.Tool("test-link");
         File.WriteAllText(modeFile, "wifi-paired");
         var target = new Device(serial, "Synthetic", "device");
+        var auto = new Options().ForTransport(target);
+        var baseline = Plan.Pick(phone, auto);
+        int Before() => File.ReadLines(Android.Tool("bridge.log")).Count(line => line == "-s " + serial + " shell -T cat");
+        var start = await WifiStart.Pick(target, phone, baseline, auto, null, Console.WriteLine, default);
+        if (start.Key != null || start.Plan.Fps > baseline.Fps || Before() != 2) throw new Exception("Two Wi-Fi probes and anonymous fallback");
         var prefs = new Preferences { Options = new() { Audio = false, UseHistory = false } };
         bool enabled = false;
         Live? last = null;
         var ready = new TaskCompletionSource();
         var result = new TaskCompletionSource();
-        int EchoCount() => File.ReadLines(Android.Tool("bridge.log")).Count(line => line == "-s " + serial + " shell -T cat");
+        int EchoCount() => Before() - 2;
         var session = new Session(target, phone, prefs, () => { }, Console.WriteLine, value =>
         {
             last = value;

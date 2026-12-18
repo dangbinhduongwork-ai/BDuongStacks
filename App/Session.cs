@@ -11,10 +11,10 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
     StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null,
-    Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "");
+    Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
-    Func<bool>? measureUsb = null, Func<bool>? measureWifi = null)
+    Func<bool>? measureUsb = null, Func<bool>? measureWifi = null, bool warmWifi = false, string? wifiPhone = null)
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     internal Device CurrentDevice => device;
@@ -28,6 +28,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     bool classic;
     Process? video;
     Plan? next, restore;
+    string? learnedLink;
+    Plan? wifiCeiling;
     bool stopping, recovered, channelBroken;
     double temp = phone.BatteryC;
     string size = "", decoder = "", lastError = "";
@@ -97,12 +99,22 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings.ForTransport(device);
+        if (device.Wireless && warmWifi && WifiGuide.Eligible(o)) o = o with { Learned = 0 };
         restore = choice.Restore;
         Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);
         if (choice.Hint.Length > 0) note(choice.Hint);
         if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
         var plan = Plan.Pick(phone, o);
+        learnedLink = null;
+        wifiCeiling = WifiGuide.Eligible(o) ? plan : null;
+        if (device.Wireless && warmWifi && restore == null && current == 1)
+        {
+            if (wifiCeiling != null)
+                (plan, learnedLink) = await WifiStart.Pick(device, phone, plan, o, wifiPhone, note, token);
+            else note("Đo trước cần chế độ game FPS, cấu hình, bitrate và độ phân giải Tự động, trần tự động hoặc 120.");
+        }
+        token.ThrowIfCancellationRequested();
         if (device.Wireless)
             note($"Wi-Fi · trần {plan.Fps} FPS · {plan.Mbps} Mbps. Nếu hình bị giật, thử hạ bitrate hoặc dùng mạng 5 GHz gần bộ phát.");
         if (o.Suggestion != null)
@@ -238,6 +250,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         string renderer = "";
         var policy = new MonitorPolicy();
         var wifiPacing = new WifiPacing();
+        var wifiWatch = new WifiWatch();
+        bool writePressure = false;
+        bool savedWifi = false;
         double? lastFrameAt = null;
         bool silent = false;
         bool CheckWifi() => device.Wireless && measureWifi?.Invoke() == true;
@@ -254,12 +269,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 streamWindow.Add(watch.Elapsed.TotalSeconds, latest, pc.Latest) : null;
             var trend = latest != null && pulse == null && overlay?.EditorVisible != true ?
                 stability.Add(watch.Elapsed.TotalSeconds, latest, temp) : null;
+            if (device.Wireless)
+                writePressure = wifiWatch.Add(link?.WriteTime.Snapshot(), link?.QueueDelay.Snapshot(),
+                    trend == null ? null : latest, pc.Latest, watch.Elapsed.TotalSeconds);
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot(),
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
-                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other");
+                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
@@ -303,10 +321,16 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 latest = sample;
                 Publish();
-                if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && CheckWifi())) return;
+                if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
+                if (!savedWifi && !writePressure && learnedLink != null && policy.CanRecover && !wifiPacing.Persistent(watch.Elapsed.TotalSeconds))
+                {
+                    savedWifi = true;
+                    var key = learnedLink;
+                    _ = RememberLinkAsync(key);
+                }
                 bool wifiLoss = CheckWifi() && pulse == null && overlay != null && restore == null &&
                     wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
@@ -325,10 +349,19 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     note($"Wi-Fi dao động và bỏ khung kéo dài. Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
                     return;
                 }
+                if (reason == null && !recovered && !writePressure && restore == null && CheckWifi() && policy.CanRecover &&
+                    wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds) && wifiCeiling is { } top && overlay is { Busy: false } &&
+                    WifiGuide.StepUp(plan, top, o) is { } higher)
+                {
+                    recovered = true;
+                    next = higher;
+                    note($"Wi-Fi ổn định. Thử lại một mức lúc nghỉ · {higher.Size} px · {higher.Mbps} Mbps · trần {higher.Fps} FPS.");
+                    return;
+                }
                 if (o.Fps != 0) return;
                 if (reason == null)
                 {
-                    if (!recovered && restore == null && policy.CanRecover)
+                    if (!device.Wireless && !recovered && restore == null && policy.CanRecover)
                     {
                         var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
                         if (upper.Fps > plan.Fps)
@@ -355,7 +388,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     return;
                 }
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
-                if (o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
+                if (!device.Wireless && o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
                 {
                     prefs.Options = prefs.Options with { Learned = next.Fps };
                     save();
@@ -364,6 +397,16 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     $"giảm trần xuống {next.Fps} FPS";
                 note($"{reason}. Auto sẽ {target} và mở lại video.");
             });
+        }
+        async Task RememberLinkAsync(string key)
+        {
+            if (await Task.Run(() => WifiStart.LinkKey(wifiPhone)) != key || video != p || stopping ||
+                token.IsCancellationRequested || next != null || !policy.CanRecover) return;
+            prefs.Options = prefs.Options with
+            {
+                WifiHistory = WifiGuide.Remember(prefs.Options.WifiHistory, key, plan, DateTimeOffset.UtcNow)
+            };
+            save();
         }
         p.OutputDataReceived += Line;
         p.ErrorDataReceived += Line;
