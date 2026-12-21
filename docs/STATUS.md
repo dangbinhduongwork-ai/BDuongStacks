@@ -1,3 +1,7 @@
+# v0.66.0 · trước phát hành
+
+Khi Wi-Fi bị dồn, giảm sớm các bước lia thẳng cũ lúc vừa chạy, bắn, ngắm và lia. Giữ các điểm đảo hướng và nhấn nhả. Khi Auto có đủ bằng chứng mạng nghẽn, ưu tiên giảm bitrate lúc nghỉ trước khi giảm độ phân giải và FPS. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+
 # v0.65.0 · trước phát hành
 
 Trên máy nhiều GPU, chọn một card rồi bấm So hai GPU để so ba lượt với card khác. Chế độ Adaptive giảm phóng nét khi tải shader cao kéo dài. Giảm khuếch đại nhiễu vùng tối và viền sáng trong cùng lượt dựng. Chưa kiểm chứng trên laptop hai GPU thật. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.

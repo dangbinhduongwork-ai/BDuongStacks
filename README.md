@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.66.0** · Khi Wi-Fi bị dồn, giảm sớm các bước lia thẳng cũ lúc vừa chạy, bắn, ngắm và lia. Giữ các điểm đảo hướng và nhấn nhả. Khi Auto có đủ bằng chứng mạng nghẽn, ưu tiên giảm bitrate lúc nghỉ trước khi giảm độ phân giải và FPS.
+
 **v0.65.0** · Trên máy nhiều GPU, chọn một card rồi bấm So hai GPU để so ba lượt với card khác. Chế độ Adaptive giảm phóng nét khi tải shader cao kéo dài. Giảm khuếch đại nhiễu vùng tối và viền sáng trong cùng lượt dựng. Chưa kiểm chứng trên laptop hai GPU thật.
 
 **v0.64.1** · Xem ba số đo khi vừa đi, bắn, ngắm và lia trong chi tiết phiên. Tách thời gian xử lý đầu vào, đợi ghi và ghi socket PC. Xóa số đo GPU cũ khi đổi kích thước, trần FPS hoặc bật tắt bộ lọc.
