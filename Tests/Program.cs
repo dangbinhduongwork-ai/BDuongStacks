@@ -1656,9 +1656,9 @@ VideoComparisonChecks.Run(Check);
 QuickPlayChecks.Run(Check);
 var optSharp = new Options { Integrated = true, VideoBuffer = 16, SuperSharp = true };
 foreach (bool gpu in new[] {true,false})
-foreach (bool dock in new[] {true,false})
+foreach (bool sharpDock in new[] {true,false})
 {
-    var original = new Options { Hardware = gpu, Integrated = dock, VideoBuffer = 4, Mbps = 17, Fps = 120 };
+    var original = new Options { Hardware = gpu, Integrated = sharpDock, VideoBuffer = 4, Mbps = 17, Fps = 120 };
     var enabled = original with { SuperSharp = true };
     Check(enabled.ForSharpPlayback() == (enabled with { Integrated = true, Hardware = true }) &&
         (enabled with { SuperSharp = false }).ForSharpPlayback() == original &&
