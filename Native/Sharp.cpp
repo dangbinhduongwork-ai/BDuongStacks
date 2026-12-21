@@ -56,7 +56,10 @@ bool coefficients(ID3D11Device *dev,const float *weights,Ref<ID3D11ShaderResourc
            SUCCEEDED(dev->CreateShaderResourceView(tex.value,nullptr,view.put()));
 }
 
+#include "Meter.h"
+
 struct Frame {
+    Meter meter;
     Ref<ID3D11DeviceContext> ctx;
     Ref<ID3D11ShaderResourceView> y,uv,scaleWeights,usmWeights;
     int strength=0;
@@ -80,6 +83,7 @@ struct Frame {
         if(desc.Format!=DXGI_FORMAT_NV12 || w>desc.Width || h>desc.Height ||
            dev->GetFeatureLevel()<D3D_FEATURE_LEVEL_11_0) return false;
         dev->GetImmediateContext(ctx.put());
+        if(control.page)meter.init(dev);
         D3D11_SHADER_RESOURCE_VIEW_DESC view{};
         view.ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2D;
         view.Texture2D.MipLevels=1;
@@ -137,7 +141,9 @@ struct Frame {
         ctx->CSSetUnorderedAccessViews(0,1,&output.value,nullptr);
         ctx->CSSetSamplers(0,1,&sampler.value);
         ctx->CSSetConstantBuffers(0,1,&params.value);
+        bool timed=meter.begin(ctx.value,control.page);
         ctx->Dispatch(gx,gy,1);
+        if(timed)meter.end(ctx.value);
         ID3D11UnorderedAccessView *empty=nullptr;
         ctx->CSSetUnorderedAccessViews(0,1,&empty,nullptr);
         ctx->CSSetShaderResources(0,4,none);
@@ -164,6 +170,11 @@ extern "C" void bd_destroy() {
 extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_FRect *src, const SDL_FRect *dst) {
     if(failed)return false;
     const int amount=control.level();
+    UINT dw=(UINT)(dst->w+.5f),dh=(UINT)(dst->h+.5f);
+    if(control.page){
+        LONG size=(LONG)((dw<<16)|dh);
+        if(control.page[4]!=size)control.page[4]=size;
+    }
     if(!amount){control.status(3);return false;}
     const auto space=(SDL_Colorspace)SDL_GetNumberProperty(SDL_GetTextureProperties(texture),
         SDL_PROP_TEXTURE_COLORSPACE_NUMBER,SDL_COLORSPACE_UNKNOWN);
@@ -175,7 +186,6 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
     if(!input || !SDL_FlushRenderer(renderer))return bypass();
     UINT w=(UINT)src->w,h=(UINT)src->h;
     UINT ow=w,oh=h;
-    UINT dw=(UINT)(dst->w+.5f),dh=(UINT)(dst->h+.5f);
     if(dw>=w && dh>=h && dw<=2*w && dh<=2*h && dw*dh<=3840u*2160u) {ow=dw;oh=dh;}
     // Keep sampling the existing texture during a continuous resize.
     if(pendingW!=ow || pendingH!=oh){pendingW=ow;pendingH=oh;changedAt=SDL_GetTicks();}

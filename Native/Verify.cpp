@@ -5,11 +5,54 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <vector>
 static void require(bool ok, const char *why) {
     if(!ok){fprintf(stderr,"FAIL: %s (%s)\n",why,SDL_GetError());exit(1);}
 }
-int main(){
+// A fixed synthetic video surface, no capture, decode, phone or network.
+// Time actual compute dispatches using the same query path as the player.
+static void benchmark(volatile LONG* page, int width, int height){
+    constexpr int outW=1920,outH=1080,rate=120,frames=rate*10;
+    auto window=SDL_CreateWindow("BDuongStacks synthetic GPU timing",outW,outH,SDL_WINDOW_HIDDEN);
+    auto renderer=SDL_CreateRenderer(window,"direct3d11");
+    require(renderer,"benchmark renderer");
+    auto props=SDL_CreateProperties();
+    SDL_SetNumberProperty(props,SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER,SDL_PIXELFORMAT_NV12);
+    SDL_SetNumberProperty(props,SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER,SDL_COLORSPACE_BT709_LIMITED);
+    SDL_SetNumberProperty(props,SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER,width);
+    SDL_SetNumberProperty(props,SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER,height);
+    auto tex=SDL_CreateTextureWithProperties(renderer,props);
+    SDL_DestroyProperties(props);
+    std::vector<Uint8> y(width*height),uv(width*height/2,128);
+    for(int i=0;i<width*height;i++)y[i]=(Uint8)(18+((i*31+i/width*113)%214));
+    require(tex && SDL_UpdateNVTexture(tex,nullptr,y.data(),width,uv.data(),width),"benchmark texture");
+    SDL_FRect src={0,0,(float)width,(float)height},dst={0,0,outW,outH};
+    page[0]=20;
+    auto draw=[&](){
+        require(SDL_RenderClear(renderer) && bd_render(renderer,tex,&src,&dst) &&
+            SDL_RenderPresent(renderer),"benchmark dispatch");
+    };
+    for(int i=0;i<60;i++)draw();
+    LONG previous=page[3];
+    std::vector<LONG> times;
+    Uint64 origin=SDL_GetTicksNS();
+    for(int i=1;i<=frames;i++){
+        draw();
+        if(page[3]!=previous){previous=page[3];times.push_back(static_cast<LONG>(page[2]));}
+        Uint64 due=origin+i*1000000000ull/rate;
+        Uint64 now=SDL_GetTicksNS();
+        if(due>now)SDL_DelayPrecise(due-now);
+    }
+    double seconds=(SDL_GetTicksNS()-origin)/1e9;
+    require(times.size()>=30,"insufficient GPU timestamps");
+    std::sort(times.begin(),times.end());
+    printf("SYNTHETIC NV12 %dx%d -> %dx%d / 20%% / %d dispatches in %.2fs / %zu GPU samples / p50 %ld us / p95 %ld us / p99 %ld us\n",
+        width,height,outW,outH,frames,seconds,times.size(),times[times.size()/2],
+        times[(times.size()*95-1)/100],times[(times.size()*99-1)/100]);
+    bd_destroy();SDL_DestroyTexture(tex);SDL_DestroyRenderer(renderer);SDL_DestroyWindow(window);
+}
+int main(int argc, char** argv){
     char name[80];
     sprintf(name,"Local\\BDSharp-%032lx",GetCurrentProcessId());
     HANDLE map=CreateFileMappingA(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,64,name);
@@ -67,6 +110,14 @@ int main(){
         bd_destroy();
         auto larger=draw(true);
         require(page[1]==2 && larger==draw(true) && larger!=draw(false),"1.5x scaling");
+        LONG before=page[3];
+        for(int i=0;i<35;i++)draw(true);
+        require(page[3]>before && page[2]>0,"asynchronous shader timestamp");
+        printf("GPU timestamp %ld us on 480x256 test pattern scaled 1.5x\n",page[2]);
+        page[0]=0; before=page[3];
+        for(int i=0;i<9;i++)draw(true);
+        require(page[3]==before && page[1]==3,"no shader timing when bypassed");
+        page[0]=20;
         for(int j=0;j<3;j++)require(abs(a[j]-larger[j])<=3,"scaled flat field");
         dst.w=w*2.1f;
         bd_destroy();draw(true);require(page[1]==1,"limit scaling over 2x");
@@ -77,7 +128,12 @@ int main(){
     SDL_FRect rect={0,0,w,h};
     require(rgb && !bd_render(r,rgb,&rect,&rect),"unsupported texture fallback");
     SDL_DestroyTexture(rgb);
-    bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);SDL_Quit();
+    bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);
+    if(argc==2 && !strcmp(argv[1],"--bench")){
+        benchmark(page,1920,1080);
+        benchmark(page,1280,720);
+    }
+    SDL_Quit();
     UnmapViewOfFile((const void*)page);CloseHandle(map);
     puts("PASS · D3D11 Super Sharp SDR, 4 matrices, stable output and unsupported fallback");
 }
