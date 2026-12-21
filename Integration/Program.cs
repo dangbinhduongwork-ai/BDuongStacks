@@ -64,6 +64,14 @@ internal static class Program
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources = new ResourceDictionary { Source = new Uri("/BDuongStacks;component/GlassTheme.xaml", UriKind.Relative) };
+        // Only in this WPF test process. The fixture routes buttons via RaiseEvent.
+        // Physical clicks on the synthetic player must not add unrelated contacts
+        // to the recorded stream. Preserve focus, capture loss and all packet checks.
+        InputManager.Current.PreProcessInput += (_, e) =>
+        {
+            if (e.StagingItem.Input is MouseButtonEventArgs or MouseWheelEventArgs)
+                e.Cancel();
+        };
         app.Startup += async (_, _) =>
         {
             try { await Run(); app.Shutdown(0); }
