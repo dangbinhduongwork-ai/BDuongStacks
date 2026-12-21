@@ -527,7 +527,9 @@ try
     Check(ForegroundApp.Parse("mCurrentFocus=null\nmFocusedApp=ActivityRecord{a u0 com.example.game/.Other}") == null, "no focus");
     Check(ForegroundApp.Parse("mCurrentFocus=Window{d u0 spoof.example;cmd/.Main}") == null, "invalid package");
     profile.AppMaps["demo.example"] = profile.Selected;
-    profile.GameLooks["demo.example"] = SharpLook.Presets[0].Look.WithMode(false, GameFilter.Native).WithMode(true, GameFilter.Original);
+    var wifiTrial = new GameLink(120,1600,"h264",15,DateTimeOffset.UtcNow);
+    profile.GameLooks["demo.example"] = SharpLook.Presets[0].Look.WithMode(false, GameFilter.Native).WithMode(true, GameFilter.Original)
+        with { WifiLimit=wifiTrial };
     profile.GameLooks["bad data"] = SharpLook.Presets[1].Look;
     profile.AppMaps["bad data"] = profile.Selected;
     profile.AppMaps["unknown.example"] = "Missing";
@@ -535,6 +537,7 @@ try
     store.Save("a", profile); store.Save("a", profile);
     Check(store.Load("a").Active.SensitivityY == 1.5 && store.Load("b").Options.Learned == 0, "isolated device settings");
     var restored = store.Load("a");
+    Check(restored.GameLooks["demo.example"].WifiLimit==wifiTrial,"Store per-game Wi-Fi measurement with filter");
     Check(restored.AppMaps.Count == 1 && restored.AppMaps["demo.example"] == restored.Selected && store.Load("b").AppMaps.Count == 0, "isolated app profiles");
     Check(restored.GameLooks.Count == 1 && SharpLook.From(restored.LookFor("demo.example")) == SharpLook.Presets[0].Look &&
         restored.LookFor("other.example") == restored.Options && store.Load("b").GameLooks.Count == 0, "Colour profiles by app and phone");

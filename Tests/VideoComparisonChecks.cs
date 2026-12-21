@@ -13,6 +13,27 @@ static class VideoComparisonChecks
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
         var rt = new RenderReport(360,8800,11000,1000,1);
+        var wireless = new Options { SuperSharp=true }.ForTransport(new Device("10.0.0.3:12345","test","device"));
+        var at = DateTimeOffset.UtcNow;
+        var heavy = a with { Video = v with { Transport=new(31,10,30), Skipped=55 } };
+        var cleanLink = a with { Video = v with { Transport=new(31,10,24), Skipped=4,
+            Environment=v.Environment! with { RequestedMbps=15 } } };
+        var limit = GameLink.Candidate(wireless,plan,[heavy,heavy,heavy],at);
+        check(limit is { Mbps:15 } && limit.Improves(heavy,cleanLink,rt,rt) &&
+            limit.Limit(wireless,plan,at)==plan with { Mbps=15 },"Measured per-game Wi-Fi relief");
+        check(limit != null && !limit.Improves(heavy,cleanLink,rt,rt with { P99=29000 }) &&
+            !limit.Improves(heavy,cleanLink with { Video=cleanLink.Video with { Skipped=56 } },rt,rt) &&
+            !limit.Improves(heavy,cleanLink with { Video=cleanLink.Video with { Decoder="software" } },rt,rt),
+            "Prevent relief based on worse frame pacing, lost frames or decoder changes");
+        foreach (var item in new[] { wireless with { Size=1600 }, wireless with { Mbps=20 },
+            wireless.ForTransport(null), wireless with { SuperSharp=false }, wireless with { Record=true } })
+            check(limit!.Limit(item,plan,at)==plan,"Respect USB, disabled filter, manual video and recordings");
+        check(limit!.Limit(wireless,plan,at.AddDays(8))==plan && limit.Limit(wireless,plan,at.AddMinutes(-1))==plan &&
+            limit.Limit(wireless,plan with { Size=1280 },at).Mbps==20 &&
+            limit.Limit(wireless,plan with { Mbps=10 },at).Mbps==10,"Expire or reject stale or higher caps");
+        check(GameLink.Candidate(wireless,plan,[heavy,a,heavy],at)==null &&
+            GameLink.Candidate(wireless.ForTransport(null),plan,[heavy,heavy,heavy],at)==null,
+            "No extra trial on USB or after one spike");
         check(VideoReading.CompareAdapters([a,a,a],[rt,rt,rt],[500,110,490])==1 &&
             VideoReading.CompareAdapters([a,a,a],[rt,rt with { P99=16000 },rt],[500,110,490])==0,
             "Prefer cheaper adapter only without pacing regression");

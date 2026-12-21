@@ -40,6 +40,7 @@ internal static class ConnectionTests
                 window.OfferOptimization(package,new Options(),GraphicsDevices.List().First().Luid,
                     GameFilter.Native,row,new RenderReport(360,8700,12000,800,2));
                 if (!window.ApplyGame.IsEnabled) throw new Exception("No valid offer");
+                if (!window.StudioResult.Text.Contains("Bộ phím ·")) throw new Exception("Missing local control check");
             }
             async Task Accept()
             {
