@@ -36,6 +36,36 @@ internal sealed class SharpControl : IDisposable
     internal int CostUs => view.ReadInt32(8);
     internal int Sequence => view.ReadInt32(12);
     internal int Viewport => view.ReadInt32(16);
+    readonly BDuong.RenderIntervals intervals = new();
+    int lastFrame, lastMode, lastSize;
+    long fresh;
+    internal BDuong.RenderReport? RenderStats(int cap) =>
+        Environment.TickCount64 - fresh < 800 ? intervals.Read(cap) : null;
+    void CollectFrames()
+    {
+        int head=view.ReadInt32(52), mode=Status, size=Viewport;
+        long now=Environment.TickCount64;
+        if (mode!=lastMode || size!=lastSize || head<lastFrame || head-lastFrame>256 || now-fresh>=800)
+        {
+            intervals.Clear();
+            lastFrame=head;
+            lastMode=mode; lastSize=size;
+            fresh=now;
+            return;
+        }
+        while (lastFrame<head)
+        {
+            int offset=64+12*(lastFrame%256);
+            int serial=++lastFrame;
+            if(view.ReadInt32(offset)!=serial){intervals.Clear();continue;}
+            Thread.MemoryBarrier();
+            int gap=view.ReadInt32(offset+4), submit=view.ReadInt32(offset+8);
+            Thread.MemoryBarrier();
+            if(view.ReadInt32(offset)!=serial){intervals.Clear();continue;}
+            intervals.Add(gap,submit);
+            fresh=now;
+        }
+    }
     internal string? AdapterLuid => view.ReadUInt64(56) is ulong id && id != 0 ? id.ToString("X16") : null;
     internal int? P95Us { get; private set; }
     internal bool Resized { get; private set; }
@@ -43,6 +73,7 @@ internal sealed class SharpControl : IDisposable
     // Only during a manually requested comparison. Ignore startup and duplicate samples.
     internal async Task SampleTrial(Task trial)
     {
+        view.Write(4092,1);
         int last = 0, size = 0;
         long first = 0;
         List<int> costs = [];
@@ -52,6 +83,7 @@ internal sealed class SharpControl : IDisposable
             if (Viewport == 0) continue;
             if (first == 0) first = Environment.TickCount64;
             if (Environment.TickCount64 - first < 1000) continue;
+            CollectFrames();
             int current = Viewport;
             if (size != 0 && size != current) Resized = true;
             size = current;
@@ -70,6 +102,7 @@ internal sealed class SharpControl : IDisposable
     internal bool Paused { get; private set; }
     internal bool Protect(double elapsed, int cap, bool skipped, bool protect)
     {
+        if (Enabled) CollectFrames();
         if (!Enabled || Status is not (1 or 2)) { guard.Reset(); return false; }
         var action = guard.Check(Sequence, CostUs, elapsed, cap, skipped, Status, protect);
         if (action == BDuong.SharpAction.Keep) return false;
@@ -93,7 +126,7 @@ internal sealed class SharpControl : IDisposable
     SharpControl(int strength)
     {
         level = Math.Clamp(strength, 1, 100);
-        map = MemoryMappedFile.CreateNew(Name, 64);
+        map = MemoryMappedFile.CreateNew(Name, 4096);
         try
         {
             view = map.CreateViewAccessor();

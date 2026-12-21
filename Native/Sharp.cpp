@@ -32,7 +32,7 @@ struct Control {
         DWORD n=GetEnvironmentVariableA("BD_SHARP_MAP",key,sizeof key);
         if(n!=46 || strncmp(key,"Local\\BDSharp-",14) || strspn(key+14,"0123456789abcdef")!=32)return;
         handle=OpenFileMappingA(FILE_MAP_WRITE,FALSE,key);
-        if(handle)page=(volatile LONG*)MapViewOfFile(handle,FILE_MAP_WRITE,0,0,64);
+        if(handle)page=(volatile LONG*)MapViewOfFile(handle,FILE_MAP_WRITE,0,0,4096);
     }
     int level() {
         if(!checked)open();
@@ -191,7 +191,24 @@ bool bypass() {
     return false;
 }
 }
+static Uint64 lastFrame=0;
+extern "C" void bd_frame(Uint64 start) {
+    // One producer. Publish only after the record is complete. No GPU fence or readback.
+    auto p=control.page;
+    if(!p || (p[0]==0 && !p[1023])){lastFrame=0;return;}
+    Uint64 now=SDL_GetTicksNS();
+    Uint64 gap=lastFrame?(now-lastFrame)/1000:0;
+    lastFrame=now;
+    LONG serial=(p[13]>=0x7ffffffe)?1:p[13]+1;
+    auto slot=p+16+3*((serial-1)%256);
+    InterlockedExchange(slot,0);
+    slot[1]=gap<=500000?(LONG)gap:0;
+    slot[2]=(LONG)((now-start)/1000);
+    InterlockedExchange(slot,serial);
+    InterlockedExchange(p+13,serial);
+}
 extern "C" void bd_destroy() {
+    lastFrame=0;
     current.reset(); failed=false; active=false;
     pendingW=pendingH=0; changedAt=0; control.close();
 }

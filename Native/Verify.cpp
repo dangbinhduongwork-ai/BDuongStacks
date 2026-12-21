@@ -56,8 +56,8 @@ static void benchmark(volatile LONG* page, int width, int height){
 int main(int argc, char** argv){
     char name[80];
     sprintf(name,"Local\\BDSharp-%032lx",GetCurrentProcessId());
-    HANDLE map=CreateFileMappingA(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,64,name);
-    auto page=(volatile LONG*)MapViewOfFile(map,FILE_MAP_WRITE,0,0,64);
+    HANDLE map=CreateFileMappingA(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,4096,name);
+    auto page=(volatile LONG*)MapViewOfFile(map,FILE_MAP_WRITE,0,0,4096);
     require(page && SetEnvironmentVariableA("BD_SHARP_MAP",name),"session page");
     page[0]=20;
     require(SDL_Init(SDL_INIT_VIDEO),"SDL init");
@@ -104,6 +104,8 @@ int main(int argc, char** argv){
             (unsigned)space,changed,a[0],a[1],a[2],b[0],b[1],b[2]);
         require(changed>100 && b==c && a==d,"edge contrast and bypass stability");
         require(peak<=36 && (page[14] || page[15]),"SDR halo limit and renderer LUID");
+        for(int k=0;k<270;k++)bd_frame(SDL_GetTicksNS());
+        require(page[16+3*((page[13]-1)%256)]==page[13],"published ring after wrap");
         for(int j=0;j<3;j++)require(abs(a[j]-b[j])<=3,"SDR flat-field fidelity");
         page[0]=0;require(draw(true)==a && page[1]==3,"prompt bypass");
         page[0]=80;require(draw(true)!=b && page[1]==1,"strength");

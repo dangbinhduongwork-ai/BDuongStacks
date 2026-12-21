@@ -38,6 +38,13 @@ try {
     $code=Get-Content -Raw "$src/src/screen.c"
     $invoke='ok = SDL_RenderTexture(renderer, texture, srcrect, &geometry);'
     $end='sc_texture_destroy(&screen->tex);'
+    $prepare='bool ok = sc_texture_prepare(&screen->tex, frame);'
+    $render='sc_screen_render(screen, false);'
+    $pos=$code.IndexOf($prepare)
+    if($pos -lt 0){throw 'Unexpected video frame entry'}
+    $draw=$code.IndexOf($render,$pos)
+    if($draw -lt 0){throw 'Unexpected video frame exit'}
+    $code=$code.Insert($draw+$render.Length,' bd_frame(bd_start);').Insert($pos,'Uint64 bd_start = SDL_GetTicksNS(); ')
     if(!$code.Contains($invoke) -or !$code.Contains($end)){throw 'Unexpected screen.c'}
     $code=$code.Replace($invoke,'ok = (srcrect && bd_render(renderer, texture, srcrect, &geometry)) || SDL_RenderTexture(renderer, texture, srcrect, &geometry);').Replace($end,'bd_destroy(); '+$end)
     @('// Modified for BDuongStacks GPU Super Sharp.','#include "Sharp.h"',$code) | Set-Content screen.c -Encoding utf8NoBOM
