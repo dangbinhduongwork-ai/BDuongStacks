@@ -13,6 +13,7 @@ public record Options
     public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
     public bool SuperSharp { get; init; }
+    public SharpColor ColorGrade { get; init; }
     // Override only the launch copy. Stored decoder and window preferences remain the baseline.
     public Options ForSharpPlayback() => SuperSharp && UseOverlay && !Record
         ? this with { Integrated = true, Hardware = true } : this;

@@ -23,7 +23,7 @@ public partial class MainWindow
                 return;
             }
             using var sharp = SharpControl.Create(settings.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU Super Sharp.");
-            if (i != 1) sharp.Toggle();
+            sharp.Adjust(settings with { SuperSharp = i == 1 }, true);
             string label = i == 1 ? $"Super Sharp {settings.SharpLevel}%" : "Hình gốc";
             MeasureResult.Text = header + $"\nLượt {i + 1}/3 · {label}. Giữ nguyên kích thước cửa sổ và cảnh chuyển động.";
             WindowCadence? cadence = null;

@@ -10,7 +10,15 @@ internal sealed class SharpControl : IDisposable
 {
     readonly MemoryMappedFile map;
     readonly MemoryMappedViewAccessor view;
-    readonly int level;
+    int level;
+    internal void Adjust(BDuong.Options settings, bool switchPower = false)
+    {
+        var colors = settings.ColorGrade.Limited().Values();
+        for (int i = 0; i < colors.Length; i++) view.Write(20 + i*4, colors[i]);
+        level = settings.SharpLevel;
+        if (switchPower) { guard.Reset(); Paused = false; }
+        if (Status != -1 && (switchPower || Enabled)) view.Write(0, settings.SuperSharp ? level : 0);
+    }
     internal string Name { get; } = @"Local\BDSharp-" + Guid.NewGuid().ToString("N");
     internal int Status => view.ReadInt32(4);
     internal int CostUs => view.ReadInt32(8);

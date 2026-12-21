@@ -1655,6 +1655,8 @@ CombatEndurance.Run(Check);
 VideoComparisonChecks.Run(Check);
 QuickPlayChecks.Run(Check);
 var optSharp = new Options { Integrated = true, VideoBuffer = 16, SuperSharp = true };
+Check(new SharpColor(-95,63,100,70,70,-60).Limited() == new SharpColor(-30,50,25,40,30,-30),
+    "Limit imported colour values");
 foreach (bool gpu in new[] {true,false})
 foreach (bool sharpDock in new[] {true,false})
 {

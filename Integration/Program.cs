@@ -145,6 +145,8 @@ internal static class Program
                     !player.Attached || !saved.Options.SuperSharp) throw new Exception("Live sharp toggle");
             }
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
+            if (!session.AdjustGrade(prefs.Options with { ColorGrade = new(10,15,0,5,2,0), SharpStrength = 35 }, false)
+                || !sharp.Label.Contains("35%") || !player.Attached) throw new Exception("Live grade failed");
             if (last?.Mode != new PlayerMode(true, 0) { Sharp = true } || prefs.Selected == saved.Selected ||
                 !surface.Map.Fps.PairedMouse || saved.Options.VideoBuffer != 16)
                 throw new Exception("Quick FPS layout or temporary video settings");

@@ -18,6 +18,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     internal Device CurrentDevice => device;
+    internal SharpControl? CurrentSharp => overlay?.Sharp;
+    internal bool AdjustGrade(Options settings, bool switchPower)
+    {
+        if (stopping || overlay?.Sharp is not { } sharp) return false;
+        sharp.Adjust(settings, switchPower);
+        prefs.Options = prefs.Options with { ColorGrade = settings.ColorGrade, SharpStrength = settings.SharpLevel,
+            SuperSharp = settings.SuperSharp, ProtectSharp = settings.ProtectSharp };
+        return true;
+    }
     readonly CancellationTokenSource lifetime = new();
     readonly TimingWindow responseTimes = new(), responseGaps = new();
     void ClearResponses() { responseTimes.Reset(); responseGaps.Reset(); }
@@ -235,6 +244,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         long? readyMs = null;
         var args = mode.Launch(plan, device.Serial, o, path);
         using var sharp = mode.Sharp ? SharpControl.Create(o.SharpLevel) : null;
+        sharp?.Adjust(prefs.Options, true);
         if (mode.Sharp && sharp == null)
         {
             mode = mode with { Sharp = false };
@@ -518,7 +528,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();
-                if (mode.Sharp && o.ProtectSharp && visible && sharp != null &&
+                if (mode.Sharp && prefs.Options.ProtectSharp && visible && sharp != null &&
                     sharp.Protect(watch.Elapsed.TotalSeconds, plan.Fps,
                         latest is { Skipped: > 0 } && lastFrameAt is { } recent && watch.Elapsed.TotalSeconds - recent < 1.5))
                 {
