@@ -1,5 +1,7 @@
 # Phát hành BDuongStacks Windows x64
 
+Từ v0.61.0, scripts/build-sharp.ps1 gọi scripts/player-sdl.ps1 để liên kết tĩnh SDL cho BDSharp. Tải bản CMake và Ninja có SHA-256 ghim cố định vào .cache/sharp, không cài lên hệ thống. Lượt đầu cấu hình và dựng thêm SDL. Không chuyển thư mục obj hoặc player-obj giữa các đường dẫn. Sau khi đổi Native/ hoặc bản dựng SDL, chạy lại scripts/setup.ps1 trước khi kiểm tra. Xác nhận dòng requested DXGI adapter matches the live Direct3D device trong Integration.
+
 Từ v0.55.0, setup.ps1 gọi build-sharp.ps1. Cần tar.exe và dung lượng cho nguồn và LLVM-MinGW trong .cache/sharp. Kiểm tra các SHA-256 đã ghim trước giải nén, biên dịch lại trước phát hành. audit-package.ps1 đối chiếu riêng BDSharp.exe và giấy phép bổ sung, vẫn kiểm từng tệp gốc với ZIP chính thức. Không commit tệp thực thi, shader đã biên dịch hoặc cache.
 
 > **Từ v0.46.0 chỉ phát hành một bản đầy đủ trên kênh Community.** Các bản nội bộ v0.43.0 đến v0.45.1 chưa từng phát hành. Dùng v0.42.1 làm bản nguồn gần nhất khi lên v0.46.0. Không dùng Preview để tạo delta.

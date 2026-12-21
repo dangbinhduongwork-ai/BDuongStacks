@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v0.64.0 kiểm ba lượt cùng GPU, ứng dụng và môi trường. Không gợi ý khi dữ liệu thiếu, sai GPU hoặc hai lượt gốc dao động. Đề nghị hình gốc nếu lọc làm giảm hơn 2 FPS, p10 giảm hơn 3 FPS, tăng bỏ khung hơn 0,5 điểm phần trăm, p95 khoảng khung tăng hơn 1/4 ngân sách khung so với lượt gốc chậm hơn, hoặc chi phí shader đạt 18% ngân sách. Nếu đang phóng nét và chi phí shader từ 9,6% đến dưới 18%, thử tắt phóng nét. Kiểm thử từ chối lưu khi chuyển game, lưu và hoàn tác trên thiết bị mô phỏng. Không suy diễn hiệu năng điện thoại từ ca này.
+
 Từ v0.62.0 thử Gợi ý FPS trong FPS Competitive. Thời gian chuyển bắn 0–100 ms và ADS 0–250 ms chỉ tác động tới hệ số lia. Nhấn và nhả luôn xử lý ngay. Gợi ý giữ X/Y gốc, DPI, vai trò và tọa độ, đưa Y theo hệ số của X trong các trạng thái bắn và ngắm. Muốn dùng Y riêng, nhập lại các ô Y sau khi chọn gợi ý. Kiểm cả hai thứ tự nhấn, đảo hướng giữa chừng, ADS khi giữ bắn và ngược lại. So p95/p99 chuột đến ghi socket ở cùng nhịp. Chỉ gửi ngay khi đến hạn, từ bộ nhận Raw Input độc lập ở chế độ thi đấu, dưới khóa xử lý chung.
 
 Từ v0.60.0, benchmark thêm FPS Competitive ở hai cỡ nguồn và một ca 720p tắt phóng nét. Kiểm tra cả sáu trang, xác nhận ảnh super-sharp.png có mẫu, giữ đúng lối tắt bộ phím và trang Theo dõi. Xem docs/GPU.md để kiểm tra nhận cấu hình khi đổi game và bảo vệ hai bước.

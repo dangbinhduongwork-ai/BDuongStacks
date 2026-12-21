@@ -1,5 +1,7 @@
 # BDuongStacks · Tiếp quản từ một phiên làm việc mới
 
+Từ v0.64.0, xem docs/GPU.md cho lựa chọn GPU, ba lượt đối chứng và liên kết tối ưu theo game. Kiểm tra GPU thực, cả USB và Wi-Fi, không coi GPU 0 là GPU rời. Quyết định lưu luôn do người dùng bấm Áp dụng. Bộ phím FPS có hai tham số chuyển độ nhạy theo thời gian. Giữ tùy chọn cũ, không tự thay hệ số khi cập nhật.
+
 Từ v0.55.0, đọc thêm Native/, scripts/build-sharp.ps1 và scripts/test-sharp.ps1 trước khi sửa hình ảnh GPU. Phân biệt tùy chọn đã lưu với trạng thái thực khi renderer báo đang làm nét. Giữ trình phát gốc cho máy yếu.
 
 **v0.50.0** · Xem [quy trình A/B và thử trên máy thật](QUALITY.md). Lõi kết nối nằm ở Wireless, WifiResume và WifiPacing. Đo mạng lúc nghỉ là tùy chọn. LinkPanel chỉ lấy mẫu khi người dùng bấm. So sánh không ghi nhận dạng thô vào báo cáo. Đừng đổi trần FPS thành chỉ số thực. Cần xác minh trên Android trước khi kết luận so với BlueStacks.

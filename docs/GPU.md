@@ -1,5 +1,13 @@
 # GPU Super Sharp
 
+## Tối ưu cho game này từ v0.64.0
+
+1. Kết nối Android, mở game và để cảnh chuyển động ổn định. Chọn GPU, độ nét và chế độ phóng muốn thử. Dừng chiếu trước khi đo. Khi đã liên kết game, phép thử dùng bộ màu đã lưu của game đó.
+2. Chọn **Tối ưu cho game này** trên trang GPU. Phần mềm thử hình gốc → bộ lọc → hình gốc, mỗi lượt 15 giây. Bài đo không điều khiển game. Giữ nguyên kích thước cửa sổ và ứng dụng. Dừng bằng nút Dừng đo trên trang Theo dõi. Từ 43 °C trước một lượt, ứng dụng dừng thử.
+3. Xem GPU thực, giới hạn màn hình, FPS, p10, khung bỏ, thời gian dựng và khứ hồi. Nhịp chuột ở đây là cấu hình. Trong phiên chơi có Super Sharp, khi đủ 30 mẫu lia bốn điểm có thể xem p95 từ chuột đến ghi socket trên PC. Cần đo riêng phản hồi trên màn hình.
+4. **Áp dụng** lưu gợi ý hình gốc, làm nét ở cỡ nguồn hoặc cho phép phóng nét cho game và kiểu kết nối hiện tại. Màu và cường độ được dùng chung trong hồ sơ, lựa chọn phóng nét USB và Wi-Fi tách riêng. Nếu chuyển sang cỡ nguồn hãy thử lại với phóng nét tắt để kiểm chứng. Không tự đổi độ nhạy, vai trò chuột, bitrate hoặc trần FPS. Công tắc chính vẫn ưu tiên. Tắt toàn bộ Super Sharp để quay về trình phát gốc từ lần mở sau.
+5. **Hoàn tác** trong cùng hồ sơ để khôi phục liên kết trước đó. **Bỏ liên kết** xóa bộ màu cùng thiết lập tối ưu cho cả hai đường truyền của game trong hồ sơ này. Khi đổi GPU, độ phân giải, bộ màu hoặc mạng, nên đo lại.
+
 ## Nhịp dựng hình từ v0.63.0
 
 Khi dùng Super Sharp, xem p95/p99 khoảng cách giữa các khung video được dựng, thời gian xử lý phía PC và số khoảng chậm liên tiếp lớn nhất. Tính trên tối đa 512 mẫu gần nhất, cần ít nhất 60 mẫu. Khoảng chậm vượt 1,5 lần thời gian lý tưởng ở trần hiện tại. Cảnh ít chuyển động, mạng, giải mã và lịch chạy của Windows đều có thể thay đổi kết quả. Chi phí xử lý PC bao gồm chuẩn bị texture và gọi dựng hình, có thể gồm cả thời gian chờ. Số đo này khác chi phí shader và không xác định thời điểm màn hình phát sáng.

@@ -1,3 +1,7 @@
+# v0.64.0 · trước phát hành
+
+Đã bổ sung Chọn Tối ưu cho game này trong GPU Super Sharp. Ba lượt đo 15 giây kiểm tra GPU thực, FPS và nhịp khung. Xem gợi ý trước khi áp dụng, lưu riêng USB và Wi-Fi, hỗ trợ hoàn tác. Không tự bật lọc, tự đo nền hay đổi bộ phím. Xem trễ từ chuột đến ghi socket PC khi đủ mẫu lia bốn điểm. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+
 # v0.63.0 · trước phát hành
 
 Đã bổ sung Xem p95, p99 nhịp dựng video và chuỗi khung chậm trong GPU Super Sharp. Thử độ nét đo cả lượt gốc lẫn lượt có bộ lọc. Trên Wi-Fi, giảm bước thừa trong đoạn lia thẳng khi gói bốn điểm chạm bị dồn. Giữ nguyên thứ tự bấm nhả và điểm đổi hướng. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
