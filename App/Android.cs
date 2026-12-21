@@ -136,7 +136,7 @@ internal static class Android
 }
 
 // One private control-only scrcpy session. No clipboard, hooks or input when our surface lacks focus.
-internal sealed class TouchLink(string serial, SessionLatency session, Action<string> error) : IAsyncDisposable
+internal sealed class TouchLink(string serial, SessionLatency session, Action<string> error, bool wireless) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
     // A snapshot of the actual contact coordinates and orientation at the input edge.
@@ -160,13 +160,19 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             }
         }
         internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
-        internal int Write(Span<byte> output, int backlog)
+        internal int Write(Span<byte> output, int backlog, bool wifi)
         {
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
-            if (Raw != 0 && backlog >= 4)
-                count = MovePressure.Reduce(Points.AsSpan(0, count), backlog, Stopwatch.GetElapsedTime(At).TotalMilliseconds,
-                    Width, Height, CombatRaw != 0 && Press == 0);
+            if (Raw != 0 && backlog >= 2 && Press == 0)
+            {
+                var moves = Points.AsSpan(0,count);
+                double age = Stopwatch.GetElapsedTime(At).TotalMilliseconds;
+                if (backlog >= 4)
+                    count = MovePressure.Reduce(moves,backlog,age,Width,Height,CombatRaw != 0);
+                else if (wifi && ScopedRaw != 0)
+                    count = MovePressure.ScopedWifi(moves,backlog,age);
+            }
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
         }
@@ -293,7 +299,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         }
                         else
                         {
-                            length = first.Write(buffer, backlog);
+                            length = first.Write(buffer, backlog, wireless);
                             saved = first.Length - length;
                         }
                         bool boundary = first.EndsWrite;
@@ -306,7 +312,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
-                                int size = next.Write(buffer.AsSpan(length), backlog);
+                                int size = next.Write(buffer.AsSpan(length), backlog, wireless);
                                 length += size;
                                 saved += next.Length - size;
                             }

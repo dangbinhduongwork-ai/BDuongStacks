@@ -4,6 +4,20 @@ static class TrackingChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        var timing = new RenderIntervals();
+        for(int i=0;i<500;i++) timing.Add(8333,700);
+        for(int i=0;i<12;i++) timing.Add(20000,3000);
+        check(timing.Read(120) is { Count:512, P95:8333, P99:20000, Submit95:700, LongestRun:12 } &&
+            timing.Read(60) is { LongestRun:0 }, "Render clock percentiles and cap");
+        for(int i=0;i<512;i++) timing.Add(8333,600);
+        check(timing.Read(120) is { P99:8333, LongestRun:0 }, "Expired frame intervals roll out");
+        timing.Add(600000,20);
+        check(timing.Read(120)==null,"Idle gap resets presentation estimates");
+        Contact[] sweep = [new(1,2,.1,.1),new(1,2,.2,.1),new(1,2,.3,.1),new(1,2,.2,.1),new(1,2,.1,.1)];
+        check(MovePressure.ScopedWifi(sweep,1,10)==5 && MovePressure.ScopedWifi(sweep,3,7)==5,"Avoid fresh and empty queues");
+        var lift = sweep.Append(new Contact(1,1,.1,.1)).ToArray();
+        check(MovePressure.ScopedWifi(lift,3,9)==6 && lift[^1].Action==1,"Retain all moves before an edge");
+        check(MovePressure.ScopedWifi(sweep,3,9)==3 && sweep[1].X==.3 && sweep[2].X==.1,"Scoped Wi-Fi turn and final position");
         var a = MousePreset.From(new Layout()) with { Right = .8, FireScale = .7, ScopedFireScale = .9 };
         var b = a with { X = 1.25, Y = 1.5, Right = .6, Aim = a.Aim with { MouseDpi = 1200 } };
         foreach (var state in Enum.GetValues<AimState>())

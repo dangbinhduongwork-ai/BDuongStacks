@@ -2,6 +2,15 @@ namespace BDuong;
 
 public static class MovePressure
 {
+    // Early Wi-Fi pressure during four-contact play. Thin only exact straight
+    // interior moves. Never join writes or simplify a contact boundary here.
+    public static int ScopedWifi(Span<Contact> moves, int backlog, double ageMs)
+    {
+        if (backlog is < 2 or >= 4 || !double.IsFinite(ageMs) || ageMs < 1000d/120 || moves.Length < 3)
+            return moves.Length;
+        foreach (var c in moves) if (c.Id != moves[0].Id || c.Action != 2) return moves.Length;
+        return Compact(moves,1,0,0,false);
+    }
     public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs)
     {
         if (raw <= 0 || press != 0 || ageMs < 8 || contacts.Length is < 1 or > 32) return false;
@@ -24,8 +33,13 @@ public static class MovePressure
     public static int Reduce(Span<Contact> points, int backlog, double ageMs, int width = 0, int height = 0, bool combat = false)
     {
         if (backlog < 4 || ageMs < 8 || points.Length < 3) return points.Length;
-        int kept = 1, skipped = 0;
         int limit = combat && ageMs >= 1000d / 60 && backlog >= 8 ? 5 : 2;
+        return Compact(points,limit,width,height,ageMs>=12);
+    }
+
+    static int Compact(Span<Contact> points,int limit,int width,int height,bool allowNoise)
+    {
+        int kept = 1, skipped = 0;
         for (int i = 1; i < points.Length - 1; i++)
         {
             var a = points[kept - 1];
@@ -36,7 +50,7 @@ public static class MovePressure
                 double x = b.X - a.X, y = b.Y - a.Y, u = c.X - b.X, v = c.Y - b.Y;
                 double dot = x * u + y * v;
                 if (dot > 0 && (Math.Abs(x * v - y * u) <= dot * 1e-6 ||
-                    skipped == 0 && ageMs >= 12 && NearLine(x, y, u, v, width, height)))
+                    skipped == 0 && allowNoise && NearLine(x, y, u, v, width, height)))
                 {
                     skipped++;
                     continue;
