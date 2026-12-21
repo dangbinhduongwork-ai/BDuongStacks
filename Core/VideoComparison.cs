@@ -79,6 +79,23 @@ public sealed record VideoReading(VideoTrial Trial, Benchmark Video, WindowCaden
             (fps < -2 || p10 < -3 || loss > .5 ? ". Nên thử tắt bộ lọc." : ". Chỉ phản ánh ba lượt này.");
     }
 
+    // A/B/A on the same moving scene. Only recommend a switch if the
+    // alternate beats both references and doesn't trade pacing for cost.
+    public static int? CompareAdapters(IReadOnlyList<VideoReading> rows, RenderReport?[] pacing, int?[] costs)
+    {
+        if (rows.Count!=3 || pacing.Length!=3 || costs.Length!=3 ||
+            !Comparable(rows[0],rows[1],rows[2]) || costs.Any(x=>x is not >0) ||
+            pacing[0] is not { Count:>=60 } a || pacing[1] is not { Count:>=60 } b ||
+            pacing[2] is not { Count:>=60 } c || Math.Abs(a.P95-c.P95)>400000d/rows[0].Video.Cap ||
+            Math.Abs(costs[0]!.Value-costs[2]!.Value) > Math.Max(150,costs[0]!.Value*.4)) return null;
+        bool Better(int i, RenderReport reference) =>
+            rows[1].Video.MeanFps >= rows[i].Video.MeanFps-1 && rows[1].Video.P10Fps >= rows[i].Video.P10Fps-1 &&
+            rows[1].Loss <= rows[i].Loss+.002 && b.P95<=reference.P95*1.05 && b.P99<=reference.P99*1.1 &&
+            b.Submit95<=reference.Submit95+300 && (rows[1].Video.P10Fps>=rows[i].Video.P10Fps+3 ||
+            b.P95<reference.P95*.90 || costs[1]+150<costs[i] && costs[1]<costs[i]*.8);
+        return Better(0,a) && Better(2,c) ? 1 : 0;
+    }
+
     public static VideoTrial? Suggest(IReadOnlyList<VideoReading> rows)
     {
         if (rows.Count < 3) return null;

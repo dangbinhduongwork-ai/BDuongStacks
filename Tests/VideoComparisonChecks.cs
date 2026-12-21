@@ -13,6 +13,12 @@ static class VideoComparisonChecks
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
         var rt = new RenderReport(360,8800,11000,1000,1);
+        check(VideoReading.CompareAdapters([a,a,a],[rt,rt,rt],[500,110,490])==1 &&
+            VideoReading.CompareAdapters([a,a,a],[rt,rt with { P99=16000 },rt],[500,110,490])==0,
+            "Prefer cheaper adapter only without pacing regression");
+        check(VideoReading.CompareAdapters([a,a,a],[rt,rt,rt],[500,110,1100])==null &&
+            VideoReading.CompareAdapters([a,a,a],[rt,null,rt],[500,110,490])==null,
+            "Reject adapter ranking after drift or missing frame samples");
         GameFilter? Proposed(VideoReading sample,int? cost=300) => VideoReading.Recommend(a,sample,a,cost,true,rt,rt,rt);
         check(Proposed(a)==GameFilter.Upscale && Proposed(a,1100)==GameFilter.Native && Proposed(a,1600)==GameFilter.Original,
             "Cost tiers for 120 FPS");
@@ -34,6 +40,11 @@ static class VideoComparisonChecks
         check(VideoReading.SharpResult(a, a with { Trial = trials[3] }, a).StartsWith("Chưa"), "Never mix buffers");
         var guard = new SharpGuard();
         var budget = new SharpBudget();
+        var burst = new SharpBudget();
+        check(Enumerable.Range(1,24).Count(i=>burst.Check(i,i%4==0?200:1600,i*.12,120,false,2,true)
+            ==SharpAction.NativeSize)==1, "Adaptive scale release tolerates brief shader dips");
+        check(Enumerable.Range(25,96).All(i=>burst.Check(i,200,i*.12,120,true,2,true)==SharpAction.Keep),
+            "Never blame Wi-Fi drops on inexpensive shaders");
         var results = Enumerable.Range(1,14).Select(i => budget.Check(i,1950,i*.14,120,false,2,true)).ToArray();
         check(results.Count(x=>x==SharpAction.NativeSize)==1 && !results.Contains(SharpAction.Pause),"Drop scale first");
         check(Enumerable.Range(15,14).Count(i=>budget.Check(i,1950,i*.14,120,false,1,true)==SharpAction.Pause)==1,

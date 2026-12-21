@@ -296,6 +296,8 @@
               <StackPanel>
                 <DockPanel Margin="0,0,0,4">
                   <TextBlock Text="GPU dựng hình" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                  <Button Name="GpuDuel" DockPanel.Dock="Right" Content="So hai GPU" Click="CompareAdaptersClick"
+                          Padding="9,4" Margin="6,0,0,0" ToolTip="Chọn GPU thứ nhất. So với GPU khác qua ba lượt 15 giây cùng cảnh và bộ lọc."/>
                   <ComboBox Name="AdapterPicker" SelectionChanged="AdapterChanged" AutomationProperties.Name="GPU dựng hình"
                             ToolTip="Áp dụng khi mở trình phát Super Sharp. Không thay đổi GPU của Windows hay GPU chạy game trên điện thoại."/>
                 </DockPanel>
@@ -314,7 +316,7 @@
                           ToolTip="Chỉ khi đang chiếu với bộ lọc. Tự tắt khi rời trang GPU."/>
                 <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để dời đường chia." TextWrapping="Wrap" Margin="3,2,0,9"/>
                 <CheckBox Name="AllowScale" Click="Edited" Content="Phóng nét đến 2× khi cửa sổ lớn hơn ảnh gốc" ToolTip="Tắt để chỉ làm nét ở độ phân giải nguồn, giảm tải khi phóng to."/>
-                <CheckBox Name="ProtectSharp" Click="Edited" Content="Ưu tiên FPS · tự giảm tải GPU" Margin="0,6,0,0" ToolTip="Khi GPU quá tải kéo dài, tạm dừng phóng nét trước. Nếu vẫn quá tải, dùng hình gốc."/>
+                <CheckBox Name="ProtectSharp" Click="Edited" Content="Ưu tiên FPS · Adaptive" Margin="0,6,0,0" ToolTip="Khi GPU quá tải kéo dài, tạm dừng phóng nét trước. Nếu vẫn quá tải, dùng hình gốc."/>
                 <TextBlock Name="StudioHint" TextWrapping="Wrap" Margin="3,9" Foreground="#A7F5E0"/>
               </StackPanel>
               <StackPanel Grid.Column="2" Name="SharpSettings">

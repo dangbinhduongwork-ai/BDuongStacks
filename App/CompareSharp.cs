@@ -5,19 +5,27 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
-    async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize)
+    async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against)
     {
         ForgetProposal();
         var settings = prefs.Options.ForTransport(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);
-        if (optimize && (initial == null || !ForegroundApp.Valid(initial)))
+        var first = GraphicsAdapter.Resolve(adapters,settings.SharpAdapter);
+        if (against != null && (first == null || against.Luid == first.Luid))
+        {
+            MeasureResult.Text = "Chọn lại hai GPU khác nhau rồi thử lại.";
+            return;
+        }
+        if ((optimize || against != null) && (initial == null || !ForegroundApp.Valid(initial)))
         {
             MeasureResult.Text = "Mở game trên Android rồi thử lại. Chưa xác định được ứng dụng.";
             return;
         }
         RenderReport?[] pacing = new RenderReport?[3];
+        int?[] costs = new int?[3];
+        int filterMode = 0;
         int? cost = null;
         string? adapter = null;
         bool scaled = false;
@@ -37,11 +45,14 @@ public partial class MainWindow
                 return;
             }
             using var sharp = SharpControl.Create(settings.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU Super Sharp.");
-            sharp.Adjust(settings with { SuperSharp = i == 1 }, true);
-            string label = i == 1 ? $"Super Sharp {settings.SharpLevel}%" : "Hình gốc";
+            var requested = against == null ? null : i == 1 ? against : first;
+            bool filtered = requested != null || i == 1;
+            sharp.Adjust(settings with { SuperSharp = filtered }, true);
+            string label = requested?.Model ?? (filtered ? $"Super Sharp {settings.SharpLevel}%" : "Hình gốc");
             MeasureResult.Text = header + $"\nLượt {i + 1}/3 · {label}. Giữ nguyên kích thước cửa sổ và cảnh chuyển động.";
             WindowCadence? cadence = null;
-            var run = Diagnostics.Run(d, info, settings, token, trial, value => cadence = value, sharp);
+            var run = Diagnostics.Run(d, info, requested == null ? settings : settings with { SharpAdapter=requested.Key },
+                token, trial, value => cadence = value, sharp);
             await sharp.SampleTrial(run);
             var sample = await run;
             token.ThrowIfCancellationRequested();
@@ -50,7 +61,7 @@ public partial class MainWindow
                 MeasureResult.Text = "Dừng thử độ nét vì ứng dụng trên điện thoại thay đổi hoặc kết nối gián đoạn.";
                 return;
             }
-            if (i == 1 ? sharp.Status is not (1 or 2) : sharp.Status != 3)
+            if (filtered ? sharp.Status is not (1 or 2) : sharp.Status != 3)
             {
                 MeasureResult.Text = "Không xác nhận được bộ lọc. Cần GPU Direct3D 11 và video NV12 tương thích.";
                 return;
@@ -63,7 +74,14 @@ public partial class MainWindow
             }
             viewport = sharp.Viewport;
             if (i == 0) adapter = sharp.AdapterLuid;
-            if (optimize && (adapter == null || sharp.AdapterLuid != adapter))
+            if (requested != null && (requested.Luid != sharp.AdapterLuid || i > 0 && filterMode != sharp.Status))
+            {
+                MeasureResult.Text = "GPU thực hoặc chế độ phóng nét khác dự kiến. Không xếp hạng.";
+                return;
+            }
+            filterMode = sharp.Status;
+            costs[i] = sharp.P95Us;
+            if (against == null && (adapter == null || sharp.AdapterLuid != adapter))
             {
                 MeasureResult.Text = "Không xác nhận được cùng GPU qua các lượt đo. Kiểm tra lựa chọn GPU.";
                 return;
@@ -75,10 +93,21 @@ public partial class MainWindow
                 cost = sharp.P95Us;
                 scaled = sharp.Status == 2;
             }
-            StudyResult.Text += label + " · " + row.Summary() + (i == 1 && sharp.P95Us is int us ?
+            StudyResult.Text += label + " · " + row.Summary() + (filtered && sharp.P95Us is int us ?
                 $" · GPU p95 {us / 1000d:0.000} ms" : "") + "\n";
             if (sharp.RenderStats(plan.Fps) is { } timing) StudyResult.Text += timing.Label + "\n";
             rows.Add(row);
+        }
+        if (against != null)
+        {
+            string result = VideoReading.CompareAdapters(rows,pacing,costs) switch
+            {
+                1 => "Gợi ý thử " + against.Model + " trong GPU dựng hình.",
+                0 => "Giữ " + first!.Model + ". GPU thứ hai chưa có lợi thế rõ.",
+                _ => "Dữ liệu thiếu hoặc chênh lệch quá lớn giữa hai lượt đối chứng. Thử lại."
+            };
+            StudioResult.Text = MeasureResult.Text = header + "\n" + result + " Chưa đổi cấu hình.";
+            return;
         }
         MeasureResult.Text = header + $" · {rows[0].Video.Model} · {rows[0].Video.Texture} → {viewport >>> 16}×{viewport & 65535} · {trial.Label} · nét {settings.SharpLevel}%\n" +
             VideoReading.SharpResult(rows[0], rows[1], rows[2]) +

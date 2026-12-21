@@ -23,6 +23,7 @@ public partial class MainWindow
             AdapterPicker.SelectedIndex = saved == null ? 0 : device == null ? items.Count-1 : Array.IndexOf(adapters,device)+1;
         }
         finally { choosingGpu = false; }
+        GpuDuel.Visibility = adapters.Length > 1 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         ShowActiveGpu();
     }
 
@@ -45,5 +46,28 @@ public partial class MainWindow
         StudioResult.Text = "";
         ShowActiveGpu();
         QueueSave();
+    }
+
+    void CompareAdaptersClick(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (device is not { Online:true } || phone == null || !CanDiscover)
+        {
+            AdapterStatus.Text = "Kết nối điện thoại và dừng chiếu trước khi so GPU.";
+            return;
+        }
+        var first = GraphicsAdapter.Resolve(adapters,prefs.Options.SharpAdapter);
+        if (first == null) { AdapterStatus.Text = "Chọn GPU thứ nhất trong danh sách trước khi so."; return; }
+        var menu = new ContextMenu { PlacementTarget = GpuDuel };
+        foreach (var other in adapters.Where(g=>g.Luid != first.Luid))
+        {
+            var item = new MenuItem { Header = "So với " + other.Model };
+            item.Click += async (_,_) =>
+            {
+                if (GraphicsAdapter.Resolve(adapters,prefs.Options.SharpAdapter) == first)
+                    await MeasureNow(false,compareSharp:true,against:other);
+            };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = menu.HasItems;
     }
 }

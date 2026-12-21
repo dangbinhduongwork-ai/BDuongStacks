@@ -7,12 +7,14 @@ public sealed class SharpBudget
 {
     readonly SharpGuard guard = new();
     readonly int[] costs = new int[48];
+    int expensive;
+    double pressureStart;
     int count, index, sequence, mode, size, target;
     double last = double.NegativeInfinity;
 
     public void Reset()
     {
-        count = index = 0;
+        count = index = expensive = 0;
         last = double.NegativeInfinity;
         guard.Reset();
     }
@@ -36,11 +38,18 @@ public sealed class SharpBudget
         sequence = serial;
         if (serial < 1 || us is <= 0 or >= 1000000 || !double.IsFinite(seconds)) { Reset(); return SharpAction.Keep; }
         last = seconds;
+        // Tolerate intermittent low samples under sustained upscaling load.
+        // Only shader observations enter this window, never network timings.
+        double threshold = 180000d / Math.Clamp(cap,30,240);
+        if (count == costs.Length && costs[index] >= threshold) expensive--;
+        if (us >= threshold) expensive++;
         costs[index] = us;
         index = (index + 1) % costs.Length;
         count = Math.Min(count+1,costs.Length);
-        if (!protect) { guard.Reset(); return SharpAction.Keep; }
-        if (!guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
+        if (!protect) { guard.Reset(); pressureStart = seconds; return SharpAction.Keep; }
+        if (count == 1 || expensive * 4 < count * 3) pressureStart = seconds;
+        bool sustained = status == 2 && count >= 20 && seconds-pressureStart >= 2 && us>=threshold;
+        if (!sustained && !guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
         Reset();
         return status == 2 ? SharpAction.NativeSize : SharpAction.Pause;
     }

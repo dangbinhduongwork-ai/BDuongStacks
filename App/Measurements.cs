@@ -96,7 +96,7 @@ public partial class MainWindow
     async void CompareVideoClick(object sender, RoutedEventArgs e) => await MeasureNow(false, true);
 
     async void CompareSharpClick(object sender, RoutedEventArgs e) => await MeasureNow(false, compareSharp: true);
-    async Task MeasureNow(bool automatic, bool compareVideo = false, bool compareSharp = false, bool optimize = false)
+    async Task MeasureNow(bool automatic, bool compareVideo = false, bool compareSharp = false, bool optimize = false, GraphicsAdapter? against = null)
     {
         if (!CanDiscover ||
             phone is not { } info || device is not { Online: true } d) return;
@@ -120,7 +120,7 @@ public partial class MainWindow
         {
             if (compareSharp)
             {
-                await CompareSharpening(d, info, cts.Token, optimize);
+                await CompareSharpening(d, info, cts.Token, optimize, against);
                 return;
             }
             if (compareVideo)
