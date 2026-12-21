@@ -2,6 +2,9 @@
 #include "Sharp.h"
 #define NOMINMAX
 #include <windows.h>
+#include <psapi.h>
+#include <d3d11.h>
+#include <dxgi1_4.h>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -13,8 +16,30 @@ static void require(bool ok, const char *why) {
 }
 // A fixed synthetic video surface, no capture, decode, phone or network.
 // Time actual compute dispatches using the same query path as the player.
-static void benchmark(volatile LONG* page, int width, int height){
-    constexpr int outW=1920,outH=1080,rate=120,frames=rate*10;
+static void memory(SDL_Renderer *renderer,int seconds) {
+    PROCESS_MEMORY_COUNTERS_EX stats{};
+    require(GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS*)&stats,sizeof stats),"memory counters");
+    auto dev=(ID3D11Device*)SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
+        SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr);
+    IDXGIDevice *gpu=nullptr;
+    IDXGIAdapter *adapter=nullptr;
+    IDXGIAdapter3 *report=nullptr;
+    DXGI_QUERY_VIDEO_MEMORY_INFO local{},shared{};
+    bool ok=dev && SUCCEEDED(dev->QueryInterface(IID_PPV_ARGS(&gpu))) &&
+        SUCCEEDED(gpu->GetAdapter(&adapter)) && SUCCEEDED(adapter->QueryInterface(IID_PPV_ARGS(&report))) &&
+        SUCCEEDED(report->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&local)) &&
+        SUCCEEDED(report->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL,&shared));
+    if(report)report->Release();
+    if(adapter)adapter->Release();
+    if(gpu)gpu->Release();
+    printf("SOAK %ds private %llu KiB local %lld KiB nonlocal %lld KiB\n",seconds,
+        (unsigned long long)(stats.PrivateUsage/1024),ok?(long long)(local.CurrentUsage/1024):-1LL,
+        ok?(long long)(shared.CurrentUsage/1024):-1LL);
+    fflush(stdout);
+}
+static void benchmark(volatile LONG* page, int width, int height,bool soak=false){
+    constexpr int outW=1920,outH=1080,rate=120;
+    const int frames=rate*(soak?1800:10);
     auto window=SDL_CreateWindow("BDuongStacks synthetic GPU timing",outW,outH,SDL_WINDOW_HIDDEN);
     auto renderer=SDL_CreateRenderer(window,"direct3d11");
     require(renderer,"benchmark renderer");
@@ -39,7 +64,13 @@ static void benchmark(volatile LONG* page, int width, int height){
     std::vector<LONG> times;
     Uint64 origin=SDL_GetTicksNS();
     for(int i=1;i<=frames;i++){
+        if(soak && i%(rate*10)==0){
+            page[0]=0;
+            require(!bd_render(renderer,tex,&src,&dst) && !bd_has_frame(),"release on bypass");
+            page[0]=20;
+        }
         draw();
+        if(soak && (i==1 || i%(rate*60)==0))memory(renderer,i/rate);
         if(page[3]!=previous){previous=page[3];times.push_back(static_cast<LONG>(page[2]));}
         Uint64 due=origin+i*1000000000ull/rate;
         Uint64 now=SDL_GetTicksNS();
@@ -155,6 +186,11 @@ int main(int argc, char** argv){
     require(rgb && !bd_render(r,rgb,&rect,&rect),"unsupported texture fallback");
     SDL_DestroyTexture(rgb);
     bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);
+    if(argc==2 && !strcmp(argv[1],"--soak")){
+        page[5]=4;page[6]=6;page[8]=3;
+        page[12]=0;
+        benchmark(page,1280,720,true);
+    }
     if(argc==2 && !strcmp(argv[1],"--bench")){
         benchmark(page,1920,1080);
         benchmark(page,1280,720);

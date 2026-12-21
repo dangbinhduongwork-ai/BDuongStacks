@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-param([switch]$Benchmark)
+param([switch]$Benchmark,[switch]$Soak)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/..").Path
 $work="$root/.cache/sharp"
@@ -9,8 +9,8 @@ Push-Location "$work/obj"
 try {
     Copy-Item -LiteralPath "$engine/SDL3.dll" -Destination . -Force
     $sdlLink=Get-Content player-link.txt
-    & "$bin/clang++.exe" -O2 -DBD_VERIFY -std=c++17 "-I$work/SDL-release-3.4.22/include" -I. "$root/Native/Sharp.cpp" "$root/Native/Verify.cpp" @sdlLink -static -ld3d11 -ldxgi -o verify.exe
+    & "$bin/clang++.exe" -O2 -DBD_VERIFY -std=c++17 "-I$work/SDL-release-3.4.22/include" -I. "$root/Native/Sharp.cpp" "$root/Native/Verify.cpp" @sdlLink -static -ld3d11 -ldxgi -lpsapi -o verify.exe
     if($LASTEXITCODE){throw 'Native test build'}
-    if ($Benchmark) { & ./verify.exe --bench } else { & ./verify.exe }
+    if ($Soak) { & ./verify.exe --soak } elseif ($Benchmark) { & ./verify.exe --bench } else { & ./verify.exe }
     if ($LASTEXITCODE) {throw 'Super Sharp test failed'}
 } finally {Pop-Location}
