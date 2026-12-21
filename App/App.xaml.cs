@@ -121,7 +121,7 @@ public partial class App : Application
             review.Close();
             window.ExerciseTuning(target);
             window.ExerciseHistory(target);
-            await window.Exercise();
+            await window.Exercise(target);
             window.ExerciseStats(target);
             Shutdown(0);
         }

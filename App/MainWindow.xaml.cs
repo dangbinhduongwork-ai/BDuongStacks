@@ -166,6 +166,7 @@ public partial class MainWindow : Window
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
+        ProtectSharp.IsChecked = o.ProtectSharp;
         SharpStrength.Value = o.SharpLevel;
         SharpValue.Text = $"Độ nét {o.SharpLevel}%";
         BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
@@ -244,6 +245,7 @@ public partial class MainWindow : Window
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
             SuperSharp = SuperSharp.IsChecked == true,
+            ProtectSharp = ProtectSharp.IsChecked == true,
             VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
@@ -275,8 +277,8 @@ public partial class MainWindow : Window
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(o));
         loading = savedLoading;
         SharpSettings.Visibility = o.SuperSharp ? Visibility.Visible : Visibility.Collapsed;
-        SharpTip.Text = !o.SuperSharp ? "Đang tắt · ít tải GPU nhất." :
-            PlayerMode.Pick(o).Sharp ? "NV12 trên Direct3D 11 · phóng nét tối đa 2×. Dùng nút tia sáng khi chiếu để so với hình gốc." :
+        SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
+            PlayerMode.Pick(o).Sharp ? "Phóng nét tối đa 2×. Dùng nút tia sáng khi chiếu để so với hình gốc." :
             "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
@@ -682,7 +684,7 @@ public partial class MainWindow : Window
         MapTip.Text = Editor.Editing ? "Chọn vị trí để gán phím." : "Thử ngay trong khung phía trên. Không gửi thao tác đến điện thoại.";
         Editor.Focus();
     }
-    internal async Task Exercise()
+    internal async Task Exercise(string target)
     {
         Nav.SelectedIndex = 1;
         if (smoke)
@@ -726,6 +728,18 @@ public partial class MainWindow : Window
         SuperSharp.IsChecked = true;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         SharpStrength.Value = 65;
+        UpdateLayout();
+        if (!prefs.Options.ProtectSharp || SharpStrength.ActualWidth < 100 || SharpPanel.ActualHeight < 80)
+            throw new InvalidOperationException("Super Sharp panel layout");
+        Scroll.ScrollToTop();
+        await Task.Delay(320);
+        UpdateLayout();
+        GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "super-sharp.png"));
+        ProtectSharp.IsChecked = false;
+        ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options.ProtectSharp) throw new InvalidOperationException("Sharp protection preference");
+        ProtectSharp.IsChecked = true;
+        ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (!PlayerMode.Pick(prefs.Options).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
             throw new InvalidOperationException("GPU Super Sharp options");
         SharpStrength.Value = priorOptions.SharpLevel;
