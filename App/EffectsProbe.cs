@@ -102,6 +102,8 @@ internal sealed class EffectsProbe : Window
         var readOnly = options with { Record = false, ScreenOff = false, Mapped = false, Uhid = false, Audio = false };
         var plan = Plan.Pick(phone, readOnly.ForTransport(device));
         var args = plan.Arguments(device.Serial, readOnly, null).Where(a => !a.StartsWith("--window-title="));
+        if (File.Exists(Android.Tool("fixture-only")))
+            args = args.Concat(["--window-x=24","--window-y=48"]);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(55));
         var token = limit.Token;
