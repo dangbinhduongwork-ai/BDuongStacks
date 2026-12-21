@@ -168,18 +168,18 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             }
         }
         internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
-        internal int Write(Span<byte> output, int backlog, bool wifi)
+        internal int Write(Span<byte> output, int backlog, bool wifi, bool burst)
         {
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
-            if (Raw != 0 && backlog >= 2 && Press == 0)
+            if (Raw != 0 && backlog >= (burst ? 1 : 2) && Press == 0 && !EndsWrite)
             {
                 var moves = Points.AsSpan(0,count);
                 double age = Stopwatch.GetElapsedTime(At).TotalMilliseconds;
                 if (backlog >= 4)
                     count = MovePressure.Reduce(moves,backlog,age,Width,Height,CombatRaw != 0);
                 else if (wifi && ScopedRaw != 0)
-                    count = MovePressure.ScopedWifi(moves,backlog,age);
+                    count = MovePressure.ScopedWifi(moves,backlog,age,burst);
             }
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
@@ -266,6 +266,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             var buffer = new byte[4096];
             var shortMoves = new Contact[128];
             var pending = frames.Reader;
+            var pressure = new MovePressure.Burst();
+            double previousWrite = 0;
             while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
             {
                 if (!pending.TryRead(out var first)) continue;
@@ -281,8 +283,11 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
                         int backlog = pending.Count;
+                        long now = wireless || backlog>=4 ? Stopwatch.GetTimestamp() : 0;
+                        bool burst = wireless && pressure.Update(backlog, Stopwatch.GetElapsedTime(0,now).TotalMilliseconds,
+                            Stopwatch.GetElapsedTime(first.At,now).TotalMilliseconds,previousWrite);
                         int length, saved;
-                        long stamp = backlog >= 4 ? Stopwatch.GetTimestamp() : 0;
+                        long stamp = backlog >= 4 ? now : 0;
                         if (stamp != 0 && first.CanJoin(stamp))
                         {
                             // Coalesce only stale motion, never pass a press, lift or display change.
@@ -310,7 +315,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         }
                         else
                         {
-                            length = first.Write(buffer, backlog, wireless);
+                            length = first.Write(buffer, backlog, wireless, burst);
                             saved = first.Length - length;
                         }
                         bool boundary = first.EndsWrite;
@@ -324,7 +329,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
-                                int size = next.Write(buffer.AsSpan(length), backlog, wireless);
+                                int size = next.Write(buffer.AsSpan(length), wireless ? pending.Count : backlog, wireless, burst);
                                 length += size;
                                 saved += next.Length - size;
                             }
@@ -338,6 +343,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     long end = Stopwatch.GetTimestamp();
                     double queued = Stopwatch.GetElapsedTime(first.At, begin).TotalMilliseconds;
                     double write = Stopwatch.GetElapsedTime(begin, end).TotalMilliseconds;
+                    previousWrite = write;
                     QueueDelay.Observe(queued); WriteTime.Observe(write);
                     session.Observe(InputPath.Queue, queued);
                     session.Observe(InputPath.Write, write);

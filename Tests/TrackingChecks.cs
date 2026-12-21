@@ -15,6 +15,15 @@ static class TrackingChecks
         check(timing.Read(120)==null,"Idle gap resets presentation estimates");
         Contact[] sweep = [new(1,2,.1,.1),new(1,2,.2,.1),new(1,2,.3,.1),new(1,2,.2,.1),new(1,2,.1,.1)];
         check(MovePressure.ScopedWifi(sweep,1,10)==5 && MovePressure.ScopedWifi(sweep,3,7)==5,"Avoid fresh and empty queues");
+        var burst = new MovePressure.Burst();
+        check(!burst.Update(2,100,5,0) && burst.Update(2,108,5,0) &&
+            !burst.Update(1,200,5,0) && !burst.Update(0,206,8,3),"No burst from a spike, empty queue or long gap");
+        var urgent = sweep.ToArray();
+        check(MovePressure.ScopedWifi(urgent,1,4,true)==5 && MovePressure.ScopedWifi(urgent,1,5,true)==3 &&
+            urgent[1].X==.3 && urgent[2].X==.1,"Scoped Wi-Fi burst preserves turns and last position");
+        Contact[] mixed = [..sweep,new(3,1,.3,.4)];
+        check(MovePressure.ScopedWifi(mixed,2,6,true)==6,
+            "Keep mixed packets intact during an early Wi-Fi burst");
         var lift = sweep.Append(new Contact(1,1,.1,.1)).ToArray();
         check(MovePressure.ScopedWifi(lift,3,9)==6 && lift[^1].Action==1,"Retain all moves before an edge");
         check(MovePressure.ScopedWifi(sweep,3,9)==3 && sweep[1].X==.3 && sweep[2].X==.1,"Scoped Wi-Fi turn and final position");

@@ -2,18 +2,35 @@ namespace BDuong;
 
 public static class MovePressure
 {
+    // Socket writer only. Back off immediately after a quiet interval.
+    public sealed class Burst
+    {
+        int streak;
+        double last;
+        public bool Update(int queued, double nowMs, double waitMs, double writeMs)
+        {
+            if (!double.IsFinite(nowMs) || nowMs <= last || nowMs-last > 80) streak = 0;
+            last = nowMs;
+            if (queued < 1 || !double.IsFinite(waitMs) || !double.IsFinite(writeMs) ||
+                waitMs < 0 || writeMs < 0 || (waitMs < 4 && writeMs < 2))
+                streak = 0;
+            else streak = Math.Min(3,streak+1);
+            return streak >= 2;
+        }
+    }
     // Early Wi-Fi pressure during four-contact play. Thin only exact straight
     // interior moves. Never join writes or simplify a contact boundary here.
-    public static int ScopedWifi(Span<Contact> moves, int backlog, double ageMs)
+    public static int ScopedWifi(Span<Contact> moves, int backlog, double ageMs, bool burst = false)
     {
-        if (backlog is < 2 or >= 4 || !double.IsFinite(ageMs) || ageMs < 1000d/120 || moves.Length < 3)
+        if (backlog < (burst ? 1 : 2) || backlog >= 4 || !double.IsFinite(ageMs) ||
+            ageMs < 1000d/(burst ? 240 : 120) || moves.Length < 3)
             return moves.Length;
         foreach (var c in moves) if (c.Id != moves[0].Id || c.Action != 2) return moves.Length;
         return Compact(moves,1,0,0,false);
     }
     public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs)
     {
-        if (raw <= 0 || press != 0 || ageMs < 8 || contacts.Length is < 1 or > 32) return false;
+        if (raw <= 0 || press != 0 || !double.IsFinite(ageMs) || ageMs < 8 || contacts.Length is < 1 or > 32) return false;
         foreach (var c in contacts) if (c.Action != 2 || c.Id != contacts[0].Id) return false;
         return true;
     }
@@ -32,7 +49,7 @@ public static class MovePressure
     // runs further if already two 120 Hz frames behind and eight packets deep.
     public static int Reduce(Span<Contact> points, int backlog, double ageMs, int width = 0, int height = 0, bool combat = false)
     {
-        if (backlog < 4 || ageMs < 8 || points.Length < 3) return points.Length;
+        if (backlog < 4 || !double.IsFinite(ageMs) || ageMs < 8 || points.Length < 3) return points.Length;
         int limit = combat && ageMs >= 1000d / 60 && backlog >= 8 ? 5 : 2;
         return Compact(points,limit,width,height,ageMs>=12);
     }
