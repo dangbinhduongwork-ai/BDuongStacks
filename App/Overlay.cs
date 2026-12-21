@@ -66,6 +66,7 @@ internal partial class Overlay : Window
     }
     internal bool DedicatedReceiver => rawPump != null;
     internal bool StandbyReady => standby?.Available == true;
+    internal bool UnregisterMouse() => RegisterMouse(0);
     bool RegisterMouse(nint target) => RegisterRawInputDevices(
         [new() { Page = 1, Usage = 2, Flags = target == 0 ? 1u : 0u, Target = target }], 1, Marshal.SizeOf<RawDevice>());
     internal bool SmartRate { get; set; }
@@ -384,7 +385,7 @@ internal partial class Overlay : Window
         if (clipped) { Unclip(0); clipped = false; }
         if (!on)
         {
-            RegisterMouse(0);
+            UnregisterMouse();
             if (fireCursor is { } saved && surface.FireLocked && HasInputFocus)
                 SetCursorPos(saved.X, saved.Y);
             fireCursor = null;

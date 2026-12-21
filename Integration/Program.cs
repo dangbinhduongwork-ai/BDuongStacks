@@ -176,6 +176,9 @@ internal static class Program
                 throw new Exception("Quick Wi-Fi release");
             Console.WriteLine("PASS · quick Wi-Fi D3D, zero buffer, pinned FPS, walk, shoot, scope, aim, clean release");
             surface.ToggleLook();
+            // Raw input is process-local. Keep the real F1 lock, but feed only the
+            // fixture motion below during the idle interval, independent of desk movement.
+            if (!overlay.UnregisterMouse()) throw new Exception("Could not isolate synthetic idle motion");
             overlay.RelativeMotion(4, -2);
             if (!surface.Locked || overlay.WifiIdle) throw new Exception("Wi-Fi probe during active look");
             enabled = true;
