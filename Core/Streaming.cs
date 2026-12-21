@@ -13,6 +13,9 @@ public record Options
     public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
     public bool SuperSharp { get; init; }
+    // Override only the launch copy. Stored decoder and window preferences remain the baseline.
+    public Options ForSharpPlayback() => SuperSharp && UseOverlay && !Record
+        ? this with { Integrated = true, Hardware = true } : this;
     public bool ProtectSharp { get; init; } = true;
     public int SharpStrength { get; init; } = 20;
     [System.Text.Json.Serialization.JsonIgnore]

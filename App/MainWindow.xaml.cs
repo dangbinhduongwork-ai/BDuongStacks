@@ -238,7 +238,6 @@ public partial class MainWindow : Window
     void Edited(object sender, RoutedEventArgs e)
     {
         if (loading) return;
-        if (sender == SuperSharp && SuperSharp.IsChecked == true) DockVideo.IsChecked = Gpu.IsChecked = true;
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
@@ -268,7 +267,8 @@ public partial class MainWindow : Window
     void Summary()
     {
         UndoShooter.Visibility = prefs.BeforeShooter == null ? Visibility.Collapsed : Visibility.Visible;
-        var o = prefs.Options with { MonitorHz = MonitorRate.Current(this) };
+        var o = prefs.Options.ForSharpPlayback() with { MonitorHz = MonitorRate.Current(this) };
+        DockVideo.IsEnabled = Gpu.IsEnabled = !PlayerMode.Pick(o).Sharp;
         bool competitive = VideoPolicy.LowDelay(o.Preset);
         SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
         BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
@@ -740,11 +740,13 @@ public partial class MainWindow : Window
         if (prefs.Options.ProtectSharp) throw new InvalidOperationException("Sharp protection preference");
         ProtectSharp.IsChecked = true;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-        if (!PlayerMode.Pick(prefs.Options).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
+        if (!PlayerMode.Pick(prefs.Options.ForSharpPlayback()).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
             throw new InvalidOperationException("GPU Super Sharp options");
         SharpStrength.Value = priorOptions.SharpLevel;
         SuperSharp.IsChecked = false;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options.Hardware != priorOptions.Hardware || prefs.Options.Integrated != priorOptions.Integrated)
+            throw new InvalidOperationException("Sharp changed the saved video mode");
         DockVideo.IsChecked = true;
         DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         BufferChoice.SelectedIndex = 1;

@@ -98,7 +98,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         int current = ++generation;
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
-        var o = choice.Settings.ForTransport(device);
+        var o = choice.Settings.ForTransport(device).ForSharpPlayback();
         if (device.Wireless && warmWifi && WifiGuide.Eligible(o)) o = o with { Learned = 0 };
         restore = choice.Restore;
         Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);

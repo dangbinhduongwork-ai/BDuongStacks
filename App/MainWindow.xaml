@@ -226,7 +226,7 @@
               <StackPanel>
                 <DockPanel>
                   <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp" FontWeight="SemiBold"
-                            VerticalAlignment="Center" ToolTip="Làm nét trên PC. Bật cửa sổ tích hợp và giải mã GPU ở phiên kế tiếp."/>
+                            VerticalAlignment="Center" ToolTip="Tạm dùng cửa sổ tích hợp và giải mã GPU khi bật. Tắt để dùng lại cấu hình đã lưu ở phiên kế tiếp."/>
                   <TextBlock Name="SharpTip" Style="{StaticResource Meta}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="18,0,0,0"/>
                 </DockPanel>
                 <StackPanel Name="SharpSettings" Visibility="Collapsed">

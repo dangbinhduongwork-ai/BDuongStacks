@@ -1655,6 +1655,16 @@ CombatEndurance.Run(Check);
 VideoComparisonChecks.Run(Check);
 QuickPlayChecks.Run(Check);
 var optSharp = new Options { Integrated = true, VideoBuffer = 16, SuperSharp = true };
+foreach (bool gpu in new[] {true,false})
+foreach (bool dock in new[] {true,false})
+{
+    var original = new Options { Hardware = gpu, Integrated = dock, VideoBuffer = 4, Mbps = 17, Fps = 120 };
+    var enabled = original with { SuperSharp = true };
+    Check(enabled.ForSharpPlayback() == (enabled with { Integrated = true, Hardware = true }) &&
+        (enabled with { SuperSharp = false }).ForSharpPlayback() == original &&
+        (enabled with { Record = true }).ForSharpPlayback() == (enabled with { Record = true }),
+        "Sharp session overrides preserve original transport and decoder");
+}
 Check(optSharp.SharpLevel == 20 && (optSharp with { SharpStrength = -1 }).SharpLevel == 1 &&
     (optSharp with { SharpStrength = 300 }).SharpLevel == 100, "Sharp strength bounds");
 Check(PlayerMode.Pick(optSharp) == new PlayerMode(true, 16) { Sharp = true } &&
