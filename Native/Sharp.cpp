@@ -195,6 +195,9 @@ extern "C" void bd_destroy() {
     current.reset(); failed=false; active=false;
     pendingW=pendingH=0; changedAt=0; control.close();
 }
+#ifdef BD_VERIFY
+bool bd_has_frame(){return current!=nullptr;}
+#endif
 extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_FRect *src, const SDL_FRect *dst) {
     if(failed)return false;
     const int amount=control.level();
@@ -203,7 +206,12 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
         LONG size=(LONG)((dw<<16)|dh);
         if(control.page[4]!=size)control.page[4]=size;
     }
-    if(!amount){current.reset();control.status(3);return false;}
+    if(!amount){
+        current.reset();
+        if(control.page && control.page[2])control.page[2]=0;
+        control.status(3);
+        return false;
+    }
     const auto space=(SDL_Colorspace)SDL_GetNumberProperty(SDL_GetTextureProperties(texture),
         SDL_PROP_TEXTURE_COLORSPACE_NUMBER,SDL_COLORSPACE_UNKNOWN);
     if(texture->format!=SDL_PIXELFORMAT_NV12 ||

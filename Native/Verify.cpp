@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+bool bd_has_frame();
 static void require(bool ok, const char *why) {
     if(!ok){fprintf(stderr,"FAIL: %s (%s)\n",why,SDL_GetError());exit(1);}
 }
@@ -119,9 +120,9 @@ int main(int argc, char** argv){
         auto split=draw(true);
         require(abs(split[0]-a[0])<=3 && split[447]!=b[447],"split view raw and adjusted");
         page[7]=page[11]=0;
-        for(int i=0;i<4;i++){
-            page[0]=0;require(draw(true)==a,"release filter");
-            page[0]=20;require(draw(true)==b,"restore filter");
+        for(int i=0;i<25;i++){
+            page[0]=0;require(draw(true)==a && !bd_has_frame(),"release filter");
+            page[0]=20;require(draw(true)==b && bd_has_frame(),"restore filter");
         }
         dst.w=w*1.5f;dst.h=h*1.5f;
         bd_destroy();
@@ -138,7 +139,7 @@ int main(int argc, char** argv){
         printf("GPU timestamp %ld us on 480x256 test pattern scaled 1.5x\n",page[2]);
         page[0]=0; before=page[3];
         for(int i=0;i<9;i++)draw(true);
-        require(page[3]==before && page[1]==3,"no shader timing when bypassed");
+        require(page[3]==before && page[1]==3 && !page[2] && !bd_has_frame(),"no stale cost or frame when bypassed");
         page[0]=20;
         for(int j=0;j<3;j++)require(abs(a[j]-larger[j])<=3,"scaled flat field");
         dst.w=w*2.1f;
