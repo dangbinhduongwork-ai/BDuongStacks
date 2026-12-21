@@ -94,7 +94,7 @@ public partial class MainWindow
     {
         if (!smoke) return;
         var saved = prefs.Options;
-        Nav.SelectedIndex = 3;
+        Nav.SelectedIndex = 4;
         phone = new Phone(34, 1080, 2400, 120, 8192, 36);
         prefs.Options = new();
         var video = new Benchmark("Dữ liệu thử", "1600x720", "h264", 120, 15, 14, 114, 3, new(31, 1.2, 2), true)

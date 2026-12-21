@@ -65,7 +65,7 @@ public partial class MainWindow
     internal void ExerciseStats(string folder)
     {
         if (!smoke) return;
-        Nav.SelectedIndex = 3;
+        Nav.SelectedIndex = 4;
         LiveUsb.IsChecked = true;
         var test = samples.Last().Value with
         {
@@ -87,7 +87,7 @@ public partial class MainWindow
         Nav.SelectedIndex = 1;
         LiveData(test);
         if (pendingLive != test) throw new InvalidOperationException("Rendered hidden monitor");
-        Nav.SelectedIndex = 3;
+        Nav.SelectedIndex = 4;
         if (pendingLive != null || !TrendStats.Text.Contains("p10 112")) throw new InvalidOperationException("Latest sample not rendered");
         if (!VideoStats.Text.Contains("direct3d11") || VideoCsv(test) != "integrated,8,direct3d11,1290")
             throw new InvalidOperationException("Video mode CSV");

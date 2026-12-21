@@ -26,7 +26,7 @@ public partial class MainWindow : Window
     Phone? phone;
     Session? session;
     List<Device> list = [];
-    readonly string[] titles = ["Kết nối", "Hình và tiếng", "Bộ phím", "Theo dõi", "Hướng dẫn"];
+    readonly string[] titles = ["Kết nối", "Hình và tiếng", "GPU Super Sharp", "Bộ phím", "Theo dõi", "Hướng dẫn"];
     readonly string[] descriptions = ["Chiếu và điều khiển Android từ máy tính.", "Thiết lập video và âm thanh cho lần chiếu tiếp theo.", "Kéo điều khiển từ bảng bên phải vào màn hình.", "Kiểm tra luồng video và tình trạng thiết bị.", "Thiết lập Android và tìm hiểu các phím tắt."];
     public MainWindow(bool smoke)
     {
@@ -92,7 +92,7 @@ public partial class MainWindow : Window
     void MainShortcut(object sender, KeyEventArgs e)
     {
         if (e.IsRepeat || session != null || measurement != null || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift)) return;
-        if (e.Key == Key.A) { Nav.SelectedIndex = 2; Editor.Focus(); e.Handled = true; }
+        if (e.Key == Key.A) { Nav.SelectedIndex = 3; Editor.Focus(); e.Handled = true; }
         if (e.Key == Key.Q) { Maps.SelectedIndex = (Maps.SelectedIndex + 1) % Math.Max(1, Maps.Items.Count); e.Handled = true; }
     }
     void Manage(object sender, RoutedEventArgs e)
@@ -107,9 +107,11 @@ public partial class MainWindow : Window
         if (Nav.SelectedIndex < 0) return;
         int index = Nav.SelectedIndex;
         if (index != 0) { wifiOperation?.Cancel(); WifiCode.Clear(); }
-        if (index == 3) RenderLatest();
+        if (index == 4) RenderLatest();
+        if (index == 2) RefreshGrade();
         PositionDrop(true);
-        TitleText.Text = index == 2 ? "Trình chỉnh sửa điều khiển" : titles[index]; Subtitle.Text = descriptions[index];
+        TitleText.Text = index == 3 ? "Trình chỉnh sửa điều khiển" : titles[index];
+        Subtitle.Text = index == 2 ? "Xử lý trên PC · không thêm bộ đệm video." : descriptions[index > 2 ? index - 1 : index];
         for (int i = 0; i < Pages.Children.Count; i++) Pages.Children[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         Scroll.ScrollToTop();
         if (!smoke && IsLoaded && Glass.Motion)
@@ -168,6 +170,7 @@ public partial class MainWindow : Window
         SuperSharp.IsChecked = o.SuperSharp;
         ProtectSharp.IsChecked = o.ProtectSharp;
         SharpStrength.Value = o.SharpLevel;
+        LoadGrade(o.ColorGrade);
         SharpValue.Text = $"Độ nét {o.SharpLevel}%";
         BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
         RememberPlays.IsChecked = o.UseHistory;
@@ -216,16 +219,13 @@ public partial class MainWindow : Window
         GlassValue.Text = amount + "%";
         Shell.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * (100 - amount) / 100d), 11, 20, 40));
     }
-    void SharpPreset(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button { Tag: string tag } && int.TryParse(tag, out int level)) SharpStrength.Value = level;
-    }
     void ChangeSharp(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (loading || !IsLoaded) return;
         int amount = (int)SharpStrength.Value;
         SharpValue.Text = $"Độ nét {amount}%";
         prefs.Options = prefs.Options with { SharpStrength = amount };
+        RefreshGrade(true);
         QueueSave();
     }
     void ChangeGlass(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -262,6 +262,7 @@ public partial class MainWindow : Window
             Mapped = InputMode.SelectedIndex == 0,
             Uhid = InputMode.SelectedIndex == 2
         };
+        if (sender == SuperSharp || sender == ProtectSharp) RefreshGrade(true, sender == SuperSharp);
         Save(); Summary();
     }
     void Summary()
@@ -276,7 +277,8 @@ public partial class MainWindow : Window
         loading = true;
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(o));
         loading = savedLoading;
-        SharpSettings.Visibility = o.SuperSharp ? Visibility.Visible : Visibility.Collapsed;
+        SharpSettings.IsEnabled = o.SuperSharp;
+        RefreshGrade();
         SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
             PlayerMode.Pick(o).Sharp ? "Phóng nét tối đa 2×. Dùng nút tia sáng khi chiếu để so với hình gốc." :
             "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
@@ -374,7 +376,7 @@ public partial class MainWindow : Window
         finally { Shot.IsEnabled = session != null; }
     }
     void Settings(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 1;
-    void Guide(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 4;
+    void Guide(object sender, RoutedEventArgs e) => Nav.SelectedIndex = 5;
 
     readonly Queue<(DateTime Time, Live Value)> samples = new();
     readonly Queue<int> recentFrames = new(60);
@@ -480,7 +482,7 @@ public partial class MainWindow : Window
     Live? pendingLive;
     void RenderLatest()
     {
-        if (pendingLive is not { } l || Nav.SelectedIndex != 3 || WindowState == WindowState.Minimized) return;
+        if (pendingLive is not { } l || Nav.SelectedIndex != 4 || WindowState == WindowState.Minimized) return;
         pendingLive = null;
         DrawChart();
         ShowPerformance(l);
@@ -541,7 +543,7 @@ public partial class MainWindow : Window
         Save();
         pendingLive = null; performance.Clear(); samples.Clear(); recentFrames.Clear(); SaveCsv.IsEnabled = false; DrawChart();
         Running(true);
-        Nav.SelectedIndex = 3;
+        Nav.SelectedIndex = 4;
         var settings = quick?.Session ?? prefs;
         Note("Đang mở phiên chiếu · " + settings.Selected);
         if (quick != null) Note("Chơi FPS · chỉ dùng cấu hình tạm. Ctrl + Shift + A để chỉnh và lưu bộ phím.");
@@ -726,14 +728,18 @@ public partial class MainWindow : Window
         SmartFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options != priorOptions) throw new InvalidOperationException("Auto FPS opt-out");
         SuperSharp.IsChecked = true;
+        Nav.SelectedIndex = 2;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         SharpStrength.Value = 65;
+        gradeSliders[0].Value = 14;
+        if (prefs.Options.ColorGrade.Contrast != 14) throw new InvalidOperationException("Studio colour");
         UpdateLayout();
         if (!prefs.Options.ProtectSharp || SharpStrength.ActualWidth < 100 || SharpPanel.ActualHeight < 80)
             throw new InvalidOperationException("Super Sharp panel layout");
         Scroll.ScrollToTop();
         await Task.Delay(320);
         UpdateLayout();
+        if (StudioPreview.Source == null || Nav.SelectedIndex != 2) throw new InvalidOperationException("Missing preview");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "super-sharp.png"));
         ProtectSharp.IsChecked = false;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
@@ -743,6 +749,7 @@ public partial class MainWindow : Window
         if (!PlayerMode.Pick(prefs.Options.ForSharpPlayback()).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
             throw new InvalidOperationException("GPU Super Sharp options");
         SharpStrength.Value = priorOptions.SharpLevel;
+        gradeSliders[0].Value = 0;
         SuperSharp.IsChecked = false;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options.Hardware != priorOptions.Hardware || prefs.Options.Integrated != priorOptions.Integrated)
@@ -778,7 +785,7 @@ public partial class MainWindow : Window
         SampleRatio.SelectedIndex = 0;
         if (Math.Abs(SampleScreen.Height - 506.25) > .01) throw new InvalidOperationException("Aspect preview");
         SampleRatio.SelectedIndex = 2; SampleRatio.SelectedIndex = 1;
-        Nav.SelectedIndex = 2; UpdateLayout(); Editor.ExerciseGroup();
+        Nav.SelectedIndex = 3; UpdateLayout(); Editor.ExerciseGroup();
         Insert(new(), "Kiểm tra"); Editor.Add("Z"); Editor.Map.SensitivityX = 1.5; Editor.Change();
         Editor.AddLinkedTouch(.2, .7);
         if (Editor.Map.TouchCount(Editor.Selected!) != 2) throw new InvalidOperationException("Link touches");
@@ -798,7 +805,7 @@ public partial class MainWindow : Window
             Editor.ShowInspector();
         }
         Editor.Map.CopyFrom(Layout.Read(Editor.Map.Export()));
-        Nav.SelectedIndex = 3;
+        Nav.SelectedIndex = 4;
         for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));
         if (PlotFrames([1, 2, 3])?.P95 != 3 || FrameLine.Points.Count != 3 || PlotFrames([]) != null ||
             FrameChart.Visibility != Visibility.Collapsed) throw new InvalidOperationException("HWUI chart");

@@ -65,7 +65,7 @@ public partial class App : Application
             GlassSmoke.PlayerCaption(target);
             for (int i = 0; i < 7; i++)
             {
-                window.Nav.SelectedIndex = i < 5 ? i : 2;
+                window.Nav.SelectedIndex = i < 2 ? i : i < 5 ? i + 1 : 3;
                 if (i == 5) { window.Editor.Place("Sequence", .36, .46); window.Editor.ShowInspector(); }
                 if (i == 6) { window.Width = 942; window.Height = 640; }
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);

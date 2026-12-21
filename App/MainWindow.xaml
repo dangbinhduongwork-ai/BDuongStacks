@@ -46,6 +46,7 @@
           <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
           <ListBoxItem Tag="M2 10 L10 3 18 10 M4 9 V17 H8 V12 H12 V17 H16 V9">Kết nối</ListBoxItem>
           <ListBoxItem Tag="M3 3 H17 Q19 3 19 5 V13 Q19 15 17 15 H3 Q1 15 1 13 V5 Q1 3 3 3 Z M10 15 V18 M6 18 H14">Hình và tiếng</ListBoxItem>
+          <ListBoxItem Tag="M8 2Q8 9 1 10Q8 11 8 18Q9 11 16 10Q9 9 8 2Z M16 1V7M13 4H19">GPU Super Sharp</ListBoxItem>
           <ListBoxItem Tag="M2 4 H18 Q20 4 20 6 V15 Q20 17 18 17 H2 Q0 17 0 15 V6 Q0 4 2 4 Z M4 8h.1 M8 8h.1 M12 8h.1 M16 8h.1 M4 11h.1 M8 11h.1 M12 11h.1 M16 11h.1 M7 14H13">Bộ phím</ListBoxItem>
           <ListBoxItem Tag="M1 10H5L8 3L12 17L15 10H19">Theo dõi</ListBoxItem>
           <ListBoxItem Tag="M10 1A9 9 0 1 1 9.99 1Z M7.5 7A2.6 2.6 0 1 1 11.4 9.5Q10 10.3 10 12 M10 15v.1">Hướng dẫn</ListBoxItem>
@@ -222,31 +223,6 @@
               <CheckBox Name="SmartFps" DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Click="Edited" Content="Auto FPS theo game" ToolTip="Cần lịch sử và bài đo USB chuyên sâu. Mỗi lần thử một thay đổi video. Nhịp chuột chỉ đổi khi khóa F1."/>
               <TextBlock Style="{StaticResource Heading}" Text="Luồng video" VerticalAlignment="Center"/>
             </DockPanel>
-            <Border Name="SharpPanel" Background="{StaticResource Well}" CornerRadius="15" Padding="14,10" Margin="0,7,0,6">
-              <StackPanel>
-                <DockPanel>
-                  <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp" FontWeight="SemiBold"
-                            VerticalAlignment="Center" ToolTip="Tạm dùng cửa sổ tích hợp và giải mã GPU khi bật. Tắt để dùng lại cấu hình đã lưu ở phiên kế tiếp."/>
-                  <TextBlock Name="SharpTip" Style="{StaticResource Meta}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="18,0,0,0"/>
-                </DockPanel>
-                <StackPanel Name="SharpSettings" Visibility="Collapsed">
-                  <DockPanel Margin="3,10,0,4">
-                    <TextBlock Name="SharpValue" FontWeight="SemiBold" Foreground="#88F6DF" Width="100" VerticalAlignment="Center"/>
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="16,0,0,0">
-                      <Button Content="Nhẹ" Tag="20" Click="SharpPreset" Padding="14,4" Margin="2,0"/>
-                      <Button Content="Cân bằng" Tag="40" Click="SharpPreset" Padding="14,4" Margin="2,0"/>
-                      <Button Content="Rõ nét" Tag="65" Click="SharpPreset" Padding="14,4" Margin="2,0"/>
-                    </StackPanel>
-                    <Slider Name="SharpStrength" Minimum="1" Maximum="100" TickFrequency="1" Value="20" VerticalAlignment="Center"
-                            IsSnapToTickEnabled="True" ValueChanged="ChangeSharp" AutomationProperties.Name="Độ nét"
-                            ToolTip="Tăng từ từ để tránh viền sáng. Muốn giảm tải GPU hãy tắt bộ lọc."/>
-                  </DockPanel>
-                  <CheckBox Name="ProtectSharp" Click="Edited" Margin="0,4,0,0"
-                            Content="Tự tạm tắt làm nét khi tải GPU cao kéo dài"
-                            ToolTip="Nếu đo được thời gian shader, tạm tắt khi bộ lọc chiếm quá nhiều thời gian mỗi khung. Bấm tia sáng để bật lại."/>
-                </StackPanel>
-              </StackPanel>
-            </Border>
             <DockPanel Margin="0,7,0,6">
               <TextBlock Text="Cấu hình Auto" Width="112" FontWeight="SemiBold" VerticalAlignment="Center"/>
               <ComboBox Name="PresetPicker" SelectionChanged="Edited" ToolTip="Áp dụng cho trường Auto. Các giá trị đặt tay được giữ."/>
@@ -298,6 +274,44 @@
             <TextBlock Name="GlassValue" DockPanel.Dock="Right" Width="52" TextAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
             <Slider Name="GlassLevel" Minimum="0" Maximum="65" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ChangeGlass" ToolTip="Hiệu ứng phụ thuộc cài đặt trong suốt của Windows"/>
           </DockPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Name="SharpPage" Visibility="Collapsed">
+        <Border Name="SharpPanel" Style="{StaticResource Card}" Padding="18,14">
+          <StackPanel>
+            <DockPanel>
+              <CheckBox Name="SuperSharp" Click="Edited" Content="Bật GPU Super Sharp" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <TextBlock Name="SharpTip" Style="{StaticResource Meta}" Margin="18,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Grid Margin="0,15,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="1.23*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*" MinWidth="346"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <Border CornerRadius="15" Background="{StaticResource Well}" Padding="10">
+                  <StackPanel>
+                    <Image Name="StudioPreview" Stretch="Uniform" AutomationProperties.Name="Ảnh mẫu so sánh bộ lọc"/>
+                    <DockPanel Margin="0,7,0,0">
+                      <TextBlock DockPanel.Dock="Left" Text="Gốc" VerticalAlignment="Center"/>
+                      <TextBlock DockPanel.Dock="Right" Text="Đã chỉnh" VerticalAlignment="Center"/>
+                      <Slider Name="StudioSplit" Minimum="0" Maximum="100" Value="47" Margin="10,0" ValueChanged="SplitChanged" AutomationProperties.Name="Tỷ lệ so sánh"/>
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để so hai bên. Quan sát trên màn hình chiếu để xem kết quả GPU thực tế." TextWrapping="Wrap" Margin="3,9"/>
+                <CheckBox Name="ProtectSharp" Click="Edited" Content="Tự tắt bộ lọc khi GPU quá tải kéo dài"/>
+                <TextBlock Name="StudioHint" TextWrapping="Wrap" Margin="3,9" Foreground="#A7F5E0"/>
+                <Button Name="StudioTrial" Content="Thử độ nét · 3 × 15 giây" Click="CompareSharpClick" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}" HorizontalAlignment="Left" Padding="15,6"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Name="SharpSettings">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Mặc định" Click="ResetGrade" Padding="12,4"/>
+                  <TextBlock Style="{StaticResource Heading}" Text="Độ nét và màu sắc" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock Name="SharpValue" Margin="0,9,0,0" Foreground="#84F7E2"/>
+                <Slider Name="SharpStrength" Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="20" ValueChanged="ChangeSharp" AutomationProperties.Name="Độ nét"/>
+                <StackPanel Name="GradeRows"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
         </Border>
       </StackPanel>
       <Grid Name="MapPage" Visibility="Collapsed" MinHeight="348">

@@ -103,7 +103,7 @@ public partial class MainWindow
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(life.Token);
         backgroundUpdate?.Cancel();
         measurement = cts;
-        CompareVideoPanel.IsEnabled = false;
+        SharpPage.IsEnabled = CompareVideoPanel.IsEnabled = false;
         TunePanel.IsEnabled = false;
         Start.IsEnabled = ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = false;
         AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = false;
@@ -111,7 +111,7 @@ public partial class MainWindow
         FrameInfo.Text = "";
         StudyResult.Text = "";
         MeasureButton.Content = "Dừng đo";
-        Nav.SelectedIndex = 3;
+        Nav.SelectedIndex = 4;
         State.Text = "Đang đo";
         MeasureResult.Text = Compare ? "Đang so sánh 4 lượt. Giữ nguyên cửa sổ chiếu và cùng cảnh chuyển động trên điện thoại." :
             "Đang đo trong 15 giây. Giữ hình chuyển động trên điện thoại để đánh giá FPS.";
@@ -192,7 +192,7 @@ public partial class MainWindow
         finally
         {
             measurement = null;
-            CompareVideoPanel.IsEnabled = true;
+            SharpPage.IsEnabled = CompareVideoPanel.IsEnabled = true;
             TunePanel.IsEnabled = true;
             ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = true;
             AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = true;
