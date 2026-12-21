@@ -1,3 +1,7 @@
+# v0.64.1 · trước phát hành
+
+Xem ba số đo khi vừa đi, bắn, ngắm và lia trong chi tiết phiên. Tách thời gian xử lý đầu vào, đợi ghi và ghi socket PC. Xóa số đo GPU cũ khi đổi kích thước, trần FPS hoặc bật tắt bộ lọc. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+
 # Đã phát hành v0.60.1, v0.61.0, v0.62.0, v0.63.0 và v0.64.0
 
 Latest khi xác minh là [v0.64.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.64.0). Năm bản Community Windows x64, từng bản đều đã đối chiếu tag, commit, trạng thái công khai, chữ ký danh sách hash, kích thước và SHA-256 của đủ 35 tệp. Cột bản vá tính từ phiên bản liền trước.
