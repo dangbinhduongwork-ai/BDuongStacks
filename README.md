@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**GPU Super Sharp** nằm trong Hình và tiếng. Mặc định tắt. Bật để thử làm nét khi chiếu tích hợp, có giải mã GPU, dùng bộ phím BDuongStacks và tắt ghi MKV. Xem nhật ký phiên để biết video có hỗ trợ. Máy ít dư GPU nên giữ tắt.
+
 ## v0.54.0 · Chơi FPS ngay khi kết nối
 
 Trong Kết nối, chọn Chơi FPS sau khi máy đã sẵn sàng. Phiên này dùng video tích hợp, đệm 0 ms, FPS tự động tới 120 tùy máy, giảm hiệu ứng và ghim bộ phím. Mặc định giữ chuột phải bắn, trái ngắm và rê để lia khi đang đi chéo. Giữ vai trò đảo và độ nhạy đã chỉnh trên bộ phím ghép đôi.

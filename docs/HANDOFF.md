@@ -1,5 +1,7 @@
 # BDuongStacks · Tiếp quản từ một phiên làm việc mới
 
+Từ v0.55.0, đọc thêm Native/, scripts/build-sharp.ps1 và scripts/test-sharp.ps1 trước khi sửa hình ảnh GPU. Phân biệt tùy chọn đã lưu với trạng thái thực khi renderer báo đang làm nét. Giữ trình phát gốc cho máy yếu.
+
 **v0.50.0** · Xem [quy trình A/B và thử trên máy thật](QUALITY.md). Lõi kết nối nằm ở Wireless, WifiResume và WifiPacing. Đo mạng lúc nghỉ là tùy chọn. LinkPanel chỉ lấy mẫu khi người dùng bấm. So sánh không ghi nhận dạng thô vào báo cáo. Đừng đổi trần FPS thành chỉ số thực. Cần xác minh trên Android trước khi kết luận so với BlueStacks.
 
 Mỗi lần đổi đường xử lý chuột hãy kiểm tra chữ ký cấu hình ở MousePolicy, đánh giá lại dữ liệu học cũ và chạy CombatEndurance. Từ v0.50.0 chữ ký dùng Pipeline 5, phân biệt cả nút ngắm. Giữ khả năng đổi vai hai nút, nhóm chạm và nhả hết khi mất focus. Với hiệu chỉnh theo trạng thái, hệ số ngắm + bắn nhân với ADS trên từng trục. Đọc CombatCalibration và Transitions cùng nhau.

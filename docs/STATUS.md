@@ -1,3 +1,7 @@
+# v0.55.0 · trước phát hành
+
+Đã thử trên GPU bốn cấu hình màu bằng scripts/test-sharp.ps1, dotnet run --project Tests -c Release qua 2.913 điều kiện và scripts/integration.ps1 -WifiOnly qua với video mẫu cùng bộ phím FPS. Cần kiểm gói và bản vá. Chưa có Android thật để đo độ trễ.
+
 # Đã phát hành từ v0.50.1 đến v0.54.0
 
 Một bản đầy đủ Windows x64. Đã xác minh từng Release công khai trên GitHub, không ở trạng thái nháp hay thử nghiệm. Latest khi kết thúc đợt này là v0.54.0. Mỗi hàng ghi bản vá từ phiên bản liền trước, tính bằng byte. Số tệp khớp lấy từ lần chạy nâng cấp và khởi động sau khi tải bản vá thật.

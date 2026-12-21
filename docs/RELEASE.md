@@ -1,5 +1,7 @@
 # Phát hành BDuongStacks Windows x64
 
+Từ v0.55.0, setup.ps1 gọi build-sharp.ps1. Cần tar.exe và dung lượng cho nguồn và LLVM-MinGW trong .cache/sharp. Kiểm tra các SHA-256 đã ghim trước giải nén, biên dịch lại trước phát hành. audit-package.ps1 đối chiếu riêng BDSharp.exe và giấy phép bổ sung, vẫn kiểm từng tệp gốc với ZIP chính thức. Không commit tệp thực thi, shader đã biên dịch hoặc cache.
+
 > **Từ v0.46.0 chỉ phát hành một bản đầy đủ trên kênh Community.** Các bản nội bộ v0.43.0 đến v0.45.1 chưa từng phát hành. Dùng v0.42.1 làm bản nguồn gần nhất khi lên v0.46.0. Không dùng Preview để tạo delta.
 
 Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, trong cùng phiên PowerShell 7, đọc kết quả trước bước kế tiếp. Nếu chỉ sửa hoặc kiểm thử, dừng ở [QUALITY](QUALITY.md). Nếu đang tiếp quản một lần phát hành bị ngắt, xem bảng khôi phục cuối trang trước. Không dùng script tạm trong artifacts làm điều kiện phát hành.

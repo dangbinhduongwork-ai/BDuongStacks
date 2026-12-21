@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+Từ v0.55.0, Super Sharp là tùy chọn chỉ trên PC. Khi tắt, Session dùng nguyên scrcpy.exe. Khi bật ở chế độ tương thích, BDSharp.exe dùng cùng DLL và server 5.1. Điểm nối screen.c gọi Native/Sharp.cpp ngay trước SDL_RenderTexture, lấy hai mặt phẳng NV12 làm đầu vào shader và đưa kết quả vào cùng lượt trình bày. Bộ lọc không đọc ngược khung hình, không tạo hàng đợi mạng hay can thiệp lớp phím. Lỗi khởi tạo, màu chưa hỗ trợ hoặc renderer khác đi đường gốc. Phiên làm nét không ghi lịch sử học video chung.
+
 ## v0.54.0 · Chơi FPS ngay khi kết nối
 
 QuickPlay tạo Preferences trong phiên và xác minh điều khiển trước khi bắt đầu. Không đổi lựa chọn, cài đặt video, tùy chọn lịch sử, liên kết hay bản hoàn tác gốc. Giữ thay đổi đã bấm Lưu và mức Wi-Fi học được khi bật đo. LivePanel vẫn nhả chạm khi đổi ứng dụng và cho đổi bộ thủ công. Xem docs/QUALITY.md về ca mạng mô phỏng, CFG, video đối chứng và thử máy thật.

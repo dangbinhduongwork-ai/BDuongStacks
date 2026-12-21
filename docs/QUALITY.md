@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v0.55.0 cần chạy lại scripts/setup.ps1 khi lấy mã mới hoặc sửa Native/. Máy kiểm thử phát hành cần D3D11, giải mã H.264 phần cứng thành NV12 và PowerShell 7. scripts/test-sharp.ps1 kiểm tra trực tiếp điểm ảnh và đường bỏ qua trên GPU, scripts/integration.ps1 kiểm tra thông báo từ tiến trình thật với video tổng hợp. Không dùng kết quả này để kết luận về Wi-Fi thật. Khi có máy, so tắt/bật cùng cảnh di chuyển, độ phân giải, codec, bộ đệm và mạng. Ghi FPS, số khung bỏ, p95 thời gian hiển thị, thao tác đến phản hồi và tải GPU.
+
 ## Bài thử từ v0.54.0
 
 1. Chạy `pwsh -File scripts/integration.ps1 -WifiOnly` và kiểm tra đủ bốn điểm khi đi chéo, bắn phải, ngắm trái và lia, nhả hết khi kết thúc. Kiểm tra cấu hình ứng dụng cũ không thay thế bộ phím ghim trong phiên Chơi FPS. Bộ thử dài còn giữ đồng thời Space và C. Ca CFG đọc bản sao, không thực thi kịch bản nhập.
