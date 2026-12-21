@@ -87,10 +87,7 @@ internal static class Diagnostics
         limit.CancelAfter(TimeSpan.FromSeconds(40));
         if (sharp != null && trial is not { Hardware: true }) throw new ArgumentException(nameof(sharp));
         string title = sharp == null ? "" : sharp.Enabled ? "GPU Super Sharp · " : "Hình gốc · ";
-        // Keep the read-only synthetic window away from the centre where
-        // the preceding pointer-lock test releases the system cursor.
         bool fixture = File.Exists(Android.Tool("fixture-only"));
-        if (fixture) args.AddRange(["--window-x=24","--window-y=48"]);
         using var video = Android.Start(sharp == null ? "scrcpy" : "BDSharp", [..args, "--no-control", "--no-power-on", "--time-limit=15",
             "--window-title=BDuongStacks · " + title + (trial?.Label ?? "Đo FPS trong 15 giây")], sharpMap: sharp?.Name, adapter: options.SharpAdapter);
         await using var pc = new PcSampler(video.Id);

@@ -37,6 +37,14 @@ internal static class Android
             BDuong.GraphicsAdapter.Resolve(GraphicsDevices.List(), adapter) is { } selected)
             psi.Environment["BD_DXGI_LUID"] = selected.Luid;
         psi.Environment["SCRCPY_SERVER_PATH"] = Tool("scrcpy-server");
+        // Keep synthetic playback away from the desktop centre where
+        // the preceding pointer-lock test releases the system cursor.
+        if (name is "scrcpy" or "BDSharp" && File.Exists(Tool("fixture-only")) &&
+            !args.Any(a => a.StartsWith("--window-x") || a.StartsWith("--window-y") || a.StartsWith("--list-")))
+        {
+            psi.ArgumentList.Add("--window-x=24");
+            psi.ArgumentList.Add("--window-y=48");
+        }
         foreach (var arg in args) psi.ArgumentList.Add(arg);
         return Process.Start(psi) ?? throw new IOException("Không chạy được " + name);
     }
