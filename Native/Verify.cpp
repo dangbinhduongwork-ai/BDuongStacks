@@ -107,6 +107,14 @@ int main(int argc, char** argv){
         page[0]=80;require(draw(true)!=b && page[1]==1,"strength");
         page[0]=20;
         require(draw(true)==b,"constant buffer update restores original sharpening");
+        for(int index=5;index<=10;index++){
+            page[index]=20;
+            require(draw(true)!=b,"live colour adjustment");
+            page[index]=0;
+            require(draw(true)==b,"neutral grade");
+        }
+        page[5]=20;page[0]=0;require(draw(true)==a,"bypass colour too");
+        page[0]=20;page[5]=0;
         for(int i=0;i<4;i++){
             page[0]=0;require(draw(true)==a,"release filter");
             page[0]=20;require(draw(true)==b,"restore filter");

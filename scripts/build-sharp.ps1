@@ -63,7 +63,11 @@ try {
     $to=$nisSource.IndexOf('}', $from)
     if($from -lt 0 -or $to -le $from){throw 'Unexpected NIS source'}
     $conversion=Get-Content "$root/Native/Color.hlsl" -Raw
-    Set-Content -Encoding utf8NoBOM NIS_Scaler.h ($nisSource.Substring(0,$from)+$conversion+$nisSource.Substring($to+1))
+    $grade=Get-Content "$root/Native/Grade.hlsl" -Raw
+    $store='NVTEX_STORE(out_texture, dstCoord, NVCLAMP(op));'
+    $source=$nisSource.Substring(0,$from)+$conversion+[Environment]::NewLine+$grade+$nisSource.Substring($to+1)
+    if ([regex]::Matches($source,[regex]::Escape($store)).Count -ne 2){throw 'Unexpected shader outputs'}
+    Set-Content -Encoding utf8NoBOM NIS_Scaler.h ($source.Replace($store,'NVTEX_STORE(out_texture, dstCoord, NVCLAMP(bdGrade(op,uint(dstCoord.x))));'))
     & "$bin/clang++.exe" -std=c++17 -O2 -I. "$root/Native/Bake.cpp" -static -ld3dcompiler -o bake.exe
     if($LASTEXITCODE){throw 'Shader compiler'}
     & ./bake.exe

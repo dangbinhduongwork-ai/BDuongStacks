@@ -66,7 +66,8 @@ struct Frame {
     Ref<ID3D11UnorderedAccessView> output;
     Ref<ID3D11ComputeShader> shader;
     Ref<ID3D11SamplerState> sampler;
-    Ref<ID3D11Buffer> params;
+    Ref<ID3D11Buffer> params,grade;
+    LONG lastGrade[8]{};
     SDL_Texture* image=nullptr;
     ID3D11Texture2D* input=nullptr; // kept alive by y/uv
     UINT iw=0,ih=0,ow=0,oh=0;
@@ -77,12 +78,21 @@ struct Frame {
             ID3D11Buffer* empty=nullptr;
             ID3D11SamplerState* noSampler=nullptr;
             ctx->CSSetConstantBuffers(0,1,&empty);
+            ctx->CSSetConstantBuffers(1,1,&empty);
             ctx->CSSetSamplers(0,1,&noSampler);
             ctx->CSSetShader(nullptr,nullptr,0);
         }
         if(image)SDL_DestroyTexture(image);
     }
     bool update(int amount){
+        // Bytes 20..43 are the six bounded colour settings. No GPU upload on unchanged frames.
+        LONG g[8]={};
+        for(int i=0;i<6;i++)g[i]=control.page[5+i];
+        g[7]=(LONG)ow;
+        if(memcmp(g,lastGrade,sizeof g)!=0){
+            ctx->UpdateSubresource(grade.value,0,nullptr,g,0,0);
+            memcpy(lastGrade,g,sizeof g);
+        }
         if(amount==strength)return true;
         D3D11_TEXTURE2D_DESC desc{};
         input->GetDesc(&desc);
@@ -125,7 +135,9 @@ struct Frame {
         sd.MaxAnisotropy=1; sd.MaxLOD=D3D11_FLOAT32_MAX; sd.ComparisonFunc=D3D11_COMPARISON_NEVER;
         if(FAILED(dev->CreateSamplerState(&sd,sampler.put())))return false;
         D3D11_BUFFER_DESC bd={sizeof(NISConfig),D3D11_USAGE_DEFAULT,D3D11_BIND_CONSTANT_BUFFER,0,0,0};
-        if(FAILED(dev->CreateBuffer(&bd,nullptr,params.put())) || !update(amount))return false;
+        if(FAILED(dev->CreateBuffer(&bd,nullptr,params.put())))return false;
+        bd.ByteWidth=sizeof lastGrade;
+        if(FAILED(dev->CreateBuffer(&bd,nullptr,grade.put())) || !update(amount))return false;
         D3D11_TEXTURE2D_DESC td={ow,oh,1,1,DXGI_FORMAT_R8G8B8A8_UNORM,{1,0},D3D11_USAGE_DEFAULT,
             D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_UNORDERED_ACCESS,0,0};
         Ref<ID3D11Texture2D> surface;
@@ -156,6 +168,7 @@ struct Frame {
         ctx->CSSetUnorderedAccessViews(0,1,&output.value,nullptr);
         ctx->CSSetSamplers(0,1,&sampler.value);
         ctx->CSSetConstantBuffers(0,1,&params.value);
+        ctx->CSSetConstantBuffers(1,1,&grade.value);
         bool timed=meter.begin(ctx.value,control.page);
         ctx->Dispatch(gx,gy,1);
         if(timed)meter.end(ctx.value);
