@@ -1,5 +1,11 @@
 # GPU Super Sharp
 
+## So hai GPU và chế độ Adaptive từ v0.65.0
+
+Trên máy có từ hai GPU, chọn một GPU cụ thể trong **GPU dựng hình**, bấm **So hai GPU** rồi chọn card còn lại. Giữ cùng cửa sổ, game và cảnh chuyển động. Máy đo lần lượt card thứ nhất, card thứ hai rồi quay lại card thứ nhất. Mỗi lượt có bộ lọc và kéo dài 15 giây. Có thể dừng ở trang Theo dõi. Khi kết quả đủ rõ, tự chọn GPU được đề xuất cho lần chiếu sau. Không đổi cấu hình Windows. GPU thực lấy từ thiết bị dựng hình. Bộ giải mã có thể dùng thiết bị khác.
+
+**Ưu tiên FPS · Adaptive** theo dõi cả tải kéo dài và tải lúc cao lúc thấp. Khi đang phóng nét, nếu chi phí shader chiếm ít nhất 18% ngân sách khung ở ít nhất 3/4 số mẫu gần đây trong khoảng kéo dài, phần mềm có thể chuyển về làm nét ở cỡ nguồn. Giữ bước bảo vệ tạm dừng lọc khi cần. Dùng nút tia sáng để thử lại khi máy đã nguội. Chế độ này không thay đổi bộ màu đã lưu và không tự kích hoạt khi công tắc lọc đang tắt.
+
 ## Tối ưu cho game này từ v0.64.0
 
 1. Kết nối Android, mở game và để cảnh chuyển động ổn định. Chọn GPU, độ nét và chế độ phóng muốn thử. Dừng chiếu trước khi đo. Khi đã liên kết game, phép thử dùng bộ màu đã lưu của game đó.
