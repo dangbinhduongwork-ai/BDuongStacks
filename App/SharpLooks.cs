@@ -69,7 +69,8 @@ public partial class MainWindow
                 GradeLinkInfo.Text = "Đã đủ 128 liên kết. Bỏ bớt một liên kết trước.";
                 return;
             }
-            prefs.GameLooks[package] = SharpLook.From(prefs.Options) with { Usb=prior.Usb, Wifi=prior.Wifi };
+            prefs.GameLooks[package] = SharpLook.From(prefs.Options) with
+                { Usb=prior.Usb, Wifi=prior.Wifi, WifiLimit=prior.WifiLimit };
             session?.AdjustGrade(prefs.Options,false);
             GradeLinkInfo.Text = $"Đã lưu mức nét {prefs.Options.SharpLevel}% và màu cho {package}.";
         }

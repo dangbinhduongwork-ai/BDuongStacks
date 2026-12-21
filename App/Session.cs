@@ -125,6 +125,19 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             else note("Đo trước cần chế độ game FPS, cấu hình, bitrate và độ phân giải Tự động, trần tự động hoặc 120.");
         }
         token.ThrowIfCancellationRequested();
+        if (device.Wireless && restore == null && o.SuperSharp && WifiGuide.Eligible(o) &&
+            prefs.GameLooks.Values.Any(x=>x.WifiLimit != null))
+        {
+            string? game = await GameTuning.Focus(device,token);
+            if (game != null && prefs.GameLooks.TryGetValue(game,out var look) && look.WifiLimit is { } limit &&
+                limit.Limit(o,plan,DateTimeOffset.UtcNow) is { } adjusted && adjusted != plan)
+            {
+                plan = adjusted;
+                wifiCeiling = adjusted;
+                learnedLink = null;
+                note($"Đã dùng mức Wi-Fi đo riêng cho game · {plan.Mbps} Mbps.");
+            }
+        }
         if (device.Wireless)
             note($"Wi-Fi · trần {plan.Fps} FPS · {plan.Mbps} Mbps. Nếu hình bị giật, thử hạ bitrate hoặc dùng mạng 5 GHz gần bộ phát.");
         if (o.Suggestion != null)
