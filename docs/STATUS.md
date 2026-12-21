@@ -1,3 +1,7 @@
+# v0.57.1 · trước phát hành
+
+Đã bổ sung Bật Super Sharp chỉ tạm dùng cửa sổ tích hợp và giải mã GPU. Tắt ở thanh công cụ để bỏ qua bộ lọc và nhả tài nguyên ở khung kế tiếp. Tắt trong thiết lập để phiên sau dùng lại cấu hình gốc. Thiết lập đã bị đổi từ phiên bản trước cần chỉnh lại một lần. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+
 # Đã phát hành v0.55.0, v0.56.0 và v0.57.0
 
 Một bản Windows x64 Community. Latest khi kết thúc đợt này là [v0.57.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.57.0). Cả ba phiên bản đã phát hành công khai lần lượt trên main. Đã đối chiếu tag và commit, kích thước và SHA-256 của đủ 35 tệp mỗi bản, kiểm tra chữ ký danh sách hash, bộ cài và ZIP tải từ GitHub. Số byte dưới đây là kích thước bản vá từ phiên bản liền trước.
