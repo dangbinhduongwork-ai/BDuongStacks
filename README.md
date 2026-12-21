@@ -1,5 +1,9 @@
 # BDuongStacks
 
+## v0.57.0 · GPU Super Sharp
+
+Chọn **Theo dõi → Thử độ nét** để so ba lượt 15 giây qua USB hoặc Wi-Fi. Giữ nguyên cửa sổ và cảnh có chuyển động. Khi đo được chi phí GPU cao kéo dài, ứng dụng có thể tạm tắt làm nét trong phiên chơi. Dùng nút tia sáng để bật lại. [Cách chọn mức và đọc kết quả](docs/GPU.md).
+
 Khi đã chọn Super Sharp, dùng nút tia sáng trên thanh công cụ để so sánh hình gốc ngay trong phiên. Có thể đặt độ nét 1–100% trước khi chơi. Thử 20% trước, tăng khi cần. Phóng nét tới 2× khi đủ điều kiện.
 
 **GPU Super Sharp** nằm trong Hình và tiếng. Mặc định tắt. Bật để thử làm nét khi chiếu tích hợp, có giải mã GPU, dùng bộ phím BDuongStacks và tắt ghi MKV. Xem nhật ký phiên để biết video có hỗ trợ. Máy ít dư GPU nên giữ tắt.

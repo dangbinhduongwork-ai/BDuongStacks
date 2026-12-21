@@ -1,3 +1,7 @@
+# v0.57.0 · trước phát hành
+
+v0.56.0 đã công khai và thử cập nhật trực tuyến từ v0.55.0. v0.57.0 thêm đo GPU bất đồng bộ, bảo vệ FPS và thử độ nét theo yêu cầu. Đã chạy build --warnaserror, 2.926 điều kiện, smoke giao diện và thử riêng shader NV12 trên GPU. Cần kiểm gói, thử ba lượt bằng video tổng hợp và xác minh GitHub. Chưa đo Android thật.
+
 # v0.56.0 · trước phát hành
 
 v0.55.0 đã công khai, cập nhật trực tuyến từ v0.54.0 khớp 544 tệp. v0.56.0 đã chạy thử shader phóng 1,5×, giới hạn trên 2×, trả lại điểm ảnh gốc, build --warnaserror và 2.914 điều kiện. Cần kiểm thử trong bộ cài và cập nhật. Chưa có Android thật.
