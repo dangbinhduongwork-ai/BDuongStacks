@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v0.62.0 thử Gợi ý FPS trong FPS Competitive. Thời gian chuyển bắn 0–100 ms và ADS 0–250 ms chỉ tác động tới hệ số lia. Nhấn và nhả luôn xử lý ngay. Gợi ý giữ X/Y gốc, DPI, vai trò và tọa độ, đưa Y theo hệ số của X trong các trạng thái bắn và ngắm. Muốn dùng Y riêng, nhập lại các ô Y sau khi chọn gợi ý. Kiểm cả hai thứ tự nhấn, đảo hướng giữa chừng, ADS khi giữ bắn và ngược lại. So p95/p99 chuột đến ghi socket ở cùng nhịp. Chỉ gửi ngay khi đến hạn, từ bộ nhận Raw Input độc lập ở chế độ thi đấu, dưới khóa xử lý chung.
+
 Từ v0.60.0, benchmark thêm FPS Competitive ở hai cỡ nguồn và một ca 720p tắt phóng nét. Kiểm tra cả sáu trang, xác nhận ảnh super-sharp.png có mẫu, giữ đúng lối tắt bộ phím và trang Theo dõi. Xem docs/GPU.md để kiểm tra nhận cấu hình khi đổi game và bảo vệ hai bước.
 
 Từ v0.57.0, chạy thêm `pwsh -File scripts/test-sharp.ps1 -Benchmark` sau build-sharp. Xem [hướng dẫn GPU](GPU.md) để đọc đúng các số đo tổng hợp. Kiểm tra super-sharp.png ở thư mục smoke mới, cả ba lượt chỉ đọc của Integration và việc hủy thử thủ công. Không so trực tiếp FPS của các cảnh khác nhau.
