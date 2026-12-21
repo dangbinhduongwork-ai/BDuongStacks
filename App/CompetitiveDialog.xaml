@@ -29,6 +29,14 @@
         <ComboBox Name="FeelChoice" DockPanel.Dock="Right" Width="245" ToolTip="Trực tiếp và thi đấu giữ độ nhạy tuyến tính. Thích ứng hạ độ nhạy khi rê chậm."/>
         <TextBlock Text="Cảm giác lia tâm" Style="{StaticResource Label}" VerticalAlignment="Center"/>
        </DockPanel>
+       <DockPanel Margin="0,7,0,1">
+        <Button Name="CombatSuggestion" DockPanel.Dock="Right" Content="Gợi ý FPS" Padding="12,5" Click="SuggestCombat"
+                ToolTip="Chỉnh độ nhạy theo vai trò, giữ DPI, hướng nút, độ nhạy gốc và vị trí các điểm chạm."/>
+        <TextBlock Text="Chuyển ngắm (ms)" VerticalAlignment="Center"/>
+        <TextBox Name="AimTime" Width="60" Margin="7,0,14,0" MaxLength="3"/>
+        <TextBlock Text="Chuyển độ nhạy bắn (ms)" VerticalAlignment="Center"/>
+        <TextBox Name="FireTime" Width="60" Margin="7,0,0,0" HorizontalAlignment="Left" MaxLength="3"/>
+       </DockPanel>
        <CheckBox Name="Compact" Content="Gom bước lia khi đường truyền chạm bị dồn" Margin="0,6,0,1"
         ToolTip="Chỉ giảm bước trung gian trong vùng lia. Giữ hướng đổi, vị trí đích và thứ tự bấm nhả."/>
        <UniformGrid Columns="3" Margin="0,9,0,0">

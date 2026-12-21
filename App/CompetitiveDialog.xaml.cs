@@ -37,7 +37,7 @@ public partial class CompetitiveDialog : Window
         Cap.SelectedIndex = 0;
         Single.IsChecked = !source.Fps.PairedMouse || source.Fps.SingleMouse;
         Fill();
-        foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped, AdsY, FireY, ScopedY })
+        foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped, AdsY, FireY, ScopedY, AimTime, FireTime })
             field.TextChanged += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
         var shot = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == Draft.FireButton);
         var scope = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == (Draft.FireButton == "Mouse1" ? "Mouse2" : "Mouse1"));
@@ -60,6 +60,8 @@ public partial class CompetitiveDialog : Window
     static string Format(double v) => v.ToString("0.##########", CultureInfo.InvariantCulture);
     void Fill()
     {
+        AimTime.Text = Format(Draft.Fps.AdsMs);
+        FireTime.Text = Format(Draft.Fps.FireMs);
         AxisX.Text = Format(Draft.SensitivityX);
         AxisY.Text = Format(Draft.SensitivityY);
         Dpi.Text = Format(Draft.Aim.MouseDpi);
@@ -73,6 +75,16 @@ public partial class CompetitiveDialog : Window
         MatchRatio.IsChecked = Draft.Fps.MatchAspect;
     }
 
+    void SuggestCombat(object sender, RoutedEventArgs e)
+    {
+        Ads.Text = "0.75"; Fire.Text = "1"; Scoped.Text = "0.9333333333";
+        AdsY.Text = FireY.Text = ScopedY.Text = "";
+        AimTime.Text = "55"; FireTime.Text = "25";
+        FeelChoice.SelectedIndex = 0;
+        Rate.SelectedIndex = 0;
+        Single.IsChecked = Compact.IsChecked = true;
+        Status.Text = "ADS ×0,75 · bắn khi ngắm ×0,70 · chỉ chuyển độ nhạy, bấm và nhả ngay.";
+    }
     bool Read()
     {
         double dpi = Number(Dpi);
@@ -82,8 +94,12 @@ public partial class CompetitiveDialog : Window
         if (FeelChoice.SelectedIndex < 0) return false;
         static double? Optional(TextBox field) => string.IsNullOrWhiteSpace(field.Text) ? null : Number(field);
         var y = new VerticalGains(Optional(AdsY), Optional(FireY), Optional(ScopedY));
+        if (!int.TryParse(AimTime.Text, out var aimMs) || aimMs is < 0 or > 250 ||
+            !int.TryParse(FireTime.Text, out var fireMs) || fireMs is < 0 or > 100)
+        { Status.Text = "Chuyển ADS từ 0 đến 250 ms, chuyển độ nhạy bắn từ 0 đến 100 ms."; return false; }
         var proposed = MousePreset.From(Draft) with
         {
+            AdsMs = aimMs, FireMs = fireMs,
             Vertical = y is { Ads: null, Fire: null, Scoped: null } ? null : y,
             X = Number(AxisX), Y = Number(AxisY), Right = Number(Ads),
             Feel = Feels[FeelChoice.SelectedIndex],
