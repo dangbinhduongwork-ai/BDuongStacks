@@ -296,7 +296,9 @@
                     </DockPanel>
                   </StackPanel>
                 </Border>
-                <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để so hai bên. Quan sát trên màn hình chiếu để xem kết quả GPU thực tế." TextWrapping="Wrap" Margin="3,9"/>
+                <CheckBox Name="LiveSplit" Content="So hai bên trên màn hình chiếu" Click="ToggleSplit" Margin="0,10,0,5"
+                          ToolTip="Chỉ khi đang chiếu với bộ lọc. Tự tắt khi rời trang GPU."/>
+                <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để dời đường chia." TextWrapping="Wrap" Margin="3,2,0,9"/>
                 <CheckBox Name="ProtectSharp" Click="Edited" Content="Tự tắt bộ lọc khi GPU quá tải kéo dài"/>
                 <TextBlock Name="StudioHint" TextWrapping="Wrap" Margin="3,9" Foreground="#A7F5E0"/>
                 <Button Name="StudioTrial" Content="Thử độ nét · 3 × 15 giây" Click="CompareSharpClick" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}" HorizontalAlignment="Left" Padding="15,6"/>
@@ -306,11 +308,25 @@
                   <Button DockPanel.Dock="Right" Content="Mặc định" Click="ResetGrade" Padding="12,4"/>
                   <TextBlock Style="{StaticResource Heading}" Text="Độ nét và màu sắc" VerticalAlignment="Center"/>
                 </DockPanel>
+                <ComboBox Name="LookChoice" Margin="0,9,0,0" SelectionChanged="ChooseLook" AutomationProperties.Name="Cấu hình hình ảnh"/>
                 <TextBlock Name="SharpValue" Margin="0,9,0,0" Foreground="#84F7E2"/>
                 <Slider Name="SharpStrength" Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="20" ValueChanged="ChangeSharp" AutomationProperties.Name="Độ nét"/>
                 <StackPanel Name="GradeRows"/>
               </StackPanel>
             </Grid>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Padding="18,12" Margin="0,12,0,0">
+          <StackPanel>
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Name="LinkGrade" Content="Lưu cho game" Click="BindGrade" Padding="14,6"/>
+                <Button Name="ReadGrade" Content="Nạp" Click="BindGrade" Padding="14,6" Margin="8,0"/>
+                <Button Name="ClearGrade" Content="Bỏ liên kết" Click="BindGrade" Padding="14,6"/>
+              </StackPanel>
+              <TextBlock Text="Theo game đang mở" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Name="GradeLinkInfo" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,7,0,0"/>
           </StackPanel>
         </Border>
       </StackPanel>

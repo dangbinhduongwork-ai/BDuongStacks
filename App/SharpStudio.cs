@@ -15,6 +15,7 @@ public partial class MainWindow
         gradeLoading = true;
         if (gradeSliders.Count == 0)
         {
+            LookChoice.ItemsSource = new[] { "Tùy chỉnh" }.Concat(SharpLook.Presets.Select(p => p.Name)).ToArray();
             foreach (var (title, min, max) in new[] {
                 ("Tương phản", -30,30), ("Bão hòa", -50,50), ("Ánh sáng",-25,25),
                 ("Nâng vùng tối",0,40), ("Sắc ấm",-30,30), ("Gamma",-30,30) })
@@ -55,6 +56,7 @@ public partial class MainWindow
     }
     void SplitChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
+        if (LiveSplit?.IsChecked == true) session?.CurrentSharp?.Split((int)e.NewValue);
         if (!loading && IsLoaded) RefreshGrade();
     }
 
@@ -69,6 +71,7 @@ public partial class MainWindow
         var o = prefs.Options;
         if (apply) session?.AdjustGrade(o, switchPower);
         if (Nav.SelectedIndex != 2) return;
+        UpdateLookControls(o);
         StudioHint.Text = !o.SuperSharp ? "Hình gốc · tắt toàn bộ xử lý màu và độ nét." :
             session != null && session.CurrentSharp == null ? "Phiên này dùng trình phát gốc. Áp dụng ở lần chiếu tiếp theo." :
             o.SharpLevel > 60 ? "Mức nét cao có thể tạo quầng sáng. Giảm độ nét để dịu viền." :

@@ -109,6 +109,7 @@ public partial class MainWindow : Window
         if (index != 0) { wifiOperation?.Cancel(); WifiCode.Clear(); }
         if (index == 4) RenderLatest();
         if (index == 2) RefreshGrade();
+        else if (LiveSplit != null) EndSplit();
         PositionDrop(true);
         TitleText.Text = index == 3 ? "Trình chỉnh sửa điều khiển" : titles[index];
         Subtitle.Text = index == 2 ? "Xử lý trên PC · không thêm bộ đệm video." : descriptions[index > 2 ? index - 1 : index];
@@ -730,6 +731,10 @@ public partial class MainWindow : Window
         SuperSharp.IsChecked = true;
         Nav.SelectedIndex = 2;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        LookChoice.SelectedIndex = 1;
+        if (prefs.Options.ColorGrade.Saturation != 6 || prefs.Options.SharpLevel != 20)
+            throw new InvalidOperationException("FPS preset");
+        ResetGrade(this, new RoutedEventArgs());
         SharpStrength.Value = 65;
         gradeSliders[0].Value = 14;
         if (prefs.Options.ColorGrade.Contrast != 14) throw new InvalidOperationException("Studio colour");
