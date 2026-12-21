@@ -95,7 +95,8 @@ public partial class MainWindow
 
     async void CompareVideoClick(object sender, RoutedEventArgs e) => await MeasureNow(false, true);
 
-    async Task MeasureNow(bool automatic, bool compareVideo = false)
+    async void CompareSharpClick(object sender, RoutedEventArgs e) => await MeasureNow(false, compareSharp: true);
+    async Task MeasureNow(bool automatic, bool compareVideo = false, bool compareSharp = false)
     {
         if (!CanDiscover ||
             phone is not { } info || device is not { Online: true } d) return;
@@ -117,6 +118,11 @@ public partial class MainWindow
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
+            if (compareSharp)
+            {
+                await CompareSharpening(d, info, cts.Token);
+                return;
+            }
             if (compareVideo)
             {
                 await ComparePlayback(d, info, cts.Token);

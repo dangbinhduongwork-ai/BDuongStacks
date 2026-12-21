@@ -41,6 +41,22 @@ public sealed record VideoReading(VideoTrial Trial, Benchmark Video, WindowCaden
             ? Video.Decoder != b.Video.Decoder : Video.Decoder == b.Video.Decoder);
     }
 
+    // The middle trial is the only one with sharpening enabled. No settings are changed.
+    public static string SharpResult(VideoReading first, VideoReading sharp, VideoReading last)
+    {
+        if (!first.Trial.Hardware || first.Trial != sharp.Trial || first.Trial != last.Trial ||
+            !first.Matches(last) || !sharp.Matches(first) || !sharp.Matches(last) ||
+            Math.Abs(first.Video.MeanFps!.Value - last.Video.MeanFps!.Value) > first.Video.Cap * .05 ||
+            Math.Abs(first.Video.P10Fps!.Value - last.Video.P10Fps!.Value) > first.Video.Cap * .07 ||
+            Math.Abs(first.Loss - last.Loss) > .02)
+            return "Chưa đủ dữ liệu tương đương để so độ nét. Giữ cùng cảnh và mạng rồi thử lại.";
+        double fps = sharp.Video.MeanFps!.Value - (first.Video.MeanFps.Value + last.Video.MeanFps.Value) / 2;
+        double p10 = sharp.Video.P10Fps!.Value - (first.Video.P10Fps.Value + last.Video.P10Fps.Value) / 2d;
+        double loss = 100 * (sharp.Loss - (first.Loss + last.Loss) / 2);
+        return $"So với trung bình hai lượt gốc · {fps:+0.0;-0.0;0} FPS · p10 {p10:+0.0;-0.0;0} · bỏ khung {loss:+0.00;-0.00;0} điểm %" +
+            (fps < -2 || p10 < -3 || loss > .5 ? ". Nên thử tắt bộ lọc." : ". Chỉ phản ánh ba lượt này.");
+    }
+
     public static VideoTrial? Suggest(IReadOnlyList<VideoReading> rows)
     {
         if (rows.Count < 3) return null;

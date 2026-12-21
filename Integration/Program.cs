@@ -926,6 +926,38 @@ internal static class Program
                 buffered.Codec != diagnostic.Codec || buffered.Environment != diagnostic.Environment)
                 throw new Exception("Buffered diagnostic changed video plan");
             Console.WriteLine("PASS · read-only 4 ms video trial and optional Windows timestamps preserve size, bitrate, codec and cap");
+            var packets = ReadPackets().Length;
+            foreach (bool on in new[] { false, true, false })
+            {
+                using var test = SharpControl.Create(40) ?? throw new Exception("Sharp map");
+                if (!on) test.Toggle();
+                var trial = Diagnostics.Run(device, phone, prefs.Options with { Hardware = true }, default,
+                    new(diagnostic.Codec, true, 0), sharp: test);
+                await test.SampleTrial(trial);
+                var sharpVideo = await trial;
+                if (test.Resized || test.Viewport == 0 || test.P95Us.HasValue != on)
+                    throw new Exception("Changing viewport or missing GPU p95");
+                if (!sharpVideo.Completed || sharpVideo.Texture != diagnostic.Texture || sharpVideo.Cap != diagnostic.Cap ||
+                    sharpVideo.Decoder != diagnostic.Decoder || ReadPackets().Length != packets ||
+                    (on ? test.Status is not (1 or 2) || test.Sequence < 2 || test.CostUs < 1 : test.Status != 3 || test.Sequence != 0))
+                    throw new Exception("Read-only comparison or GPU timestamp");
+                Console.WriteLine($"PASS · read-only GPU trial · enabled {on} · {test.Sequence} timings · last {test.CostUs} us");
+            }
+            using (var stop = new CancellationTokenSource())
+            using (var test = SharpControl.Create(20) ?? throw new Exception("Sharp cancellation map"))
+            {
+                var trial = Diagnostics.Run(device, phone, prefs.Options with { Hardware = true }, stop.Token,
+                    new(diagnostic.Codec, true, 0), sharp: test);
+                var observe = test.SampleTrial(trial);
+                for (int i = 0; i < 80 && test.Status == 0 && !trial.IsCompleted; i++) await Task.Delay(100);
+                stop.Cancel();
+                try { await trial; throw new Exception("Sharp comparison ignored cancellation"); }
+                catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+                await observe.WaitAsync(TimeSpan.FromSeconds(2));
+                if (test.Status is not (1 or 2) || ReadPackets().Length != packets)
+                    throw new Exception("Unexpected input or missing video on cancelled trial");
+                Console.WriteLine("PASS · cancelled active GPU trial and sample loop, no touch packets");
+            }
             if (Glass.Motion)
             {
                 var before = ReadPackets().Length;

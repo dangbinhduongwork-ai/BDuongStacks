@@ -12,6 +12,20 @@ static class VideoComparisonChecks
         var v = new Benchmark("Device", "1600x720", "h264", 120, 15, 14, 116, 9, new(31, 2, 6), true)
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
+        check(VideoReading.SharpResult(a, a, a).StartsWith("So với"), "Sharp same stream");
+        check(VideoReading.SharpResult(a, a with { Video = v with { MeanFps = 110 } }, a).Contains("Nên thử tắt"), "Sharp regression");
+        check(VideoReading.SharpResult(a, a, a with { Video = v with { MeanFps = 90 } }).StartsWith("Chưa"), "Reject unstable references");
+        check(VideoReading.SharpResult(a, a with { Video = v with { Transport = new(31, 2, 45) } }, a).StartsWith("Chưa"), "Reject Wi-Fi drift");
+        check(VideoReading.SharpResult(a, a with { Trial = trials[3] }, a).StartsWith("Chưa"), "Never mix buffers");
+        var guard = new SharpGuard();
+        check(new Options().ProtectSharp && !new Options().SuperSharp, "Guard defaults do not activate the filter");
+        check(!Enumerable.Range(1, 50).Any(i => guard.Observe(i, 300, i * .15, 120, true)), "Network alone never disables sharpening");
+        check(!Enumerable.Range(1, 30).Any(i => guard.Observe(51, 2500, 8 + i * .2, 120, false)), "Ignore stale GPU sample");
+        check(!Enumerable.Range(52, 12).Any(i => guard.Observe(i, 2500, 15 + i * 1.1, 120, false)), "Ignore separated spikes");
+        check(!Enumerable.Range(64, 14).Any(i => guard.Observe(i, 1800, 96 + i * .2, 60, false)), "Respect 60 FPS budget");
+        check(Enumerable.Range(78, 12).Count(i => guard.Observe(i, 1800, 96 + i * .2, 120, false)) == 1, "Sustained GPU cost at 120");
+        guard.Reset();
+        check(Enumerable.Range(90, 12).Count(i => guard.Observe(i, 1000, 96 + i * .2, 120, true)) == 1, "Earlier protection during skips");
         var stable = new VideoReading(trials[3], v with { P10Fps = 106 }, null);
         var cpu = new VideoReading(trials[2], v with { P10Fps = 104, Decoder = "software" }, null);
         check(VideoReading.Suggest([a, stable, a]) == stable.Trial, "clear gain over both references");

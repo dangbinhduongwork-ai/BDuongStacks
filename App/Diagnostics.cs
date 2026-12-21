@@ -71,7 +71,7 @@ internal static class Diagnostics
     }
 
     public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token,
-        VideoTrial? trial = null, Action<WindowCadence?>? cadence = null)
+        VideoTrial? trial = null, Action<WindowCadence?>? cadence = null, SharpControl? sharp = null)
     {
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
         var plan = Plan.Pick(phone, o.ForTransport(device));
@@ -85,8 +85,10 @@ internal static class Diagnostics
         }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
         limit.CancelAfter(TimeSpan.FromSeconds(40));
-        using var video = Android.Start("scrcpy", [..args, "--no-control", "--no-power-on", "--time-limit=15",
-            "--window-title=BDuongStacks · " + (trial?.Label ?? "Đo FPS trong 15 giây")]);
+        if (sharp != null && trial is not { Hardware: true }) throw new ArgumentException(nameof(sharp));
+        string title = sharp == null ? "" : sharp.Enabled ? "GPU Super Sharp · " : "Hình gốc · ";
+        using var video = Android.Start(sharp == null ? "scrcpy" : "BDSharp", [..args, "--no-control", "--no-power-on", "--time-limit=15",
+            "--window-title=BDuongStacks · " + title + (trial?.Label ?? "Đo FPS trong 15 giây")], sharpMap: sharp?.Name);
         await using var pc = new PcSampler(video.Id);
         var watch = Stopwatch.StartNew();
         var streaming = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
