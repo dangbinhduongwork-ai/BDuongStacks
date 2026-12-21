@@ -974,6 +974,9 @@ internal static class Program
                     new(diagnostic.Codec, true, 0), sharp: test);
                 await test.SampleTrial(trial);
                 var sharpVideo = await trial;
+                if (test.RenderStats(sharpVideo.Cap) is not { Count: >=60, P95: > 0, P99: > 0 })
+                    throw new Exception("Missing video submit timings");
+                Console.WriteLine("PASS · " + test.RenderStats(sharpVideo.Cap)?.Label);
                 if (test.Resized || test.Viewport == 0 || test.P95Us.HasValue != on)
                     throw new Exception("Changing viewport or missing GPU p95");
                 if (!sharpVideo.Completed || sharpVideo.Texture != diagnostic.Texture || sharpVideo.Cap != diagnostic.Cap ||

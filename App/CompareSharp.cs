@@ -53,6 +53,7 @@ public partial class MainWindow
             if (i == 1) gpuNote = SharpBudget.Guide(sharp.P95Us,plan.Fps);
             StudyResult.Text += label + " · " + row.Summary() + (i == 1 && sharp.P95Us is int us ?
                 $" · GPU p95 {us / 1000d:0.000} ms" : "") + "\n";
+            if (sharp.RenderStats(plan.Fps) is { } timing) StudyResult.Text += timing.Label + "\n";
             rows.Add(row);
         }
         MeasureResult.Text = header + $" · {rows[0].Video.Model} · {rows[0].Video.Texture} → {viewport >>> 16}×{viewport & 65535} · {trial.Label} · nét {settings.SharpLevel}%\n" +

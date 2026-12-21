@@ -127,7 +127,8 @@ public partial class MainWindow
             session != null && active == null ? "Phiên này dùng trình phát gốc. Áp dụng ở lần chiếu tiếp theo." :
             active != null && !active.Enabled ? active.Label :
             active != null && pendingLive is { } live ?
-                $"{live.Stats?.Rendered.ToString() ?? "–"} FPS · {active.Label}\n{SharpBudget.Guide(active.RecentCost,live.Plan.Fps)}" :
+                $"{live.Stats?.Rendered.ToString() ?? "–"} FPS · {active.Label}\n{SharpBudget.Guide(active.RecentCost,live.Plan.Fps)}" +
+                (active.RenderStats(live.Plan.Fps) is { } timing ? "\n"+timing.Label : "") :
             o.SharpLevel > 60 ? "Dễ tạo quầng sáng. Giảm độ nét để dịu viền. Tắt phóng nét để giảm tải GPU." :
             o.ColorGrade.Saturation > 20 ? "Bão hòa cao có thể mất chi tiết vùng màu mạnh. Thử giảm xuống +10%." :
             o.ColorGrade.Shadows > 20 ? "Vùng tối sáng hơn có thể lộ nhiễu nén." :
