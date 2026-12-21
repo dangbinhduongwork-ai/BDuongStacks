@@ -1,5 +1,13 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Tinh chỉnh từ v0.67.0
+
+Vào **Hình và tiếng → FPS Competitive**. Chọn **Phải bắn · Trái ngắm** nếu muốn, giữ mức DPI khớp chuột. **Gợi ý FPS** đặt hệ số bắn 0,90 và ngắm 0,75, kết hợp cho khoảng 0,70. Xóa ô hệ số Y riêng nếu muốn Y theo X. Chuyển độ nhạy chỉ làm dịu thay đổi hệ số, không chờ rồi mới bắn.
+
+- Bắt đầu với Thi đấu cho 120 Hz hoặc Raw nếu cần theo nhịp video. Precision giảm độ nhạy khi rê chậm, Adaptive có thêm lọc. Thử một thay đổi mỗi lần.
+- Mở **Thử đường lia**, chọn **Chỉnh tâm chậm** và **Vẩy nhanh và dừng**. Đây là mô phỏng cục bộ. Khi chơi thật, kiểm tra giữ W+D, bắn, ngắm, vẩy hai hướng rồi đảo sang W+A và nhả riêng từng nút. Kiểm tra lại với thứ tự ngược.
+- Trong **Hiệu chỉnh chuột**, chọn góc thực đã quay 90°, 180° hoặc 360°, nhập quãng rê theo cm và mục tiêu cho 360°. Đo riêng Y bằng hai mốc dọc. Khi dùng chế độ thay đổi hệ số theo tốc độ, giữ tốc độ rê tương tự. Chỉ lưu bản FPS sau khi xem trước.
+
 ## Bắt đầu
 
 1. Kết nối một điện thoại thật qua cáp USB dữ liệu và cho phép gỡ lỗi trên điện thoại với PC mà bạn tin cậy. Xem [Kết nối USB](USB.md) nếu Windows chỉ nhận truyền tệp.
