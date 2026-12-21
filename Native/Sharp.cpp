@@ -87,7 +87,7 @@ struct Frame {
     bool update(int amount){
         // Bytes 20..43 are the six bounded colour settings. No GPU upload on unchanged frames.
         LONG g[8]={};
-        for(int i=0;i<6;i++)g[i]=control.page[5+i];
+        for(int i=0;i<7;i++)g[i]=control.page[5+i];
         g[7]=(LONG)ow;
         if(memcmp(g,lastGrade,sizeof g)!=0){
             ctx->UpdateSubresource(grade.value,0,nullptr,g,0,0);

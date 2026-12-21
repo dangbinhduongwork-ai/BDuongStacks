@@ -21,6 +21,7 @@ internal sealed class SharpControl : IDisposable
     }
     internal string Name { get; } = @"Local\BDSharp-" + Guid.NewGuid().ToString("N");
     internal int Status => view.ReadInt32(4);
+    internal void Split(int percent) => view.Write(44,Math.Clamp(percent,0,100));
     internal int CostUs => view.ReadInt32(8);
     internal int Sequence => view.ReadInt32(12);
     internal int Viewport => view.ReadInt32(16);
@@ -83,6 +84,7 @@ internal sealed class SharpControl : IDisposable
     }
     internal void Toggle()
     {
+        Split(0);
         guard.Reset();
         Paused = false;
         if (Status != -1) view.Write(0, Enabled ? 0 : level);

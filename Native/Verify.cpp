@@ -115,6 +115,10 @@ int main(int argc, char** argv){
         }
         page[5]=20;page[0]=0;require(draw(true)==a,"bypass colour too");
         page[0]=20;page[5]=0;
+        page[7]=20;page[11]=50;
+        auto split=draw(true);
+        require(abs(split[0]-a[0])<=3 && split[447]!=b[447],"split view raw and adjusted");
+        page[7]=page[11]=0;
         for(int i=0;i<4;i++){
             page[0]=0;require(draw(true)==a,"release filter");
             page[0]=20;require(draw(true)==b,"restore filter");
