@@ -12,7 +12,11 @@ for (int retry = 0; ; retry++)
     try { File.AppendAllText(file("bridge.log"), command + Environment.NewLine); break; }
     catch (IOException) when (retry < 30) { await Task.Delay(15); }
 }
-if (File.Exists(file("test-link")) && File.ReadAllText(file("test-link")) is { } wireless && wireless.StartsWith("wifi-"))
+// Probe starts five shells concurrently. Only getprop sdk should touch the
+// delayed-boot marker. An unrelated reader can otherwise block its write on Windows.
+bool wirelessCommand = command is "mdns services" or "devices -l" or "pair 192.168.7.9:33001" or "connect 192.168.7.9:33002"
+    || command.EndsWith(" shell getprop persist.adb.wifi.guid");
+if (wirelessCommand && File.Exists(file("test-link")) && File.ReadAllText(file("test-link")) is { } wireless && wireless.StartsWith("wifi-"))
 {
     if (command == "mdns services")
     {
