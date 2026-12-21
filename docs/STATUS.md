@@ -1,22 +1,35 @@
-# v0.64.0 · trước phát hành
+# Đã phát hành v0.60.1, v0.61.0, v0.62.0, v0.63.0 và v0.64.0
 
-Đã bổ sung Chọn Tối ưu cho game này trong GPU Super Sharp. Ba lượt đo 15 giây kiểm tra GPU thực, FPS và nhịp khung. Xem gợi ý trước khi áp dụng, lưu riêng USB và Wi-Fi, hỗ trợ hoàn tác. Không tự bật lọc, tự đo nền hay đổi bộ phím. Xem trễ từ chuột đến ghi socket PC khi đủ mẫu lia bốn điểm. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+Latest khi xác minh là [v0.64.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.64.0). Năm bản Community Windows x64, từng bản đều đã đối chiếu tag, commit, trạng thái công khai, chữ ký danh sách hash, kích thước và SHA-256 của đủ 35 tệp. Cột bản vá tính từ phiên bản liền trước.
 
-# v0.63.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.60.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.60.1) | 0af22f0 | 2939 | 845877 | 552 |
+| [v0.61.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.61.0) | 9d33e1e | 2942 | 2115877 | 553 |
+| [v0.62.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.62.0) | eff95a4 | 2964 | 632680 | 554 |
+| [v0.63.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.63.0) | 81458b1 | 2970 | 2118241 | 555 |
+| [v0.64.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.64.0) | 301eeb4 | 2976 | 2117547 | 556 |
 
-Đã bổ sung Xem p95, p99 nhịp dựng video và chuỗi khung chậm trong GPU Super Sharp. Thử độ nét đo cả lượt gốc lẫn lượt có bộ lọc. Trên Wi-Fi, giảm bước thừa trong đoạn lia thẳng khi gói bốn điểm chạm bị dồn. Giữ nguyên thứ tự bấm nhả và điểm đổi hướng. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+- v0.60.1 giới hạn cập nhật ảnh mẫu và kiểm tra nhả khung ở 100 vòng bật tắt. v0.61.0 cho chọn GPU dựng hình qua DXGI, giảm nhiễu viền và bổ sung chế độ Performance, Balanced. Đã xác nhận LUID yêu cầu khớp với Direct3D trên RTX 3060. Đổi thứ tự, khởi động lại, card bị tháo và hai card giống nhau mới kiểm tra bằng dữ liệu giả lập.
+- v0.62.0 xử lý ngay nhịp chuột đến hạn trong chế độ thi đấu với luồng Raw Input riêng. Thử hai vai trò chuột, mỗi vai trò 1.000 lần đảo hướng, không mất điểm di chuyển, bắn và ngắm. Chuyển hệ số bắn và ADS chỉ thay độ nhạy. Mặc định giữ thiết lập cũ.
+- v0.63.0 đo p95/p99 khoảng dựng khung của trình phát BDSharp, thời gian xử lý phía PC và chuỗi khung chậm. Đã kiểm tra ba lượt 15 giây dùng video H.264 tổng hợp 480×240 trên d3d11va. Kiểm tra giảm bước thẳng trong gói Wi-Fi cũ, giữ hướng đổi, giữ nhấn và nhả.
+- v0.64.0 thêm Tối ưu cho game này. Chỉ gợi ý khi đủ dữ liệu tương đương, kiểm tra lại game trước khi ghi, cho hoàn tác và giữ tách biệt chế độ USB, Wi-Fi. Kiểm tra không tự bật bộ lọc sau khi tắt thủ công, không bật đo hoặc báo cáo nền. Xem [hướng dẫn GPU](GPU.md).
+- Mỗi bản chạy scripts/package.ps1 gồm setup, check.ps1, build Release --warnaserror, kiểm tra D3D11, smoke, tích hợp trong phiên thường và bị ngắt, bộ cài cách ly, khóa DLL, sửa tệp và 30 bản vá. Chạy lại scripts/smoke.ps1 trên ZIP giải nén, audit-package.ps1, sign.ps1 và Tests --cfg trên bản sao gialap.cfg, giữ WASD và bắn phải khi lia, thử ba điểm với Mouse5. Không chạy script nhập.
+- Mỗi bản đã chạy scripts/release.ps1 kiểm tra và -Publish, Tests --verify-latest tải Setup và ZIP để xác thực, --replay-update offline/online kiểm tra phục hồi sau lỗi khởi động và nâng cấp thật trong thư mục thử. Nâng thẳng từ v0.42.1 và v0.60.0 lên v0.64.0 đều khởi động được. Đã chạy git diff --check. Trong lần thử trước phát hành, ca xác nhận đề xuất đọc nhầm thông báo cũ. Đã đặt lại nội dung như lúc bắt đầu phép đo mới và kiểm tra lại cả trường hợp đổi game lẫn lưu, hoàn tác.
 
-# v0.62.0 · trước phát hành
+## GPU trên máy phát triển ở v0.64.0
 
-Đã bổ sung Trong FPS Competitive, chọn Gợi ý FPS để thử ADS ×0,75 và bắn khi ngắm ×0,70. Chỉnh riêng thời gian chuyển độ nhạy bắn và ngắm. Giữ vai trò nút, vị trí chạm và DPI. Nhịp lia tới hạn được gửi ngay trên luồng chuột riêng khi dùng chế độ thi đấu. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+Chạy scripts/test-sharp.ps1 -Benchmark trên NVIDIA GeForce RTX 3060, màn hình 1920×1080 165 Hz, NV12 BT.709 tổng hợp, độ nét 20%, đích 1920×1080. Mỗi ca có 1.200 lượt xử lý ở nhịp mục tiêu 120 Hz, 10 giây, 150 mẫu. Thời gian bên dưới chỉ gồm shader, không tính giải mã, truyền mạng hoặc trình bày lên màn hình.
 
-# v0.61.0 · trước phát hành
+| Chế độ và nguồn | p50 (µs) | p95 (µs) | p99 (µs) |
+| --- | ---: | ---: | ---: |
+| Trung tính · 1080p | 105 | 134 | 135 |
+| Trung tính · 720p phóng lên 1080p | 223 | 732 | 793 |
+| FPS Competitive · 1080p | 114 | 115 | 135 |
+| FPS Competitive · 720p phóng lên 1080p | 228 | 237 | 238 |
+| FPS Competitive · 720p tắt phóng nét | 68 | 68 | 69 |
 
-Đã bổ sung Chọn GPU dựng hình trong GPU Super Sharp. Xem GPU thực sự đang dùng và chuyển về tự động khi card đã tháo. Performance và FPS Competitive tắt phóng nét, Balanced và Ultra Sharp bật phóng nét. Hạn chế nhiễu và quầng sáng khi làm nét. Đã kiểm tra trên một RTX 3060, cần thử thêm trên laptop hai GPU. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
-
-# v0.60.1 · trước phát hành
-
-Đã bổ sung Thêm Đặt lại GPU, giữ liên kết game và cấu hình phát gốc. Giới hạn cập nhật ảnh minh họa khi kéo thanh chỉnh màu, xóa chi phí cũ khi tắt và kiểm tra nhả tài nguyên qua 100 lần bật tắt. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+Chưa có điện thoại Android trực tuyến khi kiểm tra. Chưa xác nhận duy trì 120 FPS, độ trễ tay đến hình hoặc hiệu năng Wi-Fi thực. Bước tiếp theo là so ba lượt cùng cảnh chuyển động trên USB và Wi-Fi riêng, ghi model, thời lượng, codec, độ phân giải, FPS, p10, khung bỏ, nhiệt độ và khứ hồi. Kiểm tra bật tắt trên GPU tích hợp và game thực.
 
 # Đã phát hành v0.57.1, v0.58.0, v0.59.0 và v0.60.0
 
