@@ -214,10 +214,11 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
     if(!input || !SDL_FlushRenderer(renderer))return bypass();
     UINT w=(UINT)src->w,h=(UINT)src->h;
     UINT ow=w,oh=h;
-    if(dw>=w && dh>=h && dw<=2*w && dh<=2*h && dw*dh<=3840u*2160u) {ow=dw;oh=dh;}
+    bool allowScale=control.page[12]==0;
+    if(allowScale && dw>=w && dh>=h && dw<=2*w && dh<=2*h && dw*dh<=3840u*2160u) {ow=dw;oh=dh;}
     // Keep sampling the existing texture during a continuous resize.
     if(pendingW!=ow || pendingH!=oh){pendingW=ow;pendingH=oh;changedAt=SDL_GetTicks();}
-    if(current && current->iw==w && current->ih==h &&
+    if(allowScale && current && current->iw==w && current->ih==h &&
        (current->ow!=ow || current->oh!=oh) && SDL_GetTicks()-changedAt<160){
         ow=current->ow;oh=current->oh;
     }

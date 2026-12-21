@@ -18,6 +18,7 @@ public record Options
     public Options ForSharpPlayback() => SuperSharp && UseOverlay && !Record
         ? this with { Integrated = true, Hardware = true } : this;
     public bool ProtectSharp { get; init; } = true;
+    public bool SharpUpscale { get; init; } = true;
     public int SharpStrength { get; init; } = 20;
     [System.Text.Json.Serialization.JsonIgnore]
     public int SharpLevel => Math.Clamp(SharpStrength, 1, 100);

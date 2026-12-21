@@ -11,17 +11,28 @@ internal sealed class SharpControl : IDisposable
     readonly MemoryMappedFile map;
     readonly MemoryMappedViewAccessor view;
     int level;
-    internal void Adjust(BDuong.Options settings, bool switchPower = false)
+    internal void Adjust(BDuong.Options settings, bool switchPower = false, bool keepLook = false)
     {
-        var colors = settings.ColorGrade.Limited().Values();
-        for (int i = 0; i < colors.Length; i++) view.Write(20 + i*4, colors[i]);
-        level = settings.SharpLevel;
-        if (switchPower) { guard.Reset(); Paused = false; }
+        if (!keepLook)
+        {
+            var colors = settings.ColorGrade.Limited().Values();
+            for (int i = 0; i < colors.Length; i++) view.Write(20 + i*4, colors[i]);
+            level = settings.SharpLevel;
+        }
+        if (switchPower || upscale != settings.SharpUpscale || !settings.ProtectSharp)
+        {
+            Reduced = false;
+            if (switchPower) Paused = false;
+        }
+        guard.Reset();
+        upscale = settings.SharpUpscale;
+        view.Write(48, upscale && !Reduced ? 0 : 1);
         if (Status != -1 && (switchPower || Enabled)) view.Write(0, settings.SuperSharp ? level : 0);
     }
     internal string Name { get; } = @"Local\BDSharp-" + Guid.NewGuid().ToString("N");
     internal int Status => view.ReadInt32(4);
     internal void Split(int percent) => view.Write(44,Math.Clamp(percent,0,100));
+    internal bool Comparing => view.ReadInt32(44)>0;
     internal int CostUs => view.ReadInt32(8);
     internal int Sequence => view.ReadInt32(12);
     internal int Viewport => view.ReadInt32(16);
@@ -51,12 +62,23 @@ internal sealed class SharpControl : IDisposable
         costs.Sort();
         P95Us = costs[(95 * costs.Count - 1) / 100];
     }
-    readonly BDuong.SharpGuard guard = new();
+    readonly BDuong.SharpBudget guard = new();
+    bool upscale = true;
+    internal bool Reduced { get; private set; }
+    internal int? RecentCost => guard.Percentile();
     internal bool Paused { get; private set; }
-    internal bool Protect(double elapsed, int cap, bool skipped)
+    internal bool Protect(double elapsed, int cap, bool skipped, bool protect)
     {
         if (!Enabled || Status is not (1 or 2)) { guard.Reset(); return false; }
-        if (!guard.Observe(Sequence, CostUs, elapsed, cap, skipped)) return false;
+        var action = guard.Check(Sequence, CostUs, elapsed, cap, skipped, Status, protect);
+        if (action == BDuong.SharpAction.Keep) return false;
+        Split(0);
+        if (action == BDuong.SharpAction.NativeSize && !Reduced)
+        {
+            view.Write(48, 1);
+            Reduced = true;
+            return true;
+        }
         view.Write(0, 0);
         Paused = true;
         return true;
@@ -65,6 +87,7 @@ internal sealed class SharpControl : IDisposable
     internal string Label => Status == -1 ? "GPU Super Sharp · GPU hoặc video chưa hỗ trợ" :
         Paused ? "Đã tạm tắt Super Sharp để giữ FPS · bấm để thử lại" :
         !Enabled ? "Hình gốc · bấm để bật GPU Super Sharp" :
+        Reduced ? "Đã tạm tắt phóng nét để giữ FPS · vẫn chỉnh màu và độ nét" :
         $"GPU Super Sharp {level}% · {(Status == 2 ? "phóng nét" : Status == 1 ? "làm nét" : "đang chờ hình")} · bấm để tắt";
     SharpControl(int strength)
     {
@@ -85,6 +108,8 @@ internal sealed class SharpControl : IDisposable
     internal void Toggle()
     {
         Split(0);
+        Reduced = false;
+        view.Write(48, upscale ? 0 : 1);
         guard.Reset();
         Paused = false;
         if (Status != -1) view.Write(0, Enabled ? 0 : level);

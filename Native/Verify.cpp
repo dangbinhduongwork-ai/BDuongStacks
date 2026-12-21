@@ -127,6 +127,11 @@ int main(int argc, char** argv){
         bd_destroy();
         auto larger=draw(true);
         require(page[1]==2 && larger==draw(true) && larger!=draw(false),"1.5x scaling");
+        page[12]=1;
+        require(draw(true)!=larger && page[1]==1,"shed upscale on first frame");
+        page[12]=0;
+        draw(true);SDL_Delay(175);
+        require(draw(true)==larger && page[1]==2,"restore scaling");
         LONG before=page[3];
         for(int i=0;i<35;i++)draw(true);
         require(page[3]>before && page[2]>0,"asynchronous shader timestamp");
@@ -148,6 +153,13 @@ int main(int argc, char** argv){
     bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);
     if(argc==2 && !strcmp(argv[1],"--bench")){
         benchmark(page,1920,1080);
+        benchmark(page,1280,720);
+        puts("FPS Competitive / contrast +4 / saturation +6 / shadows +3");
+        page[5]=4;page[6]=6;page[8]=3;
+        benchmark(page,1920,1080);
+        benchmark(page,1280,720);
+        puts("FPS Competitive / scaling disabled");
+        page[12]=1;
         benchmark(page,1280,720);
     }
     SDL_Quit();

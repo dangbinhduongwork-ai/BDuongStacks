@@ -148,6 +148,12 @@ internal static class Program
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
             if (session.SharpPackage != "demo.example" || !sharp.Label.Contains("40%") || saved.Options.SharpLevel != 20)
                 throw new Exception("Per-game GPU override leaked or missing");
+            foreach (bool allow in new[] { false, true })
+            {
+                if (!session.AdjustGrade(prefs.Options with { SharpUpscale = allow }, false, keepLook: true) ||
+                    !sharp.Label.Contains("40%") || saved.Options.SharpLevel != 20 || !player.Attached)
+                    throw new Exception("Changing scale replaced the per-game look");
+            }
             sharp.Split(40);
             await Task.Delay(120);
             sharp.Split(0);

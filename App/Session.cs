@@ -20,12 +20,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     internal Device CurrentDevice => device;
     internal SharpControl? CurrentSharp => overlay?.Sharp;
     internal string? SharpPackage { get; private set; }
-    internal bool AdjustGrade(Options settings, bool switchPower)
+    internal bool AdjustGrade(Options settings, bool switchPower, bool keepLook = false)
     {
         if (stopping || overlay?.Sharp is not { } sharp) return false;
-        sharp.Adjust(settings, switchPower);
+        sharp.Adjust(settings, switchPower, keepLook);
         prefs.Options = prefs.Options with { ColorGrade = settings.ColorGrade, SharpStrength = settings.SharpLevel,
-            SuperSharp = settings.SuperSharp, ProtectSharp = settings.ProtectSharp };
+            SuperSharp = settings.SuperSharp, ProtectSharp = settings.ProtectSharp, SharpUpscale = settings.SharpUpscale };
         return true;
     }
     readonly CancellationTokenSource lifetime = new();
@@ -538,11 +538,12 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();
-                if (mode.Sharp && prefs.Options.ProtectSharp && visible && sharp != null &&
+                if (mode.Sharp && visible && sharp != null &&
                     sharp.Protect(watch.Elapsed.TotalSeconds, plan.Fps,
-                        latest is { Skipped: > 0 } && lastFrameAt is { } recent && watch.Elapsed.TotalSeconds - recent < 1.5))
+                        latest is { Skipped: > 0 } && lastFrameAt is { } recent && watch.Elapsed.TotalSeconds - recent < 1.5,
+                        prefs.Options.ProtectSharp))
                 {
-                    note($"GPU Super Sharp · đã tạm tắt vì chi phí GPU kéo dài (mẫu gần nhất {sharp.CostUs / 1000d:0.00} ms).");
+                    note($"{sharp.Label} · mẫu GPU gần nhất {sharp.CostUs / 1000d:0.00} ms.");
                     overlay?.SharpPaused();
                 }
                 bool wifiIdle = checkWifi && visible && overlay is { WifiIdle: true, EditorVisible: false } && pulse == null;
