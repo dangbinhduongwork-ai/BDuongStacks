@@ -5,6 +5,36 @@ static class CombatEndurance
     // Synthetic timestamps only. This checks invariants, never hardware speed.
     public static void Run(Action<bool, string> check)
     {
+        var timing = new SessionLatency();
+        long ms = System.Diagnostics.Stopwatch.Frequency/1000;
+        timing.Scoped(ms,3*ms,6*ms,7*ms);
+        timing.Scoped(4,3,2,1);
+        var times = timing.Snapshot();
+        check(times.Samples[(int)InputPath.ScopedDispatch] is { Count:1, Max:2 } &&
+            times.Samples[(int)InputPath.ScopedQueue]?.Max == 3 &&
+            times.Samples[(int)InputPath.ScopedWrite]?.Max == 1 &&
+            times.Samples[(int)InputPath.ScopedMotion]?.Max == 6 && times.Details().Count()==4,
+            "Four-finger PC stages use one matched packet and ignore reversed clocks");
+        var soak = new TouchEngine(ShooterProfile.Prepare(new Layout()), _ => {});
+        var render = new RenderIntervals();
+        var view = new FingerView[10];
+        for (int cycle=0;cycle<10800;cycle++)
+        {
+            soak.PreparePlayback();
+            soak.Key("W",true);
+            soak.Key(cycle%2==0?"A":"D",true);
+            soak.Key("Mouse2",true);
+            soak.Key("Mouse1",true);
+            for (int frame=0;frame<40;frame++)
+            {
+                render.Add(8333,200);
+                soak.Look(frame%2==0?.002:-.002,.001,accelerated:true,compact:cycle%2==0);
+                if (!soak.ScopedCombat || soak.CopyFingers(view)!=4) throw new Exception("Lost a combat contact");
+            }
+            soak.Release();
+            if (soak.Count!=0) throw new Exception("Stuck contact on focus loss");
+        }
+        check(render.Read(120) is { Count:512, LongestRun:0 },"One virtual hour at 120 Hz, 10800 focus cycles");
         foreach (int hz in new[] { 125, 500, 1000, 4000, 8000 })
         foreach (int fps in new[] { 60, 90, 120, 240 })
         foreach (bool rightFire in new[] { false, true })

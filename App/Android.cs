@@ -264,6 +264,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                 try
                 {
                     long raw = first.Raw, combatRaw = first.CombatRaw, scopedRaw = first.ScopedRaw;
+                    long scopedAt = first.At;
                     // EndsWrite makes an edge the last packet in a write. Retain only its timing.
                     long edgeAt = first.Press;
                     InputPath edgePath = first.Path;
@@ -287,7 +288,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                                 newest = item.At;
                                 item.Points.AsSpan(0, item.Length / 32).CopyTo(shortMoves.AsSpan(n));
                                 if (item.CombatRaw != 0 && (combatRaw == 0 || item.CombatRaw < combatRaw)) combatRaw = item.CombatRaw;
-                                if (item.ScopedRaw != 0 && (scopedRaw == 0 || item.ScopedRaw < scopedRaw)) scopedRaw = item.ScopedRaw;
+                                if (item.ScopedRaw != 0 && (scopedRaw == 0 || item.ScopedRaw < scopedRaw))
+                                    (scopedRaw,scopedAt) = (item.ScopedRaw,item.At);
+                                if (item.Raw != 0 && (raw == 0 || item.Raw < raw)) raw = item.Raw;
                                 n += item.Length / 32;
                                 item.Return();
                             }
@@ -308,7 +311,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             boundary = next.EndsWrite;
                             if (next.Press > 0) (edgeAt, edgePath, edgeContext) = (next.Press, next.Path, next.Context);
                             if (next.CombatRaw != 0 && (combatRaw == 0 || next.CombatRaw < combatRaw)) combatRaw = next.CombatRaw;
-                            if (next.ScopedRaw != 0 && (scopedRaw == 0 || next.ScopedRaw < scopedRaw)) scopedRaw = next.ScopedRaw;
+                            if (next.ScopedRaw != 0 && (scopedRaw == 0 || next.ScopedRaw < scopedRaw))
+                                (scopedRaw,scopedAt) = (next.ScopedRaw,next.At);
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
@@ -331,7 +335,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     session.Observe(InputPath.Write, write);
                     if (edgeAt > 0) session.Edge(edgePath, Stopwatch.GetElapsedTime(edgeAt, end).TotalMilliseconds, edgeContext);
                     if (combatRaw > 0) session.Observe(InputPath.CombatMotion, Stopwatch.GetElapsedTime(combatRaw, end).TotalMilliseconds);
-                    if (scopedRaw > 0) session.Observe(InputPath.ScopedMotion, Stopwatch.GetElapsedTime(scopedRaw, end).TotalMilliseconds);
+                    if (scopedRaw > 0) session.Scoped(scopedRaw, scopedAt, begin, end);
                     if (raw != 0)
                     {
                         double age = Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds;
