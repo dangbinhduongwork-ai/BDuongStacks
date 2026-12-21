@@ -7,7 +7,7 @@ public sealed class SharpBudget
 {
     readonly SharpGuard guard = new();
     readonly int[] costs = new int[48];
-    int count, index, sequence, mode;
+    int count, index, sequence, mode, size, target;
     double last = double.NegativeInfinity;
 
     public void Reset()
@@ -26,9 +26,11 @@ public sealed class SharpBudget
         return ordered[(95 * count - 1) / 100];
     }
 
-    public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect)
+    public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect, int viewport = 0)
     {
-        if (status != mode || seconds <= last || seconds - last > .8) Reset();
+        if (status != mode || viewport != size || target != cap || seconds <= last || seconds - last > .8) Reset();
+        size = viewport;
+        target = cap;
         mode = status;
         if (serial == sequence || status is not (1 or 2)) return SharpAction.Keep;
         sequence = serial;

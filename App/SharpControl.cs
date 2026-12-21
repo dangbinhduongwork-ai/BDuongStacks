@@ -34,7 +34,7 @@ internal sealed class SharpControl : IDisposable
             Reduced = false;
             if (switchPower) { Paused = false; gameBypass = false; }
         }
-        guard.Reset();
+        ResetSamples();
         upscale = settings.SharpUpscale;
         view.Write(48, upscale && !Reduced ? 0 : 1);
         if (Status != -1 && (switchPower || Enabled)) view.Write(0, settings.SuperSharp ? level : 0);
@@ -49,6 +49,13 @@ internal sealed class SharpControl : IDisposable
     readonly BDuong.RenderIntervals intervals = new();
     int lastFrame, lastMode, lastSize;
     long fresh;
+    void ResetSamples()
+    {
+        guard.Reset();
+        intervals.Clear();
+        lastFrame = view.ReadInt32(52);
+        fresh = 0;
+    }
     internal BDuong.RenderReport? RenderStats(int cap) =>
         Environment.TickCount64 - fresh < 800 ? intervals.Read(cap) : null;
     void CollectFrames()
@@ -114,8 +121,9 @@ internal sealed class SharpControl : IDisposable
     {
         if (Enabled) CollectFrames();
         if (!Enabled || Status is not (1 or 2)) { guard.Reset(); return false; }
-        var action = guard.Check(Sequence, CostUs, elapsed, cap, skipped, Status, protect);
+        var action = guard.Check(Sequence, CostUs, elapsed, cap, skipped, Status, protect, Viewport);
         if (action == BDuong.SharpAction.Keep) return false;
+        ResetSamples();
         Split(0);
         if (action == BDuong.SharpAction.NativeSize && !Reduced)
         {
@@ -156,7 +164,7 @@ internal sealed class SharpControl : IDisposable
         Split(0);
         Reduced = false;
         view.Write(48, upscale ? 0 : 1);
-        guard.Reset();
+        ResetSamples();
         Paused = false;
         if (Status != -1) view.Write(0, Enabled ? 0 : level);
     }

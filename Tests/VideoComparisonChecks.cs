@@ -41,6 +41,13 @@ static class VideoComparisonChecks
         check(!Enumerable.Range(29,60).Any(i=>budget.Check(i,2100,i*.14,120,true,1,false)!=SharpAction.Keep),
             "Manual guard off");
         check(budget.Percentile()==2100 && SharpBudget.Guide(budget.Percentile(),120).Contains("hình gốc"),"High cost guidance");
+        budget.Check(89,2100,12.46,120,false,1,true,123);
+        check(budget.Percentile()==null,"Discard stale shader history on resize even without mode change");
+        for (int i=90;i<=110;i++) budget.Check(i,100,i*.14,120,false,1,true,123);
+        check(budget.Percentile()==100,"New viewport warms up independently");
+        budget.Check(111,200,15.54,90,false,1,true,123);
+        check(budget.Percentile()==null,"Never carry costs across frame budgets");
+        for (int i=112;i<=140;i++) budget.Check(i,100,i*.14,120,false,1,true);
         budget.Check(88,2100,25,120,false,1,true);
         check(budget.Percentile()==null && SharpBudget.Guide(null,120).Contains("Chưa đủ"),"Discard stale costs");
         check(SharpBudget.Guide(200,120).Contains("thấp") && SharpBudget.Guide(1200,120).Contains("khung bỏ"),"Cost tiers");
