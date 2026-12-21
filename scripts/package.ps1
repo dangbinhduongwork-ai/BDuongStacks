@@ -24,7 +24,8 @@ try {
     try {
         $entries=@($archive.Entries | Where-Object { $_.Name -and $_.Name -notmatch '\.(bat|vbs)$' })
         $published=@(Get-ChildItem "$out/engine" -Recurse -File -Force)
-        if (!$entries.Count -or $published.Count -ne $entries.Count) {throw 'Unexpected engine content'}
+        if (!$entries.Count -or $published.Count -ne ($entries.Count+1)) {throw 'Unexpected engine content'}
+        if ((Get-FileHash "$engine/BDSharp.exe").Hash -ne (Get-FileHash "$PWD/.cache/sharp/BDSharp.exe").Hash) { throw 'BDSharp mismatch' }
         foreach ($entry in $entries) {
             $file=Join-Path $engine $entry.Name
             $stream=$entry.Open()

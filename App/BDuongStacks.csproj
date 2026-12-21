@@ -13,8 +13,9 @@
     <ProjectReference Include="../Core/Core.csproj"/>
     <AssemblyMetadata Include="EngineDirectory" Value="$(EngineDirectory)" />
     <Content Include="../.cache/scrcpy-win64-v5.1/*" Link="engine/$(EngineDirectory)/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Exclude="../.cache/scrcpy-win64-v5.1/*.bat;../.cache/scrcpy-win64-v5.1/*.vbs"/>
+    <Content Include="../.cache/sharp/BDSharp.exe" Link="engine/$(EngineDirectory)/BDSharp.exe" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
-  <Target Name="RequireEngine" BeforeTargets="Build" Condition="!Exists('../.cache/scrcpy-win64-v5.1/scrcpy.exe')">
+  <Target Name="RequireEngine" BeforeTargets="Build" Condition="!Exists('../.cache/scrcpy-win64-v5.1/scrcpy.exe') Or !Exists('../.cache/sharp/BDSharp.exe')">
     <Error Text="Run pwsh -File scripts/setup.ps1 first."/>
   </Target>
 </Project>

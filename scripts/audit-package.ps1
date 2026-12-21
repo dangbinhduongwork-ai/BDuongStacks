@@ -16,7 +16,7 @@ $components = @{
     'libusb' = @('libusb-1.0.dll')
     'SDL' = @('SDL3.dll')
 }
-$notices = @('android-platform-tools','dav1d','desktop','dotnet-notices','dotnet','LGPL-2.1','libusb','SDL')
+$notices = @('android-platform-tools','dav1d','desktop','dotnet-notices','dotnet','LGPL-2.1','libusb','SDL','NIS','llvm-mingw')
 $rows = [Collections.Generic.List[object]]::new()
 function Add-InventoryFile([string]$Component,[string]$Path) {
     $item = Get-Item -LiteralPath $Path
@@ -31,7 +31,9 @@ try {
     $members = @($archive.Entries | Where-Object { $_.Name -and $_.Name -notmatch '\.(bat|vbs)$' })
     $expected = @($components.Values | ForEach-Object { $_ })
     $actual = @(Get-ChildItem "$BuildRoot/engine" -File -Recurse -Force)
-    if ($actual.Count -ne $expected.Count -or $members.Count -ne $expected.Count) { throw 'Unexpected engine file count' }
+    if ($actual.Count -ne ($expected.Count+1) -or $members.Count -ne $expected.Count) { throw 'Unexpected engine file count' }
+    if ((Get-FileHash "$engine/BDSharp.exe").Hash -ne (Get-FileHash "$root/.cache/sharp/BDSharp.exe").Hash) { throw 'Unexpected BDSharp build' }
+    Add-InventoryFile 'BDSharp' "$engine/BDSharp.exe"
     foreach ($part in $components.Keys | Sort-Object) {
         foreach ($name in $components[$part]) {
             $member = @($members | Where-Object Name -CEQ $name)

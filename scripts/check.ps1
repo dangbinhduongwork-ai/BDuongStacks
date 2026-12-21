@@ -10,6 +10,7 @@ try {
     if ($LASTEXITCODE) { throw 'Build failed' }
     & "$PSScriptRoot/audit-package.ps1" -BuildRoot $output
     & "$PSScriptRoot/test-session-summary.ps1"
+    & "$PSScriptRoot/test-sharp.ps1"
     dotnet run --project Tests -c Release --no-build
     if ($LASTEXITCODE) { throw 'Core tests failed' }
     & "$PSScriptRoot/smoke.ps1" -AppPath "$PWD/artifacts/bin/BDuongStacks/release/BDuongStacks.exe"

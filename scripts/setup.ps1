@@ -13,3 +13,4 @@ if ((Get-FileHash $zip).Hash -ne $hash) { throw 'scrcpy SHA-256 mismatch' }
 Expand-Archive $zip $cache -Force
 & (Join-Path $cache 'scrcpy-win64-v5.1/scrcpy.exe') --version
 if ($LASTEXITCODE) { throw 'Engine failed' }
+& "$PSScriptRoot/build-sharp.ps1"
