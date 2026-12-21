@@ -1,3 +1,7 @@
+# v0.68.0 · trước phát hành
+
+Mở GPU Super Sharp → Tối ưu trải nghiệm để đo ba lượt và kiểm tra bộ phím bốn điểm tại chỗ. Wi-Fi Auto có thể thử thêm một lượt 15 giây ở bitrate thấp hơn nếu cả ba lượt có dấu hiệu nghẽn. Xem trước, áp dụng hoặc hoàn tác trong hồ sơ. Không tự đổi DPI, trần FPS hay vai trò nút. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+
 # v0.67.0 · trước phát hành
 
 FPS Competitive có lựa chọn Precision, thử chỉnh tâm chậm và vẩy nhanh. Hiệu chỉnh chuột nhận góc 90°, 180° và 360°. Gợi ý FPS đặt bắn ×0,90, ngắm ×0,75 và bắn khi ngắm ×0,70 trên X, giữ hệ số Y đã nhập riêng. Không tự sửa bộ phím cũ. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
