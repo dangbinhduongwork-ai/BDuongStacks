@@ -1,5 +1,7 @@
 # BDuongStacks · Tiếp quản từ một phiên làm việc mới
 
+Từ v0.68.0, xem phần đầu docs/GPU.md, docs/FPS.md và docs/QUALITY.md. Luôn giữ riêng cấu hình USB và Wi-Fi. Giới hạn GameLink theo game có hiệu lực tối đa bảy ngày, chỉ được giảm bitrate khi cùng chế độ video ở đầu phiên. Không tự sửa vai trò hoặc độ nhạy khi đo GPU. Đổi GPU, độ phân giải hoặc mạng thì nên đo lại. Khi kiểm thử tích hợp, giữ các cửa sổ video thử mở cho đến khi bài đo tự kết thúc.
+
 Từ v0.64.0, xem docs/GPU.md cho lựa chọn GPU, ba lượt đối chứng và liên kết tối ưu theo game. Kiểm tra GPU thực, cả USB và Wi-Fi, không coi GPU 0 là GPU rời. Quyết định lưu luôn do người dùng bấm Áp dụng. Bộ phím FPS có hai tham số chuyển độ nhạy theo thời gian. Giữ tùy chọn cũ, không tự thay hệ số khi cập nhật.
 
 Từ v0.55.0, đọc thêm Native/, scripts/build-sharp.ps1 và scripts/test-sharp.ps1 trước khi sửa hình ảnh GPU. Phân biệt tùy chọn đã lưu với trạng thái thực khi renderer báo đang làm nét. Giữ trình phát gốc cho máy yếu.

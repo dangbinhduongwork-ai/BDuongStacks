@@ -53,6 +53,8 @@ public partial class MainWindow
                 _ => "khứ hồi cao hoặc dao động mạnh. Thử gần bộ phát hoặc đối chiếu USB."
             });
         if (devices.Length>1) StudioResult.Text += "\nCó nhiều GPU. Dùng So hai GPU để kiểm tra card còn lại trước khi đổi.";
+        if (d.Wireless && recommendation == GameFilter.Native && settings.SharpUpscale && link == null)
+            StudioResult.Text += "\nNếu đang phóng nét, tắt phóng nét rồi đo lại để có đối chứng Wi-Fi cùng chế độ.";
         if (recommendation == null || used == null || settings.SharpAdapter != null &&
             GraphicsAdapter.Resolve(devices,settings.SharpAdapter) != used)
         {

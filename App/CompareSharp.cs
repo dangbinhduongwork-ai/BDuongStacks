@@ -121,7 +121,10 @@ public partial class MainWindow
             var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);
             GameLink? link = null;
             var source = prefs.Options.ForTransport(d);
-            if (mode != null && GameLink.Candidate(source,plan,rows,DateTimeOffset.UtcNow) is { } candidate)
+            // Compare like-for-like. If the recommendation drops scaling we
+            // don't yet have a filtered native-size reference at this bitrate.
+            if (mode != null && !(scaled && mode == GameFilter.Native) &&
+                GameLink.Candidate(source,plan,rows,DateTimeOffset.UtcNow) is { } candidate)
             {
                 maxBattery = Math.Max(maxBattery,await Battery(d,token));
                 if (maxBattery >= 43 || await GameTuning.Focus(d,token)!=initial)
@@ -132,7 +135,9 @@ public partial class MainWindow
                 string previous = MeasureResult.Text;
                 MeasureResult.Text = $"Thử thêm Wi-Fi · {candidate.Mbps} Mbps · 15 giây. Giữ cùng cảnh và cửa sổ.";
                 using var extra = SharpControl.Create(settings.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU.");
-                var test = settings with { SuperSharp=true, Mbps=candidate.Mbps };
+                bool original = mode == GameFilter.Original;
+                int reference = original ? 2 : 1;
+                var test = settings with { SuperSharp=!original, Mbps=candidate.Mbps };
                 extra.Adjust(test,true);
                 var task = Diagnostics.Run(d,info,test,token,trial,null,extra);
                 await extra.SampleTrial(task);
@@ -144,8 +149,8 @@ public partial class MainWindow
                     return;
                 }
                 if (!extra.Resized && extra.AdapterLuid==adapter && extra.Viewport==viewport &&
-                    extra.Status==measuredMode && extra.P95Us>0 &&
-                    candidate.Improves(rows[1],reading,pacing[1],extra.RenderStats(plan.Fps))) link=candidate;
+                    (original ? extra.Status==3 : extra.Status==measuredMode && extra.P95Us>0) &&
+                    candidate.Improves(rows[reference],reading,pacing[reference],extra.RenderStats(plan.Fps))) link=candidate;
                 string comparison = $"\nThử Wi-Fi {candidate.Mbps} Mbps · {reading.Summary()}" +
                     (link == null ? "\nChưa đủ bằng chứng để đổi bitrate." : "\nGiảm khung bỏ và cải thiện p10 hoặc khứ hồi.");
                 MeasureResult.Text = previous + comparison;
