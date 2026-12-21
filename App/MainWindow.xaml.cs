@@ -108,7 +108,7 @@ public partial class MainWindow : Window
         int index = Nav.SelectedIndex;
         if (index != 0) { wifiOperation?.Cancel(); WifiCode.Clear(); }
         if (index == 4) RenderLatest();
-        if (index == 2) RefreshGrade();
+        if (index == 2) { ShowAdapters(true); RefreshGrade(); }
         else if (LiveSplit != null) EndSplit();
         PositionDrop(true);
         TitleText.Text = index == 3 ? "Trình chỉnh sửa điều khiển" : titles[index];
@@ -170,6 +170,7 @@ public partial class MainWindow : Window
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
+        if (Nav.SelectedIndex == 2) ShowAdapters(true);
         ProtectSharp.IsChecked = o.ProtectSharp;
         AllowScale.IsChecked = o.SharpUpscale;
         SharpStrength.Value = o.SharpLevel;
@@ -736,6 +737,11 @@ public partial class MainWindow : Window
         SuperSharp.IsChecked = true;
         Nav.SelectedIndex = 2;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        ShowAdapters(true);
+        if (adapters.Length == 0 || AdapterPicker.Items.Count < 2)
+            throw new InvalidOperationException("Missing Direct3D adapter");
+        AdapterPicker.SelectedIndex = 1;
+        if (prefs.Options.SharpAdapter != adapters[0].Key) throw new InvalidOperationException("GPU selection");
         LookChoice.SelectedIndex = 1;
         if (prefs.Options.ColorGrade.Saturation != 6 || prefs.Options.SharpLevel != 20)
             throw new InvalidOperationException("FPS preset");
@@ -767,7 +773,7 @@ public partial class MainWindow : Window
         if (!PlayerMode.Pick(prefs.Options.ForSharpPlayback()).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
             throw new InvalidOperationException("GPU Super Sharp options");
         ResetSharpOptions(this, new RoutedEventArgs());
-        if (prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||
+        if (prefs.Options.SharpAdapter != null || prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||
             !prefs.Options.ProtectSharp || !prefs.Options.SharpUpscale || StudioSplit.Value != 50)
             throw new InvalidOperationException("GPU reset");
         SharpStrength.Value = priorOptions.SharpLevel;

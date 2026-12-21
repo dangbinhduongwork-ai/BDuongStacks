@@ -34,6 +34,13 @@ static class VideoComparisonChecks
         var custom = clean with { SuperSharp = true, SharpStrength = 79, ColorGrade = new(20,10,2,3,4,5),
             ProtectSharp = false, SharpUpscale = false };
         check(custom.ResetSharp() == clean && custom.ResetSharp().ForSharpPlayback() == clean, "Reset only GPU preferences");
+        var gpu0 = new GraphicsAdapter("Integrated",new string('1',32),new string('A',16));
+        var gpu1 = new GraphicsAdapter("Discrete",new string('2',32),new string('B',16));
+        var rebooted = gpu1 with { Luid = new string('C',16) };
+        check(GraphicsAdapter.Resolve([gpu1,gpu0],gpu1.Key)==gpu1 && GraphicsAdapter.Resolve([gpu0,rebooted],gpu1.Key)==rebooted,"GPU reorder and reboot");
+        check(GraphicsAdapter.Resolve([gpu0],gpu1.Key)==null && GraphicsAdapter.Resolve([gpu0],null)==null &&
+            GraphicsAdapter.Resolve([gpu0],"malformed")==null,"GPU removal and automatic mode");
+        check(GraphicsAdapter.Resolve([rebooted,gpu1 with { Luid = new string('D',16) }],gpu1.Key)==null,"Ambiguous GPU fallback");
         check(!Enumerable.Range(1, 50).Any(i => guard.Observe(i, 300, i * .15, 120, true)), "Network alone never disables sharpening");
         check(!Enumerable.Range(1, 30).Any(i => guard.Observe(51, 2500, 8 + i * .2, 120, false)), "Ignore stale GPU sample");
         check(!Enumerable.Range(52, 12).Any(i => guard.Observe(i, 2500, 15 + i * 1.1, 120, false)), "Ignore separated spikes");

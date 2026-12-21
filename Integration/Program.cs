@@ -113,7 +113,8 @@ internal static class Program
         int Before() => File.ReadLines(Android.Tool("bridge.log")).Count(line => line == "-s " + serial + " shell -T cat");
         var start = await WifiStart.Pick(target, phone, baseline, auto, null, Console.WriteLine, default);
         if (start.Key != null || start.Plan.Fps > baseline.Fps || Before() != 2) throw new Exception("Two Wi-Fi probes and anonymous fallback");
-        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16, SuperSharp = true } };
+        var adapter = GraphicsDevices.List().First();
+        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16, SuperSharp = true, SharpAdapter = adapter.Key } };
         saved.AppMaps["demo.example"] = saved.Selected;
         saved.GameLooks["demo.example"] = SharpLook.Presets[2].Look;
         var quick = new QuickPlay(saved, 2);
@@ -154,6 +155,8 @@ internal static class Program
                     !player.Attached || !saved.Options.SuperSharp) throw new Exception("Live sharp toggle");
             }
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
+            if (sharp.AdapterLuid != adapter.Luid) throw new Exception("Unexpected rendering adapter");
+            Console.WriteLine("PASS · requested DXGI adapter matches the live Direct3D device");
             if (session.SharpPackage != "demo.example" || !sharp.Label.Contains("40%") || saved.Options.SharpLevel != 20)
                 throw new Exception("Per-game GPU override leaked or missing");
             foreach (bool allow in new[] { false, true })

@@ -88,7 +88,7 @@ internal static class Diagnostics
         if (sharp != null && trial is not { Hardware: true }) throw new ArgumentException(nameof(sharp));
         string title = sharp == null ? "" : sharp.Enabled ? "GPU Super Sharp · " : "Hình gốc · ";
         using var video = Android.Start(sharp == null ? "scrcpy" : "BDSharp", [..args, "--no-control", "--no-power-on", "--time-limit=15",
-            "--window-title=BDuongStacks · " + title + (trial?.Label ?? "Đo FPS trong 15 giây")], sharpMap: sharp?.Name);
+            "--window-title=BDuongStacks · " + title + (trial?.Label ?? "Đo FPS trong 15 giây")], sharpMap: sharp?.Name, adapter: options.SharpAdapter);
         await using var pc = new PcSampler(video.Id);
         var watch = Stopwatch.StartNew();
         var streaming = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

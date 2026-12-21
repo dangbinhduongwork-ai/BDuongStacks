@@ -257,7 +257,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         {
             if (mode.Sharp)
             {
-                try { return Android.Start("BDSharp", args, sharpMap: sharp!.Name); }
+                try { return Android.Start("BDSharp", args, sharpMap: sharp!.Name, adapter: o.SharpAdapter); }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
                 {
                     note("GPU Super Sharp · không khởi động được, dùng video gốc.");

@@ -36,6 +36,7 @@ internal sealed class SharpControl : IDisposable
     internal int CostUs => view.ReadInt32(8);
     internal int Sequence => view.ReadInt32(12);
     internal int Viewport => view.ReadInt32(16);
+    internal string? AdapterLuid => view.ReadUInt64(56) is ulong id && id != 0 ? id.ToString("X16") : null;
     internal int? P95Us { get; private set; }
     internal bool Resized { get; private set; }
 

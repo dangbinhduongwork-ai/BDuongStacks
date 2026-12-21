@@ -291,9 +291,15 @@
             <Grid Margin="0,15,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.23*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*" MinWidth="346"/></Grid.ColumnDefinitions>
               <StackPanel>
+                <DockPanel Margin="0,0,0,4">
+                  <TextBlock Text="GPU dựng hình" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                  <ComboBox Name="AdapterPicker" SelectionChanged="AdapterChanged" AutomationProperties.Name="GPU dựng hình"
+                            ToolTip="Áp dụng khi mở trình phát Super Sharp. Không thay đổi GPU của Windows hay GPU chạy game trên điện thoại."/>
+                </DockPanel>
+                <TextBlock Name="AdapterStatus" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="2,1,0,8"/>
                 <Border CornerRadius="15" Background="{StaticResource Well}" Padding="10">
                   <StackPanel>
-                    <Image Name="StudioPreview" Stretch="Uniform" AutomationProperties.Name="Ảnh mẫu so sánh bộ lọc"/>
+                    <Image Name="StudioPreview" Stretch="Uniform" MaxHeight="198" AutomationProperties.Name="Ảnh mẫu so sánh bộ lọc"/>
                     <DockPanel Margin="0,7,0,0">
                       <TextBlock DockPanel.Dock="Left" Text="Gốc" VerticalAlignment="Center"/>
                       <TextBlock DockPanel.Dock="Right" Text="Đã chỉnh" VerticalAlignment="Center"/>

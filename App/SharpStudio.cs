@@ -50,6 +50,7 @@ public partial class MainWindow
     {
         EndSplit();
         prefs.Options = prefs.Options.ResetSharp();
+        ShowAdapters(false);
         loading = true;
         try
         {
@@ -114,6 +115,7 @@ public partial class MainWindow
     }
     void StudioAdvice()
     {
+        ShowActiveGpu();
         var o = prefs.Options;
         var active = session?.CurrentSharp;
         if (active is not { Enabled: true, Comparing: true } && StudioSplit.Value > 0) EndSplit();
