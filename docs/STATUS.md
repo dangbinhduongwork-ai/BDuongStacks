@@ -1,18 +1,33 @@
-# v0.60.0 · trước phát hành
+# Đã phát hành v0.57.1, v0.58.0, v0.59.0 và v0.60.0
 
-Đã bổ sung Bảo vệ FPS giảm tải hai bước. Khi chi phí GPU cao kéo dài, tắt phóng nét trước rồi tạm dừng bộ lọc nếu cần. Xem thời gian GPU p95 và gợi ý theo trần FPS. Chọn Thử độ nét để đo mức chênh FPS thực qua ba lượt. Tùy chọn bộ lọc mặc định tắt. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+Latest khi kiểm tra là [v0.60.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.60.0). Bốn bản Community Windows x64 công khai trên main. Đã kiểm tra tag, commit, chữ ký danh sách hash, kích thước và SHA-256 của 35 tệp từng bản. Cột bản vá tính từ bản liền trước.
 
-# v0.59.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.57.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.57.1) | cfa4d9f | 2930 | 833182 | 548 |
+| [v0.58.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.58.0) | 4291ad5 | 2931 | 838166 | 549 |
+| [v0.59.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.59.0) | d553667 | 2932 | 842044 | 550 |
+| [v0.60.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.60.0) | 35ee862 | 2938 | 885002 | 551 |
 
-Đã bổ sung Chọn FPS Competitive, Tự nhiên, Rực rỡ, Ultra Sharp hoặc tự chỉnh. Mở game rồi chọn Lưu cho game để gắn bộ màu với ứng dụng trên điện thoại này. Khi đã chiếu với bộ lọc, chọn So hai bên để kéo đường chia trực tiếp. Rời trang GPU sẽ kết thúc so sánh. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+- v0.57.1 bảo toàn cấu hình phát gốc. Tắt nhanh trên thanh công cụ bỏ xử lý và nhả texture ở khung kế tiếp. Tắt trong thiết lập để lần chiếu mới dùng cấu hình gốc. Không thể suy ra lựa chọn từng bị ghi đè bởi các bản cũ hơn.
+- v0.58.0 có trang [GPU Super Sharp](GPU.md) riêng, chỉnh độ nét và sáu thông số màu trong một lượt GPU. v0.59.0 có bốn cấu hình mẫu, tùy chỉnh, so hai bên và liên kết theo game trên từng điện thoại. v0.60.0 thêm gợi ý theo p95, giảm tải hai bước, tắt phóng nét độc lập và hiển thị chênh lệch FPS qua ba lượt đo chủ động. Không bật tự đo hay báo cáo nền.
+- Chạy scripts/package.ps1 từng bản, gồm scripts/check.ps1, build Release, kiểm tra shader, smoke, tích hợp, bộ cài cách ly, khóa tệp, phục hồi và 30 bản vá. Chạy lại scripts/smoke.ps1 từ ZIP, audit-package.ps1, sign.ps1, Tests --cfg trên bản sao gialap.cfg, scripts/release.ps1 kiểm tra trước khi -Publish, Tests --verify-latest, --replay-update offline và online, git diff --check. Cả bốn lần thử lỗi khởi động đều trở về bản trước. Nâng trực tuyến thẳng từ v0.42.1 (995365 byte) và v0.57.0 (886669 byte) lên v0.60.0 cũng khởi động được, khớp 551 tệp đích.
+- Video H.264 tổng hợp 480×240, d3d11va. Kiểm tra cùng phiên khi bật tắt, giữ phải bắn, trái ngắm, WASD, lia và nhả, đổi hướng, mất focus, ngắt và nối lại. Ở v0.60.0, lượt gốc → lọc → gốc 3 × 15 giây có 0, 41 và 0 mẫu GPU. Đã kiểm tra hủy phép thử mà không gửi gói chạm. Bản sao gialap.cfg dùng để kiểm tra vai trò bắn, giữ WASD và lia 60 lượt, nhả 3 điểm với Mouse5. Không thực thi script nhập.
+- Chạy các ca tương tác lần lượt. Khi chạy đồng thời từng mất focus ở v0.57.1. Ở v0.59.0 phép đo Wi-Fi mô phỏng khi khóa F1 bị hủy do có thêm đầu vào. Tách chuột vật lý trong riêng khoảng mô phỏng rảnh của tiến trình kiểm thử, giữ kiểm tra F1 và điều kiện hủy khi chơi. Ở v0.60.0 đã thu hẹp số lệnh đọc tệp trạng thái mô phỏng để tránh tranh chấp khi Android khởi động chậm. Từng có thêm một điểm chạm ngoài kịch bản ở ca nhả F2 và đếm gói tin, đã tách cú nhấp vật lý trong tiến trình Integration. Các lần chạy cuối đều kiểm tra đầy đủ gói tin.
 
-# v0.58.0 · trước phát hành
+## GPU trên máy phát triển ở v0.60.0
 
-Đã bổ sung GPU Super Sharp có mục riêng trên thanh menu. Chỉnh độ nét, tương phản, bão hòa, ánh sáng, vùng tối, sắc ấm và gamma. Kéo thanh chia ảnh mẫu để xem trước. Nếu đã bật GPU khi mở phiên, thay đổi áp dụng trực tiếp trên màn hình chiếu. Bộ lọc màu và làm nét dùng chung một lượt GPU. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+Chạy scripts/test-sharp.ps1 -Benchmark trên NVIDIA GeForce RTX 3060, màn hình 1920×1080 165 Hz, NV12 BT.709 tổng hợp, độ nét 20%, đích 1920×1080. Mỗi ca có 1.200 lượt xử lý ở nhịp mục tiêu 120 Hz, 10 giây, 150 mẫu. Thời gian bên dưới chỉ gồm shader, không tính giải mã, truyền mạng hoặc trình bày lên màn hình.
 
-# v0.57.1 · trước phát hành
+| Chế độ và nguồn | p50 (µs) | p95 (µs) | p99 (µs) |
+| --- | ---: | ---: | ---: |
+| Trung tính · 1080p | 96 | 124 | 125 |
+| Trung tính · 720p phóng lên 1080p | 218 | 230 | 231 |
+| FPS Competitive · 1080p | 104 | 124 | 124 |
+| FPS Competitive · 720p phóng lên 1080p | 223 | 230 | 231 |
+| FPS Competitive · 720p tắt phóng nét | 52 | 62 | 63 |
 
-Đã bổ sung Bật Super Sharp chỉ tạm dùng cửa sổ tích hợp và giải mã GPU. Tắt ở thanh công cụ để bỏ qua bộ lọc và nhả tài nguyên ở khung kế tiếp. Tắt trong thiết lập để phiên sau dùng lại cấu hình gốc. Thiết lập đã bị đổi từ phiên bản trước cần chỉnh lại một lần. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+Chưa có điện thoại Android trực tuyến khi kiểm tra. Chưa xác nhận duy trì 120 FPS, độ trễ tay đến hình hoặc hiệu năng Wi-Fi thực. Bước tiếp theo là so ba lượt cùng cảnh chuyển động trên USB và Wi-Fi riêng, ghi model, thời lượng, codec, độ phân giải, FPS, p10, khung bỏ, nhiệt độ và khứ hồi. Kiểm tra bật tắt trên GPU tích hợp và game thực.
 
 # Đã phát hành v0.55.0, v0.56.0 và v0.57.0
 
