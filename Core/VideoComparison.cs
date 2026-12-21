@@ -51,9 +51,10 @@ public sealed record VideoReading(VideoTrial Trial, Benchmark Video, WindowCaden
             Math.Abs(first.Loss - last.Loss) > .02)
             return "Chưa đủ dữ liệu tương đương để so độ nét. Giữ cùng cảnh và mạng rồi thử lại.";
         double fps = sharp.Video.MeanFps!.Value - (first.Video.MeanFps.Value + last.Video.MeanFps.Value) / 2;
+        double percent = 100 * fps / ((first.Video.MeanFps.Value + last.Video.MeanFps.Value) / 2);
         double p10 = sharp.Video.P10Fps!.Value - (first.Video.P10Fps.Value + last.Video.P10Fps.Value) / 2d;
         double loss = 100 * (sharp.Loss - (first.Loss + last.Loss) / 2);
-        return $"So với trung bình hai lượt gốc · {fps:+0.0;-0.0;0} FPS · p10 {p10:+0.0;-0.0;0} · bỏ khung {loss:+0.00;-0.00;0} điểm %" +
+        return $"So với trung bình hai lượt gốc · {fps:+0.0;-0.0;0} FPS ({percent:+0.0;-0.0;0}%) · p10 {p10:+0.0;-0.0;0} · bỏ khung {loss:+0.00;-0.00;0} điểm %" +
             (fps < -2 || p10 < -3 || loss > .5 ? ". Nên thử tắt bộ lọc." : ". Chỉ phản ánh ba lượt này.");
     }
 

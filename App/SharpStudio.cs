@@ -65,17 +65,14 @@ public partial class MainWindow
     readonly byte[] graded = new byte[W*H*4];
     WriteableBitmap? sampleImage;
     bool previewPending;
-    void RefreshGrade(bool apply = false, bool switchPower = false)
+    void RefreshGrade(bool apply = false)
     {
         if (loading || StudioPreview == null) return;
         var o = prefs.Options;
-        if (apply) session?.AdjustGrade(o, switchPower);
+        if (apply) session?.AdjustGrade(o, false);
         if (Nav.SelectedIndex != 2) return;
         UpdateLookControls(o);
-        StudioHint.Text = !o.SuperSharp ? "Hình gốc · tắt toàn bộ xử lý màu và độ nét." :
-            session != null && session.CurrentSharp == null ? "Phiên này dùng trình phát gốc. Áp dụng ở lần chiếu tiếp theo." :
-            o.SharpLevel > 60 ? "Mức nét cao có thể tạo quầng sáng. Giảm độ nét để dịu viền." :
-            "Dùng mức nét 20% trước. Tắt bộ lọc để giảm tải GPU. Chưa đo mức thay đổi FPS trên thiết bị.";
+        StudioAdvice();
         if (previewPending) return;
         previewPending = true;
         Dispatcher.InvokeAsync(() =>
@@ -84,6 +81,26 @@ public partial class MainWindow
             if (Nav.SelectedIndex == 2 && !closing) PaintSample(prefs.Options);
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
+    void StudioAdvice()
+    {
+        var o = prefs.Options;
+        var active = session?.CurrentSharp;
+        if (active is not { Enabled: true, Comparing: true } && StudioSplit.Value > 0) EndSplit();
+        LiveSplit.IsEnabled = o.SuperSharp && active is { Enabled: true };
+        SharpState.Text = session?.SharpPackage is string app && prefs.GameLooks.ContainsKey(app)
+            ? $"Đã lưu bộ màu cho {app}. Dùng Nạp để xem mức riêng của game."
+            : o.SuperSharp ? "Mức nét cao làm rõ cả viền và nhiễu nén. Tắt phóng nét để giảm tải khi phóng to." : "";
+        StudioHint.Text = !o.SuperSharp ? "Hình gốc · không xử lý màu hoặc làm nét." :
+            session != null && active == null ? "Phiên này dùng trình phát gốc. Áp dụng ở lần chiếu tiếp theo." :
+            active != null && !active.Enabled ? active.Label :
+            active != null && pendingLive is { } live ?
+                $"{live.Stats?.Rendered.ToString() ?? "–"} FPS · {active.Label}\n{SharpBudget.Guide(active.RecentCost,live.Plan.Fps)}" :
+            o.SharpLevel > 60 ? "Dễ tạo quầng sáng. Giảm độ nét để dịu viền. Tắt phóng nét để giảm tải GPU." :
+            o.ColorGrade.Saturation > 20 ? "Bão hòa cao có thể mất chi tiết vùng màu mạnh. Thử giảm xuống +10%." :
+            o.ColorGrade.Shadows > 20 ? "Vùng tối sáng hơn có thể lộ nhiễu nén." :
+            "Gợi ý · FPS Competitive, bật bảo vệ FPS. Chưa đo mức thay đổi FPS trên thiết bị.";
+    }
+
     void PaintSample(Options o)
     {
         if (original == null)

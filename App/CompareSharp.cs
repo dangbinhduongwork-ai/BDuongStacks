@@ -13,6 +13,7 @@ public partial class MainWindow
         var initial = await GameTuning.Focus(d, token);
         if (initial != null && prefs.GameLooks.TryGetValue(initial, out var look)) settings = look.Apply(settings);
         var rows = new List<VideoReading>();
+        string gpuNote = "";
         int viewport = 0;
         string header = $"{(d.Wireless ? "Wi-Fi" : "USB")} · trần {plan.Fps} FPS · {plan.Mbps} Mbps · 3 × 15 giây";
         for (int i = 0; i < 3; i++)
@@ -49,12 +50,15 @@ public partial class MainWindow
                 return;
             }
             viewport = sharp.Viewport;
+            if (i == 1) gpuNote = SharpBudget.Guide(sharp.P95Us,plan.Fps);
             StudyResult.Text += label + " · " + row.Summary() + (i == 1 && sharp.P95Us is int us ?
                 $" · GPU p95 {us / 1000d:0.000} ms" : "") + "\n";
             rows.Add(row);
         }
-        MeasureResult.Text = header + $" · {rows[0].Video.Model} · {rows[0].Video.Texture} → {viewport >>> 16}×{viewport & 65535}\n" +
+        MeasureResult.Text = header + $" · {rows[0].Video.Model} · {rows[0].Video.Texture} → {viewport >>> 16}×{viewport & 65535} · {trial.Label} · nét {settings.SharpLevel}%\n" +
             VideoReading.SharpResult(rows[0], rows[1], rows[2]) +
+            "\n" + gpuNote +
             "\nRTT đo khứ hồi ADB. Thời gian GPU chỉ tính shader. Độ trễ từ thao tác đến hình cần đo riêng. Đã giữ nguyên cài đặt.";
+        StudioResult.Text = "Lần thử gần nhất · " + MeasureResult.Text;
     }
 }

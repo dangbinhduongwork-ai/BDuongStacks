@@ -146,6 +146,7 @@ public partial class MainWindow : Window
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
     void LoadProfile(string id, string? fallback = null)
     {
+        StudioResult.Text = "";
         if (saveTimer.IsEnabled) Save();
         loading = true;
         serial = id;
@@ -170,6 +171,7 @@ public partial class MainWindow : Window
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
         ProtectSharp.IsChecked = o.ProtectSharp;
+        AllowScale.IsChecked = o.SharpUpscale;
         SharpStrength.Value = o.SharpLevel;
         LoadGrade(o.ColorGrade);
         SharpValue.Text = $"Độ nét {o.SharpLevel}%";
@@ -246,6 +248,7 @@ public partial class MainWindow : Window
             Integrated = DockVideo.IsChecked == true,
             SuperSharp = SuperSharp.IsChecked == true,
             ProtectSharp = ProtectSharp.IsChecked == true,
+            SharpUpscale = AllowScale.IsChecked == true,
             VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
@@ -263,7 +266,8 @@ public partial class MainWindow : Window
             Mapped = InputMode.SelectedIndex == 0,
             Uhid = InputMode.SelectedIndex == 2
         };
-        if (sender == SuperSharp || sender == ProtectSharp) RefreshGrade(true, sender == SuperSharp);
+        if (sender == SuperSharp || sender == ProtectSharp || sender == AllowScale)
+            session?.AdjustGrade(prefs.Options, sender == SuperSharp, keepLook: true);
         Save(); Summary();
     }
     void Summary()
@@ -281,7 +285,7 @@ public partial class MainWindow : Window
         SharpSettings.IsEnabled = o.SuperSharp;
         RefreshGrade();
         SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
-            PlayerMode.Pick(o).Sharp ? "Phóng nét tối đa 2×. Dùng nút tia sáng khi chiếu để so với hình gốc." :
+            PlayerMode.Pick(o).Sharp ? "Nút tia sáng khi chiếu cho phép chuyển nhanh về hình gốc." :
             "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
@@ -477,6 +481,7 @@ public partial class MainWindow : Window
             performance.Enqueue(l);
         }
         pendingLive = l;
+        if (Nav.SelectedIndex == 2) StudioAdvice();
         if (l.Size.Length > 0 && State.Text != "Đang chiếu") State.Text = "Đang chiếu";
         RenderLatest();
     }
@@ -746,6 +751,14 @@ public partial class MainWindow : Window
         UpdateLayout();
         if (StudioPreview.Source == null || Nav.SelectedIndex != 2) throw new InvalidOperationException("Missing preview");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "super-sharp.png"));
+        foreach (bool allow in new[] { false, true })
+        {
+            AllowScale.IsChecked = allow;
+            AllowScale.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            if (prefs.Options.SharpUpscale != allow || prefs.Options.SharpLevel != 65 ||
+                prefs.Options.ColorGrade.Contrast != 14 || !prefs.Options.ProtectSharp)
+                throw new InvalidOperationException("Scale switch changed the grade or FPS guard");
+        }
         ProtectSharp.IsChecked = false;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options.ProtectSharp) throw new InvalidOperationException("Sharp protection preference");
@@ -757,6 +770,9 @@ public partial class MainWindow : Window
         gradeSliders[0].Value = 0;
         SuperSharp.IsChecked = false;
         SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        if (prefs.Options.SuperSharp || prefs.Options.ForSharpPlayback() != prefs.Options ||
+            PlayerMode.Pick(prefs.Options) != PlayerMode.Pick(priorOptions))
+            throw new InvalidOperationException("Sharp off must restore playback");
         if (prefs.Options.Hardware != priorOptions.Hardware || prefs.Options.Integrated != priorOptions.Integrated)
             throw new InvalidOperationException("Sharp changed the saved video mode");
         DockVideo.IsChecked = true;

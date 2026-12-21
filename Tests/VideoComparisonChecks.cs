@@ -18,6 +18,17 @@ static class VideoComparisonChecks
         check(VideoReading.SharpResult(a, a with { Video = v with { Transport = new(31, 2, 45) } }, a).StartsWith("Chưa"), "Reject Wi-Fi drift");
         check(VideoReading.SharpResult(a, a with { Trial = trials[3] }, a).StartsWith("Chưa"), "Never mix buffers");
         var guard = new SharpGuard();
+        var budget = new SharpBudget();
+        var results = Enumerable.Range(1,14).Select(i => budget.Check(i,1950,i*.14,120,false,2,true)).ToArray();
+        check(results.Count(x=>x==SharpAction.NativeSize)==1 && !results.Contains(SharpAction.Pause),"Drop scale first");
+        check(Enumerable.Range(15,14).Count(i=>budget.Check(i,1950,i*.14,120,false,1,true)==SharpAction.Pause)==1,
+            "Return to original after sustained shader pressure");
+        check(!Enumerable.Range(29,60).Any(i=>budget.Check(i,2100,i*.14,120,true,1,false)!=SharpAction.Keep),
+            "Manual guard off");
+        check(budget.Percentile()==2100 && SharpBudget.Guide(budget.Percentile(),120).Contains("hình gốc"),"High cost guidance");
+        budget.Check(88,2100,25,120,false,1,true);
+        check(budget.Percentile()==null && SharpBudget.Guide(null,120).Contains("Chưa đủ"),"Discard stale costs");
+        check(SharpBudget.Guide(200,120).Contains("thấp") && SharpBudget.Guide(1200,120).Contains("khung bỏ"),"Cost tiers");
         check(new Options().ProtectSharp && !new Options().SuperSharp, "Guard defaults do not activate the filter");
         check(!Enumerable.Range(1, 50).Any(i => guard.Observe(i, 300, i * .15, 120, true)), "Network alone never disables sharpening");
         check(!Enumerable.Range(1, 30).Any(i => guard.Observe(51, 2500, 8 + i * .2, 120, false)), "Ignore stale GPU sample");
