@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.60.1** · Thêm Đặt lại GPU, giữ liên kết game và cấu hình phát gốc. Giới hạn cập nhật ảnh minh họa khi kéo thanh chỉnh màu, xóa chi phí cũ khi tắt và kiểm tra nhả tài nguyên qua 100 lần bật tắt.
+
 **v0.60.0** · Bảo vệ FPS giảm tải hai bước. Khi chi phí GPU cao kéo dài, tắt phóng nét trước rồi tạm dừng bộ lọc nếu cần. Xem thời gian GPU p95 và gợi ý theo trần FPS. Chọn Thử độ nét để đo mức chênh FPS thực qua ba lượt. Tùy chọn bộ lọc mặc định tắt.
 
 **v0.59.0** · Chọn FPS Competitive, Tự nhiên, Rực rỡ, Ultra Sharp hoặc tự chỉnh. Mở game rồi chọn Lưu cho game để gắn bộ màu với ứng dụng trên điện thoại này. Khi đã chiếu với bộ lọc, chọn So hai bên để kéo đường chia trực tiếp. Rời trang GPU sẽ kết thúc so sánh.

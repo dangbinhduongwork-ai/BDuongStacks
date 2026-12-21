@@ -1,3 +1,7 @@
+# v0.60.1 · trước phát hành
+
+Đã bổ sung Thêm Đặt lại GPU, giữ liên kết game và cấu hình phát gốc. Giới hạn cập nhật ảnh minh họa khi kéo thanh chỉnh màu, xóa chi phí cũ khi tắt và kiểm tra nhả tài nguyên qua 100 lần bật tắt. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+
 # Đã phát hành v0.57.1, v0.58.0, v0.59.0 và v0.60.0
 
 Latest khi kiểm tra là [v0.60.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.60.0). Bốn bản Community Windows x64 công khai trên main. Đã kiểm tra tag, commit, chữ ký danh sách hash, kích thước và SHA-256 của 35 tệp từng bản. Cột bản vá tính từ bản liền trước.
