@@ -87,6 +87,16 @@ static class ConnectionChecks
             check(WifiGuide.Start(high, fixed120, level, panel) == high, "manual size is not a warmup candidate");
         }
         var poor = new Latency(31, 20, 51);
+        var fast = new WifiPacing();
+        fast.Record(poor,10);
+        for (int second=11;second<=15;second++)
+            check(fast.Observe(new(95,10),120,null,second,true)==(second==15),"Require five lost samples before fast relief");
+        check(!fast.Observe(new(95,10),120,null,16,false) && fast.Observe(new(95,10),120,null,17,true) &&
+            !fast.Observe(new(120,0),120,null,18,true),"Cancel early relief after congestion clears");
+        for(int second=31;second<=36;second++)
+            check(!fast.Observe(new(95,10),120,null,second,true),"Never use stale Wi-Fi evidence");
+        check(WifiPacing.Reduce(high with { Size=1920,Mbps=14 },defaults)==(high with { Size=1600,Mbps=14 }),
+            "Try intermediate resolution before 1280 on a 120 FPS network plan");
         check(WifiGuide.Choose(quick, poor, history, "one", now) == 4 &&
             WifiGuide.Start(high, defaults.ForTransport(usb), 4, panel) == high &&
             WifiGuide.Start(high, defaults, 0, panel with { BatteryC = 42 }) == high, "avoid aggressive link when hot or slow");

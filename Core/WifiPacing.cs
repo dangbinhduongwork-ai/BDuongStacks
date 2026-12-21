@@ -30,14 +30,16 @@ public sealed class WifiPacing
         stressed = probe.P95 >= 35 || probe.P95 - probe.Median >= 12 ? stressed + 1 : 0;
     }
 
-    public bool Observe(Sample frame, int cap, PcLoad? host, double now)
+    public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false)
     {
         if (now - lastFrame is < .5 or > 2.5) loss = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
         bool dropped = total >= Math.Max(20, cap * .5) && frame.Skipped >= total * .05;
         loss = dropped && host is not ({ Cpu: >= 80 } or { Gpu: >= 90 }) ? loss + 1 : 0;
-        return loss >= 5 && Persistent(now);
+        // A fresh bad probe, independent pressure on the PC writer AND ongoing
+        // frame loss can justify an earlier bitrate step. Never lower FPS here.
+        return loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
     }
 
     public static Plan? Reduce(Plan current, Options options, bool allowFixed120 = false)
@@ -49,6 +51,8 @@ public sealed class WifiPacing
             Fps: 0, Size: 0, Mbps: 0 } || current.Size == 0) return null;
         int floor = current.Fps >= 90 ? 14 : 10;
         if (current.Mbps > floor) return current with { Mbps = Math.Max(floor, current.Mbps * 3 / 4) };
+        if (current.Fps == 120 && current.Size > 1600)
+            return current with { Size = 1600, Mbps = Math.Min(current.Mbps, 14) };
         if (current.Size > 1280) return current with { Size = 1280, Mbps = Math.Min(current.Mbps, 12) };
         if (current.Fps > 90) return current with { Fps = 90, Mbps = Math.Min(current.Mbps, 10) };
         if (current.Fps > 60) return current with { Fps = 60, Size = Math.Min(current.Size, 960), Mbps = Math.Min(current.Mbps, 8) };

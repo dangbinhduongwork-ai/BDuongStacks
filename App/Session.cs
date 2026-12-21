@@ -367,7 +367,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     _ = RememberLinkAsync(key);
                 }
                 bool wifiLoss = CheckWifi() && pulse == null && overlay != null && restore == null &&
-                    wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds);
+                    wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds,
+                        writePressure && plan.Mbps > (plan.Fps >= 90 ? 14 : 10));
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
                 if (policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(), overlay?.Busy == true, plan.Fps, watch.Elapsed))
                 {
@@ -375,7 +376,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     return;
                 }
                 warned = false;
-                if (reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
+                if (!wifiLoss && reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
                     wifiPacing.Confirming(watch.Elapsed.TotalSeconds, pc.Latest) && WifiPacing.Reduce(plan, o) != null)
                     return;
                 if (wifiLoss && !policy.ThermalLimit && WifiPacing.Reduce(plan, o, allowFixed120: true) is { } lighter)
