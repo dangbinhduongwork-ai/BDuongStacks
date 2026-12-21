@@ -5,6 +5,7 @@
 #include <memory>
 #include <new>
 #include <cstdio>
+#include <cstring>
 #include "Sharp.h"
 #include "NIS_Config.h"
 #include "sharp.inc"
@@ -20,9 +21,45 @@ template<class T> struct Ref {
     T** put(){return &value;}
 };
 
+// The host creates a per-session page. Read only one aligned integer per frame.
+struct Control {
+    HANDLE handle=nullptr;
+    volatile LONG* page=nullptr;
+    bool checked=false;
+    void open() {
+        checked=true;
+        char key[80]{};
+        DWORD n=GetEnvironmentVariableA("BD_SHARP_MAP",key,sizeof key);
+        if(n!=46 || strncmp(key,"Local\\BDSharp-",14) || strspn(key+14,"0123456789abcdef")!=32)return;
+        handle=OpenFileMappingA(FILE_MAP_WRITE,FALSE,key);
+        if(handle)page=(volatile LONG*)MapViewOfFile(handle,FILE_MAP_WRITE,0,0,64);
+    }
+    int level() {
+        if(!checked)open();
+        int value=page?page[0]:0;
+        return value>=0 && value<=100?value:0;
+    }
+    void status(int value){if(page && page[1]!=value)page[1]=value;}
+    void close(){
+        if(page)UnmapViewOfFile((const void*)page);
+        if(handle)CloseHandle(handle);
+        page=nullptr; handle=nullptr; checked=false;
+    }
+} control;
+
+bool coefficients(ID3D11Device *dev,const float *weights,Ref<ID3D11ShaderResourceView>& view){
+    D3D11_TEXTURE2D_DESC td={kFilterSize/4,kPhaseCount,1,1,DXGI_FORMAT_R32G32B32A32_FLOAT,
+        {1,0},D3D11_USAGE_IMMUTABLE,D3D11_BIND_SHADER_RESOURCE,0,0};
+    D3D11_SUBRESOURCE_DATA data={weights,kFilterSize*sizeof(float),0};
+    Ref<ID3D11Texture2D> tex;
+    return SUCCEEDED(dev->CreateTexture2D(&td,&data,tex.put())) &&
+           SUCCEEDED(dev->CreateShaderResourceView(tex.value,nullptr,view.put()));
+}
+
 struct Frame {
     Ref<ID3D11DeviceContext> ctx;
-    Ref<ID3D11ShaderResourceView> y,uv;
+    Ref<ID3D11ShaderResourceView> y,uv,scaleWeights,usmWeights;
+    int strength=0;
     Ref<ID3D11UnorderedAccessView> output;
     Ref<ID3D11ComputeShader> shader;
     Ref<ID3D11SamplerState> sampler;
@@ -35,7 +72,8 @@ struct Frame {
     ~Frame(){if(image)SDL_DestroyTexture(image);}
 
     bool create(ID3D11Device *dev, ID3D11Texture2D *source, SDL_Renderer *renderer,
-                SDL_Colorspace space, UINT w, UINT h, UINT dstW, UINT dstH) {
+                SDL_Colorspace space, UINT w, UINT h, UINT dstW, UINT dstH, int amount) {
+        strength=amount;
         input=source; iw=w; ih=h; ow=dstW; oh=dstH; colorspace=space;
         D3D11_TEXTURE2D_DESC desc{};
         source->GetDesc(&desc);
@@ -49,8 +87,12 @@ struct Frame {
         if(FAILED(dev->CreateShaderResourceView(source,&view,y.put())))return false;
         view.Format=DXGI_FORMAT_R8G8_UNORM;
         if(FAILED(dev->CreateShaderResourceView(source,&view,uv.put())))return false;
-        if(FAILED(dev->CreateComputeShader(sharpShader,sizeof sharpShader,nullptr,shader.put())))return false;
-        NISOptimizer opt(false);
+        const bool scale=ow!=iw || oh!=ih;
+        if(scale && (!coefficients(dev,coef_scale[0],scaleWeights) ||
+                     !coefficients(dev,coef_usm[0],usmWeights)))return false;
+        if(FAILED(dev->CreateComputeShader(scale?scaleShader:sharpShader,
+            scale?sizeof scaleShader:sizeof sharpShader,nullptr,shader.put())))return false;
+        NISOptimizer opt(scale);
         gx=(ow+opt.GetOptimalBlockWidth()-1)/opt.GetOptimalBlockWidth();
         gy=(oh+opt.GetOptimalBlockHeight()-1)/opt.GetOptimalBlockHeight();
         D3D11_SAMPLER_DESC sd{};
@@ -59,7 +101,7 @@ struct Frame {
         sd.MaxAnisotropy=1; sd.MaxLOD=D3D11_FLOAT32_MAX; sd.ComparisonFunc=D3D11_COMPARISON_NEVER;
         if(FAILED(dev->CreateSamplerState(&sd,sampler.put())))return false;
         NISConfig config{};
-        if(!NVSharpenUpdateConfig(config,.20f,0,0,w,h,desc.Width,desc.Height,0,0))return false;
+        if(!NVScalerUpdateConfig(config,strength*.01f,0,0,w,h,desc.Width,desc.Height,0,0,ow,oh,ow,oh))return false;
         config.reserved0=(space==SDL_COLORSPACE_BT601_FULL || space==SDL_COLORSPACE_BT709_FULL);
         config.reserved1=(space==SDL_COLORSPACE_BT709_FULL || space==SDL_COLORSPACE_BT709_LIMITED);
         D3D11_BUFFER_DESC bd={sizeof config,D3D11_USAGE_IMMUTABLE,D3D11_BIND_CONSTANT_BUFFER,0,0,0};
@@ -89,7 +131,7 @@ struct Frame {
         ctx->PSGetShaderResources(0,1,previous.put());
         ID3D11ShaderResourceView *none[4]={};
         ctx->PSSetShaderResources(0,1,none);
-        ID3D11ShaderResourceView *inputs[]={y.value,nullptr,nullptr,uv.value};
+        ID3D11ShaderResourceView *inputs[]={y.value,scaleWeights.value,usmWeights.value,uv.value};
         ctx->CSSetShader(shader.value,nullptr,0);
         ctx->CSSetShaderResources(0,4,inputs);
         ctx->CSSetUnorderedAccessViews(0,1,&output.value,nullptr);
@@ -104,17 +146,25 @@ struct Frame {
 };
 std::unique_ptr<Frame> current;
 bool failed=false,active=false;
+UINT pendingW=0,pendingH=0;
+Uint64 changedAt=0;
 
 bool bypass() {
     if(!failed)fprintf(stderr,"BDSharp: bypass\n");
     failed=true;
+    control.status(-1);
     current.reset();
     return false;
 }
 }
-extern "C" void bd_destroy() { current.reset(); failed=false; active=false; }
+extern "C" void bd_destroy() {
+    current.reset(); failed=false; active=false;
+    pendingW=pendingH=0; changedAt=0; control.close();
+}
 extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_FRect *src, const SDL_FRect *dst) {
     if(failed)return false;
+    const int amount=control.level();
+    if(!amount){control.status(3);return false;}
     const auto space=(SDL_Colorspace)SDL_GetNumberProperty(SDL_GetTextureProperties(texture),
         SDL_PROP_TEXTURE_COLORSPACE_NUMBER,SDL_COLORSPACE_UNKNOWN);
     if(texture->format!=SDL_PIXELFORMAT_NV12 ||
@@ -125,16 +175,25 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
     if(!input || !SDL_FlushRenderer(renderer))return bypass();
     UINT w=(UINT)src->w,h=(UINT)src->h;
     UINT ow=w,oh=h;
-    if(!current || current->input!=input || current->iw!=w || current->ih!=h ||
+    UINT dw=(UINT)(dst->w+.5f),dh=(UINT)(dst->h+.5f);
+    if(dw>=w && dh>=h && dw<=2*w && dh<=2*h && dw*dh<=3840u*2160u) {ow=dw;oh=dh;}
+    // Keep sampling the existing texture during a continuous resize.
+    if(pendingW!=ow || pendingH!=oh){pendingW=ow;pendingH=oh;changedAt=SDL_GetTicks();}
+    if(current && current->iw==w && current->ih==h &&
+       (current->ow!=ow || current->oh!=oh) && SDL_GetTicks()-changedAt<160){
+        ow=current->ow;oh=current->oh;
+    }
+    if(!current || current->input!=input || current->strength!=amount || current->iw!=w || current->ih!=h ||
        current->colorspace!=space || current->ow!=ow || current->oh!=oh) {
         auto *dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
             SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr));
         current.reset(new(std::nothrow) Frame());
-        if(!dev || !current || !current->create(dev,input,renderer,space,w,h,ow,oh))return bypass();
+        if(!dev || !current || !current->create(dev,input,renderer,space,w,h,ow,oh,amount))return bypass();
     }
     current->draw();
     if(!SDL_RenderTexture(renderer,current->image,nullptr,dst))return bypass();
     if(!active) fprintf(stderr,"BDSharp: sharpen\n");
+    control.status(ow!=w || oh!=h?2:1);
     active=true;
     return true;
 }

@@ -3,13 +3,13 @@
 #include "NIS_Config.h"
 
 // Compile once on the build machine, never when a match starts.
-int main() {
-    NISOptimizer opt(false);
+static int bake(bool scale) {
+    NISOptimizer opt(scale);
     char x[12],y[12],n[12];
     sprintf(x,"%u",opt.GetOptimalBlockWidth());
     sprintf(y,"%u",opt.GetOptimalBlockHeight());
     sprintf(n,"%u",opt.GetOptimalThreadGroupSize());
-    D3D_SHADER_MACRO macros[]={{"NIS_SCALER","0"},{"NIS_BLOCK_WIDTH",x},{"NIS_BLOCK_HEIGHT",y},
+    D3D_SHADER_MACRO macros[]={{"NIS_SCALER",scale?"1":"0"},{"NIS_BLOCK_WIDTH",x},{"NIS_BLOCK_HEIGHT",y},
         {"NIS_THREAD_GROUP_SIZE",n},{"NIS_NV12_SUPPORT","1"},{"NIS_CLAMP_OUTPUT","1"},
         {"NIS_USE_HALF_PRECISION","0"},{nullptr,nullptr}};
     ID3DBlob *code=nullptr,*info=nullptr;
@@ -17,9 +17,9 @@ int main() {
         "main","cs_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&code,&info);
     if(info){ fputs((const char*) info->GetBufferPointer(),stderr); info->Release(); }
     if(FAILED(result)) return 1;
-    FILE *out=fopen("sharp.inc","w");
+    FILE *out=fopen("sharp.inc",scale?"a":"w");
     if(!out) return 1;
-    fputs("static const unsigned char sharpShader[] = {",out);
+    fprintf(out,"static const unsigned char %sShader[] = {",scale?"scale":"sharp");
     auto data=(const unsigned char*)code->GetBufferPointer();
     for(size_t i=0;i<code->GetBufferSize();i++){
         if(!(i%32)) fputc('\n',out);
@@ -29,3 +29,4 @@ int main() {
     code->Release();
     return fclose(out);
 }
+int main(){return bake(false) || bake(true);}

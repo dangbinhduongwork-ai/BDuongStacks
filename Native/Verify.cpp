@@ -1,5 +1,7 @@
 // Offline pixel checks only. Read back a synthetic NV12 texture, never a user's window.
 #include "Sharp.h"
+#define NOMINMAX
+#include <windows.h>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -8,6 +10,12 @@ static void require(bool ok, const char *why) {
     if(!ok){fprintf(stderr,"FAIL: %s (%s)\n",why,SDL_GetError());exit(1);}
 }
 int main(){
+    char name[80];
+    sprintf(name,"Local\\BDSharp-%032lx",GetCurrentProcessId());
+    HANDLE map=CreateFileMappingA(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,64,name);
+    auto page=(volatile LONG*)MapViewOfFile(map,FILE_MAP_WRITE,0,0,64);
+    require(page && SetEnvironmentVariableA("BD_SHARP_MAP",name),"session page");
+    page[0]=20;
     require(SDL_Init(SDL_INIT_VIDEO),"SDL init");
     const int w=480,h=256;
     auto window=SDL_CreateWindow("BDuongStacks render test",w,h,SDL_WINDOW_HIDDEN);
@@ -28,9 +36,10 @@ int main(){
         SDL_DestroyProperties(p);
         require(tex && SDL_UpdateNVTexture(tex,nullptr,Y.data(),w,UV.data(),w),"NV12");
         SDL_FRect rect={0,0,w,h};
+        auto dst=rect;
         auto draw=[&](bool enabled){
             require(SDL_RenderClear(r),"clear");
-            require(enabled?bd_render(r,tex,&rect,&rect):SDL_RenderTexture(r,tex,&rect,&rect),"draw");
+            if(!enabled || !bd_render(r,tex,&rect,&dst))require(SDL_RenderTexture(r,tex,&rect,&dst),"draw");
             auto image=SDL_RenderReadPixels(r,nullptr);
             require(image,"read test pattern");
             std::vector<int> pixels;
@@ -51,6 +60,17 @@ int main(){
             (unsigned)space,changed,a[0],a[1],a[2],b[0],b[1],b[2]);
         require(changed>100 && b==c && a==d,"edge contrast and bypass stability");
         for(int j=0;j<3;j++)require(abs(a[j]-b[j])<=3,"SDR flat-field fidelity");
+        page[0]=0;require(draw(true)==a && page[1]==3,"prompt bypass");
+        page[0]=80;require(draw(true)!=b && page[1]==1,"strength");
+        page[0]=20;
+        dst.w=w*1.5f;dst.h=h*1.5f;
+        bd_destroy();
+        auto larger=draw(true);
+        require(page[1]==2 && larger==draw(true) && larger!=draw(false),"1.5x scaling");
+        for(int j=0;j<3;j++)require(abs(a[j]-larger[j])<=3,"scaled flat field");
+        dst.w=w*2.1f;
+        bd_destroy();draw(true);require(page[1]==1,"limit scaling over 2x");
+        bd_destroy();
         SDL_DestroyTexture(tex);
     }
     auto rgb=SDL_CreateTexture(r,SDL_PIXELFORMAT_ABGR8888,SDL_TEXTUREACCESS_STATIC,w,h);
@@ -58,5 +78,6 @@ int main(){
     require(rgb && !bd_render(r,rgb,&rect,&rect),"unsupported texture fallback");
     SDL_DestroyTexture(rgb);
     bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);SDL_Quit();
+    UnmapViewOfFile((const void*)page);CloseHandle(map);
     puts("PASS · D3D11 Super Sharp SDR, 4 matrices, stable output and unsupported fallback");
 }
