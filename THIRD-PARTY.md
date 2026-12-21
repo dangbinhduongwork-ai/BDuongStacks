@@ -1,5 +1,7 @@
 # Thành phần bên thứ ba
 
+BDSharp.exe là bản dựng riêng của [scrcpy 5.1](https://github.com/Genymobile/scrcpy/tree/v5.1) theo Apache 2.0 (LICENSE.txt trong engine). scripts/build-sharp.ps1 đánh dấu và sửa screen.c để gọi bộ lọc của BDuongStacks, giữ nguyên server Android. Mã dựng ở Native/, shader dùng [NVIDIA Image Scaling](https://github.com/NVIDIAGameWorks/NVIDIAImageScaling/tree/35e13ba316c98eeecf16f37eae70ce88019911f6/NIS) (MIT, licenses/NIS.txt). Xem thêm licenses/llvm-mingw.txt cho công cụ [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw).
+
 Xem [kiểm kê cho bản thử nghiệm](docs/COMMERCIAL.md). Danh sách dưới đây mô tả các thành phần dự kiến. Đối chiếu đúng tệp và mã nguồn tương ứng trước khi phân phối thương mại.
 
 Giấy phép đi kèm nằm trong licenses và engine/LICENSE.txt. Không đóng gói mã thực thi của QtScrcpy hoặc DarkStacks.
