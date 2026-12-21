@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+Từ v0.61.0, GraphicsDevices đọc DXGI_ADAPTER_DESC1 trên Windows x64. Lưu mã phần cứng và LUID riêng cho hồ sơ điện thoại. Chỉ khôi phục bằng mã phần cứng nếu duy nhất. Truyền LUID qua biến môi trường BD_DXGI_LUID của BDSharp. Direct3D trả LUID thực ở byte 56 của trang chia sẻ. scripts/player-sdl.ps1 dùng CMake và Ninja đã ghim SHA-256 để dựng SDL tĩnh riêng từ bản nguồn đã kiểm tra. Không đổi tệp gốc của scrcpy. Bài kiểm tra đồ họa phải liên kết cùng bản SDL và xác nhận đúng GPU trong phiên tích hợp.
+
 Từ v0.58.0 thứ tự sáu trang là Kết nối, Hình và tiếng, GPU Super Sharp, Bộ phím, Theo dõi, Hướng dẫn. Thay đổi điều hướng phải kiểm cả phím tắt, mốc SelectedIndex và TitleBarSmoke. Menu GPU dùng ảnh mẫu Landscape của ứng dụng. Chỉnh ảnh thực chỉ chạy trên máy khách BDSharp. Khi chọn bộ lọc, ForSharpPlayback chỉ ép Integrated và Hardware trong bản sao cho phiên. Mọi thay đổi chế độ phát gốc áp dụng từ phiên kế tiếp.
 
 Native/Grade.hlsl dùng b1, sau NIS và trước khi ghi texture. Giá trị trung tính đi thẳng qua. Các Int32 offset 20–40 trong vùng nhớ phiên chứa tương phản, bão hòa, sáng, vùng tối, sắc ấm, gamma. Offset 44 là phần trăm bề rộng gốc khi xem chia đôi. Offset 48 bằng 1 để tắt phóng nét. Thay đổi thông số chỉ cập nhật bộ đệm hằng. Tắt nhanh bỏ dispatch và nhả texture ở khung kế tiếp. Core/SharpBudget.cs dùng tín hiệu SharpGuard và tối đa 48 mẫu gần nhất. Mất mẫu qua 0,8 giây xóa số đo hiển thị. Bộ so sánh chủ động giữ tham số trong từng lượt, độc lập bảo vệ phiên chơi.

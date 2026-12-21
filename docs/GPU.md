@@ -1,5 +1,11 @@
 # GPU Super Sharp
 
+## Chọn GPU từ v0.61.0
+
+Chọn **GPU dựng hình** trước khi chiếu với Super Sharp hoặc trước khi chạy Thử độ nét. Tự động giữ GPU mặc định của trình phát. Laptop có thể thử từng GPU khi cắm sạc, giữ nguyên màn hình và cảnh thử rồi so p10, khung bỏ, nhiệt độ và thời gian xử lý. Cấu hình áp dụng cho lần mở sau. Dòng trạng thái khi bật lọc lấy GPU từ thiết bị Direct3D thật. Bộ giải mã và game trên điện thoại có thể dùng GPU khác.
+
+Khi tháo card hoặc không thể xác định đúng card, chương trình dùng lựa chọn tự động. Nếu tạo thiết bị Direct3D trên card đã chọn thất bại, trình phát thử lại adapter mặc định. **Đặt lại GPU** tắt bộ lọc, trả về tự động và giữ bộ màu đã gắn với game. Chọn Performance hoặc FPS Competitive để tắt phóng nét. Balanced và Ultra Sharp cho phép phóng nét. Tắt bộ lọc để xem hình gốc.
+
 ## Từ v0.60.0
 
 Mở mục **GPU Super Sharp** sau Hình và tiếng. Bắt đầu với FPS Competitive và bật Ưu tiên FPS. Chọn Tự nhiên để giữ màu gốc, Rực rỡ để tăng bão hòa hoặc Ultra Sharp để tăng độ nét. Muốn giảm tải khi phóng to, tắt Phóng nét. Kéo giảm cường độ chủ yếu thay đổi hình ảnh. Tắt công tắc chính để trở lại cấu hình phát gốc vào lần mở sau. Từ v0.57.1 lựa chọn gốc được bảo toàn. Máy từng bị thay đổi trước đó cần đặt lại hai tùy chọn tích hợp và giải mã bằng tay một lần.

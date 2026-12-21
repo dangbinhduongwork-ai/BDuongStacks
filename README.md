@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.61.0** · Chọn GPU dựng hình trong GPU Super Sharp. Xem GPU thực sự đang dùng và chuyển về tự động khi card đã tháo. Performance và FPS Competitive tắt phóng nét, Balanced và Ultra Sharp bật phóng nét. Hạn chế nhiễu và quầng sáng khi làm nét. Đã kiểm tra trên một RTX 3060, cần thử thêm trên laptop hai GPU.
+
 **v0.60.1** · Thêm Đặt lại GPU, giữ liên kết game và cấu hình phát gốc. Giới hạn cập nhật ảnh minh họa khi kéo thanh chỉnh màu, xóa chi phí cũ khi tắt và kiểm tra nhả tài nguyên qua 100 lần bật tắt.
 
 **v0.60.0** · Bảo vệ FPS giảm tải hai bước. Khi chi phí GPU cao kéo dài, tắt phóng nét trước rồi tạm dừng bộ lọc nếu cần. Xem thời gian GPU p95 và gợi ý theo trần FPS. Chọn Thử độ nét để đo mức chênh FPS thực qua ba lượt. Tùy chọn bộ lọc mặc định tắt.
