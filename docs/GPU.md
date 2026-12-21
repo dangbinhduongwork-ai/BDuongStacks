@@ -1,5 +1,9 @@
 # GPU Super Sharp
 
+## Nhịp dựng hình từ v0.63.0
+
+Khi dùng Super Sharp, xem p95/p99 khoảng cách giữa các khung video được dựng, thời gian xử lý phía PC và số khoảng chậm liên tiếp lớn nhất. Tính trên tối đa 512 mẫu gần nhất, cần ít nhất 60 mẫu. Khoảng chậm vượt 1,5 lần thời gian lý tưởng ở trần hiện tại. Cảnh ít chuyển động, mạng, giải mã và lịch chạy của Windows đều có thể thay đổi kết quả. Chi phí xử lý PC bao gồm chuẩn bị texture và gọi dựng hình, có thể gồm cả thời gian chờ. Số đo này khác chi phí shader và không xác định thời điểm màn hình phát sáng.
+
 ## Chọn GPU từ v0.61.0
 
 Chọn **GPU dựng hình** trước khi chiếu với Super Sharp hoặc trước khi chạy Thử độ nét. Tự động giữ GPU mặc định của trình phát. Laptop có thể thử từng GPU khi cắm sạc, giữ nguyên màn hình và cảnh thử rồi so p10, khung bỏ, nhiệt độ và thời gian xử lý. Cấu hình áp dụng cho lần mở sau. Dòng trạng thái khi bật lọc lấy GPU từ thiết bị Direct3D thật. Bộ giải mã và game trên điện thoại có thể dùng GPU khác.

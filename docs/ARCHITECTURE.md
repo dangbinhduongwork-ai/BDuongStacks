@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+Từ v0.63.0 trang chia sẻ BDSharp rộng 4096 byte. Tại byte 52 là số thứ tự khung mới nhất. Từ byte 64 có 256 bản ghi gồm ba Int32 mỗi bản ghi, lần lượt là số thứ tự, khoảng cách giữa hai lần dựng xong và thời gian từ chuẩn bị texture đến khi hàm dựng trả về, tính bằng µs. Byte 4092 điều khiển đo trong lượt đối chứng tắt lọc. Chỉ ghi khi áp dụng khung video mới, bỏ lần vẽ lại do đổi kích thước. Không chờ GPU, không đọc lại điểm ảnh. Kiểm thứ tự trước và sau khi đọc để loại bản ghi dở. Đổi chế độ, cỡ ảnh, tràn vòng hoặc dừng lâu sẽ bỏ chuỗi cũ.
+
+Trong phiên Wi-Fi, gói chỉ gồm chuyển động lia khi đi, bắn, ngắm đồng thời có thể giảm bước thẳng ở độ sâu 2–3 gói nếu đã chờ trên 8,33 ms. Không rút gọn gói bấm nhả, đổi ID hay đảo hướng. Từ 4 gói áp dụng cơ chế giảm tải cũ. Không gộp đường USB với Wi-Fi.
+
 Từ v0.61.0, GraphicsDevices đọc DXGI_ADAPTER_DESC1 trên Windows x64. Lưu mã phần cứng và LUID riêng cho hồ sơ điện thoại. Chỉ khôi phục bằng mã phần cứng nếu duy nhất. Truyền LUID qua biến môi trường BD_DXGI_LUID của BDSharp. Direct3D trả LUID thực ở byte 56 của trang chia sẻ. scripts/player-sdl.ps1 dùng CMake và Ninja đã ghim SHA-256 để dựng SDL tĩnh riêng từ bản nguồn đã kiểm tra. Không đổi tệp gốc của scrcpy. Bài kiểm tra đồ họa phải liên kết cùng bản SDL và xác nhận đúng GPU trong phiên tích hợp.
 
 Từ v0.58.0 thứ tự sáu trang là Kết nối, Hình và tiếng, GPU Super Sharp, Bộ phím, Theo dõi, Hướng dẫn. Thay đổi điều hướng phải kiểm cả phím tắt, mốc SelectedIndex và TitleBarSmoke. Menu GPU dùng ảnh mẫu Landscape của ứng dụng. Chỉnh ảnh thực chỉ chạy trên máy khách BDSharp. Khi chọn bộ lọc, ForSharpPlayback chỉ ép Integrated và Hardware trong bản sao cho phiên. Mọi thay đổi chế độ phát gốc áp dụng từ phiên kế tiếp.

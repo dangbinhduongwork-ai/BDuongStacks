@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.63.0** · Xem p95, p99 nhịp dựng video và chuỗi khung chậm trong GPU Super Sharp. Thử độ nét đo cả lượt gốc lẫn lượt có bộ lọc. Trên Wi-Fi, giảm bước thừa trong đoạn lia thẳng khi gói bốn điểm chạm bị dồn. Giữ nguyên thứ tự bấm nhả và điểm đổi hướng.
+
 **v0.62.0** · Trong FPS Competitive, chọn Gợi ý FPS để thử ADS ×0,75 và bắn khi ngắm ×0,70. Chỉnh riêng thời gian chuyển độ nhạy bắn và ngắm. Giữ vai trò nút, vị trí chạm và DPI. Nhịp lia tới hạn được gửi ngay trên luồng chuột riêng khi dùng chế độ thi đấu.
 
 **v0.61.0** · Chọn GPU dựng hình trong GPU Super Sharp. Xem GPU thực sự đang dùng và chuyển về tự động khi card đã tháo. Performance và FPS Competitive tắt phóng nét, Balanced và Ultra Sharp bật phóng nét. Hạn chế nhiễu và quầng sáng khi làm nét. Đã kiểm tra trên một RTX 3060, cần thử thêm trên laptop hai GPU.
