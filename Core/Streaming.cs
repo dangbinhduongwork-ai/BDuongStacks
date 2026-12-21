@@ -20,6 +20,10 @@ public record Options
     public bool ProtectSharp { get; init; } = true;
     public bool SharpUpscale { get; init; } = true;
     public int SharpStrength { get; init; } = 20;
+    public Options ResetSharp() => this with
+    {
+        SuperSharp = false, SharpStrength = 20, ColorGrade = default, ProtectSharp = true, SharpUpscale = true
+    };
     [System.Text.Json.Serialization.JsonIgnore]
     public int SharpLevel => Math.Clamp(SharpStrength, 1, 100);
     public int VideoBuffer { get; init; }

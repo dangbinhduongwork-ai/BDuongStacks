@@ -281,6 +281,8 @@
           <StackPanel>
             <DockPanel>
               <CheckBox Name="SuperSharp" Click="Edited" Content="Bật GPU Super Sharp" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <Button DockPanel.Dock="Right" Content="Đặt lại GPU" Click="ResetSharpOptions" Padding="12,5" Margin="8,0,0,0"
+                      ToolTip="Tắt lọc và đặt lại cấu hình GPU chung. Giữ bộ màu đã lưu cho từng game."/>
               <Button DockPanel.Dock="Right" Name="StudioTrial" Content="Thử độ nét · 3 × 15 giây" Click="CompareSharpClick"
                       IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}" Padding="15,6"
                       ToolTip="Đo hình gốc, bộ lọc rồi hình gốc. Giữ nguyên cảnh chuyển động và kích thước cửa sổ."/>

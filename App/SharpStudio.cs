@@ -46,6 +46,27 @@ public partial class MainWindow
         gradeLoading = false;
     }
 
+    void ResetSharpOptions(object sender, RoutedEventArgs e)
+    {
+        EndSplit();
+        prefs.Options = prefs.Options.ResetSharp();
+        loading = true;
+        try
+        {
+            LoadGrade(default);
+            SuperSharp.IsChecked = false;
+            ProtectSharp.IsChecked = AllowScale.IsChecked = true;
+            SharpStrength.Value = 20;
+            SharpValue.Text = "Độ nét 20%";
+            StudioSplit.Value = 50;
+            StudioResult.Text = "";
+        }
+        finally { loading = false; }
+        session?.AdjustGrade(prefs.Options, true);
+        Summary();
+        QueueSave();
+    }
+
     void ResetGrade(object sender, RoutedEventArgs e)
     {
         prefs.Options = prefs.Options with { ColorGrade = default, SharpStrength = 20 };
@@ -64,7 +85,8 @@ public partial class MainWindow
     byte[]? original;
     readonly byte[] graded = new byte[W*H*4];
     WriteableBitmap? sampleImage;
-    bool previewPending;
+    System.Windows.Threading.DispatcherTimer? previewClock;
+    (bool On, int Level, SharpColor Grade, int Split)? painted;
     void RefreshGrade(bool apply = false)
     {
         if (loading || StudioPreview == null) return;
@@ -73,13 +95,22 @@ public partial class MainWindow
         if (Nav.SelectedIndex != 2) return;
         UpdateLookControls(o);
         StudioAdvice();
-        if (previewPending) return;
-        previewPending = true;
-        Dispatcher.InvokeAsync(() =>
+        if (previewClock == null)
         {
-            previewPending = false;
-            if (Nav.SelectedIndex == 2 && !closing) PaintSample(prefs.Options);
-        }, System.Windows.Threading.DispatcherPriority.Background);
+            previewClock = new(System.Windows.Threading.DispatcherPriority.Background)
+                { Interval = TimeSpan.FromMilliseconds(33) };
+            previewClock.Tick += (_, _) =>
+            {
+                previewClock.Stop();
+                if (closing || Nav.SelectedIndex != 2) return;
+                var value = prefs.Options;
+                var next = (value.SuperSharp, value.SharpLevel, value.ColorGrade, (int)(W * StudioSplit.Value / 100));
+                if (painted == next) return;
+                PaintSample(value);
+                painted = next;
+            };
+        }
+        if (!previewClock.IsEnabled) previewClock.Start();
     }
     void StudioAdvice()
     {
@@ -116,6 +147,10 @@ public partial class MainWindow
         var c = o.ColorGrade.Limited();
         int split = o.SuperSharp ? (int)(W*StudioSplit.Value/100) : W;
         original.CopyTo(graded,0);
+        Span<byte> gamma = stackalloc byte[1024];
+        if (c.Gamma != 0)
+            for (int j=0;j<gamma.Length;j++)
+                gamma[j]=(byte)Math.Round(255*Math.Pow(j/1023d,1/(1+c.Gamma*.01)));
         // Approximate the display transform only on the small in-memory illustration.
         for (int y=1;y<H-1;y++)
         for (int x=Math.Max(split,1);x<W-1;x++)
@@ -131,8 +166,7 @@ public partial class MainWindow
                 double v=(original[i]+edge*o.SharpLevel/60)/255;
                 v=((v-l)*(1+c.Saturation*.01)+l-.5)*(1+c.Contrast*.01)+.5+offset+(k-1)*c.Warmth*.0034;
                 v=Math.Clamp(v,0,1);
-                if(c.Gamma!=0)v=Math.Pow(v,1/(1+c.Gamma*.01));
-                graded[i]=(byte)Math.Round(v*255);
+                graded[i]=c.Gamma==0 ? (byte)Math.Round(v*255) : gamma[(int)Math.Round(v*1023)];
             }
         }
         sampleImage!.WritePixels(new Int32Rect(0,0,W,H),graded,W*4,0);

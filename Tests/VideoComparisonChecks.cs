@@ -30,6 +30,10 @@ static class VideoComparisonChecks
         check(budget.Percentile()==null && SharpBudget.Guide(null,120).Contains("Chưa đủ"),"Discard stale costs");
         check(SharpBudget.Guide(200,120).Contains("thấp") && SharpBudget.Guide(1200,120).Contains("khung bỏ"),"Cost tiers");
         check(new Options().ProtectSharp && !new Options().SuperSharp, "Guard defaults do not activate the filter");
+        var clean = new Options { Hardware = false, Integrated = false, VideoBuffer = 16, Fps = 120, Wireless = true };
+        var custom = clean with { SuperSharp = true, SharpStrength = 79, ColorGrade = new(20,10,2,3,4,5),
+            ProtectSharp = false, SharpUpscale = false };
+        check(custom.ResetSharp() == clean && custom.ResetSharp().ForSharpPlayback() == clean, "Reset only GPU preferences");
         check(!Enumerable.Range(1, 50).Any(i => guard.Observe(i, 300, i * .15, 120, true)), "Network alone never disables sharpening");
         check(!Enumerable.Range(1, 30).Any(i => guard.Observe(51, 2500, 8 + i * .2, 120, false)), "Ignore stale GPU sample");
         check(!Enumerable.Range(52, 12).Any(i => guard.Observe(i, 2500, 15 + i * 1.1, 120, false)), "Ignore separated spikes");

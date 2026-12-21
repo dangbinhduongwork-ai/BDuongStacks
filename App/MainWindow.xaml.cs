@@ -766,6 +766,10 @@ public partial class MainWindow : Window
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (!PlayerMode.Pick(prefs.Options.ForSharpPlayback()).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
             throw new InvalidOperationException("GPU Super Sharp options");
+        ResetSharpOptions(this, new RoutedEventArgs());
+        if (prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||
+            !prefs.Options.ProtectSharp || !prefs.Options.SharpUpscale || StudioSplit.Value != 50)
+            throw new InvalidOperationException("GPU reset");
         SharpStrength.Value = priorOptions.SharpLevel;
         gradeSliders[0].Value = 0;
         SuperSharp.IsChecked = false;
