@@ -1655,6 +1655,8 @@ CombatEndurance.Run(Check);
 VideoComparisonChecks.Run(Check);
 QuickPlayChecks.Run(Check);
 var optSharp = new Options { Integrated = true, VideoBuffer = 16, SuperSharp = true };
+Check(optSharp.SharpLevel == 20 && (optSharp with { SharpStrength = -1 }).SharpLevel == 1 &&
+    (optSharp with { SharpStrength = 300 }).SharpLevel == 100, "Sharp strength bounds");
 Check(PlayerMode.Pick(optSharp) == new PlayerMode(true, 16) { Sharp = true } &&
     !PlayerMode.Pick(new Options { Integrated = true }).Sharp &&
     !PlayerMode.Pick(optSharp, false).Sharp && !PlayerMode.Pick(optSharp with { Hardware = false }).Sharp &&

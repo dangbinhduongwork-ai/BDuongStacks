@@ -133,6 +133,18 @@ internal static class Program
             await WaitForFixtureFocus(overlay, surface);
             overlay.ObservePackage("demo.example");
             if (!gpuActive) throw new Exception("GPU Super Sharp inactive: " + last?.Decoder);
+            var player = Application.Current.Windows.OfType<PlayerWindow>().Single(w => w.IsVisible);
+            if (player.ToolSlot.Child is not PlaybackToolbar bar || bar.Actions.Count != 9 ||
+                overlay.Sharp is not { Status: 1 or 2 } sharp) throw new Exception("Sharp toolbar");
+            foreach (bool enabledNow in new[] { false, true })
+            {
+                bar.Actions[8].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                for (int i = 0; i < 30 && (enabledNow ? sharp.Status != 1 && sharp.Status != 2 : sharp.Status != 3); i++)
+                    await Task.Delay(50);
+                if (sharp.Enabled != enabledNow || (enabledNow ? sharp.Status is not (1 or 2) : sharp.Status != 3) ||
+                    !player.Attached || !saved.Options.SuperSharp) throw new Exception("Live sharp toggle");
+            }
+            Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
             if (last?.Mode != new PlayerMode(true, 0) { Sharp = true } || prefs.Selected == saved.Selected ||
                 !surface.Map.Fps.PairedMouse || saved.Options.VideoBuffer != 16)
                 throw new Exception("Quick FPS layout or temporary video settings");

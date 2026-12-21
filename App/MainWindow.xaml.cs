@@ -166,6 +166,8 @@ public partial class MainWindow : Window
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
+        SharpStrength.Value = o.SharpLevel;
+        SharpValue.Text = $"Độ nét {o.SharpLevel}%";
         BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
         RememberPlays.IsChecked = o.UseHistory;
         SmartFps.IsChecked = o.SmartFps;
@@ -212,6 +214,18 @@ public partial class MainWindow : Window
         var amount = (int)GlassLevel.Value;
         GlassValue.Text = amount + "%";
         Shell.Background = new SolidColorBrush(Color.FromArgb((byte)Math.Round(255 * (100 - amount) / 100d), 11, 20, 40));
+    }
+    void SharpPreset(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string tag } && int.TryParse(tag, out int level)) SharpStrength.Value = level;
+    }
+    void ChangeSharp(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (loading || !IsLoaded) return;
+        int amount = (int)SharpStrength.Value;
+        SharpValue.Text = $"Độ nét {amount}%";
+        prefs.Options = prefs.Options with { SharpStrength = amount };
+        QueueSave();
     }
     void ChangeGlass(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -260,8 +274,9 @@ public partial class MainWindow : Window
         loading = true;
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(o));
         loading = savedLoading;
+        SharpSettings.Visibility = o.SuperSharp ? Visibility.Visible : Visibility.Collapsed;
         SharpTip.Text = !o.SuperSharp ? "Đang tắt · ít tải GPU nhất." :
-            PlayerMode.Pick(o).Sharp ? "Làm nét nhẹ khi có video NV12 trên Direct3D 11. Tự bỏ qua nếu không hỗ trợ." :
+            PlayerMode.Pick(o).Sharp ? "NV12 trên Direct3D 11 · phóng nét tối đa 2×. Dùng nút tia sáng khi chiếu để so với hình gốc." :
             "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
@@ -708,6 +723,14 @@ public partial class MainWindow : Window
         SmartFps.IsChecked = false;
         SmartFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options != priorOptions) throw new InvalidOperationException("Auto FPS opt-out");
+        SuperSharp.IsChecked = true;
+        SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        SharpStrength.Value = 65;
+        if (!PlayerMode.Pick(prefs.Options).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
+            throw new InvalidOperationException("GPU Super Sharp options");
+        SharpStrength.Value = priorOptions.SharpLevel;
+        SuperSharp.IsChecked = false;
+        SuperSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         DockVideo.IsChecked = true;
         DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         BufferChoice.SelectedIndex = 1;
