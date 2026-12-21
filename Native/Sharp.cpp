@@ -234,6 +234,14 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
        current->colorspace!=space || current->ow!=ow || current->oh!=oh) {
         auto *dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
             SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr));
+        Ref<IDXGIDevice> gpu;
+        Ref<IDXGIAdapter> adapter;
+        DXGI_ADAPTER_DESC desc{};
+        if(dev && SUCCEEDED(dev->QueryInterface(IID_PPV_ARGS(gpu.put()))) &&
+            SUCCEEDED(gpu->GetAdapter(adapter.put())) && SUCCEEDED(adapter->GetDesc(&desc))) {
+            control.page[14]=(LONG)desc.AdapterLuid.LowPart;
+            control.page[15]=desc.AdapterLuid.HighPart;
+        }
         current.reset(new(std::nothrow) Frame());
         if(!dev || !current || !current->create(dev,input,renderer,space,w,h,ow,oh,amount))return bypass();
     }

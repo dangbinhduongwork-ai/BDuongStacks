@@ -33,6 +33,7 @@ New-Item -ItemType Directory -Force $build,"$build/libavutil"|Out-Null
 Push-Location $build
 try {
     $env:PATH="$bin;$env:PATH"
+    . "$PSScriptRoot/player-sdl.ps1"
     '#define AV_HAVE_BIGENDIAN 0','#define AV_HAVE_FAST_UNALIGNED 1' | Set-Content libavutil/avconfig.h -Encoding ascii
     $code=Get-Content -Raw "$src/src/screen.c"
     $invoke='ok = SDL_RenderTexture(renderer, texture, srcrect, &geometry);'
@@ -72,8 +73,8 @@ try {
     if($LASTEXITCODE){throw 'Shader compiler'}
     & ./bake.exe
     if($LASTEXITCODE){throw 'Shader compilation'}
-    $dlls='avcodec-63','avutil-61','avformat-63','swresample-7','SDL3'|ForEach-Object {"$engine/$_.dll"}
-    & "$bin/clang++.exe" @flags -std=c++17 "$root/Native/Sharp.cpp" @objs @dlls -static -lws2_32 -lshell32 -ld3d11 -ldxgi -s '-Wl,--no-insert-timestamp' -o sharp.exe
+    $dlls='avcodec-63','avutil-61','avformat-63','swresample-7'|ForEach-Object {"$engine/$_.dll"}
+    & "$bin/clang++.exe" @flags -std=c++17 "$root/Native/Sharp.cpp" @objs @dlls @sdlLink -static -lws2_32 -ld3d11 -ldxgi -s '-Wl,--no-insert-timestamp' -o sharp.exe
     if($LASTEXITCODE){throw 'Linking sharp.exe'}
     Copy-Item -LiteralPath sharp.exe -Destination "$work/BDSharp.exe" -Force
     Write-Host "Built BDSharp $((Get-FileHash sharp.exe).Hash)"

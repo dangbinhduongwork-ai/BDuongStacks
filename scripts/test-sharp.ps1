@@ -8,7 +8,8 @@ $engine="$root/.cache/scrcpy-win64-v5.1"
 Push-Location "$work/obj"
 try {
     Copy-Item -LiteralPath "$engine/SDL3.dll" -Destination . -Force
-    & "$bin/clang++.exe" -O2 -DBD_VERIFY -std=c++17 "-I$work/SDL-release-3.4.22/include" -I. "$root/Native/Sharp.cpp" "$root/Native/Verify.cpp" SDL3.dll -static -ld3d11 -ldxgi -o verify.exe
+    $sdlLink=Get-Content player-link.txt
+    & "$bin/clang++.exe" -O2 -DBD_VERIFY -std=c++17 "-I$work/SDL-release-3.4.22/include" -I. "$root/Native/Sharp.cpp" "$root/Native/Verify.cpp" @sdlLink -static -ld3d11 -ldxgi -o verify.exe
     if($LASTEXITCODE){throw 'Native test build'}
     if ($Benchmark) { & ./verify.exe --bench } else { & ./verify.exe }
     if ($LASTEXITCODE) {throw 'Super Sharp test failed'}

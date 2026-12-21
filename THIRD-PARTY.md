@@ -9,6 +9,7 @@ Giấy phép đi kèm nằm trong licenses và engine/LICENSE.txt. Không đóng
 - scrcpy 5.1, Genymobile, Apache-2.0. [Mã nguồn](https://github.com/Genymobile/scrcpy/tree/v5.1) · [Bản Windows](https://github.com/Genymobile/scrcpy/releases/tag/v5.1).
 - DLL và ADB được lấy nguyên trạng từ gói trên. [Hướng dẫn build chính xác của upstream](https://github.com/Genymobile/scrcpy/tree/v5.1/app/deps).
 - FFmpeg 9.1 · [mã nguồn](https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz), LGPL 2.1 hoặc mới hơn. libusb 1.0.30 · [mã nguồn](https://github.com/libusb/libusb/archive/refs/tags/v1.0.30.tar.gz), LGPL 2.1 hoặc mới hơn. Thư viện được liên kết động và có thể thay bằng bản tương thích.
+- BDSharp liên kết tĩnh bản SDL 3.4.22 đã sửa riêng. Phần chọn adapter Direct3D 11 và thử lại GPU mặc định nằm trong scripts/player-sdl.ps1 và Native/SelectAdapter.h. Giữ nguyên SDL3.dll của scrcpy chính thức.
 - SDL 3.4.22 · [mã nguồn](https://github.com/libsdl-org/SDL/tree/release-3.4.22), zlib. dav1d 1.5.5 · [mã nguồn](https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz), BSD 2-Clause.
 - Android Debug Bridge, Android platform-tools 37.0.4 · [Android Open Source Project](https://android.googlesource.com/platform/packages/modules/adb/). Xem licenses/android-platform-tools.txt.
 - Microsoft .NET 10 và WPF · [Runtime](https://github.com/dotnet/runtime) · [WPF](https://github.com/dotnet/wpf). Xem licenses/dotnet*.txt và licenses/desktop.txt.
