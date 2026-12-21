@@ -242,6 +242,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if ((name == "Mouse2" || name == "Mouse1" && layout.Fps.PairedMouse) && !IsFire(name))
                 SetAds(name, true);
         }
+        if (name is "Mouse1" or "Mouse2") TrackFire();
     }
 
     bool TryPress(Binding node)

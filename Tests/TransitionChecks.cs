@@ -10,6 +10,7 @@ static class TransitionChecks
     }
     public static void Run(Action<bool, string> check)
     {
+        CombatTransitions(check);
         CheckFullPad(check);
         var map = new Layout { Fps = new(RightScale: .4) { AdsMs = 100, SteeringMs = 40, LastDirection = true } };
         var time = new Manual();
@@ -92,6 +93,54 @@ static class TransitionChecks
         check(output.Count(c => c.Action == 1) is >= 3 and <= 4 && output.TakeLast(100).All(c => c.Y == y),
             "long sweep keeps vertical position on every horizontal restart");
         e.Release();
+    }
+    static void CombatTransitions(Action<bool,string> check)
+    {
+        foreach (bool right in new[]{true,false})
+        {
+            var map = new Layout();
+            map.PairMouse(right);
+            map.Fps = map.Fps.ForShooter() with { AdsMs = 50, FireMs = 40, RightScale = .5,
+                FireScale = .6, ScopedFireScale = .8, Vertical = new(.8,.8,.5) };
+            map = Layout.Read(map.Export());
+            var preset = MousePreset.From(map);
+            check(preset.FireMs == 40 && !(preset with {FireMs=101}).Valid(),"Fire timing survives JSON");
+            var time = new Manual();
+            var log = new List<Contact>();
+            var engine = new TouchEngine(map,log.Add) { Clock = time };
+            string shot = right ? "Mouse2" : "Mouse1", ads = right ? "Mouse1" : "Mouse2";
+            engine.Key("W",true); engine.Key("A",true); engine.Key(ads,true);
+            time.Time = 50;
+            void Gain(double x,double y)
+            {
+                engine.Up("Look"); engine.Look(.001,.001);
+                check(Math.Abs(log[^1].X-log[^2].X-.001*x)<1e-8 &&
+                    Math.Abs(log[^1].Y-log[^2].Y-.001*y)<1e-8,"Continuous scoped gain on both axes");
+            }
+            engine.Key(shot,true); Gain(.5,.8);
+            check(engine.ScopedCombat && engine.Count==4,"Button does not wait on gain");
+            time.Time=70; Gain(.45,.6);
+            engine.Key(shot,false); Gain(.45,.6);
+            check(!engine.HoldingFire(shot) && engine.Count==3,"Lift does not wait on gain");
+            time.Time=110; Gain(.5,.8);
+            engine.Key(shot,true);
+            time.Time=150; Gain(.4,.4);
+            var ids = new HashSet<long>();
+            foreach(var point in log) { if(point.Action==0)ids.Add(point.Id);else if(point.Action==1)ids.Remove(point.Id); }
+            ids.Remove(log[^1].Id);
+            log.Clear();
+            for(int i=0;i<1000;i++)
+            {
+                string a=i%2==0?"D":"A", b=i%2==0?"A":"D";
+                engine.Key(a,true); engine.Key(b,false);
+                engine.Look(i%7<4?.05:-.055,i%3==0?.003:-.0015,120,true);
+                if(!engine.ScopedCombat || engine.Count!=4) throw new Exception("Missing contact on diagonal reversal");
+            }
+            check(ids.Count==3 && !log.Any(p=>p.Action==1 && ids.Contains(p.Id)), "1000 reversals keep pad, fire and ADS IDs");
+            engine.Release();
+            check(engine.Count==0,"Clean up ramp and all contacts");
+            Gain(1,1);
+        }
     }
 
     static void CheckFullPad(Action<bool, string> check)

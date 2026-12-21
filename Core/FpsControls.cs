@@ -34,6 +34,8 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     public double FireScale { get; init; } = 1;
     public double ScopedFireScale { get; init; } = 1;
     public int AdsMs { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int FireMs { get; init; }
     public int SteeringMs { get; init; }
     public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];
     public int ResolveHz(int video) => LookHz != 0 && Rates.Contains(LookHz) ? LookHz :
@@ -53,7 +55,7 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     {
         bool Available(string k) => k == "" || Keys.Contains(k) && !l.Modifier(k) && !l.Has(k) &&
             l.SwitchKey != k && !(l.Has("WASD") && l.Pad.Contains(k));
-        return Vertical?.Valid() != false && FireScale is >= .1 and <= 3 && ScopedFireScale is >= .1 and <= 3 && AdsMs is >= 0 and <= 250 && SteeringMs is >= 0 and <= 80 &&
+        return Vertical?.Valid() != false && FireScale is >= .1 and <= 3 && ScopedFireScale is >= .1 and <= 3 && AdsMs is >= 0 and <= 250 && FireMs is >= 0 and <= 100 && SteeringMs is >= 0 and <= 80 &&
             Enum.IsDefined(Feel) && Rates.Contains(LookHz) && RightScale is >= .1 and <= 3 && Layer1 is >= .1 and <= 3 && Layer2 is >= .1 and <= 3 &&
             Smooth is >= 0 and <= .5 && WalkScale is >= .1 and <= 1 && AlternateDpi is >= 100 and <= 32000 &&
             Available(WalkKey) && Available(DpiKey) && (DpiKey == "" || DpiKey != WalkKey);

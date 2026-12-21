@@ -11,6 +11,20 @@ public sealed partial class TouchEngine
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     long adsAt;
     double adsFrom, adsTo;
+    long fireAt;
+    double fireFrom, fireTo;
+    double FireBlend => layout.Fps.FireMs == 0 || fireFrom == fireTo ? fireTo :
+        fireFrom + (fireTo-fireFrom)*Ease(Clock.GetElapsedTime(fireAt).TotalMilliseconds/layout.Fps.FireMs);
+
+    // Only interpolate sensitivity. Button down/up are already committed.
+    void TrackFire()
+    {
+        double target = HoldingFire("Mouse1") || HoldingFire("Mouse2") ? 1 : 0;
+        if (fireTo == target) return;
+        fireFrom = FireBlend;
+        fireTo = target;
+        if (layout.Fps.FireMs > 0) fireAt = Clock.GetTimestamp();
+    }
     bool steering;
     Contact stickStart;
     double stickX, stickY, travel;
@@ -29,10 +43,13 @@ public sealed partial class TouchEngine
         var fps = layout.Fps;
         double blend = AdsBlend;
         var v = fps.Vertical;
-        bool fire = (fps.FireScale != 1 || fps.ScopedFireScale != 1 || v != null) &&
-            (HoldingFire("Mouse2") || HoldingFire("Mouse1"));
-        double Axis(double ads, double hip, double scoped) => fire
-            ? hip + (ads * scoped - hip) * blend : 1 + (ads - 1) * blend;
+        double fire = FireBlend;
+        double Axis(double ads, double hip, double scoped)
+        {
+            double free = 1 + (ads - 1) * blend;
+            double shot = hip + (ads * scoped - hip) * blend;
+            return fire == 1 ? shot : free + (shot - free) * fire;
+        }
         double x = Axis(fps.RightScale, fps.FireScale, fps.ScopedFireScale);
         return (x, v == null ? x : Axis(v.Ads ?? fps.RightScale, v.Fire ?? fps.FireScale, v.Scoped ?? fps.ScopedFireScale));
     }
@@ -74,6 +91,7 @@ public sealed partial class TouchEngine
     {
         adsButtons = 0;
         adsFrom = adsTo = 0;
+        fireFrom = fireTo = 0;
         if (keepPad && steering) AdvanceSteering(80);
         steering = false;
     }

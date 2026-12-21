@@ -6,10 +6,12 @@ namespace BDuong;
 public sealed record MousePreset(Aim Aim, double X, double Y, double Right, double One, double Two,
     MouseFeel Feel, int Rate, bool Worker, bool Learn, double Smooth, bool LearnWorker = false, int AdsMs = 0, double FireScale = 1, double ScopedFireScale = 1, bool MatchAspect = false, VerticalGains? Vertical = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int FireMs { get; init; }
     public static MousePreset From(Layout map) => new(map.Aim, map.SensitivityX, map.SensitivityY,
-        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker, map.Fps.AdsMs, map.Fps.FireScale, map.Fps.ScopedFireScale, map.Fps.MatchAspect, map.Fps.Vertical);
+        map.Fps.RightScale, map.Fps.Layer1, map.Fps.Layer2, map.Fps.Feel, map.Fps.LookHz, map.Fps.Worker, map.Fps.LearnRate, map.Fps.Smooth, map.Fps.LearnWorker, map.Fps.AdsMs, map.Fps.FireScale, map.Fps.ScopedFireScale, map.Fps.MatchAspect, map.Fps.Vertical) { FireMs = map.Fps.FireMs };
 
-    public bool Valid() => Vertical?.Valid() != false && Aim?.Valid() == true && X is >= .1 and <= 5 && Y is >= .1 and <= 5 &&
+    public bool Valid() => FireMs is >= 0 and <= 100 && Vertical?.Valid() != false && Aim?.Valid() == true && X is >= .1 and <= 5 && Y is >= .1 and <= 5 &&
         Right is >= .1 and <= 3 && One is >= .1 and <= 3 && Two is >= .1 and <= 3 &&
         FireScale is >= .1 and <= 3 && ScopedFireScale is >= .1 and <= 3 && AdsMs is >= 0 and <= 250 && Enum.IsDefined(Feel) && FpsControls.Rates.Contains(Rate) && Smooth is >= 0 and <= .5;
 
@@ -26,7 +28,7 @@ public sealed record MousePreset(Aim Aim, double X, double Y, double Right, doub
         {
             MatchAspect = MatchAspect, Vertical = Vertical,
             RightScale = Right,
-            AdsMs = AdsMs, FireScale = FireScale, ScopedFireScale = ScopedFireScale,
+            AdsMs = AdsMs, FireMs = FireMs, FireScale = FireScale, ScopedFireScale = ScopedFireScale,
             Layer1 = One,
             Layer2 = Two,
             Feel = Feel,
