@@ -1,18 +1,20 @@
 # BDuongStacks
 
+**v0.60.0** · Bảo vệ FPS giảm tải hai bước. Khi chi phí GPU cao kéo dài, tắt phóng nét trước rồi tạm dừng bộ lọc nếu cần. Xem thời gian GPU p95 và gợi ý theo trần FPS. Chọn Thử độ nét để đo mức chênh FPS thực qua ba lượt. Tùy chọn bộ lọc mặc định tắt.
+
 **v0.59.0** · Chọn FPS Competitive, Tự nhiên, Rực rỡ, Ultra Sharp hoặc tự chỉnh. Mở game rồi chọn Lưu cho game để gắn bộ màu với ứng dụng trên điện thoại này. Khi đã chiếu với bộ lọc, chọn So hai bên để kéo đường chia trực tiếp. Rời trang GPU sẽ kết thúc so sánh.
 
 **v0.58.0** · GPU Super Sharp có mục riêng trên thanh menu. Chỉnh độ nét, tương phản, bão hòa, ánh sáng, vùng tối, sắc ấm và gamma. Kéo thanh chia ảnh mẫu để xem trước. Nếu đã bật GPU khi mở phiên, thay đổi áp dụng trực tiếp trên màn hình chiếu. Bộ lọc màu và làm nét dùng chung một lượt GPU.
 
 **v0.57.1** · Bật Super Sharp chỉ tạm dùng cửa sổ tích hợp và giải mã GPU. Tắt ở thanh công cụ để bỏ qua bộ lọc và nhả tài nguyên ở khung kế tiếp. Tắt trong thiết lập để phiên sau dùng lại cấu hình gốc. Thiết lập đã bị đổi từ phiên bản trước cần chỉnh lại một lần.
 
-## v0.57.0 · GPU Super Sharp
+## Bắt đầu với GPU Super Sharp
 
 Chọn **Theo dõi → Thử độ nét** để so ba lượt 15 giây qua USB hoặc Wi-Fi. Giữ nguyên cửa sổ và cảnh có chuyển động. Khi đo được chi phí GPU cao kéo dài, ứng dụng có thể tạm tắt làm nét trong phiên chơi. Dùng nút tia sáng để bật lại. [Cách chọn mức và đọc kết quả](docs/GPU.md).
 
 Khi đã chọn Super Sharp, dùng nút tia sáng trên thanh công cụ để so sánh hình gốc ngay trong phiên. Có thể đặt độ nét 1–100% trước khi chơi. Thử 20% trước, tăng khi cần. Phóng nét tới 2× khi đủ điều kiện.
 
-**GPU Super Sharp** nằm trong Hình và tiếng. Mặc định tắt. Bật để thử làm nét khi chiếu tích hợp, có giải mã GPU, dùng bộ phím BDuongStacks và tắt ghi MKV. Xem nhật ký phiên để biết video có hỗ trợ. Máy ít dư GPU nên giữ tắt.
+**GPU Super Sharp** có trang riêng sau Hình và tiếng. Mặc định tắt. Bật trước khi chiếu để thử làm nét, dùng bộ phím BDuongStacks và tắt ghi MKV. Xem nhật ký phiên để biết video có hỗ trợ. Máy ít dư GPU nên giữ tắt.
 
 ## v0.54.0 · Chơi FPS ngay khi kết nối
 

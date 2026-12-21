@@ -1,3 +1,7 @@
+# v0.60.0 · trước phát hành
+
+Đã bổ sung Bảo vệ FPS giảm tải hai bước. Khi chi phí GPU cao kéo dài, tắt phóng nét trước rồi tạm dừng bộ lọc nếu cần. Xem thời gian GPU p95 và gợi ý theo trần FPS. Chọn Thử độ nét để đo mức chênh FPS thực qua ba lượt. Tùy chọn bộ lọc mặc định tắt. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+
 # v0.59.0 · trước phát hành
 
 Đã bổ sung Chọn FPS Competitive, Tự nhiên, Rực rỡ, Ultra Sharp hoặc tự chỉnh. Mở game rồi chọn Lưu cho game để gắn bộ màu với ứng dụng trên điện thoại này. Khi đã chiếu với bộ lọc, chọn So hai bên để kéo đường chia trực tiếp. Rời trang GPU sẽ kết thúc so sánh. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.

@@ -1,11 +1,21 @@
 # GPU Super Sharp
 
+## Từ v0.60.0
+
+Mở mục **GPU Super Sharp** sau Hình và tiếng. Bắt đầu với FPS Competitive và bật Ưu tiên FPS. Chọn Tự nhiên để giữ màu gốc, Rực rỡ để tăng bão hòa hoặc Ultra Sharp để tăng độ nét. Muốn giảm tải khi phóng to, tắt Phóng nét. Kéo giảm cường độ chủ yếu thay đổi hình ảnh. Tắt công tắc chính để trở lại cấu hình phát gốc vào lần mở sau. Từ v0.57.1 lựa chọn gốc được bảo toàn. Máy từng bị thay đổi trước đó cần đặt lại hai tùy chọn tích hợp và giải mã bằng tay một lần.
+
+Mở phiên với bộ lọc để chỉnh trực tiếp. Bật So hai bên và kéo thanh chia, rời trang để trở về toàn khung. Ảnh mẫu chỉ mô phỏng hiệu ứng. Khi mở ở chế độ gốc cần mở phiên mới để có bộ lọc. Nút tia sáng bỏ qua bộ lọc ngay trong phiên, vẫn dùng cùng tiến trình và không đổi bộ đệm. Hình gốc ở chế độ chia đôi vẫn chạy shader nên không dùng để so tốc độ.
+
+Để gắn cấu hình, mở game trên điện thoại, chọn Lưu cho game. Mỗi điện thoại giữ tối đa 128 liên kết theo tên gói. Cường độ và màu được nạp khi trở lại game trong phiên có lọc. Lựa chọn chung áp dụng với game chưa gắn. Nạp sao chép bộ màu đã lưu vào trang chỉnh. Chọn Lưu cho game sau khi sửa để cập nhật bản gắn. Bỏ liên kết giữ nguyên bộ phím. Không có liên kết thì không cần truy vấn tên game riêng cho màu.
+
+**Bảo vệ hai bước.** Khi đo được xử lý quá tải kéo dài, dừng phóng nét trước nếu đang phóng, sau đó mới tắt bộ lọc nếu vẫn quá tải. Không tự bật lại liên tục. Nút tia sáng có thể dùng để tắt rồi thử lại. Tỷ lệ thời gian GPU trên mỗi khung được tính theo trần FPS, không phải mức tụt FPS. Tại 120 FPS, các ngưỡng gợi ý là 0,3 / 0,8 / 1,5 / 2 ms. Dùng Thử độ nét để xem thay đổi FPS tuyệt đối và phần trăm so với trung bình hai lượt gốc. Nếu thiếu dữ liệu hoặc mạng thay đổi nhiều, thử lại với cảnh ổn định.
+
 ## Chơi trên PC
 
-1. Mở **Hình và tiếng**, bật **GPU Super Sharp**, thử mức **Nhẹ 20%**. Khi bật, ứng dụng chọn cửa sổ tích hợp và giải mã GPU. Dùng bộ phím BDuongStacks và tắt ghi MKV. Những lựa chọn này có hiệu lực từ phiên tiếp theo.
+1. Mở **GPU Super Sharp**, bật lọc, thử độ nét 20%. Khi bật, ứng dụng tạm dùng cửa sổ tích hợp và giải mã GPU. Dùng bộ phím BDuongStacks và tắt ghi MKV.
 2. Bắt đầu chiếu. Đưa chuột lên biểu tượng tia sáng để xem trạng thái thực tế. Bấm để so hình gốc và hình xử lý trong cùng phiên. Chỉ thay đổi video, không phải nối lại điện thoại. Khi đang khóa chuột, nhả khóa trước khi thao tác trên thanh công cụ.
-3. Nếu chữ hoặc viền vật thể xuất hiện quầng sáng, giảm độ nét. Độ nét 1–100% thay đổi cường độ hiệu ứng. Muốn giảm tải, tắt bằng tia sáng. Muốn dùng trình phát gốc ở phiên sau, bỏ chọn GPU Super Sharp trong Hình và tiếng. Không cần cài thêm bộ lọc.
-4. Giữ **Tự tạm tắt làm nét** nếu ưu tiên FPS. Nếu bảo vệ kích hoạt, nút tia sáng cho phép thử lại. Phiên mới vẫn dùng lựa chọn đã lưu. Trên PC yếu nên bắt đầu với tính năng tắt.
+3. Nếu chữ hoặc viền vật thể xuất hiện quầng sáng, giảm độ nét. Độ nét 1–100% thay đổi cường độ hiệu ứng. Muốn dùng trình phát gốc ở phiên sau, bỏ chọn **Bật GPU Super Sharp** trên trang GPU.
+4. Giữ **Ưu tiên FPS · tự giảm tải GPU** khi chơi. Nếu bảo vệ kích hoạt, nút tia sáng cho phép thử lại. Phiên mới vẫn dùng lựa chọn đã lưu. Trên PC yếu nên bắt đầu với tính năng tắt.
 
 ## Khả năng tương thích
 
@@ -28,4 +38,4 @@ GPU được lấy mẫu tối đa một lần mỗi 8 lượt vẽ khi bật l�
 
 ## Kiểm thử trên máy phát triển
 
-Sau scripts/setup.ps1, chạy `pwsh -File scripts/test-sharp.ps1 -Benchmark`. Dùng cửa sổ ẩn và NV12 tổng hợp BT.709, mức nét 20%, đầu ra 1920×1080. Hai ca 1920×1080 và 1280×720, mỗi ca 60 lần làm nóng rồi 1.200 lượt tính ở nhịp mục tiêu 120 Hz. Ghi thời lượng thật, số mẫu, p50, p95 và p99. Không có codec, luồng Android hay mạng trong phép thử này. Kết quả chỉ áp dụng cho GPU và điều kiện đang thử. Kiểm tra riêng bằng scripts/check.ps1 và thử lại với Android trước khi công bố hiệu năng chơi game.
+Sau scripts/setup.ps1, chạy `pwsh -File scripts/test-sharp.ps1 -Benchmark`. Dùng cửa sổ ẩn và NV12 tổng hợp BT.709, mức nét 20%, đầu ra 1920×1080. Thử nguồn 1920×1080 và 1280×720 ở màu trung tính rồi FPS Competitive. Thử thêm nguồn 720p với FPS Competitive tắt phóng nét. Mỗi ca có 60 lần làm nóng rồi 1.200 lượt tính ở nhịp mục tiêu 120 Hz. Ghi thời lượng thật, số mẫu, p50, p95 và p99. Không có codec, luồng Android hay mạng trong phép thử này. Kết quả chỉ áp dụng cho GPU và điều kiện đang thử. Kiểm tra riêng bằng scripts/check.ps1 và thử lại với Android trước khi công bố hiệu năng chơi game.
