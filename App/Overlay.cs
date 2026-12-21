@@ -630,7 +630,7 @@ internal partial class Overlay : Window
         lock (surface.InputGate)
         {
             if (source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
-            AppendMotion(dx, dy, at);
+            AppendMotion(dx, dy, at, true);
         }
     }
     internal void RelativeMotion(int dx, int dy)
@@ -643,7 +643,7 @@ internal partial class Overlay : Window
         long now = Stopwatch.GetTimestamp();
         lock (surface.InputGate) AppendMotion(dx, dy, now);
     }
-    void AppendMotion(int dx, int dy, long now)
+    void AppendMotion(int dx, int dy, long now, bool independent = false)
     {
         lastInput = now;
         burst++;
@@ -658,7 +658,7 @@ internal partial class Overlay : Window
         else frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
         if (motionStart != 0) return;
         motionStart = now;
-        if (clock?.Schedule() != true)
+        if (clock?.Schedule(independent && surface.Map.Fps.Feel == MouseFeel.Competitive) != true)
         {
             var failed = clock;
             long priorLock = lockedSince;

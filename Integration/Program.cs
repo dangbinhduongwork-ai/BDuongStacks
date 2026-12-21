@@ -221,6 +221,16 @@ internal static class Program
     static async Task Run()
     {
         if (!File.Exists(Android.Tool("fixture-only"))) throw new Exception("Use scripts/integration.ps1");
+        var rawGate = new System.Threading.Lock();
+        int dispatched = 0;
+        using (var timer = new LookClock(120, Application.Current.Dispatcher, () => dispatched++, () => true, rawGate))
+        {
+            lock (rawGate)
+            {
+                if (!timer.Schedule(true) || dispatched != 1) throw new Exception("First competitive movement queued");
+            }
+        }
+        Console.WriteLine("PASS · first raw tick dispatches under the input gate without a timer hop");
         if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--wifi-only"]))
         {
             await ConnectionTests.Run();

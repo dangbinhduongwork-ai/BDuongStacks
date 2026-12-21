@@ -62,13 +62,22 @@ internal sealed class LookClock : IDisposable
                 Post(), null, Timeout.Infinite, false);
     }
 
-    public bool Schedule()
+    public bool Schedule(bool immediate = false)
     {
         if (scheduled) return true;
         if (registration == null || disposed) return false;
         long now = Stopwatch.GetTimestamp();
         var remaining = cadence.Delay(now);
         dueAt = now + remaining;
+        // A foreground raw receiver already owns the gate. Avoid an extra
+        // timer and ThreadPool hop for an idle, due, unfiltered camera.
+        if (immediate && directGate != null && remaining == 0)
+        {
+            cadence.OnTick(now);
+            OnDispatch?.Invoke(Stopwatch.GetElapsedTime(dueAt).TotalMilliseconds);
+            tick();
+            return true;
+        }
         if (remaining == 0 && directGate == null)
         {
             scheduled = true;
