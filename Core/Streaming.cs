@@ -13,6 +13,7 @@ public record Options
     public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
     public bool SuperSharp { get; init; }
+    public bool ProtectSharp { get; init; } = true;
     public int SharpStrength { get; init; } = 20;
     [System.Text.Json.Serialization.JsonIgnore]
     public int SharpLevel => Math.Clamp(SharpStrength, 1, 100);

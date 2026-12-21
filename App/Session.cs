@@ -518,6 +518,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();
+                if (mode.Sharp && o.ProtectSharp && visible && sharp != null &&
+                    sharp.Protect(watch.Elapsed.TotalSeconds, plan.Fps,
+                        latest is { Skipped: > 0 } && lastFrameAt is { } recent && watch.Elapsed.TotalSeconds - recent < 1.5))
+                {
+                    note($"GPU Super Sharp · đã tạm tắt vì chi phí GPU kéo dài (mẫu gần nhất {sharp.CostUs / 1000d:0.00} ms).");
+                    overlay?.SharpPaused();
+                }
                 bool wifiIdle = checkWifi && visible && overlay is { WifiIdle: true, EditorVisible: false } && pulse == null;
                 if (!silent && lastFrameAt is { } at && WifiPacing.Silent(watch.Elapsed.TotalSeconds - at,
                     overlay?.RecentInput == true, visible, pulse != null || overlay?.EditorVisible == true))

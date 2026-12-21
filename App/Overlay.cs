@@ -286,6 +286,12 @@ internal partial class Overlay : Window
         metrics = $"{value.Stats?.Rendered.ToString() ?? "–"} FPS   •   {value.Size}   •   {value.Plan.Mbps} Mbps";
         detail = detailed && !hidden ? CombatHud.Summary(value) : "";
     }
+    internal void SharpPaused()
+    {
+        if (Sharp == null || ending) return;
+        rail.SetSharp(Sharp);
+        Notify(Sharp.Label);
+    }
     void Notify(string value) { message = value; until = DateTime.UtcNow.AddSeconds(4); }
     string TypingShortcut => surface.Map.SwitchKey switch
     {
