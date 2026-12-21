@@ -1,22 +1,44 @@
-# v0.68.0 · trước phát hành
+# Đã phát hành v0.64.1 đến v0.68.0
 
-Mở GPU Super Sharp → Tối ưu trải nghiệm để đo ba lượt và kiểm tra bộ phím bốn điểm tại chỗ. Wi-Fi Auto có thể thử thêm một lượt 15 giây ở bitrate thấp hơn nếu cả ba lượt có dấu hiệu nghẽn. Xem trước, áp dụng hoặc hoàn tác trong hồ sơ. Không tự đổi DPI, trần FPS hay vai trò nút. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+GitHub Latest khi xác minh là [v0.68.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.68.0). Cả năm bản Community Windows x64 đã công khai. Đã đối chiếu tag với commit, kích thước, SHA-256 của 35 tệp mỗi bản và chữ ký danh sách hash. Cột bản vá tính từ bản liền trước.
 
-# v0.67.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.64.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.64.1) | d580dd3 | 2981 | 661316 | 557 |
+| [v0.65.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.65.0) | a0d9369 | 2985 | 2127689 | 558 |
+| [v0.66.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.66.0) | d607a89 | 3001 | 673849 | 559 |
+| [v0.67.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.67.0) | a17f6b0 | 3885 | 669452 | 560 |
+| [v0.68.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.68.0) | 53ee65b | 3895 | 681419 | 561 |
 
-FPS Competitive có lựa chọn Precision, thử chỉnh tâm chậm và vẩy nhanh. Hiệu chỉnh chuột nhận góc 90°, 180° và 360°. Gợi ý FPS đặt bắn ×0,90, ngắm ×0,75 và bắn khi ngắm ×0,70 trên X, giữ hệ số Y đã nhập riêng. Không tự sửa bộ phím cũ. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+- v0.64.1 xóa mẫu GPU cũ khi đổi kích thước hoặc trần FPS, tách thời gian xử lý đầu vào, đợi ghi và ghi socket khi lia bốn ngón. Mô phỏng một giờ ở 120 Hz và 10.800 lượt nhả khi mất focus.
+- v0.65.0 giảm nhiễu vùng tối và quầng sáng, thêm bảo vệ phóng nét khi GPU quá tải ngắt quãng. So hai GPU theo ba lượt A/B/A, không tự chọn thay người dùng. Đã kiểm tra thiết bị Direct3D thực khớp LUID trên RTX 3060. Xếp hạng hai GPU mới kiểm tra với dữ liệu giả lập.
+- v0.66.0 giảm bớt bước lia thẳng khi đường ghi Wi-Fi liên tục bị dồn, giữ nguyên ranh giới bấm nhả. Thử giảm sớm bitrate khi có đủ ba tín hiệu độc lập. Đã kiểm tra tách USB, hủy phép đo và bảo vệ giao tranh.
+- v0.67.0 thử Raw, Precision, Adaptive và Thi đấu, cả hai trục và đảo hướng, thêm quãng rê góc 90°, 180°, 360° và gợi ý hệ số theo trạng thái. Xem [FPS](FPS.md).
+- v0.68.0 ghép kiểm tra bộ phím cục bộ với đối chứng GPU và gợi ý Wi-Fi có điều kiện. Kiểm tra lưu, loại mẫu không tương đương, hết hạn, đổi game, áp dụng và hoàn tác. Xem [GPU](GPU.md).
 
-# v0.66.0 · trước phát hành
+## Kiểm tra và phục hồi
 
-Khi Wi-Fi bị dồn, giảm sớm các bước lia thẳng cũ lúc vừa chạy, bắn, ngắm và lia. Giữ các điểm đảo hướng và nhấn nhả. Khi Auto có đủ bằng chứng mạng nghẽn, ưu tiên giảm bitrate lúc nghỉ trước khi giảm độ phân giải và FPS. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+Mỗi bản chạy scripts/package.ps1 gồm setup.ps1, check.ps1, build Release --warnaserror, D3D11, smoke, hai ca tích hợp, thử cài riêng, DLL đang bị khóa và 30 bản vá. Chạy scripts/smoke.ps1 trên ZIP, audit-package.ps1, sign.ps1, Tests --cfg trên bản sao gialap.cfg không thực thi script. Xác nhận giữ WASD + chuột phải khi lia và Mouse5 nhấn nhả ba điểm. Chạy scripts/release.ps1 kiểm tra và -Publish. Tests --verify-latest tải lại Setup và ZIP, --replay-update offline và online kiểm tra phục hồi rồi nâng cấp và khởi động. Thử thêm đường trực tuyến v0.42.1 và v0.64.0 lên v0.68.0. Đã chạy git diff --check.
 
-# v0.65.0 · trước phát hành
+Trước khi phát hành v0.65.0, cửa sổ thử tổng hợp có lần kết thúc sau 3 giây hoặc không còn khả dụng. Đã thêm nhật ký mã thoát và đặt cửa sổ thử xa tâm màn hình. Chưa xác định nguyên nhân dứt điểm. Với v0.67.0 có lần dư một MOVE trong ca mất focus. Đã cách ly chuyển động vật lý ở ca này và giữ kiểm tra thứ tự từng gói, bốn mã chạm nhả đúng. Các bản phát hành đều qua quy trình đầy đủ sau khi chạy lại.
 
-Trên máy nhiều GPU, chọn một card rồi bấm So hai GPU để so ba lượt với card khác. Chế độ Adaptive giảm phóng nét khi tải shader cao kéo dài. Giảm khuếch đại nhiễu vùng tối và viền sáng trong cùng lượt dựng. Chưa kiểm chứng trên laptop hai GPU thật. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+## GPU thử nghiệm
 
-# v0.64.1 · trước phát hành
+Máy phát triển dùng NVIDIA GeForce RTX 3060, màn hình 1920×1080 165 Hz. Đầu vào NV12 BT.709 tổng hợp, độ nét 20%. Thời gian chỉ tính shader, không bao gồm mã hóa, truyền mạng, giải mã, hiển thị hoặc phản hồi người chơi.
 
-Xem ba số đo khi vừa đi, bắn, ngắm và lia trong chi tiết phiên. Tách thời gian xử lý đầu vào, đợi ghi và ghi socket PC. Xóa số đo GPU cũ khi đổi kích thước, trần FPS hoặc bật tắt bộ lọc. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+Bài thử 30 phút chạy riêng trên cùng mã Verify.cpp đưa vào v0.66.0, có thể lặp lại bằng scripts/test-sharp.ps1 -Soak. Nguồn 1280×720 phóng lên 1920×1080, FPS Competitive, 216.000 lượt trong 1.800 giây, 26.821 mẫu GPU, p50/p95/p99 là 232/243/865 µs. Nhả khung và bật lại mỗi 10 giây. Tại phút 1, 15, 30 bộ nhớ riêng của tiến trình lần lượt 79.612, 89.076, 89.328 KiB, DXGI local 34.380, 34.444, 34.444 KiB. Có tác vụ đóng gói và thử khác trên máy trong thời gian này. Không kết luận toàn bộ ứng dụng không rò rỉ bộ nhớ từ phép thử này.
+
+Chạy scripts/test-sharp.ps1 -Benchmark tại v0.68.0, mỗi ca 1.200 lượt ở nhịp mục tiêu 120 Hz, đích 1920×1080.
+
+| Chế độ và nguồn | p50 (µs) | p95 (µs) | p99 (µs) |
+| --- | ---: | ---: | ---: |
+| Trung tính · 1080p | 112 | 113 | 137 |
+| Trung tính · 720p phóng lên 1080p | 227 | 228 | 228 |
+| FPS Competitive · 1080p | 119 | 137 | 138 |
+| FPS Competitive · 720p phóng lên 1080p | 233 | 234 | 243 |
+| FPS Competitive · 720p tắt phóng nét | 59 | 60 | 68 |
+
+Chưa có Android trực tuyến khi kiểm tra. Không xác nhận 120 FPS trên điện thoại, độ trễ từ tay đến hình, lợi ích qua Wi-Fi hoặc ngang bằng BlueStacks. Tiếp theo cần đo trên laptop hai GPU và Android thật, cùng game, cùng cảnh trên USB và Wi-Fi, ghi model, thời lượng, kích thước, codec, nhiệt độ, p10, khung bỏ, khứ hồi, số liệu bốn điểm và đo phản hồi màn hình riêng.
 
 # Đã phát hành v0.60.1, v0.61.0, v0.62.0, v0.63.0 và v0.64.0
 
