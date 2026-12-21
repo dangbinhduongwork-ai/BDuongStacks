@@ -49,6 +49,17 @@ public sealed class Profiles(string folder)
             }
             catch (JsonException) { issues.Add("Không đọc được mốc hoàn tác FPS."); }
         }
+        if (root.TryGetProperty("GameLooks", out var looks) && looks.ValueKind == JsonValueKind.Object)
+            foreach (var link in looks.EnumerateObject())
+            {
+                if (!ForegroundApp.Valid(link.Name) || data.GameLooks.Count >= 128) continue;
+                try
+                {
+                    var look = link.Value.Deserialize<SharpLook>();
+                    if (look.Strength > 0) data.GameLooks[link.Name] = look.Limited();
+                }
+                catch (JsonException) { issues.Add("Đã bỏ qua cấu hình màu bị lỗi."); }
+            }
         if (root.TryGetProperty("AppMaps", out var links) && links.ValueKind == JsonValueKind.Object)
             foreach (var link in links.EnumerateObject())
                 if (ForegroundApp.Valid(link.Name) && link.Value.ValueKind == JsonValueKind.String &&
@@ -138,6 +149,9 @@ public sealed class Preferences
     public ShooterBackup? BeforeShooter { get; set; }
     public Options Options { get; set; } = new();
     public Dictionary<string, string> AppMaps { get; set; } = new();
+    public Dictionary<string, SharpLook> GameLooks { get; set; } = new();
+    public Options LookFor(string? package) =>
+        package != null && GameLooks.TryGetValue(package, out var look) ? look.Apply(Options) : Options;
     public void UpdateLinks(string name, string? replacement)
     {
         if (BeforeShooter?.Selected == name)

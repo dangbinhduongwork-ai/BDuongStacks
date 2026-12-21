@@ -527,6 +527,8 @@ try
     Check(ForegroundApp.Parse("mCurrentFocus=null\nmFocusedApp=ActivityRecord{a u0 com.example.game/.Other}") == null, "no focus");
     Check(ForegroundApp.Parse("mCurrentFocus=Window{d u0 spoof.example;cmd/.Main}") == null, "invalid package");
     profile.AppMaps["demo.example"] = profile.Selected;
+    profile.GameLooks["demo.example"] = SharpLook.Presets[0].Look;
+    profile.GameLooks["bad data"] = SharpLook.Presets[1].Look;
     profile.AppMaps["bad data"] = profile.Selected;
     profile.AppMaps["unknown.example"] = "Missing";
     profile.Active.SensitivityY = 1.5;
@@ -534,6 +536,8 @@ try
     Check(store.Load("a").Active.SensitivityY == 1.5 && store.Load("b").Options.Learned == 0, "isolated device settings");
     var restored = store.Load("a");
     Check(restored.AppMaps.Count == 1 && restored.AppMaps["demo.example"] == restored.Selected && store.Load("b").AppMaps.Count == 0, "isolated app profiles");
+    Check(restored.GameLooks.Count == 1 && SharpLook.From(restored.LookFor("demo.example")) == SharpLook.Presets[0].Look &&
+        restored.LookFor("other.example") == restored.Options && store.Load("b").GameLooks.Count == 0, "Colour profiles by app and phone");
     restored.UpdateLinks(restored.Selected, "Renamed");
     Check(restored.AppMaps["demo.example"] == "Renamed", "preserve app link on rename");
     restored.UpdateLinks("Renamed", null);

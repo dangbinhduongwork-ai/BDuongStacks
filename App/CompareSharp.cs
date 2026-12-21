@@ -11,6 +11,7 @@ public partial class MainWindow
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);
+        if (initial != null && prefs.GameLooks.TryGetValue(initial, out var look)) settings = look.Apply(settings);
         var rows = new List<VideoReading>();
         int viewport = 0;
         string header = $"{(d.Wireless ? "Wi-Fi" : "USB")} · trần {plan.Fps} FPS · {plan.Mbps} Mbps · 3 × 15 giây";

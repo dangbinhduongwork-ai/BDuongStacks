@@ -107,6 +107,7 @@ internal static class Program
         if (start.Key != null || start.Plan.Fps > baseline.Fps || Before() != 2) throw new Exception("Two Wi-Fi probes and anonymous fallback");
         var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16, SuperSharp = true } };
         saved.AppMaps["demo.example"] = saved.Selected;
+        saved.GameLooks["demo.example"] = SharpLook.Presets[2].Look;
         var quick = new QuickPlay(saved, 2);
         var prefs = quick.Session;
         bool enabled = false;
@@ -145,6 +146,12 @@ internal static class Program
                     !player.Attached || !saved.Options.SuperSharp) throw new Exception("Live sharp toggle");
             }
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
+            if (session.SharpPackage != "demo.example" || !sharp.Label.Contains("40%") || saved.Options.SharpLevel != 20)
+                throw new Exception("Per-game GPU override leaked or missing");
+            sharp.Split(40);
+            await Task.Delay(120);
+            sharp.Split(0);
+            Console.WriteLine("PASS · per-game colour active on quick play, common strength preserved");
             if (!session.AdjustGrade(prefs.Options with { ColorGrade = new(10,15,0,5,2,0), SharpStrength = 35 }, false)
                 || !sharp.Label.Contains("35%") || !player.Attached) throw new Exception("Live grade failed");
             if (last?.Mode != new PlayerMode(true, 0) { Sharp = true } || prefs.Selected == saved.Selected ||

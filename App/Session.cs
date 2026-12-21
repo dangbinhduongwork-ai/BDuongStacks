@@ -19,6 +19,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     readonly Dispatcher ui = Application.Current.Dispatcher;
     internal Device CurrentDevice => device;
     internal SharpControl? CurrentSharp => overlay?.Sharp;
+    internal string? SharpPackage { get; private set; }
     internal bool AdjustGrade(Options settings, bool switchPower)
     {
         if (stopping || overlay?.Sharp is not { } sharp) return false;
@@ -244,7 +245,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         long? readyMs = null;
         var args = mode.Launch(plan, device.Serial, o, path);
         using var sharp = mode.Sharp ? SharpControl.Create(o.SharpLevel) : null;
-        sharp?.Adjust(prefs.Options, true);
+        SharpPackage = sharp != null && prefs.GameLooks.Count != 0
+            ? choice?.Package ?? await GameTuning.Focus(device, token) : null;
+        sharp?.Adjust(prefs.LookFor(SharpPackage), true);
         if (mode.Sharp && sharp == null)
         {
             mode = mode with { Sharp = false };
@@ -506,6 +509,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (focus is { IsCompleted: true })
                 {
                     var active = focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null;
+                    if (sharp != null && prefs.GameLooks.Count > 0 && active != null && active != SharpPackage)
+                    {
+                        SharpPackage = active;
+                        sharp.Adjust(prefs.LookFor(active));
+                    }
                     if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
                     if (journal != null && visible)
                     {
@@ -524,7 +532,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
                 }
-                if ((overlay?.TrackPackage == true || journal != null && visible) && focus == null && watch.Elapsed >= readFocus)
+                if ((overlay?.TrackPackage == true || journal != null && visible ||
+                    mode.Sharp && prefs.GameLooks.Count > 0 && overlay is { HasInputFocus: true }) &&
+                    focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();

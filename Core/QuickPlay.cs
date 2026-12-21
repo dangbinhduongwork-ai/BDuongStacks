@@ -24,6 +24,7 @@ public sealed class QuickPlay
         Session = new()
         {
             Selected = source.Selected, Maps = new(source.Maps), AppMaps = new(source.AppMaps),
+            GameLooks = source.GameLooks,
             Options = source.Options, Pinned = true
         };
         name = ShooterProfile.Apply(Session, map, aspect: aspect);
