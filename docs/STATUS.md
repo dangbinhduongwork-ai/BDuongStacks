@@ -1,3 +1,7 @@
+# v0.67.0 · trước phát hành
+
+FPS Competitive có lựa chọn Precision, thử chỉnh tâm chậm và vẩy nhanh. Hiệu chỉnh chuột nhận góc 90°, 180° và 360°. Gợi ý FPS đặt bắn ×0,90, ngắm ×0,75 và bắn khi ngắm ×0,70 trên X, giữ hệ số Y đã nhập riêng. Không tự sửa bộ phím cũ. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+
 # v0.66.0 · trước phát hành
 
 Khi Wi-Fi bị dồn, giảm sớm các bước lia thẳng cũ lúc vừa chạy, bắn, ngắm và lia. Giữ các điểm đảo hướng và nhấn nhả. Khi Auto có đủ bằng chứng mạng nghẽn, ưu tiên giảm bitrate lúc nghỉ trước khi giảm độ phân giải và FPS. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.

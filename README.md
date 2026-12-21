@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.67.0** · FPS Competitive có lựa chọn Precision, thử chỉnh tâm chậm và vẩy nhanh. Hiệu chỉnh chuột nhận góc 90°, 180° và 360°. Gợi ý FPS đặt bắn ×0,90, ngắm ×0,75 và bắn khi ngắm ×0,70 trên X, giữ hệ số Y đã nhập riêng. Không tự sửa bộ phím cũ.
+
 **v0.66.0** · Khi Wi-Fi bị dồn, giảm sớm các bước lia thẳng cũ lúc vừa chạy, bắn, ngắm và lia. Giữ các điểm đảo hướng và nhấn nhả. Khi Auto có đủ bằng chứng mạng nghẽn, ưu tiên giảm bitrate lúc nghỉ trước khi giảm độ phân giải và FPS.
 
 **v0.65.0** · Trên máy nhiều GPU, chọn một card rồi bấm So hai GPU để so ba lượt với card khác. Chế độ Adaptive giảm phóng nét khi tải shader cao kéo dài. Giảm khuếch đại nhiễu vùng tối và viền sáng trong cùng lượt dựng. Chưa kiểm chứng trên laptop hai GPU thật.
