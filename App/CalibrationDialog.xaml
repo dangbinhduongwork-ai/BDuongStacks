@@ -20,7 +20,12 @@
      <Grid.ColumnDefinitions><ColumnDefinition Width="1.04*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Card}" Padding="18,15">
       <StackPanel>
-       <CheckBox Name="HalfTurn" Content="Đo 180° · bỏ chọn để đo 360°" Margin="0,0,0,6" ToolTip="Nhập mục tiêu theo cm cho 360°. Số đo 180° được nhân đôi khi tính."/>
+       <ComboBox Name="TurnAngle" SelectedIndex="0" Margin="0,0,0,6" AutomationProperties.Name="Góc đã đo"
+                 ToolTip="Luôn nhập mục tiêu theo cm cho 360°. Dùng cùng tốc độ rê, DPI và mức ngắm.">
+         <ComboBoxItem Content="Đo trọn vòng · 360°"/>
+         <ComboBoxItem Content="Đo nửa vòng · 180°"/>
+         <ComboBoxItem Content="Đo một phần tư vòng · 90°"/>
+       </ComboBox>
        <TextBlock Name="Guide" Style="{StaticResource Meta}" MinHeight="43"/>
        <UniformGrid Columns="2" Margin="0,6,0,9">
         <StackPanel Margin="0,0,6,0"><TextBlock Text="Đã đo (cm)" Style="{StaticResource Label}"/><TextBox Name="Measured" MaxLength="8"/></StackPanel>

@@ -37,7 +37,7 @@ public partial class CalibrationDialog : Window
         UseTurn.IsEnabled = Estimate.IsEnabled = turn?.Usable == true;
         Guide.Text = turn?.Usable == true ?
             $"Lượt F1 vừa rồi có {turn.Counts:N0} đơn vị ngang. Chỉ dùng nếu đã quay đúng góc đã chọn trong game." :
-            "Đo bằng thước hoặc bấm F1 khi chiếu, rê ngang 180° hoặc 360° rồi bấm F1 lần nữa. Giữ nguyên DPI.";
+            "Đo bằng thước hoặc bấm F1 khi chiếu, rê ngang 90°, 180° hoặc 360° rồi bấm F1 lần nữa. Giữ nguyên DPI.";
         ShowHealth(turn?.Health);
         foreach (var field in new[] { Dpi, AxisX, AxisY, RightScale, AdsTime, Layer1, Layer2, Measured, Desired })
             field.TextChanged += (_, _) => { if (!updating) UpdatePreview(); };
@@ -136,7 +136,8 @@ public partial class CalibrationDialog : Window
         if (Read() is not { } draft) return;
         if (draft.MatchAspect != original.MatchAspect)
         { Tip.Text = "Áp dụng thay đổi bù X rồi đo lại với cùng tỷ lệ ảnh."; return; }
-        var result = Calibration.Rescale(original, draft, Number(Measured) * (HalfTurn.IsChecked == true ? 2 : 1), Number(Desired), Both.IsChecked == true);
+        double fullTurn = Number(Measured) * (TurnAngle.SelectedIndex switch { 0 => 1, 1 => 2, 2 => 4, _ => double.NaN });
+        var result = Calibration.Rescale(original, draft, fullTurn, Number(Desired), Both.IsChecked == true);
         if (result == null)
         {
             Tip.Text = "Nhập hai khoảng từ 1 tới 250 cm. Kết quả độ nhạy phải từ 0,1 tới 5.";

@@ -169,7 +169,7 @@ internal static class GlassSmoke
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (!competitive.Status.Text.Contains("100 ms")) throw new InvalidOperationException("Missing transition bounds");
         competitive.FireTime.Text = "25";
-        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Adaptive), (0, MouseFeel.Competitive) })
+        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Adaptive), (3, MouseFeel.Precision), (0, MouseFeel.Competitive) })
         {
             competitive.FeelChoice.SelectedIndex = index;
             competitive.Compact.IsChecked = index != 1;
@@ -220,6 +220,14 @@ internal static class GlassSmoke
             calibration.LineB.Points.Count != 65 || config.SensitivityX != 1 || calibration.Viewport.ScrollableWidth > 1)
             throw new InvalidOperationException("Calibration preview");
         Capture(calibration, Path.Combine(target, "calibration.png"));
+        foreach (int angle in new[] { 1,2 })
+        {
+            calibration.TurnAngle.SelectedIndex = angle;
+            calibration.Measured.Text = angle==1 ? "12.7" : "6.35";
+            calibration.Calculate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (calibration.AxisX.Text!="1.25" || calibration.AxisY.Text!="1.25")
+                throw new InvalidOperationException("Quarter/half turn normalization");
+        }
         calibration.CombatPanel.IsExpanded = true;
         calibration.CombatMode.SelectedIndex = 2;
         calibration.CombatAxis.SelectedIndex = 1;

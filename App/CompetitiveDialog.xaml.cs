@@ -9,7 +9,7 @@ namespace BDuongStacks;
 public partial class CompetitiveDialog : Window
 {
     static readonly int[] Caps = [0, 120, 90, 60];
-    static readonly MouseFeel[] Feels = [MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Adaptive];
+    static readonly MouseFeel[] Feels = [MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Adaptive, MouseFeel.Precision];
     readonly double aspect;
     internal Layout Draft { get; }
     internal int VideoCap => Caps[Cap.SelectedIndex];
@@ -27,7 +27,7 @@ public partial class CompetitiveDialog : Window
         Movement.Text = string.Join("  ", Draft.Pad);
         Rate.ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray();
         Rate.SelectedIndex = Array.IndexOf(FpsControls.Rates, source.Fps.LookHz);
-        FeelChoice.ItemsSource = new[] { "Thi đấu · Auto 120 Hz", "Trực tiếp · theo video", "Thích ứng · tinh chỉnh chậm" };
+        FeelChoice.ItemsSource = new[] { "Thi đấu · Auto 120 Hz", "Raw · tuyến tính", "Adaptive · thích ứng", "Precision · chỉnh tâm chậm" };
         FeelChoice.SelectedIndex = Math.Max(0, Array.IndexOf(Feels, source.Fps.Feel));
         Compact.IsChecked = !source.Fps.PairedMouse || source.Fps.CompactLook;
         Cap.ItemsSource = new[] { "Auto · tới 120", "120 FPS", "90 FPS", "60 FPS" };
@@ -77,13 +77,12 @@ public partial class CompetitiveDialog : Window
 
     void SuggestCombat(object sender, RoutedEventArgs e)
     {
-        Ads.Text = "0.75"; Fire.Text = "1"; Scoped.Text = "0.9333333333";
-        AdsY.Text = FireY.Text = ScopedY.Text = "";
+        Ads.Text = "0.75"; Fire.Text = "0.9"; Scoped.Text = "0.9333333333";
         AimTime.Text = "55"; FireTime.Text = "25";
         FeelChoice.SelectedIndex = 0;
         Rate.SelectedIndex = 0;
         Single.IsChecked = Compact.IsChecked = true;
-        Status.Text = "ADS ×0,75 · bắn khi ngắm ×0,70 · chỉ chuyển độ nhạy, bấm và nhả ngay.";
+        Status.Text = "Ngắm ×0,75 · bắn ×0,90 · cả hai ×0,70. Giữ hệ số Y đã nhập riêng. Bấm và nhả ngay.";
     }
     bool Read()
     {

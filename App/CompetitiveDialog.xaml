@@ -70,7 +70,7 @@
    <StackPanel Grid.Row="2">
     <TextBlock Name="Status" Foreground="#9BFFE4" Margin="0,8,0,10" TextWrapping="Wrap"/>
     <local:WaterGroup><UniformGrid Columns="5">
-     <Button Margin="0,0,5,0" Content="Hiệu chuẩn" Click="Calibrate"/>
+     <Button Margin="0,0,5,0" Content="Hiệu chỉnh chuột" Click="Calibrate" Padding="5,6"/>
      <Button Margin="4,0" Content="Thử giữ phím" Click="Simulate" Name="TryAim"/>
      <Button Margin="4,0" Content="Thử đường lia" Click="OpenLab"/>
      <Button Margin="4,0" Content="Hủy" IsCancel="True"/>
