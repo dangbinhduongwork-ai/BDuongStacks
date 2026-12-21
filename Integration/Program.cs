@@ -615,6 +615,9 @@ internal static class Program
             Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
             int startBlur = ReadPackets().Length;
             Route(Key.F1, true);
+            // This case asserts the exact synthetic packet sequence. Keep the lock,
+            // clock and focus-loss path, but exclude desk motion from this interval.
+            if (!overlay.UnregisterMouse()) throw new Exception("Isolate synthetic blur input");
             Route(Key.W, true); Route(Key.D, true); Route(Key.W, false);
             overlay.RelativeMotion(-3, 2);
             Route(Key.E, true);
