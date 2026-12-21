@@ -82,7 +82,13 @@ internal partial class Overlay
             WithFocus(() => { surface.Labels = !surface.Labels; surface.Redraw(); }),
             WithFocus(NextProfile), WithFocus(Full), WithFocus(ToggleDetails),
             WithFocus(() => { metricsHidden = !metricsHidden; rail.SetMetricsHidden(metricsHidden); until = DateTime.MinValue; }),
-            WithFocus(() => { railCollapsed = !railCollapsed; rail.SetCollapsed(railCollapsed); }), WithFocus(ToggleDrill));
+            WithFocus(() => { railCollapsed = !railCollapsed; rail.SetCollapsed(railCollapsed); }), WithFocus(ToggleDrill),
+            Sharp == null ? null : WithFocus(() =>
+            {
+                Sharp.Toggle();
+                rail.SetSharp(Sharp);
+                Notify(Sharp.Label);
+            }));
     }
 
     internal void NextProfile()

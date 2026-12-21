@@ -10,13 +10,14 @@ namespace BDuongStacks;
 // Only the button stack consumes input. No compositor blur or frame sampling on the video HWND.
 internal sealed class PlaybackToolbar : Viewbox
 {
-    readonly Button[] buttons = new Button[8];
+    readonly Button[] buttons;
     readonly StackPanel stack = new() { Orientation = Orientation.Horizontal };
     internal IReadOnlyList<Button> Actions => buttons;
     internal WaterGroup Group { get; } = new();
 
-    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details, Action metrics, Action collapse, Action? train = null)
+    internal PlaybackToolbar(Action edit, Action typing, Action labels, Action next, Action full, Action details, Action metrics, Action collapse, Action? train = null, Action? sharp = null)
     {
+        buttons = new Button[sharp == null ? 8 : 9];
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Top;
         Stretch = Stretch.Uniform;
@@ -49,6 +50,11 @@ internal sealed class PlaybackToolbar : Viewbox
             AutomationProperties.SetName(buttons[5], hint);
             buttons[5].PreviewMouseRightButtonDown += (_, e) => { e.Handled = true; train(); };
         }
+        if (sharp != null)
+        {
+            Add(8, "M8 2Q8 9 1 10Q8 11 8 18Q9 11 16 10Q9 9 8 2Z M16 1V7M13 4H19", "GPU Super Sharp · so sánh hình gốc", sharp);
+            Mark(8, true);
+        }
         stack.Children.Add(new Border { Height = 18, Width = 1, Margin = new Thickness(5, 0, 5, 0), Background = Glass.Brush("Rim") });
         Add(4, "M8 2H2V8 M12 2H18V8 M2 12V18H8 M12 18H18V12", "Toàn màn hình  ·  F11", full);
         Add(6, "M2 16V9 M7 16V5 M12 16V2 M17 16V7 M1 1L19 19", "Ẩn / hiện thông số đo", metrics);
@@ -68,6 +74,14 @@ internal sealed class PlaybackToolbar : Viewbox
         AutomationProperties.SetName(buttons[7], hint);
     }
 
+    internal void SetSharp(SharpControl control)
+    {
+        string hint = control.Label;
+        if (buttons.Length < 9 || Equals(buttons[8].ToolTip, hint)) return;
+        buttons[8].ToolTip = hint;
+        AutomationProperties.SetName(buttons[8], hint);
+        Mark(8, control.Enabled);
+    }
     internal void SetMetricsHidden(bool value)
     {
         string hint = value ? "Hiện thông số đo" : "Ẩn thông số đo";

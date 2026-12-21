@@ -16,7 +16,7 @@ internal static class Android
         typeof(Android).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(a => a.Key == "EngineDirectory").Value!);
     internal static string Tool(string name) => Path.Combine(Folder, name);
-    internal static Process Start(string name, IEnumerable<string> args, bool input = false)
+    internal static Process Start(string name, IEnumerable<string> args, bool input = false, string? sharpMap = null)
     {
         var psi = new ProcessStartInfo(Tool(name + ".exe"))
         {
@@ -30,6 +30,8 @@ internal static class Android
             StandardErrorEncoding = Encoding.UTF8
         };
         psi.Environment["ADB"] = Tool("adb.exe");
+        if (name == "BDSharp" && sharpMap != null) psi.Environment["BD_SHARP_MAP"] = sharpMap;
+        else psi.Environment.Remove("BD_SHARP_MAP");
         psi.Environment["SCRCPY_SERVER_PATH"] = Tool("scrcpy-server");
         foreach (var arg in args) psi.ArgumentList.Add(arg);
         return Process.Start(psi) ?? throw new IOException("Không chạy được " + name);

@@ -137,8 +137,10 @@ internal partial class Overlay : Window
     string message = "", metrics = "";
     public event Action? RequestStop;
 
-    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps, PlayerWindow? player = null)
+    internal SharpControl? Sharp { get; }
+    public Overlay(nint target, Phone device, Preferences prefs, TouchLink channel, bool fill, Action save, int fps, PlayerWindow? player = null, SharpControl? sharp = null)
     {
+        Sharp = sharp;
         videoRate = fps;
         frames = new(prefs.Active.Fps.ResolveHz(fps));
         surface.MotionRate = Math.Clamp(fps, 60, 120);
@@ -280,6 +282,7 @@ internal partial class Overlay : Window
     internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
     public void Stats(Live value)
     {
+        if (Sharp != null && !ending) rail.SetSharp(Sharp);
         metrics = $"{value.Stats?.Rendered.ToString() ?? "–"} FPS   •   {value.Size}   •   {value.Plan.Mbps} Mbps";
         detail = detailed && !hidden ? CombatHud.Summary(value) : "";
     }

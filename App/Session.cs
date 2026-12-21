@@ -234,11 +234,17 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var watch = Stopwatch.StartNew();
         long? readyMs = null;
         var args = mode.Launch(plan, device.Serial, o, path);
+        using var sharp = mode.Sharp ? SharpControl.Create(o.SharpLevel) : null;
+        if (mode.Sharp && sharp == null)
+        {
+            mode = mode with { Sharp = false };
+            note("GPU Super Sharp · không tạo được kênh điều khiển. Dùng hình gốc.");
+        }
         Process StartVideo()
         {
             if (mode.Sharp)
             {
-                try { return Android.Start("BDSharp", args); }
+                try { return Android.Start("BDSharp", args, sharpMap: sharp!.Name); }
                 catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
                 {
                     note("GPU Super Sharp · không khởi động được, dùng video gốc.");
@@ -341,7 +347,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); return; }
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
-                if (!savedWifi && !writePressure && learnedLink != null && policy.CanRecover && !wifiPacing.Persistent(watch.Elapsed.TotalSeconds))
+                if (!mode.Sharp && !savedWifi && !writePressure && learnedLink != null && policy.CanRecover && !wifiPacing.Persistent(watch.Elapsed.TotalSeconds))
                 {
                     savedWifi = true;
                     var key = learnedLink;
@@ -384,7 +390,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             recovered = true;
                             next = plan.Recover(phone with { BatteryC = temp }, o);
-                            if (o.Suggestion == null && journal == null)
+                            if (!mode.Sharp && o.Suggestion == null && journal == null)
                             {
                                 prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
                                 save();
@@ -404,7 +410,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     return;
                 }
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
-                if (!device.Wireless && o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
+                if (!mode.Sharp && !device.Wireless && o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
                 {
                     prefs.Options = prefs.Options with { Learned = next.Fps };
                     save();
@@ -460,7 +466,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                             journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {
-                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player);
+                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player, mode.Sharp ? sharp : null);
                             overlay.SmartRate = journal != null && o.SmartFps && o.FpsGame;
                             if (journal != null)
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },

@@ -13,6 +13,9 @@ public record Options
     public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
     public bool SuperSharp { get; init; }
+    public int SharpStrength { get; init; } = 20;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int SharpLevel => Math.Clamp(SharpStrength, 1, 100);
     public int VideoBuffer { get; init; }
     public bool MinimalHud { get; init; }
     public bool Competition { get; init; }
