@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.65.0 · VideoReading.CompareAdapters kiểm tra cùng cảnh qua hai lượt đối chứng, cùng chế độ, kích thước, bộ giải mã và LUID đúng từng lượt. So p10, FPS, tỷ lệ bỏ, p95/p99 và thời gian CPU. Không tự đổi GPU. SharpBudget xét 48 mẫu gần nhất và không lấy dao động mạng làm lý do tắt phóng nét. Xem docs/GPU.md.
+
 v0.64.1 · Giữ cặp mốc Raw và At của cùng gói ScopedShot sớm nhất trong lần ghi. Không cộng các phân vị hoặc suy ra trễ trên Android. CombatEndurance kiểm tra một giờ thời gian giả lập ở 120 Hz với 10.800 lần nhả toàn bộ.
 
 Từ v0.63.0 trang chia sẻ BDSharp rộng 4096 byte. Tại byte 52 là số thứ tự khung mới nhất. Từ byte 64 có 256 bản ghi gồm ba Int32 mỗi bản ghi, lần lượt là số thứ tự, khoảng cách giữa hai lần dựng xong và thời gian từ chuẩn bị texture đến khi hàm dựng trả về, tính bằng µs. Byte 4092 điều khiển đo trong lượt đối chứng tắt lọc. Chỉ ghi khi áp dụng khung video mới, bỏ lần vẽ lại do đổi kích thước. Không chờ GPU, không đọc lại điểm ảnh. Kiểm thứ tự trước và sau khi đọc để loại bản ghi dở. Đổi chế độ, cỡ ảnh, tràn vòng hoặc dừng lâu sẽ bỏ chuỗi cũ.

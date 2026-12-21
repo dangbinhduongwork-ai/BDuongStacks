@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.65.0** · Trên máy nhiều GPU, chọn một card rồi bấm So hai GPU để so ba lượt với card khác. Chế độ Adaptive giảm phóng nét khi tải shader cao kéo dài. Giảm khuếch đại nhiễu vùng tối và viền sáng trong cùng lượt dựng. Chưa kiểm chứng trên laptop hai GPU thật.
+
 **v0.64.1** · Xem ba số đo khi vừa đi, bắn, ngắm và lia trong chi tiết phiên. Tách thời gian xử lý đầu vào, đợi ghi và ghi socket PC. Xóa số đo GPU cũ khi đổi kích thước, trần FPS hoặc bật tắt bộ lọc.
 
 **v0.64.0** · Chọn Tối ưu cho game này trong GPU Super Sharp. Ba lượt đo 15 giây kiểm tra GPU thực, FPS và nhịp khung. Xem gợi ý trước khi áp dụng, lưu riêng USB và Wi-Fi, hỗ trợ hoàn tác. Không tự bật lọc, tự đo nền hay đổi bộ phím. Xem trễ từ chuột đến ghi socket PC khi đủ mẫu lia bốn điểm.

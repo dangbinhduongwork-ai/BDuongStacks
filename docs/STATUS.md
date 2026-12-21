@@ -1,3 +1,7 @@
+# v0.65.0 · trước phát hành
+
+Trên máy nhiều GPU, chọn một card rồi bấm So hai GPU để so ba lượt với card khác. Chế độ Adaptive giảm phóng nét khi tải shader cao kéo dài. Giảm khuếch đại nhiễu vùng tối và viền sáng trong cùng lượt dựng. Chưa kiểm chứng trên laptop hai GPU thật. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
+
 # v0.64.1 · trước phát hành
 
 Xem ba số đo khi vừa đi, bắn, ngắm và lia trong chi tiết phiên. Tách thời gian xử lý đầu vào, đợi ghi và ghi socket PC. Xóa số đo GPU cũ khi đổi kích thước, trần FPS hoặc bật tắt bộ lọc. Cần xác minh gói, nâng cấp trực tuyến và đo trên điện thoại thật.
