@@ -95,7 +95,7 @@ static class TrackingChecks
         foreach (int sign in new[] { -1, 1 })
         foreach (bool split in new[] { false, true })
         foreach (bool stopMajor in new[] { false, true })
-        foreach (var feel in new[] { MouseFeel.Competitive, MouseFeel.Adaptive })
+        foreach (var feel in new[] { MouseFeel.Competitive, MouseFeel.Adaptive, MouseFeel.Raw, MouseFeel.Precision })
         {
             var map = ShooterProfile.Prepare(new Layout());
             map.PairMouse(true);
@@ -116,7 +116,7 @@ static class TrackingChecks
                 frame.AddTimed(vertical ? minor : major, vertical ? major : minor, map.Aim, ++ticks, dpi, feel);
             }
             // Keep the adaptive sample above its acceleration ramp for exact XY checks.
-            int first = feel == MouseFeel.Adaptive ? 24 : 16;
+            int first = feel switch { MouseFeel.Adaptive => 24, MouseFeel.Precision => 32, _ => 16 };
             Move(first, 8);
             if (stopMajor) Move(8, 0);
             int advance = stopMajor ? 0 : 16;

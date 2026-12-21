@@ -16,7 +16,8 @@ public partial class MouseLab : Window
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 12);
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 12);
         SourceInitialized += (_, _) => Glass.Enable(this);
-        Pattern.ItemsSource = new[] { "Lia ngang", "Lia dọc", "Chéo 45°", "Vòng tròn", "Đảo hướng" };
+        Pattern.ItemsSource = new[] { "Lia ngang", "Lia dọc", "Chéo 45°", "Vòng tròn", "Đảo hướng",
+            "Chỉnh tâm chậm", "Vẩy nhanh và dừng" };
         Polling.ItemsSource = Rates.Select(hz => $"Chuột · {hz} Hz").ToArray();
         Pattern.SelectedIndex = Polling.SelectedIndex = 2;
         Pattern.SelectionChanged += (_, _) => Draw();

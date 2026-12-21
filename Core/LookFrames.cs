@@ -16,6 +16,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     readonly (double X, double Y)[] turns = new (double, double)[3];
     (double X, double Y) peakX, peakY;
     int turnCount;
+    bool xLast;
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
@@ -47,18 +48,21 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
-        if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive)
+        if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Raw or MouseFeel.Precision)
         {
             // A turn may arrive as several small reports even after the main axis
             // stops. Use the last point on a plateau as the start of the return.
-            if (Math.Abs(x) >= Math.Abs(peakX.X)) peakX = (x, y);
-            if (Math.Abs(y) >= Math.Abs(peakY.Y)) peakY = (x, y);
+            if (Math.Abs(x) >= Math.Abs(peakX.X)) { peakX = (x, y); xLast = true; }
+            if (Math.Abs(y) >= Math.Abs(peakY.Y)) { peakY = (x, y); xLast = false; }
             double dot = x * dx + y * dy;
             if (dot <= 0 || peakX.X * dx < 0 || peakY.Y * dy < 0)
             {
                 double unit = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
-                var vertex = Reversed(peakX.X, x + dx * gain, unit) ? peakX :
-                             Reversed(peakY.Y, y + dy * gain, unit) ? peakY : default;
+                // Choose the more recent extreme if both axes reverse. Avoid
+                // joining two different points into a fictitious diagonal.
+                bool rx = Reversed(peakX.X, x + dx * gain, unit);
+                bool ry = Reversed(peakY.Y, y + dy * gain, unit);
+                var vertex = rx && (!ry || xLast) ? peakX : ry ? peakY : default;
                 if (vertex == default && dot <= 0)
                 {
                     double length2 = x * x + y * y;

@@ -1,6 +1,6 @@
 namespace BDuong;
 
-public enum AimPattern { Horizontal, Vertical, Diagonal, Circle, Reversal }
+public enum AimPattern { Horizontal, Vertical, Diagonal, Circle, Reversal, Micro, Flick }
 public readonly record struct AimPoint(double X, double Y);
 public sealed record AimTrial(AimPoint[] Reference, AimPoint[] Output, int Rate, int Fingers, long Resets, long Clipped)
 {
@@ -54,6 +54,8 @@ public sealed record AimTrial(AimPoint[] Reference, AimPoint[] Output, int Rate,
                     AimPattern.Vertical => new AimPoint(0, t),
                     AimPattern.Diagonal => new AimPoint(t, -t),
                     AimPattern.Circle => new AimPoint(.5 * Math.Sin(Math.Tau * t), .5 * (1 - Math.Cos(Math.Tau * t))),
+                    AimPattern.Micro => new AimPoint(.04 * (1-Math.Abs(2*t-1)), .02*Math.Sin(Math.Tau*t)),
+                    AimPattern.Flick => new AimPoint(Math.Clamp(Math.Min(t,1-t)*12,0,1),0),
                     _ => new AimPoint(1 - Math.Abs(2 * t - 1), 0)
                 };
                 int px = (int)Math.Round(p.X * dpi / 2), py = (int)Math.Round(p.Y * dpi / 2);
