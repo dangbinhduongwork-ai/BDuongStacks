@@ -103,6 +103,7 @@ int main(int argc, char** argv){
         printf("Colour %u, %d channel changes, flat %d %d %d -> %d %d %d\n",
             (unsigned)space,changed,a[0],a[1],a[2],b[0],b[1],b[2]);
         require(changed>100 && b==c && a==d,"edge contrast and bypass stability");
+        require(peak<=36 && (page[14] || page[15]),"SDR halo limit and renderer LUID");
         for(int j=0;j<3;j++)require(abs(a[j]-b[j])<=3,"SDR flat-field fidelity");
         page[0]=0;require(draw(true)==a && page[1]==3,"prompt bypass");
         page[0]=80;require(draw(true)!=b && page[1]==1,"strength");

@@ -10,6 +10,8 @@ public readonly record struct SharpLook(int Strength, SharpColor Color)
         ("FPS Competitive", new(20, new(4,6,0,3,0,0))),
         ("Tự nhiên", new(15, default)),
         ("Rực rỡ", new(40, new(8,22,2,5,4,0))),
-        ("Ultra Sharp", new(65, new(6,6,0,3,0,0)))
+        ("Ultra Sharp", new(55, new(6,6,0,3,0,0))),
+        ("Performance", new(15, new(2,0,0,0,0,0))),
+        ("Balanced", new(35, new(5,9,0,3,0,0)))
     ];
 }

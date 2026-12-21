@@ -33,7 +33,14 @@ public partial class MainWindow
     void ChooseLook(object sender, SelectionChangedEventArgs e)
     {
         if (loading || pickingLook || LookChoice.SelectedIndex <= 0) return;
-        LoadLook(SharpLook.Presets[LookChoice.SelectedIndex-1].Look);
+        var preset = SharpLook.Presets[LookChoice.SelectedIndex-1];
+        if (preset.Name is "FPS Competitive" or "Performance" or "Balanced" or "Ultra Sharp")
+        {
+            bool scale = preset.Name is "Balanced" or "Ultra Sharp";
+            AllowScale.IsChecked = scale;
+            prefs.Options = prefs.Options with { SharpUpscale = scale };
+        }
+        LoadLook(preset.Look);
     }
 
     void LoadLook(SharpLook look)

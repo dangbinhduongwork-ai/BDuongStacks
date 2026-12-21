@@ -4,8 +4,15 @@ cbuffer BDGrade : register(b1) {
     int warmth, gammaBias, splitPercent, displayWidth;
 };
 float4 bdGrade(float4 op, uint x, float yIn, float2 uvIn) {
+    float3 raw=YUVtoRGB(float3(yIn,uvIn));
     if(splitPercent>0 && x*100u<(uint)(displayWidth*splitPercent))
-        return float4(YUVtoRGB(float3(yIn,uvIn)),1);
+        return float4(raw,1);
+    // NIS adds the same SDR luma correction to all channels. Attenuate
+    // sub-code noise and roll off large overshoots without another texture read.
+    float delta=op.r-raw.r;
+    float magnitude=abs(delta);
+    float limited=min(magnitude,.075)+min(max(0,magnitude-.075)*.25,.05);
+    op.rgb=raw+sign(delta)*limited*lerp(.35,1,smoothstep(.002,.014,magnitude));
     if (contrast==0 && saturation==0 && light==0 && shadows==0 && warmth==0 && gammaBias==0) return op;
     float l=dot(saturate(op.rgb),float3(0.2126,0.7152,0.0722));
     float3 rgb=lerp(l.xxx,op.rgb,1+saturation*.01);
