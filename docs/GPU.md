@@ -1,5 +1,13 @@
 # GPU Super Sharp
 
+## Tối ưu trải nghiệm từ v0.68.0
+
+Kết nối điện thoại, mở game và dừng chiếu. Nếu có nhiều GPU, có thể dùng **So hai GPU** trước để chọn card. Chọn **Tối ưu trải nghiệm** trong GPU Super Sharp. Giữ cùng cảnh chuyển động và kích thước cửa sổ trong ba lượt 15 giây. Có thể dừng ở trang Theo dõi. Phần mềm kiểm tra tại chỗ bộ phím gắn với game hoặc bộ đang chọn. Kết quả bốn điểm không gửi thao tác sang Android và không tự chỉnh vai trò, DPI hay trục Y.
+
+Với Wi-Fi Auto, nếu cả ba lượt đều có dấu hiệu nghẽn và bỏ khung, có thể có thêm một lượt 15 giây ở bitrate thấp hơn. Chỉ gợi ý giảm khi tỷ lệ bỏ khung giảm ít nhất một điểm phần trăm và p10 tăng ít nhất 3 FPS hoặc khứ hồi p95 giảm ít nhất 3 ms, kèm kiểm tra nhịp dựng và GPU. Hình có thể mất chi tiết. Đo lại nếu đổi mạng. Không dùng khứ hồi ADB để suy ra thời gian tay đến hình.
+
+**Áp dụng** lưu lựa chọn bộ lọc theo game và đường truyền trong hồ sơ thiết bị. Giới hạn bitrate mới nếu có chỉ dùng khi bắt đầu chiếu Wi-Fi với Super Sharp và video Auto phù hợp trong tối đa bảy ngày. Giữ mức thấp hơn nếu phiên đã chọn mức thấp hơn. Không đổi giữa trận khi chuyển ứng dụng. Không can thiệp cấu hình video thủ công, USB hoặc lúc tắt Super Sharp. **Hoàn tác** khôi phục cả liên kết cũ trong phiên quản lý hiện tại. **Bỏ liên kết** gỡ toàn bộ thiết lập hình ảnh của game. Không thêm tự đo nền.
+
 ## So hai GPU và chế độ Adaptive từ v0.65.0
 
 Trên máy có từ hai GPU, chọn một GPU cụ thể trong **GPU dựng hình**, bấm **So hai GPU** rồi chọn card còn lại. Giữ cùng cửa sổ, game và cảnh chuyển động. Máy đo lần lượt card thứ nhất, card thứ hai rồi quay lại card thứ nhất. Mỗi lượt có bộ lọc và kéo dài 15 giây. Có thể dừng ở trang Theo dõi. Khi kết quả đủ rõ, tự chọn GPU được đề xuất cho lần chiếu sau. Không đổi cấu hình Windows. GPU thực lấy từ thiết bị dựng hình. Bộ giải mã có thể dùng thiết bị khác.
