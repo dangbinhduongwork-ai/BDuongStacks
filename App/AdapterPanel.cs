@@ -41,6 +41,7 @@ public partial class MainWindow
         int i = AdapterPicker.SelectedIndex;
         if (loading || choosingGpu || i<0 || i>adapters.Length) return;
         prefs.Options = prefs.Options with { SharpAdapter = i==0 ? null : adapters[i-1].Key };
+        ForgetProposal();
         StudioResult.Text = "";
         ShowActiveGpu();
         QueueSave();

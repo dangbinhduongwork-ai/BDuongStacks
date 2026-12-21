@@ -31,6 +31,32 @@ internal static class ConnectionTests
                 window.State.Text != "Sẵn sàng") throw new Exception("Scoped offline recovery");
             Console.WriteLine("PASS · empty, unauthorized, multiple targets, single offline USB reconnect and ready");
 
+            var measured = new Benchmark("Fixture","1600x720","h264",120,15,14,116,9,new(31,2,6),true)
+                { Decoder="d3d11va",P10Fps=95,Environment=new(33,120,35,20) };
+            var row = new VideoReading(new("h264",true,0),measured,null);
+            void Offer(string package)
+            {
+                window.StudioResult.Text = "Lần thử gần nhất";
+                window.OfferOptimization(package,new Options(),GraphicsDevices.List().First().Luid,
+                    GameFilter.Native,row,new RenderReport(360,8700,12000,800,2));
+                if (!window.ApplyGame.IsEnabled) throw new Exception("No valid offer");
+            }
+            async Task Accept()
+            {
+                window.ApplyGame.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                for(int i=0;i<60 && !window.UndoGame.IsEnabled && !window.StudioResult.Text.StartsWith("Game,");i++)
+                    await Task.Delay(50);
+            }
+            Offer("other.example");
+            await Accept();
+            if (window.UndoGame.IsEnabled || !window.StudioResult.Text.StartsWith("Game,")) throw new Exception("Stale app proposal");
+            Offer("demo.example");
+            await Accept();
+            if (!window.UndoGame.IsEnabled || !window.StudioResult.Text.Contains("Đã lưu")) throw new Exception("Apply game proposal · " + window.StudioResult.Text);
+            window.UndoGame.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if (window.UndoGame.IsEnabled || !window.StudioResult.Text.Contains("phục hồi")) throw new Exception("Undo game proposal");
+            Console.WriteLine("PASS · changed package refused, matching game applied and restored on the synthetic device");
+
             Set("delayed");
             await window.RefreshList(true);
             if (!window.Start.IsEnabled || File.ReadAllText(mode) != "device") throw new Exception($"Delayed shell retry · {window.State.Text} · {window.Status.Text} · {File.ReadAllText(mode)}");

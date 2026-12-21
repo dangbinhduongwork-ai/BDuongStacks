@@ -69,7 +69,7 @@ public partial class MainWindow
                 GradeLinkInfo.Text = "Đã đủ 128 liên kết. Bỏ bớt một liên kết trước.";
                 return;
             }
-            prefs.GameLooks[package] = SharpLook.From(prefs.Options);
+            prefs.GameLooks[package] = SharpLook.From(prefs.Options) with { Usb=prior.Usb, Wifi=prior.Wifi };
             session?.AdjustGrade(prefs.Options,false);
             GradeLinkInfo.Text = $"Đã lưu mức nét {prefs.Options.SharpLevel}% và màu cho {package}.";
         }
@@ -82,8 +82,8 @@ public partial class MainWindow
         else
         {
             prefs.GameLooks.Remove(package);
-            session?.AdjustGrade(prefs.Options,false);
-            GradeLinkInfo.Text = $"Đã bỏ liên kết {package}.";
+            if (prefs.Options.SuperSharp) session?.CurrentSharp?.ChangeGame(prefs.Options);
+            GradeLinkInfo.Text = $"Đã bỏ liên kết màu và tối ưu của {package}.";
         }
         Save();
     }

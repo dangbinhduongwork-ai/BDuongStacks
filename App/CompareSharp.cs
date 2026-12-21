@@ -5,12 +5,23 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
-    async Task CompareSharpening(Device d, Phone info, CancellationToken token)
+    async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize)
     {
+        ForgetProposal();
         var settings = prefs.Options.ForTransport(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);
+        if (optimize && (initial == null || !ForegroundApp.Valid(initial)))
+        {
+            MeasureResult.Text = "Mở game trên Android rồi thử lại. Chưa xác định được ứng dụng.";
+            return;
+        }
+        RenderReport?[] pacing = new RenderReport?[3];
+        int? cost = null;
+        string? adapter = null;
+        bool scaled = false;
+        double maxBattery = 0;
         if (initial != null && prefs.GameLooks.TryGetValue(initial, out var look)) settings = look.Apply(settings);
         var rows = new List<VideoReading>();
         string gpuNote = "";
@@ -19,7 +30,8 @@ public partial class MainWindow
         for (int i = 0; i < 3; i++)
         {
             token.ThrowIfCancellationRequested();
-            if (await Battery(d, token) >= 43)
+            maxBattery = Math.Max(maxBattery,await Battery(d, token));
+            if (maxBattery >= 43)
             {
                 MeasureResult.Text = "Dừng thử độ nét vì nhiệt độ pin từ 43 °C. Đợi máy nguội rồi thử lại.";
                 return;
@@ -50,7 +62,19 @@ public partial class MainWindow
                 return;
             }
             viewport = sharp.Viewport;
-            if (i == 1) gpuNote = SharpBudget.Guide(sharp.P95Us,plan.Fps);
+            if (i == 0) adapter = sharp.AdapterLuid;
+            if (optimize && (adapter == null || sharp.AdapterLuid != adapter))
+            {
+                MeasureResult.Text = "Không xác nhận được cùng GPU qua các lượt đo. Kiểm tra lựa chọn GPU.";
+                return;
+            }
+            pacing[i] = sharp.RenderStats(plan.Fps);
+            if (i == 1)
+            {
+                gpuNote = SharpBudget.Guide(sharp.P95Us,plan.Fps);
+                cost = sharp.P95Us;
+                scaled = sharp.Status == 2;
+            }
             StudyResult.Text += label + " · " + row.Summary() + (i == 1 && sharp.P95Us is int us ?
                 $" · GPU p95 {us / 1000d:0.000} ms" : "") + "\n";
             if (sharp.RenderStats(plan.Fps) is { } timing) StudyResult.Text += timing.Label + "\n";
@@ -61,5 +85,11 @@ public partial class MainWindow
             "\n" + gpuNote +
             "\nRTT đo khứ hồi ADB. Thời gian GPU chỉ tính shader. Độ trễ từ thao tác đến hình cần đo riêng. Đã giữ nguyên cài đặt.";
         StudioResult.Text = "Lần thử gần nhất · " + MeasureResult.Text;
+        if (optimize && initial != null)
+        {
+            var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);
+            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1]);
+            if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo {maxBattery:0.#} °C.";
+        }
     }
 }

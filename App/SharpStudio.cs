@@ -48,6 +48,7 @@ public partial class MainWindow
 
     void ResetSharpOptions(object sender, RoutedEventArgs e)
     {
+        ForgetProposal();
         EndSplit();
         prefs.Options = prefs.Options.ResetSharp();
         ShowAdapters(false);
@@ -92,7 +93,11 @@ public partial class MainWindow
     {
         if (loading || StudioPreview == null) return;
         var o = prefs.Options;
-        if (apply) session?.AdjustGrade(o, false);
+        if (apply)
+        {
+            ForgetProposal();
+            session?.AdjustGrade(o, false);
+        }
         if (Nav.SelectedIndex != 2) return;
         UpdateLookControls(o);
         StudioAdvice();
@@ -128,7 +133,9 @@ public partial class MainWindow
             active != null && !active.Enabled ? active.Label :
             active != null && pendingLive is { } live ?
                 $"{live.Stats?.Rendered.ToString() ?? "–"} FPS · {active.Label}\n{SharpBudget.Guide(active.RecentCost,live.Plan.Fps)}" +
-                (active.RenderStats(live.Plan.Fps) is { } timing ? "\n"+timing.Label : "") :
+                (active.RenderStats(live.Plan.Fps) is { } timing ? "\n"+timing.Label : "") +
+                (live.Input?.Session?.Samples[(int)InputPath.ScopedMotion] is { Count: >=30 } scoped ?
+                    $"\nLia bốn điểm · chuột đến ghi socket PC {scoped}" : "") :
             o.SharpLevel > 60 ? "Dễ tạo quầng sáng. Giảm độ nét để dịu viền. Tắt phóng nét để giảm tải GPU." :
             o.ColorGrade.Saturation > 20 ? "Bão hòa cao có thể mất chi tiết vùng màu mạnh. Thử giảm xuống +10%." :
             o.ColorGrade.Shadows > 20 ? "Vùng tối sáng hơn có thể lộ nhiễu nén." :

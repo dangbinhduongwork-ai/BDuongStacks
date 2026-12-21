@@ -146,6 +146,7 @@ public partial class MainWindow : Window
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
     void LoadProfile(string id, string? fallback = null)
     {
+        ForgetProposal(true);
         StudioResult.Text = "";
         if (saveTimer.IsEnabled) Save();
         loading = true;

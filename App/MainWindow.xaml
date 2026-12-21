@@ -281,6 +281,9 @@
           <StackPanel>
             <DockPanel>
               <CheckBox Name="SuperSharp" Click="Edited" Content="Bật GPU Super Sharp" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <Button DockPanel.Dock="Right" Name="OptimizeGame" Content="Tối ưu cho game này" Click="OptimizeGameClick" Margin="8,0,0,0" Padding="12,5"
+                      Style="{StaticResource Action}" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"
+                      ToolTip="Ba lượt đo 15 giây chỉ đọc. Kiểm tra kết quả rồi tự chọn Áp dụng."/>
               <Button DockPanel.Dock="Right" Content="Đặt lại GPU" Click="ResetSharpOptions" Padding="12,5" Margin="8,0,0,0"
                       ToolTip="Tắt lọc và đặt lại cấu hình GPU chung. Giữ bộ màu đã lưu cho từng game."/>
               <Button DockPanel.Dock="Right" Name="StudioTrial" Content="Thử độ nét · 3 × 15 giây" Click="CompareSharpClick"
@@ -340,6 +343,10 @@
             </DockPanel>
             <TextBlock Name="GradeLinkInfo" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,7,0,0"/>
             <TextBlock Name="StudioResult" TextWrapping="Wrap" Foreground="#CDF6EC" Margin="0,8,0,0"/>
+            <WrapPanel Name="OptimizationActions" Margin="0,8,0,0">
+              <Button Name="ApplyGame" Content="Áp dụng" Click="ApplyGameClick" Margin="0,0,8,0" Style="{StaticResource Action}" IsEnabled="False"/>
+              <Button Name="UndoGame" Content="Hoàn tác" Click="UndoGameClick" IsEnabled="False"/>
+            </WrapPanel>
           </StackPanel>
         </Border>
       </StackPanel>
