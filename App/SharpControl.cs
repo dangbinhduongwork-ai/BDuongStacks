@@ -11,6 +11,16 @@ internal sealed class SharpControl : IDisposable
     readonly MemoryMappedFile map;
     readonly MemoryMappedViewAccessor view;
     int level;
+    bool gameBypass;
+    internal void ChangeGame(BDuong.Options options, bool launch = false)
+    {
+        bool follow = launch || (Enabled || gameBypass) && !Paused;
+        Adjust(options,launch);
+        Split(0);
+        if (!follow || Status == -1) return;
+        gameBypass = !options.SuperSharp;
+        view.Write(0,gameBypass ? 0 : level);
+    }
     internal void Adjust(BDuong.Options settings, bool switchPower = false, bool keepLook = false)
     {
         if (!keepLook)
@@ -22,7 +32,7 @@ internal sealed class SharpControl : IDisposable
         if (switchPower || upscale != settings.SharpUpscale || !settings.ProtectSharp)
         {
             Reduced = false;
-            if (switchPower) Paused = false;
+            if (switchPower) { Paused = false; gameBypass = false; }
         }
         guard.Reset();
         upscale = settings.SharpUpscale;
@@ -120,6 +130,7 @@ internal sealed class SharpControl : IDisposable
     internal bool Enabled => view.ReadInt32(0) != 0 && Status != -1;
     internal string Label => Status == -1 ? "GPU Super Sharp · GPU hoặc video chưa hỗ trợ" :
         Paused ? "Đã tạm tắt Super Sharp để giữ FPS · bấm để thử lại" :
+        gameBypass ? "Hình gốc theo game · bấm để thử bật" :
         !Enabled ? "Hình gốc · bấm để bật GPU Super Sharp" :
         Reduced ? "Đã tạm tắt phóng nét để giữ FPS · vẫn chỉnh màu và độ nét" :
         $"GPU Super Sharp {level}% · {(Status == 2 ? "phóng nét" : Status == 1 ? "làm nét" : "đang chờ hình")} · bấm để tắt";
@@ -141,6 +152,7 @@ internal sealed class SharpControl : IDisposable
     }
     internal void Toggle()
     {
+        gameBypass = false;
         Split(0);
         Reduced = false;
         view.Write(48, upscale ? 0 : 1);

@@ -157,6 +157,16 @@ internal static class Program
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
             if (sharp.AdapterLuid != adapter.Luid) throw new Exception("Unexpected rendering adapter");
             Console.WriteLine("PASS · requested DXGI adapter matches the live Direct3D device");
+            var activeLook = prefs.LookFor("demo.example",true);
+            sharp.ChangeGame(activeLook with { SuperSharp = false });
+            if (sharp.Enabled) throw new Exception("App bypass");
+            sharp.ChangeGame(activeLook);
+            if (!sharp.Enabled) throw new Exception("No return from app bypass");
+            sharp.Toggle();
+            sharp.ChangeGame(activeLook);
+            if (sharp.Enabled) throw new Exception("App overrode manual off");
+            sharp.Toggle();
+            Console.WriteLine("PASS · app-specific bypass respects manual power and restores the next game");
             if (session.SharpPackage != "demo.example" || !sharp.Label.Contains("40%") || saved.Options.SharpLevel != 20)
                 throw new Exception("Per-game GPU override leaked or missing");
             foreach (bool allow in new[] { false, true })
@@ -974,7 +984,7 @@ internal static class Program
                     new(diagnostic.Codec, true, 0), sharp: test);
                 await test.SampleTrial(trial);
                 var sharpVideo = await trial;
-                if (test.RenderStats(sharpVideo.Cap) is not { Count: >=60, P95: > 0, P99: > 0 })
+                if (test.AdapterLuid == null || test.RenderStats(sharpVideo.Cap) is not { Count: >=60, P95: > 0, P99: > 0 })
                     throw new Exception("Missing video submit timings");
                 Console.WriteLine("PASS · " + test.RenderStats(sharpVideo.Cap)?.Label);
                 if (test.Resized || test.Viewport == 0 || test.P95Us.HasValue != on)

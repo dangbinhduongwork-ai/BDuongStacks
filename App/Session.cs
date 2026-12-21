@@ -247,7 +247,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         using var sharp = mode.Sharp ? SharpControl.Create(o.SharpLevel) : null;
         SharpPackage = sharp != null && prefs.GameLooks.Count != 0
             ? choice?.Package ?? await GameTuning.Focus(device, token) : null;
-        sharp?.Adjust(prefs.LookFor(SharpPackage), true);
+        sharp?.ChangeGame(prefs.LookFor(SharpPackage,device.Wireless), true);
         if (mode.Sharp && sharp == null)
         {
             mode = mode with { Sharp = false };
@@ -512,7 +512,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (sharp != null && prefs.GameLooks.Count > 0 && active != null && active != SharpPackage)
                     {
                         SharpPackage = active;
-                        sharp.Adjust(prefs.LookFor(active));
+                        sharp.ChangeGame(prefs.LookFor(active,device.Wireless));
                     }
                     if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
                     if (journal != null && visible)
