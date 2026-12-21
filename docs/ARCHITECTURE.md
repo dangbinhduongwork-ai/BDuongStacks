@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.56.0 dùng bộ nhớ dùng chung 64 byte riêng cho mỗi phiên Windows, tên ngẫu nhiên chuyển qua môi trường của BDSharp. Byte 0 chứa mức 0–100, byte 4 chứa trạng thái renderer, mỗi giá trị là Int32. Tắt tại thanh công cụ bỏ qua dispatch ngay trên khung tiếp theo, giữ nguyên phiên video và phím. Tắt trong thiết lập sẽ không mở BDSharp ở phiên sau. Chọn NVScaler thay NVSharpen nếu khung đích từ 1 đến 2 lần từng chiều với tối đa 8.294.400 điểm ảnh. Chờ kích thước ổn định 160 ms trước khi đổi texture. Không lưu mức mạng và FPS học từ phiên có thể bật tắt làm nét.
+
 Từ v0.55.0, Super Sharp là tùy chọn chỉ trên PC. Khi tắt, Session dùng nguyên scrcpy.exe. Khi bật ở chế độ tương thích, BDSharp.exe dùng cùng DLL và server 5.1. Điểm nối screen.c gọi Native/Sharp.cpp ngay trước SDL_RenderTexture, lấy hai mặt phẳng NV12 làm đầu vào shader và đưa kết quả vào cùng lượt trình bày. Bộ lọc không đọc ngược khung hình, không tạo hàng đợi mạng hay can thiệp lớp phím. Lỗi khởi tạo, màu chưa hỗ trợ hoặc renderer khác đi đường gốc. Phiên làm nét không ghi lịch sử học video chung.
 
 ## v0.54.0 · Chơi FPS ngay khi kết nối

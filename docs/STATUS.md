@@ -1,3 +1,7 @@
+# v0.56.0 · trước phát hành
+
+v0.55.0 đã công khai, cập nhật trực tuyến từ v0.54.0 khớp 544 tệp. v0.56.0 đã chạy thử shader phóng 1,5×, giới hạn trên 2×, trả lại điểm ảnh gốc, build --warnaserror và 2.914 điều kiện. Cần kiểm thử trong bộ cài và cập nhật. Chưa có Android thật.
+
 # v0.55.0 · trước phát hành
 
 Đã thử trên GPU bốn cấu hình màu bằng scripts/test-sharp.ps1, dotnet run --project Tests -c Release qua 2.913 điều kiện và scripts/integration.ps1 -WifiOnly qua với video mẫu cùng bộ phím FPS. Cần kiểm gói và bản vá. Chưa có Android thật để đo độ trễ.

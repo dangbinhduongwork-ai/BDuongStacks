@@ -1,5 +1,7 @@
 # BDuongStacks
 
+Khi đã chọn Super Sharp, dùng nút tia sáng trên thanh công cụ để so sánh hình gốc ngay trong phiên. Có thể đặt độ nét 1–100% trước khi chơi. Thử 20% trước, tăng khi cần. Phóng nét tới 2× khi đủ điều kiện.
+
 **GPU Super Sharp** nằm trong Hình và tiếng. Mặc định tắt. Bật để thử làm nét khi chiếu tích hợp, có giải mã GPU, dùng bộ phím BDuongStacks và tắt ghi MKV. Xem nhật ký phiên để biết video có hỗ trợ. Máy ít dư GPU nên giữ tắt.
 
 ## v0.54.0 · Chơi FPS ngay khi kết nối
