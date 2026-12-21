@@ -1654,6 +1654,12 @@ TrackingChecks.Run(Check);
 CombatEndurance.Run(Check);
 VideoComparisonChecks.Run(Check);
 QuickPlayChecks.Run(Check);
+var optSharp = new Options { Integrated = true, VideoBuffer = 16, SuperSharp = true };
+Check(PlayerMode.Pick(optSharp) == new PlayerMode(true, 16) { Sharp = true } &&
+    !PlayerMode.Pick(new Options { Integrated = true }).Sharp &&
+    !PlayerMode.Pick(optSharp, false).Sharp && !PlayerMode.Pick(optSharp with { Hardware = false }).Sharp &&
+    !PlayerMode.Pick(optSharp with { Uhid = true }).Sharp && !PlayerMode.Pick(optSharp with { Record = true }).Sharp,
+    "Super Sharp requires compatible integrated playback and preserves buffer");
 BundleChecks.Run(Check);
 PacketChecks.Run(Check);
 TransitionChecks.Run(Check);

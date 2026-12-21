@@ -105,7 +105,7 @@ internal static class Program
         int Before() => File.ReadLines(Android.Tool("bridge.log")).Count(line => line == "-s " + serial + " shell -T cat");
         var start = await WifiStart.Pick(target, phone, baseline, auto, null, Console.WriteLine, default);
         if (start.Key != null || start.Plan.Fps > baseline.Fps || Before() != 2) throw new Exception("Two Wi-Fi probes and anonymous fallback");
-        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16 } };
+        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16, SuperSharp = true } };
         saved.AppMaps["demo.example"] = saved.Selected;
         var quick = new QuickPlay(saved, 2);
         var prefs = quick.Session;
@@ -114,7 +114,9 @@ internal static class Program
         var ready = new TaskCompletionSource();
         var result = new TaskCompletionSource();
         int EchoCount() => Before() - 2;
-        var session = new Session(target, phone, prefs, quick.Persist, Console.WriteLine, value =>
+        bool gpuActive = false;
+        void Log(string msg) { Console.WriteLine(msg); gpuActive |= msg.StartsWith("GPU Super Sharp · đang"); }
+        var session = new Session(target, phone, prefs, quick.Persist, Log, value =>
         {
             last = value;
             if (value.Stats != null) ready.TrySetResult();
@@ -130,7 +132,8 @@ internal static class Program
             var surface = ((Grid)overlay.Content).Children.OfType<Surface>().Single();
             await WaitForFixtureFocus(overlay, surface);
             overlay.ObservePackage("demo.example");
-            if (last?.Mode != new PlayerMode(true, 0) || prefs.Selected == saved.Selected ||
+            if (!gpuActive) throw new Exception("GPU Super Sharp inactive: " + last?.Decoder);
+            if (last?.Mode != new PlayerMode(true, 0) { Sharp = true } || prefs.Selected == saved.Selected ||
                 !surface.Map.Fps.PairedMouse || saved.Options.VideoBuffer != 16)
                 throw new Exception("Quick FPS layout or temporary video settings");
             void MoveKey(Key key, bool down) => surface.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,
