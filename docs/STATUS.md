@@ -1,3 +1,26 @@
+# Đã phát hành v0.55.0, v0.56.0 và v0.57.0
+
+Một bản Windows x64 Community. Latest khi kết thúc đợt này là [v0.57.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.57.0). Cả ba phiên bản đã phát hành công khai lần lượt trên main. Đã đối chiếu tag và commit, kích thước và SHA-256 của đủ 35 tệp mỗi bản, kiểm tra chữ ký danh sách hash, bộ cài và ZIP tải từ GitHub. Số byte dưới đây là kích thước bản vá từ phiên bản liền trước.
+
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.55.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.55.0) | 9de1f93 | 2913 | 928245 | 544 |
+| [v0.56.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.56.0) | eee0ba4 | 2914 | 855260 | 545 |
+| [v0.57.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.57.0) | 46a1c3f | 2926 | 871339 | 547 |
+
+- [GPU Super Sharp](GPU.md) là tùy chọn mặc định tắt. Bật trong Hình và tiếng để dùng bộ lọc PC Direct3D 11, chỉnh độ nét và so hình gốc bằng nút tia sáng. Khi có timestamp GPU, chế độ bảo vệ có thể tạm tắt bộ lọc. Bài Thử độ nét chỉ chạy theo yêu cầu. Không thay giao thức Android, không tự bật báo cáo hay tự động đo điện thoại.
+- Mỗi bản đã chạy scripts/package.ps1 gồm setup, check, build Release --warnaserror, audit, kiểm tra GPU, smoke, phiên tổng hợp thường và bị ngắt, thử cài đặt trong sandbox, khóa DLL, phục hồi, sửa tệp và kiểm kê 30 bản vá. Đã chạy smoke từ ZIP giải nén, audit-package.ps1, sign.ps1, kiểm tra CFG cá nhân trên bản sao và quay lại phiên bản trước khi giả lập lỗi khởi động. Lượt đầu v0.55.0 từng quá thời gian chờ phép đo Wi-Fi khi F1 rảnh, chạy lại đủ quy trình thành công, chưa xác định được nguyên nhân. Ca này qua lại trên v0.56.0 và v0.57.0.
+- Đã chạy scripts/release.ps1 kiểm tra trước khi -Publish, Tests --verify-latest và --replay-update offline/online cho từng bước. Thử thêm cập nhật trực tuyến thẳng từ v0.42.1 (979087 byte) và v0.54.0 (948500 byte) lên v0.57.0, khởi động thành công và khớp 547 tệp. Xem docs/RELEASE.md cho quy trình.
+- Với video mẫu H.264 480×240 và giải mã d3d11va, đã thử nút bật tắt khi chiếu, phiên FPS Wi-Fi mô phỏng đệm 0 ms, di chuyển, bắn, ngắm, lia và nhả. Ba lượt 15 giây gốc → làm nét → gốc có lần lượt 0, 41 và 0 mẫu shader. Đã thử hủy chủ động và xác nhận không gửi gói chạm trong bài thử.
+- Đã chạy phép thử GPU trên RTX 3060 với ảnh NV12 BT.709 tổng hợp, mức nét 20%, không codec hay mạng. Hai lượt đo độc lập, mỗi ca 1.200 lần xử lý trong 10,00 giây và 150 mẫu GPU. Lượt đầu trên bản dựng thử, lượt sau bằng scripts/test-sharp.ps1 -Benchmark ở commit phát hành. Màn hình PC 1920×1080 165 Hz. Thời gian chỉ tính phần shader, đơn vị ms.
+
+| Ảnh nguồn → đích | p95 lần đầu | p50 bản cuối | p95 bản cuối | p99 bản cuối |
+| --- | ---: | ---: | ---: | ---: |
+| 1920×1080 → 1920×1080 | 0,101 | 0,097 | 0,101 | 0,536 |
+| 1280×720 → 1920×1080 | 0,229 | 0,228 | 0,231 | 0,231 |
+
+**Còn cần kiểm chứng** trên GPU tích hợp, AMD, Intel và Android thật. Chưa có điện thoại sẵn sàng qua ADB. Chưa đo FPS game, mức ổn định dài hạn 120 FPS, độ trễ Wi-Fi hay phản hồi từ phím tới hình thật. Bước tiếp là đo theo docs/GPU.md cùng điều kiện bật và tắt, ghi model, codec, kích thước, thời lượng, p10, khung bỏ, nhiệt độ và phản hồi. Các mục dưới là lịch sử theo mốc.
+
 # v0.57.0 · trước phát hành
 
 v0.56.0 đã công khai và thử cập nhật trực tuyến từ v0.55.0. v0.57.0 thêm đo GPU bất đồng bộ, bảo vệ FPS và thử độ nét theo yêu cầu. Đã chạy build --warnaserror, 2.926 điều kiện, smoke giao diện và thử riêng shader NV12 trên GPU. Cần kiểm gói, thử ba lượt bằng video tổng hợp và xác minh GitHub. Chưa đo Android thật.
