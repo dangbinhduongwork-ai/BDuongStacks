@@ -12,6 +12,21 @@ static class VideoComparisonChecks
         var v = new Benchmark("Device", "1600x720", "h264", 120, 15, 14, 116, 9, new(31, 2, 6), true)
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
+        var rt = new RenderReport(360,8800,11000,1000,1);
+        GameFilter? Proposed(VideoReading sample,int? cost=300) => VideoReading.Recommend(a,sample,a,cost,true,rt,rt,rt);
+        check(Proposed(a)==GameFilter.Upscale && Proposed(a,1100)==GameFilter.Native && Proposed(a,1600)==GameFilter.Original,
+            "Cost tiers for 120 FPS");
+        check(Proposed(a with { Video = v with { MeanFps = 110 } })==GameFilter.Original &&
+            Proposed(a with { Video = v with { P10Fps = 90 } })==GameFilter.Original,"FPS or p10 loss");
+        check(Proposed(a,null)==null && Proposed(a with { Video = v with { Transport=new(31,2,19) } })==null &&
+            VideoReading.Recommend(a,a,a,200,true,rt,rt,rt with { P95=20000 })==null,"Refuse stale or incomparable trials");
+        var links = new Preferences { Options = new() { SuperSharp=true } };
+        links.GameLooks["demo.app"] = SharpLook.Presets[2].Look.WithMode(true,GameFilter.Original).WithMode(false,GameFilter.Native);
+        check(links.LookFor("demo.app") is { SuperSharp:true,SharpUpscale:false } &&
+            !links.LookFor("demo.app",true).SuperSharp && links.LookFor("other.app",true)==links.Options, "Separate USB, Wi-Fi and game");
+        links.Options = links.Options with { SuperSharp=false };
+        check(!links.LookFor("demo.app").SuperSharp && links.GameLooks["demo.app"].WithMode(true,(GameFilter)12).Limited().Wifi==null,
+            "Global off and malformed recommendation");
         check(VideoReading.SharpResult(a, a, a).StartsWith("So với"), "Sharp same stream");
         check(VideoReading.SharpResult(a, a with { Video = v with { MeanFps = 110 } }, a).Contains("Nên thử tắt"), "Sharp regression");
         check(VideoReading.SharpResult(a, a, a with { Video = v with { MeanFps = 90 } }).StartsWith("Chưa"), "Reject unstable references");

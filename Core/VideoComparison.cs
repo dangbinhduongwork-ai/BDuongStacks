@@ -41,18 +41,39 @@ public sealed record VideoReading(VideoTrial Trial, Benchmark Video, WindowCaden
             ? Video.Decoder != b.Video.Decoder : Video.Decoder == b.Video.Decoder);
     }
 
+    public static bool Comparable(VideoReading first, VideoReading sharp, VideoReading last)
+    {
+        return first.Trial.Hardware && first.Trial == sharp.Trial && first.Trial == last.Trial &&
+            first.Matches(last) && sharp.Matches(first) && sharp.Matches(last) &&
+            Math.Abs(first.Video.MeanFps!.Value - last.Video.MeanFps!.Value) <= first.Video.Cap * .05 &&
+            Math.Abs(first.Video.P10Fps!.Value - last.Video.P10Fps!.Value) <= first.Video.Cap * .07 &&
+            Math.Abs(first.Loss - last.Loss) <= .02;
+    }
+
+    public static GameFilter? Recommend(VideoReading first, VideoReading sharp, VideoReading last,
+        int? gpuUs, bool upscale, RenderReport? before, RenderReport? during, RenderReport? after)
+    {
+        if (!Comparable(first,sharp,last) || gpuUs is not >0 ||
+            before is not { Count: >=60 } a || during is not { Count: >=60 } b || after is not { Count: >=60 } c)
+            return null;
+        double budget = 1000000d/first.Video.Cap;
+        if (Math.Abs(a.P95-c.P95)>budget*.4) return null;
+        bool loss = (first.Video.MeanFps + last.Video.MeanFps)/2d - sharp.Video.MeanFps > 2 ||
+            (first.Video.P10Fps + last.Video.P10Fps)/2d - sharp.Video.P10Fps > 3 ||
+            sharp.Loss-(first.Loss+last.Loss)/2>.005 || b.P95 > Math.Max(a.P95,c.P95)+budget*.25;
+        if (loss || gpuUs.Value >= .18*budget) return GameFilter.Original;
+        return upscale && gpuUs.Value < .096*budget ? GameFilter.Upscale : GameFilter.Native;
+    }
+
     // The middle trial is the only one with sharpening enabled. No settings are changed.
     public static string SharpResult(VideoReading first, VideoReading sharp, VideoReading last)
     {
-        if (!first.Trial.Hardware || first.Trial != sharp.Trial || first.Trial != last.Trial ||
-            !first.Matches(last) || !sharp.Matches(first) || !sharp.Matches(last) ||
-            Math.Abs(first.Video.MeanFps!.Value - last.Video.MeanFps!.Value) > first.Video.Cap * .05 ||
-            Math.Abs(first.Video.P10Fps!.Value - last.Video.P10Fps!.Value) > first.Video.Cap * .07 ||
-            Math.Abs(first.Loss - last.Loss) > .02)
+        if (!Comparable(first,sharp,last))
             return "Chưa đủ dữ liệu tương đương để so độ nét. Giữ cùng cảnh và mạng rồi thử lại.";
-        double fps = sharp.Video.MeanFps!.Value - (first.Video.MeanFps.Value + last.Video.MeanFps.Value) / 2;
-        double percent = 100 * fps / ((first.Video.MeanFps.Value + last.Video.MeanFps.Value) / 2);
-        double p10 = sharp.Video.P10Fps!.Value - (first.Video.P10Fps.Value + last.Video.P10Fps.Value) / 2d;
+        double baseline = (first.Video.MeanFps!.Value + last.Video.MeanFps!.Value) / 2;
+        double fps = sharp.Video.MeanFps!.Value - baseline;
+        double percent = 100 * fps / baseline;
+        double p10 = sharp.Video.P10Fps!.Value - (first.Video.P10Fps!.Value + last.Video.P10Fps!.Value) / 2d;
         double loss = 100 * (sharp.Loss - (first.Loss + last.Loss) / 2);
         return $"So với trung bình hai lượt gốc · {fps:+0.0;-0.0;0} FPS ({percent:+0.0;-0.0;0}%) · p10 {p10:+0.0;-0.0;0} · bỏ khung {loss:+0.00;-0.00;0} điểm %" +
             (fps < -2 || p10 < -3 || loss > .5 ? ". Nên thử tắt bộ lọc." : ". Chỉ phản ánh ba lượt này.");
