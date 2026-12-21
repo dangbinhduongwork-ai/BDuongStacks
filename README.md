@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.59.0** · Chọn FPS Competitive, Tự nhiên, Rực rỡ, Ultra Sharp hoặc tự chỉnh. Mở game rồi chọn Lưu cho game để gắn bộ màu với ứng dụng trên điện thoại này. Khi đã chiếu với bộ lọc, chọn So hai bên để kéo đường chia trực tiếp. Rời trang GPU sẽ kết thúc so sánh.
+
 **v0.58.0** · GPU Super Sharp có mục riêng trên thanh menu. Chỉnh độ nét, tương phản, bão hòa, ánh sáng, vùng tối, sắc ấm và gamma. Kéo thanh chia ảnh mẫu để xem trước. Nếu đã bật GPU khi mở phiên, thay đổi áp dụng trực tiếp trên màn hình chiếu. Bộ lọc màu và làm nét dùng chung một lượt GPU.
 
 **v0.57.1** · Bật Super Sharp chỉ tạm dùng cửa sổ tích hợp và giải mã GPU. Tắt ở thanh công cụ để bỏ qua bộ lọc và nhả tài nguyên ở khung kế tiếp. Tắt trong thiết lập để phiên sau dùng lại cấu hình gốc. Thiết lập đã bị đổi từ phiên bản trước cần chỉnh lại một lần.

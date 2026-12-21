@@ -1,3 +1,7 @@
+# v0.59.0 · trước phát hành
+
+Đã bổ sung Chọn FPS Competitive, Tự nhiên, Rực rỡ, Ultra Sharp hoặc tự chỉnh. Mở game rồi chọn Lưu cho game để gắn bộ màu với ứng dụng trên điện thoại này. Khi đã chiếu với bộ lọc, chọn So hai bên để kéo đường chia trực tiếp. Rời trang GPU sẽ kết thúc so sánh. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
+
 # v0.58.0 · trước phát hành
 
 Đã bổ sung GPU Super Sharp có mục riêng trên thanh menu. Chỉnh độ nét, tương phản, bão hòa, ánh sáng, vùng tối, sắc ấm và gamma. Kéo thanh chia ảnh mẫu để xem trước. Nếu đã bật GPU khi mở phiên, thay đổi áp dụng trực tiếp trên màn hình chiếu. Bộ lọc màu và làm nét dùng chung một lượt GPU. Cần kiểm tra lại bằng scripts/package.ps1, xác minh cập nhật và đo trên điện thoại thật.
