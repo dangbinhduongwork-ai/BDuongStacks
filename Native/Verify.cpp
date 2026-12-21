@@ -106,6 +106,11 @@ int main(int argc, char** argv){
         page[0]=0;require(draw(true)==a && page[1]==3,"prompt bypass");
         page[0]=80;require(draw(true)!=b && page[1]==1,"strength");
         page[0]=20;
+        require(draw(true)==b,"constant buffer update restores original sharpening");
+        for(int i=0;i<4;i++){
+            page[0]=0;require(draw(true)==a,"release filter");
+            page[0]=20;require(draw(true)==b,"restore filter");
+        }
         dst.w=w*1.5f;dst.h=h*1.5f;
         bd_destroy();
         auto larger=draw(true);
