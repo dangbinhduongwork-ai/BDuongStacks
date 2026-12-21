@@ -18,7 +18,7 @@ public partial class MainWindow
 
     async void OptimizeGameClick(object sender, RoutedEventArgs e)
     {
-        if (!CanDiscover || session != null) return;
+        if (!CanDiscover || session != null || device is not { Online:true } || phone == null) return;
         StudioResult.Text = "";
         await MeasureNow(false, compareSharp:true, optimize:true);
         if (closing) return;
@@ -29,19 +29,30 @@ public partial class MainWindow
     }
 
     internal void OfferOptimization(string package, Options settings, string? adapter,
-        GameFilter? recommendation, VideoReading tested, RenderReport? timing)
+        GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
         var used = devices.FirstOrDefault(g => g.Luid == adapter);
         int hz = MonitorRate.Current(this);
-        int rate = prefs.Active.Fps.ResolveHz(tested.Video.Cap);
+        string layout = prefs.AppMaps.GetValueOrDefault(package) ?? prefs.Selected;
+        var map = prefs.Maps.GetValueOrDefault(layout) ?? prefs.Active;
+        int rate = map.Fps.ResolveHz(tested.Video.Cap);
         string limit = hz > 0 && hz < tested.Video.Cap ? " · màn hình PC dưới trần FPS" : "";
         if (info.Hz > 0 && info.Hz < tested.Video.Cap) limit += " · Android báo tần số thấp hơn trần";
         StudioResult.Text += $"\n{package} · {used?.Model ?? "GPU chưa xác định"} · PC {hz} Hz{limit} · Android {info.Hz} Hz" +
             $"\n{tested.Summary()}\n{timing?.Label}\nNhịp lia theo cấu hình {rate} Hz · bài thử chỉ đọc, chưa đo độ trễ thao tác.";
         if (tested.Video.Pc is { } host)
             StudioResult.Text += $"\nTải PC khi thử · CPU {host.Cpu:0.#}%" + (host.Gpu is double gpu ? $" · GPU {gpu:0.#}%" : "");
+        StudioResult.Text += $"\nBộ phím · {layout} · " + CheckControls(map,info,settings);
+        if (d.Wireless && WifiGuide.Level(tested.Video.Transport) is int tier)
+            StudioResult.Text += "\nWi-Fi · " + (tier switch
+            {
+                0 or 1 => "khứ hồi ổn định trong lượt đo.",
+                2 => "khứ hồi dao động. So lại cùng cảnh khi rảnh mạng.",
+                _ => "khứ hồi cao hoặc dao động mạnh. Thử gần bộ phát hoặc đối chiếu USB."
+            });
+        if (devices.Length>1) StudioResult.Text += "\nCó nhiều GPU. Dùng So hai GPU để kiểm tra card còn lại trước khi đổi.";
         if (recommendation == null || used == null || settings.SharpAdapter != null &&
             GraphicsAdapter.Resolve(devices,settings.SharpAdapter) != used)
         {
@@ -55,6 +66,10 @@ public partial class MainWindow
             return;
         }
         var next = (saved ? prior : SharpLook.From(settings)).WithMode(d.Wireless,recommendation);
+        if (d.Wireless && link is { Valid:true }) next = next with { WifiLimit=link };
+        if (d.Wireless && next.WifiLimit is { } wifi)
+            StudioResult.Text += link == null ? "\nGiữ giới hạn Wi-Fi đã lưu trước đó." :
+                $"\nGợi ý Wi-Fi Auto · tối đa {wifi.Mbps} Mbps cho {wifi.Size} px, trần {wifi.Cap} FPS trong 7 ngày. Có thể giảm chi tiết ảnh.";
         string suggestion = recommendation switch
         {
             GameFilter.Original => "Hình gốc để ưu tiên nhịp khung.",
@@ -65,6 +80,24 @@ public partial class MainWindow
         ApplyGame.IsEnabled = true;
         StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bấm Áp dụng để lưu. Bộ phím và thiết lập chung giữ nguyên." +
             (!prefs.Options.SuperSharp ? " Bật GPU Super Sharp trước phiên chơi để sử dụng liên kết." : "");
+    }
+
+    static string CheckControls(Layout map, Phone phone, Options settings)
+    {
+        if (!settings.UseOverlay) return "Đang tắt điều khiển đa chạm. Kiểm tra trong FPS Competitive.";
+        double aspect = phone.Width>0 && phone.Height>0 ?
+            (double)Math.Max(phone.Width,phone.Height)/Math.Min(phone.Width,phone.Height) : 16d/9;
+        try
+        {
+            ShooterProfile.Verify(map,aspect);
+            return "Mô phỏng bốn điểm đạt · " + string.Join("",map.Pad) +
+                (map.FireButton=="Mouse2" ? " · phải bắn, trái ngắm" : " · trái bắn, phải ngắm") +
+                $" · {map.Aim.MouseDpi} DPI · {map.Fps.Feel}.";
+        }
+        catch (System.IO.InvalidDataException ex)
+        {
+            return ex.Message + " Xem Hình và tiếng → FPS Competitive. Không thay đổi bộ phím.";
+        }
     }
 
     SharpLook? CurrentLook(string package) => prefs.GameLooks.TryGetValue(package,out var look) ? look : null;

@@ -26,6 +26,7 @@ public partial class MainWindow
         RenderReport?[] pacing = new RenderReport?[3];
         int?[] costs = new int?[3];
         int filterMode = 0;
+        int measuredMode = 0;
         int? cost = null;
         string? adapter = null;
         bool scaled = false;
@@ -92,6 +93,7 @@ public partial class MainWindow
                 gpuNote = SharpBudget.Guide(sharp.P95Us,plan.Fps);
                 cost = sharp.P95Us;
                 scaled = sharp.Status == 2;
+                measuredMode = sharp.Status;
             }
             StudyResult.Text += label + " · " + row.Summary() + (filtered && sharp.P95Us is int us ?
                 $" · GPU p95 {us / 1000d:0.000} ms" : "") + "\n";
@@ -117,7 +119,39 @@ public partial class MainWindow
         if (optimize && initial != null)
         {
             var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);
-            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1]);
+            GameLink? link = null;
+            var source = prefs.Options.ForTransport(d);
+            if (mode != null && GameLink.Candidate(source,plan,rows,DateTimeOffset.UtcNow) is { } candidate)
+            {
+                maxBattery = Math.Max(maxBattery,await Battery(d,token));
+                if (maxBattery >= 43 || await GameTuning.Focus(d,token)!=initial)
+                {
+                    StudioResult.Text += "\nDừng vì nhiệt độ pin cao hoặc ứng dụng thay đổi. Không lưu.";
+                    return;
+                }
+                string previous = MeasureResult.Text;
+                MeasureResult.Text = $"Thử thêm Wi-Fi · {candidate.Mbps} Mbps · 15 giây. Giữ cùng cảnh và cửa sổ.";
+                using var extra = SharpControl.Create(settings.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU.");
+                var test = settings with { SuperSharp=true, Mbps=candidate.Mbps };
+                extra.Adjust(test,true);
+                var task = Diagnostics.Run(d,info,test,token,trial,null,extra);
+                await extra.SampleTrial(task);
+                var reading = new VideoReading(trial,await task,null);
+                token.ThrowIfCancellationRequested();
+                if (await GameTuning.Focus(d,token)!=initial)
+                {
+                    StudioResult.Text += "\nĐã thay đổi game hoặc mất kết nối. Không lưu.";
+                    return;
+                }
+                if (!extra.Resized && extra.AdapterLuid==adapter && extra.Viewport==viewport &&
+                    extra.Status==measuredMode && extra.P95Us>0 &&
+                    candidate.Improves(rows[1],reading,pacing[1],extra.RenderStats(plan.Fps))) link=candidate;
+                string comparison = $"\nThử Wi-Fi {candidate.Mbps} Mbps · {reading.Summary()}" +
+                    (link == null ? "\nChưa đủ bằng chứng để đổi bitrate." : "\nGiảm khung bỏ và cải thiện p10 hoặc khứ hồi.");
+                MeasureResult.Text = previous + comparison;
+                StudioResult.Text += comparison;
+            }
+            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link);
             if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo {maxBattery:0.#} °C.";
         }
     }
