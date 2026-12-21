@@ -12,6 +12,7 @@ public record Options
     public bool LimitDisplay { get; init; }
     public VideoPreset Preset { get; init; }
     public bool Integrated { get; init; }
+    public bool SuperSharp { get; init; }
     public int VideoBuffer { get; init; }
     public bool MinimalHud { get; init; }
     public bool Competition { get; init; }

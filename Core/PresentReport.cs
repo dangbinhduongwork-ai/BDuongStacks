@@ -24,7 +24,8 @@ public record PresentReport(Latency FrameMs, double Longest, double? Low, int Lo
         {
             var row = csv.ReadFields();
             if (row == null || row.Length != header.Length) return null;
-            if (!row[app].Equals("scrcpy.exe", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!row[app].Equals("scrcpy.exe", StringComparison.OrdinalIgnoreCase) &&
+                !row[app].Equals("BDSharp.exe", StringComparison.OrdinalIgnoreCase)) continue;
             if (dropped >= 0 && row[dropped] is "1" or "True" or "true") continue;
             if (row[ms] is "NA" or "N/A" or "" or "0") continue;
             if (!int.TryParse(row[pid], out int id) || id <= 0 || string.IsNullOrWhiteSpace(row[swap]) ||

@@ -165,6 +165,7 @@ public partial class MainWindow : Window
         FpsGame.IsChecked = o.FpsGame;
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
+        SuperSharp.IsChecked = o.SuperSharp;
         BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
         RememberPlays.IsChecked = o.UseHistory;
         SmartFps.IsChecked = o.SmartFps;
@@ -222,11 +223,13 @@ public partial class MainWindow : Window
     void Edited(object sender, RoutedEventArgs e)
     {
         if (loading) return;
+        if (sender == SuperSharp && SuperSharp.IsChecked == true) DockVideo.IsChecked = Gpu.IsChecked = true;
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
+            SuperSharp = SuperSharp.IsChecked == true,
             VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
@@ -257,6 +260,9 @@ public partial class MainWindow : Window
         loading = true;
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(o));
         loading = savedLoading;
+        SharpTip.Text = !o.SuperSharp ? "Đang tắt · ít tải GPU nhất." :
+            PlayerMode.Pick(o).Sharp ? "Làm nét nhẹ khi có video NV12 trên Direct3D 11. Tự bỏ qua nếu không hỗ trợ." :
+            "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
         PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
             competitive ? "Cấu hình này giữ đệm 0 ms để ưu tiên phản hồi. Mức đệm trước đó được giữ cho các cấu hình khác." :

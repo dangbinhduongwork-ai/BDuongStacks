@@ -233,7 +233,21 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         var watch = Stopwatch.StartNew();
         long? readyMs = null;
-        using var p = Android.Start("scrcpy", mode.Launch(plan, device.Serial, o, path));
+        var args = mode.Launch(plan, device.Serial, o, path);
+        Process StartVideo()
+        {
+            if (mode.Sharp)
+            {
+                try { return Android.Start("BDSharp", args); }
+                catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+                {
+                    note("GPU Super Sharp · không khởi động được, dùng video gốc.");
+                    mode = mode with { Sharp = false };
+                }
+            }
+            return Android.Start("scrcpy", args);
+        }
+        using var p = StartVideo();
         await using var pc = new PcSampler(p.Id);
         ClearResponses();
         link?.ResetTiming();
@@ -289,7 +303,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         void Line(object sender, DataReceivedEventArgs e)
         {
             if (e.Data is not { } s ||
-                !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Renderer:") || s.Contains("Video decoding:") || s.Contains("ERROR:"))) return;
+                !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Renderer:") || s.Contains("Video decoding:") || s.StartsWith("BDSharp: ") || s.Contains("ERROR:"))) return;
             var fps = s.Contains(" fps") ? Sample.Parse(s) : null;
             // Stream statistics must not jump ahead of input or the pending mouse timer.
             var priority = fps == null ? DispatcherPriority.Normal : DispatcherPriority.Background;
@@ -297,6 +311,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             {
                 if (video != p || stopping || next != null) return;
                 if (s.Contains("ERROR:")) lastError = s;
+                if (s == "BDSharp: sharpen") note("GPU Super Sharp · đang làm nét trên PC.");
+                if (s == "BDSharp: bypass") note("GPU Super Sharp · định dạng hoặc GPU chưa hỗ trợ, dùng hình gốc.");
                 if (s.Contains("Renderer:") && Regex.Match(s, @"Renderer:\s*([A-Za-z0-9_-]{1,32})") is { Success: true } rm)
                     renderer = rm.Groups[1].Value;
                 if (s.Contains("Video decoding:")) decoder = s.Split(':').Last().Trim();
@@ -440,7 +456,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         }
                         visible = true;
                         displayWindow = player?.Handle ?? hwnd;
-                        if (choice is { Track: true } && !fallback)
+                        if (choice is { Track: true } && !fallback && !mode.Sharp)
                             journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {

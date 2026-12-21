@@ -257,6 +257,9 @@
                   <CheckBox Name="DockVideo" Click="Edited" Content="Cửa sổ tích hợp · thử nghiệm" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock Name="PlayerTip" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="3,5,0,0"/>
+                <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp · làm nét trên PC" Margin="0,12,0,0"
+                          ToolTip="Bật cửa sổ tích hợp và giải mã GPU. Có hiệu lực ở phiên kế tiếp."/>
+                <TextBlock Name="SharpTip" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="3,5,0,0"/>
               </StackPanel>
             </Border>
             <CheckBox Name="RememberPlays" Click="Edited" Content="Lưu và tối ưu theo lịch sử từng game qua USB" ToolTip="Chỉ lưu thống kê trên PC, tối đa 24 lượt mỗi game. Xem và xóa trong Theo dõi."/>

@@ -3,9 +3,10 @@ namespace BDuong;
 // Only the interactive player opts in. Diagnostics and recordings keep their existing pipeline.
 public readonly record struct PlayerMode(bool Integrated, int BufferMs)
 {
+    public bool Sharp { get; init; }
     public static PlayerMode Pick(Options options, bool connected = true) =>
         options.Integrated && options.UseOverlay && !options.Record && connected
-        ? new(true, VideoPolicy.Buffer(options)) : default;
+        ? new(true, VideoPolicy.Buffer(options)) { Sharp = options.SuperSharp && options.Hardware } : default;
 
     public string Label() => Integrated ? $"Tích hợp · đệm {BufferMs} ms" : "Cửa sổ gốc";
 
