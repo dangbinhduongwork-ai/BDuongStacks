@@ -1,0 +1,14 @@
+#Requires -Version 7.0
+$ErrorActionPreference='Stop'
+$root=(Resolve-Path "$PSScriptRoot/..").Path
+$work="$root/.cache/sharp"
+$bin="$work/llvm-mingw-20261215-ucrt-x86_64/bin"
+$engine="$root/.cache/scrcpy-win64-v5.1"
+Push-Location "$work/obj"
+try {
+    Copy-Item -LiteralPath "$engine/SDL3.dll" -Destination . -Force
+    & "$bin/clang++.exe" -O2 -std=c++17 "-I$work/SDL-release-3.4.22/include" -I. "$root/Native/Sharp.cpp" "$root/Native/Verify.cpp" SDL3.dll -static -ld3d11 -ldxgi -o verify.exe
+    if($LASTEXITCODE){throw 'Native test build'}
+    & ./verify.exe
+    if ($LASTEXITCODE) {throw 'Super Sharp test failed'}
+} finally {Pop-Location}
