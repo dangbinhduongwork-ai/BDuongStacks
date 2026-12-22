@@ -1,5 +1,14 @@
 # GPU Super Sharp
 
+## Tối ưu Wi-Fi + GPU từ v0.76.0
+
+1. Ghép điện thoại qua Wi-Fi và mở game. Bật chế độ game FPS, bộ phím và Super Sharp. Để video, cạnh dài và bitrate ở Auto, chọn trần Auto hoặc 120 FPS. Dùng H.264 hoặc H.265, không ghi hình. Với Wi-Fi tiêu chuẩn, đặt đệm 0 ms. Nút Tối ưu Wi-Fi + GPU xuất hiện ở trang GPU khi cấu hình phù hợp và kế hoạch đạt 90 hoặc 120 FPS.
+2. Giữ cùng cảnh chuyển động và kích thước cửa sổ. Bấm nút khi sẵn sàng. Bài thử chỉ đọc, không gửi phím. Có 3 lượt so GPU và tối đa 9 lượt Wi-Fi, mỗi lượt 15 giây chưa kể mở phiên. Có thể bấm Dừng đo. Nếu Windows có nhiều mạng đang hoạt động, không nhận diện được điện thoại hoặc GPU giải mã và dựng hình khác nhau, phần mềm sẽ bỏ đề xuất theo mạng.
+3. Phần mềm thử codec được máy hỗ trợ, bitrate thấp hơn, cạnh dài nhỏ hơn, đệm 0/4/8 ms và tắt phóng nét khi phù hợp. Hai lượt đối chứng ở đầu và cuối phần Wi-Fi phải đủ ổn định. So FPS thấp (p10), tỷ lệ bỏ khung, RTT ADB và khoảng thời gian giữa các khung. Chỉ đề nghị tăng đệm khi p10 tăng ít nhất 3 FPS và nhịp dựng p99 cải thiện nhiều hơn phần đệm thêm ít nhất 1 ms. Giảm bitrate hoặc cạnh dài có thể mất chi tiết. RTT ADB không đo độ trễ từ tay tới hình.
+4. Đọc gợi ý và bấm Áp dụng trong 5 phút hoặc giữ nguyên. Có thể Hoàn tác. Mỗi game trên một hồ sơ thiết bị giữ tối đa 4 kết quả theo mã băm mạng cục bộ, dùng tối đa 7 ngày. Mã này có thể trùng khi Windows coi hai mạng là cùng hồ sơ. Phần mềm đối chiếu lại khi lưu và khi mở phiên. Nếu game, mạng, thông số gốc, GPU đã chọn hoặc bộ lọc không khớp thì bỏ qua. Mở lại phiên để đổi cấu hình video khi chuyển game. Nếu cấu hình đã đo không khởi động được, phần mềm thử lại cấu hình gốc.
+
+Để kiểm tra nhanh việc bật tắt, dùng `pwsh -File scripts/test-sharp.ps1 -Switches` sau khi dựng Native. Bài thử luân phiên Lite và phóng nét 6.000 lần trên ảnh tổng hợp, kiểm tra nhả tài nguyên và ghi mức nhớ sau mỗi 500 lần. Từ v0.76.0, hình được xử lý ngay, còn truy vấn đo thời gian GPU chỉ được tạo từ khung thứ tám của cùng đầu ra để tránh cấp phát liên tục khi đổi nhanh.
+
 ## Super Sharp 2.0 từ v0.74.0
 
 Tắt Super Sharp để trở về hình gốc. Chọn Super Sharp Lite hoặc bật Lite để dùng bộ lọc năm điểm ở độ phân giải nguồn, giữ chỉnh màu và bỏ phóng nét. FPS Competitive ưu tiên tốc độ. Balanced và Ultra Sharp cho phép phóng nét. Adaptive · Wi-Fi bật bảo vệ FPS, phóng nét và giảm khuếch đại nhiễu nén. Tùy chọn giảm nhiễu chỉ hạn chế tăng các biến thiên nhỏ trong một khung, có thể làm mềm chi tiết và không phục hồi dữ liệu đã mất khi nén. Hai công tắc Lite và giảm nhiễu là thiết lập chung.
