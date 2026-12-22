@@ -162,6 +162,16 @@ internal static class Program
             Console.WriteLine(sharp.DecoderLuid!=null ? "PASS · confirmed D3D11 decode surface adapter" :
                 "No D3D11 decode surface reported");
             var activeLook = prefs.LookFor("demo.example",true);
+            foreach(bool lite in new[]{true,false,true,false})
+            {
+                int startSequence=sharp.Sequence;
+                sharp.Adjust(activeLook with { SharpLite=lite,CleanEdges=lite });
+                for(int tick=0;tick<50 && sharp.Sequence-startSequence<2;tick++) await Task.Delay(50);
+                if (sharp.Sequence-startSequence<2 || sharp.Lite!=lite || (lite && sharp.Status!=1) ||
+                    sharp.Status is not (1 or 2) || !player.Attached || sharp.AdapterLuid!=adapter.Luid)
+                    throw new Exception("Lost active GPU stream after switching Lite");
+            }
+            Console.WriteLine("PASS · four Lite/NIS transitions on the same video stream");
             sharp.ChangeGame(activeLook with { SuperSharp = false });
             if (sharp.Enabled) throw new Exception("App bypass");
             sharp.ChangeGame(activeLook);
