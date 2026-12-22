@@ -58,13 +58,19 @@ public sealed record WifiTrial(WifiVideo Setting,VideoReading Reading,RenderRepo
     }
 
     static double Loss(Benchmark v) => v.Skipped/(v.Skipped+v.MeanFps!.Value*v.Samples);
-    public bool Beats(WifiTrial reference)
+    static double Aspect(string texture)
+    {
+        var parts=texture.Split('x');
+        return int.Parse(parts[0])/(double)int.Parse(parts[1]);
+    }
+    bool Beats(WifiTrial reference)
     {
         var a=reference.Reading.Video;
         var b=Reading.Video;
         var x=reference.Frames;
         int extra=Setting.Buffer-reference.Setting.Buffer;
-        if(a.Model!=b.Model || a.Environment!=b.Environment! with { RequestedMbps=a.Environment!.RequestedMbps } ||
+        if(a.Model!=b.Model || Math.Abs(Aspect(a.Texture)/Aspect(b.Texture)-1)>.025 ||
+            a.Environment!=(b.Environment! with { RequestedMbps=a.Environment!.RequestedMbps }) ||
             Math.Abs(a.Samples-b.Samples)>2 || b.MeanFps<a.MeanFps-1 || b.P10Fps<a.P10Fps ||
             Loss(b)>Loss(a)+.001 || b.Transport!.P95>a.Transport!.P95+1 ||
             Frames.P95>x.P95+300 || Frames.P99>x.P99+400 || Frames.Submit95>x.Submit95+200 ||

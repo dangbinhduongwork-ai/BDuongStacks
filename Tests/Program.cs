@@ -531,7 +531,9 @@ try
     var cableTrial = new UsbPlayback(120,24,"h264","h265",1600,null,GameFilter.Native,DateTimeOffset.UtcNow);
     profile.Options=profile.Options with { UsbFast=true };
     profile.GameLooks["demo.example"] = SharpLook.Presets[0].Look.WithMode(false, GameFilter.Native).WithMode(true, GameFilter.Original)
-        with { WifiLimit=wifiTrial, Cable=cableTrial };
+        with { WifiLimit=wifiTrial, Cable=cableTrial, Networks=[
+            new(Profiles.Key("lab"),DateTimeOffset.UtcNow,120,WifiMode.Standard,
+                new(1600,20,"h264",0),new(1280,14,"h264",0),GameFilter.Native,false,false,null,20,default)] };
     profile.GameLooks["bad data"] = SharpLook.Presets[1].Look;
     profile.AppMaps["bad data"] = profile.Selected;
     profile.AppMaps["unknown.example"] = "Missing";
@@ -540,6 +542,10 @@ try
     Check(store.Load("a").Active.SensitivityY == 1.5 && store.Load("b").Options.Learned == 0, "isolated device settings");
     var restored = store.Load("a");
     Check(restored.GameLooks["demo.example"].WifiLimit==wifiTrial,"Store per-game Wi-Fi measurement with filter");
+    Check(restored.GameLooks["demo.example"].Networks is [{Selected.Size:1280}] &&
+        restored.LookFor("demo.example",true,GameFilter.Native).SharpUpscale==false &&
+        restored.LookFor("demo.example",false,GameFilter.Upscale).SharpUpscale==false,
+        "Network-specific plan round trip does not change USB");
     Check(restored.Options.UsbFast && restored.GameLooks["demo.example"].Cable==cableTrial,
         "USB tuning and Wi-Fi cap survive a profile round trip independently");
     Check(restored.AppMaps.Count == 1 && restored.AppMaps["demo.example"] == restored.Selected && store.Load("b").AppMaps.Count == 0, "isolated app profiles");
