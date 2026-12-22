@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Wi-Fi từ v0.73.0
+
+Trong Hình và tiếng chọn Wi-Fi, trần Auto hoặc 120, cấu hình Auto, cạnh dài và bitrate tự động, ưu tiên FPS, dùng bộ phím và tắt ghi hình. Ở trần 120, Thi đấu bắt đầu với cạnh dài 1280 px, 14 Mbps, đệm 0 ms. Cân bằng dùng 1600 px, 20 Mbps, 4 ms. Chất lượng dùng 1920 px, 26 Mbps, 8 ms. Quay về Mặc định để dùng thiết lập chung. Ưu tiên Thi đấu khi mạng dao động, so cùng cảnh ở Cân bằng nếu chữ nhỏ khó đọc.
+
+Đo trước và theo dõi Wi-Fi khi nghỉ tay vẫn tùy chọn. Khi đủ bằng chứng nghẽn và đã cho phép giảm tải, Auto ưu tiên giữ 120 bằng cách hạ cạnh dài và bitrate trước, có mức 1280 px 12 Mbps. Với trần 120 đặt tay chỉ tự giảm bitrate. Giao thức điều khiển scrcpy 5.1 đi kèm không có lệnh thay bitrate động. Thay đổi video cần mở lại luồng lúc nghỉ, bảo vệ nhiệt vẫn ưu tiên. RTT trên thanh chiếu là khứ hồi ADB. Chi phí GPU là p95 shader, không phải độ trễ từ tay đến hình.
+
 ## Thử đường lia từ v0.71.0
 
 Chọn Đảo hướng, Chỉnh tâm chậm hoặc Vẩy nhanh và dừng rồi so độ lệch cuối ở 120 và 240 Hz với tần số báo cáo của chuột. Đồ thị dùng nhịp lia hiện tại. Hai dòng so sánh dùng báo cáo chuột giả lập ở cùng DPI, không đổi cấu hình hoặc gửi chạm. Số bước là số MOVE ghi nhận trong chuyển động mô phỏng. Thử 120 Hz trước, chỉ giữ 240 Hz khi đo ở game thật cho thấy hàng đợi và nhịp hình vẫn ổn định.
