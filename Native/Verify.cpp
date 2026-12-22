@@ -135,7 +135,20 @@ int main(int argc, char** argv){
             (unsigned)space,changed,a[0],a[1],a[2],b[0],b[1],b[2]);
         require(changed>100 && b==c && a==d,"edge contrast and bypass stability");
         require(peak<=36 && (page[14] || page[15]),"SDR halo limit and renderer LUID");
+        auto dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(r),
+            SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr));
+        D3D11_TEXTURE2D_DESC desc{};
+        desc.Width=desc.Height=16;
+        desc.MipLevels=desc.ArraySize=desc.SampleDesc.Count=1;
+        desc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
+        ID3D11Texture2D* surface=nullptr;
+        require(dev && SUCCEEDED(dev->CreateTexture2D(&desc,nullptr,&surface)),"decode adapter probe");
+        bd_decoder(surface);
+        surface->Release();
         for(int k=0;k<270;k++)bd_frame(SDL_GetTicksNS());
+        require(page[784]==page[14] && page[785]==page[15],"decode LUID survives ring wrap");
+        bd_decoder(nullptr);
+        require(!page[784] && !page[785],"no stale LUID on software fallback");
         require(page[16+3*((page[13]-1)%256)]==page[13],"published ring after wrap");
         for(int j=0;j<3;j++)require(abs(a[j]-b[j])<=3,"SDR flat-field fidelity");
         page[0]=0;require(draw(true)==a && page[1]==3,"prompt bypass");

@@ -31,10 +31,14 @@ public partial class MainWindow
     {
         var id = session?.CurrentSharp?.AdapterLuid;
         var actual = adapters.FirstOrDefault(d => d.Luid == id);
+        var decoding = session?.CurrentSharp?.DecoderLuid;
+        var decoder = adapters.FirstOrDefault(d=>d.Luid==decoding);
         var expected = GraphicsAdapter.Resolve(adapters,prefs.Options.SharpAdapter);
         AdapterStatus.Text = id == null ? "Chọn GPU dựng hình cho lần chiếu hoặc thử độ nét tiếp theo." :
             "Đang dựng hình · " + (actual?.Model ?? "GPU chưa nhận diện") +
-            (prefs.Options.SharpAdapter != null && expected?.Luid != id ? " · khác lựa chọn, thử lại ở phiên sau." : "");
+            (prefs.Options.SharpAdapter != null && expected?.Luid != id ? " · khác lựa chọn, thử lại ở phiên sau." : "") +
+            (decoding==null ? "\nChưa xác định GPU giải mã." : decoding==id ? "\nGiải mã và dựng hình trên cùng GPU." :
+                "\nGiải mã trên GPU khác · " + (decoder?.Model ?? "chưa rõ tên") + ". Thử So hai GPU.");
     }
 
     void AdapterChanged(object sender, SelectionChangedEventArgs e)

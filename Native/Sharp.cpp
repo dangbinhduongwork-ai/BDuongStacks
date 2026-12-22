@@ -192,6 +192,30 @@ bool bypass() {
 }
 }
 static Uint64 lastFrame=0;
+// Only D3D11 AVFrames expose an ID3D11Texture2D at data[0]. Resolve
+// the device on the playback thread once per stream, outside the shader.
+extern "C" void bd_decoder(void *texture) {
+    if(!control.checked)control.open();
+    auto p=control.page;
+    if(!p)return;
+    auto id=reinterpret_cast<volatile LONG64*>(p+784);
+    if(!texture){
+        if(p[784] || p[785])InterlockedExchange64(id,0);
+        return;
+    }
+    if(p[784] || p[785])return;
+    Ref<ID3D11Device> device;
+    Ref<IDXGIDevice> gpu;
+    Ref<IDXGIAdapter> adapter;
+    DXGI_ADAPTER_DESC desc{};
+    static_cast<ID3D11Texture2D*>(texture)->GetDevice(device.put());
+    if(device.value && SUCCEEDED(device->QueryInterface(IID_PPV_ARGS(gpu.put()))) &&
+       SUCCEEDED(gpu->GetAdapter(adapter.put())) && SUCCEEDED(adapter->GetDesc(&desc))) {
+        LONG64 luid;
+        memcpy(&luid,&desc.AdapterLuid,sizeof luid);
+        InterlockedExchange64(id,luid);
+    }
+}
 extern "C" void bd_frame(Uint64 start) {
     // One producer. Publish only after the record is complete. No GPU fence or readback.
     auto p=control.page;

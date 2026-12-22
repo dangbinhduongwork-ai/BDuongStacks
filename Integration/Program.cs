@@ -157,6 +157,10 @@ internal static class Program
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
             if (sharp.AdapterLuid != adapter.Luid) throw new Exception("Unexpected rendering adapter");
             Console.WriteLine("PASS · requested DXGI adapter matches the live Direct3D device");
+            if (last?.Decoder=="d3d11va" && (sharp.DecoderLuid==null || sharp.DecoderLuid!=sharp.AdapterLuid))
+                throw new Exception("D3D11 decode adapter mismatch");
+            Console.WriteLine(sharp.DecoderLuid!=null ? "PASS · confirmed D3D11 decode surface adapter" :
+                "No D3D11 decode surface reported");
             var activeLook = prefs.LookFor("demo.example",true);
             sharp.ChangeGame(activeLook with { SuperSharp = false });
             if (sharp.Enabled) throw new Exception("App bypass");

@@ -44,7 +44,7 @@ try {
     if($pos -lt 0){throw 'Unexpected video frame entry'}
     $draw=$code.IndexOf($render,$pos)
     if($draw -lt 0){throw 'Unexpected video frame exit'}
-    $code=$code.Insert($draw+$render.Length,' bd_frame(bd_start);').Insert($pos,'Uint64 bd_start = SDL_GetTicksNS(); ')
+    $code=$code.Insert($draw+$render.Length,' bd_frame(bd_start);').Insert($pos,'Uint64 bd_start = SDL_GetTicksNS(); bd_decoder(frame->format == AV_PIX_FMT_D3D11 ? frame->data[0] : NULL); ')
     if(!$code.Contains($invoke) -or !$code.Contains($end)){throw 'Unexpected screen.c'}
     $code=$code.Replace($invoke,'ok = (srcrect && bd_render(renderer, texture, srcrect, &geometry)) || SDL_RenderTexture(renderer, texture, srcrect, &geometry);').Replace($end,'bd_destroy(); '+$end)
     @('// Modified for BDuongStacks GPU Super Sharp.','#include "Sharp.h"',$code) | Set-Content screen.c -Encoding utf8NoBOM
