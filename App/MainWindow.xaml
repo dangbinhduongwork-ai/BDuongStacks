@@ -291,7 +291,7 @@
         <Border Name="SharpPanel" Style="{StaticResource Card}" Padding="18,14">
           <StackPanel>
             <DockPanel>
-              <CheckBox Name="SuperSharp" Click="Edited" Content="Bật GPU Super Sharp" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp 2.0" VerticalAlignment="Center" FontWeight="SemiBold"/>
               <Button DockPanel.Dock="Right" Name="OptimizeGame" Content="Tối ưu trải nghiệm" Click="OptimizeGameClick" Margin="8,0,0,0" Padding="12,5"
                       Style="{StaticResource Action}" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"
                       ToolTip="Bộ phím và GPU · 3 × 15 giây. USB Ultra Low Latency với Super Sharp và video Auto có thể thử thêm codec, độ phân giải và đối chứng, tối đa 4 × 15 giây. Wi-Fi Auto có thể thử thêm 15 giây. Chỉ lưu khi bấm Áp dụng."/>
@@ -326,8 +326,10 @@
                 <CheckBox Name="LiveSplit" Content="So hai bên trên màn hình chiếu" Click="ToggleSplit" Margin="0,10,0,5"
                           ToolTip="Chỉ khi đang chiếu với bộ lọc. Tự tắt khi rời trang GPU."/>
                 <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để dời đường chia." TextWrapping="Wrap" Margin="3,2,0,9"/>
+                <CheckBox Name="UseLite" Click="Edited" Content="Lite · làm nét nhẹ ở cỡ nguồn" Margin="0,0,0,6" ToolTip="Lọc 5 điểm trên độ sáng, không phóng nét. Nên thử trên GPU yếu."/>
+                <CheckBox Name="Denoise" Click="Edited" Content="Giảm khuếch đại nhiễu nén" Margin="0,0,0,6" ToolTip="Hạn chế làm đậm nhiễu nhỏ, nhất là nguồn Wi-Fi độ phân giải thấp. Một số chi tiết nhỏ có thể mềm hơn."/>
                 <CheckBox Name="AllowScale" Click="Edited" Content="Phóng nét đến 2× khi cửa sổ lớn hơn ảnh gốc" ToolTip="Tắt để chỉ làm nét ở độ phân giải nguồn, giảm tải khi phóng to."/>
-                <CheckBox Name="ProtectSharp" Click="Edited" Content="Ưu tiên FPS · Adaptive" Margin="0,6,0,0" ToolTip="Khi GPU quá tải kéo dài, tạm dừng phóng nét trước. Nếu vẫn quá tải, dùng hình gốc."/>
+                <CheckBox Name="ProtectSharp" Click="Edited" Content="Ưu tiên FPS · Adaptive" Margin="0,6,0,0" ToolTip="Khi tải shader cao kéo dài, lần lượt bỏ phóng nét, chuyển sang Lite rồi về hình gốc nếu cần."/>
                 <TextBlock Name="StudioHint" TextWrapping="Wrap" Margin="3,9" Foreground="#A7F5E0"/>
               </StackPanel>
               <StackPanel Grid.Column="2" Name="SharpSettings">

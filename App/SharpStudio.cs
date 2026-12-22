@@ -58,6 +58,8 @@ public partial class MainWindow
             LoadGrade(default);
             SuperSharp.IsChecked = false;
             ProtectSharp.IsChecked = AllowScale.IsChecked = true;
+            UseLite.IsChecked=Denoise.IsChecked=false;
+            AllowScale.IsEnabled=true;
             SharpStrength.Value = 20;
             SharpValue.Text = "Độ nét 20%";
             StudioSplit.Value = 50;

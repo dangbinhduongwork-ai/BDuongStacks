@@ -24,6 +24,8 @@ public readonly record struct SharpLook(int Strength, SharpColor Color)
         ("Rực rỡ", new(40, new(8,22,2,5,4,0))),
         ("Ultra Sharp", new(55, new(6,6,0,3,0,0))),
         ("Performance", new(15, new(2,0,0,0,0,0))),
-        ("Balanced", new(35, new(5,9,0,3,0,0)))
+        ("Balanced", new(35, new(5,9,0,3,0,0))),
+        ("Super Sharp Lite", new(18, new(2,3,0,1,0,0))),
+        ("Adaptive · Wi-Fi", new(24, new(4,5,0,2,0,0)))
     ];
 }

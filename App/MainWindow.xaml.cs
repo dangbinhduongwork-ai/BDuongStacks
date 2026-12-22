@@ -175,6 +175,8 @@ public partial class MainWindow : Window
         SuperSharp.IsChecked = o.SuperSharp;
         if (Nav.SelectedIndex == 2) ShowAdapters(true);
         ProtectSharp.IsChecked = o.ProtectSharp;
+        UseLite.IsChecked=o.SharpLite;
+        Denoise.IsChecked=o.CleanEdges;
         AllowScale.IsChecked = o.SharpUpscale;
         SharpStrength.Value = o.SharpLevel;
         LoadGrade(o.ColorGrade);
@@ -254,6 +256,8 @@ public partial class MainWindow : Window
             Integrated = DockVideo.IsChecked == true,
             SuperSharp = SuperSharp.IsChecked == true,
             ProtectSharp = ProtectSharp.IsChecked == true,
+            SharpLite=UseLite.IsChecked==true,
+            CleanEdges=Denoise.IsChecked==true,
             SharpUpscale = AllowScale.IsChecked == true,
             VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) || prefs.Options.FastCable(device) || prefs.Options.UseWifiMode(device)
                 ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
@@ -273,7 +277,7 @@ public partial class MainWindow : Window
             Mapped = InputMode.SelectedIndex == 0,
             Uhid = InputMode.SelectedIndex == 2
         };
-        if (sender == SuperSharp || sender == ProtectSharp || sender == AllowScale)
+        if (sender == SuperSharp || sender == ProtectSharp || sender == AllowScale || sender==UseLite || sender==Denoise)
             session?.AdjustGrade(prefs.Options, sender == SuperSharp, keepLook: true);
         Save(); Summary();
     }
@@ -291,6 +295,7 @@ public partial class MainWindow : Window
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(playback));
         loading = savedLoading;
         SharpSettings.IsEnabled = o.SuperSharp;
+        AllowScale.IsEnabled=!o.SharpLite;
         RefreshGrade();
         SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
             PlayerMode.Pick(o).Sharp ? "Nút tia sáng khi chiếu cho phép chuyển nhanh về hình gốc." :
@@ -783,6 +788,11 @@ public partial class MainWindow : Window
         ProtectSharp.IsChecked = false;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options.ProtectSharp) throw new InvalidOperationException("Sharp protection preference");
+        LookChoice.SelectedIndex=Array.FindIndex(SharpLook.Presets,p=>p.Name=="Super Sharp Lite")+1;
+        if (!prefs.Options.SharpLite || AllowScale.IsEnabled) throw new InvalidOperationException("Lite preset");
+        LookChoice.SelectedIndex=Array.FindIndex(SharpLook.Presets,p=>p.Name=="Adaptive · Wi-Fi")+1;
+        if (prefs.Options.SharpLite || !prefs.Options.CleanEdges || !prefs.Options.ProtectSharp)
+            throw new InvalidOperationException("Adaptive Wi-Fi preset");
         ProtectSharp.IsChecked = true;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (!PlayerMode.Pick(prefs.Options.ForSharpPlayback()).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)

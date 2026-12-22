@@ -34,9 +34,15 @@ public partial class MainWindow
     {
         if (loading || pickingLook || LookChoice.SelectedIndex <= 0) return;
         var preset = SharpLook.Presets[LookChoice.SelectedIndex-1];
-        if (preset.Name is "FPS Competitive" or "Performance" or "Balanced" or "Ultra Sharp")
+        bool lite=preset.Name=="Super Sharp Lite", adaptive=preset.Name=="Adaptive · Wi-Fi";
+        UseLite.IsChecked=lite;
+        AllowScale.IsEnabled=!lite;
+        if(adaptive) ProtectSharp.IsChecked=Denoise.IsChecked=true;
+        prefs.Options=prefs.Options with { SharpLite=lite, CleanEdges=Denoise.IsChecked==true,
+            ProtectSharp=ProtectSharp.IsChecked==true };
+        if (adaptive || lite || preset.Name is "FPS Competitive" or "Performance" or "Balanced" or "Ultra Sharp")
         {
-            bool scale = preset.Name is "Balanced" or "Ultra Sharp";
+            bool scale = adaptive || preset.Name is "Balanced" or "Ultra Sharp";
             AllowScale.IsChecked = scale;
             prefs.Options = prefs.Options with { SharpUpscale = scale };
         }
