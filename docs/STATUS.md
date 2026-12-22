@@ -1,3 +1,7 @@
+# v0.72.0 · trước phát hành
+
+Bật USB Ultra Low Latency và Super Sharp với video Auto, rồi chọn Tối ưu USB + GPU. Khi đủ điều kiện, phần mềm thử codec hoặc cạnh dài 1280 px, đối chiếu FPS, khung bỏ, nhịp dựng và RTT. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Kết quả video USB có hạn 7 ngày. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+
 # v0.71.0 · trước phát hành
 
 Cải thiện chuyển động nhỏ khi vừa giữ WASD, chuột phải bắn, chuột trái ngắm và đổi hướng lia. Thử đường lia so sánh 120 với 240 Hz tại chỗ, hỗ trợ mẫu chuột đến 8.000 Hz, kể cả 4.000 Hz. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.

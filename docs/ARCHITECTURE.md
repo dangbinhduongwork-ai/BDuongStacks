@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.72.0 · UsbPlayback gắn một thay đổi đã đo vào SharpLook theo thiết bị và game. Phiên USB Auto 1600 px dùng trần 90 hoặc 120 FPS, so thêm tối đa hai cặp 15 giây ở kích thước cửa sổ cố định, cùng GPU và bộ lọc. Không gửi điều khiển khi đo. Session giữ kế hoạch gốc để thử lại nếu cấu hình USB lỗi. Không thay đổi Wi-Fi.
+
 v0.71.0 · LookFrames xử lý tối đa bảy đỉnh trong một nhịp với tổng ngân sách 32 bước. Adaptive chỉ gộp phần dư nếu không triệt tiêu chiều đảo. TouchEngine giữ phần lẻ pixel trên cả hai trục khi đặt lại điểm lia ở chế độ Adaptive và Precision. AimTrial cho phép so nhịp mà không sửa bộ phím.
 
 v0.70.0 · BDSharp đọc LUID của thiết bị sở hữu bề mặt D3D11 vào byte 3136, sau vòng 256 mẫu. ScaleRecovery xét nhịp khung p95 và p99, chi phí shader, thời gian xử lý, nhiệt độ, tải điều khiển và trạng thái bộ lọc, chỉ khôi phục phóng nét khi đang giảm mức.

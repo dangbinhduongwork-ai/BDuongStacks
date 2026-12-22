@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.72.0** · Bật USB Ultra Low Latency và Super Sharp với video Auto, rồi chọn Tối ưu USB + GPU. Khi đủ điều kiện, phần mềm thử codec hoặc cạnh dài 1280 px, đối chiếu FPS, khung bỏ, nhịp dựng và RTT. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Kết quả video USB có hạn 7 ngày.
+
 **v0.71.0** · Cải thiện chuyển động nhỏ khi vừa giữ WASD, chuột phải bắn, chuột trái ngắm và đổi hướng lia. Thử đường lia so sánh 120 với 240 Hz tại chỗ, hỗ trợ mẫu chuột đến 8.000 Hz, kể cả 4.000 Hz.
 
 **v0.70.0** · Giảm viền ở màu đậm và giữ chi tiết vùng sáng. Xem GPU giải mã và dựng hình khi có dữ liệu D3D11. Nếu tải cao làm giảm phóng nét, phần mềm có thể thử lại một lần lúc nghỉ tay sau ít nhất 20 giây ổn định.
