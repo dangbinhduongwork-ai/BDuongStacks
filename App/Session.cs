@@ -153,7 +153,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     Detach();
                     channelBroken = true;
                 }
-            }), device.Wireless);
+            }), device.Wireless, choice.Settings.FastCable(device));
             try
             {
                 await channel.Open(token);

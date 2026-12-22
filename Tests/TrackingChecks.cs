@@ -16,6 +16,13 @@ static class TrackingChecks
         Contact[] sweep = [new(1,2,.1,.1),new(1,2,.2,.1),new(1,2,.3,.1),new(1,2,.2,.1),new(1,2,.1,.1)];
         check(MovePressure.ScopedWifi(sweep,1,10)==5 && MovePressure.ScopedWifi(sweep,3,7)==5,"Avoid fresh and empty queues");
         var burst = new MovePressure.Burst();
+        var cable = sweep.ToArray();
+        check(MovePressure.ScopedUsb(cable,0,15)==5 && MovePressure.ScopedUsb(cable,3,4)==5 &&
+            MovePressure.ScopedUsb(cable,1,4.2)==3 && cable[1]==sweep[2] && cable[2]==sweep[4],
+            "USB preserves last point and turn during pressure");
+        Contact[] edge = [..sweep,new(1,1,.1,.1)];
+        check(MovePressure.ScopedUsb(edge,2,10)==edge.Length && MovePressure.ScopedUsb(sweep,2,double.NaN)==5,
+            "USB respects releases and invalid timing");
         check(!burst.Update(2,100,5,0) && burst.Update(2,108,5,0) &&
             !burst.Update(1,200,5,0) && !burst.Update(0,206,8,3),"No burst from a spike, empty queue or long gap");
         var urgent = sweep.ToArray();

@@ -144,7 +144,7 @@ internal static class Android
 }
 
 // One private control-only scrcpy session. No clipboard, hooks or input when our surface lacks focus.
-internal sealed class TouchLink(string serial, SessionLatency session, Action<string> error, bool wireless) : IAsyncDisposable
+internal sealed class TouchLink(string serial, SessionLatency session, Action<string> error, bool wireless, bool fastUsb) : IAsyncDisposable
 {
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
     // A snapshot of the actual contact coordinates and orientation at the input edge.
@@ -176,7 +176,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             {
                 var moves = Points.AsSpan(0,count);
                 double age = Stopwatch.GetElapsedTime(At).TotalMilliseconds;
-                if (backlog >= 4)
+                if (!wifi && burst && ScopedRaw!=0 && (backlog<4 || age<8))
+                    count = MovePressure.ScopedUsb(moves,backlog,age);
+                else if (backlog >= 4)
                     count = MovePressure.Reduce(moves,backlog,age,Width,Height,CombatRaw != 0);
                 else if (wifi && ScopedRaw != 0)
                     count = MovePressure.ScopedWifi(moves,backlog,age,burst);
@@ -283,8 +285,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
                         int backlog = pending.Count;
-                        long now = wireless || backlog>=4 ? Stopwatch.GetTimestamp() : 0;
-                        bool burst = wireless && pressure.Update(backlog, Stopwatch.GetElapsedTime(0,now).TotalMilliseconds,
+                        long now = wireless || fastUsb || backlog>=4 ? Stopwatch.GetTimestamp() : 0;
+                        bool burst = (wireless || fastUsb) && pressure.Update(backlog, Stopwatch.GetElapsedTime(0,now).TotalMilliseconds,
                             Stopwatch.GetElapsedTime(first.At,now).TotalMilliseconds,previousWrite);
                         int length, saved;
                         long stamp = backlog >= 4 ? now : 0;
@@ -329,7 +331,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
-                                int size = next.Write(buffer.AsSpan(length), wireless ? pending.Count : backlog, wireless, burst);
+                                int size = next.Write(buffer.AsSpan(length), wireless || fastUsb ? pending.Count : backlog, wireless, burst);
                                 length += size;
                                 saved += next.Length - size;
                             }

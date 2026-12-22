@@ -28,6 +28,14 @@ public static class MovePressure
         foreach (var c in moves) if (c.Id != moves[0].Id || c.Action != 2) return moves.Length;
         return Compact(moves,1,0,0,false);
     }
+    // The USB fast profile has no video buffer. During sustained congestion,
+    // only reduce redundant interior points older than a 240 Hz tick.
+    public static int ScopedUsb(Span<Contact> moves, int backlog, double ageMs)
+    {
+        if (backlog < 1 || !double.IsFinite(ageMs) || ageMs < 1000d/240 || moves.Length<3) return moves.Length;
+        foreach(var c in moves) if(c.Action!=2 || c.Id!=moves[0].Id) return moves.Length;
+        return Compact(moves,1,0,0,false);
+    }
     public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs)
     {
         if (raw <= 0 || press != 0 || !double.IsFinite(ageMs) || ageMs < 8 || contacts.Length is < 1 or > 32) return false;
