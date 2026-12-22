@@ -1,3 +1,7 @@
+# v0.75.0 · trước phát hành
+
+Thêm tùy chọn thử nhịp lia 120 và 240 Hz qua Wi-Fi. Chỉ đổi ở lần khóa chuột sau khi đủ mẫu, giữ nhịp đặt tay. Khi vừa di chuyển, ngắm và bắn, gộp sớm bước lia thẳng dư nếu kênh ghi bị dồn. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.74.0 · trước phát hành
 
 Thêm Lite làm nét ở cỡ nguồn, tùy chọn hạn chế nhiễu nén và cấu hình Adaptive · Wi-Fi. Khi chi phí shader cao kéo dài, bộ bảo vệ FPS có thể bỏ phóng nét, chuyển sang Lite rồi tạm tắt lọc. Có thể tắt Super Sharp để về hình gốc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.

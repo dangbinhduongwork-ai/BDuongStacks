@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.75.0** · Thêm tùy chọn thử nhịp lia 120 và 240 Hz qua Wi-Fi. Chỉ đổi ở lần khóa chuột sau khi đủ mẫu, giữ nhịp đặt tay. Khi vừa di chuyển, ngắm và bắn, gộp sớm bước lia thẳng dư nếu kênh ghi bị dồn.
+
 **v0.74.0** · Thêm Lite làm nét ở cỡ nguồn, tùy chọn hạn chế nhiễu nén và cấu hình Adaptive · Wi-Fi. Khi chi phí shader cao kéo dài, bộ bảo vệ FPS có thể bỏ phóng nét, chuyển sang Lite rồi tạm tắt lọc. Có thể tắt Super Sharp để về hình gốc.
 
 **v0.73.0** · Trong Hình và tiếng chọn Wi-Fi Thi đấu, Cân bằng hoặc Chất lượng. Thi đấu ưu tiên đệm 0 ms và cạnh dài 1280 px. Auto có thêm mức 12 Mbps để giữ trần 120 khi mạng yếu. Giữ thiết lập tay và cấu hình USB.

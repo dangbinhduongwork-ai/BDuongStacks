@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.75.0 · WifiAim chỉ giữ số liệu ở phiên chiếu, cần ba đợt đủ dữ liệu trước khi thử tăng nhịp. TouchLink chỉ gom các nhóm MOVE cũ cùng ngón và cùng ngữ cảnh khi nghẽn, bảo toàn thứ tự nút. Thử mô phỏng độ trễ hàng đợi 2–100 ms độc lập với đo trên điện thoại.
+
 v0.74.0 · BDSharp dùng chung luồng dựng, không lưu khung trước. Lite chạy shader năm điểm ở kích thước nguồn. Cờ Lite và giảm khuếch đại nhiễu nằm tại byte 3144 và 3148. SharpBudget chỉ dựa vào số đo shader hợp lệ và tách Lite khỏi cơ chế khôi phục phóng nét.
 
 v0.73.0 · Options.ForPlay chỉ tạo cấu hình tạm trên Wi-Fi Auto đủ điều kiện. WifiProfiles chọn trần chất lượng và bậc giảm tải, không nâng chất lượng quá lựa chọn khi đo trước. Giao thức scrcpy 5.1 yêu cầu mở lại video khi đổi bitrate, nên phiên chờ qua khoảng nghỉ thao tác, ngoại trừ bảo vệ nhiệt.
