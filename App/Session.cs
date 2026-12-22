@@ -411,9 +411,10 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 bool wifiLoss = CheckWifi() && pulse == null && overlay != null && restore == null &&
                     wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds,
-                        writePressure && plan.Mbps > (plan.Fps >= 90 ? 14 : 10));
+                        writePressure && plan.Mbps > (plan.Fps >= 90 ? o.UsesWifiProfile ? 12 : 14 : 10));
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(), overlay?.Busy == true, plan.Fps, watch.Elapsed))
+                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(),
+                    overlay?.Busy == true || device.Wireless && overlay?.RecentInput==true, plan.Fps, watch.Elapsed))
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;

@@ -227,6 +227,15 @@
               <TextBlock Text="Cấu hình Auto" Width="112" FontWeight="SemiBold" VerticalAlignment="Center"/>
               <ComboBox Name="PresetPicker" SelectionChanged="Edited" ToolTip="Áp dụng cho trường Auto. Các giá trị đặt tay được giữ."/>
             </DockPanel>
+            <DockPanel Margin="0,2,0,6">
+              <TextBlock Width="112" FontWeight="SemiBold" Text="Wi-Fi" VerticalAlignment="Center"/>
+              <ComboBox Name="WifiPreset" SelectionChanged="Edited" ToolTip="Wi-Fi Ultra Low Latency · Cần Auto, cạnh dài và bitrate tự động, trần Auto hoặc 120, bộ phím và ưu tiên FPS. Mức hiển thị tính ở 120 FPS. Không ảnh hưởng USB.">
+                <ComboBoxItem Content="Mặc định · theo thiết lập chung"/>
+                <ComboBoxItem Content="Thi đấu · 1280 px · 14 Mbps · 0 ms"/>
+                <ComboBoxItem Content="Cân bằng · 1600 px · 20 Mbps · 4 ms"/>
+                <ComboBoxItem Content="Chất lượng · 1920 px · 26 Mbps · 8 ms"/>
+              </ComboBox>
+            </DockPanel>
             <CheckBox Name="UsbFast" Click="Edited" Content="USB Ultra Low Latency · đệm 0 ms" Margin="0,3,0,8"
                       ToolTip="Chỉ qua cáp với Tự thích ứng, Ưu tiên game FPS và bộ phím. Ưu tiên giải mã GPU, cửa sổ tích hợp, 1600 px và 24 Mbps ở 120 FPS. Giữ trần, codec, độ phân giải và bitrate đặt tay."/>
             <UniformGrid Columns="2">

@@ -8,7 +8,7 @@ public partial class MainWindow
     async Task ComparePlayback(Device d, Phone info, CancellationToken token)
     {
         MeasureResult.Text = "Đang kiểm tra bộ mã hóa. Giữ nguyên cảnh chuyển động trên điện thoại.";
-        var options = prefs.Options.ForTransport(d) with { Record = false, Audio = false, ScreenOff = false };
+        var options = prefs.Options.ForPlay(d) with { Record = false, Audio = false, ScreenOff = false };
         var plan = Plan.Pick(info, options);
         var trials = VideoTrial.Sequence(plan, await Diagnostics.Encoders(d, token));
         var game = await GameTuning.Focus(d, token);

@@ -11,7 +11,7 @@ public partial class MainWindow
         var baseline=prefs.Options;
         var profile=prefs;
         var settings = prefs.Options.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
-        if (baseline.FastCable(d)) settings=settings with { MonitorHz=MonitorRate.Current(this) };
+        if (baseline.FastCable(d) || settings.UsesWifiProfile) settings=settings with { MonitorHz=MonitorRate.Current(this) };
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);

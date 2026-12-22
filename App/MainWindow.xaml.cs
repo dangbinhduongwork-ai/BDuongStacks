@@ -169,6 +169,7 @@ public partial class MainWindow : Window
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
         UsbFast.IsChecked = o.UsbFast;
+        WifiPreset.SelectedIndex=Enum.IsDefined(o.WifiMode) ? (int)o.WifiMode : 0;
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
@@ -248,12 +249,13 @@ public partial class MainWindow : Window
         {
             FpsGame = FpsGame.IsChecked == true,
             UsbFast = UsbFast.IsChecked == true,
+            WifiMode=(WifiMode)Math.Clamp(WifiPreset.SelectedIndex,0,3),
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
             SuperSharp = SuperSharp.IsChecked == true,
             ProtectSharp = ProtectSharp.IsChecked == true,
             SharpUpscale = AllowScale.IsChecked == true,
-            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) || prefs.Options.FastCable(device)
+            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) || prefs.Options.FastCable(device) || prefs.Options.UseWifiMode(device)
                 ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
@@ -283,7 +285,7 @@ public partial class MainWindow : Window
         var playback = o.ForPlay(device);
         bool competitive = VideoPolicy.LowDelay(playback.Preset);
         SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
-        BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
+        BufferChoice.IsEnabled = PlayerMode.Pick(playback).Integrated && !competitive && !playback.UsesWifiProfile;
         bool savedLoading = loading;
         loading = true;
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(playback));
@@ -293,7 +295,8 @@ public partial class MainWindow : Window
         SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
             PlayerMode.Pick(o).Sharp ? "Nút tia sáng khi chiếu cho phép chuyển nhanh về hình gốc." :
             "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
-        PlayerTip.Text = o.FastCable(device) ? "USB nhanh dùng cửa sổ tích hợp và đệm 0 ms. Tắt để dùng lại mức đệm đã lưu." :
+        PlayerTip.Text = playback.UsesWifiProfile ? $"Wi-Fi dùng đệm {playback.VideoBuffer} ms. Chọn Mặc định để về cài đặt chung." :
+            o.FastCable(device) ? "USB nhanh dùng cửa sổ tích hợp và đệm 0 ms. Tắt để dùng lại mức đệm đã lưu." :
             !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
             competitive ? "Cấu hình này giữ đệm 0 ms để ưu tiên phản hồi. Mức đệm trước đó được giữ cho các cấu hình khác." :
@@ -317,7 +320,10 @@ public partial class MainWindow : Window
             mode = !SmartFps.IsEnabled ? "Auto FPS tạm dừng. Bật lịch sử và ưu tiên FPS, tắt ghi hình. " :
                 o.Fps != 0 || o.Mbps != 0 || o.Size != 0 ? "Auto FPS giữ các giá trị đặt tay. " :
                 "Auto FPS dùng bài đo USB chuyên sâu và lịch sử của game. ";
-        Learned.Text = (o.UsbFast ? o.FastCable(device) ? "USB · ưu tiên GPU, đệm 0 ms. " :
+        Learned.Text = device?.Wireless==true && o.WifiMode!=WifiMode.Standard
+            ? (playback.UsesWifiProfile ? $"Wi-Fi · tích hợp, đệm {playback.VideoBuffer} ms. " :
+               "Wi-Fi cần Auto, cạnh dài và bitrate tự động, trần Auto hoặc 120, ưu tiên FPS, bộ phím và tắt ghi hình. ")+detail
+            : (o.UsbFast ? o.FastCable(device) ? "USB · ưu tiên GPU, đệm 0 ms. " :
             "USB nhanh đang chờ kết nối cáp và cấu hình Auto phù hợp. " : "") + mode + detail;
         PreviewTuning();
     }
