@@ -36,9 +36,10 @@ public static class MovePressure
         foreach(var c in moves) if(c.Action!=2 || c.Id!=moves[0].Id) return moves.Length;
         return Compact(moves,1,0,0,false);
     }
-    public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs)
+    public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs, bool wifiBurst=false)
     {
-        if (raw <= 0 || press != 0 || !double.IsFinite(ageMs) || ageMs < 8 || contacts.Length is < 1 or > 32) return false;
+        if (raw <= 0 || press != 0 || !double.IsFinite(ageMs) || ageMs < (wifiBurst ? 1000d/240 : 8) ||
+            contacts.Length is < 1 or > 32) return false;
         foreach (var c in contacts) if (c.Action != 2 || c.Id != contacts[0].Id) return false;
         return true;
     }

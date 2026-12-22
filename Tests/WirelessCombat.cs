@@ -1,0 +1,49 @@
+using BDuong;
+
+static class WirelessCombat
+{
+    internal static void Run(Action<bool,string> check)
+    {
+        var key=MouseSetup.From(ShooterProfile.Prepare(new Layout()));
+        var trial=new WifiAim();
+        var clear=new Latency(150,.15,.4){ P99=.7 };
+        InputHealth Report(int hz,int block,double p95) =>
+            new(clear,clear,new Latency(150,2,p95){P99=p95+1},hz,1,0,120*block)
+            { Setup=key,PacketHz=1000,DispatchHz=hz };
+        Sample video=new(119,0);
+        check(trial.Select(key,120,120)==120,"Begin wireless observation at baseline");
+        for(int n=1;n<=2;n++) trial.Observe(Report(120,n,8),video,35,clear,false);
+        check(trial.Select(key,120,120)==120,"Two windows cannot promote the mouse");
+        trial.Observe(Report(120,3,8),video,35,clear,false);
+        check(trial.Select(key,120,120)==240,"Promote after three active windows on relock");
+        for(int n=1;n<=3;n++) check(!trial.Observe(Report(240,n,4),video,35,clear,false),"Retain faster stable path");
+        check(trial.Select(key,120,120)==240 && trial.Observe(Report(240,4,4),video,35,clear,true) &&
+            trial.Select(key,120,120)==120,"Veto accelerated path when congested");
+        for(int n=1;n<=5;n++) trial.Observe(Report(120,n,7),video,33,clear,false);
+        check(trial.Select(key,120,120)==120 && trial.Select(key,90,90)==90,"Rejected path stays inert");
+        foreach(var blocked in new[]{0,1,2,3,4,5})
+        {
+            trial.Reset();
+            trial.Select(key,120,120);
+            for(int i=1;i<=4;i++) trial.Observe(Report(120,i,8) with {PacketHz=blocked==0?125:1000},
+                blocked==1?new(107,9):video,blocked==2?42:35,blocked==3?null:clear,blocked==4);
+            check(trial.Select(blocked==5 ? key with { Dpi=3200 } : key,120,120)==120,
+                "No 240 Hz on missing evidence, heat, low packet rate, pressure or setup change");
+        }
+        var delays=new[]{2d,4,4.2,6,8,12,16.7,24,33,50,80,100};
+        var moves=new Contact[13];
+        for(int i=0;i<432000;i++)
+        {
+            double age=delays[i%delays.Length];
+            for(int j=0;j<13;j++) moves[j]=new(7,2,.6+(j<=6?j:12-j)*.001,.22);
+            if(MovePressure.CanJoin(moves,1,0,age,true)!=(age>=1000d/240) ||
+                MovePressure.CanJoin(moves,1,2,age,true)) throw new Exception("Unsafe shot boundary");
+            int n=age>=8 ? MovePressure.Reduce(moves,12,age,2400,1080,true) : MovePressure.ScopedWifi(moves,1,age,true);
+            if(moves[n-1].X!=.6 || !moves.AsSpan(0,n).Contains(new Contact(7,2,.6+6*.001,.22)))
+                throw new Exception("Missing final point or reversal");
+            moves[1]=new(7,1,.6,.22);
+            if(MovePressure.CanJoin(moves,1,0,age,true)) throw new Exception("Release was joined");
+        }
+        check(true,"432000 simulated Wi-Fi motion groups across 2 to 100 ms backlog");
+    }
+}

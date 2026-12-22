@@ -154,8 +154,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     {
         internal long CombatRaw => (Context & InputContext.MovingShot) != 0 ? Raw : 0;
         internal long ScopedRaw => (Context & InputContext.ScopedShot) != 0 ? Raw : 0;
-        internal bool CanJoin(long now) => Points != null && MovePressure.CanJoin(
-            Points.AsSpan(0, Length / 32), Raw, Press, Stopwatch.GetElapsedTime(At, now).TotalMilliseconds);
+        internal bool CanJoin(long now,bool early) => Points != null && MovePressure.CanJoin(
+            Points.AsSpan(0, Length / 32), Raw, Press, Stopwatch.GetElapsedTime(At, now).TotalMilliseconds,
+            early && ScopedRaw!=0);
         // End this write at a button boundary. Never move a shot ahead of its aim.
         internal bool EndsWrite
         {
@@ -289,8 +290,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         bool burst = (wireless || fastUsb) && pressure.Update(backlog, Stopwatch.GetElapsedTime(0,now).TotalMilliseconds,
                             Stopwatch.GetElapsedTime(first.At,now).TotalMilliseconds,previousWrite);
                         int length, saved;
-                        long stamp = backlog >= 4 ? now : 0;
-                        if (stamp != 0 && first.CanJoin(stamp))
+                        bool early=wireless && burst && first.ScopedRaw!=0;
+                        long stamp = backlog >= 4 || early ? now : 0;
+                        if (stamp != 0 && first.CanJoin(stamp,early))
                         {
                             // Coalesce only stale motion, never pass a press, lift or display change.
                             int n = first.Length / 32;
@@ -298,7 +300,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             first.Points.AsSpan(0, n).CopyTo(shortMoves);
                             while (pending.TryPeek(out var point) && point.Width == first.Width && point.Height == first.Height &&
                                 point.Context == first.Context && point.Points?[0].Id == shortMoves[0].Id &&
-                                point.CanJoin(stamp) && n + point.Length / 32 <= shortMoves.Length && pending.TryRead(out var item))
+                                point.CanJoin(stamp,early) && n + point.Length / 32 <= shortMoves.Length && pending.TryRead(out var item))
                             {
                                 newest = item.At;
                                 item.Points.AsSpan(0, item.Length / 32).CopyTo(shortMoves.AsSpan(n));
@@ -309,8 +311,12 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                                 n += item.Length / 32;
                                 item.Return();
                             }
-                            int used = MovePressure.Reduce(shortMoves.AsSpan(0, n), backlog, Stopwatch.GetElapsedTime(newest, stamp).TotalMilliseconds,
-                                first.Width, first.Height, combatRaw != 0);
+                            double age=Stopwatch.GetElapsedTime(newest,stamp).TotalMilliseconds;
+                            // Only collapse exact straight interior points before the normal threshold.
+                            // A queued button edge still ends this write, after every preceding turn.
+                            int used = early && (age<8 || backlog<4)
+                                ? MovePressure.ScopedWifi(shortMoves.AsSpan(0,n),Math.Min(backlog,3),age,true)
+                                : MovePressure.Reduce(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
                             saved = 32 * (n - used);
                             length = 32 * used;

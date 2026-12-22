@@ -6,6 +6,7 @@ static class CombatEndurance
     public static void Run(Action<bool, string> check)
     {
         var timing = new SessionLatency();
+        WirelessCombat.Run(check);
         long ms = System.Diagnostics.Stopwatch.Frequency/1000;
         timing.Scoped(ms,3*ms,6*ms,7*ms);
         timing.Scoped(4,3,2,1);
