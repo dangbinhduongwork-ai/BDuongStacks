@@ -11,12 +11,13 @@
 #include <cstring>
 #include <vector>
 bool bd_has_frame();
+bool bd_has_meter();
 static void require(bool ok, const char *why) {
     if(!ok){fprintf(stderr,"FAIL: %s (%s)\n",why,SDL_GetError());exit(1);}
 }
 // A fixed synthetic video surface, no capture, decode, phone or network.
 // Time actual compute dispatches using the same query path as the player.
-static void memory(SDL_Renderer *renderer,int seconds) {
+static void memory(SDL_Renderer *renderer,int countValue,bool switching=false) {
     PROCESS_MEMORY_COUNTERS_EX stats{};
     require(GetProcessMemoryInfo(GetCurrentProcess(),(PROCESS_MEMORY_COUNTERS*)&stats,sizeof stats),"memory counters");
     auto dev=(ID3D11Device*)SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
@@ -34,7 +35,8 @@ static void memory(SDL_Renderer *renderer,int seconds) {
     if(gpu)gpu->Release();
     DWORD count=0;
     require(GetProcessHandleCount(GetCurrentProcess(),&count),"handle count");
-    printf("SOAK %ds handles %lu private %llu KiB local %lld KiB nonlocal %lld KiB\n",seconds,count,
+    printf("%s %d%s handles %lu private %llu KiB local %lld KiB nonlocal %lld KiB\n",
+        switching?"SWITCHES":"SOAK",countValue,switching?"":"s",count,
         (unsigned long long)(stats.PrivateUsage/1024),ok?(long long)(local.CurrentUsage/1024):-1LL,
         ok?(long long)(shared.CurrentUsage/1024):-1LL);
     fflush(stdout);
@@ -59,9 +61,9 @@ static void verifyUnbound(SDL_Renderer* renderer){
     require(!shader && !write && !sampler && !constants[0] && !constants[1] &&
         !reads[0] && !reads[1] && !reads[2] && !reads[3],"compute bindings released");
 }
-static void benchmark(volatile LONG* page, int width, int height,bool soak=false,bool hour=false){
+static void benchmark(volatile LONG* page, int width, int height,bool soak=false,bool hour=false,bool switching=false){
     constexpr int outW=1920,outH=1080,rate=120;
-    const int frames=rate*(hour?3600:soak?1800:10);
+    const int frames=switching?12000:rate*(hour?3600:soak?1800:10);
     auto window=SDL_CreateWindow("BDuongStacks synthetic GPU timing",outW,outH,SDL_WINDOW_HIDDEN);
     auto renderer=SDL_CreateRenderer(window,"direct3d11");
     require(renderer,"benchmark renderer");
@@ -87,14 +89,20 @@ static void benchmark(volatile LONG* page, int width, int height,bool soak=false
     times.reserve(frames);
     Uint64 origin=SDL_GetTicksNS();
     for(int i=1;i<=frames;i++){
-        if(soak && i%(rate*10)==0){
+        if((switching && i%2==0) || (soak && i%(rate*10)==0)){
             page[0]=0;
             require(!bd_render(renderer,tex,&src,&dst) && !bd_has_frame(),"release on bypass");
             verifyUnbound(renderer);
+            if(switching)page[786]=(i/2)%2;
             if(hour)page[786]=(i/(rate*300))%2;
             page[0]=20;
         }
         draw();
+        if(switching && i>=2){
+            require(!bd_has_meter() && !page[2],"no queries for transient outputs");
+            require(page[1]==(page[786]?1:2),"immediate Lite or scale");
+        }
+        if(switching && (i==1 || i%1000==0))memory(renderer,i/2,true);
         if(hour && i%(rate*10)==0)require(page[1]==(page[786]?1:2),"adaptive mode switch");
         if(soak && (i==1 || i%(rate*60)==0))memory(renderer,i/rate);
         if(page[3]!=previous){previous=page[3];times.push_back(static_cast<LONG>(page[2]));}
@@ -103,6 +111,11 @@ static void benchmark(volatile LONG* page, int width, int height,bool soak=false
         if(due>now)SDL_DelayPrecise(due-now);
     }
     double seconds=(SDL_GetTicksNS()-origin)/1e9;
+    if(switching){
+        printf("SWITCHES %d in %.2fs, no transient GPU queries\n",frames/2,seconds);
+        bd_destroy();SDL_DestroyTexture(tex);SDL_DestroyRenderer(renderer);SDL_DestroyWindow(window);
+        return;
+    }
     require(times.size()>=30,"insufficient GPU timestamps");
     std::sort(times.begin(),times.end());
     printf("SYNTHETIC NV12 %dx%d -> %dx%d / 20%% / %d dispatches in %.2fs / %zu GPU samples / p50 %ld us / p95 %ld us / p99 %ld us\n",
@@ -220,7 +233,7 @@ int main(int argc, char** argv){
         require(draw(true)==larger && page[1]==2,"restore scaling");
         LONG before=page[3];
         for(int i=0;i<35;i++)draw(true);
-        require(page[3]>before && page[2]>0,"asynchronous shader timestamp");
+        require(bd_has_meter() && page[3]>before && page[2]>0,"asynchronous shader timestamp");
         printf("GPU timestamp %ld us on 480x256 test pattern scaled 1.5x\n",page[2]);
         page[0]=0; before=page[3];
         for(int i=0;i<9;i++)draw(true);
@@ -241,6 +254,11 @@ int main(int argc, char** argv){
         page[5]=4;page[6]=6;page[8]=3;
         page[12]=0;
         benchmark(page,1280,720,true);
+    }
+    if(argc==2 && !strcmp(argv[1],"--switches")){
+        page[5]=4;page[6]=6;page[8]=3;
+        page[12]=page[786]=0;
+        benchmark(page,1280,720,false,false,true);
     }
     if(argc==2 && !strcmp(argv[1],"--hour")){
         page[5]=4;page[6]=6;page[8]=3;
