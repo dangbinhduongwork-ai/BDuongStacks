@@ -30,7 +30,7 @@ public partial class MainWindow
             using var sharp=SharpControl.Create(test.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU.");
             sharp.Adjust(test,true);
             MeasureResult.Text=$"USB · {label} · {trial.Label} · {probe.Size} px · 15 giây. Giữ cùng cảnh và cửa sổ.";
-            var task=Diagnostics.Run(d,info,test,token,trial,null,sharp);
+            var task=Diagnostics.Run(d,info,test,token,trial,null,sharp,viewport);
             await sharp.SampleTrial(task);
             var reading=new VideoReading(trial,await task,null);
             var frames=sharp.RenderStats(plan.Fps);

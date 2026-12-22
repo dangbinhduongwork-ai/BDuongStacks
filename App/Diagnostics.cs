@@ -73,7 +73,7 @@ internal static class Diagnostics
     }
 
     public static async Task<Benchmark> Run(Device device, Phone phone, Options options, CancellationToken token,
-        VideoTrial? trial = null, Action<WindowCadence?>? cadence = null, SharpControl? sharp = null)
+        VideoTrial? trial = null, Action<WindowCadence?>? cadence = null, SharpControl? sharp = null, int viewport=0)
     {
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
         var plan = Plan.Pick(phone, o.ForTransport(device));
@@ -83,6 +83,11 @@ internal static class Diagnostics
             if (trial.Buffer is not (0 or 4 or 8 or 16) || trial.Codec != plan.Codec || trial.Hardware != plan.Hardware)
                 throw new ArgumentException(nameof(trial));
             args.Add("--render-driver=direct3d11");
+            if (sharp!=null && viewport!=0)
+            {
+                args.Add($"--window-width={viewport >>> 16}");
+                args.Add($"--window-height={viewport & 65535}");
+            }
             args.Add($"--video-buffer={trial.Buffer}");
         }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
