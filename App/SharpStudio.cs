@@ -169,12 +169,16 @@ public partial class MainWindow
             if (x==split && split>0) { graded[p]=graded[p+1]=graded[p+2]=255; continue; }
             double l=(original[p]*.0722+original[p+1]*.7152+original[p+2]*.2126)/255;
             double offset=c.Light*.006+c.Shadows*.0057*(1-l)*(1-l);
+            double t=Math.Clamp((l-.78)/.21,0,1);
+            double protect=t*t*(3-2*t)*.65;
             for(int k=0;k<3;k++)
             {
                 int i=p+k;
                 double edge=original[i]-(original[i-4]+original[i+4]+original[i-4*W]+original[i+4*W])*.25;
                 double v=(original[i]+edge*o.SharpLevel/60)/255;
-                v=((v-l)*(1+c.Saturation*.01)+l-.5)*(1+c.Contrast*.01)+.5+offset+(k-1)*c.Warmth*.0034;
+                v=(v-l)*(1+c.Saturation*.01)+l;
+                double adjustment=(v-.5)*c.Contrast*.01+offset;
+                v+=adjustment-Math.Max(0,adjustment)*protect+(k-1)*c.Warmth*.0034;
                 v=Math.Clamp(v,0,1);
                 graded[i]=c.Gamma==0 ? (byte)Math.Round(v*255) : gamma[(int)Math.Round(v*1023)];
             }

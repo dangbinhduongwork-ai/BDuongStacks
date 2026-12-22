@@ -19,11 +19,19 @@ float4 bdGrade(float4 op, uint x, float yIn, float2 uvIn) {
     float detail=smoothstep(.002,.014+shadow*.009,magnitude);
     float luma=saturate(dot(raw,float3(.2126,.7152,.0722)));
     float room=delta>0 ? 1-luma : luma;
-    op.rgb=raw+sign(delta)*min(room*.8,limited)*lerp(.22,1,detail);
+    // Protect highlights near white and avoid clipping a primary on
+    // saturated edges. Stay spatial so camera flicks cannot trail.
+    float hi=max(raw.r,max(raw.g,raw.b)), lo=min(raw.r,min(raw.g,raw.b));
+    float channelRoom=delta>0 ? 1-hi : lo;
+    float ceiling=lerp(room,channelRoom,.65*smoothstep(.18,.72,hi-lo));
+    float correction=min(ceiling*.8,limited)*lerp(.22,1,detail);
+    op.rgb=raw+sign(delta)*correction;
     if (contrast==0 && saturation==0 && light==0 && shadows==0 && warmth==0 && gammaBias==0) return op;
     float l=dot(saturate(op.rgb),float3(0.2126,0.7152,0.0722));
     float3 rgb=lerp(l.xxx,op.rgb,1+saturation*.01);
-    rgb=(rgb-.5)*(1+contrast*.01)+.5+light*.006+shadows*.0057*(1-l)*(1-l);
+    float protect=smoothstep(.78,.99,l);
+    float3 adjusted=(rgb-.5)*(contrast*.01)+light*.006+shadows*.0057*(1-l)*(1-l);
+    rgb+=adjusted-max(adjusted,0)*protect*.65;
     rgb=saturate(rgb+float3(1,0,-1)*warmth*.0034);
     if(gammaBias!=0)rgb=pow(rgb,1.0/(1.0+.01*gammaBias));
     return float4(rgb,1);
