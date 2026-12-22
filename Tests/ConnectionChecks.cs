@@ -69,6 +69,14 @@ static class ConnectionChecks
         var watch = new WifiWatch();
         var stale = new WifiWatch();
         var queued = new Latency(64,1,4);
+        var stressedStream=new StreamHealth(14,90,60,4,8,0);
+        check(!WifiSignals.Header(new(31,4,10),46,400).Contains("RTT") &&
+            WifiSignals.Header(new(31,4,10),4,null).Contains("RTT"),"Expire RTT on header");
+        check(WifiSignals.Explain(stressedStream,120,44,null,true,true,2000).StartsWith("Pin") &&
+            WifiSignals.Explain(stressedStream,120,33,null,true,true,2000).Contains("shader") &&
+            WifiSignals.Explain(stressedStream,120,33,new(90,20,1),true,true,40).Contains("PC") &&
+            WifiSignals.Explain(stressedStream,120,33,null,false,true,null).Contains("bitrate"),
+            "Heat and host pressure outrank transport suspicion");
         check(!Enumerable.Range(1,6).Any(i=>stale.Add(new(64,.1,.3),queued,new(100,10),null,i)),
             "New fast writes cannot keep stale queue pressure alive");
         check(Enumerable.Range(7,3).Count(i=>stale.Add(null,queued with {},new(100,10),null,i))==1,

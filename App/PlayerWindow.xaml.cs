@@ -145,13 +145,14 @@ internal partial class PlayerWindow : Window
         };
     }
 
-    internal void UpdateStats(int? fps, string size, string renderer, int buffer)
+    internal void UpdateStats(int? fps, string size, string renderer, int buffer, string? link=null)
     {
         Rate.Text = (fps?.ToString() ?? "–") + " FPS";
         resolution = size;
         videoInfo = $"{size}   ·   {renderer}   ·   Đệm {buffer} ms";
         fullInfo = videoInfo + "   ·   F11 toàn màn hình";
-        Details.ToolTip = fullInfo;
+        Details.ToolTip = link==null ? fullInfo : link+" · RTT là khứ hồi ADB, GPU là shader p95\n"+fullInfo;
+        if (link!=null) { videoInfo=link; fullInfo=link+" · "+size; }
         FitDetails();
     }
 

@@ -143,6 +143,14 @@ public partial class MainWindow
         VideoStats.Text = value.ReadyMs is long ms ?
             $"{value.Mode.Label()} · {(value.Renderer.Length == 0 ? "SDL" : value.Renderer)} · mở cửa sổ {ms} ms" : "";
         PcStats.Text = "Ứng dụng và scrcpy · " + (value.Pc?.Summary() ?? "CPU — · GPU —");
+        if (value.Transport=="wifi")
+        {
+            var gpu=session?.CurrentSharp;
+            var hint=WifiSignals.Explain(value.Health,value.Plan.Fps,value.Temp,value.Pc,
+                value.WifiPressure,value.WritePressure,gpu?.Enabled==true ? gpu.RecentCost : null);
+            if (hint.Length>0) TrendStats.Text+="\n"+hint;
+            if (value.QueueTime is { Count:>=30 } q) PcStats.Text+=$" · đợi ghi p95 {q.P95:0.00} ms";
+        }
         UsbStats.Visibility = LiveUsb.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         WifiStats.Visibility = LiveWifi.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         WifiStats.Text = value.Wifi is { } wifi
