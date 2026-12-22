@@ -16,6 +16,11 @@ static class CombatEndurance
             times.Samples[(int)InputPath.ScopedMotion]?.Max == 6 && times.Details().Count()==4,
             "Four-finger PC stages use one matched packet and ignore reversed clocks");
         var soak = new TouchEngine(ShooterProfile.Prepare(new Layout()), _ => {});
+        for (int i=1;i<120;i++) timing.Scoped(ms,3*ms,6*ms,7*ms);
+        var report = new InputHealth(null,null,null,120,1,0,120) { Session=timing.Snapshot() };
+        check(LatencyAdvice.Evaluate(report,null,null,null,null,null,null,34,false).Code=="combat-queue" &&
+            LatencyAdvice.Evaluate(report,null,null,null,null,null,null,43,false).Code=="heat",
+            "Four-contact queue diagnosis never overrides temperature");
         var render = new RenderIntervals();
         var view = new FingerView[10];
         for (int cycle=0;cycle<10800;cycle++)

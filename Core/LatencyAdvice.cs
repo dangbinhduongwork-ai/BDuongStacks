@@ -8,6 +8,17 @@ public sealed record LatencyAdvice(string Code, string Message)
     {
         if (probing) return new("probe", "Đang đo nhịp cửa sổ. Chờ đo xong trước khi so sánh.");
         if (temperature >= 43) return new("heat", "Nhiệt độ pin cao. Để máy nguội rồi đo lại ở cùng cảnh.");
+        if (input?.Session?.Samples is { } path && path.Length > (int)InputPath.ScopedWrite &&
+            path[(int)InputPath.ScopedMotion] is { Count:>=100, P95:>4 } total &&
+            path[(int)InputPath.ScopedWrite] is { } write && write.Count==total.Count &&
+            path[(int)InputPath.ScopedQueue] is { } wait && wait.Count==total.Count &&
+            path[(int)InputPath.ScopedDispatch] is { } dispatch && dispatch.Count==total.Count)
+        {
+            string label = $"Lia bốn điểm đến socket PC p95 {total.P95:0.##} ms. ";
+            if (write.P95>2) return new("combat-write",label+"Ghi chậm. Kiểm tra kết nối trước khi tăng nhịp chuột.");
+            if (wait.P95>1) return new("combat-queue",label+"Hàng đợi bị dồn. Thử nhịp lia thấp hơn.");
+            if (dispatch.P95>4) return new("combat-input",label+"Xử lý đầu vào trên 4 ms. So 120 và 240 Hz ở cùng DPI.");
+        }
         if (input?.Write is { Count: >= 100, P95: > 2 })
             return new("write", "Ghi socket p95 vượt 2 ms. Kiểm tra kết nối và thử lại khi PC rảnh.");
         if (queue is { Count: >= 100, P95: > 1 })
