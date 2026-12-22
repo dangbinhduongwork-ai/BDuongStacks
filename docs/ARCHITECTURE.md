@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.68.1 · TouchLink chỉ lưu mốc thời gian hoạt động. Echo kiểm tra thay đổi trước mỗi lần ghi và khi hoàn tất. Phiên hủy phép đo đang chờ nếu bận, mở trình sửa, ẩn cửa sổ hoặc tắt đo. LatencyAdvice tách từng công đoạn và ưu tiên nhiệt độ.
+
 v0.68.0 · GameLink chỉ đề xuất giới hạn bitrate cho Wi-Fi sau lượt bổ sung cùng thiết bị, GPU, độ phân giải, codec, nhịp khung và game. Chỉ tác động lúc khởi động phiên Auto có Super Sharp phù hợp, không tăng bitrate, hết hạn sau bảy ngày. Lưu chung bản chụp SharpLook để hoàn tác nguyên tử. ShooterProfile.Verify chỉ chạy cục bộ. Xem docs/GPU.md.
 
 v0.67.0 · LookFrames giữ đỉnh đảo hướng của cả Raw và Precision trong cùng nhịp. Khi hai trục cùng đổi hướng, ưu tiên cực trị mới nhất. Thử cả hai trục, DPI và nhịp xử lý. AimTrial mô phỏng đồng thời bốn ngón với mẫu lia chậm và vẩy nhanh. Luôn quy đổi quãng đường hiệu chỉnh ngang về 360°.

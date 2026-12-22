@@ -1,3 +1,7 @@
+# v0.68.1 · trước phát hành
+
+Tạm dừng đo khứ hồi USB khi quay lại điều khiển và loại bỏ mẫu dở. Sau 100 mẫu bốn điểm, phần mềm phân biệt thời gian xử lý đầu vào, chờ ghi và ghi socket để gợi ý cách xử lý. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+
 # Đã phát hành v0.64.1 đến v0.68.0
 
 GitHub Latest khi xác minh là [v0.68.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.68.0). Cả năm bản Community Windows x64 đã công khai. Đã đối chiếu tag với commit, kích thước, SHA-256 của 35 tệp mỗi bản và chữ ký danh sách hash. Cột bản vá tính từ bản liền trước.
