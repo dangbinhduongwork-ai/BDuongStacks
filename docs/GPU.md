@@ -1,5 +1,11 @@
 # GPU Super Sharp
 
+## Super Sharp 2.0 từ v0.74.0
+
+Tắt Super Sharp để trở về hình gốc. Chọn Super Sharp Lite hoặc bật Lite để dùng bộ lọc năm điểm ở độ phân giải nguồn, giữ chỉnh màu và bỏ phóng nét. FPS Competitive ưu tiên tốc độ. Balanced và Ultra Sharp cho phép phóng nét. Adaptive · Wi-Fi bật bảo vệ FPS, phóng nét và giảm khuếch đại nhiễu nén. Tùy chọn giảm nhiễu chỉ hạn chế tăng các biến thiên nhỏ trong một khung, có thể làm mềm chi tiết và không phục hồi dữ liệu đã mất khi nén. Hai công tắc Lite và giảm nhiễu là thiết lập chung.
+
+Ở trần 120, nếu phần lớn mẫu shader cao kéo dài, bộ bảo vệ bỏ phóng nét ở khoảng 0,8 ms, chuyển qua Lite ở 1,2 ms rồi tạm bỏ lọc ở 1,5 ms. Ngưỡng tính theo ngân sách từng khung và có thể bảo vệ sớm hơn khi bỏ khung. Lite không tự bật phóng nét trở lại. Muốn thử lại sau khi giảm chất lượng, tắt rồi bật bộ lọc. Kiểm tra với scripts/test-sharp.ps1 -Benchmark hoặc -Hour để thử luân phiên phóng nét và Lite trong 60 phút trên ảnh NV12 giả lập. Không thay cho phép đo game thật.
+
 ## Tối ưu USB + GPU từ v0.72.0
 
 1. Cắm USB, mở game, dừng chiếu. Trong Hình và tiếng bật USB Ultra Low Latency, chọn Auto, ưu tiên chơi FPS, dùng lớp phủ điều khiển. Để độ phân giải và bitrate tự động, chọn H.264 hoặc H.265. Bật Super Sharp. Nếu kế hoạch hiện tại là 1600 px với trần 90 hoặc 120 FPS, nút Tối ưu trải nghiệm đổi thành Tối ưu USB + GPU.
