@@ -77,8 +77,12 @@ internal partial class Overlay : Window
     MouseSetup? requested;
     TouchEngine? setupOwner;
     MouseSetup? cachedSetup;
-    internal void MonitorRate(InputHealth sample, int rendered, double temperature)
+    internal WifiAim? WirelessAim;
+    internal void MonitorRate(InputHealth sample, int rendered, double temperature, int skipped=0,
+        Latency? queue=null, bool pressure=false)
     {
+        if (surface.Locked && WirelessAim?.Observe(sample,new(rendered,skipped),temperature,queue,pressure)==true)
+            Notify("Wi-Fi · 240 Hz chưa có lợi thế. Trở lại 120 Hz khi khóa chuột lần sau.");
         if (surface.Locked && requested != null && decision is { Learned: true } learned &&
             !rejected.Contains(requested) && rateWatch.Observe(learned, sample, videoRate, rendered, temperature))
         {
@@ -90,6 +94,7 @@ internal partial class Overlay : Window
     {
         EndResponse();
         rejected.Clear(); decision = null; rateWatch.Reset();
+        WirelessAim?.Reset();
         ResetStudy(); ClearTurn();
     }
     MouseSetup? setup;
@@ -404,6 +409,12 @@ internal partial class Overlay : Window
             requested = current;
             decision = config.LookHz == 0 && (config.LearnRate || SmartRate) && SelectRate != null && !rejected.Contains(current)
                 ? SelectRate(current, rate, config.LearnWorker || SmartRate) : new(rate, config.Worker, null, null);
+            if (WirelessAim!=null)
+            {
+                if (config.LookHz==0)
+                    decision=decision with { Rate=WirelessAim.Select(current,rate,videoRate) };
+                else WirelessAim.Reset();
+            }
             rate = decision.Rate;
             current = current with { Worker = decision.Worker };
             if (rate != frames.Rate || setup != current)
@@ -430,6 +441,7 @@ internal partial class Overlay : Window
                     () => motionStart != 0 || frames.HasTail, current.Worker ? surface.InputGate : null)
                 { OnDispatch = MeasureUi };
                 if (decision.Learned) Notify("Auto theo lịch sử game · " + decision.Label);
+                else if (WirelessAim!=null && config.LookHz==0 && rate==240) Notify("Wi-Fi · đang so độ trễ PC ở 240 Hz.");
             }
             else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
         }

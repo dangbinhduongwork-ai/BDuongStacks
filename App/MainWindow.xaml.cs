@@ -170,6 +170,7 @@ public partial class MainWindow : Window
         FpsGame.IsChecked = o.FpsGame;
         UsbFast.IsChecked = o.UsbFast;
         WifiPreset.SelectedIndex=Enum.IsDefined(o.WifiMode) ? (int)o.WifiMode : 0;
+        WifiAimAuto.IsChecked=o.WifiAimAuto;
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
@@ -252,6 +253,7 @@ public partial class MainWindow : Window
             FpsGame = FpsGame.IsChecked == true,
             UsbFast = UsbFast.IsChecked == true,
             WifiMode=(WifiMode)Math.Clamp(WifiPreset.SelectedIndex,0,3),
+            WifiAimAuto=WifiAimAuto.IsChecked==true,
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
             SuperSharp = SuperSharp.IsChecked == true,

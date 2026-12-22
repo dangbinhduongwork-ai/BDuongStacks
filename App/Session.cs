@@ -359,7 +359,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
             if (value.Input != null && !value.Probing && overlay?.EditorVisible != true && value.Stats != null)
-                overlay?.MonitorRate(value.Input, value.Stats.Rendered, value.Temp);
+                overlay?.MonitorRate(value.Input, value.Stats.Rendered, value.Temp, value.Stats.Skipped,
+                    value.QueueTime, value.WritePressure || value.WifiPressure || value.Pc is { Cpu:>=80 } or { Gpu:>=90 });
             report(value);
             overlay?.Stats(value);
         }
@@ -529,6 +530,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player, mode.Sharp ? sharp : null);
                             overlay.SmartRate = journal != null && o.SmartFps && o.FpsGame;
+                            if (device.Wireless && o.WifiAimAuto && o.FpsGame) overlay.WirelessAim=new();
                             if (journal != null)
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },
                                     rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);

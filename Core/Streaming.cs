@@ -6,6 +6,7 @@ public record Options
     public int Fps { get; init; } // 0 = adaptive
     public bool UsbFast { get; init; }
     public WifiMode WifiMode { get; init; }
+    public bool WifiAimAuto { get; init; }
     internal bool WifiActive { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool UsesWifiProfile => WifiActive && Wireless;

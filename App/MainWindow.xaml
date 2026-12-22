@@ -236,6 +236,8 @@
                 <ComboBoxItem Content="Chất lượng · 1920 px · 26 Mbps · 8 ms"/>
               </ComboBox>
             </DockPanel>
+            <CheckBox Name="WifiAimAuto" Click="Edited" Content="Wi-Fi · thử nhịp lia 120 / 240 Hz" Margin="0,3,0,5"
+                      ToolTip="Chỉ khi nhịp lia là Auto, video đạt gần 120 FPS và chuột từ 500 Hz. Đổi ở lần khóa tiếp theo, trở lại 120 Hz nếu không giảm trễ trên PC."/>
             <CheckBox Name="UsbFast" Click="Edited" Content="USB Ultra Low Latency · đệm 0 ms" Margin="0,3,0,8"
                       ToolTip="Chỉ qua cáp với Tự thích ứng, Ưu tiên game FPS và bộ phím. Ưu tiên giải mã GPU, cửa sổ tích hợp, 1600 px và 24 Mbps ở 120 FPS. Giữ trần, codec, độ phân giải và bitrate đặt tay."/>
             <UniformGrid Columns="2">
