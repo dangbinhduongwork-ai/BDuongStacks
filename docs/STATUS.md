@@ -1,3 +1,7 @@
+# v0.69.0 · trước phát hành
+
+Trong Hình và tiếng, bật USB Ultra Low Latency để ưu tiên GPU và đặt đệm hình 0 ms khi chơi FPS ở chế độ Auto qua cáp. Khi hàng đợi bị dồn, phần mềm giảm các điểm dư trên cùng đường thẳng và giữ điểm đổi hướng khi vừa di chuyển, bắn và ngắm. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+
 # v0.68.1 · trước phát hành
 
 Tạm dừng đo khứ hồi USB khi quay lại điều khiển và loại bỏ mẫu dở. Sau 100 mẫu bốn điểm, phần mềm phân biệt thời gian xử lý đầu vào, chờ ghi và ghi socket để gợi ý cách xử lý. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.

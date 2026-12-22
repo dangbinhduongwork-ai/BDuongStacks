@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.69.0** · Trong Hình và tiếng, bật USB Ultra Low Latency để ưu tiên GPU và đặt đệm hình 0 ms khi chơi FPS ở chế độ Auto qua cáp. Khi hàng đợi bị dồn, phần mềm giảm các điểm dư trên cùng đường thẳng và giữ điểm đổi hướng khi vừa di chuyển, bắn và ngắm.
+
 **v0.68.1** · Tạm dừng đo khứ hồi USB khi quay lại điều khiển và loại bỏ mẫu dở. Sau 100 mẫu bốn điểm, phần mềm phân biệt thời gian xử lý đầu vào, chờ ghi và ghi socket để gợi ý cách xử lý.
 
 **v0.68.0** · Mở GPU Super Sharp → Tối ưu trải nghiệm để đo ba lượt và kiểm tra bộ phím bốn điểm tại chỗ. Wi-Fi Auto có thể thử thêm một lượt 15 giây ở bitrate thấp hơn nếu cả ba lượt có dấu hiệu nghẽn. Xem trước, áp dụng hoặc hoàn tác trong hồ sơ. Không tự đổi DPI, trần FPS hay vai trò nút.

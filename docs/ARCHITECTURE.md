@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.69.0 · Options.ForPlay tạo bản tạm cho USB, giữ nguyên thiết lập tay và đường Wi-Fi. MovePressure.ScopedUsb chỉ gộp MOVE cùng ngón đã trễ ít nhất một nhịp 240 Hz khi còn hàng chờ.
+
 v0.68.1 · TouchLink chỉ lưu mốc thời gian hoạt động. Echo kiểm tra thay đổi trước mỗi lần ghi và khi hoàn tất. Phiên hủy phép đo đang chờ nếu bận, mở trình sửa, ẩn cửa sổ hoặc tắt đo. LatencyAdvice tách từng công đoạn và ưu tiên nhiệt độ.
 
 v0.68.0 · GameLink chỉ đề xuất giới hạn bitrate cho Wi-Fi sau lượt bổ sung cùng thiết bị, GPU, độ phân giải, codec, nhịp khung và game. Chỉ tác động lúc khởi động phiên Auto có Super Sharp phù hợp, không tăng bitrate, hết hạn sau bảy ngày. Lưu chung bản chụp SharpLook để hoàn tác nguyên tử. ShooterProfile.Verify chỉ chạy cục bộ. Xem docs/GPU.md.
