@@ -8,6 +8,8 @@ public partial class MainWindow
     async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against)
     {
         ForgetProposal();
+        var baseline=prefs.Options;
+        var profile=prefs;
         var settings = prefs.Options.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
@@ -24,6 +26,7 @@ public partial class MainWindow
             return;
         }
         RenderReport?[] pacing = new RenderReport?[3];
+        string?[] decoders = new string?[3];
         int?[] costs = new int?[3];
         int filterMode = 0;
         int measuredMode = 0;
@@ -88,6 +91,7 @@ public partial class MainWindow
                 return;
             }
             pacing[i] = sharp.RenderStats(plan.Fps);
+            decoders[i] = sharp.DecoderLuid;
             if (i == 1)
             {
                 gpuNote = SharpBudget.Guide(sharp.P95Us,plan.Fps);
@@ -156,8 +160,30 @@ public partial class MainWindow
                 MeasureResult.Text = previous + comparison;
                 StudioResult.Text += comparison;
             }
-            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link);
-            if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo {maxBattery:0.#} °C.";
+            UsbPlayback? cable=null;
+            if (mode is { } chosen && adapter!=null && UsbPlayback.Eligible(d,baseline,plan) &&
+                !(scaled && chosen==GameFilter.Native) && decoders.All(id=>id==adapter))
+            {
+                int index=chosen==GameFilter.Original ? 2 : 1;
+                try
+                {
+                    cable=await CompareCable(d,info,initial,settings,plan,chosen,rows[index],pacing[index],
+                        index==2 ? 3 : measuredMode,viewport,adapter,costs[index],token);
+                }
+                catch (Exception e) when (e is IOException or TimeoutException)
+                {
+                    StudioResult.Text=MeasureResult.Text="Dừng so USB. Chưa đổi cấu hình. "+e.Message;
+                    return;
+                }
+            }
+            token.ThrowIfCancellationRequested();
+            if (device!=d || profile!=prefs || baseline!=prefs.Options || await GameTuning.Focus(d,token)!=initial)
+            {
+                StudioResult.Text="Đã đổi game, thiết bị hoặc cấu hình. Đo lại trước khi lưu.";
+                return;
+            }
+            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable);
+            if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo bộ lọc {maxBattery:0.#} °C.";
         }
     }
 }

@@ -29,7 +29,8 @@ public partial class MainWindow
     }
 
     internal void OfferOptimization(string package, Options settings, string? adapter,
-        GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null)
+        GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null,
+        UsbPlayback? cable = null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
@@ -68,6 +69,14 @@ public partial class MainWindow
             return;
         }
         var next = (saved ? prior : SharpLook.From(settings)).WithMode(d.Wireless,recommendation);
+        if (!d.Wireless)
+        {
+            next=next with { Cable=cable };
+            if (cable!=null)
+                StudioResult.Text+=$"\nUSB nhanh · đề xuất {cable.Codec.ToUpperInvariant()}, cạnh dài {cable.Size} px, {cable.Mbps} Mbps, trần {cable.Cap} FPS trong 7 ngày." +
+                    (cable.Size==1280 ? " Hình có thể giảm chi tiết." : " Thay codec riêng cho game này.");
+            else if (prior.Cable!=null) StudioResult.Text+="\nÁp dụng sẽ gỡ đề xuất video USB cũ.";
+        }
         if (d.Wireless && link is { Valid:true }) next = next with { WifiLimit=link };
         if (d.Wireless && next.WifiLimit is { } wifi)
             StudioResult.Text += link == null ? "\nGiữ giới hạn Wi-Fi đã lưu trước đó." :
