@@ -1,22 +1,38 @@
-# v0.76.0 · trước phát hành
+# Đã phát hành v0.72.1 đến v0.76.0
 
-Bật Super Sharp, chọn Wi-Fi và video Auto rồi dùng Tối ưu Wi-Fi + GPU. So codec, bitrate, cạnh dài, đệm và phóng nét theo điều kiện thiết bị. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Cấu hình theo mạng có hạn 7 ngày. Giảm cấp phát khi bật tắt nhanh bộ lọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+Đã xác minh [v0.76.0 là GitHub Latest](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.76.0) sau khi phát hành. Cả năm bản Community Windows x64 đều công khai, đúng commit, không phải bản thử. Đã đối chiếu kích thước và SHA-256 của 175 tệp, kiểm tra chữ ký danh sách hash ở từng bản. Bảng ghi kích thước bản vá từ phiên bản ngay trước đó.
 
-# v0.75.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.72.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.72.1) | 0703274 | 4115 | 684160 | 567 |
+| [v0.73.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.73.0) | 30b0fc0 | 4157 | 690672 | 568 |
+| [v0.74.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.74.0) | 993cb79 | 4167 | 2155639 | 569 |
+| [v0.75.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.75.0) | a8955c3 | 4183 | 694180 | 570 |
+| [v0.76.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.76.0) | 0e82e33 | 4212 | 2170593 | 571 |
 
-Thêm tùy chọn thử nhịp lia 120 và 240 Hz qua Wi-Fi. Chỉ đổi ở lần khóa chuột sau khi đủ mẫu, giữ nhịp đặt tay. Khi vừa di chuyển, ngắm và bắn, gộp sớm bước lia thẳng dư nếu kênh ghi bị dồn. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+- v0.72.1 dừng đo Wi-Fi khi có thao tác, hiển thị RTT và thời gian shader khi đủ mẫu và đủ chỗ. Trang Theo dõi gợi ý kiểm tra mạng, PC hoặc Android.
+- v0.73.0 thêm Wi-Fi Thi đấu, Cân bằng và Chất lượng cho video Auto. Thi đấu bắt đầu ở 1280 px, 14 Mbps và đệm 0 ms với trần 120 FPS. Phần mềm ưu tiên giảm tải truyền trước khi hạ FPS ở chế độ tự động. scrcpy 5.1 đi kèm chưa có lệnh đổi bitrate trực tiếp. Đổi luồng có thể gây gián đoạn ngắn, nên ứng dụng đợi lúc nghỉ trừ khi phải bảo vệ nhiệt.
+- v0.74.0 thêm Super Sharp Lite, hạn chế khuếch đại nhiễu nén và Adaptive · Wi-Fi. Bảo vệ FPS có thể bỏ phóng nét, dùng Lite rồi tạm dừng lọc. Đã thử chuyển chế độ trên cùng luồng, chỉnh tay 65%, Lite 18%, Adaptive 24% và đặt lại. Giảm bitrate hay độ phân giải có thể làm mất chi tiết.
+- v0.75.0 thêm lựa chọn [thử nhịp lia 120 và 240 Hz](FPS.md) theo mẫu trên PC. Chỉ đổi khi khóa chuột lại, giữ nhịp đặt tay. Gộp chuyển động thẳng dư cùng ngón khi nghẽn kênh ghi. Thử mô phỏng 432.000 nhóm chuyển động.
+- v0.76.0 thêm [Tối ưu Wi-Fi + GPU](GPU.md) theo thiết bị, game và mạng. Có hai lượt đối chứng Wi-Fi để so codec, cạnh dài, bitrate, đệm và phóng nét. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Dùng tối đa 4 kết quả theo mạng trong 7 ngày. Từ chối khi đổi mạng trước lúc lưu. Cấu hình video áp dụng khi mở phiên. Trì hoãn tạo truy vấn đo GPU tới khung thứ tám, bộ lọc vẫn chạy ngay.
 
-# v0.74.0 · trước phát hành
+## Kiểm tra và cập nhật
 
-Thêm Lite làm nét ở cỡ nguồn, tùy chọn hạn chế nhiễu nén và cấu hình Adaptive · Wi-Fi. Khi chi phí shader cao kéo dài, bộ bảo vệ FPS có thể bỏ phóng nét, chuyển sang Lite rồi tạm tắt lọc. Có thể tắt Super Sharp để về hình gốc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+Từng bản đã chạy `scripts/package.ps1` gồm setup, build-sharp, check, build Release --warnaserror, D3D11, smoke, tích hợp với thiết bị mô phỏng, Inno Setup và 30 bản vá. Đã tái hiện lỗi 5, nâng cấp khi DLL USB đang dùng, thử sửa DLL hỏng, phục hồi khi cập nhật lỗi. Kiểm tra lại ZIP với `scripts/smoke.ps1`, `scripts/audit-package.ps1` và `scripts/sign.ps1`. Khi thử nghiệm riêng trước lúc đẩy v0.75.0, kiểm tra Git đã chặn hai thay đổi tạm trong Native. Đã hoàn nguyên chúng, chạy lại build-sharp và test-sharp rồi so SHA-256 BDSharp với gói đã tạo trước đó, kết quả khớp.
 
-# v0.73.0 · trước phát hành
+`Tests --cfg` đọc gialap.cfg, nhận 35 mục, 32 nút, 25 điều khiển hoạt động, không thực thi script nhập. Thử trên bản sao với WASD và chuột phải bắn qua 60 lượt lia, cặp nút chuột qua 120 lượt lia, Mouse5 giữ và nhả ba điểm. Ca tích hợp kiểm tra đi chéo, bắn, ngắm, đảo hướng và nhả theo cả hai thứ tự. Không ghi phím ngoài ứng dụng, không bật lại lịch báo cáo.
 
-Trong Hình và tiếng chọn Wi-Fi Thi đấu, Cân bằng hoặc Chất lượng. Thi đấu ưu tiên đệm 0 ms và cạnh dài 1280 px. Auto có thêm mức 12 Mbps để giữ trần 120 khi mạng yếu. Giữ thiết lập tay và cấu hình USB. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+Đã chạy `git diff --check`, `scripts/release.ps1` kiểm tra rồi `-Publish`, `Tests --verify-latest` tải lại Setup và ZIP, `--replay-update` offline và online thử phục hồi, cập nhật và khởi động. Đã thử thêm hai đường nâng cấp trực tiếp từ v0.72.0 và v0.42.1 lên v0.76.0, lần lượt tải 2.178.097 và 2.303.609 byte. Bài thử cục bộ phục hồi được bản cũ khi giả lập khởi động lỗi. Cả gói cục bộ và bản tải trực tuyến đều khớp 571 tệp sau nâng cấp và khởi động được.
 
-# v0.72.1 · trước phát hành
+## Số đo tại máy và giới hạn
 
-Dừng phép đo Wi-Fi khi có thao tác. Thanh chiếu hiển thị RTT ADB và thời gian shader khi đủ mẫu và đủ chỗ. Trang Theo dõi gợi ý kiểm tra mạng, PC hoặc điện thoại khi khung hình chậm. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+Windows x64, NVIDIA GeForce RTX 3060, màn hình 165 Hz. Tất cả phép thử dưới đây dùng ảnh NV12 BT.709 giới hạn tổng hợp, đầu ra 1920×1080, nhịp đặt 120 Hz. Không dùng điện thoại, codec truyền video hay mạng. Các số p95 chỉ đo lệnh xử lý shader trên GPU.
+
+- `scripts/test-sharp.ps1 -Hour` trên mã Native v0.74.0 giữ nguyên qua v0.75.0, nguồn 1280×720, độ nét 20%, màu FPS Competitive, hạn chế nhiễu, chuyển Lite và phóng nét mỗi 5 phút, thử tắt và bật lại mỗi 10 giây. 432.000 lượt dựng trong 3.600 giây, 53.641 mẫu, p50/p95/p99 là 0,243/0,256/0,705 ms. Từ phút 1 tới phút 60, handle từ 450 xuống 446, bộ nhớ riêng từ 79.496 lên 91.776 KiB.
+- `scripts/test-sharp.ps1 -Benchmark` trên v0.76.0, 7 lượt, mỗi lượt 10 giây, 1.200 lần xử lý và 150 mẫu, độ nét 20%. Nguồn 720p, p95 khi phóng nét mặc định 0,233 ms, màu FPS Competitive 0,243 ms, cùng màu tắt phóng nét 0,075 ms, Lite kèm hạn chế nhiễu 0,041 ms. Nguồn 1080p, p95 mặc định và FPS Competitive đều 0,151 ms, Lite 0,080 ms.
+- `scripts/test-sharp.ps1 -Switches` trên v0.76.0 và thử tương đương trên bản sao v0.75.0, nguồn 720p, mỗi lượt 6.000 chu kỳ tắt và bật xen kẽ Lite và phóng nét trong 100 giây. Bộ nhớ riêng tăng 36,5 MiB ở lượt trước thay đổi, 12,5 MiB và 19,7 MiB ở hai lượt sau. Không còn cấp truy vấn đo cho đầu ra chỉ tồn tại hai khung. Mức tăng vẫn cần theo dõi, chưa đủ dữ liệu để khẳng định nguyên nhân hoặc loại trừ rò rỉ.
+
+Chưa có Android sẵn sàng qua ADB. Chưa xác nhận 120 FPS thực, chất lượng ảnh game, độ trễ tay tới hình hoặc độ mượt so với BlueStacks. Bước tiếp theo là thử cùng cảnh trên điện thoại thật qua Wi-Fi và đối chiếu USB, ghi model, thời lượng, codec, kích thước, bitrate, nhiệt, FPS p10, khung bỏ, RTT, p99 nhịp dựng, đo tay tới hình riêng và theo dõi bộ nhớ qua nhiều phiên.
 
 # Đã phát hành v0.68.1 đến v0.72.0
 
