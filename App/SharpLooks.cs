@@ -76,7 +76,7 @@ public partial class MainWindow
                 return;
             }
             prefs.GameLooks[package] = SharpLook.From(prefs.Options) with
-                { Usb=prior.Usb, Wifi=prior.Wifi, WifiLimit=prior.WifiLimit, Cable=prior.Cable };
+                { Usb=prior.Usb, Wifi=prior.Wifi, WifiLimit=prior.WifiLimit, Cable=prior.Cable, Networks=prior.Networks };
             session?.AdjustGrade(prefs.Options,false);
             GradeLinkInfo.Text = $"Đã lưu mức nét {prefs.Options.SharpLevel}% và màu cho {package}.";
         }
