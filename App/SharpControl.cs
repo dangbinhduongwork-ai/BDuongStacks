@@ -12,6 +12,13 @@ internal sealed class SharpControl : IDisposable
     readonly MemoryMappedViewAccessor view;
     int level;
     bool gameBypass;
+    bool manualLite, autoLite;
+    internal bool Lite => manualLite || autoLite;
+    void SetMode()
+    {
+        view.Write(3144,Lite ? 1 : 0);
+        view.Write(48,upscale && !Reduced && !Lite ? 0 : 1);
+    }
     internal void ChangeGame(BDuong.Options options, bool launch = false)
     {
         bool follow = launch || (Enabled || gameBypass) && !Paused;
@@ -29,14 +36,17 @@ internal sealed class SharpControl : IDisposable
             for (int i = 0; i < colors.Length; i++) view.Write(20 + i*4, colors[i]);
             level = settings.SharpLevel;
         }
-        if (switchPower || upscale != settings.SharpUpscale || !settings.ProtectSharp)
+        if (switchPower || upscale != settings.SharpUpscale || manualLite!=settings.SharpLite || !settings.ProtectSharp)
         {
+            autoLite=false;
             Reduced = false;
             if (switchPower) { Paused = false; gameBypass = false; }
         }
         ResetSamples();
         upscale = settings.SharpUpscale;
-        view.Write(48, upscale && !Reduced ? 0 : 1);
+        manualLite=settings.SharpLite;
+        view.Write(3148,settings.CleanEdges ? 1 : 0);
+        SetMode();
         if (Status != -1 && (switchPower || Enabled)) view.Write(0, settings.SuperSharp ? level : 0);
     }
     internal string Name { get; } = @"Local\BDSharp-" + Guid.NewGuid().ToString("N");
@@ -124,10 +134,10 @@ internal sealed class SharpControl : IDisposable
     {
         if (Enabled) CollectFrames();
         if (!Enabled || Status is not (1 or 2)) { guard.Reset(); recovery.Interrupt(); return false; }
-        var action = guard.Check(Sequence, CostUs, elapsed, cap, skipped, Status, protect, Viewport);
+        var action = guard.Check(Sequence,CostUs,elapsed,cap,skipped,Status,protect,Viewport,adaptive:true,lite:Lite);
         if (action == BDuong.SharpAction.Keep)
         {
-            if (!Reduced || !upscale || !protect || Status!=1 || Comparing || gameBypass || Paused) return false;
+            if (Lite || !Reduced || !upscale || !protect || Status!=1 || Comparing || gameBypass || Paused) return false;
             if (!recovery.Ready(elapsed,Sequence,cap,RecentCost,RenderStats(cap),stable && !skipped,idle)) return false;
             ResetSamples();
             view.Write(48,0);
@@ -136,6 +146,12 @@ internal sealed class SharpControl : IDisposable
         }
         ResetSamples();
         Split(0);
+        if (action==BDuong.SharpAction.Lite)
+        {
+            autoLite=true;
+            SetMode();
+            return true;
+        }
         if (action == BDuong.SharpAction.NativeSize && !Reduced)
         {
             view.Write(48, 1);
@@ -151,6 +167,8 @@ internal sealed class SharpControl : IDisposable
         Paused ? "Đã tạm tắt Super Sharp để giữ FPS · bấm để thử lại" :
         gameBypass ? "Hình gốc theo game · bấm để thử bật" :
         !Enabled ? "Hình gốc · bấm để bật GPU Super Sharp" :
+        autoLite ? "Đang dùng Lite để giữ FPS · bấm để tắt" :
+        manualLite ? $"Super Sharp Lite {level}% · cỡ nguồn" :
         Reduced ? "Đã tạm tắt phóng nét để giữ FPS · vẫn chỉnh màu và độ nét" :
         $"GPU Super Sharp {level}% · {(Status == 2 ? "phóng nét" : Status == 1 ? "làm nét" : "đang chờ hình")} · bấm để tắt";
     SharpControl(int strength)
@@ -174,7 +192,8 @@ internal sealed class SharpControl : IDisposable
         gameBypass = false;
         Split(0);
         Reduced = false;
-        view.Write(48, upscale ? 0 : 1);
+        autoLite=false;
+        SetMode();
         ResetSamples();
         Paused = false;
         if (Status != -1) view.Write(0, Enabled ? 0 : level);

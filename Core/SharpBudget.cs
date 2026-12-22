@@ -1,6 +1,6 @@
 namespace BDuong;
 
-public enum SharpAction { Keep, NativeSize, Pause }
+public enum SharpAction { Keep, NativeSize, Pause, Lite }
 
 // Fixed-size recent window. Never mistake a duplicate or stale timestamp for a new sample.
 public sealed class SharpBudget
@@ -28,7 +28,8 @@ public sealed class SharpBudget
         return ordered[(95 * count - 1) / 100];
     }
 
-    public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect, int viewport = 0)
+    public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect, int viewport = 0,
+        bool adaptive=false, bool lite=false)
     {
         if (status != mode || viewport != size || target != cap || seconds <= last || seconds - last > .8) Reset();
         size = viewport;
@@ -40,7 +41,7 @@ public sealed class SharpBudget
         last = seconds;
         // Tolerate intermittent low samples under sustained upscaling load.
         // Only shader observations enter this window, never network timings.
-        double threshold = 180000d / Math.Clamp(cap,30,240);
+        double threshold = (!adaptive || lite ? 180000d : status==2 ? 96000d : 144000d) / Math.Clamp(cap,30,240);
         if (count == costs.Length && costs[index] >= threshold) expensive--;
         if (us >= threshold) expensive++;
         costs[index] = us;
@@ -48,10 +49,10 @@ public sealed class SharpBudget
         count = Math.Min(count+1,costs.Length);
         if (!protect) { guard.Reset(); pressureStart = seconds; return SharpAction.Keep; }
         if (count == 1 || expensive * 4 < count * 3) pressureStart = seconds;
-        bool sustained = status == 2 && count >= 20 && seconds-pressureStart >= 2 && us>=threshold;
+        bool sustained = (status==2 || adaptive) && count >= 20 && seconds-pressureStart >= 2 && us>=threshold;
         if (!sustained && !guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
         Reset();
-        return status == 2 ? SharpAction.NativeSize : SharpAction.Pause;
+        return status==2 ? SharpAction.NativeSize : adaptive && !lite ? SharpAction.Lite : SharpAction.Pause;
     }
 
     public static string Guide(int? us, int cap)

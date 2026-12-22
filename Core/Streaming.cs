@@ -37,11 +37,14 @@ public record Options
     public Options ForSharpPlayback() => SuperSharp && UseOverlay && !Record
         ? this with { Integrated = true, Hardware = true } : this;
     public bool ProtectSharp { get; init; } = true;
+    public bool SharpLite { get; init; }
+    public bool CleanEdges { get; init; }
     public bool SharpUpscale { get; init; } = true;
     public int SharpStrength { get; init; } = 20;
     public Options ResetSharp() => this with
     {
-        SuperSharp = false, SharpAdapter = null, SharpStrength = 20, ColorGrade = default, ProtectSharp = true, SharpUpscale = true
+        SuperSharp = false, SharpAdapter = null, SharpStrength = 20, ColorGrade = default, ProtectSharp = true,
+        SharpUpscale = true, SharpLite=false, CleanEdges=false
     };
     [System.Text.Json.Serialization.JsonIgnore]
     public int SharpLevel => Math.Clamp(SharpStrength, 1, 100);

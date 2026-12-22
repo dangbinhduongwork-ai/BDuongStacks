@@ -72,6 +72,17 @@ static class VideoComparisonChecks
         var guard = new SharpGuard();
         var budget = new SharpBudget();
         var burst = new SharpBudget();
+        foreach(var (state,isLite,us,wanted) in new[]{
+            (2,false,850,SharpAction.NativeSize),(1,false,1230,SharpAction.Lite),(1,true,1520,SharpAction.Pause),
+            (2,false,275,SharpAction.Keep),(1,true,400,SharpAction.Keep)})
+        {
+            var budget74=new SharpBudget();
+            var result=Enumerable.Range(1,32).Select(n=>budget74.Check(n,us,n*.12,120,false,state,true,100,true,isLite))
+                .FirstOrDefault(action=>action!=SharpAction.Keep);
+            check(result==wanted,"Adaptive 120 Hz GPU ladder "+wanted);
+            check(Enumerable.Range(33,50).All(n=>budget74.Check(n,2400,n*.12,120,false,state,false,100,true,isLite)==SharpAction.Keep),
+                "Respect disabled GPU protection");
+        }
         check(Enumerable.Range(1,24).Count(i=>burst.Check(i,i%4==0?200:1600,i*.12,120,false,2,true)
             ==SharpAction.NativeSize)==1, "Adaptive scale release tolerates brief shader dips");
         check(Enumerable.Range(25,96).All(i=>burst.Check(i,200,i*.12,120,true,2,true)==SharpAction.Keep),

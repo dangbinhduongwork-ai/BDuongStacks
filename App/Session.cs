@@ -25,7 +25,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         if (stopping || overlay?.Sharp is not { } sharp) return false;
         sharp.Adjust(settings, switchPower, keepLook);
         prefs.Options = prefs.Options with { ColorGrade = settings.ColorGrade, SharpStrength = settings.SharpLevel,
-            SuperSharp = settings.SuperSharp, ProtectSharp = settings.ProtectSharp, SharpUpscale = settings.SharpUpscale };
+            SuperSharp = settings.SuperSharp, ProtectSharp = settings.ProtectSharp, SharpUpscale = settings.SharpUpscale,
+            SharpLite=settings.SharpLite,CleanEdges=settings.CleanEdges };
         return true;
     }
     readonly CancellationTokenSource lifetime = new();
