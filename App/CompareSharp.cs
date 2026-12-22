@@ -177,11 +177,12 @@ public partial class MainWindow
                 }
             }
             token.ThrowIfCancellationRequested();
-            if (device!=d || profile!=prefs || baseline!=prefs.Options || await GameTuning.Focus(d,token)!=initial)
+            if (await GameTuning.Focus(d,token)!=initial || device!=d || profile!=prefs || baseline!=prefs.Options)
             {
                 StudioResult.Text="Đã đổi game, thiết bị hoặc cấu hình. Đo lại trước khi lưu.";
                 return;
             }
+            token.ThrowIfCancellationRequested();
             OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable);
             if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo bộ lọc {maxBattery:0.#} °C.";
         }

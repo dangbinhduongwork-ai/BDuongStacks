@@ -38,7 +38,10 @@ internal static class ConnectionTests
             {
                 window.StudioResult.Text = "Lần thử gần nhất";
                 window.OfferOptimization(package,new Options(),GraphicsDevices.List().First().Luid,
-                    GameFilter.Native,row,new RenderReport(360,8700,12000,800,2));
+                    GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),
+                    cable:new UsbPlayback(120,24,"h264","h265",1600,null,GameFilter.Native,DateTimeOffset.UtcNow));
+                if (!window.StudioResult.Text.Contains("USB nhanh · đề xuất H265"))
+                    throw new Exception("USB override was not disclosed");
                 if (!window.ApplyGame.IsEnabled) throw new Exception("No valid offer");
                 if (!window.StudioResult.Text.Contains("Bộ phím ·")) throw new Exception("Missing local control check");
             }

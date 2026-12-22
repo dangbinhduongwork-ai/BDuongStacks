@@ -987,14 +987,18 @@ internal static class Program
                 throw new Exception("Buffered diagnostic changed video plan");
             Console.WriteLine("PASS · read-only 4 ms video trial and optional Windows timestamps preserve size, bitrate, codec and cap");
             var packets = ReadPackets().Length;
+            int fixedViewport=0;
             foreach (bool on in new[] { false, true, false })
             {
                 using var test = SharpControl.Create(40) ?? throw new Exception("Sharp map");
                 if (!on) test.Toggle();
                 var trial = Diagnostics.Run(device, phone, prefs.Options with { Hardware = true }, default,
-                    new(diagnostic.Codec, true, 0), sharp: test);
+                    new(diagnostic.Codec, true, 0), sharp: test, viewport:fixedViewport);
                 await test.SampleTrial(trial);
                 var sharpVideo = await trial;
+                if (fixedViewport!=0 && fixedViewport!=test.Viewport)
+                    throw new Exception("Failed to preserve USB trial viewport");
+                fixedViewport=test.Viewport;
                 if (test.AdapterLuid == null || test.RenderStats(sharpVideo.Cap) is not { Count: >=60, P95: > 0, P99: > 0 })
                     throw new Exception("Missing video submit timings");
                 Console.WriteLine("PASS · " + test.RenderStats(sharpVideo.Cap)?.Label);

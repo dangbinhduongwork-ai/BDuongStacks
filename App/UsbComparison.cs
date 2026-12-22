@@ -25,7 +25,8 @@ public partial class MainWindow
         async Task<(VideoReading Reading,RenderReport? Frames,bool Matched)> Sample(Plan probe, string label)
         {
             await Guard();
-            var test=settings with { Codec=probe.Codec, Size=probe.Size, Mbps=probe.Mbps, SuperSharp=status!=3 };
+            var test=settings with { Codec=probe.Codec, Size=probe.Size, Mbps=probe.Mbps,
+                SuperSharp=status!=3, SharpUpscale=mode==GameFilter.Upscale };
             var trial=new VideoTrial(probe.Codec,true,0);
             using var sharp=SharpControl.Create(test.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU.");
             sharp.Adjust(test,true);

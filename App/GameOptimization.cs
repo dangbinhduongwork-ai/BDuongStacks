@@ -22,7 +22,8 @@ public partial class MainWindow
         StudioResult.Text = "";
         await MeasureNow(false, compareSharp:true, optimize:true);
         if (closing) return;
-        if (StudioResult.Text.Length == 0) StudioResult.Text = MeasureResult.Text;
+        if (StudioResult.Text.Length == 0 || MeasureResult.Text.StartsWith("Đã dừng") ||
+            MeasureResult.Text.StartsWith("Không hoàn tất")) StudioResult.Text = MeasureResult.Text;
         Nav.SelectedIndex = 2;
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Loaded);
         if (!closing && Nav.SelectedIndex == 2) OptimizationActions.BringIntoView();
