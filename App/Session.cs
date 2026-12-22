@@ -498,7 +498,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         Task<Latency?>? echo = null;
         CancellationTokenSource? wifiStop = null;
         CancellationTokenSource? usbStop = null;
-        long usbStart = 0;
+        long usbStart = 0, wifiStart = 0;
         var nextProbe = TimeSpan.FromSeconds(3);
         using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
@@ -601,7 +601,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     silent = true;
                     note("Đang điều khiển nhưng hơn 4 giây chưa có báo cáo khung hình mới. Kiểm tra màn hình điện thoại và kết nối nếu hình đứng.");
                 }
-                if (!wifiIdle) wifiStop?.Cancel();
+                if (!wifiIdle || wifiStart != (link?.Activity ?? 0)) wifiStop?.Cancel();
                 bool usbIdle = checkUsb && visible && pulse == null && overlay?.Busy != true &&
                     overlay?.EditorVisible != true && overlay?.RecentInput != true;
                 if (!usbIdle || usbStart != (link?.Activity ?? 0)) usbStop?.Cancel();
@@ -611,7 +611,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     latestUsb = usbStop is { IsCancellationRequested:false } && usbIdle && echo.IsCompletedSuccessfully
                         ? echo.Result : null;
-                    bool interrupted = usbStop is { IsCancellationRequested:true };
+                    bool interrupted = usbStop is { IsCancellationRequested:true } || wifiStop is { IsCancellationRequested:true };
                     usbStop?.Dispose();
                     usbStop = null;
                     if (wifiStop != null)
@@ -636,8 +636,10 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 else if (wifiIdle && echo == null && watch.Elapsed >= nextProbe)
                 {
+                    var channel=link;
+                    long start=wifiStart=channel?.Activity ?? 0;
                     wifiStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
-                    echo = Diagnostics.Echo(device.Serial, wifiStop.Token);
+                    echo = Diagnostics.Echo(device.Serial, wifiStop.Token, interrupted: () => (channel?.Activity ?? 0)!=start);
                 }
                 if (battery is { IsCompleted: true })
                 {

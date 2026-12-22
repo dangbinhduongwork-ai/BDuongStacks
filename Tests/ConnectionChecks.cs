@@ -67,6 +67,12 @@ static class ConnectionChecks
         var panel = new Phone(34, 1080, 2400, 120, 8192, 35);
         var quick = new Latency(31, 2, 3);
         var watch = new WifiWatch();
+        var stale = new WifiWatch();
+        var queued = new Latency(64,1,4);
+        check(!Enumerable.Range(1,6).Any(i=>stale.Add(new(64,.1,.3),queued,new(100,10),null,i)),
+            "New fast writes cannot keep stale queue pressure alive");
+        check(Enumerable.Range(7,3).Count(i=>stale.Add(null,queued with {},new(100,10),null,i))==1,
+            "Three distinct congested queue windows coincide with lost frames");
         check(!watch.Add(quick, null, new(100, 9), null, 1) &&
             !watch.Add(quick, null, new(100, 9), null, 2) &&
             !watch.Add(quick with { }, null, new(100, 9), null, 3) &&

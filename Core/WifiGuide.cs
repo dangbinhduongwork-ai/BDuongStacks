@@ -6,17 +6,18 @@ public sealed record WifiMemory(string Key, DateTimeOffset At, int Level, int Fp
 // percentile again during a quiet scene. This path sends no network traffic.
 public sealed class WifiWatch
 {
-    Latency? previous;
+    Latency? previous, previousQueue;
     double at;
     int streak;
     public bool Add(Latency? write, Latency? queue, Sample? sample, PcLoad? load, double now)
     {
-        bool fresh = write != null && !ReferenceEquals(write, previous);
+        bool fresh = write is { Count:>=30, P95:>2 } && !ReferenceEquals(write,previous) ||
+            queue is { Count:>=30, P95:>1 } && !ReferenceEquals(queue,previousQueue);
         previous = write;
+        previousQueue = queue;
         if (now - at is < .5 or > 2.5) streak = 0;
         at = now;
         if (!fresh || sample == null || load is { Cpu: >= 80 } or { Gpu: >= 90 } ||
-            !(write is { Count: >= 30, P95: > 2 } || queue is { Count: >= 30, P95: > 1 }) ||
             sample.Rendered + sample.Skipped < 20 || sample.Skipped * 20L < sample.Rendered + sample.Skipped)
         {
             streak = 0;
