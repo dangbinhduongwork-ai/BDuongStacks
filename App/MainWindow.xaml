@@ -227,6 +227,8 @@
               <TextBlock Text="Cấu hình Auto" Width="112" FontWeight="SemiBold" VerticalAlignment="Center"/>
               <ComboBox Name="PresetPicker" SelectionChanged="Edited" ToolTip="Áp dụng cho trường Auto. Các giá trị đặt tay được giữ."/>
             </DockPanel>
+            <CheckBox Name="UsbFast" Click="Edited" Content="USB Ultra Low Latency · đệm 0 ms" Margin="0,3,0,8"
+                      ToolTip="Chỉ qua cáp với Tự thích ứng, Ưu tiên game FPS và bộ phím. Ưu tiên giải mã GPU, cửa sổ tích hợp, 1600 px và 24 Mbps ở 120 FPS. Giữ trần, codec, độ phân giải và bitrate đặt tay."/>
             <UniformGrid Columns="2">
               <StackPanel Margin="0,3,10,9"><TextBlock Style="{StaticResource Label}" Text="FPS tối đa"/><ComboBox Name="Fps" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="10,3,0,9"><TextBlock Style="{StaticResource Label}" Text="Giới hạn cạnh dài"/><ComboBox Name="Resolution" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="0,3,10,9"><TextBlock Style="{StaticResource Label}" Text="Bitrate video"/><ComboBox Name="Rate" SelectionChanged="Edited"/></StackPanel><StackPanel Margin="10,3,0,9"><TextBlock Style="{StaticResource Label}" Text="Codec"/><ComboBox Name="Codec" SelectionChanged="Edited"/></StackPanel>
             </UniformGrid>

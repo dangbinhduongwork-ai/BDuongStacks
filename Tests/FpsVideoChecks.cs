@@ -8,6 +8,19 @@ static class FpsVideoChecks
         var wireless = new Device("192.168.7.9:37000", "Test", "device");
         var normal = new Options();
         var network = normal.ForTransport(wireless);
+        var cable = new Device("usb","Test","device");
+        var fast = normal with { UsbFast=true, VideoBuffer=16, Hardware=false, Integrated=false };
+        check(fast.ForPlay(cable) is { Hardware:true, Integrated:true, VideoBuffer:0, Competition:true } &&
+            Plan.Pick(phone,fast.ForPlay(cable)) is { Size:1600, Fps:120, Mbps:24 } &&
+            !fast.Hardware && fast.VideoBuffer==16,"USB fast mode is scoped to playback");
+        check(fast.ForPlay(wireless)==fast.ForTransport(wireless) && fast.ForPlay(null)==fast &&
+            fast.ForPlay(cable with { State="offline" })==fast, "No USB fast overrides off cable");
+        var fixedVideo = fast with { Codec="h265", Size=1920, Mbps=31, Fps=90 };
+        check(Plan.Pick(phone,fixedVideo.ForPlay(cable)) is { Size:1920, Codec:"h265", Mbps:31, Fps:90 },
+            "USB fast preserves codec and explicit video settings");
+        foreach(var skip in new[]{fast with { Record=true }, fast with { Uhid=true },
+            fast with { FpsGame=false }, fast with { Preset=VideoPreset.Balanced }})
+            check(skip.ForPlay(cable)==skip,"No USB overrides during recording, UHID or explicit profile");
         var stream = Plan.Pick(phone, network);
         check(stream is { Fps: 120, Size: 1600, Mbps: 20 } &&
             Plan.Pick(phone with { Hz = 90 }, network) is { Fps: 90, Mbps: 16 } &&

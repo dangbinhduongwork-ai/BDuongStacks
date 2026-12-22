@@ -8,7 +8,7 @@ public partial class MainWindow
     async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against)
     {
         ForgetProposal();
-        var settings = prefs.Options.ForTransport(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
+        var settings = prefs.Options.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);

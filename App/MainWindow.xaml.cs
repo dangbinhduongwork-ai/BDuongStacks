@@ -168,6 +168,7 @@ public partial class MainWindow : Window
         StartMinimal.IsChecked = o.MinimalHud;
         GlassLevel.Value = Math.Clamp(o.Glass, 0, 65); ApplyGlass();
         FpsGame.IsChecked = o.FpsGame;
+        UsbFast.IsChecked = o.UsbFast;
         PresetPicker.SelectedIndex = Enum.IsDefined(o.Preset) ? (int)o.Preset : 0;
         DockVideo.IsChecked = o.Integrated;
         SuperSharp.IsChecked = o.SuperSharp;
@@ -246,6 +247,7 @@ public partial class MainWindow : Window
         prefs.Options = prefs.Options with
         {
             FpsGame = FpsGame.IsChecked == true,
+            UsbFast = UsbFast.IsChecked == true,
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,
             SuperSharp = SuperSharp.IsChecked == true,
@@ -295,7 +297,7 @@ public partial class MainWindow : Window
             o.VideoBuffer > 0 ? "Đệm giúp điều hòa nhịp hình nhưng có thể tăng độ trễ. Chọn 0 ms cho game FPS." :
             "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
-        var p = phone == null ? null : Plan.Pick(phone, o.ForTransport(device));
+        var p = phone == null ? null : Plan.Pick(phone, o.ForPlay(device));
         P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
         P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
         P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";
@@ -310,7 +312,8 @@ public partial class MainWindow : Window
             mode = !SmartFps.IsEnabled ? "Auto FPS tạm dừng. Bật lịch sử và ưu tiên FPS, tắt ghi hình. " :
                 o.Fps != 0 || o.Mbps != 0 || o.Size != 0 ? "Auto FPS giữ các giá trị đặt tay. " :
                 "Auto FPS dùng bài đo USB chuyên sâu và lịch sử của game. ";
-        Learned.Text = mode + detail;
+        Learned.Text = (o.UsbFast ? o.FastCable(device) ? "USB · ưu tiên GPU, đệm 0 ms. " :
+            "USB nhanh đang chờ kết nối cáp và cấu hình Auto phù hợp. " : "") + mode + detail;
         PreviewTuning();
     }
     void RestoreShooter(object sender, RoutedEventArgs e)

@@ -4,6 +4,19 @@ namespace BDuong;
 public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
+    public bool UsbFast { get; init; }
+    public bool FastCable(Device? device) => UsbFast && device is { Online:true, UsbCandidate:true, Wireless:false }
+        && !Record && UseOverlay && FpsGame && Preset==VideoPreset.Auto && Suggestion==null;
+    // Apply only to a throwaway playback copy. Explicit resolution, codec,
+    // FPS and bitrate remain authoritative, including native resolution (-1).
+    public Options ForPlay(Device? device)
+    {
+        var session = ForTransport(device);
+        return !FastCable(device) ? session : session with
+        {
+            Integrated=true, Hardware=true, Competition=true, VideoBuffer=0, Preset=VideoPreset.FpsPerformance
+        };
+    }
     internal bool Wireless { get; init; }
     public WifiMemory[]? WifiHistory { get; init; }
     public Options ForTransport(Device? device) => this with { Wireless = device?.Wireless == true };
