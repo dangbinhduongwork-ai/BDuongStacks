@@ -1,5 +1,14 @@
 # GPU Super Sharp
 
+## Tối ưu USB + GPU từ v0.72.0
+
+1. Cắm USB, mở game, dừng chiếu. Trong Hình và tiếng bật USB Ultra Low Latency, chọn Auto, ưu tiên chơi FPS, dùng lớp phủ điều khiển. Để độ phân giải và bitrate tự động, chọn H.264 hoặc H.265. Bật Super Sharp. Nếu kế hoạch hiện tại là 1600 px với trần 90 hoặc 120 FPS, nút Tối ưu trải nghiệm đổi thành Tối ưu USB + GPU.
+2. Nhấn nút này. Giữ nguyên cảnh chuyển động và cửa sổ. Ba lượt 15 giây so sánh bộ lọc. Nếu có đối chứng phù hợp, điện thoại vật lý, nhiệt độ pin và cùng GPU D3D11, phần mềm có thể thử thêm codec điện thoại đã công bố. Nếu p10 thấp hoặc nhịp dựng p99 cao và chưa có phương án tốt, có thể thử 1280 px ở codec gốc. Mỗi phương án thêm 15 giây đo và 15 giây lặp lại đối chứng. Tổng thời gian video tối đa 105 giây, chưa tính khởi động. Nút Dừng đo hủy phép thử. Không gửi thao tác vào game.
+3. Xem p10 FPS, khung bỏ, thời gian dựng, xử lý PC và RTT. Phương án phải tốt hơn cả hai đối chứng theo ít nhất một tiêu chí trên từng cặp và không vượt ngưỡng suy giảm khác. Giảm cạnh dài có thể mất chi tiết. Nhịp khung tốt hơn không chứng minh độ trễ thao tác đến hình đã giảm.
+4. Chỉ bấm Áp dụng khi muốn lưu cho game và điện thoại hiện tại. Hoàn tác để khôi phục hồ sơ trước. Khi mở phiên mới, bộ codec hoặc độ phân giải đã đo chỉ dùng qua USB nếu vẫn khớp cấu hình, bộ lọc, lựa chọn GPU và còn hạn 7 ngày. Không thay đổi thiết lập chung. Đổi game khi đang chiếu sẽ không tự khởi động lại video để đổi codec. Mở lại phiên nếu muốn đổi theo game. Tắt USB Ultra Low Latency hoặc Super Sharp trước khi mở phiên để bỏ qua đề xuất USB.
+
+Nếu không thấy đề xuất video, kiểm tra đủ các điều kiện trên, tín hiệu pin, GPU giải mã và tốc độ cảnh chuyển động. Khi thiếu mẫu hoặc không thể xác minh cùng kích thước cửa sổ, phần mềm không khuyến nghị đổi video. Không có phép đo USB tự chạy từ chức năng này.
+
 ## Từ v0.70.0
 
 Khi chiếu bằng BDSharp, kiểm tra GPU giải mã và GPU dựng hình ở mục chọn GPU. Nếu chúng khác nhau hãy thử So hai GPU, đối chiếu nhịp dựng ở cùng cảnh trước khi đổi. Nếu khung giải mã không cung cấp bề mặt D3D11, giao diện báo chưa xác định. Không can thiệp lựa chọn GPU của Windows.
