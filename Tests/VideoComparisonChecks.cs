@@ -13,6 +13,7 @@ static class VideoComparisonChecks
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
         var rt = new RenderReport(360,8800,11000,1000,1);
+        CableChecks.Run(check,a,rt);
         var recovery = new ScaleRecovery();
         bool CanRetry(int n, bool idle=true, int cost=200) => recovery.Ready(n*.2,n,120,cost,rt,true,idle);
         check(!Enumerable.Range(1,105).Any(i=>CanRetry(i,false)) && !CanRetry(106,true,900),
