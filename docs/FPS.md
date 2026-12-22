@@ -1,5 +1,9 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Thử đường lia từ v0.71.0
+
+Chọn Đảo hướng, Chỉnh tâm chậm hoặc Vẩy nhanh và dừng rồi so độ lệch cuối ở 120 và 240 Hz với tần số báo cáo của chuột. Đồ thị dùng nhịp lia hiện tại. Hai dòng so sánh dùng báo cáo chuột giả lập ở cùng DPI, không đổi cấu hình hoặc gửi chạm. Số bước là số MOVE ghi nhận trong chuyển động mô phỏng. Thử 120 Hz trước, chỉ giữ 240 Hz khi đo ở game thật cho thấy hàng đợi và nhịp hình vẫn ổn định.
+
 ## USB từ v0.69.0
 
 Trong Hình và tiếng chọn Auto, ưu tiên chơi FPS với lớp phủ điều khiển, bật USB Ultra Low Latency và mở phiên mới qua cáp. Đệm hình 0 ms vẫn còn chi phí mã hóa, truyền, giải mã và hiển thị. Nếu hình giật, tắt tùy chọn và so lại cùng cảnh. Cấu hình này chỉ áp dụng khi không ghi hình, không có gợi ý video ghi đè và vẫn tôn trọng các ô video đặt tay. Thử riêng Wi-Fi. Tắt tự đo nếu bạn chỉ muốn theo dõi thủ công.
