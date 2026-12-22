@@ -13,7 +13,8 @@ public partial class MainWindow
         var source=WifiVideo.From(plan,settings);
         var codecs=await Diagnostics.Encoders(d,token);
         var choices=WifiExperiment.Candidates(source,codecs).ToArray();
-        int count=choices.Length+2, index=0;
+        bool compareScale=filter==GameFilter.Upscale && !settings.SharpLite;
+        int count=choices.Length+(compareScale?3:2), index=0;
         async Task Guard()
         {
             token.ThrowIfCancellationRequested();
@@ -23,13 +24,13 @@ public partial class MainWindow
                 await GameTuning.Focus(d,token)!=package)
                 throw new IOException("Dừng so Wi-Fi vì nhiệt độ, kết nối hoặc game thay đổi. Chưa lưu.");
         }
-        async Task<WifiTrial?> Sample(WifiVideo candidate)
+        async Task<WifiTrial?> Sample(WifiVideo candidate,bool native=false)
         {
             await Guard();
             var o=settings with { Codec=candidate.Codec,Size=candidate.Size,Mbps=candidate.Mbps,
-                VideoBuffer=candidate.Buffer, SuperSharp=filter!=GameFilter.Original, SharpUpscale=filter==GameFilter.Upscale };
+                VideoBuffer=candidate.Buffer, SuperSharp=filter!=GameFilter.Original, SharpUpscale=!native && filter==GameFilter.Upscale };
             var trial=new VideoTrial(candidate.Codec,true,candidate.Buffer);
-            string label=$"Wi-Fi {++index}/{count} · {(source==candidate?"đối chứng":"thử")} · {candidate.Label}";
+            string label=$"Wi-Fi {++index}/{count} · {(native?"tắt phóng nét":source==candidate?"đối chứng":"thử")} · {candidate.Label}";
             MeasureResult.Text=label+"\n15 giây · giữ cùng cảnh chuyển động, không đổi kích thước cửa sổ.";
             using var sharp=SharpControl.Create(o.SharpLevel) ?? throw new IOException("Không tạo được kênh GPU.");
             sharp.Adjust(o,true);
@@ -37,7 +38,7 @@ public partial class MainWindow
             await sharp.SampleTrial(run);
             var reading=new VideoReading(trial,await run,null);
             var frames=sharp.RenderStats(plan.Fps);
-            int expected=filter switch { GameFilter.Original=>3,GameFilter.Native=>1,_=>2 };
+            int expected=native ? 1 : filter switch { GameFilter.Original=>3,GameFilter.Native=>1,_=>2 };
             await Guard();
             if(sharp.Resized || sharp.Viewport!=viewport || sharp.Status!=expected || sharp.AdapterLuid!=adapter ||
                 sharp.DecoderLuid!=adapter || frames==null)
@@ -54,11 +55,14 @@ public partial class MainWindow
         var trials=new List<WifiTrial>();
         foreach(var candidate in choices)
             if(await Sample(candidate) is { } reading) trials.Add(reading);
+        var withoutScale=compareScale ? await Sample(source,true) : null;
+        if(withoutScale!=null) trials.Add(withoutScale);
         var last=await Sample(source) ?? throw new IOException(failed);
         if (!WifiTrial.Stable(first,last,plan.Fps,filter) || trials.Count==0)
             throw new IOException(failed);
         var best=WifiTrial.Best(first,last,trials,plan.Fps,filter);
         var selected=best??first;
+        var selectedFilter=withoutScale!=null && ReferenceEquals(best,withoutScale)?GameFilter.Native:filter;
         string Line(WifiTrial item)
         {
             var v=item.Reading.Video;
@@ -68,7 +72,7 @@ public partial class MainWindow
             (best==null?"\nGiữ video gốc. Chưa có phương án tốt hơn cả hai lượt đối chứng.":$"\nĐề xuất · {Line(best)}");
         StudioResult.Text+=message;
         MeasureResult.Text=previous+message;
-        return new(key,DateTimeOffset.UtcNow,plan.Fps,settings.WifiMode,source,selected.Setting,filter,
+        return new(key,DateTimeOffset.UtcNow,plan.Fps,settings.WifiMode,source,selected.Setting,selectedFilter,
             settings.SharpLite,settings.CleanEdges,settings.SharpAdapter,settings.SharpLevel,settings.ColorGrade.Limited());
     }
 }

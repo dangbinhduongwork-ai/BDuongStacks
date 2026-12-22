@@ -91,6 +91,17 @@ internal static class ConnectionTests
                 window.Devices.SelectedItem is not Device { Serial: "adb-lab._adb-tls-connect._tcp" } ||
                 Trace().Any(x => x.Contains("012345") || x.StartsWith("connect ")))
                 throw new Exception("Pair using stdin and prefer paired service over USB");
+            var otherRoute=new WifiExperiment(Profiles.Key("deliberately-unrelated-route"),DateTimeOffset.UtcNow,120,
+                WifiMode.Standard,new(1600,20,"h264",0),new(1280,14,"h264",0),GameFilter.Native,false,false,null,20,default);
+            window.StudioResult.Text="";
+            window.OfferOptimization("demo.example",new Options(),GraphicsDevices.List().First().Luid,
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),network:otherRoute);
+            if(!window.ApplyGame.IsEnabled || !window.StudioResult.Text.Contains("mạng này"))
+                throw new Exception("Wi-Fi proposal scope missing");
+            await Accept();
+            if (window.UndoGame.IsEnabled || !window.StudioResult.Text.StartsWith("Game,"))
+                throw new Exception("Wi-Fi offer applied to a different network");
+            Console.WriteLine("PASS · changed network invalidates Wi-Fi game offer");
             window.WifiCode.Password = "999999";
             await window.RunWifi(MainWindow.WifiAction.Pair);
             if (window.WifiCode.Password.Length != 0 || window.WifiHint.Text.Contains("fixture-secret-error") ||

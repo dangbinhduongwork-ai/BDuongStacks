@@ -138,6 +138,7 @@ public partial class MainWindow
                     return;
                 }
                 network=await CompareNetwork(d,info,initial,settings,plan,proposed,adapter,viewport,networkKey!,token);
+                if(network!=null) mode=network.Filter;
             }
             else if (mode != null && !(scaled && mode == GameFilter.Native) &&
                 GameLink.Candidate(source,plan,rows,DateTimeOffset.UtcNow) is { } candidate)
