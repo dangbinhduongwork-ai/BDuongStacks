@@ -13,6 +13,15 @@ static class VideoComparisonChecks
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
         var rt = new RenderReport(360,8800,11000,1000,1);
+        var recovery = new ScaleRecovery();
+        bool CanRetry(int n, bool idle=true, int cost=200) => recovery.Ready(n*.2,n,120,cost,rt,true,idle);
+        check(!Enumerable.Range(1,105).Any(i=>CanRetry(i,false)) && !CanRetry(106,true,900),
+            "Never upscale mid-fight or with an expensive shader");
+        check(!Enumerable.Range(107,99).Any(i=>CanRetry(i)) && CanRetry(208) &&
+            !Enumerable.Range(209,160).Any(i=>CanRetry(i)),"Single retry after sustained recovery");
+        var noisy = new ScaleRecovery();
+        check(!Enumerable.Range(1,200).Any(i=>noisy.Ready(i*.2,i,120,100,rt with { P99=22000 },true,true)),
+            "Frame time spikes block quality recovery");
         var wireless = new Options { SuperSharp=true }.ForTransport(new Device("10.0.0.3:12345","test","device"));
         var at = DateTimeOffset.UtcNow;
         var heavy = a with { Video = v with { Transport=new(31,10,30), Skipped=55 } };

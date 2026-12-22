@@ -558,7 +558,10 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (mode.Sharp && visible && sharp != null &&
                     sharp.Protect(watch.Elapsed.TotalSeconds, plan.Fps,
                         latest is { Skipped: > 0 } && lastFrameAt is { } recent && watch.Elapsed.TotalSeconds - recent < 1.5,
-                        prefs.Options.ProtectSharp))
+                        prefs.Options.ProtectSharp,
+                        latest != null && latest.Rendered>=plan.Fps*.95 && temp is >0 and <40 && !writePressure &&
+                            lastFrameAt is { } atFrame && watch.Elapsed.TotalSeconds-atFrame<1.5,
+                        overlay is { Busy:false, RecentInput:false, EditorVisible:false } && pulse==null))
                 {
                     note($"{sharp.Label} · mẫu GPU gần nhất {sharp.CostUs / 1000d:0.00} ms.");
                     overlay?.SharpPaused();

@@ -51,6 +51,7 @@ internal sealed class SharpControl : IDisposable
     long fresh;
     void ResetSamples()
     {
+        recovery.Interrupt();
         guard.Reset();
         intervals.Clear();
         lastFrame = view.ReadInt32(52);
@@ -114,16 +115,25 @@ internal sealed class SharpControl : IDisposable
         P95Us = costs[(95 * costs.Count - 1) / 100];
     }
     readonly BDuong.SharpBudget guard = new();
+    readonly BDuong.ScaleRecovery recovery = new();
     bool upscale = true;
     internal bool Reduced { get; private set; }
     internal int? RecentCost => guard.Percentile();
     internal bool Paused { get; private set; }
-    internal bool Protect(double elapsed, int cap, bool skipped, bool protect)
+    internal bool Protect(double elapsed, int cap, bool skipped, bool protect, bool stable, bool idle)
     {
         if (Enabled) CollectFrames();
-        if (!Enabled || Status is not (1 or 2)) { guard.Reset(); return false; }
+        if (!Enabled || Status is not (1 or 2)) { guard.Reset(); recovery.Interrupt(); return false; }
         var action = guard.Check(Sequence, CostUs, elapsed, cap, skipped, Status, protect, Viewport);
-        if (action == BDuong.SharpAction.Keep) return false;
+        if (action == BDuong.SharpAction.Keep)
+        {
+            if (!Reduced || !upscale || !protect || Status!=1 || Comparing || gameBypass || Paused) return false;
+            if (!recovery.Ready(elapsed,Sequence,cap,RecentCost,RenderStats(cap),stable && !skipped,idle)) return false;
+            ResetSamples();
+            view.Write(48,0);
+            Reduced=false;
+            return true;
+        }
         ResetSamples();
         Split(0);
         if (action == BDuong.SharpAction.NativeSize && !Reduced)
