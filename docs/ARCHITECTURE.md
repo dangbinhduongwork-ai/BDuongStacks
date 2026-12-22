@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.71.0 · LookFrames xử lý tối đa bảy đỉnh trong một nhịp với tổng ngân sách 32 bước. Adaptive chỉ gộp phần dư nếu không triệt tiêu chiều đảo. TouchEngine giữ phần lẻ pixel trên cả hai trục khi đặt lại điểm lia ở chế độ Adaptive và Precision. AimTrial cho phép so nhịp mà không sửa bộ phím.
+
 v0.70.0 · BDSharp đọc LUID của thiết bị sở hữu bề mặt D3D11 vào byte 3136, sau vòng 256 mẫu. ScaleRecovery xét nhịp khung p95 và p99, chi phí shader, thời gian xử lý, nhiệt độ, tải điều khiển và trạng thái bộ lọc, chỉ khôi phục phóng nét khi đang giảm mức.
 
 v0.69.0 · Options.ForPlay tạo bản tạm cho USB, giữ nguyên thiết lập tay và đường Wi-Fi. MovePressure.ScopedUsb chỉ gộp MOVE cùng ngón đã trễ ít nhất một nhịp 240 Hz khi còn hàng chờ.

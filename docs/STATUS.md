@@ -1,3 +1,7 @@
+# v0.71.0 · trước phát hành
+
+Cải thiện chuyển động nhỏ khi vừa giữ WASD, chuột phải bắn, chuột trái ngắm và đổi hướng lia. Thử đường lia so sánh 120 với 240 Hz tại chỗ, hỗ trợ mẫu chuột đến 8.000 Hz, kể cả 4.000 Hz. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+
 # v0.70.0 · trước phát hành
 
 Giảm viền ở màu đậm và giữ chi tiết vùng sáng. Xem GPU giải mã và dựng hình khi có dữ liệu D3D11. Nếu tải cao làm giảm phóng nét, phần mềm có thể thử lại một lần lúc nghỉ tay sau ít nhất 20 giây ổn định. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.

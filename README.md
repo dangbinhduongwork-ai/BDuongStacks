@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.71.0** · Cải thiện chuyển động nhỏ khi vừa giữ WASD, chuột phải bắn, chuột trái ngắm và đổi hướng lia. Thử đường lia so sánh 120 với 240 Hz tại chỗ, hỗ trợ mẫu chuột đến 8.000 Hz, kể cả 4.000 Hz.
+
 **v0.70.0** · Giảm viền ở màu đậm và giữ chi tiết vùng sáng. Xem GPU giải mã và dựng hình khi có dữ liệu D3D11. Nếu tải cao làm giảm phóng nét, phần mềm có thể thử lại một lần lúc nghỉ tay sau ít nhất 20 giây ổn định.
 
 **v0.69.0** · Trong Hình và tiếng, bật USB Ultra Low Latency để ưu tiên GPU và đặt đệm hình 0 ms khi chơi FPS ở chế độ Auto qua cáp. Khi hàng đợi bị dồn, phần mềm giảm các điểm dư trên cùng đường thẳng và giữ điểm đổi hướng khi vừa di chuyển, bắn và ngắm.
