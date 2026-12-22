@@ -60,6 +60,7 @@ bool coefficients(ID3D11Device *dev,const float *weights,Ref<ID3D11ShaderResourc
 
 struct Frame {
     Meter meter;
+    unsigned warmup=0;
     Ref<ID3D11DeviceContext> ctx;
     Ref<ID3D11ShaderResourceView> y,uv,scaleWeights,usmWeights;
     int strength=0;
@@ -117,7 +118,6 @@ struct Frame {
         if(desc.Format!=DXGI_FORMAT_NV12 || w>desc.Width || h>desc.Height ||
            dev->GetFeatureLevel()<D3D_FEATURE_LEVEL_11_0) return false;
         dev->GetImmediateContext(ctx.put());
-        if(control.page)meter.init(dev);
         D3D11_SHADER_RESOURCE_VIEW_DESC view{};
         view.ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2D;
         view.Texture2D.MipLevels=1;
@@ -174,6 +174,13 @@ struct Frame {
         ctx->CSSetSamplers(0,1,&sampler.value);
         ctx->CSSetConstantBuffers(0,1,&params.value);
         ctx->CSSetConstantBuffers(1,1,&grade.value);
+        // Don't allocate and immediately retire three D3D queries on every
+        // short-lived output during rapid toggles. Filtering starts at once.
+        if(control.page && warmup<8 && ++warmup==8){
+            Ref<ID3D11Device> device;
+            ctx->GetDevice(device.put());
+            meter.init(device.value);
+        }
         bool timed=meter.begin(ctx.value,control.page);
         ctx->Dispatch(gx,gy,1);
         if(timed)meter.end(ctx.value);
@@ -243,6 +250,7 @@ extern "C" void bd_destroy() {
 }
 #ifdef BD_VERIFY
 bool bd_has_frame(){return current!=nullptr;}
+bool bd_has_meter(){return current && current->meter.interval.value;}
 #endif
 extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_FRect *src, const SDL_FRect *dst) {
     if(failed)return false;
