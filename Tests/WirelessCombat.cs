@@ -11,6 +11,11 @@ static class WirelessCombat
             new(clear,clear,new Latency(150,2,p95){P99=p95+1},hz,1,0,120*block)
             { Setup=key,PacketHz=1000,DispatchHz=hz };
         Sample video=new(119,0);
+        var duplicate=new WifiAim();
+        duplicate.Select(key,120,120);
+        var one=Report(120,1,8);
+        for(int n=1;n<=8;n++) duplicate.Observe(one with { Frames=n*120 },video,34,clear,false);
+        check(duplicate.Select(key,120,120)==120,"Never promote based on a cached latency snapshot");
         check(trial.Select(key,120,120)==120,"Begin wireless observation at baseline");
         for(int n=1;n<=2;n++) trial.Observe(Report(120,n,8),video,35,clear,false);
         check(trial.Select(key,120,120)==120,"Two windows cannot promote the mouse");
