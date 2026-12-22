@@ -8,7 +8,7 @@ namespace BDuongStacks;
 
 public partial class MouseLab : Window
 {
-    static readonly int[] Rates = [125, 500, 1000, 2000, 8000];
+    static readonly int[] Rates = [125, 500, 1000, 2000, 4000, 8000];
 
     internal MouseLab(Layout map, double aspect, int video)
     {
@@ -28,9 +28,20 @@ public partial class MouseLab : Window
         {
             if (Pattern.SelectedIndex < 0 || Polling.SelectedIndex < 0) return;
             AimTrial run;
+            RatesDetail.Text = "";
             try
             {
                 run = AimTrial.Run(map, aspect, (AimPattern)Pattern.SelectedIndex, Rates[Polling.SelectedIndex], video == 0 ? 120 : video);
+                string Compare(int hz)
+                {
+                    var trial = run.Rate==hz ? run : AimTrial.Run(map,aspect,(AimPattern)Pattern.SelectedIndex,
+                        Rates[Polling.SelectedIndex],video,hz);
+                    var end = trial.Output[^1];
+                    string drift = Pattern.SelectedIndex >= (int)AimPattern.Circle ?
+                        $" · lệch cuối {Math.Sqrt(end.X*end.X+end.Y*end.Y):0.##} px" : "";
+                    return $"{hz} Hz · {trial.Output.Length-1} bước{drift} · {trial.Clipped} lần chạm giới hạn";
+                }
+                RatesDetail.Text = $"Mô phỏng 1 giây · {Compare(120)}\nMô phỏng 1 giây · {Compare(240)}";
             }
             catch (Exception ex) when (ex is InvalidDataException or ArgumentOutOfRangeException)
             {

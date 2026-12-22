@@ -12,12 +12,13 @@ public sealed record AimTrial(AimPoint[] Reference, AimPoint[] Output, int Rate,
         public override long GetTimestamp() => Now;
     }
 
-    public static AimTrial Run(Layout map, double aspect, AimPattern pattern, int polling, int video)
+    public static AimTrial Run(Layout map, double aspect, AimPattern pattern, int polling, int video, int compareRate=0)
     {
-        if (aspect is not (>= .1 and <= 10) || polling is not (125 or 500 or 1000 or 2000 or 8000) || !Enum.IsDefined(pattern))
+        if (aspect is not (>= .1 and <= 10) || polling is not (125 or 500 or 1000 or 2000 or 4000 or 8000) ||
+            !Enum.IsDefined(pattern) || compareRate is not (0 or 120 or 240))
             throw new ArgumentOutOfRangeException();
         var clock = new Timeline();
-        int rate = map.Fps.ResolveHz(video), dpi = map.Aim.MouseDpi;
+        int rate = compareRate==0 ? map.Fps.ResolveHz(video) : compareRate, dpi = map.Aim.MouseDpi;
         int width = (int)Math.Round(1080 * aspect);
         var frames = new LookFrames(rate, polling);
         var raw = new List<AimPoint> { default };

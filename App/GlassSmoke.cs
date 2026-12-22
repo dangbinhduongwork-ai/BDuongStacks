@@ -196,7 +196,9 @@ internal static class GlassSmoke
         lab.Show();
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         lab.Pattern.SelectedIndex = 3;
-        lab.Polling.SelectedIndex = 4;
+        lab.Polling.SelectedIndex = 5;
+        if (!lab.RatesDetail.Text.Contains("240 Hz") || !lab.RatesDetail.Text.Contains("120 Hz"))
+            throw new InvalidOperationException("No mouse rate comparison");
         lab.UpdateLayout();
         if (lab.Trace.Points.Count < 10 || !lab.Detail.Text.Contains("4 điểm")) throw new InvalidOperationException("Aim trace missing");
         Capture(lab, Path.Combine(target, "lab.png"));

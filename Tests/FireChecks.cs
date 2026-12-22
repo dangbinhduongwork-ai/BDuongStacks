@@ -247,7 +247,19 @@ static class FireChecks
         lab.Fps = lab.Fps with { MatchAspect = true, Feel = MouseFeel.Raw, AdsMs = 0 };
         lab.SensitivityX = lab.SensitivityY = 1;
         string savedLab = lab.Export();
-        foreach (int hz in new[] { 125, 500, 1000, 2000, 8000 })
+        foreach (int dpi in new[] {400,800,1600,3200})
+        foreach (double ratio in new[] {16d/9,19.5/9,20d/9,21d/9})
+        foreach (int rate in new[] {120,240})
+        {
+            var beforeDpi = lab.Aim;
+            lab.Aim = beforeDpi with { MouseDpi=dpi };
+            var run = AimTrial.Run(lab,ratio,AimPattern.Circle,4000,60,rate);
+            var stop = run.Output[^1];
+            check(run.Rate==rate && run.Fingers==4 && Math.Abs(stop.X)+Math.Abs(stop.Y)<.001,
+                "120/240 raw path across DPI and aspect ratios");
+            lab.Aim=beforeDpi;
+        }
+        foreach (int hz in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (var pattern in Enum.GetValues<AimPattern>())
         {
             var trial = AimTrial.Run(lab, 20d / 9, pattern, hz, 120);
