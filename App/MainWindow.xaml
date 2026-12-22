@@ -296,7 +296,7 @@
               <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp 2.0" VerticalAlignment="Center" FontWeight="SemiBold"/>
               <Button DockPanel.Dock="Right" Name="OptimizeGame" Content="Tối ưu trải nghiệm" Click="OptimizeGameClick" Margin="8,0,0,0" Padding="12,5"
                       Style="{StaticResource Action}" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"
-                      ToolTip="Bộ phím và GPU · 3 × 15 giây. USB Ultra Low Latency với Super Sharp và video Auto có thể thử thêm codec, độ phân giải và đối chứng, tối đa 4 × 15 giây. Wi-Fi Auto có thể thử thêm 15 giây. Chỉ lưu khi bấm Áp dụng."/>
+                      ToolTip="3 lượt GPU, mỗi lượt 15 giây. USB nhanh có thể thử thêm 4 lượt. Wi-Fi Auto có thể thử thêm tối đa 8 lượt gồm codec, bitrate, cạnh dài, đệm và 2 đối chứng. Giữ cùng cảnh. Chỉ lưu khi bấm Áp dụng."/>
               <Button DockPanel.Dock="Right" Content="Đặt lại GPU" Click="ResetSharpOptions" Padding="12,5" Margin="8,0,0,0"
                       ToolTip="Tắt lọc và đặt lại cấu hình GPU chung. Giữ bộ màu đã lưu cho từng game."/>
               <Button DockPanel.Dock="Right" Name="StudioTrial" Content="Thử độ nét · 3 × 15 giây" Click="CompareSharpClick"

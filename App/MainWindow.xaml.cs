@@ -312,7 +312,8 @@ public partial class MainWindow : Window
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
         var p = phone == null ? null : Plan.Pick(phone, playback);
         OptimizeGame.Content = device is { } cable && p!=null && UsbPlayback.Eligible(cable,o,p)
-            ? "Tối ưu USB + GPU" : "Tối ưu trải nghiệm";
+            ? "Tối ưu USB + GPU" : device?.Wireless==true && p!=null && WifiExperiment.Eligible(playback,p)
+                ? "Tối ưu Wi-Fi + GPU" : "Tối ưu trải nghiệm";
         P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");
         P1.Text = p == null ? (o.Size == 0 ? "Auto" : o.Size < 0 ? "Gốc" : o.Size + " px") : p.Size == 0 ? "Gốc" : p.Size + " px";
         P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";

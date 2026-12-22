@@ -75,13 +75,16 @@ public sealed record WifiTrial(WifiVideo Setting,VideoReading Reading,RenderRepo
             b.Transport.P95<=a.Transport.P95-3 && Loss(b)<=Loss(a)-.005;
     }
 
+    public static bool Stable(WifiTrial first,WifiTrial last,int cap,GameFilter mode) =>
+        first.Setting==last.Setting && first.Reliable(cap,mode) && last.Reliable(cap,mode) &&
+        VideoReading.Comparable(first.Reading,last.Reading,last.Reading) &&
+        Math.Abs(first.Frames.P99-last.Frames.P99)<=350000d/cap &&
+        Math.Abs(first.Frames.P95-last.Frames.P95)<=180000d/cap;
+
     public static WifiTrial? Best(WifiTrial first,WifiTrial last,IEnumerable<WifiTrial> trials,
         int cap,GameFilter mode)
     {
-        if(first.Setting!=last.Setting || !first.Reliable(cap,mode) || !last.Reliable(cap,mode) ||
-            !VideoReading.Comparable(first.Reading,last.Reading,last.Reading) ||
-            Math.Abs(first.Frames.P99-last.Frames.P99)>350000d/cap ||
-            Math.Abs(first.Frames.P95-last.Frames.P95)>180000d/cap) return null;
+        if(!Stable(first,last,cap,mode)) return null;
         return trials.Where(t=>t.Reliable(cap,mode) && t.Setting.Size<=first.Setting.Size &&
                 t.Setting.Mbps<=first.Setting.Mbps && t.Beats(first) && t.Beats(last))
             .OrderBy(t=>t.Setting.Buffer).ThenByDescending(t=>t.Reading.Video.P10Fps)

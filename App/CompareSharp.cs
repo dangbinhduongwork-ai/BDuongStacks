@@ -11,7 +11,8 @@ public partial class MainWindow
         var baseline=prefs.Options;
         var profile=prefs;
         var settings = prefs.Options.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
-        if (baseline.FastCable(d) || settings.UsesWifiProfile) settings=settings with { MonitorHz=MonitorRate.Current(this) };
+        if (baseline.FastCable(d) || d.Wireless) settings=settings with { MonitorHz=MonitorRate.Current(this) };
+        string? networkKey=optimize && d.Wireless ? await Task.Run(()=>WifiStart.LinkKey(wifiKey),token) : null;
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);
@@ -128,7 +129,17 @@ public partial class MainWindow
             var source = prefs.Options.ForTransport(d);
             // Compare like-for-like. If the recommendation drops scaling we
             // don't yet have a filtered native-size reference at this bitrate.
-            if (mode != null && !(scaled && mode == GameFilter.Native) &&
+            WifiExperiment? network=null;
+            if (d.Wireless && mode is { } proposed && WifiExperiment.Eligible(baseline.ForPlay(d).ForSharpPlayback(),plan))
+            {
+                if (!WifiExperiment.Known(networkKey) || adapter==null || decoders.Any(x=>x!=adapter))
+                {
+                    StudioResult.Text+="\nCần nhận diện duy nhất một mạng, điện thoại đã ghép và giải mã D3D11 trên cùng GPU. Chưa lưu.";
+                    return;
+                }
+                network=await CompareNetwork(d,info,initial,settings,plan,proposed,adapter,viewport,networkKey!,token);
+            }
+            else if (mode != null && !(scaled && mode == GameFilter.Native) &&
                 GameLink.Candidate(source,plan,rows,DateTimeOffset.UtcNow) is { } candidate)
             {
                 maxBattery = Math.Max(maxBattery,await Battery(d,token));
@@ -184,7 +195,7 @@ public partial class MainWindow
                 return;
             }
             token.ThrowIfCancellationRequested();
-            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable);
+            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network);
             if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo bộ lọc {maxBattery:0.#} °C.";
         }
     }
