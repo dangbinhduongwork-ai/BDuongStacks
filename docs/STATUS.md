@@ -1,3 +1,7 @@
+# v0.70.0 · trước phát hành
+
+Giảm viền ở màu đậm và giữ chi tiết vùng sáng. Xem GPU giải mã và dựng hình khi có dữ liệu D3D11. Nếu tải cao làm giảm phóng nét, phần mềm có thể thử lại một lần lúc nghỉ tay sau ít nhất 20 giây ổn định. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+
 # v0.69.0 · trước phát hành
 
 Trong Hình và tiếng, bật USB Ultra Low Latency để ưu tiên GPU và đặt đệm hình 0 ms khi chơi FPS ở chế độ Auto qua cáp. Khi hàng đợi bị dồn, phần mềm giảm các điểm dư trên cùng đường thẳng và giữ điểm đổi hướng khi vừa di chuyển, bắn và ngắm. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.

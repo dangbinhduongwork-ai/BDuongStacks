@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.70.0 · BDSharp đọc LUID của thiết bị sở hữu bề mặt D3D11 vào byte 3136, sau vòng 256 mẫu. ScaleRecovery xét nhịp khung p95 và p99, chi phí shader, thời gian xử lý, nhiệt độ, tải điều khiển và trạng thái bộ lọc, chỉ khôi phục phóng nét khi đang giảm mức.
+
 v0.69.0 · Options.ForPlay tạo bản tạm cho USB, giữ nguyên thiết lập tay và đường Wi-Fi. MovePressure.ScopedUsb chỉ gộp MOVE cùng ngón đã trễ ít nhất một nhịp 240 Hz khi còn hàng chờ.
 
 v0.68.1 · TouchLink chỉ lưu mốc thời gian hoạt động. Echo kiểm tra thay đổi trước mỗi lần ghi và khi hoàn tất. Phiên hủy phép đo đang chờ nếu bận, mở trình sửa, ẩn cửa sổ hoặc tắt đo. LatencyAdvice tách từng công đoạn và ưu tiên nhiệt độ.

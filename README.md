@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.70.0** · Giảm viền ở màu đậm và giữ chi tiết vùng sáng. Xem GPU giải mã và dựng hình khi có dữ liệu D3D11. Nếu tải cao làm giảm phóng nét, phần mềm có thể thử lại một lần lúc nghỉ tay sau ít nhất 20 giây ổn định.
+
 **v0.69.0** · Trong Hình và tiếng, bật USB Ultra Low Latency để ưu tiên GPU và đặt đệm hình 0 ms khi chơi FPS ở chế độ Auto qua cáp. Khi hàng đợi bị dồn, phần mềm giảm các điểm dư trên cùng đường thẳng và giữ điểm đổi hướng khi vừa di chuyển, bắn và ngắm.
 
 **v0.68.1** · Tạm dừng đo khứ hồi USB khi quay lại điều khiển và loại bỏ mẫu dở. Sau 100 mẫu bốn điểm, phần mềm phân biệt thời gian xử lý đầu vào, chờ ghi và ghi socket để gợi ý cách xử lý.
