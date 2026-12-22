@@ -1,5 +1,11 @@
 # GPU Super Sharp
 
+## Từ v0.70.0
+
+Khi chiếu bằng BDSharp, kiểm tra GPU giải mã và GPU dựng hình ở mục chọn GPU. Nếu chúng khác nhau hãy thử So hai GPU, đối chiếu nhịp dựng ở cùng cảnh trước khi đổi. Nếu khung giải mã không cung cấp bề mặt D3D11, giao diện báo chưa xác định. Không can thiệp lựa chọn GPU của Windows.
+
+Shader giới hạn viền màu đậm và giảm tăng sáng ở vùng gần trắng, giữ một lượt xử lý. Khi bảo vệ FPS đã bỏ phóng nét, chỉ thử lại một lần sau ít nhất 20 giây có mẫu ổn định, FPS đạt 95% trần, pin dưới 40 °C, còn dư thời gian xử lý và đang nghỉ tay. Thiếu số đo thì giữ mức nhẹ hơn. Không tự bật lại bộ lọc đã tắt hoặc tạm dừng.
+
 ## Tối ưu trải nghiệm từ v0.68.0
 
 Kết nối điện thoại, mở game và dừng chiếu. Nếu có nhiều GPU, có thể dùng **So hai GPU** trước để chọn card. Chọn **Tối ưu trải nghiệm** trong GPU Super Sharp. Giữ cùng cảnh chuyển động và kích thước cửa sổ trong ba lượt 15 giây. Có thể dừng ở trang Theo dõi. Phần mềm kiểm tra tại chỗ bộ phím gắn với game hoặc bộ đang chọn. Kết quả bốn điểm không gửi thao tác sang Android và không tự chỉnh vai trò, DPI hay trục Y.
