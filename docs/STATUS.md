@@ -1,22 +1,32 @@
-# v0.72.0 · trước phát hành
+# Đã phát hành v0.68.1 đến v0.72.0
 
-Bật USB Ultra Low Latency và Super Sharp với video Auto, rồi chọn Tối ưu USB + GPU. Khi đủ điều kiện, phần mềm thử codec hoặc cạnh dài 1280 px, đối chiếu FPS, khung bỏ, nhịp dựng và RTT. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Kết quả video USB có hạn 7 ngày. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+GitHub Latest khi kiểm tra là [v0.72.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.72.0). Năm bản Community Windows x64 công khai, đúng commit. Mỗi bản có 35 tệp đã đối chiếu kích thước, SHA-256 và chữ ký danh sách hash. Bản vá trong bảng tính từ bản liền trước.
 
-# v0.71.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.68.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.68.1) | cac12a5 | 3896 | 671324 | 562 |
+| [v0.69.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.69.0) | c3a320f | 3905 | 676794 | 563 |
+| [v0.70.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.70.0) | caf1f5f | 3908 | 2138450 | 564 |
+| [v0.71.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.71.0) | accf931 | 3962 | 678647 | 565 |
+| [v0.72.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.72.0) | 786036f | 4111 | 688545 | 566 |
 
-Cải thiện chuyển động nhỏ khi vừa giữ WASD, chuột phải bắn, chuột trái ngắm và đổi hướng lia. Thử đường lia so sánh 120 với 240 Hz tại chỗ, hỗ trợ mẫu chuột đến 8.000 Hz, kể cả 4.000 Hz. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+- v0.68.1 ngừng phép đo USB khi bắt đầu thao tác, bỏ mẫu dở và tách thời gian xử lý, đợi ghi và ghi socket khi chơi bốn điểm chạm.
+- v0.69.0 thêm USB Ultra Low Latency cho Auto qua cáp. Đệm hình 0 ms, ưu tiên GPU, giảm điểm thẳng dư của cùng ngón khi hàng đợi bị dồn. Xem [thiết lập FPS](FPS.md).
+- v0.70.0 bảo vệ vùng sáng và viền màu, đối chiếu GPU giải mã với GPU dựng hình, chỉ thử lại phóng nét một lần khi đã ổn định và nghỉ tay. Đã xác nhận bề mặt giải mã và thiết bị dựng D3D11 trên RTX 3060.
+- v0.71.0 giữ phần lẻ pixel khi đặt lại điểm lia, xử lý nhiều lần đảo hướng trong một nhịp, so 120 với 240 Hz tại chỗ. Đã thử 100.000 bước đổi hướng bốn điểm chạm, so đường lia ở 400 đến 3200 DPI, kiểm tra hiển thị 8000 Hz. Đây là dữ liệu mô phỏng.
+- v0.72.0 thêm [Tối ưu USB + GPU](GPU.md) theo game, đối chiếu codec hoặc 1280 px với hai lượt gốc, xác nhận trước khi lưu, có hoàn tác và hết hạn sau 7 ngày. Không tạo lịch đo nền. Đã thử giữ kích thước cửa sổ, lưu riêng USB và Wi-Fi, từ chối khi đổi game, áp dụng và phục hồi trong môi trường thử.
 
-# v0.70.0 · trước phát hành
+## Kiểm tra từng bản
 
-Giảm viền ở màu đậm và giữ chi tiết vùng sáng. Xem GPU giải mã và dựng hình khi có dữ liệu D3D11. Nếu tải cao làm giảm phóng nét, phần mềm có thể thử lại một lần lúc nghỉ tay sau ít nhất 20 giây ổn định. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+Đã chạy scripts/package.ps1 gồm setup.ps1, build-sharp.ps1, check.ps1, build Release --warnaserror, D3D11, smoke, tích hợp, thử cài đặt, DLL USB đang dùng và 30 bản vá. Kiểm tra riêng ZIP bằng scripts/smoke.ps1, audit-package.ps1 và sign.ps1. Tests --cfg trên bản sao gialap.cfg xác nhận thao tác giữ WASD, chuột phải và lia, 120 lượt lia với cặp nút chuột, Mouse5 chạm ba điểm. Không chạy script nhập. Đã chạy git diff --check, scripts/release.ps1 kiểm tra rồi -Publish, Tests --verify-latest tải lại Setup và ZIP, --replay-update offline và online kiểm tra phục hồi, cập nhật và khởi động. Đường trực tiếp v0.68.0 và v0.42.1 lên v0.72.0 lần lượt tải 2.154.724 và 2.277.467 byte, cùng khớp 566 tệp.
 
-# v0.69.0 · trước phát hành
+## Số đo GPU và phần còn thiếu
 
-Trong Hình và tiếng, bật USB Ultra Low Latency để ưu tiên GPU và đặt đệm hình 0 ms khi chơi FPS ở chế độ Auto qua cáp. Khi hàng đợi bị dồn, phần mềm giảm các điểm dư trên cùng đường thẳng và giữ điểm đổi hướng khi vừa di chuyển, bắn và ngắm. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+Máy Windows x64, NVIDIA GeForce RTX 3060, màn hình 165 Hz. Dùng ảnh NV12 tổng hợp, không có codec truyền từ Android. Với mã Native của v0.70.0 giữ nguyên đến v0.72.0, verify.exe --soak chạy 1.800 giây, nhịp đặt 120 Hz, FPS Competitive 20%, 1280×720 lên 1920×1080. Có 216.000 lượt xử lý, 180 lần kiểm tra giải phóng khi tắt và 26.821 mẫu GPU. Thời gian shader p50/p95/p99 lần lượt 0,242/0,251/0,679 ms. Bộ nhớ GPU cục bộ 34.444 KiB ở phút 1 và phút 30. Bộ nhớ riêng của tiến trình thử từ 76.832 lên 84.764 KiB trong cùng khoảng, cần theo dõi dài hơn để xác định nguyên nhân.
 
-# v0.68.1 · trước phát hành
+scripts/test-sharp.ps1 -Benchmark trên v0.72.0, mỗi ca 10 giây, 1.200 lượt, 150 mẫu GPU, 20%, đích 1920×1080. Shader p95 mặc định 0,145 ms ở nguồn 1080p và 0,249 ms khi phóng 720p. FPS Competitive lần lượt 0,145 ms và 0,250 ms. Với nguồn 720p, FPS Competitive tắt riêng phóng nét là 0,073 ms. Đây chỉ là thời gian GPU của shader.
 
-Tạm dừng đo khứ hồi USB khi quay lại điều khiển và loại bỏ mẫu dở. Sau 100 mẫu bốn điểm, phần mềm phân biệt thời gian xử lý đầu vào, chờ ghi và ghi socket để gợi ý cách xử lý. Cần xác minh gói cài, cập nhật trực tuyến và thử thiết bị thật.
+ADB không có điện thoại trực tuyến khi kiểm tra. Chưa xác nhận FPS game, độ trễ thao tác đến hình, chất lượng ngắm thực tế, chuyển giữa hai GPU hoặc lợi ích codec trên thiết bị thật. Bước tiếp theo là đo cùng cảnh trên điện thoại USB, ghi model, tần số, codec, kích thước, thời lượng, nhiệt độ, FPS p10, khung bỏ, RTT và bốn điểm chạm khi bật và tắt lọc. Đo độ trễ đến hình riêng bằng camera tốc độ cao. Giữ tùy chọn tắt tự đo.
 
 # Đã phát hành v0.64.1 đến v0.68.0
 
