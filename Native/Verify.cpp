@@ -32,10 +32,32 @@ static void memory(SDL_Renderer *renderer,int seconds) {
     if(report)report->Release();
     if(adapter)adapter->Release();
     if(gpu)gpu->Release();
-    printf("SOAK %ds private %llu KiB local %lld KiB nonlocal %lld KiB\n",seconds,
+    DWORD count=0;
+    require(GetProcessHandleCount(GetCurrentProcess(),&count),"handle count");
+    printf("SOAK %ds handles %lu private %llu KiB local %lld KiB nonlocal %lld KiB\n",seconds,count,
         (unsigned long long)(stats.PrivateUsage/1024),ok?(long long)(local.CurrentUsage/1024):-1LL,
         ok?(long long)(shared.CurrentUsage/1024):-1LL);
     fflush(stdout);
+}
+static void verifyUnbound(SDL_Renderer* renderer){
+    auto dev=(ID3D11Device*)SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
+        SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr);
+    require(dev!=nullptr,"D3D11 test device");
+    ID3D11DeviceContext* ctx=nullptr;
+    dev->GetImmediateContext(&ctx);
+    ID3D11ComputeShader* shader=nullptr;
+    ID3D11ShaderResourceView* reads[4]={};
+    ID3D11UnorderedAccessView* write=nullptr;
+    ID3D11SamplerState* sampler=nullptr;
+    ID3D11Buffer* constants[2]={};
+    ctx->CSGetShader(&shader,nullptr,nullptr);
+    ctx->CSGetShaderResources(0,4,reads);
+    ctx->CSGetUnorderedAccessViews(0,1,&write);
+    ctx->CSGetConstantBuffers(0,2,constants);
+    ctx->CSGetSamplers(0,1,&sampler);
+    ctx->Release();
+    require(!shader && !write && !sampler && !constants[0] && !constants[1] &&
+        !reads[0] && !reads[1] && !reads[2] && !reads[3],"compute bindings released");
 }
 static void benchmark(volatile LONG* page, int width, int height,bool soak=false){
     constexpr int outW=1920,outH=1080,rate=120;
@@ -62,11 +84,13 @@ static void benchmark(volatile LONG* page, int width, int height,bool soak=false
     for(int i=0;i<60;i++)draw();
     LONG previous=page[3];
     std::vector<LONG> times;
+    times.reserve(frames);
     Uint64 origin=SDL_GetTicksNS();
     for(int i=1;i<=frames;i++){
         if(soak && i%(rate*10)==0){
             page[0]=0;
             require(!bd_render(renderer,tex,&src,&dst) && !bd_has_frame(),"release on bypass");
+            verifyUnbound(renderer);
             page[0]=20;
         }
         draw();
@@ -152,6 +176,7 @@ int main(int argc, char** argv){
         require(page[16+3*((page[13]-1)%256)]==page[13],"published ring after wrap");
         for(int j=0;j<3;j++)require(abs(a[j]-b[j])<=3,"SDR flat-field fidelity");
         page[0]=0;require(draw(true)==a && page[1]==3,"prompt bypass");
+        verifyUnbound(r);
         page[0]=80;require(draw(true)!=b && page[1]==1,"strength");
         page[0]=20;
         require(draw(true)==b,"constant buffer update restores original sharpening");
