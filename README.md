@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.73.0** · Trong Hình và tiếng chọn Wi-Fi Thi đấu, Cân bằng hoặc Chất lượng. Thi đấu ưu tiên đệm 0 ms và cạnh dài 1280 px. Auto có thêm mức 12 Mbps để giữ trần 120 khi mạng yếu. Giữ thiết lập tay và cấu hình USB.
+
 **v0.72.1** · Dừng phép đo Wi-Fi khi có thao tác. Thanh chiếu hiển thị RTT ADB và thời gian shader khi đủ mẫu và đủ chỗ. Trang Theo dõi gợi ý kiểm tra mạng, PC hoặc điện thoại khi khung hình chậm.
 
 **v0.72.0** · Bật USB Ultra Low Latency và Super Sharp với video Auto, rồi chọn Tối ưu USB + GPU. Khi đủ điều kiện, phần mềm thử codec hoặc cạnh dài 1280 px, đối chiếu FPS, khung bỏ, nhịp dựng và RTT. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Kết quả video USB có hạn 7 ngày.

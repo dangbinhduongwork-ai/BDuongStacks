@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.73.0 · Options.ForPlay chỉ tạo cấu hình tạm trên Wi-Fi Auto đủ điều kiện. WifiProfiles chọn trần chất lượng và bậc giảm tải, không nâng chất lượng quá lựa chọn khi đo trước. Giao thức scrcpy 5.1 yêu cầu mở lại video khi đổi bitrate, nên phiên chờ qua khoảng nghỉ thao tác, ngoại trừ bảo vệ nhiệt.
+
 v0.72.1 · WifiWatch đếm mẫu mới riêng ở hàng đợi và đường ghi. Echo so mốc hoạt động từng lượt, hủy và loại kết quả dở. WifiSignals chỉ đọc số liệu sẵn có. Verify kiểm tra liên kết Direct3D sau khi bỏ lọc và ghi số handle khi thử tải.
 
 v0.72.0 · UsbPlayback gắn một thay đổi đã đo vào SharpLook theo thiết bị và game. Phiên USB Auto 1600 px dùng trần 90 hoặc 120 FPS, so thêm tối đa hai cặp 15 giây ở kích thước cửa sổ cố định, cùng GPU và bộ lọc. Không gửi điều khiển khi đo. Session giữ kế hoạch gốc để thử lại nếu cấu hình USB lỗi. Không thay đổi Wi-Fi.

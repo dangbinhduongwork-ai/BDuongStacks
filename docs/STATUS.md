@@ -1,3 +1,7 @@
+# v0.73.0 · trước phát hành
+
+Trong Hình và tiếng chọn Wi-Fi Thi đấu, Cân bằng hoặc Chất lượng. Thi đấu ưu tiên đệm 0 ms và cạnh dài 1280 px. Auto có thêm mức 12 Mbps để giữ trần 120 khi mạng yếu. Giữ thiết lập tay và cấu hình USB. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.72.1 · trước phát hành
 
 Dừng phép đo Wi-Fi khi có thao tác. Thanh chiếu hiển thị RTT ADB và thời gian shader khi đủ mẫu và đủ chỗ. Trang Theo dõi gợi ý kiểm tra mạng, PC hoặc điện thoại khi khung hình chậm. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
