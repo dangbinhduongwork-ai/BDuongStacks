@@ -1,5 +1,9 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## USB từ v0.69.0
+
+Trong Hình và tiếng chọn Auto, ưu tiên chơi FPS với lớp phủ điều khiển, bật USB Ultra Low Latency và mở phiên mới qua cáp. Đệm hình 0 ms vẫn còn chi phí mã hóa, truyền, giải mã và hiển thị. Nếu hình giật, tắt tùy chọn và so lại cùng cảnh. Cấu hình này chỉ áp dụng khi không ghi hình, không có gợi ý video ghi đè và vẫn tôn trọng các ô video đặt tay. Thử riêng Wi-Fi. Tắt tự đo nếu bạn chỉ muốn theo dõi thủ công.
+
 ## Tinh chỉnh từ v0.67.0
 
 Vào **Hình và tiếng → FPS Competitive**. Chọn **Phải bắn · Trái ngắm** nếu muốn, giữ mức DPI khớp chuột. **Gợi ý FPS** đặt hệ số bắn 0,90 và ngắm 0,75, kết hợp cho khoảng 0,70. Xóa ô hệ số Y riêng nếu muốn Y theo X. Chuyển độ nhạy chỉ làm dịu thay đổi hệ số, không chờ rồi mới bắn.
