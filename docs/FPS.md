@@ -1,5 +1,13 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Wi-Fi và nhịp lia từ v0.75.0
+
+Trong Hình và tiếng bật Wi-Fi · thử nhịp lia 120 / 240 Hz. Chọn nhịp lia Auto trong bộ phím, dùng trần video 120 FPS. Phần mềm chỉ dùng các số đo sẵn có trên PC trong phiên hiện tại. Không ghi phím hay tự thay DPI, vai trò nút, bộ phím hoặc nhịp đặt tay.
+
+Khi đang khóa, cần ba đợt có mẫu mới cách nhau ít nhất 120 nhịp, chuột báo từ 500 Hz, hình từ 114 FPS, pin dưới 41 °C và hàng đợi ổn định. Nếu trễ chuột tới socket p95 từ 4,5 đến 10 ms, lần khóa kế tiếp có thể thử 240 Hz. Trở lại 120 ở lần khóa sau khi đường ghi bị dồn hoặc p95 không tốt lên ít nhất 0,5 ms. Đổi game hoặc cấu hình sẽ đo lại. Các số đo này chỉ phản ánh khâu xử lý trên PC.
+
+Khi giữ WASD, chuột phải bắn, chuột trái ngắm và lia, nếu kênh ghi Wi-Fi bị dồn liên tiếp thì gộp các MOVE cũ cùng ngón từ một nhịp 240 Hz. Không vượt qua điểm đổi hướng, nhấn hoặc nhả. Bài thử 432.000 nhóm chuyển động dùng độ trễ hàng đợi giả lập từ 2 đến 100 ms.
+
 ## Wi-Fi từ v0.73.0
 
 Trong Hình và tiếng chọn Wi-Fi, trần Auto hoặc 120, cấu hình Auto, cạnh dài và bitrate tự động, ưu tiên FPS, dùng bộ phím và tắt ghi hình. Ở trần 120, Thi đấu bắt đầu với cạnh dài 1280 px, 14 Mbps, đệm 0 ms. Cân bằng dùng 1600 px, 20 Mbps, 4 ms. Chất lượng dùng 1920 px, 26 Mbps, 8 ms. Quay về Mặc định để dùng thiết lập chung. Ưu tiên Thi đấu khi mạng dao động, so cùng cảnh ở Cân bằng nếu chữ nhỏ khó đọc.
