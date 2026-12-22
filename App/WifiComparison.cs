@@ -73,6 +73,7 @@ public partial class MainWindow
         StudioResult.Text+=message;
         MeasureResult.Text=previous+message;
         return new(key,DateTimeOffset.UtcNow,plan.Fps,settings.WifiMode,source,selected.Setting,selectedFilter,
-            settings.SharpLite,settings.CleanEdges,settings.SharpAdapter,settings.SharpLevel,settings.ColorGrade.Limited());
+            settings.SharpLite,settings.CleanEdges,settings.SharpAdapter,settings.SharpLevel,settings.ColorGrade.Limited(),
+            settings.SharpUpscale);
     }
 }

@@ -43,8 +43,12 @@ static class WifiExperimentChecks
             !result.Matches(key,o,p,now.AddDays(8)) && !result.Matches(key,o,p,now.AddSeconds(-1)) &&
             !result.Matches(key,o,p with { Mbps=14 },now),"Bound to network, age and warmup plan");
         foreach(var changed in new[]{o.ForTransport(null),o with { Record=true },o with { SharpLite=true },o with { Size=1600 },
-            o with { SharpAdapter="other" },o with { CleanEdges=true },o with { VideoBuffer=8 },o with { SuperSharp=false }})
+            o with { SharpUpscale=false },o with { SharpAdapter="other" },o with { CleanEdges=true },
+            o with { VideoBuffer=8 },o with { SuperSharp=false }})
             check(!result.Matches(key,changed,p,now),"No Wi-Fi recommendation over explicit choices");
+        var native=result with { RequestedUpscale=false };
+        check(native.Matches(key,o with { SharpUpscale=false },p,now) &&
+            !(native with { Filter=GameFilter.Upscale }).Valid,"Respect disabled upscaling across next launch");
         var history=WifiExperiment.Save(null,result);
         for(int i=0;i<6;i++) history=WifiExperiment.Save(history,result with {Key=Profiles.Key("test"+i)});
         check(history.Length==4 && history[0].Key==Profiles.Key("test5") &&

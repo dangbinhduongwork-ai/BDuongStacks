@@ -12,13 +12,13 @@ public sealed record WifiVideo(int Size, int Mbps, string Codec, int Buffer)
 // a different source plan, game, adapter or sharpening configuration.
 public sealed record WifiExperiment(string Key, DateTimeOffset At, int Cap, WifiMode Profile,
     WifiVideo Source, WifiVideo Selected, GameFilter Filter, bool Lite, bool Clean, string? Adapter,
-    int Strength, SharpColor Grade)
+    int Strength, SharpColor Grade, bool RequestedUpscale=true)
 {
     public static bool Known(string? key) => key is { Length:20 } && key.All(char.IsAsciiHexDigit);
     public bool Valid => Known(Key) && Cap is 90 or 120 && Enum.IsDefined(Profile) && Enum.IsDefined(Filter) &&
         Source is { Valid:true } && Selected is { Valid:true } && Selected.Size<=Source.Size &&
         Selected.Mbps<=Source.Mbps && Adapter is not { Length:>256 } && Strength is >=1 and <=100 &&
-        (!Lite || Filter!=GameFilter.Upscale) && Grade==Grade.Limited();
+        (Filter!=GameFilter.Upscale || RequestedUpscale && !Lite) && Grade==Grade.Limited();
     public bool Fresh(DateTimeOffset now) => Valid && At<=now && now-At<=TimeSpan.FromDays(7);
     public static bool Eligible(Options o,Plan p) => o.SuperSharp && o.UseOverlay && WifiGuide.Eligible(o) &&
         p is { Fps:90 or 120, Hardware:true } && WifiVideo.From(p,o).Valid &&
@@ -27,7 +27,8 @@ public sealed record WifiExperiment(string Key, DateTimeOffset At, int Cap, Wifi
     public bool Matches(string? key,Options o,Plan p,DateTimeOffset now) =>
         Fresh(now) && key==Key && Eligible(o,p) && p.Fps==Cap && Profile==o.WifiMode &&
         Source==WifiVideo.From(p,o) && o.SharpAdapter==Adapter && o.SharpLite==Lite &&
-        o.CleanEdges==Clean && o.SharpLevel==Strength && o.ColorGrade.Limited()==Grade;
+        o.CleanEdges==Clean && o.SharpUpscale==RequestedUpscale &&
+        o.SharpLevel==Strength && o.ColorGrade.Limited()==Grade;
     public static WifiExperiment[] Save(WifiExperiment[]? history,WifiExperiment fresh) =>
         [fresh,..(history??[]).Where(x=>x!=null && x.Key!=fresh.Key && x.Fresh(fresh.At)).Take(3)];
 
