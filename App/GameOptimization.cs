@@ -6,7 +6,7 @@ namespace BDuongStacks;
 public partial class MainWindow
 {
     sealed record Proposal(Device Target, Preferences Profile, Options Baseline, string Package,
-        SharpLook? Previous, SharpLook Next, string Adapter, long Created);
+        SharpLook? Previous, SharpLook Next, string Adapter, long Created,string? NetworkKey);
     Proposal? offer, undo;
 
     void ForgetProposal(bool clearUndo = false)
@@ -31,7 +31,7 @@ public partial class MainWindow
 
     internal void OfferOptimization(string package, Options settings, string? adapter,
         GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null,
-        UsbPlayback? cable = null)
+        UsbPlayback? cable = null, WifiExperiment? network = null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
@@ -69,7 +69,18 @@ public partial class MainWindow
             StudioResult.Text += "\nĐã đủ 128 bộ màu. Bỏ bớt một liên kết để lưu.";
             return;
         }
-        var next = (saved ? prior : SharpLook.From(settings)).WithMode(d.Wireless,recommendation);
+        var next=saved ? prior : SharpLook.From(settings);
+        if (network!=null)
+        {
+            if(!d.Wireless || !network.Valid || network.Filter!=recommendation) return;
+            next=next with { Networks=WifiExperiment.Save(prior.Networks,network) };
+            StudioResult.Text+="\nÁp dụng riêng trên mạng này trong 7 ngày. Không lưu tên mạng.";
+            if (network.Selected.Size<network.Source.Size || network.Selected.Mbps<network.Source.Mbps)
+                StudioResult.Text+=" Hình có thể giảm chi tiết.";
+            if (network.Selected.Buffer>network.Source.Buffer)
+                StudioResult.Text+=" Đệm lớn hơn có thể tăng độ trễ hiển thị.";
+        }
+        else next=next.WithMode(d.Wireless,recommendation);
         if (!d.Wireless)
         {
             next=next with { Cable=cable };
@@ -79,7 +90,7 @@ public partial class MainWindow
             else if (prior.Cable!=null) StudioResult.Text+="\nÁp dụng sẽ gỡ đề xuất video USB cũ.";
         }
         if (d.Wireless && link is { Valid:true }) next = next with { WifiLimit=link };
-        if (d.Wireless && next.WifiLimit is { } wifi)
+        if (d.Wireless && network==null && next.WifiLimit is { } wifi)
             StudioResult.Text += link == null ? "\nGiữ giới hạn Wi-Fi đã lưu trước đó." :
                 $"\nGợi ý Wi-Fi Auto · tối đa {wifi.Mbps} Mbps cho {wifi.Size} px, trần {wifi.Cap} FPS trong 7 ngày. Có thể giảm chi tiết ảnh.";
         string suggestion = recommendation switch
@@ -88,7 +99,7 @@ public partial class MainWindow
             GameFilter.Native => "Làm nét ở cỡ nguồn, tắt phóng nét.",
             _ => "Giữ phóng nét khi đủ điều kiện."
         };
-        offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64);
+        offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64,network?.Key);
         ApplyGame.IsEnabled = true;
         StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bấm Áp dụng để lưu. Bộ phím và thiết lập chung giữ nguyên." +
             (!prefs.Options.SuperSharp ? " Bật GPU Super Sharp trước phiên chơi để sử dụng liên kết." : "");
@@ -139,15 +150,20 @@ public partial class MainWindow
         if (offer is not { } p || device != p.Target || session != null || !CanDiscover) return;
         ApplyGame.IsEnabled = false;
         string? active;
-        try { active = await GameTuning.Focus(p.Target,life.Token); }
+        bool sameNetwork;
+        try
+        {
+            active = await GameTuning.Focus(p.Target,life.Token);
+            sameNetwork=p.NetworkKey==null || p.NetworkKey==await Task.Run(()=>WifiStart.LinkKey(wifiKey),life.Token);
+        }
         catch (OperationCanceledException) { return; }
         if (!ReferenceEquals(p,offer) || closing) return;
         ForgetProposal();
-        if (active != p.Package || device != p.Target || prefs != p.Profile || prefs.Options != p.Baseline ||
+        if (!sameNetwork || active != p.Package || device != p.Target || prefs != p.Profile || prefs.Options != p.Baseline ||
             session != null || !CanDiscover || CurrentLook(active) != p.Previous || Environment.TickCount64-p.Created > 300000 ||
             !GraphicsDevices.List().Any(g => g.Luid == p.Adapter) || p.Previous == null && prefs.GameLooks.Count >= 128)
         {
-            StudioResult.Text = "Game, thiết bị hoặc cấu hình đã thay đổi, hoặc kết quả quá 5 phút. Đo lại trước khi lưu.";
+            StudioResult.Text = "Game, mạng, thiết bị hoặc cấu hình đã thay đổi, hoặc kết quả quá 5 phút. Đo lại trước khi lưu.";
             return;
         }
         if (!WriteLook(active,p.Next)) return;

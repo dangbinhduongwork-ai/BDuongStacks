@@ -150,11 +150,11 @@ public sealed class Preferences
     public Options Options { get; set; } = new();
     public Dictionary<string, string> AppMaps { get; set; } = new();
     public Dictionary<string, SharpLook> GameLooks { get; set; } = new();
-    public Options LookFor(string? package, bool wireless = false)
+    public Options LookFor(string? package, bool wireless = false, GameFilter? tested = null)
     {
         if (package == null || !GameLooks.TryGetValue(package, out var look)) return Options;
         var settings = look.Apply(Options);
-        return look.Mode(wireless) switch
+        return ((wireless ? tested : null) ?? look.Mode(wireless)) switch
         {
             GameFilter.Native => settings with { SharpUpscale = false },
             GameFilter.Upscale => settings with { SharpUpscale = true },

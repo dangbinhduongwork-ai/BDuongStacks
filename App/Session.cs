@@ -20,6 +20,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     internal Device CurrentDevice => device;
     internal SharpControl? CurrentSharp => overlay?.Sharp;
     internal string? SharpPackage { get; private set; }
+    string? networkGame;
+    GameFilter? networkFilter;
+    Options GameGrade(string? name) => prefs.LookFor(name,device.Wireless,name==networkGame ? networkFilter : null);
     internal bool AdjustGrade(Options settings, bool switchPower, bool keepLook = false)
     {
         if (stopping || overlay?.Sharp is not { } sharp) return false;
@@ -118,6 +121,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
         var plan = Plan.Pick(phone, o);
+        networkGame=null;
+        networkFilter=null;
         learnedLink = null;
         wifiCeiling = WifiGuide.Eligible(o) ? plan : null;
         if (device.Wireless && warmWifi && restore == null && current == 1)
@@ -128,10 +133,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         }
         token.ThrowIfCancellationRequested();
         if (device.Wireless && restore == null && o.SuperSharp && WifiGuide.Eligible(o) &&
-            prefs.GameLooks.Values.Any(x=>x.WifiLimit != null))
+            prefs.GameLooks.Values.Any(x=>x.WifiLimit != null && x.Networks is not { Length:>0 }))
         {
             string? game = await GameTuning.Focus(device,token);
-            if (game != null && prefs.GameLooks.TryGetValue(game,out var look) && look.WifiLimit is { } limit &&
+            if (game != null && prefs.GameLooks.TryGetValue(game,out var look) && look.Networks is not { Length:>0 } &&
+                look.WifiLimit is { } limit &&
                 limit.Limit(o,plan,DateTimeOffset.UtcNow) is { } adjusted && adjusted != plan)
             {
                 plan = adjusted;
@@ -174,10 +180,36 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             bool tryCable = restore==null && UsbPlayback.Eligible(device,choice.Settings,plan) &&
                 prefs.GameLooks.Values.Any(look=>look.Cable!=null);
             bool cableApplied=false;
+            bool tryNetwork=device.Wireless && restore==null && WifiExperiment.Eligible(o,plan) &&
+                prefs.GameLooks.Values.Any(x=>x.Networks is { Length:>0 });
+            Plan? originalWifi=null;
+            var baseOptions=o;
             while (!token.IsCancellationRequested)
             {
                 next = null;
                 var mode = PlayerMode.Pick(o, !classic && !fallback && link != null && !channelBroken);
+                if (tryNetwork && mode.Sharp)
+                {
+                    tryNetwork=false;
+                    string? key=await Task.Run(()=>WifiStart.LinkKey(wifiPhone),token);
+                    string? game=key==null ? null : await GameTuning.Focus(device,token);
+                    token.ThrowIfCancellationRequested();
+                    if (game!=null && (choice.Package==null || choice.Package==game) &&
+                        prefs.GameLooks.TryGetValue(game,out var saved) && saved.Networks is { } list &&
+                        list.FirstOrDefault(x=>x.Matches(key,saved.Apply(baseOptions),plan,DateTimeOffset.UtcNow)) is { } tested)
+                    {
+                        originalWifi=plan;
+                        networkGame=game;
+                        networkFilter=tested.Filter;
+                        var setting=tested.Selected;
+                        plan=plan with { Codec=setting.Codec, Size=setting.Size, Mbps=setting.Mbps };
+                        o=o with { Codec=setting.Codec, VideoBuffer=setting.Buffer };
+                        mode=PlayerMode.Pick(o);
+                        wifiCeiling=plan;
+                        learnedLink=null;
+                        note($"Wi-Fi theo game và mạng · {setting.Label}.");
+                    }
+                }
                 if (tryCable && mode.Sharp)
                 {
                     tryCable=false;
@@ -200,8 +232,20 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (token.IsCancellationRequested) break;
                 if (next != null)
                 {
+                    originalWifi=null;
                     plan = next;
                     o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    continue;
+                }
+                if (!started && code==1 && originalWifi!=null)
+                {
+                    plan=originalWifi;
+                    wifiCeiling=plan;
+                    originalWifi=null;
+                    networkGame=null;
+                    networkFilter=null;
+                    o=baseOptions;
+                    note("Không mở được cấu hình Wi-Fi đã đo. Thử lại với video gốc.");
                     continue;
                 }
                 if (!started && code==1 && cableApplied && restore!=null)
@@ -290,7 +334,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         using var sharp = mode.Sharp ? SharpControl.Create(o.SharpLevel) : null;
         SharpPackage = sharp != null && prefs.GameLooks.Count != 0
             ? choice?.Package ?? await GameTuning.Focus(device, token) : null;
-        sharp?.ChangeGame(prefs.LookFor(SharpPackage,device.Wireless), true);
+        sharp?.ChangeGame(GameGrade(SharpPackage), true);
         if (mode.Sharp && sharp == null)
         {
             mode = mode with { Sharp = false };
@@ -562,7 +606,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (sharp != null && prefs.GameLooks.Count > 0 && active != null && active != SharpPackage)
                     {
                         SharpPackage = active;
-                        sharp.ChangeGame(prefs.LookFor(active,device.Wireless));
+                        sharp.ChangeGame(GameGrade(active));
                     }
                     if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
                     if (journal != null && visible)
