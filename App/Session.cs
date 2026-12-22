@@ -170,10 +170,29 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         {
             bool fallback = false;
             var startupHistory = choice.History;
+            bool tryCable = restore==null && UsbPlayback.Eligible(device,choice.Settings,plan) &&
+                prefs.GameLooks.Values.Any(look=>look.Cable!=null);
+            bool cableApplied=false;
             while (!token.IsCancellationRequested)
             {
                 next = null;
                 var mode = PlayerMode.Pick(o, !classic && !fallback && link != null && !channelBroken);
+                if (tryCable && mode.Sharp)
+                {
+                    tryCable=false;
+                    var game=await GameTuning.Focus(device,token);
+                    token.ThrowIfCancellationRequested();
+                    if (game!=null && (choice.Package==null || choice.Package==game) &&
+                        prefs.GameLooks.TryGetValue(game,out var look) && look.Cable is { } cable &&
+                        cable.Apply(device,choice.Settings,plan,look.Usb,DateTimeOffset.UtcNow) is { } tested && tested!=plan)
+                    {
+                        restore=plan;
+                        plan=tested;
+                        cableApplied=true;
+                        o=o with { Codec=plan.Codec };
+                        note($"USB theo game · {plan.Codec.ToUpperInvariant()} · {plan.Size} px · {plan.Mbps} Mbps.");
+                    }
+                }
                 if (o.Integrated && !mode.Integrated && !classic) note("Chiếu cửa sổ gốc · chế độ tích hợp cần bộ phím và phiên không ghi hình.");
                 var (code, started) = await Play(plan, o, token, fallback, mode, startupHistory);
                 startupHistory = null;
@@ -182,6 +201,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     plan = next;
                     o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    continue;
+                }
+                if (!started && code==1 && cableApplied && restore!=null)
+                {
+                    plan=restore;
+                    restore=null;
+                    cableApplied=false;
+                    o=o with { Codec=plan.Codec };
+                    note("Không mở được cấu hình USB của game. Đang thử lại với video gốc.");
                     continue;
                 }
                 if (!started && mode.Integrated && code == 1)
