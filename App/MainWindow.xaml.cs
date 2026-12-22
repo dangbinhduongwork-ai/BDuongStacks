@@ -788,18 +788,23 @@ public partial class MainWindow : Window
         ProtectSharp.IsChecked = false;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (prefs.Options.ProtectSharp) throw new InvalidOperationException("Sharp protection preference");
-        LookChoice.SelectedIndex=Array.FindIndex(SharpLook.Presets,p=>p.Name=="Super Sharp Lite")+1;
-        if (!prefs.Options.SharpLite || AllowScale.IsEnabled) throw new InvalidOperationException("Lite preset");
-        LookChoice.SelectedIndex=Array.FindIndex(SharpLook.Presets,p=>p.Name=="Adaptive · Wi-Fi")+1;
-        if (prefs.Options.SharpLite || !prefs.Options.CleanEdges || !prefs.Options.ProtectSharp)
-            throw new InvalidOperationException("Adaptive Wi-Fi preset");
         ProtectSharp.IsChecked = true;
         ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         if (!PlayerMode.Pick(prefs.Options.ForSharpPlayback()).Sharp || SharpSettings.Visibility != Visibility.Visible || prefs.Options.SharpLevel != 65)
             throw new InvalidOperationException("GPU Super Sharp options");
+        LookChoice.SelectedIndex=Array.FindIndex(SharpLook.Presets,p=>p.Name=="Super Sharp Lite")+1;
+        if (!prefs.Options.SharpLite || AllowScale.IsEnabled || prefs.Options.SharpLevel!=18)
+            throw new InvalidOperationException("Lite preset");
+        ProtectSharp.IsChecked=false;
+        ProtectSharp.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        LookChoice.SelectedIndex=Array.FindIndex(SharpLook.Presets,p=>p.Name=="Adaptive · Wi-Fi")+1;
+        if (prefs.Options.SharpLite || !prefs.Options.CleanEdges || !prefs.Options.ProtectSharp ||
+            prefs.Options.SharpLevel!=24 || !AllowScale.IsEnabled)
+            throw new InvalidOperationException("Adaptive Wi-Fi preset");
         ResetSharpOptions(this, new RoutedEventArgs());
         if (prefs.Options.SharpAdapter != null || prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||
-            !prefs.Options.ProtectSharp || !prefs.Options.SharpUpscale || StudioSplit.Value != 50)
+            !prefs.Options.ProtectSharp || !prefs.Options.SharpUpscale || prefs.Options.SharpLite ||
+            prefs.Options.CleanEdges || StudioSplit.Value != 50)
             throw new InvalidOperationException("GPU reset");
         SharpStrength.Value = priorOptions.SharpLevel;
         gradeSliders[0].Value = 0;
