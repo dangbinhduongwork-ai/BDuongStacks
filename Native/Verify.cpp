@@ -59,9 +59,9 @@ static void verifyUnbound(SDL_Renderer* renderer){
     require(!shader && !write && !sampler && !constants[0] && !constants[1] &&
         !reads[0] && !reads[1] && !reads[2] && !reads[3],"compute bindings released");
 }
-static void benchmark(volatile LONG* page, int width, int height,bool soak=false){
+static void benchmark(volatile LONG* page, int width, int height,bool soak=false,bool hour=false){
     constexpr int outW=1920,outH=1080,rate=120;
-    const int frames=rate*(soak?1800:10);
+    const int frames=rate*(hour?3600:soak?1800:10);
     auto window=SDL_CreateWindow("BDuongStacks synthetic GPU timing",outW,outH,SDL_WINDOW_HIDDEN);
     auto renderer=SDL_CreateRenderer(window,"direct3d11");
     require(renderer,"benchmark renderer");
@@ -91,9 +91,11 @@ static void benchmark(volatile LONG* page, int width, int height,bool soak=false
             page[0]=0;
             require(!bd_render(renderer,tex,&src,&dst) && !bd_has_frame(),"release on bypass");
             verifyUnbound(renderer);
+            if(hour)page[786]=(i/(rate*300))%2;
             page[0]=20;
         }
         draw();
+        if(hour && i%(rate*10)==0)require(page[1]==(page[786]?1:2),"adaptive mode switch");
         if(soak && (i==1 || i%(rate*60)==0))memory(renderer,i/rate);
         if(page[3]!=previous){previous=page[3];times.push_back(static_cast<LONG>(page[2]));}
         Uint64 due=origin+i*1000000000ull/rate;
@@ -239,6 +241,11 @@ int main(int argc, char** argv){
         page[5]=4;page[6]=6;page[8]=3;
         page[12]=0;
         benchmark(page,1280,720,true);
+    }
+    if(argc==2 && !strcmp(argv[1],"--hour")){
+        page[5]=4;page[6]=6;page[8]=3;
+        page[12]=page[786]=0;page[787]=1;
+        benchmark(page,1280,720,true,true);
     }
     if(argc==2 && !strcmp(argv[1],"--bench")){
         benchmark(page,1920,1080);

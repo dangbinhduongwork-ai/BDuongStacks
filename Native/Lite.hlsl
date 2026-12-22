@@ -10,7 +10,7 @@ void bdLite(uint3 tid : SV_DispatchThreadID) {
                        in_texture_y.Load(int3(min(xy+int2(1,0),hi),0)),
                        in_texture_y.Load(int3(max(xy-int2(0,1),0),0)),
                        in_texture_y.Load(int3(min(xy+int2(0,1),hi),0)));
-    float2 uv=in_texture_uv.Load(int3(xy/2,0));
+    float2 uv=in_texture_uv.Load(int3(tid.xy>>1,0));
     float range=max(max(side.x,side.y),max(side.z,side.w))-min(min(side.x,side.y),min(side.z,side.w));
     float gate=smoothstep(.008,.060,range);
     float gain=.13+liteStrength*.005;
