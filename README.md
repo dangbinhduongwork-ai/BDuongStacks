@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.76.0** · Bật Super Sharp, chọn Wi-Fi và video Auto rồi dùng Tối ưu Wi-Fi + GPU. So codec, bitrate, cạnh dài, đệm và phóng nét theo điều kiện thiết bị. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Cấu hình theo mạng có hạn 7 ngày. Giảm cấp phát khi bật tắt nhanh bộ lọc.
+
 **v0.75.0** · Thêm tùy chọn thử nhịp lia 120 và 240 Hz qua Wi-Fi. Chỉ đổi ở lần khóa chuột sau khi đủ mẫu, giữ nhịp đặt tay. Khi vừa di chuyển, ngắm và bắn, gộp sớm bước lia thẳng dư nếu kênh ghi bị dồn.
 
 **v0.74.0** · Thêm Lite làm nét ở cỡ nguồn, tùy chọn hạn chế nhiễu nén và cấu hình Adaptive · Wi-Fi. Khi chi phí shader cao kéo dài, bộ bảo vệ FPS có thể bỏ phóng nét, chuyển sang Lite rồi tạm tắt lọc. Có thể tắt Super Sharp để về hình gốc.

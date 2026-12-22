@@ -1,3 +1,7 @@
+# v0.76.0 · trước phát hành
+
+Bật Super Sharp, chọn Wi-Fi và video Auto rồi dùng Tối ưu Wi-Fi + GPU. So codec, bitrate, cạnh dài, đệm và phóng nét theo điều kiện thiết bị. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Cấu hình theo mạng có hạn 7 ngày. Giảm cấp phát khi bật tắt nhanh bộ lọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.75.0 · trước phát hành
 
 Thêm tùy chọn thử nhịp lia 120 và 240 Hz qua Wi-Fi. Chỉ đổi ở lần khóa chuột sau khi đủ mẫu, giữ nhịp đặt tay. Khi vừa di chuyển, ngắm và bắn, gộp sớm bước lia thẳng dư nếu kênh ghi bị dồn. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.

@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.76.0 · WifiExperiment gắn hồ sơ với game, thiết bị và mã mạng cục bộ. WifiTrial yêu cầu hai lượt đối chứng khớp GPU, cửa sổ và video. So p10, khung bỏ, RTT và nhịp dựng p99. Xác minh lại khi lưu, khi mở phiên và thử lại cấu hình gốc nếu khởi động lỗi. Tạo truy vấn đo shader từ khung thứ tám của mỗi đầu ra.
+
 v0.75.0 · WifiAim chỉ giữ số liệu ở phiên chiếu, cần ba đợt đủ dữ liệu trước khi thử tăng nhịp. TouchLink chỉ gom các nhóm MOVE cũ cùng ngón và cùng ngữ cảnh khi nghẽn, bảo toàn thứ tự nút. Thử mô phỏng độ trễ hàng đợi 2–100 ms độc lập với đo trên điện thoại.
 
 v0.74.0 · BDSharp dùng chung luồng dựng, không lưu khung trước. Lite chạy shader năm điểm ở kích thước nguồn. Cờ Lite và giảm khuếch đại nhiễu nằm tại byte 3144 và 3148. SharpBudget chỉ dựa vào số đo shader hợp lệ và tách Lite khỏi cơ chế khôi phục phóng nét.
