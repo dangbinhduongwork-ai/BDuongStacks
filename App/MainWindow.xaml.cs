@@ -253,7 +253,8 @@ public partial class MainWindow : Window
             SuperSharp = SuperSharp.IsChecked == true,
             ProtectSharp = ProtectSharp.IsChecked == true,
             SharpUpscale = AllowScale.IsChecked == true,
-            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
+            VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) || prefs.Options.FastCable(device)
+                ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
@@ -279,25 +280,27 @@ public partial class MainWindow : Window
         UndoShooter.Visibility = prefs.BeforeShooter == null ? Visibility.Collapsed : Visibility.Visible;
         var o = prefs.Options.ForSharpPlayback() with { MonitorHz = MonitorRate.Current(this) };
         DockVideo.IsEnabled = Gpu.IsEnabled = !PlayerMode.Pick(o).Sharp;
-        bool competitive = VideoPolicy.LowDelay(o.Preset);
+        var playback = o.ForPlay(device);
+        bool competitive = VideoPolicy.LowDelay(playback.Preset);
         SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
         BufferChoice.IsEnabled = PlayerMode.Pick(o).Integrated && !competitive;
         bool savedLoading = loading;
         loading = true;
-        BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(o));
+        BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(playback));
         loading = savedLoading;
         SharpSettings.IsEnabled = o.SuperSharp;
         RefreshGrade();
         SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
             PlayerMode.Pick(o).Sharp ? "Nút tia sáng khi chiếu cho phép chuyển nhanh về hình gốc." :
             "Cần cửa sổ tích hợp, giải mã GPU, bộ phím BDuongStacks và tắt ghi MKV.";
-        PlayerTip.Text = !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
+        PlayerTip.Text = o.FastCable(device) ? "USB nhanh dùng cửa sổ tích hợp và đệm 0 ms. Tắt để dùng lại mức đệm đã lưu." :
+            !o.UseOverlay || o.Record ? "Dùng cửa sổ gốc. Để thử tích hợp, chọn bộ phím BDuongStacks và tắt ghi MKV." :
             !o.Integrated ? "Chiếu bằng cửa sổ scrcpy. Bật để thử khung hình Direct3D 11 trong BDuongStacks." :
             competitive ? "Cấu hình này giữ đệm 0 ms để ưu tiên phản hồi. Mức đệm trước đó được giữ cho các cấu hình khác." :
             o.VideoBuffer > 0 ? "Đệm giúp điều hòa nhịp hình nhưng có thể tăng độ trễ. Chọn 0 ms cho game FPS." :
             "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
-        var p = phone == null ? null : Plan.Pick(phone, o.ForPlay(device));
+        var p = phone == null ? null : Plan.Pick(phone, playback);
         OptimizeGame.Content = device is { } cable && p!=null && UsbPlayback.Eligible(cable,o,p)
             ? "Tối ưu USB + GPU" : "Tối ưu trải nghiệm";
         P0.Text = p == null ? (o.Fps == 0 ? "Auto · 120" : o.Fps.ToString()) : p.Fps + (o.Fps == 0 ? " · Auto" : "");

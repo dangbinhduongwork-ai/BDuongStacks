@@ -11,6 +11,7 @@ public partial class MainWindow
         var baseline=prefs.Options;
         var profile=prefs;
         var settings = prefs.Options.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
+        if (baseline.FastCable(d)) settings=settings with { MonitorHz=MonitorRate.Current(this) };
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
         var initial = await GameTuning.Focus(d, token);
@@ -172,7 +173,7 @@ public partial class MainWindow
                 }
                 catch (Exception e) when (e is IOException or TimeoutException)
                 {
-                    StudioResult.Text=MeasureResult.Text="Dừng so USB. Chưa đổi cấu hình. "+e.Message;
+                    StudioResult.Text=MeasureResult.Text="Dừng so USB. Chưa đổi cấu hình. "+e.Message.Replace(d.Serial,"Android",StringComparison.Ordinal);
                     return;
                 }
             }
