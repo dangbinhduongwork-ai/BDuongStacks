@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.72.1 · WifiWatch đếm mẫu mới riêng ở hàng đợi và đường ghi. Echo so mốc hoạt động từng lượt, hủy và loại kết quả dở. WifiSignals chỉ đọc số liệu sẵn có. Verify kiểm tra liên kết Direct3D sau khi bỏ lọc và ghi số handle khi thử tải.
+
 v0.72.0 · UsbPlayback gắn một thay đổi đã đo vào SharpLook theo thiết bị và game. Phiên USB Auto 1600 px dùng trần 90 hoặc 120 FPS, so thêm tối đa hai cặp 15 giây ở kích thước cửa sổ cố định, cùng GPU và bộ lọc. Không gửi điều khiển khi đo. Session giữ kế hoạch gốc để thử lại nếu cấu hình USB lỗi. Không thay đổi Wi-Fi.
 
 v0.71.0 · LookFrames xử lý tối đa bảy đỉnh trong một nhịp với tổng ngân sách 32 bước. Adaptive chỉ gộp phần dư nếu không triệt tiêu chiều đảo. TouchEngine giữ phần lẻ pixel trên cả hai trục khi đặt lại điểm lia ở chế độ Adaptive và Precision. AimTrial cho phép so nhịp mà không sửa bộ phím.

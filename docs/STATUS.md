@@ -1,3 +1,7 @@
+# v0.72.1 · trước phát hành
+
+Dừng phép đo Wi-Fi khi có thao tác. Thanh chiếu hiển thị RTT ADB và thời gian shader khi đủ mẫu và đủ chỗ. Trang Theo dõi gợi ý kiểm tra mạng, PC hoặc điện thoại khi khung hình chậm. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # Đã phát hành v0.68.1 đến v0.72.0
 
 GitHub Latest khi kiểm tra là [v0.72.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.72.0). Năm bản Community Windows x64 công khai, đúng commit. Mỗi bản có 35 tệp đã đối chiếu kích thước, SHA-256 và chữ ký danh sách hash. Bản vá trong bảng tính từ bản liền trước.

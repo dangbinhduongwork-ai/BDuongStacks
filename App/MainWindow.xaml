@@ -1,5 +1,5 @@
 <Window x:Class="BDuongStacks.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BDuongStacks"
- Title="BDuongStacks 0.72.0" Width="1210" Height="802" MinWidth="938" MinHeight="620" WindowStartupLocation="CenterScreen" WindowStyle="None"
+ Title="BDuongStacks 0.72.1" Width="1210" Height="802" MinWidth="938" MinHeight="620" WindowStartupLocation="CenterScreen" WindowStyle="None"
  Background="#14172C" Foreground="#F2F7FF" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
  <Window.Resources><ResourceDictionary Source="TitleBar.xaml"/></Window.Resources>
  <WindowChrome.WindowChrome>
@@ -528,7 +528,7 @@
       </StackPanel>
       <StackPanel Visibility="Collapsed">
         <Border Style="{StaticResource Card}"><StackPanel>
-          <DockPanel><Button Content="GitHub Releases ↗" DockPanel.Dock="Right" Click="OpenReleases" local:Glass.Icon="M9 1H15V7M15 1L7 9M6 3H1V15H13V10" Padding="12,5"/><TextBlock Style="{StaticResource Heading}" Text="Kết nối lần đầu"/></DockPanel><TextBlock Style="{StaticResource Meta}" Margin="0,0,0,6" Text="BDuongStacks 0.72.0  ·  Windows x64"/>
+          <DockPanel><Button Content="GitHub Releases ↗" DockPanel.Dock="Right" Click="OpenReleases" local:Glass.Icon="M9 1H15V7M15 1L7 9M6 3H1V15H13V10" Padding="12,5"/><TextBlock Style="{StaticResource Heading}" Text="Kết nối lần đầu"/></DockPanel><TextBlock Style="{StaticResource Meta}" Margin="0,0,0,6" Text="BDuongStacks 0.72.1  ·  Windows x64"/>
           <TextBlock LineHeight="25" TextWrapping="Wrap">1. Trên Android, mở Thông tin điện thoại và chạm 7 lần vào Số bản dựng.<LineBreak/>2. Vào Tùy chọn nhà phát triển và bật Gỡ lỗi USB.<LineBreak/>3. Nối cáp dữ liệu, mở khóa và xác nhận máy tính bạn tin cậy.<LineBreak/>4. Chọn điện thoại trên trang Kết nối và bấm Bắt đầu chiếu.</TextBlock>
           <TextBlock Style="{StaticResource Meta}" Margin="0,14,0,0" Text="Trên một số máy Xiaomi, điều khiển cần thêm Gỡ lỗi USB (Cài đặt bảo mật). Chỉ cấp quyền trên máy tính tin cậy. Có thể thu hồi quyền gỡ lỗi khi không dùng."/>
         </StackPanel></Border>
