@@ -45,8 +45,9 @@ static class PacketChecks
             check(new FpsControls().HorizontalFactor(aspect) == 1, "legacy aspect behavior");
         }
         foreach (int sign in new[] { -1, 1 })
+        foreach (var mode371 in new[] { MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Precision, MouseFeel.Adaptive })
         {
-            var map371 = new Layout { Fps = new() { Feel = MouseFeel.Competitive, FireLock = true },
+            var map371 = new Layout { Fps = new() { Feel = mode371, FireLock = true },
                 Aim = new(Left: .64, Right: .72, Top: .25, Bottom: .4, UseZone: true, StartX: .7) };
             var history = new List<Contact>();
             var camera = new TouchEngine(map371, history.Add) { TouchPixels = (2400, 1080) };
@@ -59,7 +60,7 @@ static class PacketChecks
                 priorX = px; priorY = py;
             }
             check(camera.CameraResets > 40 && Math.Abs(totalX - sign * 13644) <= 1 && Math.Abs(totalY - 408) <= 1,
-                "carry subpixel aim through repeated boundary lifts");
+                "carry subpixel aim through repeated boundary lifts "+mode371);
         }
         // Ten minutes of synthetic time, with real contact lifetimes and no sleeps.
         var long401 = ShooterProfile.Prepare(new Layout());
