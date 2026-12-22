@@ -13,7 +13,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive;
     double peakSpeed;
-    readonly (double X, double Y)[] turns = new (double, double)[3];
+    readonly (double X, double Y)[] turns = new (double, double)[7];
     (double X, double Y) peakX, peakY;
     int turnCount;
     bool xLast;
@@ -111,8 +111,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
-                if (adaptive && tailX * leg.X < 0) tailX = 0;
-                if (adaptive && tailY * leg.Y < 0) tailY = 0;
+                if (adaptive && tailX * leg.X < 0 && Math.Abs(tailX)>=Math.Abs(leg.X)) tailX = 0;
+                if (adaptive && tailY * leg.Y < 0 && Math.Abs(tailY)>=Math.Abs(leg.Y)) tailY = 0;
                 engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, budget, compact);
                 tailX = tailY = 0;
             }
@@ -125,8 +125,10 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             wx = wy = weight * (1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1));
             // A horizontal correction must not dump a vertical smoothing tail
             // into the same frame (or vice versa) during a diagonal sweep.
-            if (tailX * x < 0) { tailX = 0; wx = 0; }
-            if (tailY * y < 0) { tailY = 0; wy = 0; }
+            // Reconcile a smaller remainder in this tick. Dropping it on every
+            // reversal used to overshoot when the mouse returned to its origin.
+            if (tailX * x < 0) { if (Math.Abs(tailX)>=Math.Abs(x)) tailX = 0; wx = 0; }
+            if (tailY * y < 0) { if (Math.Abs(tailY)>=Math.Abs(y)) tailY = 0; wy = 0; }
         }
         else if (tailX * x + tailY * y < 0) wx = wy = 0;
         peakSpeed = 0;

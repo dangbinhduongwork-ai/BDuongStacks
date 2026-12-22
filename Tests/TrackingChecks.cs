@@ -5,6 +5,38 @@ static class TrackingChecks
     public static void Run(Action<bool, string> check)
     {
         var timing = new RenderIntervals();
+        var precise = ShooterProfile.Prepare(new Layout());
+        precise.Fps = precise.Fps with { Feel=MouseFeel.Adaptive, AdsMs=0, FireMs=0 };
+        var moves = new List<Contact>();
+        var scope = new TouchEngine(precise,moves.Add);
+        scope.PreparePlayback();
+        foreach (var key in new[] { "W","D","Mouse2","Mouse1" }) scope.Key(key,true);
+        var small = new LookFrames(120,120);
+        moves.Clear();
+        small.AddTimed(1,1,precise.Aim,1,800,MouseFeel.Adaptive);
+        small.Flush(scope,.32);
+        small.AddTimed(-1,-1,precise.Aim,2,800,MouseFeel.Adaptive);
+        small.Flush(scope,.32);
+        check(scope.ScopedCombat && moves.Count==3 && Math.Abs(moves[0].X-moves[^1].X)<1e-8 &&
+            Math.Abs(moves[0].Y-moves[^1].Y)<1e-8 && !small.HasTail, "Return one count on both axes under ADS");
+        var rapidFrames = new LookFrames(120,8000);
+        var points = new FingerView[10];
+        var start = new FingerView[10];
+        scope.CopyFingers(start);
+        for(int tick=0;tick<12500;tick++)
+        {
+            moves.Clear();
+            for(int i=0;i<8;i++) rapidFrames.AddTimed(i%2==0?6:-6,0,precise.Aim,tick*8+i,800,MouseFeel.Raw);
+            rapidFrames.Flush(scope,compact:tick%2==0);
+            if(moves.Count!=8 || scope.CopyFingers(points)!=4 || !scope.ScopedCombat)
+                throw new Exception("Lost rapid correction or contact");
+            for(int i=0;i<4;i++)
+                if(points[i].Id!=start[i].Id || points[i].Role!=start[i].Role ||
+                    Math.Abs(points[i].X-start[i].X)>1e-8 || points[i].Y!=start[i].Y)
+                    throw new Exception("Contact drift under rapid corrections");
+        }
+        scope.Release();
+        check(scope.Count==0,"100000 alternating corrections with four held contacts and clean release");
         for(int i=0;i<500;i++) timing.Add(8333,700);
         for(int i=0;i<12;i++) timing.Add(20000,3000);
         check(timing.Read(120) is { Count:512, P95:8333, P99:20000, Submit95:700, LongestRun:12 } &&
