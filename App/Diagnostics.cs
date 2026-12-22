@@ -8,7 +8,8 @@ namespace BDuongStacks;
 internal static class Diagnostics
 {
     // One raw ADB stream. No process startup or shell command parsing in each timed sample.
-    internal static async Task<Latency?> Echo(string serial, CancellationToken token, int count = 31)
+    internal static async Task<Latency?> Echo(string serial, CancellationToken token, int count = 31,
+        Func<bool>? interrupted = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromSeconds(9));
@@ -20,6 +21,7 @@ internal static class Diagnostics
             byte[] data = new byte[32], response = new byte[32];
             for (int i = 0; i < count + 3; i++)
             {
+                if (interrupted?.Invoke() == true) return null;
                 data[0] = (byte)i;
                 var start = Stopwatch.GetTimestamp();
                 await p.StandardInput.BaseStream.WriteAsync(data, timeout.Token).ConfigureAwait(false);
@@ -30,7 +32,7 @@ internal static class Diagnostics
                 if (i >= 3) milliseconds.Add(elapsed);
                 await Task.Delay(40, timeout.Token).ConfigureAwait(false);
             }
-            return Latency.Measure(milliseconds);
+            return interrupted?.Invoke() == true ? null : Latency.Measure(milliseconds);
         }
         catch (Exception e) when (e is IOException or OperationCanceledException)
         {

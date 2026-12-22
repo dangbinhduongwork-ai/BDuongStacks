@@ -265,6 +265,10 @@ internal static class Program
         var phone = await Android.Probe(device.Serial, default);
         if (phone.Hz != 120 || phone.Width != 1080) throw new Exception("probe");
         if (await Diagnostics.Echo(device.Serial, default, 5) is not { Count: 5 }) throw new Exception("ADB RTT probe");
+        int attempts = 0;
+        if (await Diagnostics.Echo(device.Serial, default, interrupted: () => ++attempts==5) != null || attempts!=5)
+            throw new Exception("Interrupted USB probe must discard partial measurements");
+        Console.WriteLine("PASS · interrupted USB echo discards partial data");
         Console.WriteLine("PASS · persistent echo probe and warmup exclusion");
         var journalStore = new PlayHistory(Android.Tool("history-test"));
         var tracked = new PlayJournal(Guid.NewGuid(), phone, Plan.Pick(phone, new()), "first.example", 144);

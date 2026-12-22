@@ -468,6 +468,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         Task<string>? focus = null;
         Task<Latency?>? echo = null;
         CancellationTokenSource? wifiStop = null;
+        CancellationTokenSource? usbStop = null;
+        long usbStart = 0;
         var nextProbe = TimeSpan.FromSeconds(3);
         using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
@@ -568,11 +570,18 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     note("Đang điều khiển nhưng hơn 4 giây chưa có báo cáo khung hình mới. Kiểm tra màn hình điện thoại và kết nối nếu hình đứng.");
                 }
                 if (!wifiIdle) wifiStop?.Cancel();
+                bool usbIdle = checkUsb && visible && pulse == null && overlay?.Busy != true &&
+                    overlay?.EditorVisible != true && overlay?.RecentInput != true;
+                if (!usbIdle || usbStart != (link?.Activity ?? 0)) usbStop?.Cancel();
                 if (!checkWifi) wifiPacing.Reset();
                 if (!checkUsb) latestUsb = null;
                 if (echo is { IsCompleted: true })
                 {
-                    latestUsb = checkUsb && echo.IsCompletedSuccessfully ? echo.Result : null;
+                    latestUsb = usbStop is { IsCancellationRequested:false } && usbIdle && echo.IsCompletedSuccessfully
+                        ? echo.Result : null;
+                    bool interrupted = usbStop is { IsCancellationRequested:true };
+                    usbStop?.Dispose();
+                    usbStop = null;
                     if (wifiStop != null)
                     {
                         if (!wifiStop.IsCancellationRequested)
@@ -584,10 +593,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (PlayPolicy.Unsteady(latestUsb)) note("Khứ hồi USB dao động trên 5 ms giữa trung vị và p95. Thử lại với cổng USB trực tiếp.");
                     _ = echo.Exception;
                     echo = null;
-                    nextProbe = watch.Elapsed + TimeSpan.FromSeconds(30);
+                    nextProbe = watch.Elapsed + TimeSpan.FromSeconds(interrupted ? 5 : 30);
                 }
-                if (visible && checkUsb && echo == null && watch.Elapsed >= nextProbe && overlay?.Busy != true)
-                    echo = Diagnostics.Echo(device.Serial, poll.Token);
+                if (usbIdle && echo == null && watch.Elapsed >= nextProbe)
+                {
+                    var channel = link;
+                    long start = usbStart = channel?.Activity ?? 0;
+                    usbStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
+                    echo = Diagnostics.Echo(device.Serial, usbStop.Token, interrupted: () => (channel?.Activity ?? 0) != start);
+                }
                 else if (wifiIdle && echo == null && watch.Elapsed >= nextProbe)
                 {
                     wifiStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
@@ -613,6 +627,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             Detach();
             if (echo != null) await ((Task)echo).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             wifiStop?.Dispose();
+            usbStop?.Dispose();
             if (focus != null) await ((Task)focus).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             await Android.Stop(p);
             await p.WaitForExitAsync();

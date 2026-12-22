@@ -377,8 +377,12 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         points.CopyTo(snapshot);
         Enqueue(new(null, points.Length * 32, Stopwatch.GetTimestamp(), snapshot, width, height, raw, press, path, context));
     }
+    long activity;
+    internal long Activity => Volatile.Read(ref activity);
     void Enqueue(Queued item)
     {
+        // A tap may begin and end between two session polls.
+        Volatile.Write(ref activity,item.At);
         // Reserve room for all ten contact releases if the writer stalls.
         if (Volatile.Read(ref failed) != 0 && !item.StartsWithRelease) { item.Return(); return; }
         if (!frames.Writer.TryWrite(item))
