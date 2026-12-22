@@ -5,6 +5,10 @@ public record Options
 {
     public int Fps { get; init; } // 0 = adaptive
     public bool UsbFast { get; init; }
+    public WifiMode WifiMode { get; init; }
+    internal bool WifiActive { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool UsesWifiProfile => WifiActive && Wireless;
     public bool FastCable(Device? device) => UsbFast && device is { Online:true, UsbCandidate:true, Wireless:false }
         && !Record && UseOverlay && FpsGame && Preset==VideoPreset.Auto && Suggestion==null;
     // Apply only to a throwaway playback copy. Explicit resolution, codec,
@@ -12,6 +16,7 @@ public record Options
     public Options ForPlay(Device? device)
     {
         var session = ForTransport(device);
+        if (this.UseWifiMode(device)) return session.ProjectWifi();
         return !FastCable(device) ? session : session with
         {
             Integrated=true, Hardware=true, Competition=true, VideoBuffer=0, Preset=VideoPreset.FpsPerformance
@@ -99,8 +104,8 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         // profile, chosen bitrate, recording target or explicit resolution.
         if (o.Wireless && highRate && !o.Record && o is { Preset: VideoPreset.Auto, Size: 0, Mbps: 0, Suggestion: null })
             rate = Math.Min(rate, fps <= 90 ? 16 : 20);
-        return new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
-            o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware);
+        return WifiProfiles.Start(new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
+            o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware),o);
     }
 
     // Retry the software path within the active plan, including learned and manual limits.

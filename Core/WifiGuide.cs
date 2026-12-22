@@ -72,7 +72,7 @@ public static class WifiGuide
             _ => (60, 960, 7)
         };
         if (o.Fps == 120) return baseline with { Mbps = Math.Min(baseline.Mbps, Math.Max(14, rate)) };
-        bool allowTop = level == 0 && baseline.Fps == 120 && baseline.Size >= 1600 &&
+        bool allowTop = !o.UsesWifiProfile && level == 0 && baseline.Fps == 120 && baseline.Size >= 1600 &&
             Math.Max(phone.Width, phone.Height) >= 1920 && phone.BatteryC is > 0 and < 40;
         return baseline with { Fps = Math.Min(baseline.Fps, maxFps),
             Size = allowTop ? size : Math.Min(baseline.Size, size),

@@ -9,6 +9,33 @@ static class FpsVideoChecks
         var normal = new Options();
         var network = normal.ForTransport(wireless);
         var cable = new Device("usb","Test","device");
+        foreach (var (mode73,size,rate,delay) in new[]{
+            (WifiMode.Competitive,1280,14,0),(WifiMode.Balanced,1600,20,4),(WifiMode.Quality,1920,26,8)})
+        {
+            var saved=normal with { WifiMode=mode73, VideoBuffer=16 };
+            var projected=saved.ForPlay(wireless);
+            var initial=Plan.Pick(phone,projected);
+            check(initial.Size==size && initial.Mbps==rate && initial.Fps==120 && VideoPolicy.Buffer(projected)==delay &&
+                saved.VideoBuffer==16 && saved.ForPlay(cable)==saved && saved.ForPlay(null)==saved,
+                "Wi-Fi tier and buffer isolated from USB");
+            foreach(var manual in new[]{saved with {Record=true},saved with {Size=1600},saved with {Mbps=22},
+                saved with {Uhid=true},saved with {Fps=90},saved with {Preset=VideoPreset.Light}})
+                check(!manual.ForPlay(wireless).UsesWifiProfile,"No override of manual transport");
+            var tested=WifiGuide.Start(initial,projected,0,phone);
+            check(tested.Size<=size && tested.Mbps<=rate,"Warmup cannot promote above selected mode");
+            var plan73=initial;
+            int steps=0;
+            while(WifiPacing.Reduce(plan73,projected) is { } lighter)
+            {
+                check(lighter.Size<=plan73.Size && lighter.Mbps<=plan73.Mbps &&
+                    (lighter.Fps==120 || plan73.Mbps<=12),"Keep 120 through 1280/12");
+                if(++steps>5) throw new Exception("Wi-Fi downgrade loop");
+                plan73=lighter;
+            }
+            check(plan73.Fps==60 && plan73.Size==960,"Minimum automatic tier");
+            check(WifiPacing.Reduce(initial,projected with { Fps=120 },true) is { Fps:120 } fixedTier &&
+                fixedTier.Size==size && fixedTier.Mbps<rate,"Fixed 120 respects resolution");
+        }
         var fast = normal with { UsbFast=true, VideoBuffer=16, Hardware=false, Integrated=false };
         check(fast.ForPlay(cable) is { Hardware:true, Integrated:true, VideoBuffer:0, Competition:true } &&
             Plan.Pick(phone,fast.ForPlay(cable)) is { Size:1600, Fps:120, Mbps:24 } &&

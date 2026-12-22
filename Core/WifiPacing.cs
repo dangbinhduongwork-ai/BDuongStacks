@@ -44,6 +44,7 @@ public sealed class WifiPacing
 
     public static Plan? Reduce(Plan current, Options options, bool allowFixed120 = false)
     {
+        if (options.UsesWifiProfile) return WifiProfiles.Lighter(current,options,allowFixed120);
         if (allowFixed120 && current is { Fps: 120, Mbps: > 14 } && options is
             { Wireless: true, Record: false, Preset: VideoPreset.Auto, Suggestion: null, Fps: 120, Mbps: 0 })
             return current with { Mbps = Math.Max(14, current.Mbps * 3 / 4) };
