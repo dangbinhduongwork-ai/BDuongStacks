@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.74.0 · BDSharp dùng chung luồng dựng, không lưu khung trước. Lite chạy shader năm điểm ở kích thước nguồn. Cờ Lite và giảm khuếch đại nhiễu nằm tại byte 3144 và 3148. SharpBudget chỉ dựa vào số đo shader hợp lệ và tách Lite khỏi cơ chế khôi phục phóng nét.
+
 v0.73.0 · Options.ForPlay chỉ tạo cấu hình tạm trên Wi-Fi Auto đủ điều kiện. WifiProfiles chọn trần chất lượng và bậc giảm tải, không nâng chất lượng quá lựa chọn khi đo trước. Giao thức scrcpy 5.1 yêu cầu mở lại video khi đổi bitrate, nên phiên chờ qua khoảng nghỉ thao tác, ngoại trừ bảo vệ nhiệt.
 
 v0.72.1 · WifiWatch đếm mẫu mới riêng ở hàng đợi và đường ghi. Echo so mốc hoạt động từng lượt, hủy và loại kết quả dở. WifiSignals chỉ đọc số liệu sẵn có. Verify kiểm tra liên kết Direct3D sau khi bỏ lọc và ghi số handle khi thử tải.

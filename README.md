@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.74.0** · Thêm Lite làm nét ở cỡ nguồn, tùy chọn hạn chế nhiễu nén và cấu hình Adaptive · Wi-Fi. Khi chi phí shader cao kéo dài, bộ bảo vệ FPS có thể bỏ phóng nét, chuyển sang Lite rồi tạm tắt lọc. Có thể tắt Super Sharp để về hình gốc.
+
 **v0.73.0** · Trong Hình và tiếng chọn Wi-Fi Thi đấu, Cân bằng hoặc Chất lượng. Thi đấu ưu tiên đệm 0 ms và cạnh dài 1280 px. Auto có thêm mức 12 Mbps để giữ trần 120 khi mạng yếu. Giữ thiết lập tay và cấu hình USB.
 
 **v0.72.1** · Dừng phép đo Wi-Fi khi có thao tác. Thanh chiếu hiển thị RTT ADB và thời gian shader khi đủ mẫu và đủ chỗ. Trang Theo dõi gợi ý kiểm tra mạng, PC hoặc điện thoại khi khung hình chậm.

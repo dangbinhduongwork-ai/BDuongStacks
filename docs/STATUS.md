@@ -1,3 +1,7 @@
+# v0.74.0 · trước phát hành
+
+Thêm Lite làm nét ở cỡ nguồn, tùy chọn hạn chế nhiễu nén và cấu hình Adaptive · Wi-Fi. Khi chi phí shader cao kéo dài, bộ bảo vệ FPS có thể bỏ phóng nét, chuyển sang Lite rồi tạm tắt lọc. Có thể tắt Super Sharp để về hình gốc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.73.0 · trước phát hành
 
 Trong Hình và tiếng chọn Wi-Fi Thi đấu, Cân bằng hoặc Chất lượng. Thi đấu ưu tiên đệm 0 ms và cạnh dài 1280 px. Auto có thêm mức 12 Mbps để giữ trần 120 khi mạng yếu. Giữ thiết lập tay và cấu hình USB. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
