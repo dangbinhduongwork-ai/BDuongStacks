@@ -76,6 +76,7 @@ try {
     $source=$nisSource.Substring(0,$from)+$conversion+[Environment]::NewLine+$grade+$nisSource.Substring($to+1)
     if ([regex]::Matches($source,[regex]::Escape($store)).Count -ne 2){throw 'Unexpected shader outputs'}
     Set-Content -Encoding utf8NoBOM NIS_Scaler.h ($source.Replace($store,'NVTEX_STORE(out_texture, dstCoord, NVCLAMP(bdGrade(op,uint(dstCoord.x),y,uv)));'))
+    Add-Content -Encoding utf8NoBOM NIS_Main.hlsl ([Environment]::NewLine+(Get-Content "$root/Native/Lite.hlsl" -Raw))
     & "$bin/clang++.exe" -std=c++17 -O2 -I. "$root/Native/Bake.cpp" -static -ld3dcompiler -o bake.exe
     if($LASTEXITCODE){throw 'Shader compiler'}
     & ./bake.exe

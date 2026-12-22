@@ -180,6 +180,17 @@ int main(int argc, char** argv){
         page[0]=80;require(draw(true)!=b && page[1]==1,"strength");
         page[0]=20;
         require(draw(true)==b,"constant buffer update restores original sharpening");
+        page[787]=1;
+        auto clean=draw(true);
+        require(clean!=b && clean==draw(true),"compression guard stable and active");
+        page[786]=1;
+        auto lite=draw(true);
+        require(lite!=clean && lite!=a && lite==draw(true) && page[1]==1,"Lite filter");
+        for(int j=0;j<3;j++)require(abs(a[j]-lite[j])<=3,"Lite flat field");
+        page[0]=80;
+        require(draw(true)!=lite,"Lite strength");
+        page[0]=20;page[786]=page[787]=0;
+        require(draw(true)==b,"restore NIS after Lite");
         for(int index=5;index<=10;index++){
             page[index]=20;
             require(draw(true)!=b,"live colour adjustment");
@@ -239,6 +250,10 @@ int main(int argc, char** argv){
         puts("FPS Competitive / scaling disabled");
         page[12]=1;
         benchmark(page,1280,720);
+        puts("Lite / compression guard");
+        page[786]=page[787]=1;
+        benchmark(page,1280,720);
+        benchmark(page,1920,1080);
     }
     SDL_Quit();
     UnmapViewOfFile((const void*)page);CloseHandle(map);

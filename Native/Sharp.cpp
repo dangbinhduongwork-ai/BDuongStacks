@@ -67,7 +67,8 @@ struct Frame {
     Ref<ID3D11ComputeShader> shader;
     Ref<ID3D11SamplerState> sampler;
     Ref<ID3D11Buffer> params,grade;
-    LONG lastGrade[8]{};
+    LONG lastGrade[12]{};
+    bool lite=false;
     SDL_Texture* image=nullptr;
     ID3D11Texture2D* input=nullptr; // kept alive by y/uv
     UINT iw=0,ih=0,ow=0,oh=0;
@@ -86,9 +87,12 @@ struct Frame {
     }
     bool update(int amount){
         // Bytes 20..43 are the six bounded colour settings. No GPU upload on unchanged frames.
-        LONG g[8]={};
+        LONG g[12]={};
         for(int i=0;i<7;i++)g[i]=control.page[5+i];
         g[7]=(LONG)ow;
+        g[8]=lite?amount:0;
+        g[9]=control.page[787]==1;
+        g[10]=iw; g[11]=ih;
         if(memcmp(g,lastGrade,sizeof g)!=0){
             ctx->UpdateSubresource(grade.value,0,nullptr,g,0,0);
             memcpy(lastGrade,g,sizeof g);
@@ -124,11 +128,12 @@ struct Frame {
         const bool scale=ow!=iw || oh!=ih;
         if(scale && (!coefficients(dev,coef_scale[0],scaleWeights) ||
                      !coefficients(dev,coef_usm[0],usmWeights)))return false;
-        if(FAILED(dev->CreateComputeShader(scale?scaleShader:sharpShader,
-            scale?sizeof scaleShader:sizeof sharpShader,nullptr,shader.put())))return false;
+        if(FAILED(dev->CreateComputeShader(lite?liteShader:scale?scaleShader:sharpShader,
+            lite?sizeof liteShader:scale?sizeof scaleShader:sizeof sharpShader,nullptr,shader.put())))return false;
         NISOptimizer opt(scale);
         gx=(ow+opt.GetOptimalBlockWidth()-1)/opt.GetOptimalBlockWidth();
         gy=(oh+opt.GetOptimalBlockHeight()-1)/opt.GetOptimalBlockHeight();
+        if(lite){gx=(ow+15)/16;gy=(oh+15)/16;}
         D3D11_SAMPLER_DESC sd{};
         sd.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR;
         sd.AddressU=sd.AddressV=sd.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;
@@ -276,19 +281,21 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
     if(!input || !SDL_FlushRenderer(renderer))return bypass();
     UINT w=(UINT)src->w,h=(UINT)src->h;
     UINT ow=w,oh=h;
-    bool allowScale=control.page[12]==0;
+    bool lite=control.page[786]==1;
+    bool allowScale=!lite && control.page[12]==0;
     if(allowScale && dw>=w && dh>=h && dw<=2*w && dh<=2*h && dw*dh<=3840u*2160u) {ow=dw;oh=dh;}
     // Keep sampling the existing texture during a continuous resize.
     if(pendingW!=ow || pendingH!=oh){pendingW=ow;pendingH=oh;changedAt=SDL_GetTicks();}
-    if(allowScale && current && current->iw==w && current->ih==h &&
+    if(allowScale && current && !current->lite && current->iw==w && current->ih==h &&
        (current->ow!=ow || current->oh!=oh) && SDL_GetTicks()-changedAt<160){
         ow=current->ow;oh=current->oh;
     }
-    if(!current || current->input!=input || current->iw!=w || current->ih!=h ||
+    if(!current || current->lite!=lite || current->input!=input || current->iw!=w || current->ih!=h ||
        current->colorspace!=space || current->ow!=ow || current->oh!=oh) {
         auto *dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
             SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr));
         current.reset(new(std::nothrow) Frame());
+        if(current)current->lite=lite;
         if(!dev || !current || !current->create(dev,input,renderer,space,w,h,ow,oh,amount))return bypass();
     }
     if(!current->update(amount))return bypass();

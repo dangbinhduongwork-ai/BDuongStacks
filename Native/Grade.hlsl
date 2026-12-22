@@ -2,6 +2,7 @@
 cbuffer BDGrade : register(b1) {
     int contrast, saturation, light, shadows;
     int warmth, gammaBias, splitPercent, displayWidth;
+    int liteStrength, cleanEdges, sourceWidth, sourceHeight;
 };
 float4 bdGrade(float4 op, uint x, float yIn, float2 uvIn) {
     float3 raw=YUVtoRGB(float3(yIn,uvIn));
@@ -17,6 +18,13 @@ float4 bdGrade(float4 op, uint x, float yIn, float2 uvIn) {
     float limited=min(magnitude,.055)+excess/(1+excess*16);
     float shadow=1-smoothstep(.04,.32,yIn);
     float detail=smoothstep(.002,.014+shadow*.009,magnitude);
+    // Reduce amplification of small compression artefacts on low resolution
+    // sources. Leave strong silhouettes and the unfiltered split unchanged.
+    if(cleanEdges!=0) {
+        float lowRes=1-smoothstep(1280,1920,float(max(sourceWidth,sourceHeight)));
+        float floorLevel=.004+.004*lowRes+.004*shadow;
+        limited*=lerp(.18,1,smoothstep(floorLevel,.028+.008*lowRes,magnitude));
+    }
     float luma=saturate(dot(raw,float3(.2126,.7152,.0722)));
     float room=delta>0 ? 1-luma : luma;
     // Protect highlights near white and avoid clipping a primary on
