@@ -29,5 +29,31 @@ static class FocusChecks
                 throw new Exception("Stale, stuck or duplicate touch after focus loss");
         }
         check(true, "32 focus cycles with 10 contacts, five mouse buttons, release action and grouped key");
+        var gate=new ContactGate();
+        bool focused=true;
+        var play=new TouchEngine(ShooterProfile.Prepare(new Layout()), c=>{
+            if(gate.Accept(c,focused))events.Add(c);
+        });
+        for(int i=0;i<128;i++)
+        {
+            events.Clear();
+            focused=true;
+            play.Aspect=i%2==0 ? 20d/9 : 16d/9;
+            play.PreparePlayback();
+            foreach(var key in new[]{"W","D","Mouse2","Mouse1"}) play.Key(key,true);
+            play.Look(.001,-.002);
+            play.Key("A",true);
+            play.Key("D",false);
+            play.Look(-.002,.001);
+            focused=false;
+            play.Release();
+            play.Aspect=9d/16;
+            play.Release();
+            foreach(var key in new[]{"A","W","Mouse1","Mouse2"}) play.Key(key,false);
+            play.Advance(600);
+            check(play.Count==0 && events.Count(c=>c.Action==0)==4 &&
+                events.GroupBy(c=>c.Id).All(g=>g.First().Action==0 && g.Last().Action==1 &&
+                    g.Count(c=>c.Action==1)==1),"Focus, reversal and rotation must release all four fingers once");
+        }
     }
 }
