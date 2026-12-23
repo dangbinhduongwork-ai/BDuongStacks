@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Nút Tối ưu chơi game
+
+Chạy scripts/check.ps1. Kiểm tra đề xuất chưa thay hồ sơ, áp dụng và hoàn tác với điện thoại mô phỏng. Trên Android thật thử riêng USB và Wi-Fi, đổi game giữa lượt, hủy đo, đổi GPU, thay phím trước khi lưu và thử lại sau 5 phút. Kiểm tra không áp dụng đề xuất cũ. Không bật tự đo hoặc lịch sử để bù mẫu thiếu. Xem docs/FPS.md.
+
+Chỉ số hình trong lượt có lọc là sàng lọc ngắn. Mục tiêu 120 cần trần 120, cả hai màn hình báo ít nhất 120 Hz, mẫu video dùng được, trung bình từ 115, p10 từ 105, bỏ dưới 1%, ít nhất 100 khoảng dựng và p99 tối đa 16,667 ms. Kiểm tra thêm hai lượt gốc, chi phí GPU p95, nhiệt pin và độ ổn định khi chơi lâu trước khi kết luận. Không suy ra độ trễ đầu cuối từ RTT ADB, shader hay ghi socket.
+
 ## Thử đổi bitrate trong luồng từ v0.78.0
 
 Sau setup dùng JDK 17 trở lên chạy `pwsh -File scripts/test-bitrate.ps1`. Có thể thêm `-AndroidJar đường-dẫn-android.jar` để biên dịch riêng BitrateTrial với API Android. Script xác minh SHA-256 nguồn SurfaceEncoder 5.1, xuất hai tệp nguồn thử vào thư mục artifacts riêng, lấy đúng vòng encode đã sửa để chạy 10 lượt trên JVM mô phỏng. Không thay engine, không đẩy lên máy hay mở cổng. Không đưa thư mục thử vào bản cài.

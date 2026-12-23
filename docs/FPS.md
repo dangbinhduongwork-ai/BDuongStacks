@@ -1,5 +1,13 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Tối ưu chơi game từ v0.80.0
+
+Kết nối một điện thoại, chọn điều khiển Bộ phím và mở game trên máy. Trước khi chiếu, nhấn **Tối ưu chơi game** cạnh nút bắt đầu. Tắt ghi hình và bỏ cấu hình đo cố định nếu đang dùng. Giữ cùng cảnh chuyển động, không thay cửa sổ, game hoặc cài đặt. Bài đo không gửi chạm. Ba lượt hình gốc, có lọc, hình gốc dài 15 giây mỗi lượt. Có thể thêm tối đa 4 lượt USB hoặc 9 lượt Wi-Fi. Có thể dừng và giữ nguyên cấu hình.
+
+Xem kết quả trong GPU Super Sharp. Bước thử dùng Super Sharp và bảo vệ FPS. Với video Auto đủ điều kiện, bước thử dùng USB nhanh hoặc chuyển Wi-Fi Tiêu chuẩn sang Thi đấu, có thể giảm chi tiết. **Tối ưu trải nghiệm** trong trang GPU vẫn thử theo cấu hình hiện có. Đọc các thay đổi chung của điện thoại và gợi ý riêng cho game, rồi bấm **Áp dụng** trong 5 phút để lưu cho lần chiếu tới. Hoàn tác giữ các thay đổi khác và từ chối khi có xung đột. Không tự ghi đè bộ phím.
+
+X/Y và vẩy, rê chậm ở 1000 Hz là tính toán trên bộ phím. Mẫu USB đã chơi chỉ xuất hiện khi cho phép lịch sử và có dữ liệu tương ứng trong 30 ngày. Thời gian đến lúc ghi socket trên PC không bao gồm Android và màn hình. Khi chơi thử, đi chéo, giữ phải bắn và trái ngắm, đảo hướng, thả từng nút, đổi cửa sổ rồi kiểm tra cả bốn điểm chạm đã nhả.
+
 ## Wi-Fi từ v0.78.0
 
 Khi bật theo dõi Wi-Fi, ngoài chuỗi bỏ khung liên tục, Auto nhận cả tình huống bỏ ít nhất 5% khung ở 6 trong 10 mẫu gần nhất. Mẫu cuối phải còn lỗi và hai lượt RTT gần đây phải xấu. Cảnh tĩnh, tải PC cao hoặc mẫu ngắt quãng xóa chuỗi. Tín hiệu gián đoạn này chỉ cho phép thử hạ bitrate ở trần 120, giữ nguyên cạnh dài và FPS. Vẫn đợi lúc nghỉ. Tùy chọn đo không tự bật. Khi đường ghi bị dồn, các MOVE camera trùng pixel điện thoại ở giữa một nhóm cùng ngón được lược bớt. Giữ hai đầu nhóm, ranh giới bấm và nhả.
