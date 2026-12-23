@@ -73,6 +73,7 @@ internal static class ConnectionTests
             await Accept();
             if(window.UndoGame.IsEnabled || window.SuperSharp.IsChecked==true || !window.StudioResult.Text.StartsWith("Game,"))
                 throw new Exception("Network changed after trial");
+            window.StudioResult.Text="Lần thử mới";
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
                 GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed);
             if(!window.ApplyGame.IsEnabled || !window.StudioResult.Text.Contains("bật USB nhanh"))
