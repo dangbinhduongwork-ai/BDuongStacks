@@ -41,12 +41,15 @@ public readonly record struct SharpLook(int Strength, SharpColor Color)
     public GameLink? WifiLimit { get; init; }
     public UsbPlayback? Cable { get; init; }
     public WifiExperiment[]? Networks { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PlayReference[]? References {get;init;}
     public GameFilter? Mode(bool wireless) => wireless ? Wifi : Usb;
     public SharpLook WithMode(bool wireless, GameFilter? value) =>
         wireless ? this with { Wifi = value } : this with { Usb = value };
     static GameFilter? Safe(GameFilter? value) => value is { } v && Enum.IsDefined(v) ? v : null;
     public SharpLook Limited() => new(Math.Clamp(Strength,1,100),Color.Limited())
         { Usb = Safe(Usb), Wifi = Safe(Wifi), WifiLimit = WifiLimit is { Valid:true } ? WifiLimit : null,
+          References=References?.Where(x=>x is {Valid:true}).DistinctBy(x=>x.Key).Take(8).ToArray(),
           Networks=Networks?.Where(x=>x is { Valid:true }).DistinctBy(x=>x.Key).Take(4).ToArray(),
           Cable = Cable is { Valid:true } usb && usb.Mode==Safe(Usb) ? usb : null };
     public Options Apply(Options o) => o with { SharpStrength = Math.Clamp(Strength,1,100), ColorGrade = Color.Limited() };
