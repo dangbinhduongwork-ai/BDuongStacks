@@ -127,6 +127,39 @@ static class TrackingChecks
             check(!engine.ScopedCombat && engine.Combat && engine.Count == 3, "leaving ADS preserves shooting");
             engine.Release();
         }
+        // A small reverse correction may be shorter than the buffered part
+        // of the preceding flick. The old filter threw that distance away.
+        foreach (var feel in new[] { MouseFeel.Smooth, MouseFeel.Adaptive })
+        foreach (var rate in new[] { 60, 90, 120, 240 })
+        foreach (var sign in new[] { -1, 1 })
+        {
+            Layout map = new();
+            map.Fps = map.Fps with { Feel = feel };
+            double RunStroke(double smoothing)
+            {
+                double total = 0;
+                Contact prior = default;
+                var engine = new TouchEngine(map, c => {
+                    if (c.Action == 2 && c.Id == prior.Id) total += (c.X-prior.X)*1920;
+                    prior = c;
+                });
+                var frame = new LookFrames(rate,1000);
+                int stamp = 0;
+                for(int i = 0; i < 64; i++)
+                {
+                    foreach(int dx in new[]{8,-1,-7})
+                    {
+                        frame.AddTimed(sign*dx,0,map.Aim,stamp+=12,800,feel);
+                        frame.Flush(engine,smoothing);
+                    }
+                    frame.Flush(engine);
+                }
+                engine.Release();
+                return total;
+            }
+            check(Math.Abs(RunStroke(map.Fps.Filter())-RunStroke(0))<1e-7,
+                $"No discarded {feel} tail on repeated small reversals at {rate} Hz");
+        }
         var trace = new AimTrace();
         for (int i = 0; i < 20; i++)
             trace.Update([new(FingerRole.Fire, 1, .9, .4), new(FingerRole.Aim, 2, i * .01, .5)], i*33);
