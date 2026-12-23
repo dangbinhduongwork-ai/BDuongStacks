@@ -53,6 +53,26 @@ public static class MovePressure
         foreach (var c in moves) if (c.Id != moves[0].Id || c.Action != 2) return moves.Length;
         return Compact(moves,1,0,0,false);
     }
+    // One decision for both a single packet and multiple queued packets.
+    // For the first delayed scoped shot, remove only duplicate wire pixels.
+    // Thin straight lines only on confirmed pressure or a deeper queue.
+    public static int Wifi(Span<Contact> moves, int backlog, double ageMs, int width, int height,
+        bool combat, bool scoped, bool burst)
+    {
+        if (backlog < 1 || !double.IsFinite(ageMs) || moves.Length < 3 ||
+            ageMs < (burst ? 1000d / 240 : 8)) return moves.Length;
+        foreach (var c in moves)
+            if (c.Id != moves[0].Id || c.Action != 2 || !double.IsFinite(c.X) || !double.IsFinite(c.Y))
+                return moves.Length;
+
+        int count = moves.Length;
+        if (burst || scoped && ageMs >= 1000d / 120)
+            count = UniqueWifi(moves, width, height);
+        if (backlog >= 4 && ageMs >= 8)
+            return Reduce(moves[..count], backlog, ageMs, width, height, combat);
+        return scoped ? ScopedWifi(moves[..count], Math.Min(backlog, 3), ageMs, burst) : count;
+    }
+
     // The USB fast profile has no video buffer. During sustained congestion,
     // only reduce redundant interior points older than a 240 Hz tick.
     public static int ScopedUsb(Span<Contact> moves, int backlog, double ageMs)

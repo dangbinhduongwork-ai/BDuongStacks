@@ -47,6 +47,30 @@ static class TrackingChecks
         check(timing.Read(120)==null,"Idle gap resets presentation estimates");
         Contact[] sweep = [new(1,2,.1,.1),new(1,2,.2,.1),new(1,2,.3,.1),new(1,2,.2,.1),new(1,2,.1,.1)];
         check(MovePressure.ScopedWifi(sweep,1,10)==5 && MovePressure.ScopedWifi(sweep,3,7)==5,"Avoid fresh and empty queues");
+        Contact[] pixels = [new(1,2,.1,.1),new(1,2,.1001,.1),new(1,2,.2,.1),new(1,2,.3,.1),
+            new(1,2,.3001,.1),new(1,2,.2001,.1),new(1,2,.1,.1)];
+        foreach (bool scoped in new[]{false,true})
+        foreach (bool stressed in new[]{false,true})
+        foreach (int queued in new[]{0,1,2,4,12})
+        foreach (double age in new[]{double.NaN,4,4.3,8,8.4,20})
+        {
+            var copy = pixels.ToArray();
+            int count=MovePressure.Wifi(copy,queued,age,1920,1080,true,scoped,stressed);
+            check(copy[0]==pixels[0] && copy[count-1]==pixels[^1] && copy[..count].Any(c => Contact.Pixel(c.X,1920)==576),
+                "Wi-Fi keeps the original endpoints and reversal pixel");
+            if (queued==0 || !(age>=(stressed ? 1000d/240 : 8)))
+                check(count==pixels.Length && copy.SequenceEqual(pixels),"No premature Wi-Fi thinning");
+            if (queued==1 && !stressed && age>8.33)
+                check(count==(scoped?5:7),"Only duplicate pixels removed under early scoped pressure");
+            foreach (var barrier in new Contact[]{new(1,0,.3,.2),new(1,1,.3,.2),new(2,2,.3,.2)})
+            {
+                var blocked=pixels.ToArray();
+                blocked[3]=barrier;
+                var saved=blocked.ToArray();
+                check(MovePressure.Wifi(blocked,queued,age,1920,1080,true,scoped,stressed)==saved.Length &&
+                    saved.SequenceEqual(blocked),"Wi-Fi does not rewrite contact boundaries");
+            }
+        }
         var burst = new MovePressure.Burst();
         var cable = sweep.ToArray();
         check(MovePressure.ScopedUsb(cable,0,15)==5 && MovePressure.ScopedUsb(cable,3,4)==5 &&

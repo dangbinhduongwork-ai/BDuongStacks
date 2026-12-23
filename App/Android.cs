@@ -173,18 +173,16 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         {
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
-            if (Raw != 0 && backlog >= (burst ? 1 : 2) && Press == 0 && !EndsWrite)
+            if (Raw != 0 && backlog >= (burst || wifi && ScopedRaw != 0 ? 1 : 2) && Press == 0 && !EndsWrite)
             {
                 var moves = Points.AsSpan(0,count);
                 double age = Stopwatch.GetElapsedTime(At).TotalMilliseconds;
-                if (!wifi && burst && ScopedRaw!=0 && (backlog<4 || age<8))
+                if (wifi)
+                    count = MovePressure.Wifi(moves,backlog,age,Width,Height,CombatRaw!=0,ScopedRaw!=0,burst);
+                else if (burst && ScopedRaw!=0 && (backlog<4 || age<8))
                     count = MovePressure.ScopedUsb(moves,backlog,age);
                 else if (backlog >= 4)
                     count = MovePressure.Reduce(moves,backlog,age,Width,Height,CombatRaw != 0);
-                else if (wifi && ScopedRaw != 0)
-                    count = MovePressure.ScopedWifi(moves,backlog,age,burst);
-                if(wifi && burst && age>=1000d/240)
-                    count=MovePressure.UniqueWifi(moves[..count],Width,Height);
             }
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
@@ -316,11 +314,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             double age=Stopwatch.GetElapsedTime(newest,stamp).TotalMilliseconds;
                             // Only collapse exact straight interior points before the normal threshold.
                             // A queued button edge still ends this write, after every preceding turn.
-                            int used = early && (age<8 || backlog<4)
-                                ? MovePressure.ScopedWifi(shortMoves.AsSpan(0,n),Math.Min(backlog,3),age,true)
+                            int used = wireless
+                                ? MovePressure.Wifi(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0,scopedRaw!=0,burst)
                                 : MovePressure.Reduce(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0);
-                            if(wireless && burst && age>=1000d/240)
-                                used=MovePressure.UniqueWifi(shortMoves.AsSpan(0,used),first.Width,first.Height);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
                             saved = 32 * (n - used);
                             length = 32 * used;
