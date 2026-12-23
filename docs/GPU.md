@@ -1,5 +1,11 @@
 # GPU Super Sharp
 
+## Super Sharp 2.2 từ v0.83.0
+
+Lite 18% có nút riêng trên thanh năm chế độ, dùng bốn điểm ảnh lân cận và không phóng nét. Khi bật hạn chế viền, shader nén phần vượt quá tương phản cục bộ, nhất là cạnh chữ sáng trên nền tối và vùng nhiễu độ phân giải thấp. Không dùng lịch sử khung hình. Thi đấu giữ đường làm nét gốc không bật hạn chế viền. Dùng Gốc để ngừng lọc.
+
+Chọn chế độ rồi **Thử độ nét** với cùng cảnh chuyển động. Sau ba lượt đủ dữ liệu, hàng dưới nút cho biết thời gian shader p95 tính bằng ms. Mũi tên lên chỉ lần đo có phóng nét. Dấu gạch biểu thị chưa có mẫu phù hợp. Gốc không chạy shader. Chỉ so trong cùng điều kiện. Bảng tạm thay nhóm kết quả khi lần đo hợp lệ tiếp theo đổi điện thoại, game, GPU, luồng hoặc cửa sổ. Bộ màu riêng của game có thể làm cấu hình không còn trùng nút chọn nhanh. Xem cả FPS, khung bỏ, tải PC và nhiệt độ trước khi chọn.
+
 ## Super Sharp 2.1 từ v0.79.0
 
 Chọn Gốc để ngừng lọc nhưng giữ mức chỉnh. Thi đấu làm nét 20% ở cỡ nguồn. Thích ứng dùng 24%, cho phép phóng nét và hạn chế viền sáng. Ultra Sharp dùng 55%, có thể làm rõ cả nhiễu, nên so cùng cảnh trước khi giữ. Ba nút bật lọc đều bật bảo vệ FPS. Chọn Lite trong phần chỉnh chi tiết để giảm chi phí. Công tắc Gốc và công tắc GPU Super Sharp tắt bộ lọc ngay trong phiên BDSharp. Khi đang dùng trình phát gốc, cần mở phiên mới để bật lọc.
