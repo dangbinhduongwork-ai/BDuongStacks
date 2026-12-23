@@ -21,7 +21,8 @@ Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, 
 | `Directory.Build.props` | Sửa Version. Chỉ đổi EngineDirectory khi thay engine đã kiểm tra. |
 | `App/MainWindow.xaml` | Cập nhật cả tiêu đề cửa sổ và phần giới thiệu, tìm theo chuỗi phiên bản cũ. |
 | `scripts/delta-bases.txt` | Thêm bản ổn định gần nhất, mỗi dòng một phiên bản không có v. Không thêm chính đích. |
-| `README.md`, `docs/STATUS.md`, `docs/ARCHITECTURE.md` | Tóm tắt hành vi, giới hạn, bằng chứng và thay đổi thiết kế. Giữ lịch sử cũ. |
+| `README.md` | Giữ trang giới thiệu ngắn, cập nhật hướng dẫn và ảnh mẫu khi cách dùng thay đổi. Liên kết tải luôn trỏ tới [Latest](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest). Ghi chú theo phiên bản đặt ở `docs/releases/`. [README cũ](README-archive.md) lưu lịch sử đến v0.96.0. |
+| `docs/STATUS.md`, `docs/ARCHITECTURE.md` | Tóm tắt hành vi, giới hạn, bằng chứng và thay đổi thiết kế. Giữ lịch sử cũ. |
 | `docs/releases/vX.Y.Z.md` | Ghi chú tiếng Việt ngắn cho người dùng, cách dùng, tương thích, phần chưa đo. Xem [ví dụ](releases/v0.42.1.md). Đưa nội dung quan trọng lên đầu vì UI rút gọn văn bản. |
 
 **Giới hạn bản vá.** `scripts/build-deltas.ps1` chấp nhận 1–30 bản gốc. `SHA256SUMS.txt` không quá 4096 byte, kể cả khi còn dưới 30 bản. Tại v0.46.0 có 30 bản gốc, kết thúc ở 0.42.1. Khi vượt giới hạn, xem lại danh sách được hỗ trợ, ưu tiên giữ các bản gần nhất, nêu rõ bản nào phải tải ZIP đầy đủ. Không xóa tài sản của các bản đã phát hành hoặc tăng giới hạn đơn phương vì updater cũ vẫn kiểm tra giới hạn cũ.

@@ -1,5 +1,7 @@
 # Đã phát hành v0.92.1 đến v0.96.0
 
+> **Cập nhật tài liệu trên main sau v0.96.0.** [README](../README.md) giới thiệu ứng dụng, cách tải, kết nối và chỉnh phím với ảnh từ màn hình mẫu. [Bản lưu trữ](README-archive.md) giữ nội dung cũ. Đã kiểm tra liên kết, ảnh, bảng Markdown và chạy `scripts/check.ps1` thành công, gồm 6.090 kiểm tra lõi, giao diện WPF và hai ca tích hợp. Giữ nguyên phiên bản và các gói đã phát hành. Khi giao diện thay đổi, cập nhật hướng dẫn theo [quy trình phát hành](RELEASE.md).
+
 Cả năm bản Community Windows x64 đã công khai. [v0.96.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.96.0) là GitHub Latest khi xác minh. Bảng ghi số kiểm tra lõi trong gói và kết quả nâng trực tuyến từ bản ngay trước đó.
 
 | Phiên bản | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau cập nhật |
