@@ -23,7 +23,7 @@ public static class WifiSignals
     {
         if (temperature>=43) return "Pin nóng · để điện thoại nguội trước khi đo lại.";
         if (stream is not { Samples:>=10 } || cap<=0) return "";
-        if (shader is >0 && shader.Value>=180000d/cap) return "Chi phí shader cao · so với hình gốc.";
+        if (WifiRecovery.FilterBusy(shader,cap)) return "Chi phí shader cao · so với hình gốc.";
         if (stream.P10>=cap*.95 && stream.Loss<2) return "";
         if (pc is { Cpu:>=80 } or { Gpu:>=90 } || stream.BusySamples>=2)
             return "Tải PC cao · kiểm tra giải mã và GPU.";

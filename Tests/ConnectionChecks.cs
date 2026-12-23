@@ -153,7 +153,35 @@ static class ConnectionChecks
                 high with { Mbps = Math.Clamp(mbps, 14, 20) }, "warmup fixed cap " + level);
             check(WifiGuide.Start(high, fixed120, level, panel) == high, "manual size is not a warmup candidate");
         }
+        var boost = new WifiRecovery();
+        var reduced = high with { Mbps = 14 };
+        var firstStep = reduced with { Mbps = 16 };
+        Plan? Upgrade(Plan p) => boost.Higher(p,high,defaults,true,true,false,true,false);
+        check(Upgrade(reduced) == firstStep, "120 FPS recovery changes only 2 Mbps");
+        for (int veto=0; veto<5; veto++)
+            check(boost.Higher(reduced,high,defaults,veto!=0,veto!=1,veto==2,veto!=3,veto==4)==null,
+                "Require sustained recovery, two clean probes, spare PC and idle input");
+        check(boost.Higher(reduced,high,defaults.ForTransport(usb),true,true,false,true,false)==null &&
+            boost.Higher(reduced,high,fixed120,true,true,false,true,false)==null, "USB and manual controls stay untouched");
+        boost.Begin(reduced,firstStep,true);
+        check(boost.RejectUnstable(high,50)==null && boost.RejectUnstable(firstStep,91)==null,
+            "Do not revert another plan or a mature trial");
+        var secondStep = firstStep with { Mbps = 18 };
+        check(Upgrade(firstStep)==secondStep,"Permit another bitrate-only step");
+        boost.Begin(firstStep,secondStep,true);
+        check(Upgrade(secondStep)==null && boost.RejectUnstable(secondStep,15)==firstStep &&
+              boost.FailedStart(secondStep)==null && Upgrade(firstStep)==null, "One rollback, no quality ping-pong");
+        boost = new WifiRecovery();
+        boost.Begin(high,reduced,false);
+        check(boost.FailedStart(reduced)==high && boost.FailedPlan==reduced && boost.FailedStart(reduced)==null,
+            "A failed downgrade returns to the working plan once");
+        check(WifiRecovery.FilterBusy(1500,120) && !WifiRecovery.FilterBusy(1499,120) &&
+            !WifiRecovery.FilterBusy(null,120), "Exclude filter pressure at the diagnostic threshold");
         var poor = new Latency(31, 20, 51);
+        var loaded = new WifiPacing();
+        loaded.Record(poor,5); loaded.Record(poor,36);
+        for(int t=37;t<50;t++)
+            check(!loaded.Observe(new(110,10),120,null,t,true,true), "Busy shader cannot contribute to transport streak");
         var fast = new WifiPacing();
         fast.Record(poor,10);
         for (int second=11;second<=15;second++)

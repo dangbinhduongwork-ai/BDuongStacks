@@ -45,6 +45,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     Plan? next, restore;
     string? learnedLink;
     Plan? wifiCeiling;
+    readonly WifiRecovery wifiRecovery = new();
     bool stopping, recovered, channelBroken;
     double temp = phone.BatteryC;
     string size = "", decoder = "", lastError = "";
@@ -238,6 +239,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     originalWifi=null;
                     plan = next;
                     o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    continue;
+                }
+                if (!started && code == 1 && device.Wireless && wifiRecovery.FailedStart(plan) is { } known)
+                {
+                    plan = known;
+                    o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    note($"Mở mức Wi-Fi mới thất bại. Quay về {plan.Mbps} Mbps · {plan.Size} px · {plan.Fps} FPS.");
                     continue;
                 }
                 if (!started && code==1 && originalWifi!=null)
@@ -460,9 +468,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     var key = learnedLink;
                     _ = RememberLinkAsync(key);
                 }
+                bool slowFilter = device.Wireless && sharp?.Enabled == true &&
+                    WifiRecovery.FilterBusy(sharp.RecentCost, plan.Fps);
                 bool wifiLoss = CheckWifi() && pulse == null && overlay != null && restore == null &&
                     wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds,
-                        writePressure && plan.Mbps > (plan.Fps >= 90 ? o.UsesWifiProfile ? 12 : 14 : 10));
+                        writePressure && plan.Mbps > (plan.Fps >= 90 ? o.UsesWifiProfile ? 12 : 14 : 10), slowFilter);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
                 if (policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(),
                     overlay?.Busy == true || device.Wireless && overlay?.RecentInput==true, plan.Fps, watch.Elapsed))
@@ -471,22 +481,31 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     return;
                 }
                 warned = false;
-                if (!wifiLoss && reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
+                if (CheckWifi() && !slowFilter && !policy.ThermalLimit && restore == null && pulse == null &&
+                    (wifiLoss || reason != null) && wifiRecovery.RejectUnstable(plan,watch.Elapsed.TotalSeconds) is { } prior)
+                {
+                    next = prior;
+                    note($"Mức thử Wi-Fi không ổn định. Trở về {prior.Mbps} Mbps · {prior.Size} px · {prior.Fps} FPS.");
+                    return;
+                }
+                if (!slowFilter && !wifiLoss && reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
                     wifiPacing.Confirming(watch.Elapsed.TotalSeconds, pc.Latest) && WifiPacing.Reduce(plan, o) != null)
                     return;
-                if (wifiLoss && !policy.ThermalLimit && wifiPacing.Relief(plan,o) is { } lighter)
+                if (wifiLoss && !policy.ThermalLimit && wifiPacing.Relief(plan,o) is { } lighter && lighter != wifiRecovery.FailedPlan)
                 {
+                    wifiRecovery.Begin(plan,lighter,false);
                     next = lighter;
                     var cause=wifiPacing.Sustained?"Wi-Fi dao động, bỏ 2–5% khung trong 12 mẫu. Chỉ hạ bitrate.":
                         wifiPacing.Recurring?"Wi-Fi dao động, bỏ khung từng đợt. Chỉ hạ bitrate.":"Wi-Fi dao động và bỏ khung kéo dài.";
                     note($"{cause} Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
                     return;
                 }
-                if (reason == null && !recovered && !writePressure && restore == null && CheckWifi() && policy.CanRecover &&
-                    wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds) && wifiCeiling is { } top && overlay is { Busy: false } &&
-                    WifiGuide.StepUp(plan, top, o) is { } higher)
+                if (reason == null && restore == null && CheckWifi() && wifiCeiling is { } top &&
+                    wifiRecovery.Higher(plan, top, o, policy.CanRecover,
+                        wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds), writePressure,
+                        overlay is { Busy: false, WifiIdle: true, HasInputFocus: true } && pulse == null, slowFilter) is { } higher)
                 {
-                    recovered = true;
+                    wifiRecovery.Begin(plan,higher,true);
                     next = higher;
                     note($"Wi-Fi ổn định. Thử lại một mức lúc nghỉ · {higher.Size} px · {higher.Mbps} Mbps · trần {higher.Fps} FPS.");
                     return;

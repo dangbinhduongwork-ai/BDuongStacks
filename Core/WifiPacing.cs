@@ -38,13 +38,13 @@ public sealed class WifiPacing
         stressed = probe.P95 >= 35 || probe.P95 - probe.Median >= 12 ? stressed + 1 : 0;
     }
 
-    public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false)
+    public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false, bool filterBusy = false)
     {
         if(!double.IsFinite(now) || Last!=null && now<measured){Reset();return false;}
         if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = lightLoss = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
-        bool busy = host is { Cpu: >= 80 } or { Gpu: >= 90 };
+        bool busy = filterBusy || host is { Cpu: >= 80 } or { Gpu: >= 90 };
         bool moving = cap>0 && total>=Math.Max(20,cap*.5) && frame.Rendered>=0 && frame.Skipped>=0;
         bool dropped = moving && !busy && frame.Skipped >= total * .05;
         // Low but sustained loss at high refresh can miss both 5% guards.
