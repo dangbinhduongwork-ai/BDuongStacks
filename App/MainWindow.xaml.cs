@@ -252,7 +252,7 @@ public partial class MainWindow : Window
         {
             FpsGame = FpsGame.IsChecked == true,
             UsbFast = UsbFast.IsChecked == true,
-            WifiMode=(WifiMode)Math.Clamp(WifiPreset.SelectedIndex,0,(int)WifiMode.CompetitiveHd),
+            WifiMode=(WifiMode)Math.Clamp(WifiPreset.SelectedIndex,0,(int)WifiMode.Light),
             WifiAimAuto=WifiAimAuto.IsChecked==true,
             Preset = (VideoPreset)Math.Max(PresetPicker.SelectedIndex, 0),
             Integrated = DockVideo.IsChecked == true,

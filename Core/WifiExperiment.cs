@@ -3,7 +3,7 @@ namespace BDuong;
 public sealed record WifiVideo(int Size, int Mbps, string Codec, int Buffer)
 {
     public static WifiVideo From(Plan p,Options o) => new(p.Size,p.Mbps,p.Codec,VideoPolicy.Buffer(o));
-    public bool Valid => Size is 1280 or 1600 or 1920 && Mbps is >=10 and <=30 &&
+    public bool Valid => Size is 960 or 1280 or 1600 or 1920 && Mbps is >=10 and <=30 &&
         Codec is "h264" or "h265" && Buffer is 0 or 4 or 8;
     public string Label => $"{Codec.ToUpperInvariant()} · {Size} px · {Mbps} Mbps · đệm {Buffer} ms";
 }
@@ -41,6 +41,7 @@ public sealed record WifiExperiment(string Key, DateTimeOffset At, int Cap, Wifi
         if(v.Mbps>12) yield return v with { Mbps=Math.Max(12,v.Mbps*3/4) };
         foreach(int size in new[]{1600,1280})
             if(size<v.Size) yield return v with { Size=size, Mbps=Math.Min(v.Mbps,size==1280?14:20) };
+        if(v.Size==1280 && v.Mbps>=10) yield return v with { Size=960, Mbps=10 };
         foreach(int ms in new[]{0,4,8}) if(ms!=v.Buffer) yield return v with { Buffer=ms };
     }
 }

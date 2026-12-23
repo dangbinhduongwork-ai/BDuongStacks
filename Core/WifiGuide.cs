@@ -79,7 +79,7 @@ public static class WifiGuide
             Mbps = allowTop ? rate : Math.Min(baseline.Mbps, rate) };
     }
 
-    public static int Tier(Plan p) => p.Size <= 960 || p.Mbps <= 8 ? 4 :
+    public static int Tier(Plan p) => p is { Size:960,Fps:120,Mbps:10 } ? 2 : p.Size <= 960 || p.Mbps <= 8 ? 4 :
         p.Mbps <= 11 ? 3 : p.Size <= 1280 || p.Mbps <= 15 ? 2 : p.Size <= 1600 ? 1 : 0;
 
     public static WifiMemory[] Remember(WifiMemory[]? history, string key, Plan p, DateTimeOffset now) =>

@@ -1,11 +1,11 @@
 namespace BDuong;
 
-public enum WifiMode { Standard, Competitive, Balanced, Quality, CompetitiveHd }
+public enum WifiMode { Standard, Competitive, Balanced, Quality, CompetitiveHd, Light }
 
 public static class WifiProfiles
 {
     public static bool UseWifiMode(this Options o, Device? d) =>
-        d is { Online:true, Wireless:true } && o.WifiMode is >=WifiMode.Competitive and <=WifiMode.CompetitiveHd &&
+        d is { Online:true, Wireless:true } && o.WifiMode is >=WifiMode.Competitive and <=WifiMode.Light &&
         o.UseOverlay && WifiGuide.Eligible(o.ForTransport(d));
 
     public static Options ProjectWifi(this Options o) => o with
@@ -21,6 +21,7 @@ public static class WifiProfiles
         bool high=plan.Fps==120;
         return o.WifiMode switch
         {
+            WifiMode.Light=>plan with { Size=960,Mbps=10 },
             WifiMode.Competitive=>plan with { Size=1280,Mbps=high?14:12 },
             WifiMode.CompetitiveHd=>plan with { Size=1600,Mbps=high?18:14 },
             WifiMode.Balanced=>plan with { Size=1600,Mbps=high?20:16 },
@@ -33,6 +34,8 @@ public static class WifiProfiles
     public static Plan? Lighter(Plan p, Options o, bool allowFixed)
     {
         if (!o.WifiActive || !WifiGuide.Eligible(o)) return null;
+        if (o.WifiMode==WifiMode.Light && p is { Size:960, Fps:120, Mbps:>8 } &&
+            (o.Fps==0 || allowFixed)) return p with { Mbps=8 };
         if (o.Fps==120) return allowFixed && p.Mbps>12
             ? p with { Mbps=p.Mbps switch { >20=>20, >14=>14, _=>12 } } : null;
         if (p.Size>1600) return p with { Size=1600, Mbps=Math.Min(p.Mbps,20) };

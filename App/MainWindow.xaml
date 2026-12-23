@@ -235,6 +235,7 @@
                 <ComboBoxItem Content="Cân bằng · 1600 px · 20 Mbps · 4 ms"/>
                 <ComboBoxItem Content="Chất lượng · 1920 px · 26 Mbps · 8 ms"/>
                 <ComboBoxItem Content="Thi đấu HD · 1600 px · 18 Mbps · 0 ms" ToolTip="Ảnh lớn hơn Thi đấu. Ưu tiên Wi-Fi ổn định vì không thêm đệm video. Nếu hình khựng, thử Thi đấu hoặc Cân bằng."/>
+                <ComboBoxItem Content="Thi đấu nhẹ · 960 px · 10 Mbps · 0 ms" ToolTip="Dành cho Wi-Fi yếu hoặc điện thoại khó duy trì 120 FPS. Ảnh nhỏ hơn, có thể khó nhìn mục tiêu ở xa."/>
               </ComboBox>
             </DockPanel>
             <CheckBox Name="WifiAimAuto" Click="Edited" Content="Wi-Fi · thử nhịp lia 120 / 240 Hz" Margin="0,3,0,5"

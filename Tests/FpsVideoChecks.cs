@@ -23,7 +23,7 @@ static class FpsVideoChecks
         check(SharpModes.Current(manualGrade)==null,"Never label manual Lite as a quick preset");
         var cable = new Device("usb","Test","device");
         foreach (var (mode73,size,rate,delay) in new[]{
-            (WifiMode.CompetitiveHd,1600,18,0),(WifiMode.Competitive,1280,14,0),(WifiMode.Balanced,1600,20,4),(WifiMode.Quality,1920,26,8)})
+            (WifiMode.Light,960,10,0),(WifiMode.CompetitiveHd,1600,18,0),(WifiMode.Competitive,1280,14,0),(WifiMode.Balanced,1600,20,4),(WifiMode.Quality,1920,26,8)})
         {
             var saved=normal with { WifiMode=mode73, VideoBuffer=16 };
             var projected=saved.ForPlay(wireless);
@@ -39,7 +39,7 @@ static class FpsVideoChecks
             congested.Record(new(31,5,25),1);
             congested.Record(new(31,5,25),32);
             for(int i=0;i<5;i++)congested.Observe(new(110,10),120,new(45,60,1),33+i);
-            check(congested.Relief(initial,projected)==initial with { Mbps=size==1920?20:size==1600?16:12 },
+            check(congested.Relief(initial,projected)==initial with { Mbps=size==1920?20:size==1600?16:size==960?8:12 },
                 "First Wi-Fi step preserves resolution and FPS");
             check(tested.Size<=size && tested.Mbps<=rate,"Warmup cannot promote above selected mode");
             var plan73=initial;
