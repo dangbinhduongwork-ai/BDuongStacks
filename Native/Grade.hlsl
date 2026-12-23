@@ -55,6 +55,15 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         if(liteStrength!=0)limited=min(limited,lerp(.045,.009,silhouette));
         limited*=lerp(.14,1,smoothstep(floorLevel,.028+.008*lowRes,magnitude));
         limited*=lerp(.95-.28*lowRes-.24*shadow,1,edge);
+        // Dark block boundaries can have moderate contrast despite containing
+        // little detail. Fade this extra guard out before midtones or strong
+        // contours. Share the existing luma envelope on both filter paths.
+        float darkness=1-smoothstep(.12,.30,hiY);
+        float blockRisk=darkness*(1-smoothstep(.06,.21,span));
+        limited*=1-blockRisk*lerp(.28,.58,lowRes);
+        // Bound the light side of bright fine strokes without dimming raw RGB.
+        float highlight=smoothstep(.79,.97,yIn)*smoothstep(.10,.42,span);
+        limited*=1-.35*highlight;
     }
     float luma=saturate(dot(raw,float3(.2126,.7152,.0722)));
     float room=delta>0 ? 1-luma : luma;

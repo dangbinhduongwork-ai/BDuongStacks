@@ -223,6 +223,33 @@ int main(int argc, char** argv){
         printf("Lite text peak %d\n",litePeak);
         require(litePeak<=4 && litePeak>0,"Lite text at maximum strength");
         page[786]=0;
+        // Compression blocks in shadows and a low-contrast mid-tone texture.
+        // Compare each region with the unfiltered image, on both GPU paths.
+        for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
+            const int tile=(x/8+y/8)%3;
+            const int ripple=(x*3+y*5)%9;
+            flat[y*w+x]=(Uint8)(y<h/2 ? 24+tile*11+ripple+(x%13<2?21:0) : 76+tile*24+(x*3+y*5)%77);
+        }
+        require(SDL_UpdateNVTexture(tex,nullptr,flat.data(),w,neutral.data(),w),"block texture");
+        auto original=draw(false);
+        for(int lite=0;lite<=1;lite++) {
+            page[786]=lite;
+            page[787]=0;
+            auto unguarded=draw(true);
+            page[787]=1;
+            auto guarded=draw(true);
+            int dark=0,cleanDark=0,texture=0,cleanTexture=0;
+            size_t k=0;
+            for(int y=8;y<h-8;y+=5) for(int x=8;x<w-8;x+=3) for(int j=0;j<3;j++,k++){
+                if(abs(y-h/2)<8)continue;
+                (y<h/2 ? dark : texture)+=abs(original[k]-unguarded[k]);
+                (y<h/2 ? cleanDark : cleanTexture)+=abs(original[k]-guarded[k]);
+            }
+            printf("Blocks %s dark %d -> %d, texture %d -> %d\n",lite?"Lite":"NIS",dark,cleanDark,texture,cleanTexture);
+            require(cleanDark*100<dark*26 && cleanTexture*3>texture && texture>0 &&
+                original==draw(false),"2.3 suppress blocks, keep texture and restore bypass");
+        }
+        page[786]=0;
         page[0]=20;page[787]=0;
         std::swap(tex,alternate);
         require(draw(true)==b,"restore source after high contrast test");
