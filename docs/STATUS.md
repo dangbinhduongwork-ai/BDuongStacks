@@ -1,22 +1,38 @@
-# v0.92.0 · trước phát hành
+# Đã phát hành v0.88.1 đến v0.92.0
 
-Mục tối ưu khi chơi so sánh lượt bật lọc với hai lượt hình gốc. Xem chênh lệch FPS, p10, nhịp dựng p99, cụm khung chậm và gợi ý cho PC, GPU hoặc Wi-Fi. Có thêm mô phỏng đảo chéo với bốn điểm chạm. Cần người dùng bấm Áp dụng để lưu. Chờ xác minh gói và thử điện thoại thật.
+[v0.92.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.92.0) là GitHub Latest khi kiểm tra. Cả năm bản Community Windows x64 đã phát hành công khai. Mỗi dòng dưới đây ghi kết quả cập nhật trực tuyến từ phiên bản ngay trước đó.
 
-# v0.91.0 · trước phát hành
+| Phiên bản | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau cập nhật |
+| --- | --- | ---: | ---: | ---: |
+| [v0.88.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.88.1) | dec691c | 4874 | 737298 | 588 |
+| [v0.89.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.89.0) | 96cf832 | 5082 | 738182 | 589 |
+| [v0.90.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.90.0) | a60f8e7 | 5645 | 738618 | 590 |
+| [v0.91.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.91.0) | 60a9dab | 5654 | 2204194 | 591 |
+| [v0.92.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.92.0) | bb4ff86 | 5662 | 752786 | 592 |
 
-Khi bật Hạn chế viền sáng và nhiễu nén, cả NIS và Lite giảm làm nét quá mức ở điểm đơn lẻ. Dùng lại mẫu lân cận trong cùng lần xử lý. Hoãn thử phóng nét nếu có ba khung chậm liên tiếp dù p99 còn tốt. Chờ xác minh gói và thử điện thoại thật.
+## Các thay đổi đã phát hành
 
-# v0.90.0 · trước phát hành
+- **v0.88.1** giới hạn phần chuyển động chưa gửi ở nửa đơn vị mỗi trục trong chế độ Mượt và Thích ứng. Đảo hướng sẽ dùng hết phần dư. Gói chuột còn chờ khi hủy đăng ký không được đưa vào phiên điều khiển.
+- **v0.89.0** phân bổ tối đa 32 bước cho từng nhịp lia. Ưu tiên giữ góc đảo hướng và quãng lia khi chạm biên vùng hẹp. Mượt giữ phần lẻ khi đặt lại ngón. Thử đường lia có chuột 250 Hz và bài đảo chéo liên tục. Báo riêng X/Y trên lưới điểm ảnh mô phỏng.
+- **v0.90.0** bổ sung Thi đấu HD cho Wi-Fi, ưu tiên cạnh dài 1600 px, 18 Mbps ở trần 120 FPS hoặc 14 Mbps ở 90 FPS, đệm video 0 ms. Không đổi mặc định và cấu hình USB. Loại điểm lia trùng pixel bên trong gói cũ khi ngắm bắn có hàng đợi. Giữ điểm đầu, cuối và biên nhấn nhả. Thử nghiệm bitrate tách riêng cố gắng khôi phục mức ban đầu nếu kết thúc sớm hoặc lỗi ghi.
+- **v0.91.0** đưa Super Sharp 2.4 vào NIS và Lite. Khi bật hạn chế viền sáng và nhiễu nén, bộ lọc dùng lại bốn mẫu lân cận để giảm làm nét ở điểm sáng tối đơn lẻ. Không thêm bộ đệm ảnh trước. Đổi chế độ sẽ tách số đo chi phí. Cụm ba khung chậm liên tiếp chặn thử bật lại phóng nét.
+- **v0.92.0** so sánh một lượt có lọc với hai lượt gốc liền trước và sau. Hiển thị chênh lệch FPS trung bình, p10 và p99 dựng. Kiểm tra dư địa theo [QUALITY](QUALITY.md). Ưu tiên hình gốc nếu hai lượt gốc đều còn dư địa và lượt lọc hụt. Kết quả thiếu dữ liệu hoặc không còn khớp sẽ bị loại. Mô phỏng đảo chéo bằng bốn điểm chạm được tách khỏi dữ liệu chơi thật. Người dùng chủ động chạy và áp dụng, không có báo cáo tự chạy mới.
 
-Thêm lựa chọn Wi-Fi Thi đấu HD với cạnh dài 1600 px, 18 Mbps ở trần 120 FPS và đệm video 0 ms. Khi vừa di chuyển, bắn và ngắm, phần mềm giảm điểm lia trùng pixel trong hàng đợi chậm. Giữ nguyên thiết lập USB và lựa chọn thủ công. Chờ xác minh gói và thử điện thoại thật.
+## Kiểm thử và cập nhật
 
-# v0.89.0 · trước phát hành
+- Từng bản dùng `scripts/package.ps1` gồm dựng lại Native, kiểm tra dự án, tích hợp với thiết bị mô phỏng, giao diện WPF, đường scrcpy gốc và Super Sharp, thử bộ cài và 30 bản vá. Chạy lại `scripts/smoke.ps1`, `scripts/audit-package.ps1`, `scripts/sign.ps1` ở chế độ xác minh và Tests với `--cfg` trên bản sao. Chạy `scripts/release.ps1` kiểm tra rồi `-Publish` sau khi thử nâng và phục hồi ngoại tuyến. Đối chiếu tag, SHA commit, kích thước và SHA-256 của 35 tệp mỗi bản. Dùng `--verify-latest` để xác minh danh sách đã ký, bộ cài và ZIP từ GitHub. Thử `--replay-update` trực tuyến, so từng tệp và khởi động.
+- Kiểm tra thêm bản vá thẳng lên v0.92.0 từ v0.42.1 (116 thay đổi, 2.367.384 byte) và v0.88.0 (14 thay đổi, 2.220.219 byte). Mỗi lượt trực tuyến và ngoại tuyến khớp 592 tệp và khởi động được. Khi giả lập lỗi khởi động, cả hai bản cũ phục hồi được như đường nâng từ v0.91.0.
+- Trước v0.88.1, ca mất tiêu điểm có thêm một gói di chuyển, ca F1 cũng từng sai tổng. Tách chuột bàn trong lúc phát dữ liệu mô phỏng và chặn gói còn chờ khi hủy đăng ký. Trước v0.92.0, một lượt tích hợp riêng dừng ở bước giữ bốn điểm chạm sau khi chuyển chế độ GPU. Chờ cửa sổ có focus trước khi phát mẫu và cô lập chuyển động chuột. Hai lần chạy lại `scripts/integration.ps1 -WifiOnly` cùng kiểm thử gói đã đạt. Vẫn kiểm tra đủ ngón và nhả sạch khi mất focus.
+- CFG thử trên bản sao xác nhận giữ WASD, bắn chuột phải, 60 lượt lia và Mouse5 nhấn rồi nhả ba điểm. So mã lõi từ tag v0.88.0 và v0.89.0 trên cùng dữ liệu mô phỏng 800 DPI, 120 Hz, mỗi lần đảo gồm +8, −1, −7 theo X, cách nhau 12 ms và xả phần dư, lặp 64 lần. Tổng dịch chuyển quy đổi trên chiều rộng 1920 px ở Mượt từ −153,6 về 0 px. Thích ứng từ −101,79 về +11,11 px do hệ số phụ thuộc tốc độ. Raw giữ 0 px. Với vùng rộng 6% và một lượt +1800 rồi bảy lần ±6 bắt đầu bằng −6, Raw giữ 1794 px so với 362,64 px ở bản cũ. Đây là tổng tọa độ trước lượng tử hóa, không phải góc quay trong game.
+- `scripts/test-bitrate.ps1 -AndroidJar` đã biên dịch cầu nối thử nghiệm và chạy mô phỏng Java với 10 ca bitrate, 10 lượt vòng lặp mã hóa cùng 6 ca dừng hoặc lỗi ghi ở ba giai đoạn. Chưa xác nhận bộ mã hóa điện thoại. Không thay máy chủ scrcpy trong bản phát hành.
 
-Chia tối đa 32 bước theo quãng lia, DPI và vùng ngắm. Giữ phần lẻ của tọa độ khi đặt lại ngón ở chế độ Mượt. Mục Thử đường lia có bài đảo chéo liên tục và chuột 250 Hz, hiển thị độ lệch X/Y trên lưới mô phỏng. Chờ xác minh gói và thử điện thoại thật.
+## Phép đo GPU tại máy phát triển
 
-# v0.88.1 · trước phát hành
+Windows x64, GeForce RTX 3060, màn hình báo 165 Hz. `scripts/test-sharp.ps1 -Soak` chạy D3D11 trong cửa sổ ẩn, ảnh mẫu NV12 BT.709 limited 1280×720 lên 1920×1080, độ nét 20%, bật hạn chế nhiễu. 216.000 lượt xử lý trong 1.800 giây, 26.821 mẫu GPU, p50 0,280 ms, p95 0,303 ms, p99 0,700 ms. Có các lượt dựng và kiểm thử khác trên cùng máy. `-Switches` qua 6.000 lần chuyển trong 100 giây. Kiểm tra riêng bốn ma trận màu, giữ nét liền, giảm nhấn điểm cô lập, tắt lọc khớp ảnh gốc. Trên gói mã nguồn v0.92.0, `scripts/test-sharp.ps1 -Benchmark` chạy từng lượt 10 giây, 1200 lần xử lý với 150 mẫu GPU ở mức 20% và bật hạn chế nhiễu. Với đầu vào 1280×720 và cửa sổ 1920×1080, p95 NIS là 0,303 ms, Lite ở cỡ nguồn là 0,052 ms. Với đầu vào 1920×1080 cùng cửa sổ, p95 lần lượt là 0,646 ms và 0,132 ms. Các lần đo ngắn có thể thay đổi theo tải máy.
 
-Giữ phần chuyển động còn lại khi đảo chuột rất nhẹ trong chế độ Mượt và Thích ứng. Hạn chế quán tính từng trục khi dừng hoặc đổi hướng. Chờ xác minh gói và thử điện thoại thật.
+## Chưa xác nhận
+
+Không có điện thoại Android được ADB nhận trong các lần kiểm tra. Chưa có FPS game, độ trễ Wi-Fi thực hay phép đo từ thao tác tới hình. Chi phí shader không gồm bộ mã hóa, mạng, giải mã và quét màn hình. Không kết luận giữ được 120 FPS hoặc tương đương BlueStacks. Bước tiếp theo là đo trên cùng máy, cùng game và cảnh chuyển động 15–30 phút, so USB với Wi-Fi Thi đấu và Thi đấu HD, đối chứng tắt/bật lọc và giữ WASD chéo cùng hai nút chuột. Ghi rõ model, tần số, codec, chiều ảnh, bitrate, p10, p99 và độ trễ đo riêng.
 
 # Đã phát hành v0.84.1 đến v0.88.0
 
