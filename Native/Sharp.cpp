@@ -110,21 +110,31 @@ struct Frame {
         return true;
     }
 
-    bool create(ID3D11Device *dev, ID3D11Texture2D *source, SDL_Renderer *renderer,
-                SDL_Colorspace space, UINT w, UINT h, UINT dstW, UINT dstH, int amount) {
-        input=source; iw=w; ih=h; ow=dstW; oh=dstH; colorspace=space;
+    // The decoder can rotate NV12 surfaces without changing the output.
+    // Replace only the two input views. Never publish a half-updated pair.
+    bool bind(ID3D11Device *dev, ID3D11Texture2D *source) {
         D3D11_TEXTURE2D_DESC desc{};
         source->GetDesc(&desc);
-        if(desc.Format!=DXGI_FORMAT_NV12 || w>desc.Width || h>desc.Height ||
-           dev->GetFeatureLevel()<D3D_FEATURE_LEVEL_11_0) return false;
-        dev->GetImmediateContext(ctx.put());
+        if(desc.Format!=DXGI_FORMAT_NV12 || iw>desc.Width || ih>desc.Height)return false;
+        Ref<ID3D11ShaderResourceView> luma,chroma;
         D3D11_SHADER_RESOURCE_VIEW_DESC view{};
         view.ViewDimension=D3D11_SRV_DIMENSION_TEXTURE2D;
         view.Texture2D.MipLevels=1;
         view.Format=DXGI_FORMAT_R8_UNORM;
-        if(FAILED(dev->CreateShaderResourceView(source,&view,y.put())))return false;
+        if(FAILED(dev->CreateShaderResourceView(source,&view,luma.put())))return false;
         view.Format=DXGI_FORMAT_R8G8_UNORM;
-        if(FAILED(dev->CreateShaderResourceView(source,&view,uv.put())))return false;
+        if(FAILED(dev->CreateShaderResourceView(source,&view,chroma.put())))return false;
+        std::swap(y.value,luma.value);
+        std::swap(uv.value,chroma.value);
+        input=source;
+        strength=0; // Recompute the physical texture pitch even for equal visible dimensions.
+        return true;
+    }
+    bool create(ID3D11Device *dev, ID3D11Texture2D *source, SDL_Renderer *renderer,
+                SDL_Colorspace space, UINT w, UINT h, UINT dstW, UINT dstH, int amount) {
+        iw=w; ih=h; ow=dstW; oh=dstH; colorspace=space;
+        if(dev->GetFeatureLevel()<D3D_FEATURE_LEVEL_11_0 || !bind(dev,source))return false;
+        dev->GetImmediateContext(ctx.put());
         const bool scale=ow!=iw || oh!=ih;
         if(scale && (!coefficients(dev,coef_scale[0],scaleWeights) ||
                      !coefficients(dev,coef_usm[0],usmWeights)))return false;
@@ -298,13 +308,18 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
        (current->ow!=ow || current->oh!=oh) && SDL_GetTicks()-changedAt<160){
         ow=current->ow;oh=current->oh;
     }
-    if(!current || current->lite!=lite || current->input!=input || current->iw!=w || current->ih!=h ||
+    if(!current || current->lite!=lite || current->iw!=w || current->ih!=h ||
        current->colorspace!=space || current->ow!=ow || current->oh!=oh) {
         auto *dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
             SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr));
+        control.page[2]=0;
         current.reset(new(std::nothrow) Frame());
         if(current)current->lite=lite;
         if(!dev || !current || !current->create(dev,input,renderer,space,w,h,ow,oh,amount))return bypass();
+    } else if(current->input!=input){
+        Ref<ID3D11Device> dev;
+        current->ctx->GetDevice(dev.put());
+        if(!current->bind(dev.value,input))return bypass();
     }
     if(!current->update(amount))return bypass();
     current->draw();
