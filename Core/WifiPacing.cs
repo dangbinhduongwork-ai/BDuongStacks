@@ -7,6 +7,8 @@ public sealed class WifiPacing
     double measured, lastFrame;
     int stressed, loss, good;
     int recentLoss, observed;
+    int lightLoss;
+    public bool Sustained { get; private set; }
     public bool Recurring { get; private set; }
     public bool ReadyToRecover(double now) => good >= 2 && Age(now) is >= 0 and <= 40;
     public Latency? Last { get; private set; }
@@ -21,13 +23,15 @@ public sealed class WifiPacing
     {
         Last = null;
         stressed = loss = good = 0;
-        recentLoss=observed=0;
-        Recurring=false;
+        recentLoss=observed=lightLoss=0;
+        Sustained=Recurring=false;
+        lastFrame=0;
     }
     public void Record(Latency? probe, double now)
     {
         if (probe is not { ValidProbe: true }) { Reset(); return; }
-        if (Last == null || now - measured is < 30 or > 55) stressed = good = 0;
+        if (!double.IsFinite(now)) { Reset(); return; }
+        if (Last == null || now - measured is < 30 or > 55) { Reset(); }
         good = WifiGuide.Level(probe) is <= 1 ? good + 1 : 0;
         Last = probe;
         measured = now;
@@ -36,12 +40,19 @@ public sealed class WifiPacing
 
     public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false)
     {
-        if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = 0;
+        if(!double.IsFinite(now) || Last!=null && now<measured){Reset();return false;}
+        if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = lightLoss = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
         bool busy = host is { Cpu: >= 80 } or { Gpu: >= 90 };
         bool moving = cap>0 && total>=Math.Max(20,cap*.5) && frame.Rendered>=0 && frame.Skipped>=0;
         bool dropped = moving && !busy && frame.Skipped >= total * .05;
+        // Low but sustained loss at high refresh can miss both 5% guards.
+        // Count only after two independent bad RTT probes and with spare PC capacity.
+        bool mild=cap==120 && moving && total>=100 && host!=null && !busy &&
+            frame.Skipped>=total*.02 && frame.Skipped<total*.05 && Persistent(now);
+        lightLoss=mild ? Math.Min(lightLoss+1,12) : 0;
+        Sustained=lightLoss==12;
         loss = dropped ? loss + 1 : 0;
         // Interrupted bursts can evade a consecutive-loss counter indefinitely.
         // Require two independent RTT probes and current loss, not just old bits.
@@ -55,17 +66,25 @@ public sealed class WifiPacing
             System.Numerics.BitOperations.PopCount((uint)recentLoss)>=6;
         // A fresh bad probe, independent pressure on the PC writer AND ongoing
         // frame loss can justify an earlier bitrate step. Never lower FPS here.
-        return Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
+        return Sustained || Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
     }
 
     // Intermittent loss gets only one-axis transport relief. Do not change
     // resolution, user-selected fields or frame cap for this weaker signal.
     public Plan? Relief(Plan p,Options o)
     {
-        if(!Recurring) return Reduce(p,o,allowFixed120:true);
+        if(!Recurring && !Sustained)
+        {
+            if(o.UsesWifiProfile && WifiGuide.Eligible(o) && p.Fps==120)
+            {
+                int target=p.Size>1600?20:p.Size>1280?16:12;
+                if(p.Mbps>target)return p with {Mbps=target};
+            }
+            return Reduce(p,o,allowFixed120:true);
+        }
         if(!WifiGuide.Eligible(o) || p.Fps!=120) return null;
         int floor=o.UsesWifiProfile?12:14;
-        return p.Mbps>floor ? p with { Mbps=Math.Max(floor,p.Mbps*4/5) } : null;
+        return p.Mbps>floor ? p with { Mbps=Math.Max(floor,Sustained?p.Mbps-Math.Max(1,p.Mbps/10):p.Mbps*4/5) } : null;
     }
 
     public static Plan? Reduce(Plan current, Options options, bool allowFixed120 = false)

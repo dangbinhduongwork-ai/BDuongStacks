@@ -40,6 +40,26 @@ static class ConnectionChecks
         check(pacing.Last == null, "incomplete echo discarded");
         var defaults = new Options().ForTransport(wifi);
         var burstPlan=new Plan(120,1600,20,"h264",true,true);
+        foreach(string variant in new[]{"ok","one","gap","clock","host","unknown","idle","clean","stale","cap"})
+        {
+            var mildWatch=new WifiPacing();
+            if(variant!="one")mildWatch.Record(slow,1);
+            mildWatch.Record(slow,33);
+            for(int i=0;i<12;i++)
+            {
+                int cap=variant=="cap"?90:120;
+                Sample frame=i==7 && variant=="idle"?new(2,1):i==9 && variant=="clean"?new(120,0):new(117,3);
+                double at=variant=="clock" && i==3?31:34+i+(variant=="gap" && i>4?5:variant=="stale"?42:0);
+                bool hit=mildWatch.Observe(frame,cap,variant=="unknown"?null:new(variant=="host"?90:30,15,1),at);
+                check(hit==(variant=="ok" && i==11),"Transient Wi-Fi loss must not change the stream "+variant);
+            }
+            if(variant!="ok")continue;
+            check(mildWatch.Sustained && mildWatch.Relief(burstPlan,defaults)==burstPlan with {Mbps=18} &&
+                mildWatch.Relief(burstPlan,defaults with {Size=1600})==null &&
+                mildWatch.Relief(burstPlan,defaults.ForTransport(usb))==null,"Gentle Auto bitrate step only");
+            mildWatch.Observe(new(120,0),120,new(30,20,1),46);
+            check(!mildWatch.Sustained,"No stale change after recovery");
+        }
         foreach(var veto in new[]{"none","host","idle","gap","expired","one","recovered"})
         {
             var bursts=new WifiPacing();
