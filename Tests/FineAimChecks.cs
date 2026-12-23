@@ -62,6 +62,32 @@ static class FineAimChecks
         fast.AddTimed(-5,0,layout.Aim,2,800,MouseFeel.Competitive);
         fast.Flush(active);
         check(active.CameraResets>0 && active.ClippedSweeps==0,"Short correction leaves enough travel for long flick in narrow region");
+        // A long flick followed by seven tiny corrections must still fit
+        // within 32 MOVE packets. Each short leg only needs one.
+        foreach (var vertical in new[] { true, false })
+        foreach (var sign in new[] { -1, 1 })
+        foreach (int dpi in new[] {400,800,3200})
+        {
+            var map = new Layout { Aim = new(.6,.4,.66,.5,true,.63,.45) { MouseDpi=dpi } };
+            map.Fps = map.Fps with { Feel=MouseFeel.Raw };
+            var packets = new List<Contact>();
+            var engine = new TouchEngine(map,packets.Add);
+            var frame = new LookFrames(120,8000);
+            int stamp=0;
+            foreach(int delta in new[] {1800,-6,6,-6,6,-6,6,-6})
+            {
+                int d = sign*delta*dpi/800;
+                frame.AddTimed(vertical?0:d,vertical?d:0,map.Aim,++stamp,dpi,MouseFeel.Raw);
+            }
+            frame.Flush(engine);
+            double moved=0;
+            for(int i=1;i<packets.Count;i++)
+                if (packets[i].Action==2)
+                    moved+=vertical?(packets[i].Y-packets[i-1].Y)*1080:(packets[i].X-packets[i-1].X)*1920;
+            check(engine.ClippedSweeps==0 && packets.Count(c=>c.Action==2)<=32 &&
+                Math.Abs(moved-sign*1794)<1e-6, "Bounded turn batch preserves travel, both signs and axes");
+            engine.Release();
+        }
         foreach(int rate in new[]{120,240})
         foreach(int polling in new[]{125,500,1000,2000,4000,8000})
         foreach(bool rightFire in new[]{true,false})

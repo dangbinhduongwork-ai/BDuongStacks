@@ -116,6 +116,50 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     static bool Reversed(double peak, double current, double unit) =>
         Math.Abs(peak) >= 4 * unit && (peak > 0 ? peak - current : current - peak) >= 2 * unit;
 
+    // Allocate the fixed packet budget without heap work. First keep every
+    // turn, then cover zone crossings, then smooth the longest remaining step.
+    void AllocateMoves(TouchEngine engine, (double X, double Y) axes, Span<int> shares)
+    {
+        var area = engine.CameraArea;
+        int count = turnCount + 1;
+        shares[..count].Fill(1);
+        if (!area.Usable) return;
+
+        Span<double> spans = stackalloc double[8];
+        Span<double> distance = stackalloc double[8];
+        double width = 1920 * (area.Right - area.Left), height = 1080 * (area.Bottom - area.Top);
+        double scale = engine.RawScale;
+        for (int i = 0; i < count; i++)
+        {
+            var (dx, dy) = i == turnCount ? (x, y) : turns[i];
+            if (i == 0) { dx += tailX; dy += tailY; }
+            dx = Math.Abs(dx * scale * axes.X);
+            dy = Math.Abs(dy * scale * axes.Y);
+            spans[i] = Math.Max(dx / width, dy / height);
+            distance[i] = Math.Max(dx, dy);
+        }
+        for (int left = 32 - count; left > 0; left--)
+        {
+            int best = 0;
+            double largestCrossing = .8, longest = 0;
+            for (int i = 0; i < count; i++)
+            {
+                double crossing = spans[i] / shares[i];
+                if (crossing > largestCrossing)
+                {
+                    largestCrossing = crossing;
+                    best = i;
+                }
+                else if (largestCrossing == .8 && distance[i] / shares[i] > longest)
+                {
+                    longest = distance[i] / shares[i];
+                    best = i;
+                }
+            }
+            shares[best]++;
+        }
+    }
+
     public void Clear()
     {
         previous = null;
@@ -140,20 +184,12 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         var axes=engine.AimAxes();
         if (turnCount != 0)
         {
-            // Reserve four moves per leg, then give more of the bounded
-            // batch to long sweeps. A tiny correction after a flick should
-            // not steal half of the available travel in a narrow aim zone.
-            var area=engine.CameraArea;
-            double sx=area.Usable ? axes.X/(1920*(area.Right-area.Left)) : 1;
-            double sy=area.Usable ? axes.Y/(1080*(area.Bottom-area.Top)) : 1;
-            double Length(double x,double y) => Math.Max(Math.Abs(x)*sx,Math.Abs(y)*sy);
-            double total=Length(x,y);
-            for(int i=0;i<turnCount;i++) total+=Length(turns[i].X,turns[i].Y);
-            int spare=32-4*(turnCount+1);
+            Span<int> shares = stackalloc int[8];
+            AllocateMoves(engine, axes, shares);
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
-                int share=4+(int)(spare*(Length(leg.X,leg.Y)/total));
+                int share = shares[i];
                 budget-=share;
                 engine.LookSegment((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, share, compact,axes);
                 tailX = tailY = 0;
