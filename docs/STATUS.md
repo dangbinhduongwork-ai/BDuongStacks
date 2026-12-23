@@ -1,22 +1,42 @@
-# v0.88.0 · trước phát hành
+# Đã phát hành v0.84.1 đến v0.88.0
 
-Tối ưu chơi game hiển thị riêng cấu hình đề xuất, trần FPS, codec, đệm, GPU và vai trò chuột. Nếu hai lượt gốc đạt tiêu chí 120 FPS nhưng lượt lọc hụt, ưu tiên hình gốc. Chỉ thay đổi khi bấm Áp dụng. Vẫn có thể hoàn tác. Chờ xác minh gói và thử điện thoại thật.
+[v0.88.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.88.0) là GitHub Latest khi xác minh. Năm bản Community Windows x64 công khai, đúng commit, có bộ cài, ZIP, bản vá và danh sách SHA-256 đã ký. Từng dòng là kết quả nâng từ bản công khai liền trước.
 
-# v0.87.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp | Byte bộ cài | Byte ZIP |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [v0.84.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.84.1) | 1282378 | 4730 | 727891 | 582 | 77749970 | 91082492 |
+| [v0.85.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.85.0) | f74ed3a | 4813 | 741642 | 584 | 77753164 | 91089393 |
+| [v0.86.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.86.0) | c3503bd | 4840 | 751330 | 585 | 77754897 | 91091612 |
+| [v0.87.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.87.0) | 7d7dd1a | 4850 | 2206335 | 586 | 77756158 | 91093414 |
+| [v0.88.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.88.0) | a245216 | 4858 | 744077 | 587 | 77758629 | 91096857 |
 
-Giảm khuếch đại nhiễu nén vùng tối và viền sáng khi bật hạn chế viền. Khôi phục độ nét dần khi GPU còn dư tải. Nếu phát hiện giải mã và dựng trên hai GPU khác nhau, không tự thử lại phóng nét đã hạ. Chọn Gốc để tắt ngay. Chờ xác minh gói và thử điện thoại thật.
+## Thay đổi theo phiên bản
 
-# v0.86.0 · trước phát hành
+- v0.84.1 tách lịch đo Wi-Fi theo phiên. Cần nghỉ liên tục và cửa sổ có focus. Sau khi hủy cũng đợi 30 giây. Đường thử lại sau 5 giây có thể giải thích lượt đo lặp trước đây. Chưa xác định được điều kiện gây hủy ở lần đó. Kiểm thử có theo dõi số lần bắt đầu và hủy, không lưu thao tác hay định danh thiết bị. Áp dụng riêng Wi-Fi, USB giữ lịch cũ.
+- v0.85.0 xử lý đổi hướng từng trục và giữ đường đi rồi quay lại trong một nhịp ở Smooth. Ctrl + Shift + P xem điểm chạm và đường lia ngắn trên PC. Có [trang thử ngoại tuyến](touch-check.html) chạy bằng trình duyệt trên điện thoại. Xem [cách đối chiếu](FPS.md). Chưa đo độ trễ từ tay đến hình.
+- v0.86.0 giữ hai đầu khi rút gọn điểm lia trùng pixel lúc nghẽn, tách shader chậm khỏi quyết định hạ tải Wi-Fi. Khi đủ mẫu ổn định và đang nghỉ, có thể tăng lại tối đa 2 Mbps mỗi lượt ở trần 120. Tối đa hai lượt tăng trong phiên, lượt sau chỉ đổi bitrate. Nếu bước thử thất bại, ưu tiên quay lại cấu hình trước. Vẫn cần mở lại video và có thể ngắt hình ngắn. Giữ scrcpy 5.1 chính thức.
+- v0.87.0 thêm [Super Sharp 2.3](GPU.md). Giảm tăng nét trên nhiễu khối tối và viền sáng, dùng lại kết quả p95. Chặn thử phóng nét lại khi xác nhận giải mã và dựng trên hai GPU khác nhau. Tăng dần độ nét trong 480 ms khi phục hồi tự động, tắt ngay nếu người chơi chọn Gốc. Tách mốc thử có hạn chế viền của 2.3 với 2.2.
+- v0.88.0 hiển thị đề xuất riêng với thông số lượt có lọc, phân biệt video USB với Wi-Fi. Nếu hai lượt gốc so sánh được đạt tiêu chí 120 và lượt giữa hụt, ưu tiên Gốc. Không tăng trần hay sửa phím dựa trên một phép đo. Giữ cơ chế bấm Áp dụng, xác nhận lại cấu hình, hoàn tác và lưu mốc tùy chọn. Không bật tự đo nền.
 
-Ở video Auto có theo dõi Wi-Fi, ứng dụng phân biệt bộ lọc GPU chậm với mất khung do mạng, tăng lại từng bước nhỏ lúc nghỉ và thử quay về mức cũ nếu thất bại. Mở lại video có thể gián đoạn ngắn. Đổi bitrate trong luồng vẫn là thử nghiệm. Chờ xác minh gói và thử điện thoại thật.
+## Kiểm thử và cập nhật
 
-# v0.85.0 · trước phát hành
+Từng bản chạy `scripts/package.ps1` gồm setup, build-sharp, check, .NET 10 Release với --warnaserror, D3D11, WPF, kiểm thử tích hợp bằng thiết bị giả lập, đóng gói Inno Setup và 30 bản vá. Kiểm tra riêng ZIP với smoke, audit-package và xác minh chữ ký bằng sign. Thử cài khi DLL USB đang dùng, sửa DLL hỏng và khôi phục sau lỗi. `Tests --cfg` với gialap.cfg có 35 mục, 32 nút, 25 hoạt động, không chạy script. Trên bản sao thử 120 lượt lia với cặp chuột, 60 lượt lia khi giữ chuột phải và WASD, nhóm 3 điểm Mouse5. Bài thử lõi dùng thời gian mô phỏng cho 21.600 chu kỳ mất focus và nhả hai nút. Từ v0.85.0 có các mức báo cáo chuột 125, 250, 500, 1.000, 2.000, 4.000, 8.000 Hz.
 
-Smooth giữ góc ngoặt và đáp ứng khi đảo một trục. Trong lúc chiếu, nhấn Ctrl + Shift + P để xem số điểm, đường lia trên PC và nhịp gửi. Có thể mở docs/touch-check.html trên điện thoại để đối chiếu cảm ứng ngoại tuyến. Chờ xác minh gói và thử điện thoại thật.
+Đã chạy riêng `scripts/integration.ps1 -WifiOnly`. `node scripts/test-touch-check.mjs` thử bốn ID, đổi thứ tự nhả, hủy và xoay. Kiểm tra thêm với mô hình canvas trong Node. Lệnh thử Chrome headless bị chặn bởi chính sách chạy lệnh, chưa kiểm tra trình duyệt thật. `scripts/test-bitrate.ps1 -AndroidJar <android.jar>` thử 10 lượt mã hóa mô phỏng trên JVM, 36.010 bộ đệm và 10 ca A/B/A gồm khoảng PTS bị dồn dù FPS trung bình giữ nguyên. Nhánh đổi bitrate trong luồng chỉ nằm trong Experiments.
 
-# v0.84.1 · trước phát hành
+Chạy `scripts/release.ps1` kiểm tra rồi `-Publish`. Đối chiếu Latest, SHA commit và tag, kích thước và SHA-256 của 175 tài sản. `Tests --verify-latest` kiểm tra chữ ký và tải lại cả bộ cài lẫn ZIP từ mỗi Release. `Tests --replay-update` ngoại tuyến và trực tuyến qua từng cặp liền kề. Thử thêm v0.42.1 → v0.88.0 (2.357.426 byte) và v0.84.0 → v0.88.0 (2.232.724 byte) ở cả hai chế độ. Khớp đủ 587 tệp và mở được phiên bản mới. Các lượt ngoại tuyến đều phục hồi đúng bản cũ khi giả lập lỗi khởi động.
 
-Khi bật theo dõi Wi-Fi, ứng dụng chỉ bắt đầu đo khi cửa sổ chiếu có focus và đã nghỉ tay ổn định. Chờ ít nhất 30 giây sau mỗi lượt kể cả khi bị ngắt. Mẫu bị hủy không dùng để giảm chất lượng. USB giữ lịch riêng. Chờ xác minh gói và thử điện thoại thật.
+## GPU và giới hạn
+
+PC RTX 3060, màn hình 165 Hz, D3D11, NV12 SDR tổng hợp BT.709 giới hạn, nguồn 1280 × 720 sang 1920 × 1080, nét 20% trừ thử mẫu pixel. Không dùng codec hay thiết bị Android. Các lượt này có thể trùng thời gian kiểm thử khác. Thời gian GPU chỉ tính shader.
+
+- Tạo lại BDSharp bằng `scripts/build-sharp.ps1` sau khi sửa Native. Đối chứng bộ lọc 2.2 rồi 2.3, ảnh tổng hợp 480 × 256, nét 100%, có hạn chế viền, bốn cấu hình BT.601/709 đầy đủ và giới hạn. Tổng độ lệch tuyệt đối kênh màu so với ảnh gốc trên vùng khối tối giảm khoảng 16% ở NIS và 16–17% ở Lite. Ở BT.709 giới hạn, NIS 26.022 → 21.885 và Lite 3.867 → 3.228, vùng vân tông trung giữ 35.166 và 15.567. Mẫu khối phẳng ban đầu không kích hoạt NIS. Dùng thêm vân và gợn mức sáng để phân biệt đường có lọc. Đây là độ thay đổi của pixel trên mẫu thử, không phải tỷ lệ cải thiện chất lượng game.
+- Chạy lần lượt 2.2, 2.3, 2.2, 2.3 với `verify.exe --bench` trong khi có bài thử độ bền. Mỗi cấu hình 1.200 lượt dựng trong 10 giây, 150 mẫu GPU. p95 Thích ứng từ 720p lên 1080p lần lượt 291, 298, 291, 280 µs. p95 Lite lần lượt 58, 50, 58, 63 µs. Chênh lệch đổi chiều giữa các lượt. Chưa đủ cơ sở kết luận bộ lọc mới nhanh hơn.
+- `verify.exe --switches` từ bản dựng 2.3 đổi 6.000 lần trong 100 giây, không tạo truy vấn GPU cho khung tạm. Từ mốc 500 tới 6.000, bộ nhớ riêng 69.464 → 69.524 KiB, GPU cục bộ giữ 38.212 KiB, handle 452 → 449.
+- `scripts/test-sharp.ps1 -Soak` chạy liên tục 30 phút với phóng nét, không bật hạn chế viền, thử tắt và bật lại mỗi 10 giây. 216.000 lượt dựng trong 1.800 giây, 26.821 mẫu GPU, p50/p95/p99 lần lượt 242/255/639 µs. Tại phút 30 có 444 handle, bộ nhớ riêng 73.924 KiB, GPU cục bộ 43.012 KiB. Không suy ra FPS chơi game hoặc bộ nhớ ổn định trên mọi thiết bị.
+- Đo riêng v0.88.0 sau bài thử độ bền bằng `scripts/test-sharp.ps1 -Benchmark`. Mỗi cấu hình 1.200 lượt dựng trong 10 giây, 150 mẫu GPU. Với nguồn 1280 × 720, p95 Thích ứng 298 µs, Lite 62 µs. Với nguồn 1920 × 1080, p95 Thích ứng 199 µs, Lite 128 µs. SHA-256 BDSharp ở v0.87.0 và v0.88.0 cùng là `E15D3C9039F68A6BF866DA8C16635CEBF6BA1AD78C84A92EAA96C6FAB1840C9D`.
+
+ADB chưa thấy điện thoại thật. Chưa xác nhận 120 FPS thực trong game, cảm giác tương đương BlueStacks, độ trễ đầu cuối, chất lượng Wi-Fi và chuyển GPU trên laptop. Thử tiếp ở cùng cảnh chuyển động, ghi model, codec, cạnh ảnh, tần số, bitrate và nhiệt pin. Đối chiếu USB với Wi-Fi riêng, cùng game trong 15, 30 và 60 phút. Đi chéo WASD, nhấn phải bắn, trái ngắm, đảo hướng, nhả từng nút, mất focus và xoay máy. So Gốc, Lite, Thích ứng. Đo từ thao tác tới ảnh bằng camera tốc độ cao. Giữ tùy chọn không tự thu thập khi người chơi chưa yêu cầu.
 
 # Đã phát hành v0.80.1 đến v0.84.0
 
