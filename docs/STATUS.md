@@ -1,3 +1,7 @@
+# v0.82.0 · trước phát hành
+
+Khi bật theo dõi Wi-Fi, kiểm tra thời gian xử lý bốn điểm trên PC và nhận diện mất khung nhẹ kéo dài. Ưu tiên giảm bitrate khi nghỉ trước khi hạ độ phân giải. Mở lại luồng có thể ngắt hình ngắn. Đổi bitrate trực tiếp vẫn chỉ là thử nghiệm. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.81.0 · trước phát hành
 
 Khi vẩy và đảo hướng, các đoạn lia cùng nhịp dùng chung thời điểm chuyển độ nhạy bắn và ngắm. Xem X/Y hiệu dụng trong FPS Competitive. Hỗ trợ lấy trung vị ba lượt 90°, 180° hoặc 360° và sửa quy đổi Fine cho góc ngắn. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.

@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.82.0** · Khi bật theo dõi Wi-Fi, kiểm tra thời gian xử lý bốn điểm trên PC và nhận diện mất khung nhẹ kéo dài. Ưu tiên giảm bitrate khi nghỉ trước khi hạ độ phân giải. Mở lại luồng có thể ngắt hình ngắn. Đổi bitrate trực tiếp vẫn chỉ là thử nghiệm.
+
 **v0.81.0** · Khi vẩy và đảo hướng, các đoạn lia cùng nhịp dùng chung thời điểm chuyển độ nhạy bắn và ngắm. Xem X/Y hiệu dụng trong FPS Competitive. Hỗ trợ lấy trung vị ba lượt 90°, 180° hoặc 360° và sửa quy đổi Fine cho góc ngắn.
 
 **v0.80.1** · Giảm số lần tạo shader và sampler khi chuyển nhanh giữa hình gốc, Lite và phóng nét. Nhả bề mặt ngay khi tắt. Kiểm tra thêm mất focus và xoay máy khi đi chéo, giữ bắn, ngắm và lia.
