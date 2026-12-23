@@ -771,7 +771,10 @@ internal static class Program
                 MouseEdge(MouseButton.Left, true);
                 if (surface.Engine.Count != 4) throw new Exception("Both triggers should share one finger");
                 hud.Refresh(surface, true);
-                if (hud.Count != 4) throw new Exception("HUD lost a shared or secondary contact");
+                if (hud.Count != 4 || hud.Trail.Points.Length != 1 || !hud.Display("Test").Contains("4 điểm"))
+                    throw new Exception("HUD lost a shared or secondary contact");
+                hud.Refresh(surface, false);
+                if (hud.Count != 0 || !hud.Trail.Points.IsEmpty) throw new Exception("Hidden HUD retained contacts");
                 Route(Key.D, false); Route(Key.A, true); Route(Key.A, false); Route(Key.D, true);
                 overlay.RelativeMotion(120, -80);
                 MouseEdge(MouseButton.Left, false);

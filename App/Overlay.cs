@@ -265,7 +265,7 @@ internal partial class Overlay : Window
         var text = DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden || metricsHidden ? "" : showDetails && detail != "" ? detail : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));
+            hidden || metricsHidden ? "" : showDetails && detail != "" ? hud.Display(detail) : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? "   •   Thả Ctrl để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));
         if (badge.Text != text) badge.Text = text;
         badge.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }

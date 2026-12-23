@@ -9,6 +9,8 @@ namespace BDuongStacks;
 // are relative to the video surface, never to the desktop or the letterbox.
 internal sealed class CombatHud : FrameworkElement
 {
+    internal readonly AimTrace Trail = new();
+    readonly Pen path = new(new SolidColorBrush(Color.FromArgb(203, 255, 215, 75)), 2.5);
     readonly FingerView[] visible = new FingerView[10];
     readonly Pen[] rings = [new(Brushes.White, 2), new(Brushes.Turquoise, 2),
         new(Brushes.Salmon, 2), new(Brushes.Gold, 2), new(Brushes.LightSkyBlue, 2)];
@@ -22,6 +24,8 @@ internal sealed class CombatHud : FrameworkElement
         IsHitTestVisible = false;
         foreach (var pen in rings) pen.Freeze();
         outline.Freeze();
+        path.Freeze();
+        ClipToBounds = true;
     }
 
     internal void Refresh(Surface surface, bool show)
@@ -36,7 +40,8 @@ internal sealed class CombatHud : FrameworkElement
             try { n = surface.Engine.CopyFingers(points); }
             finally { surface.InputGate.Exit(); }
         }
-        if (n == Count && points[..n].SequenceEqual(visible.AsSpan(0, n))) return;
+        bool changed = Trail.Update(points[..n], Environment.TickCount64);
+        if (!changed && n == Count && points[..n].SequenceEqual(visible.AsSpan(0, n))) return;
         points[..n].CopyTo(visible);
         if (n < Count) Array.Clear(visible, n, Count - n);
         Count = n;
@@ -48,6 +53,13 @@ internal sealed class CombatHud : FrameworkElement
         if (Count == 0) return;
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         if (dpi != scale) { Array.Clear(captions); scale = dpi; }
+        var track = Trail.Points;
+        Point Screen(FingerView p) => new(p.X * ActualWidth, p.Y * ActualHeight);
+        for (int j = 1; j < track.Length; j++)
+        {
+            dc.DrawLine(outline, Screen(track[j-1]), Screen(track[j]));
+            dc.DrawLine(path, Screen(track[j-1]), Screen(track[j]));
+        }
         foreach (var point in visible.AsSpan(0, Count))
         {
             var p = new Point(point.X * ActualWidth, point.Y * ActualHeight);
@@ -65,6 +77,20 @@ internal sealed class CombatHud : FrameworkElement
         }
     }
 
+    string? previous;
+    int priorCount = -1;
+    string display = "";
+    internal string Display(string details)
+    {
+        if (details != previous || priorCount != Count)
+        {
+            priorCount = Count;
+            previous = details;
+            display = $"PC · {Count} điểm chạm    {details}";
+        }
+        return display;
+    }
+
     internal static string Summary(Live live)
     {
         string Tail(InputPath path) => live.Input?.Session?.Samples[(int)path] is { } t
@@ -73,7 +99,10 @@ internal sealed class CombatHud : FrameworkElement
         var usb = live.Usb is { } r && live.UsbAge is <= 15 ? $" · USB p95 {r.P95:0.##} ms" :
             live.Wifi is { } w && live.WifiAge is <= 15 ? $" · Wi-Fi p95 {w.P95:0.##} ms" : "";
         var temp = live.Temp > 0 ? $" · pin {live.Temp:0.#} °C" : "";
-        return $"Chiếu {live.Stats?.Rendered.ToString() ?? "–"} FPS · trần {live.Plan.Fps} · {live.Size}{health}{temp}{usb}\n" +
+        var mouse = live.Input is { PacketHz: > 0 } input
+            ? $"Chuột ~{input.PacketHz} gói/s · lia {input.DispatchHz} nhịp/s · đặt lại {input.CameraResets} lần · giới hạn {input.ClippedSweeps} lần\n"
+            : "";
+        return mouse + $"Chiếu {live.Stats?.Rendered.ToString() ?? "–"} FPS · trần {live.Plan.Fps} · {live.Size}{health}{temp}{usb}\n" +
             $"PC đến socket · p95/p99 (ms)    Cần {Tail(InputPath.Steer)}    Bắn {Tail(InputPath.Fire)}    Lia {Tail(InputPath.Motion)}\n" +
             $"Cùng lúc    Cần {Tail(InputPath.CombatSteer)}    Bắn {Tail(InputPath.CombatFire)}    Lia {Tail(InputPath.CombatMotion)}    Lia + ngắm {Tail(InputPath.ScopedMotion)}";
     }
