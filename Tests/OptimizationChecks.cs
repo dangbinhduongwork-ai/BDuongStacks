@@ -22,6 +22,9 @@ static class OptimizationChecks
         check(PlayOptimization.Restore(before,w,w with { Audio=false,Glass=42 })==before with { Audio=false,Glass=42 } &&
             PlayOptimization.Restore(before,w,w with { WifiMode=WifiMode.Quality })==null,"Scoped undo and stale field protection");
         var stable=a with { Video=a.Video with { P10Fps=111 } };
+        var score=PlayOptimization.Snapshot(stable,rt,250,c,240,"Wi-Fi");
+        check(score.Contains("3% thời gian khung") && score.Contains("240 Hz") && score.Contains("p10 111") &&
+            !PlayOptimization.Snapshot(stable,null,250,c,240,"USB").Contains("p10"),"Measured cost share and cap summary");
         check(!PlayOptimization.Assess(stable with {Video=stable.Video with {P10Fps=109}},rt,233,165,120).StartsWith("Đạt") &&
             PlayOptimization.Assess(stable with {Video=stable.Video with {P10Fps=110}},rt,233,165,120).StartsWith("Đạt"),
             "Require p10 of at least 110 for 120 target");

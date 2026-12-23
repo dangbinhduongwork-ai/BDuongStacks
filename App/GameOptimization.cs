@@ -42,7 +42,11 @@ public partial class MainWindow
             MeasureResult.Text.StartsWith("Không hoàn tất")) StudioResult.Text = MeasureResult.Text;
         Nav.SelectedIndex = 2;
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Loaded);
-        if (!closing && Nav.SelectedIndex == 2) OptimizationActions.BringIntoView();
+        if (!closing && Nav.SelectedIndex == 2)
+        {
+            if(TrialPanel.Visibility==Visibility.Visible)TrialPanel.BringIntoView();
+            else OptimizationActions.BringIntoView();
+        }
     }
 
     internal void OfferOptimization(string package, Options settings, string? adapter,

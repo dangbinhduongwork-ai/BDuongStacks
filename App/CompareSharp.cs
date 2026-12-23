@@ -8,6 +8,7 @@ public partial class MainWindow
     async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against, Options? playTrial)
     {
         ForgetProposal();
+        TrialPanel.Visibility=System.Windows.Visibility.Collapsed;
         var baseline=prefs.Options;
         var profile=prefs;
         var requestedOptions=playTrial??baseline;
@@ -137,6 +138,9 @@ public partial class MainWindow
                 if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
                 var layoutName=prefs.AppMaps.GetValueOrDefault(initial)??prefs.Selected;
                 var layout=prefs.Maps.GetValueOrDefault(layoutName)??prefs.Active;
+                TrialSummary.Text=PlayOptimization.Snapshot(rows[1],pacing[1],cost,settings,
+                    layout.Fps.ResolveHz(plan.Fps),d.Wireless?"Wi-Fi":"USB");
+                TrialPanel.Visibility=System.Windows.Visibility.Visible;
                 PlayRun[] history=Diagnostics.IsUsb(d) && baseline.UseHistory && !smoke ?
                     await Task.Run(()=>PlayJournal.Store.Read(d.Serial,initial),token):[];
                 token.ThrowIfCancellationRequested();

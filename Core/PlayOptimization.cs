@@ -77,6 +77,20 @@ public static class PlayOptimization
         cap>=60 && a is {Count:>=100,P99:>0} first && b is {Count:>=100} middle && c is {Count:>=100,P99:>0} last &&
         middle.P99>Math.Max(first.P99,last.P99)+500000d/cap && middle.P99>2000000d/cap;
 
+    public static string Snapshot(VideoReading reading,RenderReport? timing,int? us,Options settings,
+        int rate,string transport)
+    {
+        if(!reading.Usable || timing is not {Count:>=100} frame || us is not >0)
+            return "Chưa đủ mẫu để tổng hợp lượt có lọc.";
+        var v=reading.Video;
+        double loss=100d*v.Skipped/(v.MeanFps!.Value*v.Samples+v.Skipped);
+        double cost=us.Value/1000d;
+        return $"{transport} · {v.Texture} · {v.Codec.ToUpperInvariant()} · {v.Environment!.RequestedMbps} Mbps · đệm {reading.Trial.Buffer} ms"+
+            $"\n{v.MeanFps:0.#}/{v.Cap} FPS · p10 {v.P10Fps} · bỏ {loss:0.00}% · p99 dựng {frame.P99/1000d:0.##} ms"+
+            $"\nRTT p95 {v.Transport!.P95:0.##} ms · GPU p95 {cost:0.000} ms ({cost*v.Cap/10:0.#}% thời gian khung)"+
+            $"\n{(settings.SharpLite?"Lite":"NIS")} {settings.SharpLevel}% · nhịp lia đặt {rate} Hz · chưa đo độ trễ đầu cuối.";
+    }
+
     public static string Assess(VideoReading reading, RenderReport? timing,int? us,int monitor,int phoneHz)
     {
         if(!reading.Usable || timing is not { Count:>=100, P99:>0 } report)
