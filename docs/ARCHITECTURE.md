@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.85.0 · LookFrames giữ các đoạn đổi hướng ở Smooth và xử lý phần dư riêng từng trục. Chỉ Smooth đổi mã nhận diện nhịp sang 9. CombatHud lấy mẫu dưới khóa không chặn, AimTrace chỉ giữ 12 vị trí ngón lia cùng ID tối đa đến lúc dừng 400 ms. Trang HTML ngoại tuyến không tác động tới phần mềm khi chơi.
+
 v0.84.1 · WifiProbeSchedule dùng thời gian đơn điệu và dấu hoạt động kênh điều khiển. Yêu cầu ba giây liên tục đủ điều kiện sau khi Overlay báo nghỉ. Chặn đo lặp khi đổi luồng trong cùng Session. Kiểm thử nhả chuột khi đổi cửa sổ và xoay máy.
 
 v0.84.0 · PlayReference lưu tối đa 8 mốc mỗi game sau khi người dùng chọn lưu và Áp dụng. Khóa so sánh gắn với GPU, điện thoại, đường truyền, cấu hình chuột và video. Không dùng mốc để tự đổi thiết lập. Kiểm tra lại tần số màn hình trước khi lưu.

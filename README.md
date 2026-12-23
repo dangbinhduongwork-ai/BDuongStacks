@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.85.0** · Smooth giữ góc ngoặt và đáp ứng khi đảo một trục. Trong lúc chiếu, nhấn Ctrl + Shift + P để xem số điểm, đường lia trên PC và nhịp gửi. Có thể mở docs/touch-check.html trên điện thoại để đối chiếu cảm ứng ngoại tuyến.
+
 **v0.84.1** · Khi bật theo dõi Wi-Fi, ứng dụng chỉ bắt đầu đo khi cửa sổ chiếu có focus và đã nghỉ tay ổn định. Chờ ít nhất 30 giây sau mỗi lượt kể cả khi bị ngắt. Mẫu bị hủy không dùng để giảm chất lượng. USB giữ lịch riêng.
 
 **v0.84.0** · Bảng Tối ưu chơi game hiển thị FPS, p10, p99 dựng, RTT và chi phí GPU. Có thể chọn lưu mốc có lọc khi bấm Áp dụng để so lại cùng cấu hình trong 7 ngày. Mốc không tự thay bộ phím. Mục tiêu trần 120 nay yêu cầu p10 từ 110.

@@ -1,3 +1,7 @@
+# v0.85.0 · trước phát hành
+
+Smooth giữ góc ngoặt và đáp ứng khi đảo một trục. Trong lúc chiếu, nhấn Ctrl + Shift + P để xem số điểm, đường lia trên PC và nhịp gửi. Có thể mở docs/touch-check.html trên điện thoại để đối chiếu cảm ứng ngoại tuyến. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.84.1 · trước phát hành
 
 Khi bật theo dõi Wi-Fi, ứng dụng chỉ bắt đầu đo khi cửa sổ chiếu có focus và đã nghỉ tay ổn định. Chờ ít nhất 30 giây sau mỗi lượt kể cả khi bị ngắt. Mẫu bị hủy không dùng để giảm chất lượng. USB giữ lịch riêng. Chờ xác minh gói và thử điện thoại thật.
