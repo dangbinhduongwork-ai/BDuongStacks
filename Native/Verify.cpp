@@ -11,6 +11,8 @@
 #include <cstring>
 #include <vector>
 bool bd_has_frame();
+bool bd_cached();
+unsigned bd_builds();
 bool bd_has_meter();
 static void require(bool ok, const char *why) {
     if(!ok){fprintf(stderr,"FAIL: %s (%s)\n",why,SDL_GetError());exit(1);}
@@ -83,6 +85,7 @@ static void benchmark(volatile LONG* page, int width, int height,bool soak=false
         require(SDL_RenderClear(renderer) && bd_render(renderer,tex,&src,&dst) &&
             SDL_RenderPresent(renderer),"benchmark dispatch");
     };
+    unsigned startBuilds=bd_builds();
     for(int i=0;i<60;i++)draw();
     LONG previous=page[3];
     std::vector<LONG> times;
@@ -112,6 +115,7 @@ static void benchmark(volatile LONG* page, int width, int height,bool soak=false
     }
     double seconds=(SDL_GetTicksNS()-origin)/1e9;
     if(switching){
+        require(bd_builds()-startBuilds<=2,"at most two shader builds across switches");
         printf("SWITCHES %d in %.2fs, no transient GPU queries\n",frames/2,seconds);
         bd_destroy();SDL_DestroyTexture(tex);SDL_DestroyRenderer(renderer);SDL_DestroyWindow(window);
         return;
@@ -272,7 +276,7 @@ int main(int argc, char** argv){
         printf("GPU timestamp %ld us on 480x256 test pattern scaled 1.5x\n",page[2]);
         page[0]=0; before=page[3];
         for(int i=0;i<9;i++)draw(true);
-        require(page[3]==before && page[1]==3 && !page[2] && !bd_has_frame(),"no stale cost or frame when bypassed");
+        require(page[3]==before && page[1]==3 && !page[2] && !bd_has_frame() && !bd_cached(),"no stale cost or cache on bypass");
         page[0]=20;
         for(int j=0;j<3;j++)require(abs(a[j]-larger[j])<=3,"scaled flat field");
         dst.w=w*2.1f;
@@ -301,7 +305,7 @@ int main(int argc, char** argv){
         for(int pass=0;pass<rounds;pass++){
             page[12]=page[786]=0;page[787]=1;
             benchmark(page,1280,720,true,true);
-            require(!bd_has_frame() && !bd_has_meter(),"session teardown");
+            require(!bd_has_frame() && !bd_has_meter() && !bd_cached(),"session teardown");
             fflush(stdout);
         }
     }

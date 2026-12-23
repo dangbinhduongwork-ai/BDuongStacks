@@ -58,15 +58,27 @@ bool coefficients(ID3D11Device *dev,const float *weights,Ref<ID3D11ShaderResourc
 
 #include "Meter.h"
 
+// Keep only device-bound immutable state across an isolated bypass.
+// Images, decoder surfaces, queries and per-frame bindings still die at once.
+struct Programs {
+    ID3D11Device *owner=nullptr; // retained by D3D children
+    Ref<ID3D11ComputeShader> variants[3];
+    Ref<ID3D11SamplerState> sampler;
+    Ref<ID3D11ShaderResourceView> scaleWeights,usmWeights;
+};
+std::unique_ptr<Programs> programs;
+#ifdef BD_VERIFY
+unsigned builds=0;
+#endif
+
 struct Frame {
     Meter meter;
     unsigned warmup=0;
     Ref<ID3D11DeviceContext> ctx;
-    Ref<ID3D11ShaderResourceView> y,uv,scaleWeights,usmWeights;
+    Ref<ID3D11ShaderResourceView> y,uv;
     int strength=0;
     Ref<ID3D11UnorderedAccessView> output;
-    Ref<ID3D11ComputeShader> shader;
-    Ref<ID3D11SamplerState> sampler;
+    ID3D11ComputeShader* shader=nullptr;
     Ref<ID3D11Buffer> params,grade;
     LONG lastGrade[12]{};
     bool lite=false;
@@ -136,10 +148,23 @@ struct Frame {
         if(dev->GetFeatureLevel()<D3D_FEATURE_LEVEL_11_0 || !bind(dev,source))return false;
         dev->GetImmediateContext(ctx.put());
         const bool scale=ow!=iw || oh!=ih;
-        if(scale && (!coefficients(dev,coef_scale[0],scaleWeights) ||
-                     !coefficients(dev,coef_usm[0],usmWeights)))return false;
-        if(FAILED(dev->CreateComputeShader(lite?liteShader:scale?scaleShader:sharpShader,
-            lite?sizeof liteShader:scale?sizeof scaleShader:sizeof sharpShader,nullptr,shader.put())))return false;
+        if(!programs || programs->owner!=dev){
+            programs.reset(new(std::nothrow) Programs());
+            if(!programs)return false;
+            programs->owner=dev;
+        }
+        if(scale && !programs->scaleWeights.value &&
+           (!coefficients(dev,coef_scale[0],programs->scaleWeights) ||
+            !coefficients(dev,coef_usm[0],programs->usmWeights)))return false;
+        auto& variant=programs->variants[lite?2:scale?1:0];
+        if(!variant.value){
+            if(FAILED(dev->CreateComputeShader(lite?liteShader:scale?scaleShader:sharpShader,
+                lite?sizeof liteShader:scale?sizeof scaleShader:sizeof sharpShader,nullptr,variant.put())))return false;
+#ifdef BD_VERIFY
+            ++builds;
+#endif
+        }
+        shader=variant.value;
         NISOptimizer opt(scale);
         gx=(ow+opt.GetOptimalBlockWidth()-1)/opt.GetOptimalBlockWidth();
         gy=(oh+opt.GetOptimalBlockHeight()-1)/opt.GetOptimalBlockHeight();
@@ -148,7 +173,7 @@ struct Frame {
         sd.Filter=D3D11_FILTER_MIN_MAG_MIP_LINEAR;
         sd.AddressU=sd.AddressV=sd.AddressW=D3D11_TEXTURE_ADDRESS_CLAMP;
         sd.MaxAnisotropy=1; sd.MaxLOD=D3D11_FLOAT32_MAX; sd.ComparisonFunc=D3D11_COMPARISON_NEVER;
-        if(FAILED(dev->CreateSamplerState(&sd,sampler.put())))return false;
+        if(!programs->sampler.value && FAILED(dev->CreateSamplerState(&sd,programs->sampler.put())))return false;
         D3D11_BUFFER_DESC bd={sizeof(NISConfig),D3D11_USAGE_DEFAULT,D3D11_BIND_CONSTANT_BUFFER,0,0,0};
         if(FAILED(dev->CreateBuffer(&bd,nullptr,params.put())))return false;
         bd.ByteWidth=sizeof lastGrade;
@@ -177,11 +202,13 @@ struct Frame {
         ctx->PSGetShaderResources(0,1,previous.put());
         ID3D11ShaderResourceView *none[4]={};
         ctx->PSSetShaderResources(0,1,none);
-        ID3D11ShaderResourceView *inputs[]={y.value,scaleWeights.value,usmWeights.value,uv.value};
-        ctx->CSSetShader(shader.value,nullptr,0);
+        const bool scaled=ow!=iw || oh!=ih;
+        ID3D11ShaderResourceView *inputs[]={y.value,scaled?programs->scaleWeights.value:nullptr,
+            scaled?programs->usmWeights.value:nullptr,uv.value};
+        ctx->CSSetShader(shader,nullptr,0);
         ctx->CSSetShaderResources(0,4,inputs);
         ctx->CSSetUnorderedAccessViews(0,1,&output.value,nullptr);
-        ctx->CSSetSamplers(0,1,&sampler.value);
+        ctx->CSSetSamplers(0,1,&programs->sampler.value);
         ctx->CSSetConstantBuffers(0,1,&params.value);
         ctx->CSSetConstantBuffers(1,1,&grade.value);
         // Don't allocate and immediately retire three D3D queries on every
@@ -210,6 +237,7 @@ bool bypass() {
     failed=true;
     control.status(-1);
     current.reset();
+    programs.reset();
     return false;
 }
 }
@@ -255,11 +283,13 @@ extern "C" void bd_frame(Uint64 start) {
 }
 extern "C" void bd_destroy() {
     lastFrame=0;
-    current.reset(); failed=false; active=false;
+    current.reset(); programs.reset(); failed=false; active=false;
     pendingW=pendingH=0; changedAt=0; control.close();
 }
 #ifdef BD_VERIFY
 bool bd_has_frame(){return current!=nullptr;}
+bool bd_cached(){return programs!=nullptr;}
+unsigned bd_builds(){return builds;}
 bool bd_has_meter(){return current && current->meter.interval.value;}
 #endif
 extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SDL_FRect *src, const SDL_FRect *dst) {
@@ -284,6 +314,7 @@ extern "C" bool bd_render(SDL_Renderer *renderer, SDL_Texture *texture, const SD
         }
     }
     if(!amount){
+        if(!current)programs.reset();
         current.reset();
         if(control.page && control.page[2])control.page[2]=0;
         control.status(3);
