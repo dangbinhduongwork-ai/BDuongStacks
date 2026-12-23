@@ -1,3 +1,7 @@
+# v0.80.0 · trước phát hành
+
+Nút Tối ưu chơi game cạnh Bắt đầu chiếu thử hình gốc và Super Sharp, kiểm tra nhịp dựng, kết nối và bộ phím. Xem X/Y, mô phỏng vẩy, rê chậm và mẫu chuột USB phù hợp nếu có. Chỉ lưu khi bấm Áp dụng trong 5 phút, có thể hoàn tác. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.79.0 · trước phát hành
 
 Trang GPU có bốn lựa chọn Gốc, Thi đấu, Thích ứng và Ultra Sharp. Bật hạn chế viền sáng và nhiễu nén để bảo vệ vùng tối và chữ nhỏ. Có thể tăng tải GPU. Lite dùng lại các điểm ảnh đã đọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
