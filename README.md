@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.77.0** · Chọn Fine trong FPS Competitive để chỉnh tâm theo DPI, tăng tốc dần trong 0,75 mm đầu mà không thêm nhịp làm mượt. Giữ Thi đấu để lia tuyến tính. Cải thiện cú vẩy dài kèm đổi hướng trong vùng hẹp.
+
 **v0.76.1** · Tái sử dụng bộ lọc khi đổi bề mặt video cùng cỡ. Tránh mất thao tác khi nhận lặp kích thước khung. Kết quả tối ưu video gắn với GPU đã đo. Nếu đã dùng GPU Auto ở bản cũ, đo lại để dùng cấu hình theo game.
 
 **v0.76.0** · Bật Super Sharp, chọn Wi-Fi và video Auto rồi dùng Tối ưu Wi-Fi + GPU. So codec, bitrate, cạnh dài, đệm và phóng nét theo điều kiện thiết bị. Chỉ lưu khi bấm Áp dụng, có Hoàn tác. Cấu hình theo mạng có hạn 7 ngày. Giảm cấp phát khi bật tắt nhanh bộ lọc.

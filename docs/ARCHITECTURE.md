@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.77.0 · LookFrames dùng tích phân theo quãng chuột, đặt lại sau 40 ms hoặc đảo từ 135 độ. Tối đa 32 bước chia theo độ dài. Calibration và CombatCalibration dùng cùng hàm quãng đường. MouseSetup chuyển sang phiên bản 7.
+
 v0.76.1 · Frame thay cặp view NV12 cùng lúc. GraphicsAdapter.ForTrial đối chiếu card đã đo và chọn tạm cho phiên chơi. Bỏ kết quả Auto thiếu định danh, không ghi đè lựa chọn chung.
 
 v0.76.0 · WifiExperiment gắn hồ sơ với game, thiết bị và mã mạng cục bộ. WifiTrial yêu cầu hai lượt đối chứng khớp GPU, cửa sổ và video. So p10, khung bỏ, RTT và nhịp dựng p99. Xác minh lại khi lưu, khi mở phiên và thử lại cấu hình gốc nếu khởi động lỗi. Tạo truy vấn đo shader từ khung thứ tám của mỗi đầu ra.

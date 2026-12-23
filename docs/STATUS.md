@@ -1,3 +1,7 @@
+# v0.77.0 · trước phát hành
+
+Chọn Fine trong FPS Competitive để chỉnh tâm theo DPI, tăng tốc dần trong 0,75 mm đầu mà không thêm nhịp làm mượt. Giữ Thi đấu để lia tuyến tính. Cải thiện cú vẩy dài kèm đổi hướng trong vùng hẹp. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.76.1 · trước phát hành
 
 Tái sử dụng bộ lọc khi đổi bề mặt video cùng cỡ. Tránh mất thao tác khi nhận lặp kích thước khung. Kết quả tối ưu video gắn với GPU đã đo. Nếu đã dùng GPU Auto ở bản cũ, đo lại để dùng cấu hình theo game. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
