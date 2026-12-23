@@ -20,6 +20,8 @@ static class FocusChecks
             engine.Look(.001, .002);
             if (engine.Count != 10) throw new Exception("Expected ten active fingers");
             engine.Release();
+            engine.Release(); // focus loss then rotation/disconnect before key-up
+            engine.PreparePlayback();
             foreach (var k in keys) engine.Key(k, false);
             engine.Advance(600);
             if (engine.Moving || engine.Count != 0 || events.Count(c => c.Action == 0) != 10 ||

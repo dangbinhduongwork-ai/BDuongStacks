@@ -428,9 +428,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (s.Contains("Video decoding:")) decoder = s.Split(':').Last().Trim();
                 if (s.Contains("Texture") && Regex.Match(s, @"Texture(?: \([^)]+\))?: (\d+)x(\d+)") is { Success: true } m)
                 {
+                    if (!int.TryParse(m.Groups[1].Value,out int width) || !int.TryParse(m.Groups[2].Value,out int height) ||
+                        width<=0 || height<=0 || (tw==width && th==height)) return;
                     StopProbe();
-                    tw = int.Parse(m.Groups[1].Value); th = int.Parse(m.Groups[2].Value);
-                    if (size != $"{tw} × {th}") { overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); wifiPacing.Reset(); }
+                    tw=width; th=height;
+                    overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); wifiPacing.Reset();
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     lastFrameAt = null;

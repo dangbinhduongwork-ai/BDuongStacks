@@ -235,9 +235,9 @@ internal partial class Overlay : Window
         if (ending || width == 0) return;
         if (!GetClientRect(video, out var r) || IsIconic(owner)) { if (Busy) surface.Release(); return; }
         XY p = new();
-        if (!ClientToScreen(video, ref p)) { if (surface.Locked) surface.Release(); return; }
+        if (!ClientToScreen(video, ref p)) { if (Busy || surface.Locked) surface.Release(); return; }
         int w = r.R, h = r.B;
-        if (w <= 0 || h <= 0) return;
+        if (w <= 0 || h <= 0) { if (Busy || surface.Locked) surface.Release(); return; }
         if (player == null && !stretch)
         {
             double factor = Math.Min(w / (double)width, h / (double)height);
