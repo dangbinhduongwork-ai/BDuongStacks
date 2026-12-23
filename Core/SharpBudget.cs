@@ -8,6 +8,7 @@ public sealed class SharpBudget
     readonly SharpGuard guard = new();
     readonly int[] costs = new int[48];
     int expensive;
+    double firstBurst=double.NaN;
     double pressureStart;
     int count, index, sequence, mode, size, target;
     double last = double.NegativeInfinity;
@@ -15,6 +16,7 @@ public sealed class SharpBudget
     public void Reset()
     {
         count = index = expensive = 0;
+        firstBurst=double.NaN;
         last = double.NegativeInfinity;
         guard.Reset();
     }
@@ -47,10 +49,21 @@ public sealed class SharpBudget
         costs[index] = us;
         index = (index + 1) % costs.Length;
         count = Math.Min(count+1,costs.Length);
-        if (!protect) { guard.Reset(); pressureStart = seconds; return SharpAction.Keep; }
+        if (!protect) { guard.Reset(); firstBurst=double.NaN; pressureStart = seconds; return SharpAction.Keep; }
+        // Intermittent scaler stalls on power-limited GPUs can evade a run
+        // of consecutive high timings. A single video sample lives 1.5s.
+        // Require another skip window and a costly *current* shader sample.
+        bool bursts=false;
+        if(!adaptive || status!=2 || lite || cap!=120 || seconds-firstBurst>6 || expensive*4<count)
+            firstBurst=double.NaN;
+        else if(skipped && count>=20 && us>=threshold)
+        {
+            if(double.IsNaN(firstBurst))firstBurst=seconds;
+            else bursts=seconds-firstBurst>=1.6;
+        }
         if (count == 1 || expensive * 4 < count * 3) pressureStart = seconds;
         bool sustained = (status==2 || adaptive) && count >= 20 && seconds-pressureStart >= 2 && us>=threshold;
-        if (!sustained && !guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
+        if (!bursts && !sustained && !guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
         Reset();
         return status==2 ? SharpAction.NativeSize : adaptive && !lite ? SharpAction.Lite : SharpAction.Pause;
     }

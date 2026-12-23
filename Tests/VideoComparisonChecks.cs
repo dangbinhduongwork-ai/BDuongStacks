@@ -31,6 +31,21 @@ static class VideoComparisonChecks
         WifiExperimentChecks.Run(check,a,rt);
         OptimizationChecks.Run(check,a,rt);
         var recovery = new ScaleRecovery();
+        foreach(var scenario in new[]{"bursts","single","fast","native","manual","gap","resize","no loss","rare"})
+        {
+            var budget22=new SharpBudget();
+            SharpAction decision=SharpAction.Keep;
+            for(int i=1;i<=40;i++)
+            {
+                bool skips=i>=20 && i<=25 || i>=36 && scenario!="single";
+                int cost=scenario!="fast" && i%(scenario=="rare"?10:2)==0?1200:220;
+                decision=budget22.Check(i,cost,i*.1+(scenario=="gap" && i>30?1:0),120,skips && scenario!="no loss",
+                    scenario=="native"?1:2,scenario!="manual",scenario=="resize" && i>30?2:1,true);
+                if(decision!=SharpAction.Keep)break;
+            }
+            check(decision==(scenario=="bursts"?SharpAction.NativeSize:SharpAction.Keep),
+                "Recover budget only across independent high-cost upscale bursts · "+scenario);
+        }
         bool CanRetry(int n, bool idle=true, int cost=200) => recovery.Ready(n*.2,n,120,cost,rt,true,idle);
         check(!Enumerable.Range(1,105).Any(i=>CanRetry(i,false)) && !CanRetry(106,true,900),
             "Never upscale mid-fight or with an expensive shader");
