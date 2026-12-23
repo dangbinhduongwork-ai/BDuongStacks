@@ -341,7 +341,17 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     }
 
     public long CameraResets { get; private set; }
+    internal (double X,double Y) AimAxes()
+    {
+        var axes=CombatGain();
+        return (layout.SensitivityX*axes.X*layout.Fps.HorizontalFactor(Aspect),layout.SensitivityY*axes.Y);
+    }
+
     public void Look(double dx, double dy, int rate = 120, bool accelerated = false, int stepLimit = 32, bool compact = false)
+        => LookSegment(dx,dy,rate,accelerated,stepLimit,compact,AimAxes());
+
+    internal void LookSegment(double dx,double dy,int rate,bool accelerated,int stepLimit,bool compact,
+        (double X,double Y) axes)
     {
         var anchor = Match("Look", 0);
         if (anchor == null || dx == 0 && dy == 0) return;
@@ -352,9 +362,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double gain = accelerated ? 1 : FpsControls.Factor(layout.Fps.Feel, a,
             Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080) * Math.Clamp(rate, 60, 240) / 120);
         gain *= LayerGain;
-        var axes = CombatGain();
-        dx *= layout.SensitivityX * gain * axes.X * layout.Fps.HorizontalFactor(Aspect);
-        dy *= layout.SensitivityY * gain * axes.Y;
+        dx *= gain * axes.X;
+        dy *= gain * axes.Y;
         if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);

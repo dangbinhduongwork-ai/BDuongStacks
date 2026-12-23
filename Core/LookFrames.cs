@@ -134,12 +134,18 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         // On reversal spend the entire accumulated displacement now, so a stale tail
         // cannot add another frame of travel in the previous direction.
         int budget = 32;
+        if(turnCount==0 && x==0 && y==0 && !HasTail){timed=false; peakSpeed=0; return;}
+        // All legs of one flush share a single ADS/fire transition sample.
+        var axes=engine.AimAxes();
         if (turnCount != 0)
         {
             // Reserve four moves per leg, then give more of the bounded
             // batch to long sweeps. A tiny correction after a flick should
             // not steal half of the available travel in a narrow aim zone.
-            static double Length(double x,double y) => Math.Max(Math.Abs(x),Math.Abs(y));
+            var area=engine.CameraArea;
+            double sx=area.Usable ? axes.X/(1920*(area.Right-area.Left)) : 1;
+            double sy=area.Usable ? axes.Y/(1080*(area.Bottom-area.Top)) : 1;
+            double Length(double x,double y) => Math.Max(Math.Abs(x)*sx,Math.Abs(y)*sy);
             double total=Length(x,y);
             for(int i=0;i<turnCount;i++) total+=Length(turns[i].X,turns[i].Y);
             int spare=32-4*(turnCount+1);
@@ -150,7 +156,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 if (adaptive && tailY * leg.Y < 0 && Math.Abs(tailY)>=Math.Abs(leg.Y)) tailY = 0;
                 int share=4+(int)(spare*(Length(leg.X,leg.Y)/total));
                 budget-=share;
-                engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, share, compact);
+                engine.LookSegment((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, share, compact,axes);
                 tailX = tailY = 0;
             }
             turnCount = 0;
@@ -176,6 +182,6 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         x = y = 0;
         timed = false;
         if (dx == 0 && dy == 0) return;
-        engine.Look(dx / 1920d, dy / 1080d, Rate, scaled, budget, compact);
+        engine.LookSegment(dx / 1920d, dy / 1080d, Rate, scaled, budget, compact,axes);
     }
 }
