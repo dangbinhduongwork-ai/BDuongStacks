@@ -33,6 +33,25 @@ static class OptimizationChecks
         var phone=new Phone(33,2400,1080,120,8000,33);
         var plan=new Plan(120,1600,20,"h264",false,true);
         var now=DateTimeOffset.UtcNow;
+        var net=new string('B',20);
+        PlayReference? Reference(Device target,Layout mouse,string? key,string gpu="A") =>
+            PlayReference.Capture("demo.game",target,key,phone,new string(gpu[0],49),mouse,c with { MonitorHz=165 },
+                1920<<16|1080,plan,true,[stable,stable,stable],rt,235,now);
+        var basis=Reference(usb,setup,null)!;
+        var air=Reference(wifi,setup,net)!;
+        check(basis.Valid && air.Valid && basis.Key!=air.Key && Reference(wifi,setup,null)==null &&
+            Reference(wifi,setup,new string('C',20))!.Key!=air.Key && Reference(usb,setup,null,"B")!.Key!=basis.Key,
+            "Match game benchmark to adapter, cable or network");
+        check(Reference(usb,setup with {Fps=setup.Fps with {LookHz=240}},null)!.Key!=basis.Key &&
+            Reference(usb,setup with {Aim=setup.Aim with {MouseDpi=3200}},null)!.Key!=basis.Key,
+            "Mouse rate and DPI invalidate previous benchmark");
+        var references=air.Save(basis.Save(null));
+        check(basis.Compare(references).Contains("p10") && basis.Save(references).Length==2 &&
+            (basis with {At=now.AddDays(8)}).Compare(references).Contains("Chưa") &&
+            (basis with {At=now.AddSeconds(-1)}).Compare(references).Contains("Chưa"),"Reject stale and future comparisons");
+        var grade=new SharpLook(20,default){ References=[..references,basis with {Key="invalid"}] };
+        var copy=System.Text.Json.JsonSerializer.Deserialize<SharpLook>(System.Text.Json.JsonSerializer.Serialize(grade));
+        check(copy.Limited().References!.SequenceEqual(references),"Bounded per-game baseline persistence");
         var time=new Latency(130,1,2){ P99=3 };
         PlayRun item=new(Guid.NewGuid(),now,phone,165,plan,"1600x720",60,new(59,117,114,1,1,0),34,5,null)
             { Mouse=new(time,time,time,120,1,0,240){Setup=MouseSetup.From(setup),PacketHz=1000,DispatchHz=120} };
