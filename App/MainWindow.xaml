@@ -313,6 +313,16 @@
                 <Button Name="QuickUltra" Content="Ultra Sharp" Click="QuickSharp" Margin="4,0,0,0" Padding="6,6" ToolTip="55% · rõ cạnh hơn, có thể lộ nhiễu và tăng tải GPU. Vẫn bảo vệ FPS."/>
               </UniformGrid>
             </local:WaterGroup>
+            <StackPanel Margin="0,4,0,0">
+             <UniformGrid Columns="5" Name="ModeCosts" Visibility="Collapsed" TextBlock.TextAlignment="Center">
+              <TextBlock Style="{StaticResource Meta}" Text="Tắt lọc"/>
+              <TextBlock Style="{StaticResource Meta}" Name="CostLite"/>
+              <TextBlock Style="{StaticResource Meta}" Name="CostCompetitive"/>
+              <TextBlock Style="{StaticResource Meta}" Name="CostAdaptive"/>
+              <TextBlock Style="{StaticResource Meta}" Name="CostUltra"/>
+             </UniformGrid>
+             <TextBlock Style="{StaticResource Meta}" Name="CostContext" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
             <Grid Margin="0,15,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.23*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*" MinWidth="346"/></Grid.ColumnDefinitions>
               <StackPanel>

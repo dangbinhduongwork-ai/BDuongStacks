@@ -123,6 +123,11 @@ public partial class MainWindow
             "\n" + gpuNote +
             "\nRTT đo khứ hồi ADB. Thời gian GPU chỉ tính shader. Độ trễ từ thao tác đến hình cần đo riêng. Đã giữ nguyên cài đặt.";
         StudioResult.Text = "Lần thử gần nhất · " + MeasureResult.Text;
+        if(device==d && profile==prefs && baseline==prefs.Options &&
+            adapters.FirstOrDefault(a=>a.Luid==adapter) is { } board &&
+            costsByMode.Record(new(d,initial,board,settings.SharpAdapter,rows[1].Video.Texture,viewport,plan,trial.Buffer),
+                settings with { SuperSharp=true },rows[0],rows[1],rows[2],cost,scaled))
+            ShowCosts(baseline);
         if (optimize && initial != null)
         {
             var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);

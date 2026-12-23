@@ -7,6 +7,20 @@ namespace BDuongStacks;
 public partial class MainWindow
 {
     bool pickingLook;
+    readonly SharpCostBoard costsByMode=new();
+    void ShowCosts(Options o)
+    {
+        ModeCosts.Visibility=Visibility.Collapsed;
+        CostContext.Text="Chọn chế độ rồi thử độ nét để xem thời gian lọc GPU p95.";
+        if(costsByMode.Last is not { } c || device!=c.Device || o.SharpAdapter!=c.Requested ||
+            !adapters.Contains(c.Board))return;
+        ModeCosts.Visibility=Visibility.Visible;
+        CostLite.Text=costsByMode.Label(SharpMode.Lite);
+        CostCompetitive.Text=costsByMode.Label(SharpMode.Competitive);
+        CostAdaptive.Text=costsByMode.Label(SharpMode.Adaptive);
+        CostUltra.Text=costsByMode.Label(SharpMode.Ultra);
+        CostContext.Text=$"Lượt đo gần nhất · {c.Board.Model} · {c.Texture} → {c.Viewport>>>16}×{c.Viewport&65535} · {c.Plan.Fps} FPS tối đa · p95 lọc GPU · ↑ phóng nét";
+    }
     void QuickSharp(object sender,RoutedEventArgs e)
     {
         if(loading)return;
@@ -47,6 +61,7 @@ public partial class MainWindow
         Mark(QuickCompetitive,SharpMode.Competitive);
         Mark(QuickAdaptive,SharpMode.Adaptive);
         Mark(QuickUltra,SharpMode.Ultra);
+        ShowCosts(o);
         pickingLook = true;
         LookChoice.SelectedIndex = Array.FindIndex(SharpLook.Presets, p => p.Look == SharpLook.From(o))+1;
         pickingLook = false;
