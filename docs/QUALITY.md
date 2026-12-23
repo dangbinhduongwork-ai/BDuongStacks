@@ -1,5 +1,12 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Bài kiểm tra từ v0.92.0
+
+- Mở FPS Competitive → Thử đường lia → Đảo chéo liên tục. So 120 và 240 Hz ở cùng DPI, tần số chuột và tỉ lệ màn hình. Độ lệch X/Y là tổng chênh lệch MOVE đã lượng tử hóa trên lưới cao 1080 px, bỏ qua lần nhấc ngón đặt lại. Phép thử mô phỏng giữ hai hướng cùng lúc và hai nút chuột. Với gia tốc hoặc chuyển độ nhạy lúc vào ngắm, quãng đi và về có thể khác nhau.
+- Trên máy thật, lặp lại cùng cảnh qua Wi-Fi với Thi đấu (1280 px, 14 Mbps) và Thi đấu HD (1600 px, 18 Mbps) ở trần 120, cùng đệm video 0 ms. Giữ codec và GPU cố định. Kiểm tra chiều ảnh, bitrate yêu cầu và trần đã áp dụng vì thiết bị và mạng có thể giới hạn cấu hình. Đo thêm qua USB làm đối chứng. Không suy độ trễ thao tác từ RTT.
+- Với Super Sharp 2.4, so bộ lọc tắt, bật rồi tắt lại. Giữ nguyên cảnh chuyển động. Xem cả số khung bỏ, FPS trung bình, p10, p99 dựng và chuỗi khung chậm nhất. Mức cơ bản dùng trung bình ≥115, p10 ≥110, bỏ dưới 1% và p99 ≤16.667 µs. Mức dư địa cần thêm p10 ≥112, bỏ dưới 0,5% và dưới ba khoảng liên tiếp dài hơn 12,5 ms. Cả hai cần trần 120 và hai màn hình báo từ 120 Hz. Kiểm tra hiển thị thiếu mẫu, từ chối kết quả cũ khi đổi mạng và không tự áp dụng.
+- Chạy `scripts/test-sharp.ps1 -Soak` với bảo vệ chi tiết bật. So tắt/bật NIS và Lite bằng `-Switches`. Ghi rõ ảnh mẫu và kích thước đầu vào, độ phóng, GPU, số mẫu và chế độ. Bài thử không có đường truyền điện thoại. Trong thử nghiệm bitrate riêng, kiểm tra cả dừng sớm và lỗi ghi ở từng lượt. Không đưa bộ mã hóa thí nghiệm vào ứng dụng.
+
 Từ v0.86.0 dùng thêm kịch bản tụt nhịp, nén dồn và đối chứng có gián đoạn trong bài đổi bitrate tách riêng. Đo p99 và khoảng dài nhất giữa hai PTS trong mỗi lượt 8 giây. Từ chối khi một khoảng vượt bốn chu kỳ trung bình của lượt gốc nhanh hơn hoặc p99 sau giảm lớn hơn cả hai chu kỳ và 1,25 lần p99 tệ hơn của hai lượt gốc. Bộ nhớ cố định tối đa 2.048 khoảng mỗi lượt. Đây là số từ bộ mã hóa mô phỏng. Không ghép công cụ thử vào bản phát hành hay thay giao thức điều khiển.
 
 Từ v0.82.0 bài thử bitrate kiểm tra cả số byte theo thời gian PTS lẫn FPS của hai lượt gốc và một lượt giảm. Từ chối nếu hai lượt gốc không ổn định, bitrate không xuống đủ 10%, giảm quá mức, FPS tụt quá 5% hoặc PTS trùng/nhảy. Kiểm tra giả lập không chứng minh codec trên Android sẽ phản ứng như vậy. Tiếp tục dùng bản scrcpy chính thức khi phát hành.
