@@ -59,6 +59,23 @@ final class TrialChecks {
         for(int i=0;i<=1000;i++)trial.frame(codec,i*1000000L/120,1234);
         trial.frame(codec,1,1000);
         if(!codec.requests.equals(java.util.Arrays.asList(16000000,20000000)))throw new AssertionError("PTS rollback");
+        for(String mode:new String[]{"matched","ignored","rollback-lost","fps-loss","duplicate","idle","gap"}){
+            BitrateTrial monitor=new BitrateTrial(20000000);
+            MediaCodec stub=new MediaCodec();
+            for(int i=0;i<=2880;i++){
+                int phase=i/960;
+                if(mode.equals("fps-loss") && phase==1 && i%2!=0)continue;
+                long pts=i*1000000L/120;
+                if(i==1100 && mode.equals("duplicate"))pts=(i-1)*1000000L/120;
+                if(i==1100 && mode.equals("gap"))pts+=3000000;
+                int size=phase==1 && !mode.equals("ignored") || phase==2 && mode.equals("rollback-lost")?16667:20833;
+                if(mode.equals("fps-loss") && phase==1)size*=2;
+                monitor.frame(stub,pts,mode.equals("idle")?1000:size);
+            }
+            if(monitor.reducedAndRestored()!=mode.equals("matched") ||
+                !stub.requests.equals(java.util.Arrays.asList(16000000,20000000)))throw new AssertionError(mode);
+        }
+        System.out.println("PASS · 7 bitrate and timing comparisons across three phases");
         System.out.println("PASS · 10 synthetic scrcpy encoder runs, 36010 buffers, rollback on PTS reset");
     }
 }
