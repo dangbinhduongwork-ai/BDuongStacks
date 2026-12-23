@@ -5,6 +5,8 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
+    readonly TransportPair comparedLinks = new();
+
     async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against, Options? playTrial)
     {
         ForgetProposal();
@@ -131,6 +133,12 @@ public partial class MainWindow
         if (optimize && initial != null)
         {
             var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);
+            if (mode!=null && device==d && profile==prefs && baseline==prefs.Options && (d.UsbCandidate || d.Wireless) &&
+                decoders.All(id=>id==adapter))
+            {
+                string pair=comparedLinks.Add(initial,d.Wireless,info,adapter,viewport,scaled,settings,plan,rows,pacing[1],DateTimeOffset.UtcNow);
+                if(pair.Length>0) StudioResult.Text+="\n"+pair;
+            }
             PlayReference? referenceSample=null;
             if(playTrial!=null)
             {

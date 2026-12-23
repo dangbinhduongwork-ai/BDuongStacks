@@ -15,11 +15,35 @@ static class WifiExperimentChecks
             GraphicsAdapter.ForTrial([other,card],other.Key,card.Key)==null &&
             GraphicsAdapter.ForTrial([card],null,null)==null && GraphicsAdapter.ForTrial([card],card.Key,null)==card,
             "Missing or mismatched Auto board cannot reuse a profile");
+        foreach(bool wifiFirst in new[]{true,false})
+        {
+            var cross=new TransportPair();
+            var nowPair=DateTimeOffset.UtcNow;
+            var pairedPhone=new Phone(33,1600,720,120,8192,35);
+            var transportPlan=new Plan(120,1600,20,"h264",false,true);
+            string CompareLink(bool wifi,int age,string game="demo.game",int temp=35)
+            {
+                var x=sample with { Video=sample.Video with {Transport=new(31,2,wifi?12:5),MeanFps=wifi?115:118} };
+                return cross.Add(game,wifi,pairedPhone with { BatteryC=temp },card.Luid,100,true,new Options(),transportPlan,
+                    [x,x,x],frames,nowPair.AddMinutes(age));
+            }
+            check(CompareLink(wifiFirst,0).Contains("20 phút") &&
+                CompareLink(!wifiFirst,1).Contains("-3 FPS") && CompareLink(!wifiFirst,2).Contains("+7 ms"),
+                "Same transport deltas regardless of order");
+            check(!CompareLink(!wifiFirst,3,"other.game").Contains("-3 FPS") &&
+                !CompareLink(!wifiFirst,4,temp:40).Contains("-3 FPS") &&
+                !CompareLink(!wifiFirst,21).Contains("-3 FPS"),"Reject stale, hot or unmatched transport summaries");
+        }
         var first=new WifiTrial(source,sample,frames,260);
         var choices=WifiExperiment.Candidates(source,["h264","h265"]).ToArray();
         check(choices.Length==5 && choices.Any(c=>c.Codec=="h265") &&
             choices.Select(c=>c.Buffer).ToHashSet().SetEquals([0,4,8]) &&
             WifiExperiment.Candidates(source,[]).All(c=>c.Codec=="h264"),"Bounded set and advertised Wi-Fi encoders");
+        var light = new WifiVideo(960,10,"h264",0);
+        check(light.Valid && WifiExperiment.Candidates(new(1280,14,"h264",0),[]).Contains(light) &&
+              WifiExperiment.Candidates(light,[]).All(x=>x.Size<=960 && x.Mbps<=10) &&
+              WifiGuide.Tier(new(120,960,10,"h264",true,true))==2,
+            "Intentional small stream keeps 120 FPS eligible on next measured start");
         WifiTrial Make(WifiVideo setting)
         {
             var data=sample.Video with { Texture=setting.Size==1280?"1280x576":"1600x720",Codec=setting.Codec,
