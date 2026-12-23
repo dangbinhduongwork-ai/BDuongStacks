@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.96.0 · SessionLatency tách phân vị ScopedMotion theo đoạn PlayJournal. MousePolicy kiểm tra thêm p95 và p99 bốn điểm. PlayEvidence chỉ gợi ý từ các phiên độc lập trong 30 ngày khớp cấu hình USB. Bảng kết quả được xóa khi dữ liệu không còn hợp lệ. Chỉ lưu thống kê theo tùy chọn lịch sử chơi.
+
 v0.95.0 · Grade.hlsl tái sử dụng bốn điểm lân cận, không thêm khung lịch sử. SharpBudget xác nhận ba đợt lọc cỡ nguồn tốn ít nhất 1,5 ms kèm khung bỏ. SharpCostBoard chỉ so cùng bối cảnh. Mốc đo bật hạn chế viền được tách phiên bản.
 
 v0.94.0 · WifiPacing yêu cầu hai cửa sổ tám mẫu, RTT xấu lặp lại và PC còn dư tải để hạ nhẹ bitrate. TransportPair chỉ giữ kết quả tạm trong bộ nhớ, so cùng game và mẫu máy. Thử đổi bitrate trực tiếp vẫn nằm riêng trong Experiments, chưa phát hành máy chủ thử nghiệm.

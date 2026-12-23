@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.96.0** · Tối ưu chơi game hiển thị riêng p95 và p99 từ chuột tới ghi socket PC khi vừa di chuyển, bắn, ngắm và lia. Đối chiếu các phiên USB hình gốc đã lưu và mốc chơi dài nếu bật lịch sử. Loại nhịp làm tăng độ trễ bốn điểm khi có đối chứng. So X/Y mô phỏng ở 120 và 240 Hz. Wi-Fi xem số liệu trong phiên bằng F1.
+
 **v0.95.0** · Tùy chọn hạn chế viền giảm phần nét tăng thêm ở lưới tương phản cao khi lia. So thời gian lọc p95 giữa các mức đã đo. Bảo vệ FPS có thể tạm dùng Lite khi lọc cỡ nguồn liên tục gặp các đợt tải cao kèm bỏ khung ở trần 120 FPS. Chọn Gốc để tắt bộ lọc.
 
 **v0.94.0** · Thêm lựa chọn cạnh dài 960 px, 10 Mbps và đệm video 0 ms để giảm tải mạng, đổi lại hình ít chi tiết hơn. Phát hiện các đợt bỏ khung nhẹ lặp lại ở trần 120 FPS. Khi chủ động tối ưu game qua USB và Wi-Fi trên cùng máy trong 20 phút, xem chênh lệch FPS, nhịp dựng và khứ hồi ADB nếu hai lượt khớp. Báo p99 từng khâu khi lia bốn điểm bị chậm bất thường.
