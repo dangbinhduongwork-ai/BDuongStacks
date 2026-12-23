@@ -1,22 +1,39 @@
-# v0.96.0 · trước phát hành
+# Đã phát hành v0.92.1 đến v0.96.0
 
-Tối ưu chơi game hiển thị riêng p95 và p99 từ chuột tới ghi socket PC khi vừa di chuyển, bắn, ngắm và lia. Đối chiếu các phiên USB hình gốc đã lưu và mốc chơi dài nếu bật lịch sử. Loại nhịp làm tăng độ trễ bốn điểm khi có đối chứng. So X/Y mô phỏng ở 120 và 240 Hz. Wi-Fi xem số liệu trong phiên bằng F1. Chờ xác minh gói và thử điện thoại thật.
+Cả năm bản Community Windows x64 đã công khai. [v0.96.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.96.0) là GitHub Latest khi xác minh. Bảng ghi số kiểm tra lõi trong gói và kết quả nâng trực tuyến từ bản ngay trước đó.
 
-# v0.95.0 · trước phát hành
+| Phiên bản | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau cập nhật |
+| --- | --- | ---: | ---: | ---: |
+| [v0.92.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.92.1) | e2ed302 | 5758 | 753142 | 593 |
+| [v0.93.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.93.0) | 6edfd34 | 5854 | 755316 | 594 |
+| [v0.94.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.94.0) | ea0c705 | 6053 | 762596 | 595 |
+| [v0.95.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.95.0) | c8d2492 | 6069 | 2226265 | 596 |
+| [v0.96.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.96.0) | 6c40dac | 6090 | 767600 | 597 |
 
-Tùy chọn hạn chế viền giảm phần nét tăng thêm ở lưới tương phản cao khi lia. So thời gian lọc p95 giữa các mức đã đo. Bảo vệ FPS có thể tạm dùng Lite khi lọc cỡ nguồn liên tục gặp các đợt tải cao kèm bỏ khung ở trần 120 FPS. Chọn Gốc để tắt bộ lọc. Chờ xác minh gói và thử điện thoại thật.
+## Thay đổi và cách dùng
 
-# v0.94.0 · trước phát hành
+- **v0.92.1** · Ctrl + Shift + G trong khu tập. Với bộ phím ghép đôi, bài tám bước kiểm tra di chuyển chéo, giữ bắn và ngắm qua hai hướng lia, rồi nhả lần lượt. Bài cũ sáu bước vẫn dùng được. Giữ vai trò hai nút chuột người dùng đã chọn.
+- **v0.93.0** · FPS Competitive → Thử đường lia. So hai đường ở cùng DPI và cự ly đặt từ 0,5 đến 50,8 mm. Chế độ Mượt tính hệ số chuyển ngắm và bắn trên tối đa một nhịp. Khi chiếu, giữ phần lẻ tọa độ và bỏ MOVE lia lặp cùng điểm ảnh, giữ nhấn và nhả.
+- **v0.94.0** · Wi-Fi Thi đấu nhẹ đặt cạnh dài 960 px, 10 Mbps và đệm 0 ms, có thể mất chi tiết ở xa. Wi-Fi xét thêm hai cửa sổ mất khung nhẹ liên tiếp ở trần 120 FPS, không đổi trần khi giảm nhẹ bitrate. Đối chiếu USB và Wi-Fi trong 20 phút qua hai lượt tối ưu cùng game, cùng mẫu máy và cùng thông số. Người đo phải dùng cùng điện thoại và cùng cảnh. Cặp kết quả chỉ nằm trong bộ nhớ.
+- **v0.95.0** · GPU Super Sharp 2.5 hạn chế tăng nét trên lưới tương phản cao khi bật Hạn chế viền. Tái sử dụng bốn điểm lân cận. Bảng GPU gợi ý theo p95 đã đo. Nếu bộ lọc cỡ nguồn chậm nhiều đợt kèm bỏ khung, bảo vệ FPS có thể chuyển tạm sang Lite. Tắt bộ lọc bằng Gốc.
+- **v0.96.0** · Trong Tối ưu chơi game, xem số liệu riêng cho chạy, bắn, ngắm và lia. Khi bật lịch sử, đối chiếu các phiên USB hình gốc khớp cấu hình trong 30 ngày và các mốc 15, 30 hoặc 60 phút nếu có. Gợi ý so nhịp cần hai phiên độc lập mỗi mức. Giảm p95 chung nhưng tăng p95 hay p99 bốn điểm sẽ bị loại khi có đối chứng. Chỉ lưu thống kê độ trễ, không lưu thao tác. Wi-Fi xem F1 tại chỗ. So X/Y 120 và 240 Hz là mô phỏng, không tự ghi đè bộ phím.
 
-Thêm lựa chọn cạnh dài 960 px, 10 Mbps và đệm video 0 ms để giảm tải mạng, đổi lại hình ít chi tiết hơn. Phát hiện các đợt bỏ khung nhẹ lặp lại ở trần 120 FPS. Khi chủ động tối ưu game qua USB và Wi-Fi trên cùng máy trong 20 phút, xem chênh lệch FPS, nhịp dựng và khứ hồi ADB nếu hai lượt khớp. Báo p99 từng khâu khi lia bốn điểm bị chậm bất thường. Chờ xác minh gói và thử điện thoại thật.
+## Bằng chứng kiểm tra
 
-# v0.93.0 · trước phát hành
+- Mỗi bản chạy `scripts/package.ps1` gồm kiểm tra mã, dựng lại Native, kiểm thử lõi, WPF, hai ca tích hợp với trình phát thử, đóng gói và thử cập nhật. Chạy thêm `scripts/smoke.ps1` trên ZIP đã giải nén, `scripts/audit-package.ps1`, `scripts/sign.ps1`, `Tests --cfg` trên bản sao cấu hình người dùng, giữ WASD và nút bắn qua 60 lượt lia, nhả đủ ba điểm Mouse5. Không thêm CFG vào kho.
+- Dùng `scripts/release.ps1` kiểm tra trước rồi chạy với `-Publish`. Đã đối chiếu commit, tag, trạng thái công khai, kích thước và SHA-256 của 35 tệp từng bản gồm 30 bản vá. `--verify-latest` xác minh danh sách SHA-256 có chữ ký và cả hai gói tải về. `--replay-update` thử ngoại tuyến, phục hồi khi giả lập lỗi khởi động, nâng trực tuyến và mở ứng dụng. Thử thêm v0.42.1 → v0.96.0 (2.386.378 byte, 121 tệp đổi) và v0.92.0 → v0.96.0 (2.253.592 byte, 16 tệp đổi). Cả hai đường đều khớp 597 tệp và mở được cả khi phát lại bản vá cục bộ lẫn tải trực tuyến.
+- `scripts/test-bitrate.ps1 -AndroidJar` đã qua 30 ca A/B/A về bitrate và thời gian khung, 14 lượt bộ mã hóa mô phỏng (50.414 bộ đệm), cùng sáu ca dừng hoặc lỗi ghi ở ba giai đoạn. Chưa đưa đổi bitrate trực tiếp vào máy chủ scrcpy phát hành.
+- Đã sửa dữ liệu thử hai nút chuột dùng chung với ca điểm bắn liên kết. Có lượt kiểm thử bị mất tiêu điểm Windows. Một lượt bổ sung `scripts/integration.ps1 -WifiOnly` trong lúc thử bản cập nhật hết thời gian chờ đo lúc nghỉ. Chưa xác định nguyên nhân. Đã thêm chẩn đoán và chạy riêng lại hai lần đều đạt, giữ giới hạn 12 giây. Bộ kiểm thử tích hợp trong gói v0.96.0 cũng đã qua ca đo Wi-Fi khi F1 nghỉ, ngừng đo và xóa số cũ.
 
-Chế độ Mượt chuyển độ nhạy ngắm và bắn trên hai trục trong từng nhịp. Giữ các chuyển động nhỏ hơn một điểm ảnh, hạn chế gửi tọa độ trùng. Trong Thử đường lia, chọn cự ly từ 0,5 đến 50,8 mm rồi so đường đối chứng ở cùng DPI. Chờ xác minh gói và thử điện thoại thật.
+## Super Sharp 2.5 trên máy phát triển
 
-# v0.92.1 · trước phát hành
+- Ở bốn ma trận màu, trên mẫu lưới dịch chuyển trong `Native/Verify.cpp`, tổng sai khác tuyệt đối với hình gốc tại vùng lưới giảm từ 10.710 xuống 0 ở NIS và từ 85.560–91.986 xuống 0–12.840 ở Lite. Tổng sai khác ở các vạch rộng giữ nguyên. Số này mô tả mức tăng nét trên mẫu tổng hợp, chưa đo hiện tượng nhấp nháy trong game.
+- NVIDIA GeForce RTX 3060, trình điều khiển 32.0.16.1088, Direct3D 11 SDR, dữ liệu NV12 tổng hợp 1280×720 → 1920×1080, độ nét 20%, không qua bộ mã hóa điện thoại. `scripts/test-sharp.ps1 -Soak` chạy 216.000 lượt trong 1.800 giây. 26.821 mẫu thời gian GPU, p50/p95/p99 lần lượt 0,287/0,307/0,721 ms. Phút 30 ghi 444 handle và 78.960 KiB bộ nhớ riêng. `-Switches` hoàn thành 6.000 lượt chuyển trong 100 giây.
+- Hai lượt `scripts/test-sharp.ps1 -Benchmark` cùng cấu hình 1280×720 → 1920×1080, mỗi mức 10 giây và 150 mẫu GPU, có dao động. Với Lite, p95 lần lượt 0,536 và 0,067 ms, p99 là 0,558 và 0,508 ms. Với Thích ứng, p95 lần lượt 0,295 và 0,803 ms, p99 là 0,306 và 1,014 ms. Chưa rõ nguyên nhân dao động giữa hai lượt. Đo lại theo nhiều lượt trên máy đích trước khi chọn mức lọc.
 
-Bấm Ctrl + Shift + G trong khu luyện tập để thử 8 bước với bộ phím ghép đôi. Giữ bắn và ngắm xuyên suốt hai hướng lia, rồi nhả lần lượt. Bài tập báo bước bị gián đoạn và giữ đúng vai trò nút chuột tùy chỉnh. Chờ xác minh gói và thử điện thoại thật.
+## Còn phải đo trên thiết bị
+
+ADB không thấy thiết bị Android trực tuyến trong các lần kiểm tra. Chưa xác nhận FPS game, độ trễ Wi-Fi thực hoặc độ mượt tương đương BlueStacks. Chi phí bộ lọc tách khỏi giải mã, truyền dữ liệu và hiển thị. Thời gian từ chuột tới ghi socket PC và RTT ADB đều không đo độ trễ đầu cuối. Bước tiếp theo là so hình gốc, Lite và NIS trong 15–30 phút trên cùng game, cùng cảnh qua USB và Wi-Fi, gồm Thi đấu nhẹ. Ghi model, codec, cỡ ảnh, bitrate, nhiệt độ, FPS trung bình, p10, p99 dựng và kiểm tra riêng thao tác tới hình. Giữ lựa chọn tắt tự đo của người dùng.
 
 # Đã phát hành v0.88.1 đến v0.92.0
 
