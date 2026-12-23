@@ -60,6 +60,35 @@ static class OptimizationChecks
               "Two budget boundary for the middle trial");
         check(!PlayOptimization.PreferOriginal([stable,drop with { Video=drop.Video with {Texture="other"} },stable],
               goodTiming,165,120),"Never compare mismatched textures");
+        var steady = stable with {Video=stable.Video with {MeanFps=118,P10Fps=115,Skipped=3}};
+        PlayReview Compare(VideoReading b,RenderReport? middle,int? us=210,bool wifi=false) =>
+            PlayReview.Compare([steady,b,steady],[rt,middle,rt],165,120,us,wifi);
+        var comparison=Compare(steady,rt);
+        check(!comparison.PreferOriginal && comparison.Summary.Contains("Còn dư địa") &&
+            comparison.Summary.Contains("p99 dựng 0 ms"),"Three aligned windows clear strict 120 criteria");
+        foreach (var weak in new[]{steady with {Video=steady.Video with {P10Fps=111}},
+            steady with {Video=steady.Video with {Skipped=9}},
+            steady with {Video=steady.Video with {MeanFps=114.9}}})
+            check(Compare(weak,rt).PreferOriginal,"Both controls qualify but B loses 120 margin");
+        check(!Compare(steady with {Video=steady.Video with {P10Fps=112,Skipped=8}},rt).PreferOriginal &&
+            Compare(steady,rt with {LongestRun=3}).PreferOriginal &&
+            !Compare(steady,rt with {LongestRun=2}).PreferOriginal,
+            "Preserve 120 at the p10 boundary, consider stalls hidden by p99");
+        check(!PlayReview.Compare([steady,stable,stable],goodTiming,165,120,100,true).PreferOriginal &&
+            !PlayReview.Compare([steady,stable,steady],goodTiming,90,120,100,true).PreferOriginal &&
+            !PlayReview.Compare([steady,stable,steady],goodTiming,165,90,100,false).PreferOriginal &&
+            !PlayReview.Compare([steady,stable,steady],[rt,rt,rt with {P99=25000}],165,120,100,false).PreferOriginal,
+            "Never infer headroom from one control, limited displays or a shifting baseline");
+        check(!Compare(stable,null).PreferOriginal && !Compare(stable,rt,null).PreferOriginal &&
+            !Compare(stable with {Video=stable.Video with {Texture="mismatch"}},rt).PreferOriginal &&
+            !Compare(stable,rt with {P99=0}).PreferOriginal && !Compare(stable,rt with {P95=13000}).PreferOriginal &&
+            !PlayReview.Compare([],[],165,120,300,true).PreferOriginal,"Incomplete readings are inconclusive");
+        var airLoss=stable with { Video=stable.Video with {Transport=new(31,5,30),Skipped=15} };
+        string Advice(bool wifi,int us,VideoReading v)=>PlayReview.Compare([v,v,v],goodTiming,165,120,us,wifi).Summary;
+        check(Advice(true,100,airLoss).Contains("Wi-Fi") && !Advice(false,100,airLoss).Contains("Wi-Fi") &&
+            Advice(true,820,airLoss).Contains("Lite") &&
+            Advice(true,820,airLoss with {Video=airLoss.Video with {Pc=new(82,45,1)}}).Contains("Tải PC cao"),
+            "Separate PC, shader budget and Wi-Fi symptoms");
         var score=PlayOptimization.Snapshot(stable,rt,250,c,240,"Wi-Fi");
         check(score.Contains("3% thời gian khung") && score.Contains("240 Hz") && score.Contains("p10 111") &&
             !PlayOptimization.Snapshot(stable,null,250,c,240,"USB").Contains("p10"),"Measured cost share and cap summary");
@@ -103,7 +132,7 @@ static class OptimizationChecks
         PlayRun item=new(Guid.NewGuid(),now,phone,165,plan,"1600x720",60,new(59,117,114,1,1,0),34,5,null)
             { Mouse=new(time,time,time,120,1,0,240){Setup=MouseSetup.From(setup),PacketHz=1000,DispatchHz=120} };
         string Read(PlayRun row)=>PlayOptimization.MouseReport(setup,phone,plan,165,"1600x720",[row],now);
-        check(Read(item).Contains("USB đã chơi") && Read(item).Contains("Mô phỏng"),"Separate history from simulation");
+        check(Read(item).Contains("USB đã chơi") && Read(item).Contains("Mô phỏng") && Read(item).Contains("Đảo chéo với 4 điểm chạm"),"Separate history from simulation");
         foreach(var stale in new[]{item with {MonitorHz=60},item with {Texture="1280x576"},item with {Ended=now.AddDays(-31)},
             item with {Ended=now.AddMinutes(1)},item with {Video=plan with {Mbps=14}},item with {Mouse=null},
             item with {Video=plan with {Hardware=false}}})

@@ -58,7 +58,11 @@ public static class PlayOptimization
             var flick=AimTrial.Run(map,aspect,AimPattern.Flick,1000,plan.Fps);
             var micro=AimTrial.Run(map,aspect,AimPattern.Micro,1000,plan.Fps);
             xy+=$"\nMô phỏng chuột 1000 Hz · vẩy và rê chậm ở {rate} Hz · {flick.Resets+micro.Resets} lần đặt lại điểm lia.";
-            if(flick.Clipped+micro.Clipped>0)xy+=" Nên mở rộng vùng lia.";
+            var turns=AimTrial.Run(map,aspect,AimPattern.Zigzag,1000,plan.Fps);
+            var (px,py)=turns.PixelTravel;
+            xy+=$" Đảo chéo với {turns.Fingers} điểm chạm · lệch cuối X {px} / Y {py} px trên lưới cao 1080 px.";
+            if(flick.Clipped+micro.Clipped+turns.Clipped>0)xy+=" Nên mở rộng vùng lia.";
+            else if(Math.Abs(px)>1 || Math.Abs(py)>1)xy+=" Xem lại đường lia trong FPS Competitive.";
         }
         catch(System.IO.InvalidDataException){return xy+" Mở FPS Competitive để kiểm tra bốn điểm chạm.";}
         if(usbHistory.Length==0)return xy+"\nChưa có số đo chuột thật khớp. Dùng F1 khi chơi để xem nhịp thực.";
@@ -122,7 +126,7 @@ public static class PlayOptimization
             monitor is >0 and <120 || phoneHz is >0 and <120 ? "Có màn hình đang báo dưới 120 Hz." :
             monitor<=0 || phoneHz<=0 ? "Chưa biết đủ tần số hai màn hình để xác nhận 120 Hz." :
             Meets120(reading,timing,monitor,phoneHz) ?
-                "Đạt mục tiêu hình 120 trong mẫu ngắn." : "Chưa đạt mục tiêu hình 120 trong mẫu ngắn.";
+                "Đạt ngưỡng cơ bản ở trần 120 FPS." : "Chưa đạt ngưỡng cơ bản ở trần 120 FPS.";
         string advice=v.Pc is { Cpu:>=80 } or { Gpu:>=90 } ? "Tải PC cao. Thử Lite và đóng ứng dụng nặng." :
             us is >0 && us.Value*v.Cap>=96000 ? "Thử Lite hoặc làm nét ở cỡ nguồn." :
             loss>=1 && WifiGuide.Level(v.Transport)>=2 ? "Đối chiếu cùng cảnh qua USB để tách ảnh hưởng mạng." :
