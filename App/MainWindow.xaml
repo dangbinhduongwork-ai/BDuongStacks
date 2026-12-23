@@ -573,7 +573,7 @@
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Name="Status" Margin="0,0,18,0" Style="{StaticResource Meta}" VerticalAlignment="Center" MaxHeight="60" TextTrimming="CharacterEllipsis"/>
       <Button Grid.Column="1" Name="OptimizePlay" Content="Tối ưu chơi game" Margin="0,0,10,0" Padding="14,7" Click="OptimizeGameClick"
-              IsEnabled="{Binding IsEnabled,ElementName=MeasureButton}" MinHeight="45"
+              IsEnabled="{Binding IsEnabled,ElementName=OptimizeGame}" MinHeight="45"
               ToolTip="Mở game trước. Thử hình, GPU và liên kết trong 3 đến 12 lượt × 15 giây. Không gửi chạm. Chỉ lưu sau khi bạn chọn Áp dụng."
               local:Glass.Icon="M8 1V4M8 12V15M1 8H4M12 8H15M8 3A5 5 0 1 0 8 13A5 5 0 1 0 8 3Z"/>
       <Button Grid.Column="2" Style="{StaticResource Action}" IsEnabled="False" Name="Start" Content="Bắt đầu chiếu" MinWidth="168" MinHeight="45" Click="Toggle" local:Glass.Icon="M4 2Q4 1 5 1.5L15 8Q15.8 8.6 15 9L5 15.5Q4 16 4 15Z"/>

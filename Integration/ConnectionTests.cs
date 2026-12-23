@@ -61,9 +61,18 @@ internal static class ConnectionTests
             if (window.UndoGame.IsEnabled || !window.StudioResult.Text.Contains("phục hồi")) throw new Exception("Undo game proposal");
             Console.WriteLine("PASS · changed package refused, matching game applied and restored on the synthetic device");
             var targetDevice=(Device)window.Devices.SelectedItem;
+            if(!window.OptimizePlay.IsEnabled)throw new Exception("Missing play shortcut");
+            window.SharpPage.IsEnabled=false;
+            if(window.OptimizePlay.IsEnabled)throw new Exception("Play shortcut must wait during measurements");
+            window.SharpPage.IsEnabled=true;
             var proposed=window.PlayTrialFor(targetDevice);
             if(proposed is not { SuperSharp:true,UsbFast:true } || window.SuperSharp.IsChecked==true)
                 throw new Exception("Trial mutated profile or wrong transport");
+            window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,trialNetwork:"stale");
+            await Accept();
+            if(window.UndoGame.IsEnabled || window.SuperSharp.IsChecked==true || !window.StudioResult.Text.StartsWith("Game,"))
+                throw new Exception("Network changed after trial");
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
                 GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed);
             if(!window.ApplyGame.IsEnabled || !window.StudioResult.Text.Contains("bật USB nhanh"))
