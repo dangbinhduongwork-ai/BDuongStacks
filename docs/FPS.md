@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Xem trước đề xuất từ v0.88.0
+
+Nhấn **Tối ưu chơi game** khi đã mở game và chọn điều khiển bằng bộ phím. Giữ cảnh chuyển động, chờ ba lượt và các bước đối chiếu bổ sung nếu có. **Kết quả lượt có lọc** là số đo trong bước thử bộ lọc. **Đề xuất cho phiên tới** mô tả cấu hình khi áp dụng, gồm trần FPS, cạnh dài, codec, bitrate, bộ đệm, chế độ lọc, GPU đã đo, vai trò chuột và nhịp lia đặt. Đọc cảnh báo về độ chi tiết, độ đệm và thay đổi chung trước khi lưu. Tự động chọn video vẫn có thể thay đổi theo nhiệt độ, tải máy và điều kiện mạng. Không đổi bộ phím hay DPI.
+
+Ở trần 120, nếu cả hai lượt gốc so sánh được đều đạt ngưỡng và riêng lượt có lọc hụt, ưu tiên Gốc thay vì giữ lọc chỉ vì FPS trung bình ít đổi. Vẫn từ chối đề xuất nếu đuôi thời gian dựng xấu rõ rệt hoặc thiếu dữ liệu cần thiết. Đánh giá dựa trên mẫu ngắn, chưa xác nhận FPS game hay độ trễ đầu cuối. Nhấn **Áp dụng** trong 5 phút nếu đồng ý. Tùy chọn lưu mốc riêng luôn bỏ chọn khi bắt đầu. Có thể hoàn tác.
+
 ## Wi-Fi từ v0.86.0
 
 Theo dõi Wi-Fi vẫn do người dùng bật. Sau khi bảng điều khiển báo nghỉ, cần thêm ba giây yên với cửa sổ chiếu có focus. Nếu gián đoạn, bỏ mẫu và đợi 30 giây kể cả khi mở lại video. Từ v0.84.1 không thử lại sau 5 giây với Wi-Fi.
