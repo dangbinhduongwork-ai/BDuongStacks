@@ -1,3 +1,7 @@
+# v0.91.0 · trước phát hành
+
+Khi bật Hạn chế viền sáng và nhiễu nén, cả NIS và Lite giảm làm nét quá mức ở điểm đơn lẻ. Dùng lại mẫu lân cận trong cùng lần xử lý. Hoãn thử phóng nét nếu có ba khung chậm liên tiếp dù p99 còn tốt. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.90.0 · trước phát hành
 
 Thêm lựa chọn Wi-Fi Thi đấu HD với cạnh dài 1600 px, 18 Mbps ở trần 120 FPS và đệm video 0 ms. Khi vừa di chuyển, bắn và ngắm, phần mềm giảm điểm lia trùng pixel trong hàng đợi chậm. Giữ nguyên thiết lập USB và lựa chọn thủ công. Chờ xác minh gói và thử điện thoại thật.

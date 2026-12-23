@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.91.0 · Grade.hlsl dùng khoảng cách từ độ sáng tâm tới miền bốn điểm bên cạnh, chỉ giảm phần bù nét, không tạo bộ đệm khung. Tách lịch sử CleanEdges. SharpBudget làm mới cửa sổ chi phí khi đổi Lite hoặc bảo vệ, kể cả khi cùng mã trạng thái. ScaleRecovery xét thêm LongestRun.
+
 v0.90.0 · WifiMode.CompetitiveHd thêm cuối danh sách, ở 90 FPS dùng 14 Mbps. MovePressure.Wifi xét tuổi gói mới nhất trước khi gộp điểm. Giữ biên nhấn nhả và không gộp lẫn ngón. Thử đổi bitrate trong scrcpy có hoàn trả khi dừng sớm hoặc gặp lỗi ghi, chỉ chạy ở phòng thử riêng.
 
 v0.89.0 · LookFrames dành ít nhất một bước cho từng đoạn, ưu tiên tránh cắt chuyển động ở biên rồi chia phần còn lại cho đoạn dài. Không thay ngón di chuyển, bắn hoặc ngắm. AimTrial tính tổng chênh lệch điểm ảnh qua Contact.Pixel, bỏ qua khoảng UP đến DOWN. Màn hình mẫu cao 1080 px.
