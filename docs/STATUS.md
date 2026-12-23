@@ -1,3 +1,7 @@
+# v0.81.0 · trước phát hành
+
+Khi vẩy và đảo hướng, các đoạn lia cùng nhịp dùng chung thời điểm chuyển độ nhạy bắn và ngắm. Xem X/Y hiệu dụng trong FPS Competitive. Hỗ trợ lấy trung vị ba lượt 90°, 180° hoặc 360° và sửa quy đổi Fine cho góc ngắn. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.80.1 · trước phát hành
 
 Giảm số lần tạo shader và sampler khi chuyển nhanh giữa hình gốc, Lite và phóng nét. Nhả bề mặt ngay khi tắt. Kiểm tra thêm mất focus và xoay máy khi đi chéo, giữ bắn, ngắm và lia. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.

@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.81.0** · Khi vẩy và đảo hướng, các đoạn lia cùng nhịp dùng chung thời điểm chuyển độ nhạy bắn và ngắm. Xem X/Y hiệu dụng trong FPS Competitive. Hỗ trợ lấy trung vị ba lượt 90°, 180° hoặc 360° và sửa quy đổi Fine cho góc ngắn.
+
 **v0.80.1** · Giảm số lần tạo shader và sampler khi chuyển nhanh giữa hình gốc, Lite và phóng nét. Nhả bề mặt ngay khi tắt. Kiểm tra thêm mất focus và xoay máy khi đi chéo, giữ bắn, ngắm và lia.
 
 **v0.80.0** · Nút Tối ưu chơi game cạnh Bắt đầu chiếu thử hình gốc và Super Sharp, kiểm tra nhịp dựng, kết nối và bộ phím. Xem X/Y, mô phỏng vẩy, rê chậm và mẫu chuột USB phù hợp nếu có. Chỉ lưu khi bấm Áp dụng trong 5 phút, có thể hoàn tác.
