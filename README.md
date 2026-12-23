@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.84.0** · Bảng Tối ưu chơi game hiển thị FPS, p10, p99 dựng, RTT và chi phí GPU. Có thể chọn lưu mốc có lọc khi bấm Áp dụng để so lại cùng cấu hình trong 7 ngày. Mốc không tự thay bộ phím. Mục tiêu trần 120 nay yêu cầu p10 từ 110.
+
 **v0.83.0** · Có nút Lite riêng, giảm quầng sáng trên nền tối, hạn chế nhiễu nguồn nhỏ. Sau khi thử độ nét, xem p95 lọc trên GPU dưới từng chế độ có đủ dữ liệu. Dùng Gốc để tắt lọc.
 
 **v0.82.0** · Khi bật theo dõi Wi-Fi, kiểm tra thời gian xử lý bốn điểm trên PC và nhận diện mất khung nhẹ kéo dài. Ưu tiên giảm bitrate khi nghỉ trước khi hạ độ phân giải. Mở lại luồng có thể ngắt hình ngắn. Đổi bitrate trực tiếp vẫn chỉ là thử nghiệm.

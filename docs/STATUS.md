@@ -1,3 +1,7 @@
+# v0.84.0 · trước phát hành
+
+Bảng Tối ưu chơi game hiển thị FPS, p10, p99 dựng, RTT và chi phí GPU. Có thể chọn lưu mốc có lọc khi bấm Áp dụng để so lại cùng cấu hình trong 7 ngày. Mốc không tự thay bộ phím. Mục tiêu trần 120 nay yêu cầu p10 từ 110. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.83.0 · trước phát hành
 
 Có nút Lite riêng, giảm quầng sáng trên nền tối, hạn chế nhiễu nguồn nhỏ. Sau khi thử độ nét, xem p95 lọc trên GPU dưới từng chế độ có đủ dữ liệu. Dùng Gốc để tắt lọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
