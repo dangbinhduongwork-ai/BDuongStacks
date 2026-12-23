@@ -41,8 +41,15 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         float headroom=delta>0 ? hiY-yIn : yIn-loY;
         // Compress ringing outside the local envelope. Preserve some
         // contrast for single-pixel strokes and high contrast silhouettes.
-        float allowance=lerp(.004,.027,edge)*(1-.30*shadow-.18*lowRes);
-        limited=min(limited,headroom+allowance);
+        // A sharp silhouette needs less overshoot than a gradual texture.
+        // Roll off toward the local extremum instead of a hard clip there.
+        float silhouette=smoothstep(.12,.48,span);
+        float allowance=lerp(.004,.027,edge)*(1-.30*shadow-.18*lowRes)*(1-.46*silhouette);
+        float spill=max(0,limited-headroom);
+        limited=min(limited,headroom)+spill*allowance/(allowance+spill);
+        // Discard tiny block-edge corrections at low luma. Preserve the
+        // original pixel and all broad strokes, including on the Lite path.
+        limited*=1-.72*shadow*(1-edge)*lowRes;
         limited*=lerp(.14,1,smoothstep(floorLevel,.028+.008*lowRes,magnitude));
         limited*=lerp(.95-.28*lowRes-.24*shadow,1,edge);
     }
@@ -53,7 +60,7 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
     float hi=max(raw.r,max(raw.g,raw.b)), lo=min(raw.r,min(raw.g,raw.b));
     float channelRoom=delta>0 ? 1-hi : lo;
     float ceiling=lerp(room,channelRoom,.65*smoothstep(.18,.72,hi-lo));
-    float correction=min(ceiling*.8,limited)*lerp(.22,1,detail);
+    float correction=min(max(0,ceiling)*.8,limited)*lerp(.22,1,detail);
     op.rgb=raw+sign(delta)*correction;
     if (contrast==0 && saturation==0 && light==0 && shadows==0 && warmth==0 && gammaBias==0) return op;
     float l=dot(saturate(op.rgb),float3(0.2126,0.7152,0.0722));

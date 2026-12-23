@@ -182,8 +182,11 @@ public partial class MainWindow
                 {
                     int min=Math.Min(Math.Min(original[i-4],original[i+4]),Math.Min(original[i-4*W],original[i+4*W]));
                     int max=Math.Max(Math.Max(original[i-4],original[i+4]),Math.Max(original[i-4*W],original[i+4*W]));
-                    double allowance=1+5*Math.Clamp((max-min)/30d,0,1);
-                    correction=Math.Clamp(correction,Math.Min(0,min-original[i])-allowance,Math.Max(0,max-original[i])+allowance);
+                    int span=Math.Max(max,(int)original[i])-Math.Min(min,(int)original[i]);
+                    double allowance=(1+5*Math.Clamp(span/30d,0,1))*(1-.46*Math.Clamp((span-31)/91d,0,1));
+                    double room=Math.Max(0,correction>0?max-original[i]:original[i]-min);
+                    double spill=Math.Max(0,Math.Abs(correction)-room);
+                    correction=Math.CopySign(Math.Min(Math.Abs(correction),room)+spill*allowance/(allowance+spill),correction);
                 }
                 double v=(original[i]+correction)/255;
                 v=(v-l)*(1+c.Saturation*.01)+l;

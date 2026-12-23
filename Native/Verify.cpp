@@ -213,6 +213,16 @@ int main(int argc, char** argv){
         }
         printf("Text pattern peak %d -> %d, sum %d -> %d, span %d\n",peakBefore,peakAfter,energyBefore,energyAfter,stroke-bg);
         require(peakAfter<=peakBefore && energyAfter<energyBefore && stroke-bg>=150,"dark texture and stroke protection");
+        require(peakAfter<=4 && energyAfter>0,"2.2 limits ringing without disabling detail");
+        page[786]=1;
+        auto liteText=draw(true);
+        require(liteText==draw(true) && page[1]==1,"Lite stable output");
+        int litePeak=0;
+        for(size_t k=0;k<base.size();k++)
+            litePeak=std::max(litePeak,abs(liteText[k]-base[k]));
+        printf("Lite text peak %d\n",litePeak);
+        require(litePeak<=4 && litePeak>0,"Lite text at maximum strength");
+        page[786]=0;
         page[0]=20;page[787]=0;
         std::swap(tex,alternate);
         require(draw(true)==b,"restore source after high contrast test");
