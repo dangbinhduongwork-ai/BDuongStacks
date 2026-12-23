@@ -1,3 +1,7 @@
+# v0.79.0 · trước phát hành
+
+Trang GPU có bốn lựa chọn Gốc, Thi đấu, Thích ứng và Ultra Sharp. Bật hạn chế viền sáng và nhiễu nén để bảo vệ vùng tối và chữ nhỏ. Có thể tăng tải GPU. Lite dùng lại các điểm ảnh đã đọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.78.0 · trước phát hành
 
 Ở trần 120, theo dõi Wi-Fi có thể hạ riêng bitrate khi nhiều đợt mất khung đi cùng RTT xấu. Chờ lúc nghỉ để mở lại video. Gộp bớt điểm lia trùng pixel khi đường ghi bị dồn. Đổi bitrate trực tiếp đang thử riêng, chưa bật trên bản cài. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.

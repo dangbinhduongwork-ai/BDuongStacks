@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.79.0** · Trang GPU có bốn lựa chọn Gốc, Thi đấu, Thích ứng và Ultra Sharp. Bật hạn chế viền sáng và nhiễu nén để bảo vệ vùng tối và chữ nhỏ. Có thể tăng tải GPU. Lite dùng lại các điểm ảnh đã đọc.
+
 **v0.78.0** · Ở trần 120, theo dõi Wi-Fi có thể hạ riêng bitrate khi nhiều đợt mất khung đi cùng RTT xấu. Chờ lúc nghỉ để mở lại video. Gộp bớt điểm lia trùng pixel khi đường ghi bị dồn. Đổi bitrate trực tiếp đang thử riêng, chưa bật trên bản cài.
 
 **v0.77.0** · Chọn Fine trong FPS Competitive để chỉnh tâm theo DPI, tăng tốc dần trong 0,75 mm đầu mà không thêm nhịp làm mượt. Giữ Thi đấu để lia tuyến tính. Cải thiện cú vẩy dài kèm đổi hướng trong vùng hẹp.

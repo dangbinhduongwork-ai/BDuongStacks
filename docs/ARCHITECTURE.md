@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.79.0 · bdGrade giới hạn phần tăng độ sáng theo bốn điểm lân cận NV12, tương phản và kích thước nguồn. Lite truyền sẵn biên độ. Nửa gốc đi qua trước bộ lọc. SharpModes giữ thiết lập video và GPU khi chọn nhanh.
+
 v0.78.0 · WifiPacing kiểm tra thêm cửa sổ 10 mẫu. MovePressure so pixel sau lượng tử hóa trên cùng ngón. Thử nghiệm MediaCodec nằm ngoài ứng dụng và server chính thức.
 
 v0.77.0 · LookFrames dùng tích phân theo quãng chuột, đặt lại sau 40 ms hoặc đảo từ 135 độ. Tối đa 32 bước chia theo độ dài. Calibration và CombatCalibration dùng cùng hàm quãng đường. MouseSetup chuyển sang phiên bản 7.
