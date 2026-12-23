@@ -21,8 +21,9 @@ final class BitrateTrial {
 
     BitrateTrial(int bps) {
         base = bps;
-        lower = Math.max(12000000, (bps / 5) * 4);
-        if (bps <= 12000000 || bps > 30000000) phase = 3;
+        // Lab-only Light preset. Preserve the old floor above 12 Mbps.
+        lower = Math.max(bps <= 12000000 ? 8000000 : 12000000, (bps / 5) * 4);
+        if (bps < 10000000 || bps > 30000000) phase = 3;
     }
 
     private boolean change(MediaCodec codec, int bps) {

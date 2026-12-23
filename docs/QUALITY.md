@@ -1,5 +1,12 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Đối chiếu đường truyền từ v0.94.0
+
+- **Thi đấu nhẹ** cho Wi-Fi đặt cạnh dài 960 px, 10 Mbps và đệm video 0 ms ở trần 120 hoặc 90 nếu đủ điều kiện. Ảnh nhỏ làm giảm chi tiết. So với Thi đấu 1280 px trên cùng cảnh. Kiểm tra mức Auto và cố định 120, cả khi tắt tự đo. Giữ riêng tùy chọn USB.
+- Ở 120 FPS, hai cửa sổ liên tiếp mỗi cửa sổ 8 mẫu có ít nhất 4 mẫu bỏ 2 đến dưới 5% khung chỉ được gợi ý giảm nhẹ bitrate khi cả hai phép đo khứ hồi còn mới đều xấu, PC còn dư tải và mẫu cuối vẫn mất khung. Xác nhận không đổi cấu hình khi đang giữ phím, khi tải lọc GPU cao hoặc mất thông tin tải. Đây là số khung bị bỏ ở trình phát.
+- Để so USB và Wi-Fi, chủ động tối ưu cùng game hai lần trong 20 phút, dùng cùng máy, cảnh, trần FPS, kích thước, codec, GPU, bộ lọc, đệm và bitrate. Chỉ hiển thị chênh lệch khi hai lượt tương thích. Đối chiếu theo mẫu máy, không xác thực rằng hai kết nối thuộc cùng một điện thoại. Không lưu cặp kết quả ra đĩa. Khi giữ bốn điểm, đối chiếu p99 từng khâu nếu tổng p99 cục bộ vượt hai nhịp. Không cộng các phân vị.
+- Thử nghiệm bitrate A/B/A riêng kiểm tra thêm 10 → 8 → 10 và 12 → 9,6 → 12 Mbps với bộ mã hóa mô phỏng. Thử lại trên thiết bị trước khi cân nhắc tích hợp. Bản phát hành vẫn dùng máy chủ scrcpy chính thức.
+
 ## Bài kiểm tra từ v0.92.0
 
 - Mở FPS Competitive → Thử đường lia → Đảo chéo liên tục. So 120 và 240 Hz ở cùng DPI, tần số chuột và tỉ lệ màn hình. Độ lệch X/Y là tổng chênh lệch MOVE đã lượng tử hóa trên lưới cao 1080 px, bỏ qua lần nhấc ngón đặt lại. Phép thử mô phỏng giữ hai hướng cùng lúc và hai nút chuột. Với gia tốc hoặc chuyển độ nhạy lúc vào ngắm, quãng đi và về có thể khác nhau.

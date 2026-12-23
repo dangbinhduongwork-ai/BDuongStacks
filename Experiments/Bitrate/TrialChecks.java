@@ -41,15 +41,15 @@ final class TrialChecks {
         }
     }
     public static void main(String[] args) throws Exception {
-        for(int bps:new int[]{12000000,14000000,20000000,26000000,31000000}){
+        for(int bps:new int[]{9999999,10000000,12000000,14000000,20000000,26000000,31000000}){
             for(boolean reject:new boolean[]{true,false}){
                 MediaCodec codec=new MediaCodec();
                 codec.reject=reject;
                 Streamer out=new Streamer();
                 new EncodeLoop(bps).encode(codec,out);
                 List<Integer> expected=new ArrayList<>();
-                if(bps>12000000 && bps<=30000000){
-                    expected.add(Math.max(12000000,bps*4/5));
+                if(bps>=10000000 && bps<=30000000){
+                    expected.add(bps==10000000 ? 8000000 : bps==12000000 ? 9600000 : Math.max(12000000,bps*4/5));
                     if(!reject)expected.add(bps);
                 }
                 if(!codec.requests.equals(expected) || codec.releases!=3601 || out.packets!=3601)
@@ -80,8 +80,8 @@ final class TrialChecks {
         for(int i=0;i<=1000;i++)trial.frame(codec,i*1000000L/120,1234);
         trial.frame(codec,1,1000);
         if(!codec.requests.equals(java.util.Arrays.asList(16000000,20000000)))throw new AssertionError("PTS rollback");
-        for(String mode:new String[]{"matched","ignored","rollback-lost","fps-loss","duplicate","idle","gap","stall","uneven","bad-control"}){
-            BitrateTrial monitor=new BitrateTrial(20000000);
+        for(int base:new int[]{10000000,12000000,20000000}) for(String mode:new String[]{"matched","ignored","rollback-lost","fps-loss","duplicate","idle","gap","stall","uneven","bad-control"}){
+            BitrateTrial monitor=new BitrateTrial(base);
             MediaCodec stub=new MediaCodec();
             for(int i=0;i<=2880;i++){
                 int phase=i/960;
@@ -94,14 +94,14 @@ final class TrialChecks {
                     (mode.equals("bad-control") && i>=2100 && i<2110))
                     pts-=(i%10)*7000;
                 if (mode.equals("uneven") && phase==1 && i%40<3) pts-=(i%40)*6000;
-                int size=phase==1 && !mode.equals("ignored") || phase==2 && mode.equals("rollback-lost")?16667:20833;
+                int size=phase==1 && !mode.equals("ignored") || phase==2 && mode.equals("rollback-lost")?base/1200:base/960;
                 if(mode.equals("fps-loss") && phase==1)size*=2;
                 monitor.frame(stub,pts,mode.equals("idle")?1000:size);
             }
             if(monitor.reducedAndRestored()!=mode.equals("matched") ||
-                !stub.requests.equals(java.util.Arrays.asList(16000000,20000000)))throw new AssertionError(mode);
+                !stub.requests.equals(java.util.Arrays.asList(base*4/5,base)))throw new AssertionError(mode);
         }
-        System.out.println("PASS · 10 bitrate and timing comparisons across three phases");
-        System.out.println("PASS · 10 synthetic scrcpy encoder runs, 36010 buffers, rollback on PTS reset");
+        System.out.println("PASS · 30 bitrate and timing comparisons across three phases");
+        System.out.println("PASS · 14 synthetic scrcpy encoder runs, 50414 buffers, rollback on PTS reset");
     }
 }
