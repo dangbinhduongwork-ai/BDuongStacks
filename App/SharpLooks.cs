@@ -11,6 +11,7 @@ public partial class MainWindow
     {
         if(loading)return;
         var next=SharpModes.Select(prefs.Options,sender==QuickOriginal?SharpMode.Original:
+            sender==QuickLite?SharpMode.Lite:
             sender==QuickCompetitive?SharpMode.Competitive:sender==QuickAdaptive?SharpMode.Adaptive:SharpMode.Ultra);
         ForgetProposal();
         EndSplit();
@@ -42,6 +43,7 @@ public partial class MainWindow
             if(b.Style!=style)b.Style=style;
         }
         Mark(QuickOriginal,SharpMode.Original);
+        Mark(QuickLite,SharpMode.Lite);
         Mark(QuickCompetitive,SharpMode.Competitive);
         Mark(QuickAdaptive,SharpMode.Adaptive);
         Mark(QuickUltra,SharpMode.Ultra);

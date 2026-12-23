@@ -293,7 +293,7 @@
         <Border Name="SharpPanel" Style="{StaticResource Card}" Padding="18,14">
           <StackPanel>
             <DockPanel>
-              <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp 2.1" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp 2.2" VerticalAlignment="Center" FontWeight="SemiBold"/>
               <Button DockPanel.Dock="Right" Name="OptimizeGame" Content="Tối ưu trải nghiệm" Click="OptimizeGameClick" Margin="8,0,0,0" Padding="12,5"
                       Style="{StaticResource Action}" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"
                       ToolTip="3 lượt GPU, mỗi lượt 15 giây. USB nhanh có thể thử thêm 4 lượt. Wi-Fi Auto có thể thử thêm tối đa 9 lượt gồm codec, bitrate, cạnh dài, đệm, phóng nét và 2 đối chứng. Giữ cùng cảnh. Chỉ lưu khi bấm Áp dụng."/>
@@ -305,8 +305,9 @@
               <TextBlock Name="SharpTip" Style="{StaticResource Meta}" Margin="18,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center"/>
             </DockPanel>
             <local:WaterGroup Margin="0,12,0,0">
-              <UniformGrid Columns="4">
+              <UniformGrid Columns="5">
                 <Button Name="QuickOriginal" Content="Gốc" Click="QuickSharp" Margin="0,0,4,0" Padding="6,6" ToolTip="Tắt lọc, giữ bộ màu và mức nét để bật lại."/>
+                <Button Name="QuickLite" Content="Lite" Click="QuickSharp" Margin="4,0" Padding="6,6" ToolTip="18% · giảm tải cho GPU yếu, hạn chế nhiễu. Không phóng nét."/>
                 <Button Name="QuickCompetitive" Content="Thi đấu" Click="QuickSharp" Margin="4,0" Padding="6,6" ToolTip="20% · làm nét ở cỡ nguồn, ưu tiên tốc độ."/>
                 <Button Name="QuickAdaptive" Content="Thích ứng" Click="QuickSharp" Margin="4,0" Padding="6,6" ToolTip="24% · phóng nét, hạn chế viền sáng và nhiễu nén. Nên thử qua Wi-Fi."/>
                 <Button Name="QuickUltra" Content="Ultra Sharp" Click="QuickSharp" Margin="4,0,0,0" Padding="6,6" ToolTip="55% · rõ cạnh hơn, có thể lộ nhiễu và tăng tải GPU. Vẫn bảo vệ FPS."/>

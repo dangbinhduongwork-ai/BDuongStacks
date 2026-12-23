@@ -805,6 +805,7 @@ public partial class MainWindow : Window
             prefs.Options.SharpLevel!=24 || !AllowScale.IsEnabled)
             throw new InvalidOperationException("Adaptive Wi-Fi preset");
         foreach(var (quick,mode) in new[]{(QuickUltra,SharpMode.Ultra),(QuickOriginal,SharpMode.Original),
+            (QuickLite,SharpMode.Lite),
             (QuickCompetitive,SharpMode.Competitive),(QuickAdaptive,SharpMode.Adaptive)})
         {
             quick.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

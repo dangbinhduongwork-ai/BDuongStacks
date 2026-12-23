@@ -16,7 +16,8 @@ static class FpsVideoChecks
             check(SharpModes.Current(selected)==mode21 && selected.SharpAdapter=="keep" && selected.VideoBuffer==8 &&
                 selected.WifiMode==WifiMode.Balanced && selected.Fps==120,"GPU quick choice preserves non-filter settings");
             check(mode21==SharpMode.Original?selected==manualGrade with { SuperSharp=false } :
-                selected.SuperSharp && !selected.SharpLite && selected.ProtectSharp &&
+                selected.SuperSharp && selected.SharpLite==(mode21==SharpMode.Lite) && selected.ProtectSharp &&
+                selected.SharpUpscale==(mode21 is SharpMode.Adaptive or SharpMode.Ultra) &&
                 selected.CleanEdges==(mode21!=SharpMode.Competitive),"Original preserves advanced grade, protection on for presets");
         }
         check(SharpModes.Current(manualGrade)==null,"Never label manual Lite as a quick preset");

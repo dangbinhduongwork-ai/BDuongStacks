@@ -2,7 +2,7 @@ namespace BDuong;
 
 public enum GameFilter { Original, Native, Upscale }
 
-public enum SharpMode { Original, Competitive, Adaptive, Ultra }
+public enum SharpMode { Original, Competitive, Adaptive, Ultra, Lite }
 
 public static class SharpModes
 {
@@ -12,19 +12,21 @@ public static class SharpModes
         string name=mode switch
         {
             SharpMode.Competitive=>"FPS Competitive",
+            SharpMode.Lite=>"Super Sharp Lite",
             SharpMode.Adaptive=>"Adaptive · Wi-Fi",
             SharpMode.Ultra=>"Ultra Sharp",
             _=>throw new ArgumentOutOfRangeException(nameof(mode))
         };
         var selected=SharpLook.Presets.Single(p=>p.Name==name).Look;
-        return selected.Apply(source) with { SuperSharp=true,SharpLite=false,ProtectSharp=true,
-            SharpUpscale=mode!=SharpMode.Competitive, CleanEdges=mode!=SharpMode.Competitive };
+        return selected.Apply(source) with { SuperSharp=true,SharpLite=mode==SharpMode.Lite,ProtectSharp=true,
+            SharpUpscale=mode is SharpMode.Adaptive or SharpMode.Ultra, CleanEdges=mode!=SharpMode.Competitive };
     }
 
     public static SharpMode? Current(Options source)
     {
         if(!source.SuperSharp)return SharpMode.Original;
-        if(source.SharpLite || !source.ProtectSharp)return null;
+        if(!source.ProtectSharp)return null;
+        if(source.SharpLite)return source==Select(source,SharpMode.Lite)?SharpMode.Lite:null;
         foreach(var mode in new[]{SharpMode.Competitive,SharpMode.Adaptive,SharpMode.Ultra})
             if(source==Select(source,mode))return mode;
         return null;
