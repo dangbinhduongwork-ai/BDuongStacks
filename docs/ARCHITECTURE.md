@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.94.0 · WifiPacing yêu cầu hai cửa sổ tám mẫu, RTT xấu lặp lại và PC còn dư tải để hạ nhẹ bitrate. TransportPair chỉ giữ kết quả tạm trong bộ nhớ, so cùng game và mẫu máy. Thử đổi bitrate trực tiếp vẫn nằm riêng trong Experiments, chưa phát hành máy chủ thử nghiệm.
+
 v0.93.0 · TouchEngine cập nhật điểm thực trước khi bỏ MOVE lia trùng pixel. Chỉ Mượt dùng tích phân đường chuyển hệ số cho tối đa một nhịp. AimTrial cho phép so hai cấu hình và trạng thái sau chuyển ngắm. Giữ định dạng bộ phím cũ, đổi phiên bản dữ liệu đo chuột.
 
 v0.92.1 · CombatDrill theo dõi ID cần, bắn, ngắm và đòi hỏi chuyển động trong ScopedCombat trước và sau đổi hướng. Bài tập thụ động, không tự gửi phím. Bản đồ không ghép đôi vẫn dùng 6 bước.

@@ -1,3 +1,7 @@
+# v0.94.0 · trước phát hành
+
+Thêm lựa chọn cạnh dài 960 px, 10 Mbps và đệm video 0 ms để giảm tải mạng, đổi lại hình ít chi tiết hơn. Phát hiện các đợt bỏ khung nhẹ lặp lại ở trần 120 FPS. Khi chủ động tối ưu game qua USB và Wi-Fi trên cùng máy trong 20 phút, xem chênh lệch FPS, nhịp dựng và khứ hồi ADB nếu hai lượt khớp. Báo p99 từng khâu khi lia bốn điểm bị chậm bất thường. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.93.0 · trước phát hành
 
 Chế độ Mượt chuyển độ nhạy ngắm và bắn trên hai trục trong từng nhịp. Giữ các chuyển động nhỏ hơn một điểm ảnh, hạn chế gửi tọa độ trùng. Trong Thử đường lia, chọn cự ly từ 0,5 đến 50,8 mm rồi so đường đối chứng ở cùng DPI. Chờ xác minh gói và thử điện thoại thật.

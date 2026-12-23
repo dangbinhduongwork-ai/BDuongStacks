@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.94.0** · Thêm lựa chọn cạnh dài 960 px, 10 Mbps và đệm video 0 ms để giảm tải mạng, đổi lại hình ít chi tiết hơn. Phát hiện các đợt bỏ khung nhẹ lặp lại ở trần 120 FPS. Khi chủ động tối ưu game qua USB và Wi-Fi trên cùng máy trong 20 phút, xem chênh lệch FPS, nhịp dựng và khứ hồi ADB nếu hai lượt khớp. Báo p99 từng khâu khi lia bốn điểm bị chậm bất thường.
+
 **v0.93.0** · Chế độ Mượt chuyển độ nhạy ngắm và bắn trên hai trục trong từng nhịp. Giữ các chuyển động nhỏ hơn một điểm ảnh, hạn chế gửi tọa độ trùng. Trong Thử đường lia, chọn cự ly từ 0,5 đến 50,8 mm rồi so đường đối chứng ở cùng DPI.
 
 **v0.92.1** · Bấm Ctrl + Shift + G trong khu luyện tập để thử 8 bước với bộ phím ghép đôi. Giữ bắn và ngắm xuyên suốt hai hướng lia, rồi nhả lần lượt. Bài tập báo bước bị gián đoạn và giữ đúng vai trò nút chuột tùy chỉnh.
