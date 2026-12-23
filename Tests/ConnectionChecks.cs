@@ -39,6 +39,30 @@ static class ConnectionChecks
         pacing.Record(new(12, 1, 100), 85);
         check(pacing.Last == null, "incomplete echo discarded");
         var defaults = new Options().ForTransport(wifi);
+        var burstPlan=new Plan(120,1600,20,"h264",true,true);
+        foreach(var veto in new[]{"none","host","idle","gap","expired","one","recovered"})
+        {
+            var bursts=new WifiPacing();
+            if(veto!="one")bursts.Record(slow,1);
+            bursts.Record(slow,33);
+            bool action=false;
+            for(int i=0;i<10;i++)
+            {
+                Sample f=i%3==1 || (i==9 && veto=="recovered") ? new(120,0) : new(107,10);
+                if(veto=="idle" && i==4) f=new(3,1);
+                action=bursts.Observe(f,120,veto=="host" && i==4?new(82,40,1):null,
+                    34+i+(veto=="expired"?50:veto=="gap" && i>=4?3:0));
+                if(i<9 && action) throw new Exception("short burst history");
+            }
+            check(action==(veto=="none") && bursts.Recurring==action,"Intermittent loss guard "+veto);
+            if(!action)continue;
+            check(bursts.Relief(burstPlan,defaults)==burstPlan with { Mbps=16 } &&
+                bursts.Relief(burstPlan,defaults with { Mbps=20 })==null &&
+                bursts.Relief(burstPlan,defaults.ForTransport(usb))==null &&
+                bursts.Relief(burstPlan with { Mbps=14 },defaults)==null,"Only Auto bitrate on recurring loss");
+            bursts.Reset();
+            check(!bursts.Recurring,"No stale bursts across rotations");
+        }
         var full = Enumerable.Repeat(new Sample(115, 1), 60).ToArray();
         var stats = LinkComparison.Video(full, 34, 36);
         check(stats is { P10Fps: 115, DeltaC: 2 } && LinkComparison.Video(full[..59], 35, 36) == null &&

@@ -473,10 +473,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (!wifiLoss && reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
                     wifiPacing.Confirming(watch.Elapsed.TotalSeconds, pc.Latest) && WifiPacing.Reduce(plan, o) != null)
                     return;
-                if (wifiLoss && !policy.ThermalLimit && WifiPacing.Reduce(plan, o, allowFixed120: true) is { } lighter)
+                if (wifiLoss && !policy.ThermalLimit && wifiPacing.Relief(plan,o) is { } lighter)
                 {
                     next = lighter;
-                    note($"Wi-Fi dao động và bỏ khung kéo dài. Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
+                    var cause=wifiPacing.Recurring?"Wi-Fi dao động, bỏ khung từng đợt. Chỉ hạ bitrate.":"Wi-Fi dao động và bỏ khung kéo dài.";
+                    note($"{cause} Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
                     return;
                 }
                 if (reason == null && !recovered && !writePressure && restore == null && CheckWifi() && policy.CanRecover &&

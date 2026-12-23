@@ -6,6 +6,8 @@ public sealed class WifiPacing
 {
     double measured, lastFrame;
     int stressed, loss, good;
+    int recentLoss, observed;
+    public bool Recurring { get; private set; }
     public bool ReadyToRecover(double now) => good >= 2 && Age(now) is >= 0 and <= 40;
     public Latency? Last { get; private set; }
     public double? Age(double now) => Last == null ? null : Math.Max(0, now - measured);
@@ -19,6 +21,8 @@ public sealed class WifiPacing
     {
         Last = null;
         stressed = loss = good = 0;
+        recentLoss=observed=0;
+        Recurring=false;
     }
     public void Record(Latency? probe, double now)
     {
@@ -32,14 +36,36 @@ public sealed class WifiPacing
 
     public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false)
     {
-        if (now - lastFrame is < .5 or > 2.5) loss = 0;
+        if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
-        bool dropped = total >= Math.Max(20, cap * .5) && frame.Skipped >= total * .05;
-        loss = dropped && host is not ({ Cpu: >= 80 } or { Gpu: >= 90 }) ? loss + 1 : 0;
+        bool busy = host is { Cpu: >= 80 } or { Gpu: >= 90 };
+        bool moving = cap>0 && total>=Math.Max(20,cap*.5) && frame.Rendered>=0 && frame.Skipped>=0;
+        bool dropped = moving && !busy && frame.Skipped >= total * .05;
+        loss = dropped ? loss + 1 : 0;
+        // Interrupted bursts can evade a consecutive-loss counter indefinitely.
+        // Require two independent RTT probes and current loss, not just old bits.
+        if(!moving || busy) recentLoss=observed=0;
+        else
+        {
+            recentLoss=((recentLoss<<1) | (dropped?1:0)) & 1023;
+            observed=Math.Min(observed+1,10);
+        }
+        Recurring=loss<5 && dropped && observed==10 && Persistent(now) &&
+            System.Numerics.BitOperations.PopCount((uint)recentLoss)>=6;
         // A fresh bad probe, independent pressure on the PC writer AND ongoing
         // frame loss can justify an earlier bitrate step. Never lower FPS here.
-        return loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
+        return Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
+    }
+
+    // Intermittent loss gets only one-axis transport relief. Do not change
+    // resolution, user-selected fields or frame cap for this weaker signal.
+    public Plan? Relief(Plan p,Options o)
+    {
+        if(!Recurring) return Reduce(p,o,allowFixed120:true);
+        if(!WifiGuide.Eligible(o) || p.Fps!=120) return null;
+        int floor=o.UsesWifiProfile?12:14;
+        return p.Mbps>floor ? p with { Mbps=Math.Max(floor,p.Mbps*4/5) } : null;
     }
 
     public static Plan? Reduce(Plan current, Options options, bool allowFixed120 = false)
