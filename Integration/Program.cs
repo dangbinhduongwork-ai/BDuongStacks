@@ -814,8 +814,9 @@ internal static class Program
             MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
             MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
             if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
-            shots.PairMouse(true);
-            surface.Load(Layout.Read(shots.Export()), false);
+            var drillLayout = ShooterProfile.Prepare(new Layout());
+            drillLayout.PairMouse(true);
+            surface.Load(drillLayout, false);
             await FocusPlayback();
             surface.Engine.Move("LeftShift", .3, .7);
             rail.Actions[5].RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
