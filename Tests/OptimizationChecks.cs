@@ -24,6 +24,8 @@ static class OptimizationChecks
         var stable=a with { Video=a.Video with { P10Fps=111 } };
         check(PlayOptimization.Assess(stable,rt,233,165,120).StartsWith("Đạt") &&
             !PlayOptimization.Assess(stable,rt,233,60,120).StartsWith("Đạt") &&
+            !PlayOptimization.Assess(stable,rt,233,0,120).StartsWith("Đạt") &&
+            !PlayOptimization.Assess(stable,rt,233,144,0).StartsWith("Đạt") &&
             !PlayOptimization.Assess(a,rt,233,165,120).StartsWith("Đạt") &&
             !PlayOptimization.Assess(stable,rt with {P99=17000},233,165,120).StartsWith("Đạt") &&
             !PlayOptimization.Assess(stable,null,null,165,120).StartsWith("Đạt"),"Require real playback and matching 120 target");
@@ -37,7 +39,8 @@ static class OptimizationChecks
         string Read(PlayRun row)=>PlayOptimization.MouseReport(setup,phone,plan,165,"1600x720",[row],now);
         check(Read(item).Contains("USB đã chơi") && Read(item).Contains("Mô phỏng"),"Separate history from simulation");
         foreach(var stale in new[]{item with {MonitorHz=60},item with {Texture="1280x576"},item with {Ended=now.AddDays(-31)},
-            item with {Ended=now.AddMinutes(1)},item with {Video=plan with {Mbps=14}},item with {Mouse=null}})
+            item with {Ended=now.AddMinutes(1)},item with {Video=plan with {Mbps=14}},item with {Mouse=null},
+            item with {Video=plan with {Hardware=false}}})
             check(!Read(stale).Contains("USB đã chơi"),"No stale mouse latency");
     }
 }

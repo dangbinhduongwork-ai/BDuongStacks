@@ -64,7 +64,8 @@ public static class PlayOptimization
         if(usbHistory.Length==0)return xy+"\nChưa có số đo chuột thật khớp. Dùng F1 khi chơi để xem nhịp thực.";
         var setup=MouseSetup.From(map);
         var previous=usbHistory.Where(r=>r.Matches(phone,display) && r.Texture==texture &&
-            r.Video.Fps==plan.Fps && r.Video.Size==plan.Size && r.Video.Codec==plan.Codec && r.Video.Mbps==plan.Mbps &&
+            r.Video.Hardware==plan.Hardware && r.Video.Fps==plan.Fps && r.Video.Size==plan.Size &&
+            r.Video.Codec==plan.Codec && r.Video.Mbps==plan.Mbps &&
             r.Ended<=now && r.Ended>=now.AddDays(-30) && MousePolicy.Valid(r.Mouse) && r.Mouse!.Setup==setup && r.Mouse.Rate==rate)
             .OrderByDescending(r=>r.Ended).FirstOrDefault();
         if(previous?.Mouse is not { RawToWrite: { } time } m)return xy+"\nChưa có mẫu USB khớp bộ phím và video trong 30 ngày.";
@@ -80,6 +81,7 @@ public static class PlayOptimization
         double loss=100d*v.Skipped/(v.Skipped+v.Samples*v.MeanFps!.Value);
         string verdict= v.Cap!=120 ? $"Đang thử trần {v.Cap} FPS." :
             monitor is >0 and <120 || phoneHz is >0 and <120 ? "Có màn hình đang báo dưới 120 Hz." :
+            monitor<=0 || phoneHz<=0 ? "Chưa biết đủ tần số hai màn hình để xác nhận 120 Hz." :
             v.MeanFps>=115 && v.P10Fps>=105 && loss<1 && report.P99<=16667 ?
                 "Đạt mục tiêu hình 120 trong mẫu ngắn." : "Chưa đạt mục tiêu hình 120 trong mẫu ngắn.";
         string advice=v.Pc is { Cpu:>=80 } or { Gpu:>=90 } ? "Tải PC cao. Thử Lite và đóng ứng dụng nặng." :
