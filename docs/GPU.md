@@ -1,5 +1,11 @@
 # GPU Super Sharp
 
+## Super Sharp 2.1 từ v0.79.0
+
+Chọn Gốc để ngừng lọc nhưng giữ mức chỉnh. Thi đấu làm nét 20% ở cỡ nguồn. Thích ứng dùng 24%, cho phép phóng nét và hạn chế viền sáng. Ultra Sharp dùng 55%, có thể làm rõ cả nhiễu, nên so cùng cảnh trước khi giữ. Ba nút bật lọc đều bật bảo vệ FPS. Chọn Lite trong phần chỉnh chi tiết để giảm chi phí. Công tắc Gốc và công tắc GPU Super Sharp tắt bộ lọc ngay trong phiên BDSharp. Khi đang dùng trình phát gốc, cần mở phiên mới để bật lọc.
+
+Tùy chọn hạn chế viền sáng dùng bốn điểm xung quanh trong cùng khung để giới hạn phần tăng độ nét theo độ phân giải và độ sáng vùng ảnh. NIS cần đọc thêm bốn mẫu, Lite dùng lại các mẫu đã có. Không tạo khung hình trung gian. Thanh so sánh trên ảnh mẫu chỉ minh họa. Bật So hai bên trên màn hình chiếu để so bộ lọc thật và kéo đường chia. Độ nét cao không thể khôi phục chữ hay chi tiết đã mất khi truyền ảnh.
+
 ## Tối ưu Wi-Fi + GPU từ v0.76.0
 
 1. Ghép điện thoại qua Wi-Fi và mở game. Bật chế độ game FPS, bộ phím và Super Sharp. Để video, cạnh dài và bitrate ở Auto, chọn trần Auto hoặc 120 FPS. Dùng H.264 hoặc H.265, không ghi hình. Với Wi-Fi tiêu chuẩn, đặt đệm 0 ms. Nút Tối ưu Wi-Fi + GPU xuất hiện ở trang GPU khi cấu hình phù hợp và kế hoạch đạt 90 hoặc 120 FPS.
