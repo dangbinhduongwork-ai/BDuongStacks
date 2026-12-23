@@ -6,7 +6,8 @@ namespace BDuongStacks;
 public partial class MainWindow
 {
     sealed record Proposal(Device Target, Preferences Profile, Options Baseline, string Package,
-        SharpLook? Previous, SharpLook Next, string Adapter, long Created,string? NetworkKey);
+        SharpLook? Previous, SharpLook Next, string Adapter, long Created,string? NetworkKey,
+        Options? Trial,MouseSetup? Controls);
     Proposal? offer, undo;
 
     void ForgetProposal(bool clearUndo = false)
@@ -43,7 +44,7 @@ public partial class MainWindow
 
     internal void OfferOptimization(string package, Options settings, string? adapter,
         GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null,
-        UsbPlayback? cable = null, WifiExperiment? network = null)
+        UsbPlayback? cable = null, WifiExperiment? network = null, Options? playTrial=null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
@@ -115,10 +116,14 @@ public partial class MainWindow
             GameFilter.Native => "Làm nét ở cỡ nguồn, tắt phóng nét.",
             _ => "Giữ phóng nét khi đủ điều kiện."
         };
-        offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64,network?.Key);
+        if(playTrial!=null && playTrial!=PlayOptimization.Trial(d,prefs.Options))return;
+        offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64,network?.Key,
+            playTrial,playTrial==null?null:MouseSetup.From(map));
         ApplyGame.IsEnabled = true;
-        StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bấm Áp dụng để lưu. Bộ phím và thiết lập chung giữ nguyên." +
-            (!prefs.Options.SuperSharp ? " Bật GPU Super Sharp trước phiên chơi để sử dụng liên kết." : "");
+        StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bộ phím giữ nguyên. " +
+            (playTrial!=null?PlayOptimization.Changes(prefs.Options,playTrial):
+                "Giữ thiết lập chung."+(!prefs.Options.SuperSharp?" Bật GPU Super Sharp trước phiên chơi để sử dụng liên kết.":""))+
+            " Bấm Áp dụng trong 5 phút để lưu hoặc giữ nguyên.";
     }
 
     static string CheckControls(Layout map, Phone phone, Options settings)
@@ -140,8 +145,9 @@ public partial class MainWindow
     }
 
     SharpLook? CurrentLook(string package) => prefs.GameLooks.TryGetValue(package,out var look) ? look : null;
-    bool WriteLook(string package, SharpLook? replacement)
+    bool WriteLook(string package, SharpLook? replacement,Options? options=null)
     {
+        var baseline=prefs.Options;
         var prior = CurrentLook(package);
         void Set(SharpLook? value)
         {
@@ -149,17 +155,26 @@ public partial class MainWindow
             else prefs.GameLooks.Remove(package);
         }
         Set(replacement);
+        if(options!=null)prefs.Options=options;
         try
         {
             if (!smoke) store.Save(serial,prefs);
-            return true;
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             Set(prior);
+            prefs.Options=baseline;
             StudioResult.Text = "Không thể ghi hồ sơ. Đã giữ nguyên cấu hình.";
             return false;
         }
+        if(options!=null)
+        {
+            loading=true;
+            try { SyncOptions(); }
+            finally { loading=false; }
+            Summary();
+        }
+        return true;
     }
     async void ApplyGameClick(object sender, RoutedEventArgs e)
     {
@@ -175,14 +190,16 @@ public partial class MainWindow
         catch (OperationCanceledException) { return; }
         if (!ReferenceEquals(p,offer) || closing) return;
         ForgetProposal();
+        var current=prefs.Maps.GetValueOrDefault(prefs.AppMaps.GetValueOrDefault(p.Package)??prefs.Selected)??prefs.Active;
         if (!sameNetwork || active != p.Package || device != p.Target || prefs != p.Profile || prefs.Options != p.Baseline ||
+            p.Controls!=null && p.Controls!=MouseSetup.From(current) ||
             session != null || !CanDiscover || CurrentLook(active) != p.Previous || Environment.TickCount64-p.Created > 300000 ||
             !GraphicsDevices.List().Any(g => g.Luid == p.Adapter) || p.Previous == null && prefs.GameLooks.Count >= 128)
         {
             StudioResult.Text = "Game, mạng, thiết bị hoặc cấu hình đã thay đổi, hoặc kết quả quá 5 phút. Đo lại trước khi lưu.";
             return;
         }
-        if (!WriteLook(active,p.Next)) return;
+        if (!WriteLook(active,p.Next,p.Trial)) return;
         undo = p;
         UndoGame.IsEnabled = true;
         StudioResult.Text = $"Đã lưu cho {active} qua {(p.Target.Wireless ? "Wi-Fi" : "USB")}. Áp dụng từ phiên Super Sharp tiếp theo.";
@@ -198,7 +215,14 @@ public partial class MainWindow
             StudioResult.Text = "Liên kết đã thay đổi. Giữ nguyên dữ liệu hiện tại.";
             return;
         }
-        if (!WriteLook(p.Package,p.Previous)) { undo = p; UndoGame.IsEnabled = true; return; }
+        var restore=p.Trial==null?null:PlayOptimization.Restore(p.Baseline,p.Trial,prefs.Options);
+        if(p.Trial!=null && restore==null)
+        {
+            undo=p; UndoGame.IsEnabled=true;
+            StudioResult.Text="Thiết lập liên quan đã thay đổi. Giữ các chỉnh sửa mới của bạn.";
+            return;
+        }
+        if (!WriteLook(p.Package,p.Previous,restore)) { undo = p; UndoGame.IsEnabled = true; return; }
         StudioResult.Text = $"Đã phục hồi cấu hình trước cho {p.Package}.";
         RefreshGrade();
     }
