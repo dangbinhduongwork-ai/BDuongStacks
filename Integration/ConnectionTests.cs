@@ -75,10 +75,15 @@ internal static class ConnectionTests
                 !window.TrialSummary.Text.Contains("p10 -20") || window.TrialSummary.ToolTip==null ||
                 window.ApplyGame.IsEnabled || window.SuperSharp.IsChecked==true)
                 throw new Exception("Comparative trial must preview the real delta without changing settings");
+            window.SetInputSummary("Lượt cũ");
             if (window.ShowPlayReview([row],[stamp],null,screen,120,120,true).Comparable ||
+                window.ScopedPanel.Visibility!=System.Windows.Visibility.Collapsed || window.ScopedEvidence.Text.Length!=0 ||
                 window.TrialSummary.Text.Contains("p10") || window.TrialSummary.ToolTip!=null)
                 throw new Exception("No stale delta on incomplete trial");
             window.ShowPlayReview([native,native,native],[stamp,stamp,stamp],200,screen,120,120,true);
+            window.SetInputSummary("Bốn điểm · đối chiếu USB");
+            if (window.ScopedPanel.Visibility!=System.Windows.Visibility.Visible || !window.ScopedEvidence.Text.Contains("USB"))
+                throw new Exception("Missing scoped evidence");
             Console.WriteLine("PASS · 120 FPS comparison, incomplete window and no automatic apply");
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
                 GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,trialNetwork:"stale",sourcePlan:new(120,1600,20,"h264",false,true));
@@ -89,6 +94,7 @@ internal static class ConnectionTests
             if(window.UndoGame.IsEnabled || window.SuperSharp.IsChecked==true || !window.StudioResult.Text.StartsWith("Game,"))
                 throw new Exception("Network changed after trial");
             if(window.TrialPanel.Visibility!=System.Windows.Visibility.Collapsed || window.TrialSummary.Text.Length!=0 ||
+                window.ScopedEvidence.Text.Length!=0 || window.ScopedPanel.Visibility!=System.Windows.Visibility.Collapsed ||
                 window.TrialSummary.ToolTip!=null || window.ProposedPanel.Visibility!=System.Windows.Visibility.Collapsed || window.ProposedStream.Text.Length!=0)
                 throw new Exception("Stale plan on network rejection");
             window.StudioResult.Text="Lần thử mới";
@@ -160,8 +166,13 @@ internal static class ConnectionTests
                 hd.ForPlay(liveWifi) is not {UsesWifiProfile:true,VideoBuffer:0} ||
                 !((System.Windows.Controls.ComboBoxItem)window.WifiPreset.SelectedItem).Content.ToString()!.Contains("18 Mbps"))
                 throw new Exception("HD tier must round-trip through WPF before a game trial");
+            window.WifiPreset.SelectedIndex=(int)WifiMode.Light;
+            if (window.PlayTrialFor(liveWifi) is not {WifiMode:WifiMode.Light} light ||
+                light.ForPlay(liveWifi) is not {UsesWifiProfile:true,VideoBuffer:0} ||
+                !((System.Windows.Controls.ComboBoxItem)window.WifiPreset.SelectedItem).Content.ToString()!.Contains("960 px"))
+                throw new Exception("Light tier must survive WPF selection and game trial");
             window.WifiPreset.SelectedIndex=initialPreset;
-            Console.WriteLine("PASS · selected Wi-Fi HD in WPF, restored previous preset");
+            Console.WriteLine("PASS · selected Wi-Fi HD and Light in WPF, restored previous preset");
             var otherRoute=new WifiExperiment(Profiles.Key("deliberately-unrelated-route"),DateTimeOffset.UtcNow,120,
                 WifiMode.Standard,new(1600,20,"h264",0),new(1280,14,"h264",0),GameFilter.Native,false,false,null,20,default);
             window.StudioResult.Text="";

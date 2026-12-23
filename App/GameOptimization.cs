@@ -18,6 +18,7 @@ public partial class MainWindow
         ProposedStream.Text=ProposedFilter.Text=ProposedControls.Text=ProposedDetail.Text="";
         TrialPanel.Visibility=Visibility.Collapsed;
         TrialSummary.Text="";
+        SetInputSummary(null);
         TrialSummary.ToolTip=null;
         RememberBenchmark.IsChecked=false;
         RememberBenchmark.Visibility=Visibility.Collapsed;
@@ -25,9 +26,16 @@ public partial class MainWindow
         if (clearUndo) { undo = null; UndoGame.IsEnabled = false; }
     }
 
+    internal void SetInputSummary(string? evidence)
+    {
+        ScopedEvidence.Text=evidence??"";
+        ScopedPanel.Visibility=string.IsNullOrWhiteSpace(evidence)?Visibility.Collapsed:Visibility.Visible;
+    }
+
     internal PlayReview ShowPlayReview(IReadOnlyList<VideoReading> rows, IReadOnlyList<RenderReport?> timing,
         int? cost, Options settings, int rate, int phoneHz, bool wifi)
     {
+        SetInputSummary(null);
         var review = PlayReview.Compare(rows,timing,settings.MonitorHz,phoneHz,cost,wifi);
         TrialSummary.Text = review.Comparable
             ? PlayOptimization.Snapshot(rows[1],timing[1],cost,settings,rate,wifi?"Wi-Fi":"USB") + "\n" + review.Summary
