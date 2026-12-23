@@ -9,6 +9,7 @@ public partial class MainWindow
         SharpLook? Previous, SharpLook Next, string Adapter, long Created,string? NetworkKey,
         Options? Trial,MouseSetup? Controls);
     Proposal? offer, undo;
+    internal Options? PlayTrialFor(Device d)=>d==device?PlayOptimization.Trial(d,prefs.Options):null;
 
     void ForgetProposal(bool clearUndo = false)
     {
@@ -24,7 +25,7 @@ public partial class MainWindow
         if(sender==OptimizePlay)
         {
             ForgetProposal();
-            trial=PlayOptimization.Trial(target,prefs.Options);
+            trial=PlayTrialFor(target);
             if(trial==null)
             {
                 Nav.SelectedIndex=1;

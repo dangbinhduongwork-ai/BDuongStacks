@@ -60,6 +60,21 @@ internal static class ConnectionTests
             window.UndoGame.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
             if (window.UndoGame.IsEnabled || !window.StudioResult.Text.Contains("phục hồi")) throw new Exception("Undo game proposal");
             Console.WriteLine("PASS · changed package refused, matching game applied and restored on the synthetic device");
+            var targetDevice=(Device)window.Devices.SelectedItem;
+            var proposed=window.PlayTrialFor(targetDevice);
+            if(proposed is not { SuperSharp:true,UsbFast:true } || window.SuperSharp.IsChecked==true)
+                throw new Exception("Trial mutated profile or wrong transport");
+            window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed);
+            if(!window.ApplyGame.IsEnabled || !window.StudioResult.Text.Contains("bật USB nhanh"))
+                throw new Exception("Missing optimization consent summary");
+            await Accept();
+            if(!window.UndoGame.IsEnabled || window.SuperSharp.IsChecked!=true || window.UsbFast.IsChecked!=true)
+                throw new Exception("Failed to apply measured settings");
+            window.UndoGame.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            if(window.SuperSharp.IsChecked!=false || window.UsbFast.IsChecked!=false || window.UndoGame.IsEnabled)
+                throw new Exception("Failed to restore optimization");
+            Console.WriteLine("PASS · play optimization trial, consent, apply and undo");
 
             Set("delayed");
             await window.RefreshList(true);
