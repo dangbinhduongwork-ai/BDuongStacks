@@ -1,5 +1,13 @@
 # GPU Super Sharp
 
+## Super Sharp 2.5 từ v0.95.0
+
+Bật **Hạn chế viền** để giảm phần nét cộng thêm trên lưới tương phản cao khi lia. Cả NIS và Lite dùng lại bốn điểm lân cận trong cùng khung. Chỉ giảm phần cộng khi cả bốn điểm có độ sáng gần nhau và cách xa điểm giữa. Các nét liền có điểm kề hỗ trợ vẫn giữ độ nét. Không thêm bề mặt lưu khung hoặc bộ lọc theo thời gian. Tắt làm nét để xem bản gốc.
+
+Ở trần 120, khi đã về cỡ nguồn và bật bảo vệ, cần ba lần vừa có khung bỏ vừa mất ít nhất 1,5 ms lọc, cách nhau ít nhất 1,6 giây trong 8 giây. Cửa sổ phải có ít nhất 20 mẫu và từ một phần ba số mẫu tốn ít nhất 1,2 ms. Khi đủ điều kiện, trình phát tạm chuyển NIS sang Lite. Các ngưỡng bảo vệ cho tải cao liên tục vẫn hoạt động riêng. Mất khung do Wi-Fi với GPU nhẹ không đủ để kích hoạt.
+
+Đo hai chế độ trở lên trên cùng game và GPU. Nếu p95 bộ lọc đang chọn chiếm ít nhất 12% ngân sách khung và có lựa chọn nhẹ hơn ít nhất 20%, bảng chi phí nêu mức chênh đã đo. Nếu tất cả các mức đã đo đều chiếm từ 18%, thử **Gốc**. Đây là thời gian lọc trên GPU. Mức thay đổi FPS và độ trễ chơi phải đo riêng. Gợi ý không đổi cấu hình.
+
 ## Super Sharp 2.3 từ v0.87.0
 
 Bật hạn chế viền ở Lite hoặc Thích ứng để giảm phần nét cộng thêm trên vùng tối có khối nén và cạnh sáng gần trắng. Giữ nguyên màu nguồn trước chỉnh màu. Dùng cùng các điểm lân cận đã đọc, không thêm ảnh lịch sử. Bật tắt thủ công và chế độ Gốc có hiệu lực ngay.
