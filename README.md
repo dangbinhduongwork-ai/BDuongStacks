@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.87.0** · Giảm khuếch đại nhiễu nén vùng tối và viền sáng khi bật hạn chế viền. Khôi phục độ nét dần khi GPU còn dư tải. Nếu phát hiện giải mã và dựng trên hai GPU khác nhau, không tự thử lại phóng nét đã hạ. Chọn Gốc để tắt ngay.
+
 **v0.86.0** · Ở video Auto có theo dõi Wi-Fi, ứng dụng phân biệt bộ lọc GPU chậm với mất khung do mạng, tăng lại từng bước nhỏ lúc nghỉ và thử quay về mức cũ nếu thất bại. Mở lại video có thể gián đoạn ngắn. Đổi bitrate trong luồng vẫn là thử nghiệm.
 
 **v0.85.0** · Smooth giữ góc ngoặt và đáp ứng khi đảo một trục. Trong lúc chiếu, nhấn Ctrl + Shift + P để xem số điểm, đường lia trên PC và nhịp gửi. Có thể mở docs/touch-check.html trên điện thoại để đối chiếu cảm ứng ngoại tuyến.

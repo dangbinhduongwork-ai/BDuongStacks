@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.87.0 · Grade.hlsl dùng lại mức luma cục bộ, không thêm lượt lọc hay lịch sử khung. SharpBudget dùng lại p95 tới khi có mẫu mới hoặc reset. Sau khi ScaleRecovery cho phép thử lại, SharpControl tăng từ 65% tới mức đặt trong 480 ms, thao tác tay có ưu tiên.
+
 v0.86.0 · WifiRecovery giữ cấu hình dự phòng theo phiên, chặn thử lại mức thất bại và giới hạn lần tăng thứ hai ở bitrate. WifiPacing ngắt chuỗi mất khung khi shader chiếm từ 18% ngân sách. MovePressure giữ điểm cuối mới nhất. Thử nghiệm MediaCodec tách biệt kiểm tra thêm khoảng PTS.
 
 v0.85.0 · LookFrames giữ các đoạn đổi hướng ở Smooth và xử lý phần dư riêng từng trục. Chỉ Smooth đổi mã nhận diện nhịp sang 9. CombatHud lấy mẫu dưới khóa không chặn, AimTrace chỉ giữ 12 vị trí ngón lia cùng ID tối đa đến lúc dừng 400 ms. Trang HTML ngoại tuyến không tác động tới phần mềm khi chơi.
