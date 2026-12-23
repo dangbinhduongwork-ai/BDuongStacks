@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.84.1 · WifiProbeSchedule dùng thời gian đơn điệu và dấu hoạt động kênh điều khiển. Yêu cầu ba giây liên tục đủ điều kiện sau khi Overlay báo nghỉ. Chặn đo lặp khi đổi luồng trong cùng Session. Kiểm thử nhả chuột khi đổi cửa sổ và xoay máy.
+
 v0.84.0 · PlayReference lưu tối đa 8 mốc mỗi game sau khi người dùng chọn lưu và Áp dụng. Khóa so sánh gắn với GPU, điện thoại, đường truyền, cấu hình chuột và video. Không dùng mốc để tự đổi thiết lập. Kiểm tra lại tần số màn hình trước khi lưu.
 
 v0.83.0 · Grade.hlsl giới hạn tăng nét vượt biên cục bộ theo độ tương phản. Lite giữ bốn mẫu lân cận. SharpCostBoard phân tách thiết bị, GPU, game, trần FPS, kích thước và trạng thái phóng nét. Dữ liệu chỉ nằm trong bộ nhớ.

@@ -1,3 +1,7 @@
+# v0.84.1 · trước phát hành
+
+Khi bật theo dõi Wi-Fi, ứng dụng chỉ bắt đầu đo khi cửa sổ chiếu có focus và đã nghỉ tay ổn định. Chờ ít nhất 30 giây sau mỗi lượt kể cả khi bị ngắt. Mẫu bị hủy không dùng để giảm chất lượng. USB giữ lịch riêng. Chờ xác minh gói và thử điện thoại thật.
+
 # Đã phát hành v0.80.1 đến v0.84.0
 
 [v0.84.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.84.0) là GitHub Latest lúc xác minh. Năm bản Community Windows x64 đều công khai, đúng tag và commit. Bảng ghi kết quả nâng từ bản ngay trước đó.
