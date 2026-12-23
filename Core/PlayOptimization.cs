@@ -91,6 +91,27 @@ public static class PlayOptimization
             $"\n{(settings.SharpLite?"Lite":"NIS")} {settings.SharpLevel}% · nhịp lia đặt {rate} Hz · chưa đo độ trễ đầu cuối.";
     }
 
+    // A small change can cross the 120 FPS target without tripping the
+    // general two-FPS loss rule. Require BOTH original passes to clear it.
+    public static bool Meets120(VideoReading reading, RenderReport? timing, int monitor, int phoneHz)
+    {
+        if (monitor < 120 || phoneHz < 120 || !reading.Usable ||
+            timing is not { Count: >=100, P99: >0 and <=16667 }) return false;
+        var v = reading.Video;
+        return v.Cap == 120 && v.MeanFps >= 115 && v.P10Fps >= 110 &&
+            100d*v.Skipped < v.Skipped + v.Samples*v.MeanFps;
+    }
+
+    public static bool PreferOriginal(IReadOnlyList<VideoReading> rows, IReadOnlyList<RenderReport?> timing,
+        int monitor, int phoneHz)
+    {
+        if (rows.Count != 3 || timing.Count != 3 || timing[1] is not { Count: >=100, P99: >0 } ||
+            !VideoReading.Comparable(rows[0],rows[1],rows[2])) return false;
+        return Meets120(rows[0],timing[0],monitor,phoneHz) &&
+            Meets120(rows[2],timing[2],monitor,phoneHz) &&
+            !Meets120(rows[1],timing[1],monitor,phoneHz);
+    }
+
     public static string Assess(VideoReading reading, RenderReport? timing,int? us,int monitor,int phoneHz)
     {
         if(!reading.Usable || timing is not { Count:>=100, P99:>0 } report)
@@ -100,7 +121,7 @@ public static class PlayOptimization
         string verdict= v.Cap!=120 ? $"Đang thử trần {v.Cap} FPS." :
             monitor is >0 and <120 || phoneHz is >0 and <120 ? "Có màn hình đang báo dưới 120 Hz." :
             monitor<=0 || phoneHz<=0 ? "Chưa biết đủ tần số hai màn hình để xác nhận 120 Hz." :
-            v.MeanFps>=115 && v.P10Fps>=110 && loss<1 && report.P99<=16667 ?
+            Meets120(reading,timing,monitor,phoneHz) ?
                 "Đạt mục tiêu hình 120 trong mẫu ngắn." : "Chưa đạt mục tiêu hình 120 trong mẫu ngắn.";
         string advice=v.Pc is { Cpu:>=80 } or { Gpu:>=90 } ? "Tải PC cao. Thử Lite và đóng ứng dụng nặng." :
             us is >0 && us.Value*v.Cap>=96000 ? "Thử Lite hoặc làm nét ở cỡ nguồn." :

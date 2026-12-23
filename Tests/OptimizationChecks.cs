@@ -22,6 +22,44 @@ static class OptimizationChecks
         check(PlayOptimization.Restore(before,w,w with { Audio=false,Glass=42 })==before with { Audio=false,Glass=42 } &&
             PlayOptimization.Restore(before,w,w with { WifiMode=WifiMode.Quality })==null,"Scoped undo and stale field protection");
         var stable=a with { Video=a.Video with { P10Fps=111 } };
+        var gun = ShooterProfile.Prepare(new Layout());
+        gun.PairMouse(true);
+        var trialPlan = new Plan(120,1600,20,"h264",false,true);
+        var stamp = DateTimeOffset.UtcNow;
+        var network = new WifiExperiment(new string('C',20),stamp,120,WifiMode.Standard,
+            new(1600,20,"h264",0),new(1280,16,"h265",4),GameFilter.Native,false,true,null,20, new());
+        var alternate = new UsbPlayback(120,20,"h264","h265",1600,null,GameFilter.Native,stamp);
+        var wifiPlan = PlayProposal.Describe(true,trialPlan,0,GameFilter.Native,w,gun,network,alternate);
+        check(wifiPlan.Stream.Contains("1280 px · H265 · 16 Mbps · đệm 4 ms") &&
+            wifiPlan.Tradeoff.Contains("giảm chi tiết") && wifiPlan.Tradeoff.Contains("Đệm tăng") &&
+            wifiPlan.Controls.Contains("phải bắn, trái ngắm"),"Summarize Wi-Fi alternative separately from filtered baseline");
+        gun.PairMouse(false);
+        var usbPlan = PlayProposal.Describe(false,trialPlan,0,GameFilter.Native,c,gun,network,alternate);
+        check(usbPlan.Stream.Contains("1600 px · H265 · 20 Mbps · đệm 0 ms") &&
+            usbPlan.Controls.Contains("trái bắn, phải ngắm"),"Separate USB trial and left-handed controls");
+        var noFire = gun with { Nodes=gun.Nodes.Where(n=>!n.Fire).ToList() };
+        check(PlayProposal.Describe(false,trialPlan,0,GameFilter.Native,c,noFire).Controls.Contains("tùy chỉnh"),
+            "Never infer a paired role from a missing fire key");
+        var originalPlan = PlayProposal.Describe(true,trialPlan,0,GameFilter.Original,w,gun,network,alternate);
+        check(originalPlan.Filter.Contains("Gốc") && originalPlan.Stream.Contains("H264 · 20 Mbps"),
+            "Ignore a plan measured using a different filter");
+        var limitPlan = PlayProposal.Describe(true,trialPlan,0,GameFilter.Native,w,gun,
+            limit:new(120,1600,"h264",16,stamp));
+        check(limitPlan.Stream.Contains("16 Mbps") && limitPlan.Tradeoff.Contains("7 ngày"),
+            "Report an applicable wireless bitrate ceiling");
+        var drop=stable with {Video=stable.Video with {P10Fps=109}};
+        RenderReport?[] goodTiming = [rt,rt,rt];
+        check(PlayOptimization.PreferOriginal([stable,drop,stable],goodTiming,165,120) &&
+            !PlayOptimization.PreferOriginal([drop,drop,stable],goodTiming,165,120) &&
+            !PlayOptimization.PreferOriginal([stable,drop,stable],goodTiming,90,120) &&
+            !PlayOptimization.PreferOriginal([stable,drop,stable],[rt,null,rt],165,120) &&
+            !PlayOptimization.PreferOriginal([stable,stable,stable],goodTiming,165,120),
+            "Prefer original only for a verified 120 FPS threshold crossing");
+        check(PlayOptimization.PreferOriginal([stable,stable,stable],[rt,rt with {P99=16668},rt],165,120) &&
+              !PlayOptimization.PreferOriginal([stable,stable,stable],[rt,rt with {P99=16667},rt],165,120),
+              "Two budget boundary for the middle trial");
+        check(!PlayOptimization.PreferOriginal([stable,drop with { Video=drop.Video with {Texture="other"} },stable],
+              goodTiming,165,120),"Never compare mismatched textures");
         var score=PlayOptimization.Snapshot(stable,rt,250,c,240,"Wi-Fi");
         check(score.Contains("3% thời gian khung") && score.Contains("240 Hz") && score.Contains("p10 111") &&
             !PlayOptimization.Snapshot(stable,null,250,c,240,"USB").Contains("p10"),"Measured cost share and cap summary");
