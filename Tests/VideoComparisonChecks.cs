@@ -27,6 +27,15 @@ static class VideoComparisonChecks
             check(board.Record(other,ultra,a,a,a,42,false) && board.Label(SharpMode.Lite)=="—","Isolate GPU cost context");
             board.Record(scene,lite,a,a,a,90,false);
         }
+        check(board.Hint(SharpMode.Ultra)==null && board.Hint(SharpMode.Lite)==null,"No unmeasured GPU hints");
+        check(board.Record(scene,ultra,a,a,a,1250,true) &&
+            board.Hint(SharpMode.Ultra)?.Contains("Lite")==true &&
+            board.Hint(SharpMode.Original)==null && board.Hint(null)==null && board.Hint(SharpMode.Lite)==null,
+            "Only measured GPU savings are shown for the current mode");
+        check(board.Record(scene,lite,a,a,a,1190,false) && board.Hint(SharpMode.Ultra)==null,
+            "Reject minor differences");
+        check(board.Record(scene,ultra,a,a,a,2000,true) && board.Record(scene,lite,a,a,a,1700,false) &&
+            board.Hint(SharpMode.Ultra)?.Contains("Gốc")==true,"High cost across measured filters");
         CableChecks.Run(check,a,rt);
         WifiExperimentChecks.Run(check,a,rt);
         OptimizationChecks.Run(check,a,rt);
@@ -61,6 +70,21 @@ static class VideoComparisonChecks
             }
             check(decision==(scenario=="bursts"?SharpAction.NativeSize:SharpAction.Keep),
                 "Recover budget only across independent high-cost upscale bursts · "+scenario);
+        }
+        foreach(var scenario in new[]{"spikes","two","off","resize","lite","slow","cheap","idle","rare","reset","stale","delayed"})
+        {
+            var sourceGuard=new SharpBudget();
+            SharpAction action=SharpAction.Keep;
+            for(int i=1;i<=128;i++)
+            {
+                if(i==50 && scenario=="reset")sourceGuard.Reset();
+                bool spike=(i is 20 or 40 || i==60 && scenario is not ("two" or "delayed") || i==120 && scenario=="delayed");
+                int us=i%(scenario=="rare"?4:2)==0?(scenario=="cheap"?1450:1700):310;
+                action=sourceGuard.Check(scenario=="stale" && i>=60?59:i,us,i*.1,scenario=="slow"?90:120,
+                    spike && scenario!="idle",1,scenario!="off",i>40 && scenario=="resize"?1:2,true,scenario=="lite");
+                if(action!=SharpAction.Keep)break;
+            }
+            check(action==(scenario=="spikes"?SharpAction.Lite:SharpAction.Keep),"Three source filtering stalls · "+scenario);
         }
         bool CanRetry(int n, bool idle=true, int cost=200) => recovery.Ready(n*.2,n,120,cost,rt,true,idle);
         check(!Enumerable.Range(1,105).Any(i=>CanRetry(i,false)) && !CanRetry(106,true,900),

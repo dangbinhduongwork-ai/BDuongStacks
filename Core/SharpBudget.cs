@@ -10,7 +10,8 @@ public sealed class SharpBudget
     int expensive;
     int? cachedP95;
     bool lastLite, lastAdaptive, lastProtect;
-    double firstBurst=double.NaN;
+    double firstBurst=double.NaN, firstSpike=double.NaN, lastSpike;
+    int spikes;
     double pressureStart;
     int count, index, sequence, mode, size, target;
     double last = double.NegativeInfinity;
@@ -19,7 +20,8 @@ public sealed class SharpBudget
     {
         cachedP95 = null;
         count = index = expensive = 0;
-        firstBurst=double.NaN;
+        firstBurst=firstSpike=double.NaN;
+        spikes=0;
         last = double.NegativeInfinity;
         guard.Reset();
     }
@@ -72,6 +74,21 @@ public sealed class SharpBudget
         {
             if(double.IsNaN(firstBurst))firstBurst=seconds;
             else bursts=seconds-firstBurst>=1.6;
+        }
+        // At source size require three independent skip periods and
+        // a costly shader on each before falling back from NIS to Lite.
+        // A single frame-loss signal may stay set for 1.5 seconds.
+        if (!adaptive || lite || status!=1 || cap!=120 || count<20 ||
+            expensive*3<count || seconds-firstSpike>8)
+        {
+            spikes=0;
+            firstSpike=double.NaN;
+        }
+        else if (skipped && us>=1500 && (spikes==0 || seconds-lastSpike>=1.6))
+        {
+            if (spikes==0) firstSpike=seconds;
+            lastSpike=seconds;
+            bursts=++spikes>=3;
         }
         if (count == 1 || expensive * 4 < count * 3) pressureStart = seconds;
         bool sustained = (status==2 || adaptive) && count >= 20 && seconds-pressureStart >= 2 && us>=threshold;
