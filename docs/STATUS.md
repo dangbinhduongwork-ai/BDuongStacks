@@ -1,3 +1,7 @@
+# v0.92.1 · trước phát hành
+
+Bấm Ctrl + Shift + G trong khu luyện tập để thử 8 bước với bộ phím ghép đôi. Giữ bắn và ngắm xuyên suốt hai hướng lia, rồi nhả lần lượt. Bài tập báo bước bị gián đoạn và giữ đúng vai trò nút chuột tùy chỉnh. Chờ xác minh gói và thử điện thoại thật.
+
 # Đã phát hành v0.88.1 đến v0.92.0
 
 [v0.92.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.92.0) là GitHub Latest khi kiểm tra. Cả năm bản Community Windows x64 đã phát hành công khai. Mỗi dòng dưới đây ghi kết quả cập nhật trực tuyến từ phiên bản ngay trước đó.

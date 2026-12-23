@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.92.1 · CombatDrill theo dõi ID cần, bắn, ngắm và đòi hỏi chuyển động trong ScopedCombat trước và sau đổi hướng. Bài tập thụ động, không tự gửi phím. Bản đồ không ghép đôi vẫn dùng 6 bước.
+
 v0.92.0 · PlayReview yêu cầu ba lượt đối chiếu được và đủ mẫu dựng. Ngưỡng dư địa xét thêm p10 từ 112, bỏ dưới 0,5% và không có ba khung chậm liên tiếp. Ưu tiên hình gốc nếu cả hai đối chứng đạt và lượt lọc hụt. Giữ cơ chế từ chối số đo cũ, lưu và hoàn tác theo game. Không thêm tự đo nền.
 
 v0.91.0 · Grade.hlsl dùng khoảng cách từ độ sáng tâm tới miền bốn điểm bên cạnh, chỉ giảm phần bù nét, không tạo bộ đệm khung. Tách lịch sử CleanEdges. SharpBudget làm mới cửa sổ chi phí khi đổi Lite hoặc bảo vệ, kể cả khi cùng mã trạng thái. ScaleRecovery xét thêm LongestRun.

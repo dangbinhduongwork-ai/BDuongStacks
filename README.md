@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.92.1** · Bấm Ctrl + Shift + G trong khu luyện tập để thử 8 bước với bộ phím ghép đôi. Giữ bắn và ngắm xuyên suốt hai hướng lia, rồi nhả lần lượt. Bài tập báo bước bị gián đoạn và giữ đúng vai trò nút chuột tùy chỉnh.
+
 **v0.92.0** · Mục tối ưu khi chơi so sánh lượt bật lọc với hai lượt hình gốc. Xem chênh lệch FPS, p10, nhịp dựng p99, cụm khung chậm và gợi ý cho PC, GPU hoặc Wi-Fi. Có thêm mô phỏng đảo chéo với bốn điểm chạm. Cần người dùng bấm Áp dụng để lưu.
 
 **v0.91.0** · Khi bật Hạn chế viền sáng và nhiễu nén, cả NIS và Lite giảm làm nét quá mức ở điểm đơn lẻ. Dùng lại mẫu lân cận trong cùng lần xử lý. Hoãn thử phóng nét nếu có ba khung chậm liên tiếp dù p99 còn tốt.
