@@ -13,6 +13,20 @@ static class VideoComparisonChecks
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
         var rt = new RenderReport(360,8800,11000,1000,1);
+        var board=new SharpCostBoard();
+        var scene=new SharpCostBoard.Context(new("usb","Test","device"),"demo.game",new("GPU","hw","id"),null,
+            v.Texture,1920<<16|1080,plan,0);
+        var lite=SharpModes.Select(new(),SharpMode.Lite);
+        var ultra=SharpModes.Select(new(),SharpMode.Ultra);
+        check(board.Record(scene,lite,a,a,a,90,false) && board.Record(scene,ultra,a,a,a,360,true) &&
+            board.Label(SharpMode.Ultra).Contains("↑") && board.Label(SharpMode.Lite)!="—","Per-mode GPU samples");
+        check(!board.Record(scene,lite,a,a,a,null,false) && !board.Record(scene,lite,a,a,a,90,true) &&
+            !board.Record(scene,ultra,a,a,a with { Video=v with { Cap=90 } },60,false),"Reject stale or unsupported GPU cost");
+        foreach(var other in new[]{scene with {Viewport=1},scene with {Game="demo.b"},scene with {Board=new("GPU","hw","id2")}})
+        {
+            check(board.Record(other,ultra,a,a,a,42,false) && board.Label(SharpMode.Lite)=="—","Isolate GPU cost context");
+            board.Record(scene,lite,a,a,a,90,false);
+        }
         CableChecks.Run(check,a,rt);
         WifiExperimentChecks.Run(check,a,rt);
         OptimizationChecks.Run(check,a,rt);
