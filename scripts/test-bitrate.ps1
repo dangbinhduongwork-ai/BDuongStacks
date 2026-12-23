@@ -11,11 +11,15 @@ $source=[IO.File]::ReadAllText($src)
 $source=$source.Replace('MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();',@'
 MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
         BitrateTrial trial = new BitrateTrial(videoBitRate);
+        try {
 '@).Replace('} while (!eos);',@'
     if (!eos && outputBufferId >= 0 && (bufferInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
                 trial.frame(codec, bufferInfo.presentationTimeUs, bufferInfo.size);
             }
         } while (!eos);
+        } finally {
+            trial.finish(codec);
+        }
 '@)
 $bridge=[IO.File]::ReadAllText("$root/Experiments/Bitrate/BitrateTrial.java")
 [IO.File]::WriteAllText("$dir/device/SurfaceEncoder.java",$source)

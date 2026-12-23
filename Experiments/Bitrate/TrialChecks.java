@@ -6,8 +6,10 @@ import java.util.List;
 final class TrialChecks {
     // Local doubles for the unmodified scrcpy encode loop's dependencies.
     static final class Streamer {
-        int packets;
-        void writePacket(java.nio.ByteBuffer data, MediaCodec.BufferInfo info) { packets++; }
+        int packets, failAt = -1;
+        void writePacket(java.nio.ByteBuffer data, MediaCodec.BufferInfo info) throws java.io.IOException {
+            if (packets++ == failAt) throw new java.io.IOException("interrupted");
+        }
     }
     static final class Bundle {
         int bps;
@@ -21,12 +23,12 @@ final class TrialChecks {
         static final int BUFFER_FLAG_END_OF_STREAM=4, BUFFER_FLAG_CODEC_CONFIG=2;
         static final class BufferInfo { int flags, size; long presentationTimeUs; }
         final List<Integer> requests=new ArrayList<>();
-        int index, releases;
+        int index, releases, end = 3600;
         boolean reject, held;
         int dequeueOutputBuffer(BufferInfo info,long wait) {
             info.presentationTimeUs=index*1000000L/120;
             info.size=20000;
-            info.flags=index==0?2:index==3600?4:0;
+            info.flags=index==0?2:index==end?4:0;
             held=true;
             return index++;
         }
@@ -54,6 +56,25 @@ final class TrialChecks {
                     throw new AssertionError("bitrate sequence or buffer count");
             }
         }
+        for (int stop : new int[]{900, 1050, 2100}) {
+            for (boolean io : new boolean[]{true,false}) {
+                MediaCodec test=new MediaCodec();
+                Streamer out=new Streamer();
+                if (io) out.failAt=stop;
+                else test.end=stop;
+                try {
+                    new EncodeLoop(18000000).encode(test,out);
+                    if (io) throw new AssertionError("stream write error lost");
+                } catch (java.io.IOException interrupted) {
+                    if (!io) throw interrupted;
+                }
+                List<Integer> expected=new ArrayList<>();
+                if (stop>960) { expected.add(14400000); expected.add(18000000); }
+                if (!test.requests.equals(expected) || test.held || test.releases!=stop+1)
+                    throw new AssertionError("restore on stream interruption");
+            }
+        }
+        System.out.println("PASS · EOS and I/O failure in each A/B/A window at 18 Mbps");
         MediaCodec codec=new MediaCodec();
         BitrateTrial trial=new BitrateTrial(20000000);
         for(int i=0;i<=1000;i++)trial.frame(codec,i*1000000L/120,1234);

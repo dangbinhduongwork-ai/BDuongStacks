@@ -37,17 +37,23 @@ final class BitrateTrial {
         }
     }
 
+    // A stream can end or throw during B, before the normal return to A.
+    // Never report success without a full, measured third window.
+    void finish(MediaCodec codec) {
+        if (phase == 1 && !change(codec, base))
+            System.err.println("BD bitrate lab: restore rejected during interruption");
+        phase = 3;
+    }
+
     void frame(MediaCodec codec, long pts, int size) {
         if (phase >= 3 || size <= 0) return;
         if (pts < 0 || pts <= last || (last >= 0 && pts-last > 2000000)) {
-            if (phase == 1) change(codec, base);
-            phase = 3;
+            finish(codec);
             return;
         }
         if (last >= 0) {
             if (frames > gaps.length) {
-                if (phase == 1) change(codec, base);
-                phase = 3;
+                finish(codec);
                 return;
             }
             gaps[frames-1] = pts-last;
@@ -67,8 +73,7 @@ final class BitrateTrial {
         System.err.println("BD bitrate lab phase " + phase + " target=" + (phase==1 ? lower : base)
             + " bps, frames=" + frames + ", actual=" + (bytes*8000000L/(pts-start)) + " bps");
         if (frames < 240) {
-            if (phase == 1) change(codec, base);
-            phase = 3;
+            finish(codec);
             return;
         }
         if (phase == 0 && !change(codec,lower) || phase == 1 && !change(codec,base)) {
