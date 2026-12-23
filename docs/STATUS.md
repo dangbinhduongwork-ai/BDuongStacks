@@ -1,22 +1,40 @@
-# v0.80.0 · trước phát hành
+# Đã phát hành v0.76.1 đến v0.80.0
 
-Nút Tối ưu chơi game cạnh Bắt đầu chiếu thử hình gốc và Super Sharp, kiểm tra nhịp dựng, kết nối và bộ phím. Xem X/Y, mô phỏng vẩy, rê chậm và mẫu chuột USB phù hợp nếu có. Chỉ lưu khi bấm Áp dụng trong 5 phút, có thể hoàn tác. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+[v0.80.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.80.0) là GitHub Latest khi xác minh. Cả năm bản Community Windows x64 đều công khai, đúng tag và commit. Bảng ghi kết quả nâng từ phiên bản ngay trước đó.
 
-# v0.79.0 · trước phát hành
+| Release | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau nâng cấp |
+| --- | --- | ---: | ---: | ---: |
+| [v0.76.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.76.1) | 8320972 | 4214 | 2175077 | 572 |
+| [v0.77.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.77.0) | 7dc3134 | 4393 | 710250 | 573 |
+| [v0.78.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.78.0) | aeef903 | 4407 | 721376 | 574 |
+| [v0.79.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.79.0) | 75d0433 | 4416 | 2178415 | 575 |
+| [v0.80.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.80.0) | f3e8400 | 4442 | 727927 | 576 |
 
-Trang GPU có bốn lựa chọn Gốc, Thi đấu, Thích ứng và Ultra Sharp. Bật hạn chế viền sáng và nhiễu nén để bảo vệ vùng tối và chữ nhỏ. Có thể tăng tải GPU. Lite dùng lại các điểm ảnh đã đọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+## Những thay đổi cần biết khi tiếp quản
 
-# v0.78.0 · trước phát hành
+- v0.76.1 tái sử dụng tài nguyên GPU khi đổi bề mặt NV12 cùng kích thước, không làm mất thao tác khi nhận lại cùng kích thước. Đo lại khi hồ sơ GPU Auto cũ thiếu định danh card đã thử.
+- v0.77.0 thêm Fine theo DPI trong FPS Competitive. Rê chậm ở đầu đường đi, về hệ số đủ tại 0,75 mm. Thi đấu vẫn tuyến tính. Kiểm tra mô phỏng nhiều DPI và tốc độ chuột, đổi hướng, giữ phải bắn, trái ngắm, WASD, nhả hai thứ tự, mất focus và mất kết nối. Giữ vai trò chuột tùy chỉnh.
+- v0.78.0 gộp MOVE trùng pixel khi nghẽn. Ở trần 120, nếu mất khung lặp lại kèm RTT xấu, chế độ theo dõi Wi-Fi có thể giảm bitrate khi nghỉ. Đổi luồng có thể ngắt hình ngắn. Đổi bitrate trực tiếp chưa đưa vào bản cài scrcpy 5.1. Đã chạy `scripts/test-bitrate.ps1 -AndroidJar <android.jar>` trên mã thử tách riêng, 10 ca JVM mô phỏng. Xem [giới hạn và quy trình](QUALITY.md).
+- v0.79.0 thêm bốn nút Gốc, Thi đấu, Thích ứng và Ultra Sharp, hạn chế viền sáng theo độ tương phản vùng lân cận trên Super Sharp 2.1. Ảnh chữ tổng hợp nền tối cho độ lệch kênh cực đại từ 27 xuống 6 khi bật hạn chế viền trong bốn cấu hình màu. Xem [GPU](GPU.md).
+- v0.80.0 thêm [Tối ưu chơi game](FPS.md) bên cạnh Bắt đầu chiếu. Đo khi người dùng yêu cầu, báo X/Y và tách mô phỏng khỏi mẫu USB cũ. Không thay tùy chọn tự đo. Trong thử nghiệm, sửa lỗi bộ kiểm thử đọc thông báo từ lượt từ chối trước. Đã xác nhận lại `scripts/integration.ps1 -WifiOnly` và tích hợp đầy đủ, gồm từ chối khi mạng thay đổi, lưu sau xác nhận và hoàn tác.
 
-Ở trần 120, theo dõi Wi-Fi có thể hạ riêng bitrate khi nhiều đợt mất khung đi cùng RTT xấu. Chờ lúc nghỉ để mở lại video. Gộp bớt điểm lia trùng pixel khi đường ghi bị dồn. Đổi bitrate trực tiếp đang thử riêng, chưa bật trên bản cài. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+## Xác minh phát hành
 
-# v0.77.0 · trước phát hành
+- Mỗi bản đã chạy `scripts/package.ps1` gồm setup, build-sharp, check, build Release với --warnaserror, D3D11, WPF, scrcpy với thiết bị mô phỏng, Inno Setup và 30 bản vá. Đã thử mở bản ZIP, `scripts/smoke.ps1`, `scripts/audit-package.ps1`, `scripts/sign.ps1`, lỗi 5 khi DLL USB đang dùng và phục hồi khi cập nhật thất bại. `Tests --cfg` với gialap.cfg nhập 35 mục thành 32 nút, 25 hoạt động, không thực thi 4 script.
+- Đã chạy `scripts/release.ps1` kiểm tra rồi `-Publish`. v0.77.0 bị ngắt kết nối trước bước công khai, đã đối chiếu và tiếp tục trên bản nháp cũ. Đối chiếu kích thước và SHA-256 của 175 tệp công khai, chữ ký danh sách hash từng bản. `Tests --verify-latest` xác minh bộ cài và ZIP mỗi khi đổi Latest. `Tests --replay-update` trực tuyến và ngoại tuyến khớp tệp và khởi động được từng bước, cả hai đường nâng thẳng từ v0.42.1 và v0.76.0 lên v0.80.0. Hai bản vá trực tiếp lần lượt 2.320.645 và 2.201.607 byte, khớp 576 tệp. Thử phục hồi được cả hai bản cũ khi giả lập lỗi khởi động.
 
-Chọn Fine trong FPS Competitive để chỉnh tâm theo DPI, tăng tốc dần trong 0,75 mm đầu mà không thêm nhịp làm mượt. Giữ Thi đấu để lia tuyến tính. Cải thiện cú vẩy dài kèm đổi hướng trong vùng hẹp. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+## Kiểm tra GPU trên PC
 
-# v0.76.1 · trước phát hành
+RTX 3060, màn hình 165 Hz, D3D11, NV12 BT.709 giới hạn tổng hợp, đích 1920 × 1080, nét 20%. Không dùng codec điện thoại. Dùng `scripts/test-sharp.ps1` với các tùy chọn sau.
 
-Tái sử dụng bộ lọc khi đổi bề mặt video cùng cỡ. Tránh mất thao tác khi nhận lặp kích thước khung. Kết quả tối ưu video gắn với GPU đã đo. Nếu đã dùng GPU Auto ở bản cũ, đo lại để dùng cấu hình theo game. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+- `-Benchmark` tại v0.79.0, cùng mã băm BDSharp với v0.80.0. Chín lượt 10 giây, mỗi lượt 1.200 lần dựng và 150 mẫu GPU. Với hạn chế nhiễu bật, p95 cho nguồn 1280 × 720 là 0,264 ms khi phóng nét và 0,044 ms ở Lite. Nguồn 1920 × 1080 lần lượt 0,158 và 0,114 ms. Bài độ bền chạy đồng thời. Đây chỉ là thời gian shader.
+- `-Switches` tại v0.80.0, nguồn 1280 × 720. 6.000 lần chuyển trong 100 giây. Từ mốc 500 đến 6.000, bộ nhớ GPU cục bộ 38.212 KiB, bộ nhớ riêng tiến trình 75.508 → 81.668 KiB. Không tạo truy vấn GPU cho khung tạm. Trong bản thử riêng tăng số khung chuyển từ 12.000 lên 120.000, được 60.000 lần trong 1.000 giây. Từ mốc 500 đến 60.000, bộ nhớ riêng tăng 76.340 → 112.652 KiB, GPU cục bộ vẫn 38.212 KiB.
+- Thử bổ sung bằng bản sao riêng của Native/Verify.cpp. Trong cùng tiến trình, gọi benchmark 12 lượt, mỗi lượt 12.000 lần dựng, 100 giây. Sáu lượt đầu giữ bộ lọc, sáu lượt sau bật tắt 6.000 lần mỗi lượt. Đọc PrivateUsage của GetProcessMemoryInfo sau khi hủy bộ lọc, texture, renderer và cửa sổ 1,5 giây. Nhóm đầu còn 30.880–31.764 KiB, nhóm sau 37.904–42.796 KiB. Số handle sau mỗi lượt nằm trong 273–283. Cần phân tích cấp phát CPU và driver khi chuyển cực nhanh. Chưa thể kết luận rò rỉ hoặc suy ra mức tăng khi chơi bình thường. Mã thử tạm không đi vào gói. Đã trả lại Verify.cpp và dựng lại với hash BDSharp khớp.
+- `-Endurance` với mã v0.76.1, trước thay đổi bộ lọc 2.1. Hai lượt cùng tiến trình dùng nguồn 1280 × 720, luân phiên phóng nét và Lite, bỏ lọc mỗi 10 giây. Mỗi lượt 432.000 lần dựng. Lượt đầu mất 4.229,20 giây, p95/p99 GPU 0,256/0,534 ms, không đạt lịch 3.600 giây. Lượt sau mất 3.600,00 giây, p95/p99 0,255/0,577 ms. Kiểm tra hủy frame và meter cuối mỗi phiên đều qua. Không coi kết quả này là thử hai giờ trên Super Sharp 2.1 hay FPS game.
+
+## Còn phải kiểm chứng
+
+ADB chưa thấy điện thoại trong đợt này. Chưa xác nhận FPS thực trong game, độ trễ Wi-Fi từ chuột đến màn hình, độ nóng hay cảm giác so với BlueStacks. Thử trên Android thật với cùng game, cùng cảnh, ghi model, Hz, kích thước, codec, bitrate, USB và Wi-Fi riêng. So Gốc, Lite và Thích ứng trong 15 đến 60 phút, theo dõi p10, p99, khung bỏ, RTT và nhiệt. Kiểm tra thêm laptop hai GPU và đo độ trễ đầu cuối bằng camera tốc độ cao. Giữ đổi bitrate trực tiếp ở phòng thử cho tới khi có đối chứng thật.
 
 # Đã phát hành v0.72.1 đến v0.76.0
 
