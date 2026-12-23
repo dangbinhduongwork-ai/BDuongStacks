@@ -18,9 +18,21 @@ public partial class MainWindow
 
     async void OptimizeGameClick(object sender, RoutedEventArgs e)
     {
-        if (!CanDiscover || session != null || device is not { Online:true } || phone == null) return;
+        if (!CanDiscover || session != null || device is not { Online:true } target || phone == null) return;
+        Options? trial=null;
+        if(sender==OptimizePlay)
+        {
+            ForgetProposal();
+            trial=PlayOptimization.Trial(target,prefs.Options);
+            if(trial==null)
+            {
+                Nav.SelectedIndex=1;
+                Note("Chọn điều khiển Bộ phím, tắt ghi hình và bỏ cấu hình đo cố định trước khi tối ưu.");
+                return;
+            }
+        }
         StudioResult.Text = "";
-        await MeasureNow(false, compareSharp:true, optimize:true);
+        await MeasureNow(false, compareSharp:true, optimize:true, playTrial:trial);
         if (closing) return;
         if (StudioResult.Text.Length == 0 || MeasureResult.Text.StartsWith("Đã dừng") ||
             MeasureResult.Text.StartsWith("Không hoàn tất")) StudioResult.Text = MeasureResult.Text;

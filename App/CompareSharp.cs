@@ -5,13 +5,14 @@ namespace BDuongStacks;
 
 public partial class MainWindow
 {
-    async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against)
+    async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against, Options? playTrial)
     {
         ForgetProposal();
         var baseline=prefs.Options;
         var profile=prefs;
-        var settings = prefs.Options.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
-        if (baseline.FastCable(d) || d.Wireless) settings=settings with { MonitorHz=MonitorRate.Current(this) };
+        var requestedOptions=playTrial??baseline;
+        var settings = requestedOptions.ForPlay(d) with { Hardware = true, Record = false, Audio = false, ScreenOff = false };
+        if (requestedOptions.FastCable(d) || d.Wireless || playTrial!=null) settings=settings with { MonitorHz=MonitorRate.Current(this) };
         string? networkKey=optimize && d.Wireless ? await Task.Run(()=>WifiStart.LinkKey(wifiKey),token) : null;
         var plan = Plan.Pick(info, settings);
         var trial = new VideoTrial(plan.Codec, true, VideoPolicy.Buffer(settings));
@@ -126,11 +127,11 @@ public partial class MainWindow
         {
             var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);
             GameLink? link = null;
-            var source = prefs.Options.ForTransport(d);
+            var source = requestedOptions.ForTransport(d);
             // Compare like-for-like. If the recommendation drops scaling we
             // don't yet have a filtered native-size reference at this bitrate.
             WifiExperiment? network=null;
-            if (d.Wireless && mode is { } proposed && WifiExperiment.Eligible(baseline.ForPlay(d).ForSharpPlayback(),plan))
+            if (d.Wireless && mode is { } proposed && WifiExperiment.Eligible(requestedOptions.ForPlay(d).ForSharpPlayback(),plan))
             {
                 if (!WifiExperiment.Known(networkKey) || adapter==null || decoders.Any(x=>x!=adapter))
                 {
@@ -174,7 +175,7 @@ public partial class MainWindow
                 StudioResult.Text += comparison;
             }
             UsbPlayback? cable=null;
-            if (mode is { } chosen && adapter!=null && UsbPlayback.Eligible(d,baseline,plan) &&
+            if (mode is { } chosen && adapter!=null && UsbPlayback.Eligible(d,requestedOptions,plan) &&
                 !(scaled && chosen==GameFilter.Native) && decoders.All(id=>id==adapter))
             {
                 int index=chosen==GameFilter.Original ? 2 : 1;
@@ -196,7 +197,16 @@ public partial class MainWindow
                 return;
             }
             token.ThrowIfCancellationRequested();
-            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network);
+            if(playTrial!=null)
+            {
+                StudioResult.Text+="\nLượt có lọc · "+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz);
+                if(mode==GameFilter.Original && !baseline.SuperSharp)
+                {
+                    StudioResult.Text+="\nHình gốc phù hợp hơn. Giữ Super Sharp tắt, chưa thay đổi cấu hình.";
+                    return;
+                }
+            }
+            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network,playTrial);
             if (maxBattery > 0) StudioResult.Text += $"\nNhiệt độ pin cao nhất trước các lượt đo bộ lọc {maxBattery:0.#} °C.";
         }
     }
