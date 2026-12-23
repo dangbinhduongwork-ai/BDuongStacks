@@ -91,10 +91,26 @@ public static class Calibration
     }
 
     public static MousePreset? Rescale(MousePreset original, MousePreset draft, double measured, double desired, bool both)
+        => Turn(original,draft,measured,desired,both,360);
+
+    // A partial turn starts from rest once, not once per quadrant of the
+    // requested full turn. Integrate the actual stroke before extrapolating.
+    public static MousePreset? Turn(MousePreset original,MousePreset draft,double measured,double desired,
+        bool both,int degrees,double? second=null,double? third=null)
     {
-        if (measured is not (>= 1 and <= 250) || desired is not (>= 1 and <= 250) || !original.Valid() || !draft.Valid()) return null;
+        if (degrees is not (90 or 180 or 360) || original.MatchAspect!=draft.MatchAspect ||
+            desired is not (>= 1 and <= 250) || !original.Valid() || !draft.Valid()) return null;
+        if(second!=null || third!=null)
+        {
+            Span<double> trials=stackalloc double[]{measured,second??double.NaN,third??double.NaN};
+            foreach(var n in trials)if(n is not (>0 and <=250) || n*360/degrees is <1 or >250)return null;
+            trials.Sort();
+            if(trials[2]-trials[0]>trials[1]*.1+1e-10)return null;
+            measured=trials[1];
+        }
+        if(measured*360/degrees is not (>=1 and <=250))return null;
         // The measured turn used the old DPI compensation, even if the user corrected it now.
-        double factor = Ratio(original,draft,measured,desired);
+        double factor = Ratio(original,draft,measured,desired)*(360/degrees);
         var result = draft with { X = original.X * factor, Y = both ? original.Y * factor : draft.Y };
         return result.Valid() ? result : null;
     }

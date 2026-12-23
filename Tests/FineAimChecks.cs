@@ -39,6 +39,16 @@ static class FineAimChecks
         var layout=new Layout { Aim=new(.6,.4,.66,.6,true,.63,.5) };
         var fine=MousePreset.From(layout) with { Feel=MouseFeel.Fine };
         var high=fine with { Aim=fine.Aim with { MouseDpi=1600 } };
+        foreach(int degrees in new[]{90,180,360})
+        {
+            double cm=degrees/360d*20;
+            var fit=Calibration.Turn(fine,fine,cm*1.02,30,false,degrees,cm*.98,cm);
+            check(fit!=null && Math.Abs(fit.X-(cm*10-.135)*(360/degrees)/(300-.135))<1e-10 &&
+                fit.Y==fine.Y,"Integrate partial Fine stroke only once, median of three");
+        }
+        check(Calibration.Turn(fine,fine,5,30,false,90,4.5,6)==null &&
+            Calibration.Turn(fine,fine,5,30,true,90,null,5)==null &&
+            Calibration.Turn(fine,fine,5,30,true,45)==null,"Reject unstable, incomplete and unknown-angle trials");
         double ratio=(2-.135)/(1-.135);
         check(Math.Abs(Calibration.Vertical(fine,high,.1,.1)!.Value-ratio)<1e-9 &&
             Math.Abs(CombatCalibration.Fit(fine,high,AimState.Ads,false,.1,.1,.1,.1)!.Right-ratio)<1e-9,
