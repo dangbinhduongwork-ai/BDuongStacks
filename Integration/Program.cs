@@ -202,14 +202,22 @@ internal static class Program
                 PresentationSource.FromVisual(surface), 0, key) { RoutedEvent = down ? Keyboard.KeyDownEvent : Keyboard.KeyUpEvent });
             void Button(MouseButton button, bool down) => surface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,
                 Environment.TickCount, button) { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent });
+            // Changes to the native video owner can briefly take focus while
+            // testing GPU modes. Wait for the real input gate before the shot.
+            await WaitForFixtureFocus(overlay,surface);
             MoveKey(Key.W, true); MoveKey(Key.D, true);
-            Button(MouseButton.Right, true); Button(MouseButton.Left, true);
-            overlay.RelativeMotion(27, -4);
+            lock (surface.InputGate)
+            {
+                Button(MouseButton.Right, true);
+                if (!overlay.UnregisterMouse()) throw new Exception("Isolate quick Wi-Fi motion");
+                Button(MouseButton.Left, true);
+                overlay.RelativeMotion(27, -4);
+            }
             await Task.Delay(140);
             lock (surface.InputGate)
             {
                 if (!surface.Engine.ScopedCombat || surface.Engine.Count != 4)
-                    throw new Exception("Quick Wi-Fi scoped combat");
+                    throw new Exception($"Quick Wi-Fi scoped combat · focus {overlay.HasInputFocus} · locked {surface.Locked} · contacts {surface.Engine.Count}");
             }
             Button(MouseButton.Left, false); Button(MouseButton.Right, false);
             MoveKey(Key.D, false); MoveKey(Key.W, false);
