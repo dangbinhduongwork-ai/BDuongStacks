@@ -147,6 +147,7 @@ int main(int argc, char** argv){
         SDL_SetNumberProperty(p,SDL_PROP_TEXTURE_CREATE_WIDTH_NUMBER,w);
         SDL_SetNumberProperty(p,SDL_PROP_TEXTURE_CREATE_HEIGHT_NUMBER,h);
         auto tex=SDL_CreateTextureWithProperties(r,p);
+        auto alternate=SDL_CreateTextureWithProperties(r,p);
         SDL_DestroyProperties(p);
         require(tex && SDL_UpdateNVTexture(tex,nullptr,Y.data(),w,UV.data(),w),"NV12");
         SDL_FRect rect={0,0,w,h};
@@ -173,6 +174,15 @@ int main(int argc, char** argv){
         printf("Colour %u, %d channel changes, flat %d %d %d -> %d %d %d\n",
             (unsigned)space,changed,a[0],a[1],a[2],b[0],b[1],b[2]);
         require(changed>100 && b==c && a==d,"edge contrast and bypass stability");
+        std::vector<Uint8> flat(w*h,160);
+        require(alternate && SDL_UpdateNVTexture(alternate,nullptr,flat.data(),w,UV.data(),w),"alternate NV12");
+        for(int i=0;i<12;i++){
+            std::swap(tex,alternate);
+            auto next=draw(true);
+            require(i%2?next==b:next!=b,"rotating surface pixels");
+        }
+        require(bd_has_meter(),"rotating input keeps output and timestamp queries");
+        SDL_DestroyTexture(alternate);
         require(peak<=36 && (page[14] || page[15]),"SDR halo limit and renderer LUID");
         auto dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(r),
             SDL_PROP_RENDERER_D3D11_DEVICE_POINTER,nullptr));
@@ -260,10 +270,15 @@ int main(int argc, char** argv){
         page[12]=page[786]=0;
         benchmark(page,1280,720,false,false,true);
     }
-    if(argc==2 && !strcmp(argv[1],"--hour")){
+    if(argc==2 && (!strcmp(argv[1],"--hour") || !strcmp(argv[1],"--endurance"))){
         page[5]=4;page[6]=6;page[8]=3;
-        page[12]=page[786]=0;page[787]=1;
-        benchmark(page,1280,720,true,true);
+        int rounds=!strcmp(argv[1],"--endurance")?2:1;
+        for(int pass=0;pass<rounds;pass++){
+            page[12]=page[786]=0;page[787]=1;
+            benchmark(page,1280,720,true,true);
+            require(!bd_has_frame() && !bd_has_meter(),"session teardown");
+            fflush(stdout);
+        }
     }
     if(argc==2 && !strcmp(argv[1],"--bench")){
         benchmark(page,1920,1080);
