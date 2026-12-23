@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.88.0** · Tối ưu chơi game hiển thị riêng cấu hình đề xuất, trần FPS, codec, đệm, GPU và vai trò chuột. Nếu hai lượt gốc đạt tiêu chí 120 FPS nhưng lượt lọc hụt, ưu tiên hình gốc. Chỉ thay đổi khi bấm Áp dụng. Vẫn có thể hoàn tác.
+
 **v0.87.0** · Giảm khuếch đại nhiễu nén vùng tối và viền sáng khi bật hạn chế viền. Khôi phục độ nét dần khi GPU còn dư tải. Nếu phát hiện giải mã và dựng trên hai GPU khác nhau, không tự thử lại phóng nét đã hạ. Chọn Gốc để tắt ngay.
 
 **v0.86.0** · Ở video Auto có theo dõi Wi-Fi, ứng dụng phân biệt bộ lọc GPU chậm với mất khung do mạng, tăng lại từng bước nhỏ lúc nghỉ và thử quay về mức cũ nếu thất bại. Mở lại video có thể gián đoạn ngắn. Đổi bitrate trong luồng vẫn là thử nghiệm.

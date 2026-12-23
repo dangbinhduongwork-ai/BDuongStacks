@@ -1,3 +1,7 @@
+# v0.88.0 · trước phát hành
+
+Tối ưu chơi game hiển thị riêng cấu hình đề xuất, trần FPS, codec, đệm, GPU và vai trò chuột. Nếu hai lượt gốc đạt tiêu chí 120 FPS nhưng lượt lọc hụt, ưu tiên hình gốc. Chỉ thay đổi khi bấm Áp dụng. Vẫn có thể hoàn tác. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.87.0 · trước phát hành
 
 Giảm khuếch đại nhiễu nén vùng tối và viền sáng khi bật hạn chế viền. Khôi phục độ nét dần khi GPU còn dư tải. Nếu phát hiện giải mã và dựng trên hai GPU khác nhau, không tự thử lại phóng nét đã hạ. Chọn Gốc để tắt ngay. Chờ xác minh gói và thử điện thoại thật.
