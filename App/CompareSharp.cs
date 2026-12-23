@@ -137,6 +137,12 @@ public partial class MainWindow
                 if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
                 var layoutName=prefs.AppMaps.GetValueOrDefault(initial)??prefs.Selected;
                 var layout=prefs.Maps.GetValueOrDefault(layoutName)??prefs.Active;
+                if (mode is GameFilter.Native or GameFilter.Upscale &&
+                    PlayOptimization.PreferOriginal(rows,pacing,settings.MonitorHz,info.Hz))
+                {
+                    mode = GameFilter.Original;
+                    StudioResult.Text += "\nCả hai lượt gốc đạt tiêu chí 120 FPS, lượt lọc hụt. Ưu tiên hình gốc cho game này.";
+                }
                 TrialSummary.Text=PlayOptimization.Snapshot(rows[1],pacing[1],cost,settings,
                     layout.Fps.ResolveHz(plan.Fps),d.Wireless?"Wi-Fi":"USB");
                 TrialPanel.Visibility=System.Windows.Visibility.Visible;
@@ -265,7 +271,7 @@ public partial class MainWindow
                 return;
             }
             OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network,playTrial,
-                playTrial==null?null:networkKey,referenceSample);
+                playTrial==null?null:networkKey,referenceSample,plan);
             if (maxBattery > 0) StudioResult.Text += $"\nMức cao nhất trong các lần kiểm tra pin ở bước đo bộ lọc và lập đề xuất {maxBattery:0.#} °C.";
         }
     }

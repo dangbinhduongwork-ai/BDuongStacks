@@ -386,6 +386,15 @@
               </StackPanel>
             </Border>
             <TextBlock Name="StudioResult" TextWrapping="Wrap" Foreground="#CDF6EC" Margin="0,8,0,0"/>
+            <Border Name="ProposedPanel" Visibility="Collapsed" CornerRadius="16" Padding="16,12" Background="#2430516C" BorderBrush="#607AF5D9" BorderThickness="1" Margin="0,10,0,4">
+              <StackPanel>
+                <TextBlock Text="Đề xuất cho phiên tới" FontWeight="SemiBold" Foreground="#A6FFF0" TextWrapping="Wrap"/>
+                <TextBlock Name="ProposedStream" Foreground="#F1FCFF" TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="SemiBold"/>
+                <TextBlock Name="ProposedFilter" Foreground="#F1FCFF" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Name="ProposedControls" Foreground="#F1FCFF" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Name="ProposedDetail" Foreground="#C3D9E4" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Border>
             <CheckBox Name="RememberBenchmark" Visibility="Collapsed" Margin="0,8,0,0"
                 Content="Lưu mốc có lọc trên PC khi Áp dụng · so lại trong 7 ngày"
                 ToolTip="Lưu tối đa 8 mốc mỗi game. Không lưu tên mạng, phím đã nhấn hoặc tọa độ. Xóa liên kết game để bỏ các mốc."/>

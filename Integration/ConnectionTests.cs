@@ -69,14 +69,19 @@ internal static class ConnectionTests
             if(proposed is not { SuperSharp:true,UsbFast:true } || window.SuperSharp.IsChecked==true)
                 throw new Exception("Trial mutated profile or wrong transport");
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
-                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,trialNetwork:"stale");
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,trialNetwork:"stale",sourcePlan:new(120,1600,20,"h264",false,true));
+            if(window.ProposedPanel.Visibility!=System.Windows.Visibility.Visible ||
+                !window.ProposedStream.Text.Contains("USB · trần 120 FPS") ||
+                !window.ProposedControls.Text.Contains("Giữ bộ phím")) throw new Exception("Optimization card missing");
             await Accept();
             if(window.UndoGame.IsEnabled || window.SuperSharp.IsChecked==true || !window.StudioResult.Text.StartsWith("Game,"))
                 throw new Exception("Network changed after trial");
+            if(window.ProposedPanel.Visibility!=System.Windows.Visibility.Collapsed || window.ProposedStream.Text.Length!=0)
+                throw new Exception("Stale plan on network rejection");
             window.StudioResult.Text="Lần thử mới";
             var reference=new PlayReference(new string('A',20),DateTimeOffset.UtcNow,false,117,112,.4,15000,225,5);
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
-                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,reference:reference);
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,reference:reference,sourcePlan:new(120,1600,20,"h264",false,true));
             if(window.RememberBenchmark.Visibility!=System.Windows.Visibility.Visible || window.RememberBenchmark.IsChecked!=false)
                 throw new Exception("Reference requires explicit consent");
             window.RememberBenchmark.IsChecked=true;
@@ -85,6 +90,8 @@ internal static class ConnectionTests
             await Accept();
             if(!window.UndoGame.IsEnabled || window.SuperSharp.IsChecked!=true || window.UsbFast.IsChecked!=true)
                 throw new Exception("Failed to apply measured settings");
+            if(window.ProposedPanel.Visibility!=System.Windows.Visibility.Collapsed)
+                throw new Exception("Suggestion still visible after applying");
             if(!window.StudioResult.Text.Contains("Đã lưu mốc") || window.RememberBenchmark.IsChecked!=false)
                 throw new Exception("Saved comparison missing or consent reused");
             window.UndoGame.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
@@ -93,7 +100,7 @@ internal static class ConnectionTests
             Console.WriteLine("PASS · play optimization trial, consent, apply and undo");
             window.StudioResult.Text="Đo lại";
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
-                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,reference:reference);
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,reference:reference,sourcePlan:new(120,1600,20,"h264",false,true));
             window.RememberBenchmark.IsChecked=true;
             await Accept();
             window.ClearBenchmarks.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));

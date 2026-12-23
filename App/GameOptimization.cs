@@ -14,6 +14,8 @@ public partial class MainWindow
     void ForgetProposal(bool clearUndo = false)
     {
         offer = null;
+        ProposedPanel.Visibility=Visibility.Collapsed;
+        ProposedStream.Text=ProposedFilter.Text=ProposedControls.Text=ProposedDetail.Text="";
         TrialPanel.Visibility=Visibility.Collapsed;
         RememberBenchmark.IsChecked=false;
         RememberBenchmark.Visibility=Visibility.Collapsed;
@@ -45,7 +47,8 @@ public partial class MainWindow
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Loaded);
         if (!closing && Nav.SelectedIndex == 2)
         {
-            if(TrialPanel.Visibility==Visibility.Visible)TrialPanel.BringIntoView();
+            if(ProposedPanel.Visibility==Visibility.Visible)ProposedPanel.BringIntoView();
+            else if(TrialPanel.Visibility==Visibility.Visible)TrialPanel.BringIntoView();
             else OptimizationActions.BringIntoView();
         }
     }
@@ -53,7 +56,7 @@ public partial class MainWindow
     internal void OfferOptimization(string package, Options settings, string? adapter,
         GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null,
         UsbPlayback? cable = null, WifiExperiment? network = null, Options? playTrial=null, string? trialNetwork=null,
-        PlayReference? reference=null)
+        PlayReference? reference=null, Plan? sourcePlan=null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
@@ -131,6 +134,16 @@ public partial class MainWindow
             network?.Key??trialNetwork,playTrial,playTrial==null?null:(MouseSetup.From(map),map.Fps),reference,hz);
         RememberBenchmark.IsChecked=false;
         RememberBenchmark.Visibility=reference==null?Visibility.Collapsed:Visibility.Visible;
+        if (playTrial != null && sourcePlan != null)
+        {
+            var card = PlayProposal.Describe(d.Wireless,sourcePlan,tested.Trial.Buffer,recommendation.Value,
+                settings,map,network,cable,link);
+            ProposedStream.Text = card.Stream;
+            ProposedFilter.Text = card.Filter + " · GPU đo " + used.Model;
+            ProposedControls.Text = card.Controls;
+            ProposedDetail.Text = card.Tradeoff + " " + PlayOptimization.Changes(prefs.Options,playTrial);
+            ProposedPanel.Visibility = Visibility.Visible;
+        }
         ApplyGame.IsEnabled = true;
         StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bộ phím giữ nguyên. " +
             (playTrial!=null?PlayOptimization.Changes(prefs.Options,playTrial):
