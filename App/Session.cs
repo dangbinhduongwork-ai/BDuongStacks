@@ -495,7 +495,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     wifiRecovery.Begin(plan,lighter,false);
                     next = lighter;
-                    var cause=wifiPacing.Sustained?"Wi-Fi dao động, bỏ 2–5% khung trong 12 mẫu. Chỉ hạ bitrate.":
+                    var cause=wifiPacing.Intermittent?"Wi-Fi dao động kèm cụm bỏ khung ở cả hai khoảng đo. Chỉ hạ bitrate.":
+                        wifiPacing.Sustained?"Wi-Fi dao động, bỏ 2–5% khung trong 12 mẫu. Chỉ hạ bitrate.":
                         wifiPacing.Recurring?"Wi-Fi dao động, bỏ khung từng đợt. Chỉ hạ bitrate.":"Wi-Fi dao động và bỏ khung kéo dài.";
                     note($"{cause} Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
                     return;

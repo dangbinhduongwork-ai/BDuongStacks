@@ -7,7 +7,8 @@ public sealed class WifiPacing
     double measured, lastFrame;
     int stressed, loss, good;
     int recentLoss, observed;
-    int lightLoss;
+    int lightLoss, mildHistory, mildCount;
+    public bool Intermittent { get; private set; }
     public bool Sustained { get; private set; }
     public bool Recurring { get; private set; }
     public bool ReadyToRecover(double now) => good >= 2 && Age(now) is >= 0 and <= 40;
@@ -23,7 +24,8 @@ public sealed class WifiPacing
     {
         Last = null;
         stressed = loss = good = 0;
-        recentLoss=observed=lightLoss=0;
+        recentLoss=observed=lightLoss=mildHistory=mildCount=0;
+        Intermittent=false;
         Sustained=Recurring=false;
         lastFrame=0;
     }
@@ -41,7 +43,7 @@ public sealed class WifiPacing
     public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false, bool filterBusy = false)
     {
         if(!double.IsFinite(now) || Last!=null && now<measured){Reset();return false;}
-        if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = lightLoss = 0;
+        if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = lightLoss = mildHistory = mildCount = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
         bool busy = filterBusy || host is { Cpu: >= 80 } or { Gpu: >= 90 };
@@ -53,6 +55,18 @@ public sealed class WifiPacing
             frame.Skipped>=total*.02 && frame.Skipped<total*.05 && Persistent(now);
         lightLoss=mild ? Math.Min(lightLoss+1,12) : 0;
         Sustained=lightLoss==12;
+        // Catch brief repeats missed by both the continuous 2% and burst 5%
+        // tests. A second active interval must confirm the first one.
+        if (cap!=120 || !moving || total<100 || host==null || busy || !Persistent(now) || dropped)
+            mildCount=mildHistory=0;
+        else
+        {
+            mildHistory=((mildHistory<<1) | (mild?1:0)) & 0xffff;
+            mildCount=Math.Min(16,mildCount+1);
+        }
+        Intermittent = !Sustained && mild && mildCount==16 &&
+            System.Numerics.BitOperations.PopCount((uint)(mildHistory & 255))>=4 &&
+            System.Numerics.BitOperations.PopCount((uint)(mildHistory >> 8))>=4;
         loss = dropped ? loss + 1 : 0;
         // Interrupted bursts can evade a consecutive-loss counter indefinitely.
         // Require two independent RTT probes and current loss, not just old bits.
@@ -66,14 +80,14 @@ public sealed class WifiPacing
             System.Numerics.BitOperations.PopCount((uint)recentLoss)>=6;
         // A fresh bad probe, independent pressure on the PC writer AND ongoing
         // frame loss can justify an earlier bitrate step. Never lower FPS here.
-        return Sustained || Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
+        return Intermittent || Sustained || Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
     }
 
     // Intermittent loss gets only one-axis transport relief. Do not change
     // resolution, user-selected fields or frame cap for this weaker signal.
     public Plan? Relief(Plan p,Options o)
     {
-        if(!Recurring && !Sustained)
+        if(!Recurring && !Sustained && !Intermittent)
         {
             if(o.UsesWifiProfile && WifiGuide.Eligible(o) && p.Fps==120)
             {
@@ -83,8 +97,8 @@ public sealed class WifiPacing
             return Reduce(p,o,allowFixed120:true);
         }
         if(!WifiGuide.Eligible(o) || p.Fps!=120) return null;
-        int floor=o.UsesWifiProfile?12:14;
-        return p.Mbps>floor ? p with { Mbps=Math.Max(floor,Sustained?p.Mbps-Math.Max(1,p.Mbps/10):p.Mbps*4/5) } : null;
+        int floor=o.UsesWifiProfile ? (o.WifiMode==WifiMode.Light ? 8 : 12) : 14;
+        return p.Mbps>floor ? p with { Mbps=Math.Max(floor,Sustained || Intermittent ? p.Mbps-Math.Max(1,p.Mbps/10):p.Mbps*4/5) } : null;
     }
 
     public static Plan? Reduce(Plan current, Options options, bool allowFixed120 = false)

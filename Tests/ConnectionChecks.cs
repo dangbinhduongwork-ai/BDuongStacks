@@ -49,6 +49,36 @@ static class ConnectionChecks
         check(WifiSignals.FourTouches(live,120).Contains("vượt một nhịp") &&
             WifiSignals.FourTouches(live,120).Contains("ghi —") && !WifiSignals.FourTouches(live,60).Contains("vượt"),
             "Compare PC total to actual period without summing percentiles");
+        stages[(int)InputPath.ScopedMotion]=new(220,4,18,22);
+        stages[(int)InputPath.ScopedWrite]=new(200,.1,4,7);
+        check(WifiSignals.FourTouches(live,120).Contains("thời gian ghi") &&
+            WifiSignals.FourTouches(live,120).Contains("chờ —"),"No p95 fallback for missing stage tail");
+        stages[(int)InputPath.ScopedQueue]=new(200,.2,5,7);
+        check(WifiSignals.FourTouches(live,120).Contains("p99 vượt hai nhịp") &&
+            WifiSignals.FourTouches(live,120).Contains("hàng đợi PC") &&
+            !WifiSignals.FourTouches(live,60).Contains("p99 vượt"),"Rare aim stalls behind a good p95");
+        foreach(string kind in new[]{"ok","late","first","idle","gap","probe","hot","gpu","90","unknown","recovered"})
+        {
+            var mild=new WifiPacing();
+            if(kind!="probe") mild.Record(slow,1);
+            mild.Record(slow,33);
+            for(int i=0;i<16;i++)
+            {
+                bool lost=i%2==1 && (kind!="first" || i<8) && (kind!="late" || i>=8) && (kind!="recovered" || i!=15);
+                Sample sample=kind=="idle" && i==7 ? new(1,0) : lost?new(117,3):new(120,0);
+                bool pressure=mild.Observe(sample,kind=="90"?90:120,
+                    kind=="unknown"?null:new(kind=="hot"?90:20,30,2),
+                    34+i+(kind=="gap" && i>=8?4:0),false,kind=="gpu");
+                check(pressure==(kind=="ok" && i==15) && mild.Intermittent==pressure,
+                    "Separated mild loss in two windows · "+kind);
+            }
+            if(kind=="ok")
+            {
+                check(mild.Relief(burstPlan,defaults)==burstPlan with {Mbps=18},"Repeated mild dips change bitrate only");
+                check(!mild.Observe(new(120,0),120,new(20,20,2),50) && !mild.Intermittent,
+                    "No deferred action after a clean frame");
+            }
+        }
         foreach(string variant in new[]{"ok","one","gap","clock","host","unknown","idle","clean","stale","cap"})
         {
             var mildWatch=new WifiPacing();
