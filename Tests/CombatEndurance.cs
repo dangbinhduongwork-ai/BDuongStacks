@@ -25,7 +25,7 @@ static class CombatEndurance
             "Four-contact queue diagnosis never overrides temperature");
         var render = new RenderIntervals();
         var view = new FingerView[10];
-        for (int cycle=0;cycle<10800;cycle++)
+        for (int cycle=0;cycle<21600;cycle++)
         {
             soak.PreparePlayback();
             soak.Key("W",true);
@@ -38,10 +38,17 @@ static class CombatEndurance
                 soak.Look(frame%2==0?.002:-.002,.001,accelerated:true,compact:cycle%2==0);
                 if (!soak.ScopedCombat || soak.CopyFingers(view)!=4) throw new Exception("Lost a combat contact");
             }
+            // Both possible mouse-up orders around a focus change. Late key-ups
+            // after rotation or another focus loss must not recreate a contact.
+            string early = cycle % 2 == 0 ? "Mouse1" : "Mouse2";
+            if (cycle % 3 != 0) soak.Key(early, false);
+            soak.Release();
+            soak.Key("Mouse1",false);
+            soak.Key("Mouse2",false);
             soak.Release();
             if (soak.Count!=0) throw new Exception("Stuck contact on focus loss");
         }
-        check(render.Read(120) is { Count:512, LongestRun:0 },"One virtual hour at 120 Hz, 10800 focus cycles");
+        check(render.Read(120) is { Count:512, LongestRun:0 },"Two virtual hours at 120 Hz, 21600 focus cycles");
         foreach (int hz in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int fps in new[] { 60, 90, 120, 240 })
         foreach (bool rightFire in new[] { false, true })
