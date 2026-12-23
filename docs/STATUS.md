@@ -1,3 +1,7 @@
+# v0.76.1 · trước phát hành
+
+Tái sử dụng bộ lọc khi đổi bề mặt video cùng cỡ. Tránh mất thao tác khi nhận lặp kích thước khung. Kết quả tối ưu video gắn với GPU đã đo. Nếu đã dùng GPU Auto ở bản cũ, đo lại để dùng cấu hình theo game. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # Đã phát hành v0.72.1 đến v0.76.0
 
 Đã xác minh [v0.76.0 là GitHub Latest](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.76.0) sau khi phát hành. Cả năm bản Community Windows x64 đều công khai, đúng commit, không phải bản thử. Đã đối chiếu kích thước và SHA-256 của 175 tệp, kiểm tra chữ ký danh sách hash ở từng bản. Bảng ghi kích thước bản vá từ phiên bản ngay trước đó.
