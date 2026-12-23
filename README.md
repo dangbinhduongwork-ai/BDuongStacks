@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.86.0** · Ở video Auto có theo dõi Wi-Fi, ứng dụng phân biệt bộ lọc GPU chậm với mất khung do mạng, tăng lại từng bước nhỏ lúc nghỉ và thử quay về mức cũ nếu thất bại. Mở lại video có thể gián đoạn ngắn. Đổi bitrate trong luồng vẫn là thử nghiệm.
+
 **v0.85.0** · Smooth giữ góc ngoặt và đáp ứng khi đảo một trục. Trong lúc chiếu, nhấn Ctrl + Shift + P để xem số điểm, đường lia trên PC và nhịp gửi. Có thể mở docs/touch-check.html trên điện thoại để đối chiếu cảm ứng ngoại tuyến.
 
 **v0.84.1** · Khi bật theo dõi Wi-Fi, ứng dụng chỉ bắt đầu đo khi cửa sổ chiếu có focus và đã nghỉ tay ổn định. Chờ ít nhất 30 giây sau mỗi lượt kể cả khi bị ngắt. Mẫu bị hủy không dùng để giảm chất lượng. USB giữ lịch riêng.
