@@ -153,8 +153,6 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
-                if ((adaptive || smoothAxes) && tailX * leg.X < 0 && Math.Abs(tailX)>=Math.Abs(leg.X)) tailX = 0;
-                if ((adaptive || smoothAxes) && tailY * leg.Y < 0 && Math.Abs(tailY)>=Math.Abs(leg.Y)) tailY = 0;
                 int share=4+(int)(spare*(Length(leg.X,leg.Y)/total));
                 budget-=share;
                 engine.LookSegment((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, share, compact,axes);
@@ -171,15 +169,23 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             // into the same frame (or vice versa) during a diagonal sweep.
             // Reconcile a smaller remainder in this tick. Dropping it on every
             // reversal used to overshoot when the mouse returned to its origin.
-            if (tailX * x < 0) { if (Math.Abs(tailX)>=Math.Abs(x)) tailX = 0; wx = 0; }
-            if (tailY * y < 0) { if (Math.Abs(tailY)>=Math.Abs(y)) tailY = 0; wy = 0; }
+            if (tailX * x < 0) wx = 0;
+            if (tailY * y < 0) wy = 0;
         }
         else if (tailX * x + tailY * y < 0) wx = wy = 0;
         peakSpeed = 0;
         bool scaled = timed || HasTail;
-        double dx = tailX + x * (1 - wx), dy = tailY + y * (1 - wy);
-        tailX = x * wx;
-        tailY = y * wy;
+        double nextX = x * wx, nextY = y * wy;
+        // Keep the remainder smaller than one reverse count even at the
+        // minimum adaptive gain. Spend the excess now instead of losing it.
+        if (adaptive || smoothAxes)
+        {
+            nextX = Math.Clamp(nextX, -.5, .5);
+            nextY = Math.Clamp(nextY, -.5, .5);
+        }
+        double dx = tailX + (x - nextX), dy = tailY + (y - nextY);
+        tailX = nextX;
+        tailY = nextY;
         x = y = 0;
         timed = false;
         if (dx == 0 && dy == 0) return;
