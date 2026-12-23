@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Fine từ v0.77.0
+
+Trong FPS Competitive hoặc Bộ phím chọn **Fine · Chỉnh tâm theo DPI** nếu muốn giảm tốc đầu đường lia. Nhập DPI chuột thực hoặc dùng Hiệu chỉnh chuột. Mỗi đường bắt đầu ở 70% cho 0,15 mm đầu, tăng đều tới 100% tốc độ từ 0,75 mm. Sau khi dừng ít nhất 40 ms, đổi DPI hoặc đảo hướng từ 135 độ, đường mới bắt đầu lại. Tính theo quãng đi, không chờ thêm khung sau khi dừng. Giữ Thi đấu nếu muốn cùng một tỷ lệ toàn đường.
+
+Đo X và Y riêng bằng một lần rê thẳng từ trạng thái nghỉ. Khi đo bắn hoặc ngắm, giữ nút cho qua thời gian chuyển độ nhạy rồi mới rê. Cả Fine và Thi đấu giữ hệ số riêng theo trục và theo trạng thái. Thử đường lia chỉ mô phỏng, không đo góc quay thật trong game. Khi một nhịp có nhiều đoạn đổi hướng, tổng tối đa 32 bước được chia ưu tiên cho quãng dài để tránh cắt cú vẩy. Đổi cách chia bước làm mất hiệu lực các quyết định nhịp chuột cũ, không xóa bộ phím.
+
 ## Wi-Fi và nhịp lia từ v0.75.0
 
 Trong Hình và tiếng bật Wi-Fi · thử nhịp lia 120 / 240 Hz. Chọn nhịp lia Auto trong bộ phím, dùng trần video 120 FPS. Phần mềm chỉ dùng các số đo sẵn có trên PC trong phiên hiện tại. Không ghi phím hay tự thay DPI, vai trò nút, bộ phím hoặc nhịp đặt tay.
