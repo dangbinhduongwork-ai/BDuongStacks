@@ -91,6 +91,17 @@ internal static class ConnectionTests
             if(window.SuperSharp.IsChecked!=false || window.UsbFast.IsChecked!=false || window.UndoGame.IsEnabled)
                 throw new Exception("Failed to restore optimization");
             Console.WriteLine("PASS · play optimization trial, consent, apply and undo");
+            window.StudioResult.Text="Đo lại";
+            window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,reference:reference);
+            window.RememberBenchmark.IsChecked=true;
+            await Accept();
+            window.ClearBenchmarks.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+            for(int i=0;i<60 && !window.GradeLinkInfo.Text.StartsWith("Đã xóa");i++)await Task.Delay(50);
+            if(!window.GradeLinkInfo.Text.StartsWith("Đã xóa") || window.UndoGame.IsEnabled ||
+                window.SuperSharp.IsChecked!=true || window.UsbFast.IsChecked!=true)
+                throw new Exception("Clearing references must preserve the applied options");
+            Console.WriteLine("PASS · remove game benchmark without discarding video options");
 
             Set("delayed");
             await window.RefreshList(true);
