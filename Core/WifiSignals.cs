@@ -2,6 +2,18 @@ namespace BDuong;
 
 public static class WifiSignals
 {
+    public static string FourTouches(SessionStats? session,int rate)
+    {
+        var samples=session?.Samples;
+        if(samples==null || samples.Length<=(int)InputPath.ScopedWrite ||
+            samples[(int)InputPath.ScopedMotion] is not {Count:>=30} total)return "";
+        string Stage(InputPath p)=>samples[(int)p] is {Count:>=30} stage?$"{stage.P95:0.00}":"—";
+        bool late=total.Count>=100 && rate is >=60 and <=240 && total.P95>1000d/rate;
+        return $"\nBốn điểm · chuột đến ghi socket PC · {total}"+
+            $"\nTừng khâu p95 (ms) · xử lý {Stage(InputPath.ScopedDispatch)} · chờ {Stage(InputPath.ScopedQueue)} · ghi {Stage(InputPath.ScopedWrite)}"+
+            (late?" · vượt một nhịp lia":"");
+    }
+
     public static string Header(Latency? echo, double? age, int? shader) =>
         "Wi-Fi" + (echo is { ValidProbe:true } && age is >=0 and <=45 ? $" · RTT p95 {echo.P95:0.#} ms" : "") +
         (shader is >0 ? $" · GPU {shader.Value/1000d:0.000} ms" : "");

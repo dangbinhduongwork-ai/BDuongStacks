@@ -157,6 +157,8 @@ public partial class MainWindow
             ? $"ADB Wi-Fi · {value.WifiAge:0} giây trước · {wifi}\nDao động p95 − p50 {wifi.P95 - wifi.Median:0.0} ms" +
                 (value.WifiPressure ? " · cao hai đợt liên tiếp" : "")
             : "Cần chiếu Wi-Fi với bộ phím. Nghỉ tay 3 giây, có thể giữ khóa F1.";
+        if(value.Transport=="wifi" && LiveWifi.IsChecked==true && value.Input is { } health)
+            WifiStats.Text+=WifiSignals.FourTouches(health.Session,health.Rate);
         UsbStats.Text = value.Usb is { ValidProbe:true } usb && value.UsbAge is >=0 and <=45 ?
             $"Khứ hồi USB cách đây {value.UsbAge:0} giây · {usb}\nDao động p95 − p50 {usb.P95-usb.Median:0.00} ms · " +
             (PlayPolicy.Unsteady(usb) ? "Thử cáp hoặc cổng trực tiếp và đo lại." : "Chưa thấy dao động lớn.") :

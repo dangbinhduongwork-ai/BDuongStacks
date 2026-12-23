@@ -40,6 +40,15 @@ static class ConnectionChecks
         check(pacing.Last == null, "incomplete echo discarded");
         var defaults = new Options().ForTransport(wifi);
         var burstPlan=new Plan(120,1600,20,"h264",true,true);
+        TailStats?[] stages=new TailStats?[Enum.GetValues<InputPath>().Length];
+        var live=new SessionStats(stages);
+        stages[(int)InputPath.ScopedMotion]=new(29,11,12,14);
+        check(WifiSignals.FourTouches(live,120)=="" && WifiSignals.FourTouches(null,120)=="","No premature four-finger report");
+        stages[(int)InputPath.ScopedMotion]=new(110,11,12,14);
+        stages[(int)InputPath.ScopedQueue]=new(60,1,null,2);
+        check(WifiSignals.FourTouches(live,120).Contains("vượt một nhịp") &&
+            WifiSignals.FourTouches(live,120).Contains("ghi —") && !WifiSignals.FourTouches(live,60).Contains("vượt"),
+            "Compare PC total to actual period without summing percentiles");
         foreach(string variant in new[]{"ok","one","gap","clock","host","unknown","idle","clean","stale","cap"})
         {
             var mildWatch=new WifiPacing();
