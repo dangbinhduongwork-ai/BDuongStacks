@@ -136,13 +136,21 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         int budget = 32;
         if (turnCount != 0)
         {
-            budget /= turnCount + 1;
+            // Reserve four moves per leg, then give more of the bounded
+            // batch to long sweeps. A tiny correction after a flick should
+            // not steal half of the available travel in a narrow aim zone.
+            static double Length(double x,double y) => Math.Max(Math.Abs(x),Math.Abs(y));
+            double total=Length(x,y);
+            for(int i=0;i<turnCount;i++) total+=Length(turns[i].X,turns[i].Y);
+            int spare=32-4*(turnCount+1);
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
                 if (adaptive && tailX * leg.X < 0 && Math.Abs(tailX)>=Math.Abs(leg.X)) tailX = 0;
                 if (adaptive && tailY * leg.Y < 0 && Math.Abs(tailY)>=Math.Abs(leg.Y)) tailY = 0;
-                engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, budget, compact);
+                int share=4+(int)(spare*(Length(leg.X,leg.Y)/total));
+                budget-=share;
+                engine.Look((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, share, compact);
                 tailX = tailY = 0;
             }
             turnCount = 0;
