@@ -67,8 +67,16 @@ internal partial class Overlay : Window
     internal bool DedicatedReceiver => rawPump != null;
     internal bool StandbyReady => standby?.Available == true;
     internal bool UnregisterMouse() => RegisterMouse(0);
-    bool RegisterMouse(nint target) => RegisterRawInputDevices(
-        [new() { Page = 1, Usage = 2, Flags = target == 0 ? 1u : 0u, Target = target }], 1, Marshal.SizeOf<RawDevice>());
+    // Unregistering stops future WM_INPUT, but a pump may have already
+    // dequeued its last packet and still be waiting for InputGate.
+    volatile bool rawRegistered;
+    bool RegisterMouse(nint target)
+    {
+        bool ok = RegisterRawInputDevices(
+            [new() { Page = 1, Usage = 2, Flags = target == 0 ? 1u : 0u, Target = target }], 1, Marshal.SizeOf<RawDevice>());
+        rawRegistered = ok && target != 0;
+        return ok;
+    }
     internal bool SmartRate { get; set; }
     internal Func<MouseSetup, int, bool, MouseDecision>? SelectRate;
     readonly RateWatch rateWatch = new();
@@ -627,7 +635,7 @@ internal partial class Overlay : Window
             return 2; // MA_ACTIVATEANDEAT
         }
         // x64 RAWINPUTHEADER = 24 bytes; RAWMOUSE.lLastX and lLastY are at offsets 12 and 16.
-        if (message == 0xff && rawPump == null && surface.Locked && HasInputFocus)
+        if (message == 0xff && rawRegistered && rawPump == null && surface.Locked && HasInputFocus)
         {
             uint n = (uint)rawData.Length;
             long nowMs = Environment.TickCount64;
@@ -641,7 +649,7 @@ internal partial class Overlay : Window
     {
         lock (surface.InputGate)
         {
-            if (source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
+            if (!rawRegistered || source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
             AppendMotion(dx, dy, at, true);
         }
     }

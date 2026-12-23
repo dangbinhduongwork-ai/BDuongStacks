@@ -633,10 +633,13 @@ internal static class Program
                 surface.Engine.Count != 0 || overlay.Busy) throw new Exception("Out of order look/button packets " + aimPackets.Length);
             Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
             int startBlur = ReadPackets().Length;
-            Route(Key.F1, true);
-            // This case asserts the exact synthetic packet sequence. Keep the lock,
-            // clock and focus-loss path, but exclude desk motion from this interval.
-            if (!overlay.UnregisterMouse()) throw new Exception("Isolate synthetic blur input");
+            // Keep the receiver from accepting physical input between F1 and
+            // unregistration. The independent clock still runs during the test.
+            lock (surface.InputGate)
+            {
+                Route(Key.F1, true);
+                if (!overlay.UnregisterMouse()) throw new Exception("Isolate synthetic blur input");
+            }
             Route(Key.W, true); Route(Key.D, true); Route(Key.W, false);
             overlay.RelativeMotion(-3, 2);
             Route(Key.E, true);
@@ -658,7 +661,8 @@ internal static class Program
                 !blurPackets.TakeLast(4).All(p => p.StartsWith("0201")) ||
                 !blurPackets.Where(p => p.StartsWith("0200")).Select(p => p[4..20]).Order()
                 .SequenceEqual(blurPackets.TakeLast(4).Select(p => p[4..20]).Order()))
-                throw new Exception("Pending movement or stuck IDs after blur " + blurPackets.Length);
+                throw new Exception("Pending movement or stuck IDs after blur " + blurPackets.Length +
+                    " · " + string.Join(" ", blurPackets.Select(p => p[..20])));
             Console.WriteLine("PASS · direction change, keyboard and mouse action ordering, four exact releases on blur");
             await FocusPlayback();
             Route(Key.F1, true);
