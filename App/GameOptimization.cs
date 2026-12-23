@@ -14,6 +14,7 @@ public partial class MainWindow
     void ForgetProposal(bool clearUndo = false)
     {
         offer = null;
+        TrialPanel.Visibility=Visibility.Collapsed;
         RememberBenchmark.IsChecked=false;
         RememberBenchmark.Visibility=Visibility.Collapsed;
         ApplyGame.IsEnabled = false;

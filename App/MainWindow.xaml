@@ -380,7 +380,7 @@
             <TextBlock Name="GradeLinkInfo" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,7,0,0"/>
             <Border Name="TrialPanel" Visibility="Collapsed" CornerRadius="16" Padding="16,12" Background="#242AB6AF" BorderBrush="#6081EADD" BorderThickness="1" Margin="0,10,0,4">
               <StackPanel>
-                <TextBlock Text="Tối ưu chơi game · Kết quả lượt có lọc" FontWeight="SemiBold" Foreground="#A6FFF0"/>
+                <TextBlock Text="Tối ưu chơi game · Kết quả lượt có lọc" FontWeight="SemiBold" Foreground="#A6FFF0" TextWrapping="Wrap"/>
                 <TextBlock Name="TrialSummary" TextWrapping="Wrap" Foreground="#F1FCFF" Margin="0,6,0,0" LineHeight="21"/>
               </StackPanel>
             </Border>

@@ -8,7 +8,6 @@ public partial class MainWindow
     async Task CompareSharpening(Device d, Phone info, CancellationToken token, bool optimize, GraphicsAdapter? against, Options? playTrial)
     {
         ForgetProposal();
-        TrialPanel.Visibility=System.Windows.Visibility.Collapsed;
         var baseline=prefs.Options;
         var profile=prefs;
         var requestedOptions=playTrial??baseline;
