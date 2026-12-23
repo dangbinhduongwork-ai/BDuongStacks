@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.93.0 · TouchEngine cập nhật điểm thực trước khi bỏ MOVE lia trùng pixel. Chỉ Mượt dùng tích phân đường chuyển hệ số cho tối đa một nhịp. AimTrial cho phép so hai cấu hình và trạng thái sau chuyển ngắm. Giữ định dạng bộ phím cũ, đổi phiên bản dữ liệu đo chuột.
+
 v0.92.1 · CombatDrill theo dõi ID cần, bắn, ngắm và đòi hỏi chuyển động trong ScopedCombat trước và sau đổi hướng. Bài tập thụ động, không tự gửi phím. Bản đồ không ghép đôi vẫn dùng 6 bước.
 
 v0.92.0 · PlayReview yêu cầu ba lượt đối chiếu được và đủ mẫu dựng. Ngưỡng dư địa xét thêm p10 từ 112, bỏ dưới 0,5% và không có ba khung chậm liên tiếp. Ưu tiên hình gốc nếu cả hai đối chứng đạt và lượt lọc hụt. Giữ cơ chế từ chối số đo cũ, lưu và hoàn tác theo game. Không thêm tự đo nền.

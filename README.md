@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.93.0** · Chế độ Mượt chuyển độ nhạy ngắm và bắn trên hai trục trong từng nhịp. Giữ các chuyển động nhỏ hơn một điểm ảnh, hạn chế gửi tọa độ trùng. Trong Thử đường lia, chọn cự ly từ 0,5 đến 50,8 mm rồi so đường đối chứng ở cùng DPI.
+
 **v0.92.1** · Bấm Ctrl + Shift + G trong khu luyện tập để thử 8 bước với bộ phím ghép đôi. Giữ bắn và ngắm xuyên suốt hai hướng lia, rồi nhả lần lượt. Bài tập báo bước bị gián đoạn và giữ đúng vai trò nút chuột tùy chỉnh.
 
 **v0.92.0** · Mục tối ưu khi chơi so sánh lượt bật lọc với hai lượt hình gốc. Xem chênh lệch FPS, p10, nhịp dựng p99, cụm khung chậm và gợi ý cho PC, GPU hoặc Wi-Fi. Có thêm mô phỏng đảo chéo với bốn điểm chạm. Cần người dùng bấm Áp dụng để lưu.

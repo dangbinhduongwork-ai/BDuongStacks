@@ -1,3 +1,7 @@
+# v0.93.0 · trước phát hành
+
+Chế độ Mượt chuyển độ nhạy ngắm và bắn trên hai trục trong từng nhịp. Giữ các chuyển động nhỏ hơn một điểm ảnh, hạn chế gửi tọa độ trùng. Trong Thử đường lia, chọn cự ly từ 0,5 đến 50,8 mm rồi so đường đối chứng ở cùng DPI. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.92.1 · trước phát hành
 
 Bấm Ctrl + Shift + G trong khu luyện tập để thử 8 bước với bộ phím ghép đôi. Giữ bắn và ngắm xuyên suốt hai hướng lia, rồi nhả lần lượt. Bài tập báo bước bị gián đoạn và giữ đúng vai trò nút chuột tùy chỉnh. Chờ xác minh gói và thử điện thoại thật.
