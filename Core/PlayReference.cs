@@ -24,7 +24,7 @@ public sealed record PlayReference(string Key,DateTimeOffset At,bool Wifi,double
         var v=rows[1].Video;
         if(v.Cap!=plan.Fps || v.Codec!=plan.Codec || v.Environment?.RequestedMbps!=plan.Mbps)return null;
         var key=Profiles.Key(JsonSerializer.Serialize(new {
-            Version=1,game,d.Wireless,Network=d.Wireless?network:null,phone.Api,phone.Width,phone.Height,phone.Hz,
+            Version=o.CleanEdges ? 2 : 1,game,d.Wireless,Network=d.Wireless?network:null,phone.Api,phone.Width,phone.Height,phone.Hz,
             gpu,viewport,o.MonitorHz,plan,v.Texture,v.Decoder,rows[1].Trial,scaled,o.SharpLevel,o.SharpLite,o.CleanEdges,
             o.ColorGrade,Setup=MouseSetup.From(map),map.Fps
         }));
