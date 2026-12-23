@@ -487,7 +487,25 @@ internal static class Program
             var imported = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"TapRepeat","Key":"F2","X":25,"Y":35,"RepeatUntilKeyUp":true,"Delay":0},{"Type":"Tap","Key":"Oem3","X":70,"Y":45},{"Type":"Tap","Key":"F3","X":60,"Y":10}]}]}""").Map;
             surface.Load(imported, false);
             await FocusPlayback();
+            // Test exact synthetic motion without mixing in desk movement.
+            // Exercise real registration and then detach it before releasing
+            // the gate to the worker. Keep the clock and focus path running.
+            void IsolateMotion(Action press)
+            {
+                lock (surface.InputGate)
+                {
+                    bool locked = surface.Locked;
+                    press();
+                    if (!locked && surface.Locked && !overlay.UnregisterMouse())
+                        throw new Exception("Could not isolate synthetic motion");
+                }
+            }
             void Route(Key key, bool down)
+            {
+                if (key == Key.F1 && down) IsolateMotion(() => RaiseKey(key, down));
+                else RaiseKey(key, down);
+            }
+            void RaiseKey(Key key, bool down)
             {
                 var args = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(surface), 0, key)
                 { RoutedEvent = down ? Keyboard.PreviewKeyDownEvent : Keyboard.PreviewKeyUpEvent };
@@ -568,8 +586,8 @@ internal static class Program
 
             void MouseEdge(MouseButton button, bool down)
             {
-                surface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, button)
-                { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent });
+                IsolateMotion(() => surface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, button)
+                { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent }));
             }
 
             var custom = new Layout { Layers = ["LeftCtrl", "RightAlt"], Fps = new(DpiKey: "F8", WalkKey: "LeftShift", RightScale: .5, Smooth: .2) };
@@ -633,13 +651,7 @@ internal static class Program
                 surface.Engine.Count != 0 || overlay.Busy) throw new Exception("Out of order look/button packets " + aimPackets.Length);
             Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
             int startBlur = ReadPackets().Length;
-            // Keep the receiver from accepting physical input between F1 and
-            // unregistration. The independent clock still runs during the test.
-            lock (surface.InputGate)
-            {
-                Route(Key.F1, true);
-                if (!overlay.UnregisterMouse()) throw new Exception("Isolate synthetic blur input");
-            }
+            Route(Key.F1, true);
             Route(Key.W, true); Route(Key.D, true); Route(Key.W, false);
             overlay.RelativeMotion(-3, 2);
             Route(Key.E, true);
