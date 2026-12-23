@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v0.86.0 dùng thêm kịch bản tụt nhịp, nén dồn và đối chứng có gián đoạn trong bài đổi bitrate tách riêng. Đo p99 và khoảng dài nhất giữa hai PTS trong mỗi lượt 8 giây. Từ chối khi một khoảng vượt bốn chu kỳ trung bình của lượt gốc nhanh hơn hoặc p99 sau giảm lớn hơn cả hai chu kỳ và 1,25 lần p99 tệ hơn của hai lượt gốc. Bộ nhớ cố định tối đa 2.048 khoảng mỗi lượt. Đây là số từ bộ mã hóa mô phỏng. Không ghép công cụ thử vào bản phát hành hay thay giao thức điều khiển.
+
 Từ v0.82.0 bài thử bitrate kiểm tra cả số byte theo thời gian PTS lẫn FPS của hai lượt gốc và một lượt giảm. Từ chối nếu hai lượt gốc không ổn định, bitrate không xuống đủ 10%, giảm quá mức, FPS tụt quá 5% hoặc PTS trùng/nhảy. Kiểm tra giả lập không chứng minh codec trên Android sẽ phản ứng như vậy. Tiếp tục dùng bản scrcpy chính thức khi phát hành.
 
 ## Nút Tối ưu chơi game

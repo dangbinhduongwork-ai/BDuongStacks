@@ -14,6 +14,8 @@ final class BitrateTrial {
     private int frames;
     private int phase;
     private final double[] throughput = new double[3], fps = new double[3];
+    // Count long gaps in a bounded buffer. Bursts can hide stalls from the mean FPS.
+    private final long[] gaps = new long[2048], tail = new long[3], worst = new long[3];
     private boolean observed;
     boolean reducedAndRestored() { return observed; }
 
@@ -42,6 +44,14 @@ final class BitrateTrial {
             phase = 3;
             return;
         }
+        if (last >= 0) {
+            if (frames > gaps.length) {
+                if (phase == 1) change(codec, base);
+                phase = 3;
+                return;
+            }
+            gaps[frames-1] = pts-last;
+        }
         last = pts;
         if (start < 0) start = pts;
         if (pts - start < 8000000) {
@@ -49,6 +59,9 @@ final class BitrateTrial {
             frames++;
             return;
         }
+        java.util.Arrays.sort(gaps,0,frames);
+        tail[phase]=gaps[(frames*99-1)/100];
+        worst[phase]=gaps[frames-1];
         throughput[phase]=bytes*8000000.0/(pts-start);
         fps[phase]=frames*1000000.0/(pts-start);
         System.err.println("BD bitrate lab phase " + phase + " target=" + (phase==1 ? lower : base)
@@ -68,7 +81,12 @@ final class BitrateTrial {
             double highRate=Math.max(fps[0],fps[2]);
             // Verify output, not just successful calls. A moving scene and
             // two comparable controls are still required in a real experiment.
-            observed=low>=base*.75 && high<=base*1.25 && low>=high*.92 &&
+            double interval=1000000.0/highRate;
+            boolean steady=tail[1]<=Math.max(2*interval,1.25*Math.max(tail[0],tail[2]))
+                && Math.max(worst[1],Math.max(worst[0],worst[2]))<=4*interval;
+            System.err.println("BD bitrate lab PTS p99 us "+java.util.Arrays.toString(tail)
+                +", max us "+java.util.Arrays.toString(worst));
+            observed=steady && low>=base*.75 && high<=base*1.25 && low>=high*.92 &&
                 throughput[1]<=low*.90 && throughput[1]>=lower*.75 &&
                 Math.min(fps[0],fps[2])>=highRate*.95 && fps[1]>=highRate*.95;
             System.err.println("BD bitrate lab: reduced and restored="+observed);

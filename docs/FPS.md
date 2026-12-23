@@ -1,5 +1,13 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Wi-Fi từ v0.86.0
+
+Theo dõi Wi-Fi vẫn do người dùng bật. Sau khi bảng điều khiển báo nghỉ, cần thêm ba giây yên với cửa sổ chiếu có focus. Nếu gián đoạn, bỏ mẫu và đợi 30 giây kể cả khi mở lại video. Từ v0.84.1 không thử lại sau 5 giây với Wi-Fi.
+
+Video Auto xem xét tăng chất lượng khi nghỉ tay sau ít nhất 90 mẫu ổn định và hai mẫu khứ hồi tốt, không bị dồn lệnh hoặc tải lọc cao. Tại trần 120 FPS, tăng tối đa 2 Mbps một lần. Lần thứ hai chỉ được tăng bitrate, tối đa hai lần thử trong phiên. Không vượt cấu hình ban đầu. Có thể ngắt hình ngắn. Nếu không mở được, thử lại cấu hình trước một lần. Nếu có đủ dấu hiệu mất ổn định trong 90 giây đầu sau khi tăng, quay lại mức đã chạy khi nghỉ và dừng thử tăng trong phiên. Bảo vệ nhiệt được ưu tiên.
+
+Khi p95 shader chiếm từ 18% ngân sách một khung, ngắt chuỗi đánh giá mất khung do Wi-Fi để tránh hạ bitrate vì bộ lọc chậm. Kiểm tra riêng ở chế độ Gốc. Giữ các quy tắc Auto FPS và bảo vệ GPU độc lập. Chưa đổi bitrate ngay trong luồng phát hành.
+
 ## Kiểm tra điều khiển từ v0.85.0
 
 Khi chiếu, nhấn **Ctrl + Shift + P** để xem số điểm trên PC, vai trò, đường lia vàng và nhịp gửi. Chỉ vẽ tối đa 12 vị trí gần nhất của ngón lia, xóa vệt khi nghỉ 400 ms, nhả ngón hoặc ẩn bảng. Số gói chuột mỗi giây khi di chuyển có thể khác tần số danh định. Bật bảng khi cần kiểm tra, tắt trước khi đo hiệu năng. Ctrl + Shift + G vẫn mở bài tập.
