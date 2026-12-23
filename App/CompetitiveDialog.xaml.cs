@@ -43,13 +43,19 @@ public partial class CompetitiveDialog : Window
             double Y(TextBox box,TextBox x)=>Number(string.IsNullOrWhiteSpace(box.Text)?x:box);
             double x=Number(AxisX)*(Draft.Fps with {MatchAspect=MatchRatio.IsChecked==true}).HorizontalFactor(aspect);
             double y=Number(AxisY),ads=Number(Ads),adsY=Y(AdsY,Ads);
+            if(Number(AxisX) is not (>=.1 and <=5) || y is not (>=.1 and <=5) ||
+                new[]{ads,adsY,Number(Scoped),Y(ScopedY,Scoped),Number(Fire),Y(FireY,Fire)}.Any(g=>g is not (>=.1 and <=3)))
+            {
+                EffectiveGains.Text="Nhập độ nhạy và hệ số hợp lệ để xem X/Y.";
+                return;
+            }
             string XY(double a,double b)=>$"{x*a:0.###}/{y*b:0.###}";
-            string summary=$"X/Y · Lia {XY(1,1)}   ·   Bắn {XY(Number(Fire),Y(FireY,Fire))}   ·   "+
+            EffectiveGains.Text=$"X/Y · Lia {XY(1,1)}   ·   Bắn {XY(Number(Fire),Y(FireY,Fire))}   ·   "+
                 $"Ngắm {XY(ads,adsY)}   ·   Cả hai {XY(ads*Number(Scoped),adsY*Y(ScopedY,Scoped))}";
-            EffectiveGains.Text=summary.Contains("NaN")?"Nhập đủ độ nhạy để xem X/Y.":summary;
         }
         PreviewGains();
-        MatchRatio.Click+=(_,_)=>PreviewGains();
+        MatchRatio.Checked+=(_,_)=>PreviewGains();
+        MatchRatio.Unchecked+=(_,_)=>PreviewGains();
         foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped, AdsY, FireY, ScopedY, AimTime, FireTime })
             field.TextChanged += (_, _) => {PreviewGains();Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";};
         var shot = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == Draft.FireButton);
