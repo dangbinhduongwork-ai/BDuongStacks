@@ -7,8 +7,44 @@ namespace BDuongStacks;
 public partial class MainWindow
 {
     bool pickingLook;
+    void QuickSharp(object sender,RoutedEventArgs e)
+    {
+        if(loading)return;
+        var next=SharpModes.Select(prefs.Options,sender==QuickOriginal?SharpMode.Original:
+            sender==QuickCompetitive?SharpMode.Competitive:sender==QuickAdaptive?SharpMode.Adaptive:SharpMode.Ultra);
+        ForgetProposal();
+        EndSplit();
+        prefs.Options=next;
+        loading=true;
+        try
+        {
+            SuperSharp.IsChecked=next.SuperSharp;
+            UseLite.IsChecked=next.SharpLite;
+            AllowScale.IsChecked=next.SharpUpscale;
+            ProtectSharp.IsChecked=next.ProtectSharp;
+            Denoise.IsChecked=next.CleanEdges;
+            SharpStrength.Value=next.SharpLevel;
+            SharpValue.Text=$"Độ nét {next.SharpLevel}%";
+            LoadGrade(next.ColorGrade);
+        }
+        finally { loading=false; }
+        session?.AdjustGrade(next,true);
+        Summary();
+        QueueSave();
+    }
+
     void UpdateLookControls(Options o)
     {
+        var quick=SharpModes.Current(o);
+        void Mark(Button b,SharpMode mode)
+        {
+            var style=mode==quick?Glass.Style("Action"):(Style)FindResource(typeof(Button));
+            if(b.Style!=style)b.Style=style;
+        }
+        Mark(QuickOriginal,SharpMode.Original);
+        Mark(QuickCompetitive,SharpMode.Competitive);
+        Mark(QuickAdaptive,SharpMode.Adaptive);
+        Mark(QuickUltra,SharpMode.Ultra);
         pickingLook = true;
         LookChoice.SelectedIndex = Array.FindIndex(SharpLook.Presets, p => p.Look == SharpLook.From(o))+1;
         pickingLook = false;

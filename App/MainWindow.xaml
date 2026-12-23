@@ -293,7 +293,7 @@
         <Border Name="SharpPanel" Style="{StaticResource Card}" Padding="18,14">
           <StackPanel>
             <DockPanel>
-              <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp 2.0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+              <CheckBox Name="SuperSharp" Click="Edited" Content="GPU Super Sharp 2.1" VerticalAlignment="Center" FontWeight="SemiBold"/>
               <Button DockPanel.Dock="Right" Name="OptimizeGame" Content="Tối ưu trải nghiệm" Click="OptimizeGameClick" Margin="8,0,0,0" Padding="12,5"
                       Style="{StaticResource Action}" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"
                       ToolTip="3 lượt GPU, mỗi lượt 15 giây. USB nhanh có thể thử thêm 4 lượt. Wi-Fi Auto có thể thử thêm tối đa 9 lượt gồm codec, bitrate, cạnh dài, đệm, phóng nét và 2 đối chứng. Giữ cùng cảnh. Chỉ lưu khi bấm Áp dụng."/>
@@ -304,6 +304,14 @@
                       ToolTip="Đo hình gốc, bộ lọc rồi hình gốc. Giữ nguyên cảnh chuyển động và kích thước cửa sổ."/>
               <TextBlock Name="SharpTip" Style="{StaticResource Meta}" Margin="18,0,0,0" TextWrapping="Wrap" VerticalAlignment="Center"/>
             </DockPanel>
+            <local:WaterGroup Margin="0,12,0,0">
+              <UniformGrid Columns="4">
+                <Button Name="QuickOriginal" Content="Gốc" Click="QuickSharp" Margin="0,0,4,0" Padding="6,6" ToolTip="Tắt lọc, giữ bộ màu và mức nét để bật lại."/>
+                <Button Name="QuickCompetitive" Content="Thi đấu" Click="QuickSharp" Margin="4,0" Padding="6,6" ToolTip="20% · làm nét ở cỡ nguồn, ưu tiên tốc độ."/>
+                <Button Name="QuickAdaptive" Content="Thích ứng" Click="QuickSharp" Margin="4,0" Padding="6,6" ToolTip="24% · phóng nét, hạn chế viền sáng và nhiễu nén. Nên thử qua Wi-Fi."/>
+                <Button Name="QuickUltra" Content="Ultra Sharp" Click="QuickSharp" Margin="4,0,0,0" Padding="6,6" ToolTip="55% · rõ cạnh hơn, có thể lộ nhiễu và tăng tải GPU. Vẫn bảo vệ FPS."/>
+              </UniformGrid>
+            </local:WaterGroup>
             <Grid Margin="0,15,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.23*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*" MinWidth="346"/></Grid.ColumnDefinitions>
               <StackPanel>
@@ -329,7 +337,7 @@
                           ToolTip="Chỉ khi đang chiếu với bộ lọc. Tự tắt khi rời trang GPU."/>
                 <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để dời đường chia." TextWrapping="Wrap" Margin="3,2,0,9"/>
                 <CheckBox Name="UseLite" Click="Edited" Content="Lite · làm nét nhẹ ở cỡ nguồn" Margin="0,0,0,6" ToolTip="Lọc 5 điểm trên độ sáng, không phóng nét. Nên thử trên GPU yếu."/>
-                <CheckBox Name="Denoise" Click="Edited" Content="Giảm khuếch đại nhiễu nén" Margin="0,0,0,6" ToolTip="Hạn chế làm đậm nhiễu nhỏ, nhất là nguồn Wi-Fi độ phân giải thấp. Một số chi tiết nhỏ có thể mềm hơn."/>
+                <CheckBox Name="Denoise" Click="Edited" Content="Hạn chế viền sáng và nhiễu nén" Margin="0,0,0,6" ToolTip="Giới hạn theo vùng sáng tối lân cận. Có thể tăng tải GPU và làm mềm chi tiết nhỏ."/>
                 <CheckBox Name="AllowScale" Click="Edited" Content="Phóng nét đến 2× khi cửa sổ lớn hơn ảnh gốc" ToolTip="Tắt để chỉ làm nét ở độ phân giải nguồn, giảm tải khi phóng to."/>
                 <CheckBox Name="ProtectSharp" Click="Edited" Content="Ưu tiên FPS · Adaptive" Margin="0,6,0,0" ToolTip="Khi tải shader cao kéo dài, lần lượt bỏ phóng nét, chuyển sang Lite rồi về hình gốc nếu cần."/>
                 <TextBlock Name="StudioHint" TextWrapping="Wrap" Margin="3,9" Foreground="#A7F5E0"/>

@@ -90,7 +90,7 @@ public partial class MainWindow
     readonly byte[] graded = new byte[W*H*4];
     WriteableBitmap? sampleImage;
     System.Windows.Threading.DispatcherTimer? previewClock;
-    (bool On, int Level, SharpColor Grade, int Split)? painted;
+    (bool On, int Level, SharpColor Grade, int Split, bool Lite, bool Clean)? painted;
     void RefreshGrade(bool apply = false)
     {
         if (loading || StudioPreview == null) return;
@@ -112,7 +112,7 @@ public partial class MainWindow
                 previewClock.Stop();
                 if (closing || Nav.SelectedIndex != 2) return;
                 var value = prefs.Options;
-                var next = (value.SuperSharp, value.SharpLevel, value.ColorGrade, (int)(W * StudioSplit.Value / 100));
+                var next = (value.SuperSharp, value.SharpLevel, value.ColorGrade, (int)(W * StudioSplit.Value / 100), value.SharpLite, value.CleanEdges);
                 if (painted == next) return;
                 PaintSample(value);
                 painted = next;
@@ -177,7 +177,15 @@ public partial class MainWindow
             {
                 int i=p+k;
                 double edge=original[i]-(original[i-4]+original[i+4]+original[i-4*W]+original[i+4*W])*.25;
-                double v=(original[i]+edge*o.SharpLevel/60)/255;
+                double correction=edge*(o.SharpLite?.13+o.SharpLevel*.005:o.SharpLevel/60d);
+                if(o.CleanEdges)
+                {
+                    int min=Math.Min(Math.Min(original[i-4],original[i+4]),Math.Min(original[i-4*W],original[i+4*W]));
+                    int max=Math.Max(Math.Max(original[i-4],original[i+4]),Math.Max(original[i-4*W],original[i+4*W]));
+                    double allowance=1+5*Math.Clamp((max-min)/30d,0,1);
+                    correction=Math.Clamp(correction,Math.Min(0,min-original[i])-allowance,Math.Max(0,max-original[i])+allowance);
+                }
+                double v=(original[i]+correction)/255;
                 v=(v-l)*(1+c.Saturation*.01)+l;
                 double adjustment=(v-.5)*c.Contrast*.01+offset;
                 v+=adjustment-Math.Max(0,adjustment)*protect+(k-1)*c.Warmth*.0034;
