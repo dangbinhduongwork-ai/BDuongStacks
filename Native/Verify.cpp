@@ -182,6 +182,31 @@ int main(int argc, char** argv){
             require(i%2?next==b:next!=b,"rotating surface pixels");
         }
         require(bd_has_meter(),"rotating input keeps output and timestamp queries");
+        // Neutral, narrow strokes over blocky dark luma. Compare both
+        // versions to the same image through the original SDL path.
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+            flat[y*w+x]=x%19<2 ? 192 : (Uint8)(33+((x/3+y/5)%3)*4);
+        std::vector<Uint8> neutral(w*h/2,128);
+        require(SDL_UpdateNVTexture(alternate,nullptr,flat.data(),w,neutral.data(),w),"text test pattern");
+        std::swap(tex,alternate);
+        page[0]=100;page[787]=0;
+        auto base=draw(false),strong=draw(true);
+        page[787]=1;
+        auto protectedText=draw(true);
+        int peakBefore=0,peakAfter=0,energyBefore=0,energyAfter=0,stroke=0,bg=255;
+        for(size_t i=0;i<base.size();i++){
+            int before=abs(base[i]-strong[i]),after=abs(base[i]-protectedText[i]);
+            peakBefore=std::max(peakBefore,before);
+            peakAfter=std::max(peakAfter,after);
+            energyBefore+=before;energyAfter+=after;
+            stroke=std::max(stroke,protectedText[i]);
+            bg=std::min(bg,protectedText[i]);
+        }
+        printf("Text pattern peak %d -> %d, sum %d -> %d, span %d\n",peakBefore,peakAfter,energyBefore,energyAfter,stroke-bg);
+        require(peakAfter<=peakBefore && energyAfter<energyBefore && stroke-bg>=150,"dark texture and stroke protection");
+        page[0]=20;page[787]=0;
+        std::swap(tex,alternate);
+        require(draw(true)==b,"restore source after high contrast test");
         SDL_DestroyTexture(alternate);
         require(peak<=36 && (page[14] || page[15]),"SDR halo limit and renderer LUID");
         auto dev=static_cast<ID3D11Device*>(SDL_GetPointerProperty(SDL_GetRendererProperties(r),
@@ -290,6 +315,10 @@ int main(int argc, char** argv){
         puts("FPS Competitive / scaling disabled");
         page[12]=1;
         benchmark(page,1280,720);
+        puts("Adaptive / compression guard / 20 percent");
+        page[12]=0;page[787]=1;
+        benchmark(page,1280,720);
+        benchmark(page,1920,1080);
         puts("Lite / compression guard");
         page[786]=page[787]=1;
         benchmark(page,1280,720);

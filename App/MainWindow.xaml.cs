@@ -804,6 +804,15 @@ public partial class MainWindow : Window
         if (prefs.Options.SharpLite || !prefs.Options.CleanEdges || !prefs.Options.ProtectSharp ||
             prefs.Options.SharpLevel!=24 || !AllowScale.IsEnabled)
             throw new InvalidOperationException("Adaptive Wi-Fi preset");
+        foreach(var (quick,mode) in new[]{(QuickUltra,SharpMode.Ultra),(QuickOriginal,SharpMode.Original),
+            (QuickCompetitive,SharpMode.Competitive),(QuickAdaptive,SharpMode.Adaptive)})
+        {
+            quick.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if(SharpModes.Current(prefs.Options)!=mode || SuperSharp.IsChecked!=prefs.Options.SuperSharp ||
+                SharpStrength.Value!=prefs.Options.SharpLevel || Denoise.IsChecked!=prefs.Options.CleanEdges)
+                throw new InvalidOperationException("Quick GPU mode "+mode);
+        }
+        GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "sharp-adaptive.png"));
         ResetSharpOptions(this, new RoutedEventArgs());
         if (prefs.Options.SharpAdapter != null || prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||
             !prefs.Options.ProtectSharp || !prefs.Options.SharpUpscale || prefs.Options.SharpLite ||
