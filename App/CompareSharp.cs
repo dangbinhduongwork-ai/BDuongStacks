@@ -137,15 +137,18 @@ public partial class MainWindow
                 if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
                 var layoutName=prefs.AppMaps.GetValueOrDefault(initial)??prefs.Selected;
                 var layout=prefs.Maps.GetValueOrDefault(layoutName)??prefs.Active;
+                var review = ShowPlayReview(rows,pacing,cost,settings,layout.Fps.ResolveHz(plan.Fps),info.Hz,d.Wireless);
+                if (!review.Comparable)
+                {
+                    StudioResult.Text += "\n" + review.Summary;
+                    return;
+                }
                 if (mode is GameFilter.Native or GameFilter.Upscale &&
-                    PlayOptimization.PreferOriginal(rows,pacing,settings.MonitorHz,info.Hz))
+                    (review.PreferOriginal || PlayOptimization.PreferOriginal(rows,pacing,settings.MonitorHz,info.Hz)))
                 {
                     mode = GameFilter.Original;
-                    StudioResult.Text += "\nCả hai lượt gốc đạt tiêu chí 120 FPS, lượt lọc hụt. Ưu tiên hình gốc cho game này.";
+                    StudioResult.Text += "\nHai lượt gốc đều giữ nhịp tốt hơn theo tiêu chí 120 FPS. Ưu tiên hình gốc cho game này.";
                 }
-                TrialSummary.Text=PlayOptimization.Snapshot(rows[1],pacing[1],cost,settings,
-                    layout.Fps.ResolveHz(plan.Fps),d.Wireless?"Wi-Fi":"USB");
-                TrialPanel.Visibility=System.Windows.Visibility.Visible;
                 PlayRun[] history=Diagnostics.IsUsb(d) && baseline.UseHistory && !smoke ?
                     await Task.Run(()=>PlayJournal.Store.Read(d.Serial,initial),token):[];
                 token.ThrowIfCancellationRequested();

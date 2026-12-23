@@ -68,6 +68,18 @@ internal static class ConnectionTests
             var proposed=window.PlayTrialFor(targetDevice);
             if(proposed is not { SuperSharp:true,UsbFast:true } || window.SuperSharp.IsChecked==true)
                 throw new Exception("Trial mutated profile or wrong transport");
+            var native=row with {Video=measured with {P10Fps=115,Skipped=1}};
+            var stamp=new RenderReport(360,8700,12000,800,1);
+            var screen=proposed with {MonitorHz=165};
+            if (!window.ShowPlayReview([native,row,native],[stamp,stamp,stamp],200,screen,240,120,false).PreferOriginal ||
+                !window.TrialSummary.Text.Contains("p10 -20") || window.TrialSummary.ToolTip==null ||
+                window.ApplyGame.IsEnabled || window.SuperSharp.IsChecked==true)
+                throw new Exception("Comparative trial must preview the real delta without changing settings");
+            if (window.ShowPlayReview([row],[stamp],null,screen,120,120,true).Comparable ||
+                window.TrialSummary.Text.Contains("p10") || window.TrialSummary.ToolTip!=null)
+                throw new Exception("No stale delta on incomplete trial");
+            window.ShowPlayReview([native,native,native],[stamp,stamp,stamp],200,screen,120,120,true);
+            Console.WriteLine("PASS · 120 FPS comparison, incomplete window and no automatic apply");
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
                 GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,trialNetwork:"stale",sourcePlan:new(120,1600,20,"h264",false,true));
             if(window.ProposedPanel.Visibility!=System.Windows.Visibility.Visible ||
@@ -76,7 +88,8 @@ internal static class ConnectionTests
             await Accept();
             if(window.UndoGame.IsEnabled || window.SuperSharp.IsChecked==true || !window.StudioResult.Text.StartsWith("Game,"))
                 throw new Exception("Network changed after trial");
-            if(window.ProposedPanel.Visibility!=System.Windows.Visibility.Collapsed || window.ProposedStream.Text.Length!=0)
+            if(window.TrialPanel.Visibility!=System.Windows.Visibility.Collapsed || window.TrialSummary.Text.Length!=0 ||
+                window.TrialSummary.ToolTip!=null || window.ProposedPanel.Visibility!=System.Windows.Visibility.Collapsed || window.ProposedStream.Text.Length!=0)
                 throw new Exception("Stale plan on network rejection");
             window.StudioResult.Text="Lần thử mới";
             var reference=new PlayReference(new string('A',20),DateTimeOffset.UtcNow,false,117,112,.4,15000,225,5);
@@ -140,6 +153,15 @@ internal static class ConnectionTests
                 window.Devices.SelectedItem is not Device { Serial: "adb-lab._adb-tls-connect._tcp" } ||
                 Trace().Any(x => x.Contains("012345") || x.StartsWith("connect ")))
                 throw new Exception("Pair using stdin and prefer paired service over USB");
+            var liveWifi=(Device)window.Devices.SelectedItem;
+            int initialPreset=window.WifiPreset.SelectedIndex;
+            window.WifiPreset.SelectedIndex=(int)WifiMode.CompetitiveHd;
+            if (window.PlayTrialFor(liveWifi) is not {WifiMode:WifiMode.CompetitiveHd} hd ||
+                hd.ForPlay(liveWifi) is not {UsesWifiProfile:true,VideoBuffer:0} ||
+                !((System.Windows.Controls.ComboBoxItem)window.WifiPreset.SelectedItem).Content.ToString()!.Contains("18 Mbps"))
+                throw new Exception("HD tier must round-trip through WPF before a game trial");
+            window.WifiPreset.SelectedIndex=initialPreset;
+            Console.WriteLine("PASS · selected Wi-Fi HD in WPF, restored previous preset");
             var otherRoute=new WifiExperiment(Profiles.Key("deliberately-unrelated-route"),DateTimeOffset.UtcNow,120,
                 WifiMode.Standard,new(1600,20,"h264",0),new(1280,14,"h264",0),GameFilter.Native,false,false,null,20,default);
             window.StudioResult.Text="";

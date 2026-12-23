@@ -17,10 +17,27 @@ public partial class MainWindow
         ProposedPanel.Visibility=Visibility.Collapsed;
         ProposedStream.Text=ProposedFilter.Text=ProposedControls.Text=ProposedDetail.Text="";
         TrialPanel.Visibility=Visibility.Collapsed;
+        TrialSummary.Text="";
+        TrialSummary.ToolTip=null;
         RememberBenchmark.IsChecked=false;
         RememberBenchmark.Visibility=Visibility.Collapsed;
         ApplyGame.IsEnabled = false;
         if (clearUndo) { undo = null; UndoGame.IsEnabled = false; }
+    }
+
+    internal PlayReview ShowPlayReview(IReadOnlyList<VideoReading> rows, IReadOnlyList<RenderReport?> timing,
+        int? cost, Options settings, int rate, int phoneHz, bool wifi)
+    {
+        var review = PlayReview.Compare(rows,timing,settings.MonitorHz,phoneHz,cost,wifi);
+        TrialSummary.Text = review.Comparable
+            ? PlayOptimization.Snapshot(rows[1],timing[1],cost,settings,rate,wifi?"Wi-Fi":"USB") + "\n" + review.Summary
+            : review.Summary;
+        TrialSummary.ToolTip = review.Comparable && rows[1].Video.Cap == 120
+            ? "Dư địa 120 trong mẫu ngắn cần trung bình từ 115 FPS, p10 từ 112, bỏ dưới 0,5%, " +
+              "p99 dựng tối đa 16,667 ms và không có ba khung liên tiếp dài hơn 12,5 ms. Độ trễ đầu cuối cần đo riêng."
+            : null;
+        TrialPanel.Visibility=Visibility.Visible;
+        return review;
     }
 
     async void OptimizeGameClick(object sender, RoutedEventArgs e)
