@@ -78,17 +78,22 @@ public sealed class SessionLatency
         }
     }
     readonly Histogram[] data = Enum.GetValues<InputPath>().Select(_ => new Histogram()).ToArray();
-    Histogram? combatSegment;
-    public TailStats? RotateCombatSegment(bool start)
+    sealed class Segment
     {
-        var previous = Interlocked.Exchange(ref combatSegment, start ? new Histogram() : null);
-        return previous?.Snapshot();
+        internal readonly Histogram Moving = new(), Scoped = new();
+    }
+    Segment? combatSegment;
+    public (TailStats? Moving, TailStats? Scoped) RotateCombatSegment(bool start)
+    {
+        var previous = Interlocked.Exchange(ref combatSegment, start ? new Segment() : null);
+        return (previous?.Moving.Snapshot(), previous?.Scoped.Snapshot());
     }
 
     public void Observe(InputPath path, double milliseconds)
     {
         data[(int)path].Observe(milliseconds);
-        if (path == InputPath.CombatMotion) Volatile.Read(ref combatSegment)?.Observe(milliseconds);
+        if (path == InputPath.CombatMotion) Volatile.Read(ref combatSegment)?.Moving.Observe(milliseconds);
+        else if (path == InputPath.ScopedMotion) Volatile.Read(ref combatSegment)?.Scoped.Observe(milliseconds);
     }
     public void Scoped(long raw, long enqueued, long begin, long end)
     {

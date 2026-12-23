@@ -40,6 +40,7 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
 {
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
+    public TailStats? Scoped { get; init; }
     public PlayCheckpoint[]? Checkpoints { get; init; }
     public bool? GlassMotion { get; init; }
     public InputHealth? Mouse { get; init; }
@@ -69,6 +70,7 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         (Mouse is { Setup: { } s, RawToWrite: { } t } m ?
             $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "") +
         (Combat is { Count: >= 30 } ? $"\nChạy + bắn + lia · Raw → ghi {Combat}" : "") +
+        (Scoped is { Count: >= 100 } ? $"\nBốn điểm · chạy, bắn, ngắm và lia · chuột → ghi socket PC {Scoped}" : "") +
         (Endurance is { Start: not null, End: not null } longRun ? longRun.Describe() : "") +
         (Checkpoints is { Length: > 0 and <= 3 } milestones
             ? string.Concat(milestones.Where(m => m?.Video != null).Select(m => m.Summary())) : "");

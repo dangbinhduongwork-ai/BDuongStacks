@@ -231,7 +231,11 @@ internal static class Program
             overlay.RelativeMotion(4, -2);
             if (!surface.Locked || overlay.WifiIdle) throw new Exception("Wi-Fi probe during active look");
             enabled = true;
-            await result.Task.WaitAsync(TimeSpan.FromSeconds(12));
+            try { await result.Task.WaitAsync(TimeSpan.FromSeconds(12)); }
+            catch (TimeoutException ex)
+            {
+                throw new TimeoutException($"Idle Wi-Fi probe · starts {session.WifiSchedule.Starts} · interrupted {session.WifiSchedule.Interrupted} · echoes {EchoCount()} · focus {overlay.HasInputFocus} · idle {overlay.WifiIdle} · locked {surface.Locked}",ex);
+            }
             if (last is not { Wifi.ValidProbe: true, Usb: null, Transport: "wifi", WifiAge: >= 0 and < 5 } || EchoCount() != 1 ||
                 session.WifiSchedule is not { Starts: 1, Interrupted: 0 })
                 throw new Exception($"Expected one idle Wi-Fi probe without USB. Started {session.WifiSchedule.Starts}, interrupted {session.WifiSchedule.Interrupted}, focus {overlay.HasInputFocus}, idle {overlay.WifiIdle}");
@@ -320,10 +324,11 @@ internal static class Program
         {
             endurance.Add(observed with { Input = trialMouse, Temp = i < 300 ? 35 : 40 }, i);
             combatClock.Observe(InputPath.CombatMotion, 4);
+            if (i % 3 == 0) combatClock.Observe(InputPath.ScopedMotion, 6);
         }
         await endurance.Save(device.Serial, Console.WriteLine, journalStore);
         var savedCombat = journalStore.Read(device.Serial, "long.example").Single();
-        if (savedCombat.Combat is not { Count: 600, P99: 4 } || savedCombat.Endurance is not { StartC: 35, EndC: 40 } ||
+        if (savedCombat.Scoped is not { Count: 200, P99: 6 } || savedCombat.Combat is not { Count: 600, P99: 4 } || savedCombat.Endurance is not { StartC: 35, EndC: 40 } ||
             !savedCombat.Summary().Contains("120 mẫu đầu")) throw new Exception("Long combat history");
         Console.WriteLine("PASS · 600 simulated samples with independent combat timing and temperature");
         var hour = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "hour.example", 144);

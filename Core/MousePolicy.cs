@@ -93,7 +93,13 @@ public static class MousePolicy
         bool compareCombat = current.All(r => r.Combat is { Count: >= 100, P99: not null });
         bool SafeInCombat(PlayRun run) => !compareCombat || run.Combat is { Count: >= 100, P99: not null } trial &&
             current.All(r => trial.P95 <= r.Combat!.P95 && trial.P99 <= r.Combat.P99);
-        var better = rows.Where(g => g != current && g.All(SafeInCombat) &&
+        // The generic movement distribution can hide regressions while
+        // holding both mouse buttons. Compare independent scoped samples.
+        var scoped = current.Where(r=>PlayEvidence.Reliable(r.Scoped)).ToArray();
+        bool SafeWhileScoped(PlayRun run) => scoped.Length==0 ||
+            scoped.Length==2 && PlayEvidence.Reliable(run.Scoped) &&
+            scoped.All(r=>run.Scoped!.P95<=r.Scoped!.P95 && run.Scoped.P99<=r.Scoped.P99);
+        var better = rows.Where(g => g != current && g.All(SafeInCombat) && g.All(SafeWhileScoped) &&
             g.All(r => r.Stable && r.Mouse is { ReducedMoves: 0, ClippedSweeps: 0 } m &&
                 m.DispatchHz >= .8 * m.Rate && m.PacketHz >= m.Rate && Math.Abs(m.PacketHz - packets) <= packets * .25 &&
                 m.LateFrames <= m.Frames * .02 && m.Ui!.P95 < 1000d / m.Rate && m.Write!.P95 <= 2 &&

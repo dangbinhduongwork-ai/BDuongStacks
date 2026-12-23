@@ -94,7 +94,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
                 Checkpoints = checkpoints.Count > 0 ? checkpoints.ToArray() : null,
                 GlassMotion = mixedMotion ? null : initialMotion,
                 Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null,
-                Combat = changedMouse ? null : combat,
+                Combat = changedMouse ? null : combat?.Moving,
+                Scoped = changedMouse ? null : combat?.Scoped,
                 Endurance = SustainedPlay.Measure(samples, ended - started + 1, first, last)
             };
             if (run.Useful)

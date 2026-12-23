@@ -1584,10 +1584,22 @@ var rateTrials201 = records19.Take(2).Concat(records19.Skip(2).Select(r => r wit
 MouseDecision Study201(bool both, IEnumerable<PlayRun> rows) => MousePolicy.Decide(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", rows, nowHistory, both);
 var combatTrials = rateTrials201.Select((r, i) => r with { Combat = new(200, 3, i < 2 ? 5 : 12, 15) }).ToArray();
 Check(!Study201(true, combatTrials).Learned, "combat tail regression vetoes a faster average mouse path");
+var scopedTrials96 = rateTrials201.Select((r,i)=>r with { Scoped=new(200,3,i<2?5:8,12) }).ToArray();
+Check(!Study201(true,scopedTrials96).Learned &&
+    !Study201(true,scopedTrials96.Select((r,i)=>i<2?r:r with { Scoped=null })).Learned &&
+    !Study201(true,scopedTrials96.Select((r,i)=>i==0?r:r with { Scoped=null })).Learned,
+    "Never trade away scoped p99 or use incomplete scoped evidence");
+Check(Study201(true,scopedTrials96.Select(r=>r with {Scoped=new(150,3,4,9)})).Learned,
+    "Allow a faster path when both matched pairs also preserve four-finger timing");
 var sessionTrial = new SessionLatency();
 sessionTrial.RotateCombatSegment(true);
 sessionTrial.Observe(InputPath.CombatMotion, 2);
-Check(sessionTrial.RotateCombatSegment(false)?.Count == 1 && sessionTrial.RotateCombatSegment(false) == null,
+for (int i=0;i<110;i++) sessionTrial.Observe(InputPath.ScopedMotion, i%10==0 ? 5 : 1);
+var segment96=sessionTrial.RotateCombatSegment(false);
+sessionTrial.Observe(InputPath.ScopedMotion, 100);
+sessionTrial.RotateCombatSegment(true);
+Check(segment96.Scoped is {Count:110,P95:5,P99:5} && segment96.Moving?.Count == 1 &&
+    sessionTrial.RotateCombatSegment(false)==default,
     "combat samples isolated between play segments");
 var warmup = Enumerable.Repeat(new Sample(119, 0), 480).Concat(Enumerable.Repeat(new Sample(80, 12), 120)).ToArray();
 Check(SustainedPlay.Measure(warmup, 600, 35, 41) is { Start.P10Fps: 119, End.P10Fps: 80 } sustained &&
