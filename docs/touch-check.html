@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>BDuongStacks · Thử cảm ứng</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07131e;color:#edfafa;font:500 clamp(13px,2vw,19px) system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(145deg,#0d2d37,#07131e 60%);touch-action:none}
+main{position:fixed;inset:0;pointer-events:none;display:grid;place-content:center;text-align:center;gap:.45em}
+b{font-size:clamp(28px,7vw,72px);color:#66f0cd;font-variant-numeric:tabular-nums}
+small{color:#abccda}
+button{font:inherit;border:1px solid #57858d;border-radius:2em;color:#d6fffb;background:#153741;padding:.45em 1em}
+nav{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:.5em;white-space:nowrap}
+nav.busy{pointer-events:none;opacity:.35}
+</style>
+<canvas></canvas>
+<main>
+<small>BDuongStacks · CẢM ỨNG TRÊN MÁY</small>
+<b id="active">0 điểm</b>
+<div id="counts">Giữ 4 điểm rồi nhả từng điểm</div>
+<small id="status">Chỉ đếm cảm ứng trình duyệt nhận được</small>
+</main>
+<nav><button id="reset">Đặt lại</button><button id="full">Toàn màn hình</button></nav>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const canvas = $('canvas'), ctx = canvas.getContext('2d'), points = new Map();
+const colors = ['#67f7ce','#ffd369','#6ecfff','#ff928b','#daa6ff'];
+let serial = 0, peak = 0, ups = 0, cancelled = 0, frame = 0;
+function draw(){
+    frame = 0;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const {id,trail} of points.values()){
+        const p = trail[trail.length-1], color = colors[(id-1)%colors.length];
+        ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.beginPath();
+        for(const [x,y] of trail) ctx.lineTo(x,y);
+        ctx.stroke();ctx.beginPath();ctx.arc(...p,18,0,2*Math.PI);ctx.stroke();
+        ctx.fillStyle = color;ctx.textAlign = 'center';ctx.font = 'bold 16px system-ui';
+        ctx.fillText(String(id),p[0],p[1]+6);
+    }
+}
+function refresh(){
+    if(!frame) frame = requestAnimationFrame(draw);
+    $('nav').classList.toggle('busy',points.size > 0);
+    $('#active').textContent = points.size+' điểm';
+    $('#counts').textContent = 'Đỉnh '+peak+'   ·   Nhấn '+serial+'   ·   Nhả '+ups+'   ·   Hủy '+cancelled;
+    $('#status').textContent = !points.size && peak >= 4 && ups === serial ?
+        'Đã nhận ít nhất 4 điểm cùng lúc và nhả đủ' : 'Chỉ đếm cảm ứng trình duyệt nhận được';
+}
+function clear(reset){
+    cancelled += points.size;
+    points.clear();
+    if(reset) serial = peak = ups = cancelled = 0;
+    refresh();
+}
+function handle(e){
+    if(e.pointerType !== 'touch') return;
+    const k = e.pointerId;
+    if(e.type === 'pointerdown'){
+        if(points.has(k)) return;
+        points.set(k,{id:++serial,trail:[]});
+        peak = Math.max(peak,points.size);
+    }
+    if(!points.has(k)) return;
+    if(e.type === 'pointerup' || e.type === 'pointercancel' || e.type === 'lostpointercapture'){
+        if(e.type === 'pointerup') ups++; else cancelled++;
+        points.delete(k);refresh();return;
+    }
+    const t = points.get(k).trail;
+    if(t.length === 24) t.shift();
+    t.push([e.clientX,e.clientY]);
+    if(e.type === 'pointerdown') refresh();
+    else if(!frame) frame = requestAnimationFrame(draw);
+}
+for(const name of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,handle);
+function resize(){
+    canvas.width = innerWidth;canvas.height = innerHeight;clear(false);
+}
+addEventListener('resize',resize);
+addEventListener('blur',()=>clear(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clear(false)});
+$('#reset').onclick = ()=>clear(true);
+const full = $('#full');
+full.hidden = !document.fullscreenEnabled;
+full.onclick = async ()=>{
+    try{
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    }catch{full.hidden = true}
+};
+document.addEventListener('fullscreenchange',()=>{full.textContent = document.fullscreenElement?'Thu nhỏ':'Toàn màn hình'});
+resize();
+</script>
+</html>

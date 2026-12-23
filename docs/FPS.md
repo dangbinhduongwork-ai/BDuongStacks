@@ -1,5 +1,13 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Kiểm tra điều khiển từ v0.85.0
+
+Khi chiếu, nhấn **Ctrl + Shift + P** để xem số điểm trên PC, vai trò, đường lia vàng và nhịp gửi. Chỉ vẽ tối đa 12 vị trí gần nhất của ngón lia, xóa vệt khi nghỉ 400 ms, nhả ngón hoặc ẩn bảng. Số gói chuột mỗi giây khi di chuyển có thể khác tần số danh định. Bật bảng khi cần kiểm tra, tắt trước khi đo hiệu năng. Ctrl + Shift + G vẫn mở bài tập.
+
+Để đối chiếu, chép riêng [trang thử cảm ứng](touch-check.html) vào điện thoại rồi mở bằng trình duyệt hỗ trợ Pointer Events. Trang hoạt động ngoại tuyến, không gửi dữ liệu. Chọn toàn màn hình nếu có, đặt ngang và bấm Đặt lại. Dùng bộ phím FPS khi chiếu để giữ W + D, giữ chuột phải, nhấn trái và lia. Xem số điểm đồng thời trên hai màn hình. Thử nhả trái rồi phải và ngược lại. Xoay màn hình hoặc chuyển ứng dụng có thể làm trình duyệt hủy chạm. Tránh thanh điều hướng và vùng nút trên trang. Kết quả chỉ phản ánh sự kiện trình duyệt nhận được. Game có thể xử lý khác.
+
+Chế độ Smooth xử lý đổi hướng theo trục và giữ các góc ngoặt trong một nhịp. Tùy chỉnh, Fine và Thi đấu giữ đường xử lý hiện có. Chạy `node scripts/test-touch-check.mjs` nếu có Node để thử các sự kiện giả lập của trang.
+
 ## Mốc so sánh từ v0.84.0
 
 Khi đã có ba lượt đo cùng điều kiện, GPU giải mã trùng GPU dựng và đủ dữ liệu, nút Tối ưu chơi game cho phép chọn **Lưu mốc có lọc trên PC khi Áp dụng**. Mặc định bỏ chọn ở mỗi lần đo. Tối đa 8 mốc cho một game trên mỗi điện thoại. Chỉ so với mốc hợp lệ trong 7 ngày, cùng màn hình, chế độ hình, cấu hình chuột, luồng và đường truyền. Wi-Fi phải có dấu nhận diện mạng. Các giá trị chênh là lần mới trừ lần trước. Mốc là lượt có lọc ban đầu, chưa bao gồm các phương án thử thêm sau đó.
