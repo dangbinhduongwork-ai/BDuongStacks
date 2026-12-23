@@ -74,13 +74,19 @@ internal static class ConnectionTests
             if(window.UndoGame.IsEnabled || window.SuperSharp.IsChecked==true || !window.StudioResult.Text.StartsWith("Game,"))
                 throw new Exception("Network changed after trial");
             window.StudioResult.Text="Lần thử mới";
+            var reference=new PlayReference(new string('A',20),DateTimeOffset.UtcNow,false,117,112,.4,15000,225,5);
             window.OfferOptimization("demo.example",proposed,GraphicsDevices.List().First().Luid,
-                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed);
+                GameFilter.Native,row,new RenderReport(360,8700,12000,800,2),playTrial:proposed,reference:reference);
+            if(window.RememberBenchmark.Visibility!=System.Windows.Visibility.Visible || window.RememberBenchmark.IsChecked!=false)
+                throw new Exception("Reference requires explicit consent");
+            window.RememberBenchmark.IsChecked=true;
             if(!window.ApplyGame.IsEnabled || !window.StudioResult.Text.Contains("bật USB nhanh"))
                 throw new Exception("Missing optimization consent summary");
             await Accept();
             if(!window.UndoGame.IsEnabled || window.SuperSharp.IsChecked!=true || window.UsbFast.IsChecked!=true)
                 throw new Exception("Failed to apply measured settings");
+            if(!window.StudioResult.Text.Contains("Đã lưu mốc") || window.RememberBenchmark.IsChecked!=false)
+                throw new Exception("Saved comparison missing or consent reused");
             window.UndoGame.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
             if(window.SuperSharp.IsChecked!=false || window.UsbFast.IsChecked!=false || window.UndoGame.IsEnabled)
                 throw new Exception("Failed to restore optimization");
