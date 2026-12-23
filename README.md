@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.90.0** · Thêm lựa chọn Wi-Fi Thi đấu HD với cạnh dài 1600 px, 18 Mbps ở trần 120 FPS và đệm video 0 ms. Khi vừa di chuyển, bắn và ngắm, phần mềm giảm điểm lia trùng pixel trong hàng đợi chậm. Giữ nguyên thiết lập USB và lựa chọn thủ công.
+
 **v0.89.0** · Chia tối đa 32 bước theo quãng lia, DPI và vùng ngắm. Giữ phần lẻ của tọa độ khi đặt lại ngón ở chế độ Mượt. Mục Thử đường lia có bài đảo chéo liên tục và chuột 250 Hz, hiển thị độ lệch X/Y trên lưới mô phỏng.
 
 **v0.88.1** · Giữ phần chuyển động còn lại khi đảo chuột rất nhẹ trong chế độ Mượt và Thích ứng. Hạn chế quán tính từng trục khi dừng hoặc đổi hướng.

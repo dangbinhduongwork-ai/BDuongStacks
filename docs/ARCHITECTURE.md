@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.90.0 · WifiMode.CompetitiveHd thêm cuối danh sách, ở 90 FPS dùng 14 Mbps. MovePressure.Wifi xét tuổi gói mới nhất trước khi gộp điểm. Giữ biên nhấn nhả và không gộp lẫn ngón. Thử đổi bitrate trong scrcpy có hoàn trả khi dừng sớm hoặc gặp lỗi ghi, chỉ chạy ở phòng thử riêng.
+
 v0.89.0 · LookFrames dành ít nhất một bước cho từng đoạn, ưu tiên tránh cắt chuyển động ở biên rồi chia phần còn lại cho đoạn dài. Không thay ngón di chuyển, bắn hoặc ngắm. AimTrial tính tổng chênh lệch điểm ảnh qua Contact.Pixel, bỏ qua khoảng UP đến DOWN. Màn hình mẫu cao 1080 px.
 
 v0.88.1 · LookFrames giới hạn phần để lại ở nửa đơn vị đầu vào mỗi trục sau khi áp dụng hệ số. Khi đổi hướng, cộng hết phần dư vào chuyển động mới. MouseSetup tách số đo của hai chế độ này khỏi phiên bản trước.
