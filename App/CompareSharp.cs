@@ -199,7 +199,15 @@ public partial class MainWindow
             token.ThrowIfCancellationRequested();
             if(playTrial!=null)
             {
-                StudioResult.Text+="\nLượt có lọc · "+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz);
+                var layoutName=prefs.AppMaps.GetValueOrDefault(initial)??prefs.Selected;
+                var layout=prefs.Maps.GetValueOrDefault(layoutName)??prefs.Active;
+                PlayRun[] history=Diagnostics.IsUsb(d) && baseline.UseHistory && !smoke ?
+                    await Task.Run(()=>PlayJournal.Store.Read(d.Serial,initial),token):[];
+                token.ThrowIfCancellationRequested();
+                if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
+                StudioResult.Text+=$"\n{info.Width}×{info.Height} · Android {info.Hz} Hz · màn hình PC {settings.MonitorHz} Hz"+
+                    $"\nLượt có lọc · {rows[1].Summary()}\n"+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz)+
+                    "\n"+PlayOptimization.MouseReport(layout,info,plan,settings.MonitorHz,rows[1].Video.Texture,history,DateTimeOffset.UtcNow);
                 if(mode==GameFilter.Original && !baseline.SuperSharp)
                 {
                     StudioResult.Text+="\nHình gốc phù hợp hơn. Giữ Super Sharp tắt, chưa thay đổi cấu hình.";

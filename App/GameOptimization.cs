@@ -56,7 +56,8 @@ public partial class MainWindow
         string limit = hz > 0 && hz < tested.Video.Cap ? " · màn hình PC dưới trần FPS" : "";
         if (info.Hz > 0 && info.Hz < tested.Video.Cap) limit += " · Android báo tần số thấp hơn trần";
         StudioResult.Text += $"\n{package} · {used?.Model ?? "GPU chưa xác định"} · PC {hz} Hz{limit} · Android {info.Hz} Hz" +
-            $"\n{tested.Summary()}\n{timing?.Label}\nNhịp lia theo cấu hình {rate} Hz · bài thử chỉ đọc, chưa đo độ trễ thao tác.";
+            (playTrial==null?$"\n{tested.Summary()}":"")+
+            $"\n{timing?.Label}\nNhịp lia theo cấu hình {rate} Hz · bài thử chỉ đọc, chưa đo độ trễ thao tác.";
         if (tested.Video.Pc is { } host)
             StudioResult.Text += $"\nTải PC khi thử · CPU {host.Cpu:0.#}%" + (host.Gpu is double gpu ? $" · GPU {gpu:0.#}%" : "");
         StudioResult.Text += $"\nBộ phím · {layout} · " + CheckControls(map,info,settings);

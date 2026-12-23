@@ -42,6 +42,36 @@ public static class PlayOptimization
         return changes.Count==0?"Giữ thiết lập chung.":"Khi áp dụng, thay đổi chung trên điện thoại này sẽ gồm "+string.Join(", ",changes)+".";
     }
 
+    public static string MouseReport(Layout map,Phone phone,Plan plan,int display,string texture,
+        PlayRun[] usbHistory,DateTimeOffset now)
+    {
+        int rate=map.Fps.ResolveHz(plan.Fps);
+        double aspect=phone.Width>0 && phone.Height>0 ?
+            (double)Math.Max(phone.Width,phone.Height)/Math.Min(phone.Width,phone.Height):16d/9;
+        var preset=MousePreset.From(map);
+        double x=map.SensitivityX*map.Fps.HorizontalFactor(aspect);
+        string xy=$"DPI đã nhập {map.Aim.MouseDpi} · X/Y {x:0.###}/{map.SensitivityY:0.###}"+
+            $" · khi giữ cả hai {x*CombatCalibration.Gain(preset,AimState.ScopedFire,false):0.###}/{map.SensitivityY*CombatCalibration.Gain(preset,AimState.ScopedFire,true):0.###}.";
+        try
+        {
+            ShooterProfile.Verify(map,aspect);
+            var flick=AimTrial.Run(map,aspect,AimPattern.Flick,1000,plan.Fps);
+            var micro=AimTrial.Run(map,aspect,AimPattern.Micro,1000,plan.Fps);
+            xy+=$"\nMô phỏng chuột 1000 Hz · vẩy và rê chậm ở {rate} Hz · {flick.Resets+micro.Resets} lần đặt lại điểm lia.";
+            if(flick.Clipped+micro.Clipped>0)xy+=" Nên mở rộng vùng lia.";
+        }
+        catch(System.IO.InvalidDataException){return xy+" Mở FPS Competitive để kiểm tra bốn điểm chạm.";}
+        if(usbHistory.Length==0)return xy+"\nChưa có số đo chuột thật khớp. Dùng F1 khi chơi để xem nhịp thực.";
+        var setup=MouseSetup.From(map);
+        var previous=usbHistory.Where(r=>r.Matches(phone,display) && r.Texture==texture &&
+            r.Video.Fps==plan.Fps && r.Video.Size==plan.Size && r.Video.Codec==plan.Codec && r.Video.Mbps==plan.Mbps &&
+            r.Ended<=now && r.Ended>=now.AddDays(-30) && MousePolicy.Valid(r.Mouse) && r.Mouse!.Setup==setup && r.Mouse.Rate==rate)
+            .OrderByDescending(r=>r.Ended).FirstOrDefault();
+        if(previous?.Mouse is not { RawToWrite: { } time } m)return xy+"\nChưa có mẫu USB khớp bộ phím và video trong 30 ngày.";
+        return xy+$"\nUSB đã chơi · {m.PacketHz} gói/s · chuột tới ghi socket PC p95 {time.P95:0.##} ms. "+
+            (m.ClippedSweeps>0?"Kiểm tra biên vùng lia.":time.P95>1000d/rate?"Kiểm tra nhịp và hàng đợi.":"Giữ nhịp đang dùng.");
+    }
+
     public static string Assess(VideoReading reading, RenderReport? timing,int? us,int monitor,int phoneHz)
     {
         if(!reading.Usable || timing is not { Count:>=100, P99:>0 } report)
