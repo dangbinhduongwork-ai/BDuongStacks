@@ -139,6 +139,10 @@ int main(int argc, char** argv){
     auto window=SDL_CreateWindow("BDuongStacks render test",w,h,SDL_WINDOW_HIDDEN);
     auto r=SDL_CreateRenderer(window,"direct3d11");
     require(r,"D3D11 renderer");
+    // Compare pixels before presentation, without using a hidden flip-chain
+    // backbuffer as a readback source. Still present every tested frame.
+    auto capture=SDL_CreateTexture(r,SDL_PIXELFORMAT_ABGR8888,SDL_TEXTUREACCESS_TARGET,w,h);
+    require(capture,"offscreen pixel target");
     std::vector<Uint8> Y(w*h),UV(w*h/2);
     for(int y=0;y<h;y++)for(int x=0;x<w;x++)
         Y[y*w+x]=(x<48?100:24+((x/28+y/32)%2)*80+((x*3+y*5)%83)+((x*x+y*y)%9));
@@ -157,7 +161,7 @@ int main(int argc, char** argv){
         SDL_FRect rect={0,0,w,h};
         auto dst=rect;
         auto draw=[&](bool enabled){
-            require(SDL_RenderClear(r),"clear");
+            require(SDL_SetRenderTarget(r,capture) && SDL_RenderClear(r),"clear");
             if(!enabled || !bd_render(r,tex,&rect,&dst))require(SDL_RenderTexture(r,tex,&rect,&dst),"draw");
             auto image=SDL_RenderReadPixels(r,nullptr);
             require(image,"read test pattern");
@@ -168,7 +172,8 @@ int main(int argc, char** argv){
                 pixels.insert(pixels.end(),{R,G,B});
             }
             SDL_DestroySurface(image);
-            require(SDL_RenderPresent(r),"present");
+            require(SDL_SetRenderTarget(r,nullptr) && SDL_RenderTexture(r,capture,nullptr,nullptr) &&
+                SDL_RenderPresent(r),"present");
             return pixels;
         };
         auto a=draw(false),b=draw(true),c=draw(true),d=draw(false);
@@ -288,6 +293,7 @@ int main(int argc, char** argv){
     SDL_FRect rect={0,0,w,h};
     require(rgb && !bd_render(r,rgb,&rect,&rect),"unsupported texture fallback");
     SDL_DestroyTexture(rgb);
+    SDL_DestroyTexture(capture);
     bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);
     if(argc==2 && !strcmp(argv[1],"--soak")){
         page[5]=4;page[6]=6;page[8]=3;
