@@ -275,6 +275,31 @@ int main(int argc, char** argv){
             require(dots < 1500 && lines > (lite ? 12000 : 80000),
                 "2.4 suppress isolated peaks without flattening strokes");
         }
+        // Pan a dense diagonal lattice next to wider bars. Measure the
+        // added contrast only, independent of how SDL converts the input.
+        for(int lite=0;lite<=1;lite++) {
+            page[786]=lite;
+            int lattice=0,bars=0;
+            for(int offset=0;offset<4;offset++) {
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++) {
+                    int phase=x+offset;
+                    bool high=(y<h/2 ? (phase+y)%2 : (phase/5)%2)!=0;
+                    flat[y*w+x]=(Uint8)((high?192:42)+(x*7+y*5)%20);
+                }
+                require(SDL_UpdateNVTexture(tex,nullptr,flat.data(),w,neutral.data(),w),"panning lattice");
+                auto source=draw(false);
+                auto filtered=draw(true);
+                size_t k=0;
+                for(int y=8;y<h-8;y+=5)for(int x=8;x<w-8;x+=3)for(int j=0;j<3;j++,k++) {
+                    if(abs(y-h/2)<8)continue;
+                    (y<h/2?lattice:bars)+=abs(source[k]-filtered[k]);
+                }
+                require(filtered==draw(true) && source==draw(false),"stable moving lattice and bypass");
+            }
+            printf("Lattice %s alternating %d bars %d\n",lite?"Lite":"NIS",lattice,bars);
+            require(lattice<(lite?34000:5000) && bars>(lite?30000:2000),
+                "2.5 reduce lattice corrections but retain connected bars");
+        }
         page[786]=0;
         page[0]=20;page[787]=0;
         std::swap(tex,alternate);

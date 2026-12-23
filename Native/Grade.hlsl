@@ -70,6 +70,11 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         float highlight=smoothstep(.79,.97,yIn)*smoothstep(.10,.42,span);
         limited*=1-.35*highlight;
         limited*=1-.68*speckle;
+        // A high-contrast alternating grid can flicker during a pan.
+        // All four neighbours must oppose the centre and agree with
+        // each other. Preserve connected strokes and the source colour.
+        float grid=smoothstep(.36,.52,isolated)*(1-smoothstep(.09,.22,rangeY.y-rangeY.x));
+        limited*=1-.84*grid;
     }
     float luma=saturate(dot(raw,float3(.2126,.7152,.0722)));
     float room=delta>0 ? 1-luma : luma;
