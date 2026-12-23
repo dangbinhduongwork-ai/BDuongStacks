@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Thử đổi bitrate trong luồng từ v0.78.0
+
+Sau setup dùng JDK 17 trở lên chạy `pwsh -File scripts/test-bitrate.ps1`. Có thể thêm `-AndroidJar đường-dẫn-android.jar` để biên dịch riêng BitrateTrial với API Android. Script xác minh SHA-256 nguồn SurfaceEncoder 5.1, xuất hai tệp nguồn thử vào thư mục artifacts riêng, lấy đúng vòng encode đã sửa để chạy 10 lượt trên JVM mô phỏng. Không thay engine, không đẩy lên máy hay mở cổng. Không đưa thư mục thử vào bản cài.
+
+Trong môi trường thử Wi-Fi riêng, thiết kế A/B/A cho ba lượt 8 giây trên cùng encoder. Mốc B đề nghị giảm 20% tới sàn 12 Mbps bằng [MediaCodec.PARAMETER_KEY_VIDEO_BITRATE](https://developer.android.com/reference/android/media/MediaCodec#PARAMETER_KEY_VIDEO_BITRATE). Bỏ thử khi PTS nhảy, cảnh quá ít khung hoặc codec từ chối. Kết quả giả lập chỉ xác nhận thứ tự, đơn vị bps và hoàn trả bộ đệm. Trước khi xem xét tích hợp cần đo bitrate đầu ra, FPS, chất lượng, lỗi codec, khôi phục phiên và độ trễ trên Android thật. Không coi yêu cầu được chấp nhận là đã đổi bitrate.
+
 Từ v0.76.1 dùng `pwsh -File scripts/test-sharp.ps1 -Endurance` sau setup để chạy hai lượt một giờ trong cùng tiến trình. Kiểm tra nhả khung, truy vấn GPU giữa hai lượt và so mức nhớ lúc nóng máy. Bài thử ngắn mặc định cũng thay hai bề mặt NV12 cùng kích thước để kiểm tra pixel và tính liên tục của phép đo. Hồ sơ tối ưu video dùng Auto cũ thiếu GPU đã đo cần đo lại. Thử thêm laptop hai GPU khi có máy.
 
 ## Kiểm tra tải kéo dài và Wi-Fi từ v0.66.0

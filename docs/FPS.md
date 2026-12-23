@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Wi-Fi từ v0.78.0
+
+Khi bật theo dõi Wi-Fi, ngoài chuỗi bỏ khung liên tục, Auto nhận cả tình huống bỏ ít nhất 5% khung ở 6 trong 10 mẫu gần nhất. Mẫu cuối phải còn lỗi và hai lượt RTT gần đây phải xấu. Cảnh tĩnh, tải PC cao hoặc mẫu ngắt quãng xóa chuỗi. Tín hiệu gián đoạn này chỉ cho phép thử hạ bitrate ở trần 120, giữ nguyên cạnh dài và FPS. Vẫn đợi lúc nghỉ. Tùy chọn đo không tự bật. Khi đường ghi bị dồn, các MOVE camera trùng pixel điện thoại ở giữa một nhóm cùng ngón được lược bớt. Giữ hai đầu nhóm, ranh giới bấm và nhả.
+
+Trong bản phát hành, thay bitrate vẫn cần mở lại video. Nhánh thử MediaCodec chạy tách biệt trong mã nguồn, chưa có kết quả thực trên thiết bị.
+
 ## Fine từ v0.77.0
 
 Trong FPS Competitive hoặc Bộ phím chọn **Fine · Chỉnh tâm theo DPI** nếu muốn giảm tốc đầu đường lia. Nhập DPI chuột thực hoặc dùng Hiệu chỉnh chuột. Mỗi đường bắt đầu ở 70% cho 0,15 mm đầu, tăng đều tới 100% tốc độ từ 0,75 mm. Sau khi dừng ít nhất 40 ms, đổi DPI hoặc đảo hướng từ 135 độ, đường mới bắt đầu lại. Tính theo quãng đi, không chờ thêm khung sau khi dừng. Giữ Thi đấu nếu muốn cùng một tỷ lệ toàn đường.
