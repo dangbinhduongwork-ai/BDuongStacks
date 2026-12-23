@@ -31,6 +31,15 @@
         <StackPanel Margin="0,0,6,0"><TextBlock Text="Đã đo (cm)" Style="{StaticResource Label}"/><TextBox Name="Measured" MaxLength="8"/></StackPanel>
         <StackPanel Margin="6,0,0,0"><TextBlock Text="Mục tiêu 360° (cm)" Style="{StaticResource Label}"/><TextBox Name="Desired" MaxLength="8"/></StackPanel>
        </UniformGrid>
+       <Expander Header="cm/360° · lấy trung vị 3 lượt" Name="TripleTurn" Margin="0,0,0,8">
+        <StackPanel>
+         <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Dùng số đã đo phía trên cho lượt đầu. Rê cùng góc và cùng DPI. Thu gọn để chỉ dùng một lượt."/>
+         <UniformGrid Columns="2" Margin="0,5,0,0">
+          <StackPanel Margin="0,0,6,0"><TextBlock Text="Lượt 2 (cm)" Style="{StaticResource Label}"/><TextBox Name="SecondTurn" MaxLength="8"/></StackPanel>
+          <StackPanel Margin="6,0,0,0"><TextBlock Text="Lượt 3 (cm)" Style="{StaticResource Label}"/><TextBox Name="ThirdTurn" MaxLength="8"/></StackPanel>
+         </UniformGrid>
+        </StackPanel>
+       </Expander>
        <local:WaterGroup><UniformGrid Columns="3">
         <Button Content="Dùng lượt F1" Name="UseTurn" Click="ReadTurn" Padding="6,7" ToolTip="Chỉ dùng nếu lượt F1 vừa rồi quay đúng góc đã chọn"/>
         <Button Content="Ước tính DPI" Name="Estimate" Click="EstimateClick" Padding="6,7" ToolTip="Dùng số cm đo bằng thước và số đếm trong lượt F1"/>

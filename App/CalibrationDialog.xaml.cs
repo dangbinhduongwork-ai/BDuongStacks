@@ -29,6 +29,8 @@ public partial class CalibrationDialog : Window
         this.aspect = aspect;
         original = MousePreset.From(map);
         trial = original;
+        TurnAngle.SelectionChanged+=(_,_)=>{Measured.Clear(); SecondTurn.Clear(); ThirdTurn.Clear();};
+        Dpi.TextChanged+=(_,_)=>{SecondTurn.Clear(); ThirdTurn.Clear();};
         CombatMode.SelectionChanged += (_, _) => ClearTrials();
         CombatAxis.SelectionChanged += (_, _) => ClearTrials();
         var setup = MouseSetup.From(map);
@@ -80,6 +82,7 @@ public partial class CalibrationDialog : Window
         Put(AdsTime, original.AdsMs);
         Put(RightScale, original.Right); Put(Layer1, original.One); Put(Layer2, original.Two);
         Measured.Clear(); Desired.Clear(); Both.IsChecked = true;
+        SecondTurn.Clear(); ThirdTurn.Clear(); TripleTurn.IsExpanded=false;
         updating = false;
         UpdatePreview();
     }
@@ -136,17 +139,21 @@ public partial class CalibrationDialog : Window
         if (Read() is not { } draft) return;
         if (draft.MatchAspect != original.MatchAspect)
         { Tip.Text = "Áp dụng thay đổi bù X rồi đo lại với cùng tỷ lệ ảnh."; return; }
-        double fullTurn = Number(Measured) * (TurnAngle.SelectedIndex switch { 0 => 1, 1 => 2, 2 => 4, _ => double.NaN });
-        var result = Calibration.Rescale(original, draft, fullTurn, Number(Desired), Both.IsChecked == true);
+        int angle=TurnAngle.SelectedIndex switch { 0=>360,1=>180,2=>90,_=>0 };
+        var result=Calibration.Turn(original,draft,Number(Measured),Number(Desired),Both.IsChecked==true,
+            angle,TripleTurn.IsExpanded?Number(SecondTurn):null,TripleTurn.IsExpanded?Number(ThirdTurn):null);
         if (result == null)
         {
-            Tip.Text = "Nhập hai khoảng từ 1 tới 250 cm. Kết quả độ nhạy phải từ 0,1 tới 5.";
+            Tip.Text = TripleTurn.IsExpanded ?
+                "Đủ ba lượt cùng góc, chênh tối đa 10% trung vị. Kiểm tra mục tiêu và giới hạn độ nhạy." :
+                "Quãng quy đổi một vòng cần từ 1 tới 250 cm, độ nhạy từ 0,1 tới 5.";
             return;
         }
         updating = true;
         Put(AxisX, result.X); Put(AxisY, result.Y);
         updating = false;
         UpdatePreview();
+        if(TripleTurn.IsExpanded)Tip.Text=$"Đã tính B từ trung vị 3 lượt {angle}°. Đo lại trong game để kiểm tra mục tiêu {Number(Desired):0.##} cm/360°.";
     }
     void BalanceClick(object sender, RoutedEventArgs args) => UpdatePreview();
     void TraceClick(object sender, RoutedEventArgs args) { fast = sender == Fast; UpdatePreview(); }

@@ -230,6 +230,15 @@ internal static class GlassSmoke
             if (calibration.AxisX.Text!="1.25" || calibration.AxisY.Text!="1.25")
                 throw new InvalidOperationException("Quarter/half turn normalization");
         }
+        calibration.TripleTurn.IsExpanded=true;
+        calibration.SecondTurn.Text="6.36"; calibration.ThirdTurn.Text="6,37";
+        calibration.Calculate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(!calibration.Tip.Text.Contains("trung vị 3") || calibration.AxisX.Text=="1.25")
+            throw new InvalidOperationException("Triple turn fit");
+        calibration.TurnAngle.SelectedIndex=0;
+        if(calibration.Measured.Text!="" || calibration.SecondTurn.Text!="" || calibration.ThirdTurn.Text!="")
+            throw new InvalidOperationException("Stale turn angles");
+        calibration.TripleTurn.IsExpanded=false;
         calibration.CombatPanel.IsExpanded = true;
         calibration.CombatMode.SelectedIndex = 2;
         calibration.CombatAxis.SelectedIndex = 1;
