@@ -20,7 +20,7 @@
     <StackPanel Margin="0,0,6,0">
      <Border Style="{StaticResource Card}" Padding="17,12">
       <StackPanel>
-       <TextBlock Text="Điều khiển chuột" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+       <TextBlock Text="Điều khiển chuột · 3.0" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
        <UniformGrid Columns="2">
         <StackPanel Margin="0,0,8,0"><TextBlock Text="Giữ hai nút và rê để lia" Style="{StaticResource Label}"/><ComboBox Name="Roles"/></StackPanel>
         <StackPanel Margin="8,0,0,0"><TextBlock Text="Nhịp gửi cảm ứng" Style="{StaticResource Label}"/><ComboBox Name="Rate"/></StackPanel>

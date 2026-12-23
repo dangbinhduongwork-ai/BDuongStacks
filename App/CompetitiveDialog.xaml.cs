@@ -9,8 +9,8 @@ namespace BDuongStacks;
 public partial class CompetitiveDialog : Window
 {
     static readonly int[] Caps = [0, 120, 90, 60];
-    static readonly MouseFeel[] Feels = [MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Adaptive, MouseFeel.Precision, MouseFeel.Fine];
-    readonly double aspect;
+    static readonly MouseFeel[] Feels = [MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Smooth, MouseFeel.Adaptive, MouseFeel.Precision, MouseFeel.Fine, MouseFeel.Custom];
+    readonly double aspect, customSmooth;
     internal Layout Draft { get; }
     internal int VideoCap => Caps[Cap.SelectedIndex];
 
@@ -27,9 +27,12 @@ public partial class CompetitiveDialog : Window
         Movement.Text = string.Join("  ", Draft.Pad);
         Rate.ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray();
         Rate.SelectedIndex = Array.IndexOf(FpsControls.Rates, source.Fps.LookHz);
-        FeelChoice.ItemsSource = new[] { "Thi đấu · Auto 120 Hz", "Raw · tuyến tính", "Adaptive · thích ứng", "Precision · chỉnh tâm chậm", "Fine · chỉnh tâm theo DPI" };
+        FeelChoice.ItemsSource = new[] { "Thi đấu · Auto 120 Hz", "Raw · tuyến tính", "Mượt · theo trục", "Thích ứng · theo tốc độ",
+            "Nâng cao · Precision", "Nâng cao · Fine theo DPI", "Nâng cao · tùy chỉnh" };
         FeelChoice.ToolTip="Fine dùng 70% độ nhạy lúc bắt đầu, đủ 100% từ 0,75 mm. Nhập đúng DPI chuột. Thi đấu và Raw giữ tuyến tính.";
-        FeelChoice.SelectedIndex = Math.Max(0, Array.IndexOf(Feels, source.Fps.Feel));
+        customSmooth = source.Fps.Smooth;
+        FeelChoice.SelectedIndex = source.Fps.Feel == MouseFeel.Custom && !source.Fps.PairedMouse && customSmooth==0
+            ? 0 : Math.Max(0, Array.IndexOf(Feels, source.Fps.Feel));
         Compact.IsChecked = !source.Fps.PairedMouse || source.Fps.CompactLook;
         Cap.ItemsSource = new[] { "Auto · tới 120", "120 FPS", "90 FPS", "60 FPS" };
         Cap.SelectionChanged += (_, _) => Hint.Text = (Cap.SelectedIndex == 0
@@ -121,6 +124,7 @@ public partial class CompetitiveDialog : Window
             Vertical = y is { Ads: null, Fire: null, Scoped: null } ? null : y,
             X = Number(AxisX), Y = Number(AxisY), Right = Number(Ads),
             Feel = Feels[FeelChoice.SelectedIndex],
+            Smooth = Feels[FeelChoice.SelectedIndex] == MouseFeel.Custom ? customSmooth : 0,
             FireScale = Number(Fire), ScopedFireScale = Number(Scoped),
             Aim = Draft.Aim with { MouseDpi = (int)dpi }, Rate = FpsControls.Rates[Rate.SelectedIndex],
             MatchAspect = MatchRatio.IsChecked == true

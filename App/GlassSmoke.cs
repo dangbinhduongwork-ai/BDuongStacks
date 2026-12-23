@@ -173,7 +173,7 @@ internal static class GlassSmoke
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (!competitive.Status.Text.Contains("100 ms")) throw new InvalidOperationException("Missing transition bounds");
         competitive.FireTime.Text = "25";
-        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Adaptive), (3, MouseFeel.Precision), (4, MouseFeel.Fine), (0, MouseFeel.Competitive) })
+        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Smooth), (3, MouseFeel.Adaptive), (4, MouseFeel.Precision), (5, MouseFeel.Fine), (6, MouseFeel.Custom), (0, MouseFeel.Competitive) })
         {
             competitive.FeelChoice.SelectedIndex = index;
             competitive.Compact.IsChecked = index != 1;
@@ -203,6 +203,11 @@ internal static class GlassSmoke
         lab.Polling.SelectedIndex = 5;
         if (!lab.RatesDetail.Text.Contains("240 Hz") || !lab.RatesDetail.Text.Contains("120 Hz"))
             throw new InvalidOperationException("No mouse rate comparison");
+        lab.Stroke.SelectedIndex=4;
+        lab.Baseline.SelectedIndex=5;
+        if(lab.Guide.Points.Count<10 || !lab.Legend.Text.Contains("chuyển ngắm"))
+            throw new InvalidOperationException("Missing steady ADS comparison");
+        lab.Baseline.SelectedIndex=2;
         lab.UpdateLayout();
         if (lab.Trace.Points.Count < 10 || !lab.Detail.Text.Contains("4 điểm")) throw new InvalidOperationException("Aim trace missing");
         Capture(lab, Path.Combine(target, "lab.png"));

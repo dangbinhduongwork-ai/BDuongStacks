@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Điều khiển chuột 3.0 từ v0.93.0
+
+Trong FPS Competitive, chọn Thi đấu hoặc Raw cho đường tuyến tính, Mượt cho chuyển độ nhạy theo trục và Thích ứng cho hệ số theo tốc độ. Tùy chọn Nâng cao giữ Precision, Fine và tùy chỉnh. Nhập DPI thực, đặt riêng X/Y khi bắn, ngắm và kết hợp. Mượt tính trung bình đường chuyển độ nhạy trong tối đa một nhịp, không đợi thêm khung hay hoãn nhấn nhả. Trên lưới Android, hai MOVE lia liên tiếp trùng điểm ảnh chỉ cần gửi một lần. Vẫn tích lũy phần lẻ.
+
+Mở Thử đường lia để thay đổi cự ly chuẩn và so nét liền với đường nét đứt ở cùng tần số. Mẫu ngang hoặc dọc di chuột đúng cự ly chuẩn sau khi làm tròn theo DPI. Các mẫu khác dùng cự ly làm hệ số tỉ lệ. Chọn Sau chuyển ngắm và bắn để tách ảnh hưởng của quá trình đổi độ nhạy. Một đường khép kín có thể lệch cuối nếu tốc độ lúc đi và về khác nhau hoặc bắt đầu trước khi ngắm ổn định. Nếu gặp giới hạn, xem lại biên vùng lia và vị trí điểm bắn. Hiệu chỉnh quãng đường thực trong phần hiệu chỉnh độ nhạy.
+
 ## Bài giữ bốn điểm chạm từ v0.92.1
 
 Khi dùng hai nút chuột ghép đôi, nhả phím và tắt khóa F1 rồi bấm Ctrl + Shift + G trong khu luyện tập. Giữ chéo tiến phải, bắn, giữ thêm ngắm, lia và đổi sang tiến trái khi vẫn lia. Nhả ngắm, nhả bắn, rồi nhả hết. Theo lời nhắc trên màn hình nếu đã đổi nút bắn hoặc phím di chuyển. Chế độ này quan sát thao tác trên PC. Bộ phím không ghép đôi giữ bài 6 bước cũ.

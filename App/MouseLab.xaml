@@ -1,7 +1,7 @@
 <Window x:Class="BDuongStacks.MouseLab" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:BDuongStacks"
  Title="BDuongStacks · Thử đường lia" Foreground="#F2F8FF" FontFamily="Segoe UI" FontSize="14" WindowStyle="None"
- Width="740" Height="580" MinWidth="550" MinHeight="430" WindowStartupLocation="CenterOwner" Background="#151B36">
+ Width="790" Height="650" MinWidth="550" MinHeight="430" WindowStartupLocation="CenterOwner" Background="#151B36">
  <WindowChrome.WindowChrome>
   <WindowChrome CaptionHeight="52" ResizeBorderThickness="6" GlassFrameThickness="-1" UseAeroCaptionButtons="False"/>
  </WindowChrome.WindowChrome>
@@ -14,13 +14,16 @@
    </DockPanel>
    <Grid Grid.Row="1" Margin="0,14">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+    <ComboBox Grid.Row="1" Name="Stroke" Margin="0,8,0,0" ToolTip="Biên độ chuẩn của đường mẫu, quy đổi theo DPI đã nhập" AutomationProperties.Name="Cự ly chuẩn mô phỏng"/>
+    <ComboBox Grid.Row="1" Grid.Column="2" Margin="0,8,0,0" Name="Baseline" ToolTip="Đổi đường đối chiếu, giữ nguyên hồ sơ hiện tại" AutomationProperties.Name="Đường đối chiếu"/>
     <ComboBox Name="Pattern" ToolTip="Quỹ đạo mẫu" AutomationProperties.Name="Quỹ đạo mẫu"/>
     <ComboBox Grid.Column="2" Name="Polling" ToolTip="Tần số báo cáo chuột giả lập" AutomationProperties.Name="Tần số chuột mô phỏng"/>
    </Grid>
    <Border Grid.Row="2" CornerRadius="16" Background="#82081427" BorderThickness="1" BorderBrush="{StaticResource Rim}" Padding="12">
     <Grid>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
-      <TextBlock Foreground="#C7C4FF" Text="┄  Chuẩn 1×" Margin="0,0,24,0"/>
+      <TextBlock Name="Legend" Foreground="#C7C4FF" Text="┄  Chuẩn 1×" Margin="0,0,24,0"/>
       <TextBlock Foreground="#76FFE1" Text="━  Đầu ra X/Y"/>
      </StackPanel>
      <Viewbox Margin="0,28,0,0">
@@ -41,7 +44,7 @@
     <DockPanel Margin="0,12,0,0">
      <Button DockPanel.Dock="Right" Content="Đóng" Width="106" IsCancel="True" Margin="16,0,0,0"/>
      <TextBlock FontSize="12" Foreground="#C5D1E7" TextWrapping="Wrap" VerticalAlignment="Center"
-      Text="Giữ di chuyển chéo, bắn và ngắm. Đường chuẩn dùng DPI tham chiếu. Xem lịch sử phiên chơi để kiểm tra tần số và độ trễ thực tế."/>
+      Text="Giữ chéo, bắn và ngắm trên lưới mô phỏng. Đường nét đứt dùng cùng DPI và tỉ lệ màn hình. Đổi cự ly không sửa độ nhạy đã lưu."/>
     </DockPanel>
    </StackPanel>
   </Grid>
