@@ -1,3 +1,7 @@
+# v0.80.1 · trước phát hành
+
+Giảm số lần tạo shader và sampler khi chuyển nhanh giữa hình gốc, Lite và phóng nét. Nhả bề mặt ngay khi tắt. Kiểm tra thêm mất focus và xoay máy khi đi chéo, giữ bắn, ngắm và lia. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # Đã phát hành v0.76.1 đến v0.80.0
 
 [v0.80.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.80.0) là GitHub Latest khi xác minh. Cả năm bản Community Windows x64 đều công khai, đúng tag và commit. Bảng ghi kết quả nâng từ phiên bản ngay trước đó.
