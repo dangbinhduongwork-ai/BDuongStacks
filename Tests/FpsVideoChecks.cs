@@ -8,6 +8,18 @@ static class FpsVideoChecks
         var wireless = new Device("192.168.7.9:37000", "Test", "device");
         var normal = new Options();
         var network = normal.ForTransport(wireless);
+        var manualGrade=normal with { SharpStrength=67, SharpAdapter="keep", SharpLite=true,VideoBuffer=8, Fps=120,
+            WifiMode=WifiMode.Balanced,ColorGrade=new(10,5,0,2,0,2),SuperSharp=true };
+        foreach(var mode21 in Enum.GetValues<SharpMode>())
+        {
+            var selected=SharpModes.Select(manualGrade,mode21);
+            check(SharpModes.Current(selected)==mode21 && selected.SharpAdapter=="keep" && selected.VideoBuffer==8 &&
+                selected.WifiMode==WifiMode.Balanced && selected.Fps==120,"GPU quick choice preserves non-filter settings");
+            check(mode21==SharpMode.Original?selected==manualGrade with { SuperSharp=false } :
+                selected.SuperSharp && !selected.SharpLite && selected.ProtectSharp &&
+                selected.CleanEdges==(mode21!=SharpMode.Competitive),"Original preserves advanced grade, protection on for presets");
+        }
+        check(SharpModes.Current(manualGrade)==null,"Never label manual Lite as a quick preset");
         var cable = new Device("usb","Test","device");
         foreach (var (mode73,size,rate,delay) in new[]{
             (WifiMode.Competitive,1280,14,0),(WifiMode.Balanced,1600,20,4),(WifiMode.Quality,1920,26,8)})

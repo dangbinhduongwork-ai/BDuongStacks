@@ -2,6 +2,35 @@ namespace BDuong;
 
 public enum GameFilter { Original, Native, Upscale }
 
+public enum SharpMode { Original, Competitive, Adaptive, Ultra }
+
+public static class SharpModes
+{
+    public static Options Select(Options source, SharpMode mode)
+    {
+        if(mode==SharpMode.Original)return source with { SuperSharp=false };
+        string name=mode switch
+        {
+            SharpMode.Competitive=>"FPS Competitive",
+            SharpMode.Adaptive=>"Adaptive · Wi-Fi",
+            SharpMode.Ultra=>"Ultra Sharp",
+            _=>throw new ArgumentOutOfRangeException(nameof(mode))
+        };
+        var selected=SharpLook.Presets.Single(p=>p.Name==name).Look;
+        return selected.Apply(source) with { SuperSharp=true,SharpLite=false,ProtectSharp=true,
+            SharpUpscale=mode!=SharpMode.Competitive, CleanEdges=mode!=SharpMode.Competitive };
+    }
+
+    public static SharpMode? Current(Options source)
+    {
+        if(!source.SuperSharp)return SharpMode.Original;
+        if(source.SharpLite || !source.ProtectSharp)return null;
+        foreach(var mode in new[]{SharpMode.Competitive,SharpMode.Adaptive,SharpMode.Ultra})
+            if(source==Select(source,mode))return mode;
+        return null;
+    }
+}
+
 public readonly record struct SharpLook(int Strength, SharpColor Color)
 {
     public static SharpLook From(Options settings) => new(settings.SharpLevel, settings.ColorGrade.Limited());
