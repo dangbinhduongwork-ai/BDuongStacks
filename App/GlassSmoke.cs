@@ -418,6 +418,31 @@ internal static class GlassSmoke
         finally { player.Finish(); }
     }
 
+    internal static void Evidence(MainWindow host,string target)
+    {
+        // Use fixture values only. The test must not read device history.
+        var prior=host.Scroll.VerticalOffset;
+        host.TrialPanel.Visibility=Visibility.Visible;
+        host.TrialSummary.Text="Mẫu giao diện · USB · 1600x720 · H264 · 20 Mbps · đệm 0 ms"+
+            "\n117/120 FPS · p10 114 · bỏ 0,3% · p99 dựng 12 ms"+
+            "\nRTT p95 5 ms · GPU p95 0,220 ms · NIS 20% · nhịp lia đặt 120 Hz";
+        host.SetInputSummary("USB đã chơi · hình gốc · bốn điểm từ chuột tới ghi socket PC · p95 3 · p99 5 ms (200)."+
+            "\nPhiên mẫu · phút 30 · p10 114 FPS · bỏ 0,3% · pin 38 °C."+
+            "\nThử 240 Hz trong FPS Competitive. Hai phiên mỗi nhịp cho thấy p95 chung giảm, p95/p99 bốn điểm không tăng. Giữ nguyên X/Y.");
+        host.UpdateLayout();
+        host.TrialPanel.BringIntoView();
+        host.UpdateLayout();
+        if(!host.ScopedEvidence.IsVisible || host.ScopedEvidence.ActualHeight<40 ||
+            host.ScopedEvidence.ActualWidth>host.TrialPanel.ActualWidth || host.Scroll.ScrollableWidth>1)
+            throw new InvalidOperationException("Input evidence must wrap in the trial card");
+        Capture((FrameworkElement)host.Content,Path.Combine(target,"play-evidence.png"));
+        host.SetInputSummary(null);
+        host.TrialSummary.Text="";
+        host.TrialPanel.Visibility=Visibility.Collapsed;
+        host.Scroll.ScrollToVerticalOffset(prior);
+        host.UpdateLayout();
+    }
+
     internal static void Capture(FrameworkElement root, string file)
     {
         var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);

@@ -814,6 +814,7 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("Quick GPU mode "+mode);
         }
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "sharp-adaptive.png"));
+        GlassSmoke.Evidence(this,target);
         ResetSharpOptions(this, new RoutedEventArgs());
         if (prefs.Options.SharpAdapter != null || prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||
             !prefs.Options.ProtectSharp || !prefs.Options.SharpUpscale || prefs.Options.SharpLite ||

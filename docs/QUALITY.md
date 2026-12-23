@@ -1,5 +1,13 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Theo dõi bốn điểm từ v0.96.0
+
+1. Nếu cần so kết quả chơi, bật lịch sử chơi rồi dùng USB, giữ hình gốc và điều khiển bằng bộ phím. Giữ hai hướng WASD, bắn, ngắm rồi lia liên tục trong khu tập. Tích lũy ít nhất 100 mẫu lia lúc giữ đủ vai trò. Đổi game, bộ phím hoặc đổi cấu hình giữa lượt thì thử lại. Chỉ lưu phân vị thời gian trong từng đoạn, không lưu chuỗi thao tác. Tắt lịch sử để bỏ qua bước này.
+2. Trong **Tối ưu chơi game**, xem phần **Khi giữ bốn điểm chạm**. Chỉ đối chiếu lịch sử tối đa 30 ngày khớp game, máy, màn hình, cấu hình hình gốc, cỡ ảnh, âm thanh, bộ phím và chế độ xử lý chuột. Các mốc 15, 30, 60 phút đến từ lúc chơi, tách khỏi ba lượt đo video chỉ đọc. Wi-Fi xem F1 trong phiên hiện tại. Không lấy số USB áp cho Wi-Fi.
+3. Thử hai phiên độc lập ở nhịp hiện tại và hai phiên ở nhịp khác, cùng cảnh và cùng thiết bị. Chỉ gợi ý khi cả hai lượt cải thiện p95 tổng theo MousePolicy, không làm xấu p95 và p99 bốn điểm, đủ mẫu và giữ ổn định video. Lịch sử cũ thiếu nhóm bốn điểm không được dùng để đưa ra gợi ý này. Học nhịp đã bật trước đó vẫn áp dụng chính sách riêng, có thêm điều kiện loại nếu hai nhịp không đủ số đo bốn điểm để so với mốc đã có.
+4. Chuột tới ghi socket đo tại PC. Đường X/Y 120 và 240 Hz là mô phỏng cùng DPI và cự ly. Muốn biết độ trễ tới hình phải đo riêng trên thiết bị. Đổi game hoặc mạng trước khi Áp dụng phải làm mất kết quả cũ. Kiểm tra Hoàn tác giữ nguyên các tùy chỉnh không liên quan.
+5. Chạy `scripts/check.ps1` để kiểm tra trường hợp thiếu mẫu, lệch cấu hình, hai đoạn cùng phiên, nhiệt quá cao và trường hợp p95 chung tốt hơn nhưng p99 bốn điểm tăng. Ảnh `play-evidence.png` từ kịch bản kiểm tra giao diện dùng dữ liệu mẫu.
+
 ## Đối chiếu đường truyền từ v0.94.0
 
 - **Thi đấu nhẹ** cho Wi-Fi đặt cạnh dài 960 px, 10 Mbps và đệm video 0 ms ở trần 120 hoặc 90 nếu đủ điều kiện. Ảnh nhỏ làm giảm chi tiết. So với Thi đấu 1280 px trên cùng cảnh. Kiểm tra mức Auto và cố định 120, cả khi tắt tự đo. Giữ riêng tùy chọn USB.
