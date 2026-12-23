@@ -70,6 +70,10 @@ public partial class MainWindow
             return;
         }
         var next=saved ? prior : SharpLook.From(settings);
+        if(network!=null) network=network with { MeasuredGpu=used.Key };
+        if(cable!=null) cable=cable with { MeasuredGpu=used.Key };
+        if((network!=null || cable!=null) && settings.SharpAdapter==null)
+            StudioResult.Text+=$"\nPhiên dùng kết quả sẽ chọn {used.Model}. Giữ Auto cho các phiên khác.";
         if (network!=null)
         {
             if(!d.Wireless || !network.Valid || network.Filter!=recommendation) return;

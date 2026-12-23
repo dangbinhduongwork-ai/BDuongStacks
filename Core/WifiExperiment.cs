@@ -15,7 +15,8 @@ public sealed record WifiExperiment(string Key, DateTimeOffset At, int Cap, Wifi
     int Strength, SharpColor Grade, bool RequestedUpscale=true)
 {
     public static bool Known(string? key) => key is { Length:20 } && key.All(char.IsAsciiHexDigit);
-    public bool Valid => Known(Key) && Cap is 90 or 120 && Enum.IsDefined(Profile) && Enum.IsDefined(Filter) &&
+    public string? MeasuredGpu { get; init; }
+    public bool Valid => MeasuredGpu is null or { Length:49 } && Known(Key) && Cap is 90 or 120 && Enum.IsDefined(Profile) && Enum.IsDefined(Filter) &&
         Source is { Valid:true } && Selected is { Valid:true } && Selected.Size<=Source.Size &&
         Selected.Mbps<=Source.Mbps && Adapter is not { Length:>256 } && Strength is >=1 and <=100 &&
         (Filter!=GameFilter.Upscale || RequestedUpscale && !Lite) && Grade==Grade.Limited();

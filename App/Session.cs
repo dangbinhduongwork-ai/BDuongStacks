@@ -196,14 +196,15 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     token.ThrowIfCancellationRequested();
                     if (game!=null && (choice.Package==null || choice.Package==game) &&
                         prefs.GameLooks.TryGetValue(game,out var saved) && saved.Networks is { } list &&
-                        list.FirstOrDefault(x=>x.Matches(key,saved.Apply(baseOptions),plan,DateTimeOffset.UtcNow)) is { } tested)
+                        list.FirstOrDefault(x=>x.Matches(key,saved.Apply(baseOptions),plan,DateTimeOffset.UtcNow)) is { } tested &&
+                        GraphicsAdapter.ForTrial(GraphicsDevices.List(),o.SharpAdapter,tested.MeasuredGpu) is { } measured)
                     {
                         originalWifi=plan;
                         networkGame=game;
                         networkFilter=tested.Filter;
                         var setting=tested.Selected;
                         plan=plan with { Codec=setting.Codec, Size=setting.Size, Mbps=setting.Mbps };
-                        o=o with { Codec=setting.Codec, VideoBuffer=setting.Buffer };
+                        o=o with { Codec=setting.Codec, VideoBuffer=setting.Buffer, SharpAdapter=measured.Key };
                         mode=PlayerMode.Pick(o);
                         wifiCeiling=plan;
                         learnedLink=null;
@@ -217,12 +218,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     token.ThrowIfCancellationRequested();
                     if (game!=null && (choice.Package==null || choice.Package==game) &&
                         prefs.GameLooks.TryGetValue(game,out var look) && look.Cable is { } cable &&
-                        cable.Apply(device,choice.Settings,plan,look.Usb,DateTimeOffset.UtcNow) is { } tested && tested!=plan)
+                        cable.Apply(device,choice.Settings,plan,look.Usb,DateTimeOffset.UtcNow) is { } tested && tested!=plan &&
+                        GraphicsAdapter.ForTrial(GraphicsDevices.List(),o.SharpAdapter,cable.MeasuredGpu) is { } measured)
                     {
                         restore=plan;
                         plan=tested;
                         cableApplied=true;
-                        o=o with { Codec=plan.Codec };
+                        o=o with { Codec=plan.Codec, SharpAdapter=measured.Key };
                         note($"USB theo game · {plan.Codec.ToUpperInvariant()} · {plan.Size} px · {plan.Mbps} Mbps.");
                     }
                 }
@@ -253,7 +255,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     plan=restore;
                     restore=null;
                     cableApplied=false;
-                    o=o with { Codec=plan.Codec };
+                    o=o with { Codec=plan.Codec, SharpAdapter=baseOptions.SharpAdapter };
                     note("Không mở được cấu hình USB của game. Đang thử lại với video gốc.");
                     continue;
                 }

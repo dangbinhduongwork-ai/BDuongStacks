@@ -6,6 +6,15 @@ static class WifiExperimentChecks
     {
         WifiVideo source=new(1600,20,"h264",0);
         const GameFilter mode=GameFilter.Native;
+        var card=new GraphicsAdapter("A",new string('A',32),new string('1',16));
+        var other=new GraphicsAdapter("B",new string('B',32),new string('2',16));
+        var moved=card with { Luid=new string('3',16) };
+        check(GraphicsAdapter.ForTrial([other,card],null,card.Key)==card &&
+            GraphicsAdapter.ForTrial([other,moved],null,card.Key)==moved,"Restore actual measured board across enumeration and reboot");
+        check(GraphicsAdapter.ForTrial([other],null,card.Key)==null &&
+            GraphicsAdapter.ForTrial([other,card],other.Key,card.Key)==null &&
+            GraphicsAdapter.ForTrial([card],null,null)==null && GraphicsAdapter.ForTrial([card],card.Key,null)==card,
+            "Missing or mismatched Auto board cannot reuse a profile");
         var first=new WifiTrial(source,sample,frames,260);
         var choices=WifiExperiment.Candidates(source,["h264","h265"]).ToArray();
         check(choices.Length==5 && choices.Any(c=>c.Codec=="h265") &&

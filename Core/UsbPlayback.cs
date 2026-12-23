@@ -4,7 +4,8 @@ namespace BDuong;
 public sealed record UsbPlayback(int Cap, int Mbps, string Source, string Codec, int Size,
     string? Adapter, GameFilter Mode, DateTimeOffset At)
 {
-    public bool Valid => Cap is 90 or 120 && Mbps is 20 or 24 && Source is "h264" or "h265" &&
+    public string? MeasuredGpu { get; init; }
+    public bool Valid => MeasuredGpu is null or { Length:49 } && Cap is 90 or 120 && Mbps is 20 or 24 && Source is "h264" or "h265" &&
         Codec is "h264" or "h265" && Enum.IsDefined(Mode) && Adapter is not { Length:>256 } &&
         (Codec==Source ? Size==1280 : Size==1600);
 
