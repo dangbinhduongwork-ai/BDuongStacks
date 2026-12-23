@@ -35,6 +35,11 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         float lowRes=1-smoothstep(1280,1920,float(max(sourceWidth,sourceHeight)));
         float floorLevel=.004+.004*lowRes+.004*shadow;
         if(liteStrength==0) rangeY=bdLimits(pixel);
+        // Isolated extrema can sparkle when compressed texture moves.
+        // If even one neighbour supports a thin stroke the gap is zero.
+        // Reuse the same four taps, with no history or extra dispatch.
+        float isolated=max(rangeY.x-yIn,yIn-rangeY.y);
+        float speckle=smoothstep(.035,.115,isolated)*(1-smoothstep(.36,.56,isolated));
         float loY=min(rangeY.x,yIn), hiY=max(rangeY.y,yIn);
         float span=hiY-loY;
         float edge=smoothstep(.025,.12,span);
@@ -64,6 +69,7 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         // Bound the light side of bright fine strokes without dimming raw RGB.
         float highlight=smoothstep(.79,.97,yIn)*smoothstep(.10,.42,span);
         limited*=1-.35*highlight;
+        limited*=1-.68*speckle;
     }
     float luma=saturate(dot(raw,float3(.2126,.7152,.0722)));
     float room=delta>0 ? 1-luma : luma;

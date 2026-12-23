@@ -249,6 +249,32 @@ int main(int argc, char** argv){
             require(cleanDark*100<dark*26 && cleanTexture*3>texture && texture>0 &&
                 original==draw(false),"2.3 suppress blocks, keep texture and restore bypass");
         }
+        // Moving isolated peaks and a connected stroke of the same luma.
+        // Compare only sharpening deltas at their centres against SDL.
+        for(int lite=0;lite<=1;lite++) {
+            page[786]=lite;
+            int dots=0,lines=0;
+            for(int offset=0;offset<4;offset++) {
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++) {
+                    bool peak=(x+offset)%7==0 && (y>=h/2 || (y+offset)%7==0);
+                    flat[y*w+x]=(Uint8)(peak?144+(x*23+y*19)%56:51+(x*5+y*7)%74);
+                }
+                require(SDL_UpdateNVTexture(tex,nullptr,flat.data(),w,neutral.data(),w),"moving speckle pattern");
+                auto source=draw(false);
+                auto filtered=draw(true);
+                size_t k=0;
+                for(int y=8;y<h-8;y+=5)for(int x=8;x<w-8;x+=3)for(int j=0;j<3;j++,k++){
+                    if(flat[y*w+x]<144 || abs(y-h/2)<8)continue;
+                    (y<h/2?dots:lines)+=abs(source[k]-filtered[k]);
+                }
+                require(filtered==draw(true) && source==draw(false),"repeatable peaks and exact bypass");
+            }
+            printf("Speckle %s isolated %d strokes %d\n",lite?"Lite":"NIS",dots,lines);
+            // Baseline with the previous guard was >2300 for isolated
+            // pixels. Require visible sharpening on the connected lines.
+            require(dots < 1500 && lines > (lite ? 12000 : 80000),
+                "2.4 suppress isolated peaks without flattening strokes");
+        }
         page[786]=0;
         page[0]=20;page[787]=0;
         std::swap(tex,alternate);
@@ -334,12 +360,12 @@ int main(int argc, char** argv){
     bd_destroy();SDL_DestroyRenderer(r);SDL_DestroyWindow(window);
     if(argc==2 && !strcmp(argv[1],"--soak")){
         page[5]=4;page[6]=6;page[8]=3;
-        page[12]=0;
+        page[12]=page[786]=0;page[787]=1;
         benchmark(page,1280,720,true);
     }
     if(argc==2 && !strcmp(argv[1],"--switches")){
         page[5]=4;page[6]=6;page[8]=3;
-        page[12]=page[786]=0;
+        page[12]=page[786]=0;page[787]=1;
         benchmark(page,1280,720,false,false,true);
     }
     if(argc==2 && (!strcmp(argv[1],"--hour") || !strcmp(argv[1],"--endurance"))){
