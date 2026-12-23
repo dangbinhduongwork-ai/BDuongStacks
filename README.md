@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.88.1** · Giữ phần chuyển động còn lại khi đảo chuột rất nhẹ trong chế độ Mượt và Thích ứng. Hạn chế quán tính từng trục khi dừng hoặc đổi hướng.
+
 **v0.88.0** · Tối ưu chơi game hiển thị riêng cấu hình đề xuất, trần FPS, codec, đệm, GPU và vai trò chuột. Nếu hai lượt gốc đạt tiêu chí 120 FPS nhưng lượt lọc hụt, ưu tiên hình gốc. Chỉ thay đổi khi bấm Áp dụng. Vẫn có thể hoàn tác.
 
 **v0.87.0** · Giảm khuếch đại nhiễu nén vùng tối và viền sáng khi bật hạn chế viền. Khôi phục độ nét dần khi GPU còn dư tải. Nếu phát hiện giải mã và dựng trên hai GPU khác nhau, không tự thử lại phóng nét đã hạ. Chọn Gốc để tắt ngay.

@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.88.1 · LookFrames giới hạn phần để lại ở nửa đơn vị đầu vào mỗi trục sau khi áp dụng hệ số. Khi đổi hướng, cộng hết phần dư vào chuyển động mới. MouseSetup tách số đo của hai chế độ này khỏi phiên bản trước.
+
 v0.88.0 · PlayOptimization.Meets120 dùng chung ngưỡng hiển thị và đề xuất, yêu cầu hai đối chứng cùng cấu hình. PlayProposal tách mức thử và mức đề xuất theo đường truyền. Bảng ẩn khi hủy, đổi hồ sơ hoặc áp dụng. Kiểm tra lại đầu vào, GPU, màn hình và mạng trước khi lưu.
 
 v0.87.0 · Grade.hlsl dùng lại mức luma cục bộ, không thêm lượt lọc hay lịch sử khung. SharpBudget dùng lại p95 tới khi có mẫu mới hoặc reset. Sau khi ScaleRecovery cho phép thử lại, SharpControl tăng từ 65% tới mức đặt trong 480 ms, thao tác tay có ưu tiên.

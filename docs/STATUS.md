@@ -1,3 +1,7 @@
+# v0.88.1 · trước phát hành
+
+Giữ phần chuyển động còn lại khi đảo chuột rất nhẹ trong chế độ Mượt và Thích ứng. Hạn chế quán tính từng trục khi dừng hoặc đổi hướng. Chờ xác minh gói và thử điện thoại thật.
+
 # Đã phát hành v0.84.1 đến v0.88.0
 
 [v0.88.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.88.0) là GitHub Latest khi xác minh. Năm bản Community Windows x64 công khai, đúng commit, có bộ cài, ZIP, bản vá và danh sách SHA-256 đã ký. Từng dòng là kết quả nâng từ bản công khai liền trước.
