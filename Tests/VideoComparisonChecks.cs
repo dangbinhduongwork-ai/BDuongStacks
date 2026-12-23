@@ -67,6 +67,13 @@ static class VideoComparisonChecks
             "Never upscale mid-fight or with an expensive shader");
         check(!Enumerable.Range(107,99).Any(i=>CanRetry(i)) && CanRetry(208) &&
             !Enumerable.Range(209,160).Any(i=>CanRetry(i)),"Single retry after sustained recovery");
+        var stalled = new ScaleRecovery();
+        var lag = new RenderIntervals();
+        for (int i=1;i<=512;i++) lag.Add(i<=3?17000:8333,500);
+        var hidden=lag.Read(120);
+        check(hidden is { P99:8333, LongestRun:3 } &&
+            !Enumerable.Range(1,201).Any(i=>stalled.Ready(i*.2,i,120,100,hidden,true,true)),
+            "Avoid retrying upscale during short stalls hidden by the p99");
         var noisy = new ScaleRecovery();
         check(!Enumerable.Range(1,200).Any(i=>noisy.Ready(i*.2,i,120,100,rt with { P99=22000 },true,true)),
             "Frame time spikes block quality recovery");
@@ -117,6 +124,14 @@ static class VideoComparisonChecks
         check(VideoReading.SharpResult(a, a with { Video = v with { Transport = new(31, 2, 45) } }, a).StartsWith("Chưa"), "Reject Wi-Fi drift");
         check(VideoReading.SharpResult(a, a with { Trial = trials[3] }, a).StartsWith("Chưa"), "Never mix buffers");
         var guard = new SharpGuard();
+        foreach (string change in new[] {"Lite","adaptive","protect","restart"})
+        {
+            var transition = new SharpBudget();
+            for (int n=1;n<=25;n++) transition.Check(n,900,n*.1,120,false,1,true,10,true);
+            check(transition.Percentile()==900,"Warm up GPU before " + change);
+            transition.Check(change=="restart"?1:26,100,2.6,120,false,1,change!="protect",10,change!="adaptive",change=="Lite");
+            check(transition.Percentile()==null,"Discard GPU history after " + change);
+        }
         var budget = new SharpBudget();
         var burst = new SharpBudget();
         foreach(var (state,isLite,us,wanted) in new[]{

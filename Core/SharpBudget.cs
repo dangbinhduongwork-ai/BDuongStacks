@@ -9,6 +9,7 @@ public sealed class SharpBudget
     readonly int[] costs = new int[48];
     int expensive;
     int? cachedP95;
+    bool lastLite, lastAdaptive, lastProtect;
     double firstBurst=double.NaN;
     double pressureStart;
     int count, index, sequence, mode, size, target;
@@ -36,7 +37,14 @@ public sealed class SharpBudget
     public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect, int viewport = 0,
         bool adaptive=false, bool lite=false)
     {
-        if (status != mode || viewport != size || target != cap || seconds <= last || seconds - last > .8) Reset();
+        // Native resolution and Lite share a status code but have different
+        // thresholds. Retire the complete cost window when switching profiles.
+        if (status != mode || viewport != size || target != cap || serial < sequence ||
+            lite != lastLite || adaptive != lastAdaptive || protect != lastProtect ||
+            seconds <= last || seconds - last > .8) Reset();
+        lastLite = lite;
+        lastAdaptive = adaptive;
+        lastProtect = protect;
         size = viewport;
         target = cap;
         mode = status;

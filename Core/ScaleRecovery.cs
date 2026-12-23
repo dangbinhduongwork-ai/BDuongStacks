@@ -26,7 +26,7 @@ public sealed class ScaleRecovery
         if (!stable || !double.IsFinite(now) || serial<=0 || cap is <30 or >240 ||
             shader is not >0 || shader.Value*cap>60000 ||
             report is not { Count:>=100 } frames || frames.P95*cap>1200000 ||
-            frames.P99*cap>1500000 || frames.Submit95*cap>200000)
+            frames.P99*cap>1500000 || frames.Submit95*cap>200000 || frames.LongestRun>=3)
         {
             Interrupt();
             return false;
