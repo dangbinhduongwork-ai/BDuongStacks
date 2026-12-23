@@ -131,7 +131,11 @@ static class OptimizationChecks
         var time=new Latency(130,1,2){ P99=3 };
         PlayRun item=new(Guid.NewGuid(),now,phone,165,plan,"1600x720",60,new(59,117,114,1,1,0),34,5,null)
             { Mouse=new(time,time,time,120,1,0,240){Setup=MouseSetup.From(setup),PacketHz=1000,DispatchHz=120} };
+        PlayEvidenceChecks.Run(check,setup,item,now);
         string Read(PlayRun row)=>PlayOptimization.MouseReport(setup,phone,plan,165,"1600x720",[row],now);
+        check(Read(item).Contains("120 Hz · X") && Read(item).Contains("240 Hz · X") &&
+            !PlayOptimization.MouseReport(setup,phone,plan,165,item.Texture,[item],now,new PlayerMode(true,4))
+                .Contains("USB đã chơi"),"Virtual X/Y comparisons independent of an unmatched player");
         check(Read(item).Contains("USB đã chơi") && Read(item).Contains("Mô phỏng") && Read(item).Contains("Đảo chéo với 4 điểm chạm"),"Separate history from simulation");
         foreach(var stale in new[]{item with {MonitorHz=60},item with {Texture="1280x576"},item with {Ended=now.AddDays(-31)},
             item with {Ended=now.AddMinutes(1)},item with {Video=plan with {Mbps=14}},item with {Mouse=null},

@@ -43,7 +43,7 @@ public static class PlayOptimization
     }
 
     public static string MouseReport(Layout map,Phone phone,Plan plan,int display,string texture,
-        PlayRun[] usbHistory,DateTimeOffset now)
+        PlayRun[] usbHistory,DateTimeOffset now,PlayerMode? expectedMode=null)
     {
         int rate=map.Fps.ResolveHz(plan.Fps);
         double aspect=phone.Width>0 && phone.Height>0 ?
@@ -61,6 +61,16 @@ public static class PlayOptimization
             var turns=AimTrial.Run(map,aspect,AimPattern.Zigzag,1000,plan.Fps);
             var (px,py)=turns.PixelTravel;
             xy+=$" Đảo chéo với {turns.Fingers} điểm chạm · lệch cuối X {px} / Y {py} px trên lưới cao 1080 px.";
+            if(turns.Fingers==4 && plan.Fps>=90)
+            {
+                string At(int hz)
+                {
+                    var test=AimTrial.Run(map,aspect,AimPattern.Zigzag,1000,plan.Fps,hz,12.7,true);
+                    var (dx,dy)=test.PixelTravel;
+                    return $"{hz} Hz · X {dx} / Y {dy} px · {test.Resets} lần đặt lại · {test.Clipped} lần chạm giới hạn";
+                }
+                xy+=$"\nMô phỏng ở mức 12,7 mm khi đã ngắm và bắn ổn định · {At(120)}\n{At(240)}. Đo khi chơi trước khi đổi nhịp.";
+            }
             if(flick.Clipped+micro.Clipped+turns.Clipped>0)xy+=" Nên mở rộng vùng lia.";
             else if(Math.Abs(px)>1 || Math.Abs(py)>1)xy+=" Xem lại đường lia trong FPS Competitive.";
         }
@@ -68,8 +78,7 @@ public static class PlayOptimization
         if(usbHistory.Length==0)return xy+"\nChưa có số đo chuột thật khớp. Dùng F1 khi chơi để xem nhịp thực.";
         var setup=MouseSetup.From(map);
         var previous=usbHistory.Where(r=>r.Matches(phone,display) && r.Texture==texture &&
-            r.Video.Hardware==plan.Hardware && r.Video.Fps==plan.Fps && r.Video.Size==plan.Size &&
-            r.Video.Codec==plan.Codec && r.Video.Mbps==plan.Mbps &&
+            r.Video==plan && (expectedMode==null || r.Mode==expectedMode) &&
             r.Ended<=now && r.Ended>=now.AddDays(-30) && MousePolicy.Valid(r.Mouse) && r.Mouse!.Setup==setup && r.Mouse.Rate==rate)
             .OrderByDescending(r=>r.Ended).FirstOrDefault();
         if(previous?.Mouse is not { RawToWrite: { } time } m)return xy+"\nChưa có mẫu USB khớp bộ phím và video trong 30 ngày.";

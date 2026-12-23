@@ -1,0 +1,34 @@
+using BDuong;
+
+static class PlayEvidenceChecks
+{
+    internal static void Run(Action<bool,string> check,Layout map,PlayRun basis,DateTimeOffset now)
+    {
+        var control=basis with { Scoped=new(200,4,6,9), Seconds=1800,
+            Checkpoints=[new(15,basis.Stats,36,null,null,null,null),new(30,basis.Stats,38,null,null,null,null)] };
+        var other=control with { SessionId=Guid.NewGuid() };
+        var trial=control with { SessionId=Guid.NewGuid(),Scoped=new(200,2,4,8),
+            Mouse=control.Mouse! with { Rate=240,DispatchHz=240,RawToWrite=new(200,.5,1){P99=2} } };
+        var retry=trial with { SessionId=Guid.NewGuid() };
+        string Results(PlayRun[] rows,bool wifi=false,bool enabled=true)=>
+            PlayEvidence.Describe(wifi,enabled,map,basis.Device,basis.MonitorHz,basis.Video,
+                basis.Mode,basis.Texture,rows,now);
+        var runs=new[]{control,other,trial,retry};
+        var proposal=Results(runs);
+        check(proposal.Contains("phút 30") && proposal.Contains("bốn điểm") && proposal.Contains("Thử 240 Hz") &&
+            proposal.Contains("socket PC") && !proposal.Contains("đầu cuối"),"Two USB comparisons and a 30-minute checkpoint");
+        check(!Results(runs,true).Contains("phút 30") && !Results(runs,false,false).Contains("phút 30"),
+            "Ignore all USB evidence when history is off or over Wi-Fi");
+        foreach(var bad in new[]{retry with { Scoped=null },retry with { Scoped=new(99,1,2,4) },
+            retry with {Scoped=new(125,3,7,8)},retry with { Scoped=new(200,5,6,10) },
+            retry with {Scoped=new(125,3,2,8)},retry with { Scoped=new(120,1,3,double.NaN) },
+            retry with { Ended=now.AddDays(-31) },retry with {Ended=now.AddMinutes(1)},
+            retry with { SessionId=trial.SessionId },retry with { Mode=new(true,4) },
+            retry with {MonitorHz=144},retry with { Video=basis.Video with {Audio=!basis.Video.Audio} },
+            retry with { Texture="1280x576" },retry with { PeakC=45 },
+            retry with { Mouse=retry.Mouse! with { Setup=retry.Mouse.Setup! with { Dpi=9000 } } } })
+            check(!Results([control,other,trial,bad]).Contains("Thử 240 Hz"),"Skip invalid or mismatched scoped trial");
+        check(!Results([basis]).Contains("USB đã chơi") &&
+            Results([control,control,trial,retry]).Contains("thêm một phiên"),"No inferred scoped data or reused sessions");
+    }
+}
