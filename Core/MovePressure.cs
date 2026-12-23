@@ -2,6 +2,25 @@ namespace BDuong;
 
 public static class MovePressure
 {
+    // The wire protocol truncates to phone pixels. Under pressure remove
+    // only redundant interior MOVE records of an all-camera packet. Keep
+    // both endpoints so a corner or a button boundary remains observable.
+    public static int UniqueWifi(Span<Contact> moves,int width,int height)
+    {
+        if(width is <1 or >65535 || height is <1 or >65535 || moves.Length<3)return moves.Length;
+        foreach(var p in moves)
+            if(p.Id!=moves[0].Id || p.Action!=2 || !double.IsFinite(p.X) || !double.IsFinite(p.Y))return moves.Length;
+        int kept=1;
+        for(int i=1;i<moves.Length-1;i++)
+        {
+            var p=moves[i];
+            var a=moves[kept-1];
+            if(Contact.Pixel(a.X,width)!=Contact.Pixel(p.X,width) || Contact.Pixel(a.Y,height)!=Contact.Pixel(p.Y,height))
+                moves[kept++]=p;
+        }
+        moves[kept++]=moves[^1];
+        return kept;
+    }
     // Socket writer only. Back off immediately after a quiet interval.
     public sealed class Burst
     {

@@ -36,6 +36,19 @@ static class WirelessCombat
                 "No 240 Hz on missing evidence, heat, low packet rate, pressure or setup change");
         }
         var delays=new[]{2d,4,4.2,6,8,12,16.7,24,33,50,80,100};
+        Contact[] grid=[new(1,2,.6,.5),new(1,2,.6002,.5),new(1,2,.602,.5),
+            new(1,2,.6021,.5),new(1,2,.6,.5)];
+        var sampleGrid=grid.ToArray();
+        check(MovePressure.UniqueWifi(sampleGrid,1000,500)==3 && sampleGrid[0]==grid[0] &&
+            sampleGrid[1]==grid[2] && sampleGrid[2]==grid[4],"Remove duplicate phone pixels, retain reversal");
+        foreach(var edge in new[]{new Contact(1,1,.6,.5),new(1,0,.6,.5),new(2,2,.6,.5)})
+        {
+            var mixed=grid.ToArray();
+            mixed[3]=edge;
+            check(MovePressure.UniqueWifi(mixed,1000,500)==mixed.Length && mixed[1]==grid[1] && mixed[3]==edge,
+                "Never simplify a mixed Wi-Fi packet");
+        }
+        check(MovePressure.UniqueWifi(grid,12000,6000)==5,"The Android touch grid determines equivalence");
         var moves=new Contact[13];
         for(int i=0;i<432000;i++)
         {

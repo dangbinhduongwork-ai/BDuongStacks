@@ -183,6 +183,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     count = MovePressure.Reduce(moves,backlog,age,Width,Height,CombatRaw != 0);
                 else if (wifi && ScopedRaw != 0)
                     count = MovePressure.ScopedWifi(moves,backlog,age,burst);
+                if(wifi && burst && age>=1000d/240)
+                    count=MovePressure.UniqueWifi(moves[..count],Width,Height);
             }
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
@@ -317,6 +319,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             int used = early && (age<8 || backlog<4)
                                 ? MovePressure.ScopedWifi(shortMoves.AsSpan(0,n),Math.Min(backlog,3),age,true)
                                 : MovePressure.Reduce(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0);
+                            if(wireless && burst && age>=1000d/240)
+                                used=MovePressure.UniqueWifi(shortMoves.AsSpan(0,used),first.Width,first.Height);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
                             saved = 32 * (n - used);
                             length = 32 * used;
