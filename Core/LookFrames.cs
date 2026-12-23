@@ -181,7 +181,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         int budget = 32;
         if(turnCount==0 && x==0 && y==0 && !HasTail){timed=false; peakSpeed=0; return;}
         // All legs of one flush share a single ADS/fire transition sample.
-        var axes=engine.AimAxes();
+        var axes=engine.AimAxes(smoothAxes ? Rate : 0);
         if (turnCount != 0)
         {
             Span<int> shares = stackalloc int[8];

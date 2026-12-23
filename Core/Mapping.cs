@@ -150,6 +150,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         long id = moving ? old.Id : Interlocked.Increment(ref lastId);
         Contact point = new(id, (byte)(moving ? 2 : 0), Math.Clamp(x, 0, 1), Math.Clamp(y, 0, 1));
         active[name] = point;
+        // Keep the full floating point position even when the integer Android
+        // grid would receive a duplicate. Never suppress DOWN/UP or other IDs.
+        if (moving && CoalesceLookPixels && name == "Look" &&
+            TouchPixels is { Width: > 1, Height: > 1 } grid &&
+            Contact.Pixel(old.X,grid.Width)==Contact.Pixel(point.X,grid.Width) &&
+            Contact.Pixel(old.Y,grid.Height)==Contact.Pixel(point.Y,grid.Height)) return;
         emit(point);
     }
     public void Up(string name)
@@ -317,6 +323,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         Move(stick.Key, x, y);
     }
 
+    public bool CoalesceLookPixels { get; set; }
     public (int Width, int Height) TouchPixels { get; set; }
 
     static double CarryFraction(double prior, double next, double low, double high, double step, int pixels)
@@ -341,9 +348,9 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     }
 
     public long CameraResets { get; private set; }
-    internal (double X,double Y) AimAxes()
+    internal (double X,double Y) AimAxes(int smoothRate=0)
     {
-        var axes=CombatGain();
+        var axes=CombatGain(smoothRate);
         return (layout.SensitivityX*axes.X*layout.Fps.HorizontalFactor(Aspect),layout.SensitivityY*axes.Y);
     }
 

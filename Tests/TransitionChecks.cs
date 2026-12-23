@@ -32,6 +32,22 @@ static class TransitionChecks
         watch.Time=60; Flick(); Flick();
         check(watch.Reads==0,"No transition clock reads once scoped fire has settled");
         engine.Release();
+        foreach (int rate in new[]{60,120,240})
+        {
+            var smooth=ShooterProfile.Prepare(new());
+            smooth.Fps=smooth.Fps with { Feel=MouseFeel.Smooth, AdsMs=100, RightScale=.5, Vertical=new(.25,null,null) };
+            var timer=new Manual();
+            var probe=new TouchEngine(smooth,_=>{}) { Clock=timer };
+            probe.Key("Mouse1",true);
+            timer.Time=50;
+            var mid=probe.AimAxes(rate);
+            check(mid.X is >.75 and <.82 && mid.Y is >.625 and <.73 && probe.Count==1,
+                "Smooth averages both axes over one tick while ADS remains pressed");
+            timer.Time=130;
+            var end=probe.AimAxes(rate);
+            check(end.X==.5 && end.Y==.25,"Smooth reaches the saved per-axis scale");
+            probe.Release();
+        }
         CheckFullPad(check);
         var map = new Layout { Fps = new(RightScale: .4) { AdsMs = 100, SteeringMs = 40, LastDirection = true } };
         var time = new Manual();

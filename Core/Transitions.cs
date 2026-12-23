@@ -38,15 +38,34 @@ public sealed partial class TouchEngine
     double AdsBlend => layout.Fps.AdsMs == 0 || adsFrom == adsTo ? adsTo :
         adsFrom + (adsTo - adsFrom) * Ease(Clock.GetElapsedTime(adsAt).TotalMilliseconds / layout.Fps.AdsMs);
 
-    (double X, double Y) CombatGain()
+    // Average the sensitivity ramp over at most the preceding mouse tick.
+    // An early button flush shortens the interval. No event waits for it.
+    long? priorBlend;
+    static double Ramp(double ms, int duration, double tick)
+    {
+        if (tick <= 0 || ms <= 0 || ms >= duration + tick) return Ease(ms / duration);
+        static double Integral(double t) => t >= 1 ? t - .5 : t*t*t*(1-.5*t);
+        double to=ms/duration, from=Math.Max(0,(ms-tick)/duration);
+        return to-from<1e-7 ? Ease(to) : Math.Clamp((Integral(to)-Integral(from))/(to-from),0,1);
+    }
+
+    (double X, double Y) CombatGain(int smoothRate)
     {
         var fps = layout.Fps;
         bool aiming=fps.AdsMs>0 && adsFrom!=adsTo;
         bool shooting=fps.FireMs>0 && fireFrom!=fireTo;
         long now=aiming || shooting ? Clock.GetTimestamp() : 0;
-        double blend=aiming ? adsFrom+(adsTo-adsFrom)*Ease(Clock.GetElapsedTime(adsAt,now).TotalMilliseconds/fps.AdsMs) : adsTo;
+        double tick=0;
+        if ((aiming || shooting) && smoothRate>0)
+        {
+            tick=1000d/smoothRate;
+            if (priorBlend is long prior) tick=Math.Clamp(Clock.GetElapsedTime(prior,now).TotalMilliseconds,0,tick);
+            priorBlend=now;
+        }
+        else priorBlend=null;
+        double blend=aiming ? adsFrom+(adsTo-adsFrom)*Ramp(Clock.GetElapsedTime(adsAt,now).TotalMilliseconds,fps.AdsMs,tick) : adsTo;
         var v = fps.Vertical;
-        double fire=shooting ? fireFrom+(fireTo-fireFrom)*Ease(Clock.GetElapsedTime(fireAt,now).TotalMilliseconds/fps.FireMs) : fireTo;
+        double fire=shooting ? fireFrom+(fireTo-fireFrom)*Ramp(Clock.GetElapsedTime(fireAt,now).TotalMilliseconds,fps.FireMs,tick) : fireTo;
         if(blend==adsTo)adsFrom=adsTo;
         if(fire==fireTo)fireFrom=fireTo;
         double Axis(double ads, double hip, double scoped)
@@ -94,6 +113,7 @@ public sealed partial class TouchEngine
 
     void ResetTransitions(bool keepPad)
     {
+        priorBlend=null;
         adsButtons = 0;
         adsFrom = adsTo = 0;
         fireFrom = fireTo = 0;

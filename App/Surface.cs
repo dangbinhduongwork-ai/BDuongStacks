@@ -246,6 +246,7 @@ internal sealed partial class Surface : Canvas
     internal void Redraw()
     {
         Engine.TouchPixels = TouchPixels;
+        Engine.CoalesceLookPixels = true;
         if (TouchPixels is { Width: > 0, Height: > 0 }) Engine.Aspect = TouchPixels.Width / (double)TouchPixels.Height;
         else if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
         Cursor = Locked ? Cursors.None : Editing ? Cursors.Cross : Cursors.Arrow; InvalidateVisual();
