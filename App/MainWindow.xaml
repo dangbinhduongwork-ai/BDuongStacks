@@ -379,6 +379,9 @@
             </DockPanel>
             <TextBlock Name="GradeLinkInfo" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,7,0,0"/>
             <TextBlock Name="StudioResult" TextWrapping="Wrap" Foreground="#CDF6EC" Margin="0,8,0,0"/>
+            <CheckBox Name="RememberBenchmark" Visibility="Collapsed" Margin="0,8,0,0"
+                Content="Lưu mốc có lọc trên PC khi Áp dụng · so lại trong 7 ngày"
+                ToolTip="Lưu tối đa 8 mốc mỗi game. Không lưu tên mạng, phím đã nhấn hoặc tọa độ. Xóa liên kết game để bỏ các mốc."/>
             <WrapPanel Name="OptimizationActions" Margin="0,8,0,0">
               <Button Name="ApplyGame" Content="Áp dụng" Click="ApplyGameClick" Margin="0,0,8,0" Style="{StaticResource Action}" IsEnabled="False"/>
               <Button Name="UndoGame" Content="Hoàn tác" Click="UndoGameClick" IsEnabled="False"/>

@@ -7,13 +7,15 @@ public partial class MainWindow
 {
     sealed record Proposal(Device Target, Preferences Profile, Options Baseline, string Package,
         SharpLook? Previous, SharpLook Next, string Adapter, long Created,string? NetworkKey,
-        Options? Trial,(MouseSetup Mouse,FpsControls Fps)? Controls);
+        Options? Trial,(MouseSetup Mouse,FpsControls Fps)? Controls,PlayReference? Reference,int Monitor);
     Proposal? offer, undo;
     internal Options? PlayTrialFor(Device d)=>d==device?PlayOptimization.Trial(d,prefs.Options):null;
 
     void ForgetProposal(bool clearUndo = false)
     {
         offer = null;
+        RememberBenchmark.IsChecked=false;
+        RememberBenchmark.Visibility=Visibility.Collapsed;
         ApplyGame.IsEnabled = false;
         if (clearUndo) { undo = null; UndoGame.IsEnabled = false; }
     }
@@ -45,7 +47,8 @@ public partial class MainWindow
 
     internal void OfferOptimization(string package, Options settings, string? adapter,
         GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null,
-        UsbPlayback? cable = null, WifiExperiment? network = null, Options? playTrial=null, string? trialNetwork=null)
+        UsbPlayback? cable = null, WifiExperiment? network = null, Options? playTrial=null, string? trialNetwork=null,
+        PlayReference? reference=null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
@@ -120,7 +123,9 @@ public partial class MainWindow
         };
         if(playTrial!=null && playTrial!=PlayOptimization.Trial(d,prefs.Options))return;
         offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64,
-            network?.Key??trialNetwork,playTrial,playTrial==null?null:(MouseSetup.From(map),map.Fps));
+            network?.Key??trialNetwork,playTrial,playTrial==null?null:(MouseSetup.From(map),map.Fps),reference,hz);
+        RememberBenchmark.IsChecked=false;
+        RememberBenchmark.Visibility=reference==null?Visibility.Collapsed:Visibility.Visible;
         ApplyGame.IsEnabled = true;
         StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bộ phím giữ nguyên. " +
             (playTrial!=null?PlayOptimization.Changes(prefs.Options,playTrial):
@@ -191,20 +196,26 @@ public partial class MainWindow
         }
         catch (OperationCanceledException) { return; }
         if (!ReferenceEquals(p,offer) || closing) return;
+        bool remember=RememberBenchmark.IsChecked==true;
         ForgetProposal();
         var current=prefs.Maps.GetValueOrDefault(prefs.AppMaps.GetValueOrDefault(p.Package)??prefs.Selected)??prefs.Active;
         if (!sameNetwork || active != p.Package || device != p.Target || prefs != p.Profile || prefs.Options != p.Baseline ||
-            p.Controls is { } controls && (controls.Mouse!=MouseSetup.From(current) || controls.Fps!=current.Fps) ||
+            p.Controls is { } controls && (controls.Mouse!=MouseSetup.From(current) || controls.Fps!=current.Fps ||
+                p.Monitor!=MonitorRate.Current(this)) ||
             session != null || !CanDiscover || CurrentLook(active) != p.Previous || Environment.TickCount64-p.Created > 300000 ||
             !GraphicsDevices.List().Any(g => g.Luid == p.Adapter) || p.Previous == null && prefs.GameLooks.Count >= 128)
         {
             StudioResult.Text = "Game, mạng, thiết bị hoặc cấu hình đã thay đổi, hoặc kết quả quá 5 phút. Đo lại trước khi lưu.";
             return;
         }
-        if (!WriteLook(active,p.Next,p.Trial)) return;
-        undo = p;
+        var applied=p.Next;
+        if(remember && p.Reference is { } sample && sample.Fresh(DateTimeOffset.UtcNow))
+            applied=applied with {References=sample.Save(applied.References)};
+        if (!WriteLook(active,applied,p.Trial)) return;
+        undo = p with {Next=applied};
         UndoGame.IsEnabled = true;
         StudioResult.Text = $"Đã lưu cho {active} qua {(p.Target.Wireless ? "Wi-Fi" : "USB")}. Áp dụng từ phiên Super Sharp tiếp theo.";
+        if(applied.References!=p.Next.References)StudioResult.Text+=" Đã lưu mốc so sánh trên PC.";
         RefreshGrade();
     }
 
