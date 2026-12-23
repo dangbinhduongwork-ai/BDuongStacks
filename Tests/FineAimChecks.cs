@@ -37,6 +37,14 @@ static class FineAimChecks
                   Math.Abs(Stroke(dpi,count,hz,vertical,true))<1e-7,"Fine distance and full reversal across DPI and packet boundaries");
         }
         var layout=new Layout { Aim=new(.6,.4,.66,.6,true,.63,.5) };
+        var fine=MousePreset.From(layout) with { Feel=MouseFeel.Fine };
+        var high=fine with { Aim=fine.Aim with { MouseDpi=1600 } };
+        double ratio=(2-.135)/(1-.135);
+        check(Math.Abs(Calibration.Vertical(fine,high,.1,.1)!.Value-ratio)<1e-9 &&
+            Math.Abs(CombatCalibration.Fit(fine,high,AimState.Ads,false,.1,.1,.1,.1)!.Right-ratio)<1e-9,
+            "Fine calibration fits the actual short stroke, including changed physical DPI");
+        check(Math.Abs(Calibration.Rescale(fine,fine,2,1,true)!.X-(20-.135)/(10-.135))<1e-9,
+            "Fine single stroke calibration follows the same integral as playback");
         layout.Fps=layout.Fps with { Feel=MouseFeel.Competitive };
         var active=new TouchEngine(layout,_=>{});
         var fast=new LookFrames(120,1000);

@@ -28,8 +28,7 @@ public static class CombatCalibration
         if (desired is not (>= .1 and <= 250) || samples[2] - samples[0] > samples[1] * .1 + 1e-10 ||
             !Enum.IsDefined(state) || !a.Valid() || !b.Valid() || a.MatchAspect != b.MatchAspect ||
             a.Feel != b.Feel || a.Aim != (b.Aim with { MouseDpi = a.Aim.MouseDpi })) return null;
-        double scale = Gain(a, state, y) * samples[1] / desired *
-            (y ? a.Y / b.Y : a.X / b.X) * b.Aim.MouseDpi / a.Aim.MouseDpi;
+        double scale = Gain(a,state,y)*Calibration.Ratio(a,b,samples[1],desired)*(y?a.Y/b.Y:a.X/b.X);
         // Scoped gain already includes the ADS multiplier in TouchEngine.
         if (state == AimState.ScopedFire) scale /= Gain(b, AimState.Ads, y);
         if (scale is not (>= .1 and <= 3)) return null;

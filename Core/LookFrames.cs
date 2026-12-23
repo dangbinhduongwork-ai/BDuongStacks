@@ -22,7 +22,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
 
     // Integral of a continuous gain curve in physical mm. Subtracting
     // endpoints preserves displacement across packet splits and button edges.
-    static double FineDistance(double mm)
+    internal static double FineDistance(double mm)
     {
         if(mm<=.15) return .7*mm;
         if(mm>=.75) return mm-.135;

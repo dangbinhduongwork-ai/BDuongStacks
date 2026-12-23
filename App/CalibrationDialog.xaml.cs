@@ -177,6 +177,8 @@ public partial class CalibrationDialog : Window
         Tip.Text = Number(Desired) is >= 1 and <= 250 ?
             $"Mục tiêu ≈ {Number(Desired) * draft.Aim.MouseDpi / 2.54:N0} đơn vị chuột. Đo lại trong game sau khi chỉnh." :
             "Dùng cùng tốc độ khi đo lại. Đường cong tăng tốc và chế độ thích ứng có thể làm thay đổi kết quả.";
+        if(draft.Feel==MouseFeel.Fine)
+            Tip.Text="Fine · Dừng ít nhất 40 ms rồi rê một đường thẳng liên tục. Đo sau khi chuyển xong ADS. Không đổi DPI giữa đường.";
         var a = Calibration.Trace(map, original, fast, aspect);
         var b = Calibration.Trace(map, draft, fast, aspect);
         double min = Math.Min(a.Min(), b.Min()), max = Math.Max(a.Max(), b.Max());

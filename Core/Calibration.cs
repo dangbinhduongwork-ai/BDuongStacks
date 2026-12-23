@@ -74,6 +74,15 @@ public sealed class TurnMeter
 
 public static class Calibration
 {
+    // Single straight stroke from rest. Old DPI compensation acts on raw
+    // counts before the user's corrected physical DPI becomes active.
+    internal static double Ratio(MousePreset source,MousePreset draft,double measured,double desired)
+    {
+        double original=measured*draft.Aim.MouseDpi/source.Aim.MouseDpi;
+        if(source.Feel==MouseFeel.Fine) original=LookFrames.FineDistance(10*original)/10;
+        if(draft.Feel==MouseFeel.Fine) desired=LookFrames.FineDistance(10*desired)/10;
+        return original/desired;
+    }
     public static int? EstimateDpi(long counts, double cm)
     {
         if (cm is not (>= 1 and <= 250) || counts <= 0) return null;
@@ -85,7 +94,7 @@ public static class Calibration
     {
         if (measured is not (>= 1 and <= 250) || desired is not (>= 1 and <= 250) || !original.Valid() || !draft.Valid()) return null;
         // The measured turn used the old DPI compensation, even if the user corrected it now.
-        double factor = measured / desired * draft.Aim.MouseDpi / original.Aim.MouseDpi;
+        double factor = Ratio(original,draft,measured,desired);
         var result = draft with { X = original.X * factor, Y = both ? original.Y * factor : draft.Y };
         return result.Valid() ? result : null;
     }
@@ -95,7 +104,7 @@ public static class Calibration
     {
         if (!source.Valid() || !draft.Valid() || measured is not (>= .1 and <= 250) ||
             desired is not (>= .1 and <= 250)) return null;
-        double y = source.Y * measured / desired * draft.Aim.MouseDpi / source.Aim.MouseDpi;
+        double y = source.Y * Ratio(source,draft,measured,desired);
         return y is >= .1 and <= 5 ? y : null;
     }
 
