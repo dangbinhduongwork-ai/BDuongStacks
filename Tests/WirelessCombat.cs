@@ -63,6 +63,12 @@ static class WirelessCombat
                 "Never simplify a mixed Wi-Fi packet");
         }
         check(MovePressure.UniqueWifi(grid,12000,6000)==5,"The Android touch grid determines equivalence");
+        Contact[] lastPixel = [grid[0],grid[2],grid[3]];
+        check(MovePressure.UniqueWifi(lastPixel,1000,500)==2 && lastPixel[0]==grid[0] && lastPixel[1]==grid[3],
+            "Keep the last timestamped endpoint when a trailing run repeats a pixel");
+        Contact[] allSame = [grid[0],grid[1],grid[1],grid[1]];
+        check(MovePressure.UniqueWifi(allSame,1000,500)==2 && allSame[0]==grid[0] && allSame[1]==grid[1],
+            "A whole run at one pixel still preserves its two boundaries");
         var moves=new Contact[13];
         for(int i=0;i<432000;i++)
         {

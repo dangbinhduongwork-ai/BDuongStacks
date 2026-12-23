@@ -18,7 +18,13 @@ public static class MovePressure
             if(Contact.Pixel(a.X,width)!=Contact.Pixel(p.X,width) || Contact.Pixel(a.Y,height)!=Contact.Pixel(p.Y,height))
                 moves[kept++]=p;
         }
-        moves[kept++]=moves[^1];
+        // A small correction can quantize to the same pixel as the final
+        // packet. Keep the newest endpoint, never remove the first one.
+        var end=moves[^1];
+        if(kept>1 && Contact.Pixel(moves[kept-1].X,width)==Contact.Pixel(end.X,width) &&
+                     Contact.Pixel(moves[kept-1].Y,height)==Contact.Pixel(end.Y,height))
+            kept--;
+        moves[kept++]=end;
         return kept;
     }
     // Socket writer only. Back off immediately after a quiet interval.
