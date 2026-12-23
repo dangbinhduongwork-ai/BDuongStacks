@@ -50,6 +50,9 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         // Discard tiny block-edge corrections at low luma. Preserve the
         // original pixel and all broad strokes, including on the Lite path.
         limited*=1-.72*shadow*(1-edge)*lowRes;
+        // Dark blocks next to bright text can have headroom which is itself
+        // a compression artifact. Keep Lite's four-tap unsharp mask bounded.
+        if(liteStrength!=0)limited=min(limited,lerp(.045,.009,silhouette));
         limited*=lerp(.14,1,smoothstep(floorLevel,.028+.008*lowRes,magnitude));
         limited*=lerp(.95-.28*lowRes-.24*shadow,1,edge);
     }
