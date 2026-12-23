@@ -1,3 +1,7 @@
+# v0.92.0 · trước phát hành
+
+Mục tối ưu khi chơi so sánh lượt bật lọc với hai lượt hình gốc. Xem chênh lệch FPS, p10, nhịp dựng p99, cụm khung chậm và gợi ý cho PC, GPU hoặc Wi-Fi. Có thêm mô phỏng đảo chéo với bốn điểm chạm. Cần người dùng bấm Áp dụng để lưu. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.91.0 · trước phát hành
 
 Khi bật Hạn chế viền sáng và nhiễu nén, cả NIS và Lite giảm làm nét quá mức ở điểm đơn lẻ. Dùng lại mẫu lân cận trong cùng lần xử lý. Hoãn thử phóng nét nếu có ba khung chậm liên tiếp dù p99 còn tốt. Chờ xác minh gói và thử điện thoại thật.
