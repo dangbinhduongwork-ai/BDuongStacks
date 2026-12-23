@@ -9,7 +9,7 @@ namespace BDuongStacks;
 public partial class CompetitiveDialog : Window
 {
     static readonly int[] Caps = [0, 120, 90, 60];
-    static readonly MouseFeel[] Feels = [MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Adaptive, MouseFeel.Precision];
+    static readonly MouseFeel[] Feels = [MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Adaptive, MouseFeel.Precision, MouseFeel.Fine];
     readonly double aspect;
     internal Layout Draft { get; }
     internal int VideoCap => Caps[Cap.SelectedIndex];
@@ -27,7 +27,8 @@ public partial class CompetitiveDialog : Window
         Movement.Text = string.Join("  ", Draft.Pad);
         Rate.ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray();
         Rate.SelectedIndex = Array.IndexOf(FpsControls.Rates, source.Fps.LookHz);
-        FeelChoice.ItemsSource = new[] { "Thi đấu · Auto 120 Hz", "Raw · tuyến tính", "Adaptive · thích ứng", "Precision · chỉnh tâm chậm" };
+        FeelChoice.ItemsSource = new[] { "Thi đấu · Auto 120 Hz", "Raw · tuyến tính", "Adaptive · thích ứng", "Precision · chỉnh tâm chậm", "Fine · chỉnh tâm theo DPI" };
+        FeelChoice.ToolTip="Fine dùng 70% độ nhạy lúc bắt đầu, đủ 100% từ 0,75 mm. Nhập đúng DPI chuột. Thi đấu và Raw giữ tuyến tính.";
         FeelChoice.SelectedIndex = Math.Max(0, Array.IndexOf(Feels, source.Fps.Feel));
         Compact.IsChecked = !source.Fps.PairedMouse || source.Fps.CompactLook;
         Cap.ItemsSource = new[] { "Auto · tới 120", "120 FPS", "90 FPS", "60 FPS" };

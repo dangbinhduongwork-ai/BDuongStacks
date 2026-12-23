@@ -169,7 +169,7 @@ internal static class GlassSmoke
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (!competitive.Status.Text.Contains("100 ms")) throw new InvalidOperationException("Missing transition bounds");
         competitive.FireTime.Text = "25";
-        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Adaptive), (3, MouseFeel.Precision), (0, MouseFeel.Competitive) })
+        foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Adaptive), (3, MouseFeel.Precision), (4, MouseFeel.Fine), (0, MouseFeel.Competitive) })
         {
             competitive.FeelChoice.SelectedIndex = index;
             competitive.Compact.IsChecked = index != 1;

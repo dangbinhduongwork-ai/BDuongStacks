@@ -36,7 +36,7 @@ internal sealed partial class ToolsPanel
         Explain("Cần Nút bắn gán chuột phải. Khi chiếu, nhả nút sẽ trả con trỏ. Bấm F1 khi giữ để tiếp tục lia.");
         var preset = new ComboBox
         {
-            ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu", "Adaptive · Thích ứng" },
+            ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu", "Adaptive · Thích ứng", "Fine · Chỉnh tâm theo DPI" },
             SelectedIndex = (int)map.Fps.Feel,
             ToolTip = "Chế độ chuột"
         };
@@ -80,6 +80,7 @@ internal sealed partial class ToolsPanel
             MouseFeel.Smooth => "Chuyển 30% quãng lia sang nhịp sau. Khi đảo hướng, xử lý hết phần còn lại ngay.",
             MouseFeel.Raw => "Không lọc hoặc tăng tốc. Vẫn áp dụng độ nhạy và bù DPI.",
             MouseFeel.Competitive => "Tuyến tính, không thêm lọc. Auto dùng 120 Hz kể cả khi video 60 FPS.",
+            MouseFeel.Fine => "Rê 0,15 mm đầu ở 70%, tăng dần đến 100% sau 0,75 mm. Giảm lại khi đảo hướng mạnh hoặc nghỉ 40 ms. Nhập đúng DPI. Không thêm nhịp làm mượt.",
             _ => "Giữ đường cong, tăng tốc và độ mượt đã chỉnh."
         });
         Explain("Auto thường theo trần video trong khoảng 60–120 Hz. 144 và 240 Hz là thử nghiệm, có thể tăng tải.");
