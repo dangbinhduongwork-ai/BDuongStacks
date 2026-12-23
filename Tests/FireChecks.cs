@@ -259,7 +259,7 @@ static class FireChecks
                 "120/240 raw path across DPI and aspect ratios");
             lab.Aim=beforeDpi;
         }
-        foreach (int hz in new[] { 125, 500, 1000, 2000, 4000, 8000 })
+        foreach (int hz in new[] { 125, 250, 500, 1000, 2000, 4000, 8000 })
         foreach (var pattern in Enum.GetValues<AimPattern>())
         {
             var trial = AimTrial.Run(lab, 20d / 9, pattern, hz, 120);
@@ -272,6 +272,22 @@ static class FireChecks
                 AimPattern.Diagonal => Math.Abs(end.X + end.Y) < .001 && end.X > 0,
                 _ => Math.Abs(end.X) + Math.Abs(end.Y) < .001
             }, "trial axis or return to origin");
+        }
+        foreach (int dpi in new[] {400,800,1600,3200})
+        foreach (int rate in new[] {120,240})
+        foreach (int hz in new[] {125,250,500,1000,2000,4000,8000})
+        foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Smooth, MouseFeel.Competitive })
+        {
+            var aim = lab.Aim;
+            var fps = lab.Fps;
+            lab.Aim = new Aim(.62,.32,.69,.42,true,.65,.37) { MouseDpi=dpi };
+            lab.Fps = fps with { Feel=feel };
+            var turns = AimTrial.Run(lab, 20d/9, AimPattern.Zigzag, hz, 120, rate);
+            var (x,y) = turns.PixelTravel;
+            check(Math.Abs(x)<=1 && Math.Abs(y)<=1 && turns.Fingers==4 && turns.Clipped==0 && turns.Resets>0,
+                $"Zigzag returns on sample grid after lifts at {rate}/{hz} Hz and {dpi} DPI ({feel}, {x}, {y}, {turns.Resets})");
+            lab.Aim = aim;
+            lab.Fps = fps;
         }
         check(savedLab == lab.Export(), "preview leaves original bindings intact");
         Replay(new Layout(), check);

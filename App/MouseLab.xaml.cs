@@ -8,7 +8,7 @@ namespace BDuongStacks;
 
 public partial class MouseLab : Window
 {
-    static readonly int[] Rates = [125, 500, 1000, 2000, 4000, 8000];
+    static readonly int[] Rates = [125, 250, 500, 1000, 2000, 4000, 8000];
 
     internal MouseLab(Layout map, double aspect, int video)
     {
@@ -17,9 +17,10 @@ public partial class MouseLab : Window
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 12);
         SourceInitialized += (_, _) => Glass.Enable(this);
         Pattern.ItemsSource = new[] { "Lia ngang", "Lia dọc", "Chéo 45°", "Vòng tròn", "Đảo hướng",
-            "Chỉnh tâm chậm", "Vẩy nhanh và dừng" };
+            "Chỉnh tâm chậm", "Vẩy nhanh và dừng", "Đảo chéo liên tục" };
         Polling.ItemsSource = Rates.Select(hz => $"Chuột · {hz} Hz").ToArray();
-        Pattern.SelectedIndex = Polling.SelectedIndex = 2;
+        Pattern.SelectedIndex = 2;
+        Polling.SelectedIndex = Array.IndexOf(Rates, 1000);
         Pattern.SelectionChanged += (_, _) => Draw();
         Polling.SelectionChanged += (_, _) => Draw();
         Draw();
@@ -36,12 +37,12 @@ public partial class MouseLab : Window
                 {
                     var trial = run.Rate==hz ? run : AimTrial.Run(map,aspect,(AimPattern)Pattern.SelectedIndex,
                         Rates[Polling.SelectedIndex],video,hz);
-                    var end = trial.Output[^1];
+                    var (x,y) = trial.PixelTravel;
                     string drift = Pattern.SelectedIndex >= (int)AimPattern.Circle ?
-                        $" · lệch cuối {Math.Sqrt(end.X*end.X+end.Y*end.Y):0.##} px" : "";
+                        $" · lệch cuối X {x} / Y {y} px" : "";
                     return $"{hz} Hz · {trial.Output.Length-1} bước{drift} · {trial.Clipped} lần chạm giới hạn";
                 }
-                RatesDetail.Text = $"Mô phỏng 1 giây · {Compare(120)}\nMô phỏng 1 giây · {Compare(240)}";
+                RatesDetail.Text = $"Mô phỏng 1 s · {Compare(120)}\nMô phỏng 1 s · {Compare(240)}";
             }
             catch (Exception ex) when (ex is InvalidDataException or ArgumentOutOfRangeException)
             {
