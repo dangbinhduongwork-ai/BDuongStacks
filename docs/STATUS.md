@@ -27,6 +27,25 @@ Cả năm bản Community Windows x64 đã công khai. [v0.96.0](https://github.
 - `scripts/test-bitrate.ps1 -AndroidJar` đã qua 30 ca A/B/A về bitrate và thời gian khung, 14 lượt bộ mã hóa mô phỏng (50.414 bộ đệm), cùng sáu ca dừng hoặc lỗi ghi ở ba giai đoạn. Chưa đưa đổi bitrate trực tiếp vào máy chủ scrcpy phát hành.
 - Đã sửa dữ liệu thử hai nút chuột dùng chung với ca điểm bắn liên kết. Có lượt kiểm thử bị mất tiêu điểm Windows. Một lượt bổ sung `scripts/integration.ps1 -WifiOnly` trong lúc thử bản cập nhật hết thời gian chờ đo lúc nghỉ. Chưa xác định nguyên nhân. Đã thêm chẩn đoán và chạy riêng lại hai lần đều đạt, giữ giới hạn 12 giây. Bộ kiểm thử tích hợp trong gói v0.96.0 cũng đã qua ca đo Wi-Fi khi F1 nghỉ, ngừng đo và xóa số cũ.
 
+## Thông số của từng chế độ trong README
+
+Trên `main` sau v0.96.0, [README](../README.md) có bảng video, điều khiển, Wi-Fi, GPU và cách đọc độ trễ. Đã chạy `scripts/check.ps1` thành công, gồm 6.090 kiểm tra lõi, kiểm tra giao diện và hai ca tích hợp. Đối chiếu `Options.ForPlay`, `Plan.Pick`, `VideoPolicy.Buffer` và `SharpModes.Select` trong Core với cấu hình giả định Android 13, 3200 × 1440, RAM 8 GB, pin 35 °C, H.264 ở 60/90/120 Hz. Đây là thông số do phần mềm yêu cầu trước khi đo hoặc hạ tải. ADB chỉ thấy máy ảo trong lượt kiểm tra này. Cần đo phản hồi trên điện thoại thật theo [hướng dẫn](DEVICE-TEST.md).
+
+### So sánh bốn mức lọc mặc định
+
+Dùng bộ lọc v0.96.0 trên NVIDIA GeForce RTX 3060, trình điều khiển 32.0.16.1088, Direct3D 11, NV12 tổng hợp BT.709 giới hạn, SDR, 1280 × 720 → 1920 × 1080. Không dùng codec, điện thoại hoặc mạng. Để đo cấu hình chọn nhanh, dùng bản thử tạm của `Native/Verify.cpp` trong `artifacts/`, cùng cách biên dịch với `scripts/test-sharp.ps1`, giữ nguyên `Sharp.cpp` và shader. Bài `-Benchmark` tiêu chuẩn cố định 20% nên không tái hiện nguyên bảng này. Trong bản thử, thay mức cố định bằng `SharpLevel`, đặt sáu giá trị màu, cờ phóng, Lite và hạn chế viền từ `SharpModes.Select` trước mỗi lượt. Kiểm tra bộ lọc thực sự chạy ở cỡ nguồn hoặc phóng 1,5× đúng yêu cầu.
+
+Mỗi lượt khởi động bằng 60 khung, sau đó chạy 1.200 lần trong 10 giây ở nhịp đặt 120 Hz, lấy 150 mẫu GPU. Thứ tự ba vòng là Lite → Thi đấu → Thích ứng → Ultra Sharp, đảo ngược thứ tự, rồi Thích ứng → Lite → Ultra Sharp → Thi đấu. Đơn vị trong bảng là micro giây, mỗi ô ghi p50 / p95 / p99.
+
+| Mức | Lượt 1 | Lượt 2 | Lượt 3 |
+| --- | --- | --- | --- |
+| Lite 18% | 53 / 54 / 54 | 53 / 66 / 67 | 53 / 66 / 67 |
+| Thi đấu 20% | 65 / 66 / 66 | 76 / 77 / 78 | 65 / 76 / 77 |
+| Thích ứng 24% | 287 / 307 / 308 | 287 / 288 / 307 | 306 / 308 / 308 |
+| Ultra Sharp 55% | 287 / 307 / 307 | 287 / 307 / 308 | 287 / 307 / 308 |
+
+Ở chế độ Gốc, trình phát bỏ qua bộ lọc nên không có mẫu thời gian lọc. Số liệu trên không bao gồm độ trễ thao tác hay toàn bộ thời gian dựng và hiển thị. Giữ nguyên các gói đã phát hành.
+
 ## Super Sharp 2.5 trên máy phát triển
 
 - Ở bốn ma trận màu, trên mẫu lưới dịch chuyển trong `Native/Verify.cpp`, tổng sai khác tuyệt đối với hình gốc tại vùng lưới giảm từ 10.710 xuống 0 ở NIS và từ 85.560–91.986 xuống 0–12.840 ở Lite. Tổng sai khác ở các vạch rộng giữ nguyên. Số này mô tả mức tăng nét trên mẫu tổng hợp, chưa đo hiện tượng nhấp nháy trong game.

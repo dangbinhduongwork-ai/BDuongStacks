@@ -9,11 +9,25 @@
   <a href="https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest"><strong>Tải bản mới nhất cho Windows x64</strong></a>
   · <a href="#bat-dau">Bắt đầu</a>
   · <a href="#bo-phim">Bộ phím</a>
-  · <a href="docs/USB.md">Lỗi kết nối</a>
+  · <a href="#do-tre">FPS và độ trễ</a>
+  · <a href="#video">USB và Wi-Fi</a>
+  · <a href="#gpu">GPU Super Sharp</a>
   · <a href="docs/STATUS.md">Kết quả kiểm thử</a>
 </p>
 
-**BDuongStacks** dùng [scrcpy](https://github.com/Genymobile/scrcpy) để đưa màn hình điện thoại Android lên PC và chuyển thao tác bàn phím, chuột thành các điểm chạm. Game vẫn chạy trên điện thoại. Với **Chơi FPS**, bạn có thể vừa di chuyển bằng **WASD**, vừa giữ **chuột phải để bắn**, **chuột trái để ngắm** và di chuột để lia tâm.
+**Game chạy trên điện thoại Android, bạn điều khiển từ PC.** BDuongStacks dùng [scrcpy](https://github.com/Genymobile/scrcpy) để chiếu màn hình và truyền âm thanh sang Windows, đồng thời chuyển thao tác bàn phím và chuột thành điểm chạm. Bạn dùng được tài khoản và game đã cài trên điện thoại.
+
+Ví dụ trong game bắn súng, giữ `W + D` để đi chéo, giữ **chuột phải để bắn**, giữ **chuột trái để ngắm**, rồi rê chuột để lia tâm. Bốn điểm chạm hoạt động độc lập. Nhả ngắm vẫn giữ được hướng chạy và nút bắn. Bạn có thể đảo vai trò hai nút chuột.
+
+| Bạn muốn làm gì? | Cách bắt đầu |
+| --- | --- |
+| Chiếu điện thoại, xem video hoặc trình diễn ứng dụng | Chọn **Bắt đầu chiếu**. Bật âm thanh nếu điện thoại chạy Android 11 trở lên và ứng dụng cho phép thu tiếng. |
+| Chơi game bắn súng qua cáp | Chọn **Chơi FPS**. Thử **USB Ultra Low Latency** và hình **Gốc** trước khi tăng độ nét. |
+| Chơi không dây | Bắt đầu với **Wi-Fi Thi đấu**. Khi mạng ổn định, thử **Thi đấu HD** để nhìn rõ mục tiêu ở xa. |
+| Chơi game có nhiều nút kỹ năng | Tạo bộ phím riêng, gán một phím cho nhiều điểm chạm hoặc đặt các thao tác vuốt, kéo, thu phóng. |
+| Hình mờ khi phóng lớn | Thử **GPU Super Sharp → Thích ứng**. Nếu hình bắt đầu khựng, chuyển sang **Lite** hoặc **Gốc**. |
+
+Ở 120 FPS, hai khung hình liên tiếp cách nhau 8,33 ms nếu hình ra đều. Độ trễ từ cú bấm đến hình ảnh còn phụ thuộc vào điện thoại, game, đường truyền và PC. [Xem cách đo trên máy của bạn](#do-tre).
 
 ![Trình chỉnh bộ phím BDuongStacks với cần WASD, hai nút chuột và ba điểm chạm cùng gán cho phím E trên màn hình mẫu](docs/images/keymap-fps.png)
 
@@ -50,6 +64,18 @@ Dùng điện thoại **Android 11 trở lên** và PC trên cùng một mạng 
 
 ## Bộ phím
 
+### Chọn cách điều khiển
+
+| Chế độ | Tác dụng | Khi nên chọn |
+| --- | --- | --- |
+| **Bộ phím BDuongStacks** | Chuyển phím thành điểm chạm, cần ảo và vùng lia. Hỗ trợ gán nhiều điểm, lớp phím, macro và gõ chữ riêng. | Game thiết kế cho màn hình cảm ứng. Các phím tắt bên dưới dùng chế độ này. |
+| **scrcpy · điều khiển gốc** | Bấm, kéo và nhập liệu trực tiếp trong cửa sổ scrcpy. | Dùng ứng dụng Android thông thường, không cần bố trí nút game. |
+| **UHID · bàn phím và chuột ngoài** | Android nhận thiết bị nhập như bàn phím và chuột ngoài. Nhấn `Alt` để bắt hoặc thả chuột. | Điện thoại hỗ trợ UHID và game có sẵn điều khiển chuột, phím vật lý. |
+
+**Chơi FPS** tạo cấu hình tạm cho phiên hiện tại với bộ phím đa chạm, cửa sổ tích hợp và trần FPS tự động. Cấu hình gốc vẫn còn khi kết thúc phiên. Nếu đã chỉnh vị trí các nút trong lúc chiếu, bấm **Lưu** để giữ chúng.
+
+### Gán phím và thử trong game
+
 Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đến đúng vị trí trong game. Chọn **Phải bắn** hoặc **Trái bắn** để đổi vai trò hai nút chuột. Bạn có thể thử trước trên màn hình mẫu khi chưa kết nối điện thoại.
 
 | Phím tắt mặc định khi chiếu | Thao tác |
@@ -59,6 +85,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 | `Ctrl + Shift + G` | Mở bài tập chạy, bắn, ngắm và lia khi đã tắt khóa chuột. |
 | `Ctrl + Shift + T` | Chuyển sang gõ chữ. Nhấn `Esc` để quay lại bộ phím. |
 | `Ctrl + Shift + Q` | Chuyển bộ phím. |
+| `Ctrl + Shift + L` | Đo từ lúc tạo chạm đến lúc điểm ảnh đổi màu. |
 | `Ctrl + Shift + P` | Xem điểm chạm, đường lia, FPS và độ trễ trên PC. |
 | `F3` hoặc `Ctrl + Shift + H` | Ẩn hoặc hiện nhãn phím. |
 | `F11` | Bật hoặc tắt toàn màn hình. |
@@ -69,16 +96,166 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 
 Hãy kiểm tra quy định của từng game trước khi dùng công cụ gán phím hoặc macro.
 
-## Hình ảnh và hiệu năng
+<details>
+<summary><strong>Bảy kiểu lia chuột trong FPS Competitive</strong></summary>
 
-| Khi bạn muốn | Thiết lập nên thử |
+| Kiểu lia | Cảm giác và cách dùng |
 | --- | --- |
-| Bắt đầu với cấu hình tự động | Trong **Hình và tiếng**, giữ **Auto** và **H.264**. |
-| Giảm tải Wi-Fi | Chọn **Thi đấu nhẹ** với cạnh dài 960 px, 10 Mbps và đệm video 0 ms. Các mục tiêu ở xa có thể khó nhìn hơn. |
-| Làm rõ chi tiết | Bật **GPU Super Sharp**, thử mức 20% rồi so với **Gốc**. Nếu GPU yếu, thử **Lite** hoặc tắt lọc. [Hướng dẫn GPU](docs/GPU.md) |
-| Chọn cấu hình theo game | Bấm **Tối ưu chơi game**, giữ cùng cảnh chuyển động trong các lượt đo và xem kết quả trước khi chọn **Áp dụng**. |
+| **Thi đấu** | Độ nhạy tuyến tính, Auto dùng nhịp lia 120 Hz. Dùng làm mốc khi tập vẩy tâm. |
+| **Raw** | Tuyến tính, không thêm làm mượt. Auto theo nhịp video đặt trong khoảng 60–120 Hz. |
+| **Mượt** | Làm mượt theo trục và chuyển dần hệ số nhạy khi ngắm hoặc bắn. Thử khi tâm bị giật lúc nhấn hai nút chuột. |
+| **Thích ứng** | Rê chậm dùng từ 72% độ nhạy, lia nhanh tăng tới 100%. Hợp khi vừa chỉnh tâm nhỏ vừa cần quay nhanh. |
+| **Precision** | Hạ đến 60% lúc rê chậm, tăng dần theo tốc độ. Dễ chỉnh mục tiêu nhỏ, có thể thấy nặng tay hơn. |
+| **Fine theo DPI** | Bắt đầu ở 70%, đạt 100% sau khoảng 0,75 mm di chuột. Cần nhập đúng DPI. |
+| **Tùy chỉnh** | Dùng đường tăng tốc và mức làm mượt bạn đã đặt. Phù hợp khi cần giữ cảm giác quen tay. |
 
-**120 FPS là mục tiêu khi thiết bị đáp ứng được.** FPS trên cửa sổ chiếu đếm số khung hình trình phát dựng được. Kết quả phụ thuộc vào game, điện thoại, đường truyền, GPU và màn hình PC. Cảnh đứng yên có thể cho FPS rất thấp. [Cách đo trên điện thoại thật](docs/DEVICE-TEST.md)
+Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 ms. Nhịp cao hơn làm PC xử lý thường xuyên hơn. Nếu hàng đợi tăng hoặc tâm khựng khi vừa chạy vừa bắn, so lại ở 120 Hz trước khi đổi độ nhạy.
+
+</details>
+
+<a name="do-tre"></a>
+
+## Chơi game có trễ bao nhiêu?
+
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.96.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+
+| FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
+| --- | ---: | --- |
+| 60 FPS | 16,67 ms | Mốc dễ thử khi máy nóng hoặc khung hình bị bỏ nhiều. |
+| 90 FPS | 11,11 ms | Mức trung gian nếu 120 FPS thiếu ổn định. |
+| 120 FPS | 8,33 ms | Nhiều lần cập nhật hình hơn khi game, điện thoại và màn hình PC cùng đáp ứng. |
+
+**Đệm 0 ms** nghĩa là trình phát không chủ động giữ thêm video để bù dao động. Bạn vẫn phải chờ các bước xử lý khác. Đệm 4 hoặc 8 ms có thể giúp hình đều hơn trên Wi-Fi nhưng cũng làm hình đến muộn hơn. FPS trên cửa sổ chiếu đếm khung do trình phát dựng. Cảnh tĩnh ít thay đổi có thể cho số FPS thấp dù kết nối vẫn tốt.
+
+### Tự đo trên máy của bạn
+
+1. Mở khu luyện tập, dùng cùng một cảnh có chuyển động. Nhấn `Ctrl + Shift + P` để xem điểm chạm, FPS và độ trễ trên PC. Chạy thử khi đang giữ cả hướng chạy, bắn và ngắm.
+2. Để đo phản hồi hình ảnh, thả khóa chuột bằng `F1`, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.
+3. So USB và Wi-Fi trên cùng điện thoại, cùng cảnh, codec, kích thước và bitrate. Khi dùng **Tối ưu chơi game**, thực hiện hai lượt trong vòng 20 phút. Ứng dụng chỉ hiện chênh lệch khi các điều kiện đo khớp. Xem đề xuất trước khi bấm **Áp dụng**.
+
+| Chỉ số | Cách hiểu |
+| --- | --- |
+| **Tạo chạm → đổi màu** | Thời gian ước tính từ khi phần mềm tạo chạm đến khi phát hiện điểm ảnh đổi màu trên PC. Hoạt ảnh và khoảng lấy mẫu có thể làm sai lệch kết quả. Muốn đo từ nút vật lý, dùng camera tốc độ cao quay đồng thời chuột và màn hình. |
+| **Chuột → ghi socket PC** | Thời gian xử lý, xếp hàng và ghi lệnh trên PC. Phần này kết thúc trước khi biết Android phản hồi thế nào. |
+| **RTT ADB** | Thời gian gửi dữ liệu tới điện thoại và nhận lại. Dùng để phát hiện đường truyền dao động, tách riêng với ping tới máy chủ game. |
+| **FPS p10** | Mốc FPS mà khoảng 10% số mẫu ở mức đó hoặc thấp hơn. Nếu trung bình cao nhưng p10 thấp, hãy kiểm tra các đoạn tụt khung. |
+| **p95 / p99** | Với thời gian tính bằng ms, khoảng 95% hoặc 99% mẫu nằm dưới hoặc bằng mức này. p99 cao giúp nhận ra những cú khựng hiếm. |
+
+Ở trần 120 FPS, **Tối ưu chơi game** đánh giá lượt thử ngắn còn dư địa khi cả hai màn hình đạt ít nhất 120 Hz, FPS trung bình từ 115, p10 từ 112, bỏ dưới 0,5% khung, p99 dựng tối đa 16,667 ms và không có ba khung liên tiếp dài hơn 12,5 ms. Nên chơi thêm 15–30 phút để kiểm tra lúc máy nóng. [Quy trình đo trên điện thoại](docs/DEVICE-TEST.md)
+
+<a name="video"></a>
+
+## Chọn cấu hình video và kết nối
+
+Trong **Hình và tiếng**, kích thước tính theo **cạnh dài**. Ví dụ, 1600 px trên màn hình 20∶9 tương ứng khoảng 1600 × 720. Bitrate cao hơn có thể giữ thêm chi tiết khi lia nhanh nhưng cần nhiều băng thông hơn. Bắt đầu với **H.264**. Thử **H.265 / HEVC** khi cần giữ chi tiết ở bitrate thấp hơn và cả hai máy hỗ trợ. **AV1** là tùy chọn thử nghiệm. Dùng **Theo dõi → Thử video** để so codec, giải mã và đệm trên cùng cảnh.
+
+### USB
+
+Với game bắn súng, thử **USB Ultra Low Latency**. Ứng dụng dùng cửa sổ tích hợp, ưu tiên giải mã GPU và đệm 0 ms. Khi kích thước và bitrate để tự động, mục tiêu là **1600 px** với **16 / 20 / 24 Mbps** tương ứng **60 / 90 / 120 FPS**. Mức đặt tay vẫn được ưu tiên.
+
+Tùy chọn này cần kết nối cáp, **Tự thích ứng**, **Ưu tiên game FPS**, bộ phím BDuongStacks, tắt ghi MKV và không dùng cấu hình cố định từ bài đo. Khi tắt, phiên kế tiếp dùng lại thiết lập chung.
+
+### Wi-Fi
+
+Để chọn cấu hình Wi-Fi riêng, dùng **Tự thích ứng**, ưu tiên game FPS, bộ phím BDuongStacks, tắt ghi MKV, để cạnh dài và bitrate tự động, chọn trần Auto hoặc 120. Bảng là mục tiêu ban đầu khi phiên đạt mức 90 hoặc 120 FPS, trước khi điều chỉnh theo mạng.
+
+| Chế độ Wi-Fi | Cạnh dài | Mbps ở 90 / 120 FPS | Đệm | Nên dùng khi |
+| --- | ---: | ---: | ---: | --- |
+| Mặc định | Theo cấu hình chung | Theo cấu hình chung | Theo thiết lập | Muốn ứng dụng chọn theo máy và kết quả đo. |
+| Thi đấu nhẹ | 960 px | 10 / 10 | 0 ms | Mạng yếu, chấp nhận khó nhìn chi tiết ở xa. |
+| Thi đấu | 1280 px | 12 / 14 | 0 ms | Ưu tiên phản hồi khi giao tranh. |
+| Thi đấu HD | 1600 px | 14 / 18 | 0 ms | Mạng ổn định, muốn rõ mục tiêu hơn. |
+| Cân bằng | 1600 px | 16 / 20 | 4 ms | Hình hay khựng nhẹ khi mạng dao động. |
+| Chất lượng | 1920 px | 22 / 26 | 8 ms | Ưu tiên chi tiết, chấp nhận thêm đệm. |
+
+Ở 60 FPS, các mức Wi-Fi riêng không ép kích thước và bitrate trong bảng. Khi bật **Đo Wi-Fi và giảm tải khi rảnh tay**, ứng dụng có thể hạ bitrate nếu nhiều lượt cho thấy khứ hồi xấu kèm bỏ khung. Video chỉ mở lại lúc nghỉ. Nếu muốn kiểm soát hoàn toàn, tắt tùy chọn này.
+
+<details>
+<summary><strong>So sánh 11 cấu hình video trong Hình và tiếng</strong></summary>
+
+Ví dụ tính bằng bộ chọn cấu hình v0.96.0 với thông số giả định Android 13, RAM 8 GB, 3200 × 1440, pin 35 °C, USB, H.264 và **Ưu tiên game FPS**. Để FPS, cạnh dài và bitrate ở Auto. Tắt USB Ultra Low Latency, không áp dụng giới hạn màn hình PC, mức đã học hoặc gợi ý. Mỗi cột ghi **cạnh dài (px) / bitrate mục tiêu (Mbps)** theo mức FPS của thiết bị. Đây là cấu hình yêu cầu, chưa phải kết quả chơi.
+
+| Cấu hình | 60 Hz | 90 Hz | 120 Hz | Mục đích |
+| --- | ---: | ---: | ---: | --- |
+| Tự thích ứng | 1920 / 18 | 1600 / 20 | 1600 / 30 | Điểm bắt đầu để tự cân theo máy. |
+| Competitive | 1280 / 9 | 1280 / 12 | 1280 / 20 | Hạ kích thước, giữ đệm 0 ms. |
+| Performance | 1600 / 16 | 1600 / 22 | 1600 / 28 | Thêm chi tiết so với 1280 px. |
+| Balanced | 1920 / 20 | 1920 / 27 | 1920 / 35 | Chữ và giao diện rõ hơn trên màn hình lớn. |
+| Quality | 2560 / 30 | 2560 / 45 | 2560 / 45 | Ưu tiên độ phân giải, Auto tối đa 90 FPS. |
+| Light | 960 / 9 | 960 / 9 | 960 / 9 | Giảm tải máy yếu, Auto tối đa 60 FPS. |
+| Esports | 1280 / 12 | 1280 / 15 | 1280 / 18 | Đệm 0 ms, giảm bitrate ở 120 FPS so với Competitive. |
+| Ultra Low Latency | 960 / 8 | 960 / 10 | 960 / 12 | Đệm 0 ms, ưu tiên luồng nhẹ ở FPS cao. |
+| FPS Performance | 1600 / 16 | 1600 / 20 | 1600 / 24 | Đệm 0 ms, cân bằng độ rõ và tải khi bắn súng. |
+| FPS Balanced | 1600 / 16 | 1600 / 20 | 1600 / 20 | Auto tối đa 90 FPS để giảm tải kéo dài. |
+| FPS Quality | 1920 / 20 | 1920 / 28 | 1920 / 35 | Ưu tiên chi tiết ở trần cao. |
+
+Auto có thể hạ trần theo màn hình, RAM, nhiệt độ pin và kết quả đã học. Mức FPS thủ công ghi đè trần tự động. Các mức trên 120 FPS là thử nghiệm. [Quy tắc chọn video](https://github.com/dangbinhduongwork-ai/BDuongStacks/blob/v0.96.0/Core/VideoPreset.cs) · [Cách ứng dụng tính cấu hình](https://github.com/dangbinhduongwork-ai/BDuongStacks/blob/v0.96.0/Core/Streaming.cs)
+
+</details>
+
+<details>
+<summary><strong>Sáu lựa chọn trong Cấu hình theo bài đo</strong></summary>
+
+Nhóm này dùng kết quả đo tương thích với điện thoại và cấu hình hiện tại. Bạn có thể lưu theo điện thoại hoặc game. Các mục bên dưới là gợi ý trước khi áp dụng giới hạn thiết bị và thông số đặt tay.
+
+| Lựa chọn | Tác dụng |
+| --- | --- |
+| Tắt gợi ý | Giữ thiết lập video hiện tại. |
+| Auto · theo bài đo | Dùng mức FPS, kích thước và bitrate của kết quả phù hợp. |
+| Thi đấu | Ưu tiên khung hình, cạnh dài tới 1600 px từ 90 FPS hoặc 1280 px ở mức thấp hơn. |
+| Cân bằng | Đề xuất tới 1600 px ở 120 FPS, 1920 px ở mức thấp hơn. |
+| Hình ảnh đẹp | Hướng tới 2560 px, cần nhiều băng thông hơn. |
+| Máy yếu | Giới hạn 60 FPS, tới 1280 px và 10 Mbps. Có thể đề xuất 960 px và 8 Mbps ở 45 FPS trở xuống. |
+
+</details>
+
+<a name="gpu"></a>
+
+## Bật GPU thì thay đổi gì?
+
+**Giải mã GPU nếu có** trong **Hình và tiếng** dùng phần cứng PC để giải mã luồng video từ điện thoại. Tùy chọn này có thể giảm tải CPU. Nếu gặp màn hình đen hoặc lỗi giải mã, thử hình **Gốc**, H.264, 1280 px, 60 FPS rồi so với giải mã bằng CPU.
+
+**GPU Super Sharp** là bước xử lý hình ảnh sau giải mã. Bộ lọc làm rõ cạnh chữ, vật thể và chi tiết khi phóng cửa sổ. PC phải thực hiện thêm phép tính cho mỗi khung. Nếu GPU thiếu thời gian, hình có thể khựng hoặc bỏ khung. Tác dụng chính là cải thiện hình ảnh trên PC. FPS game trên điện thoại và ping tới máy chủ game vẫn phụ thuộc vào thiết bị và mạng.
+
+Để chạy Super Sharp, PC cần Direct3D 11 hỗ trợ Compute Shader 5.0 và video NV12 SDR tương thích. Nếu phiên không hỗ trợ, hãy kiểm tra nhật ký trước khi đổi card đồ họa.
+
+### Năm nút chọn nhanh
+
+| Chế độ | Độ nét | Phóng nét | Khi nên dùng và điểm cần lưu ý |
+| --- | ---: | --- | --- |
+| **Gốc** | Tắt | Tắt | Bỏ qua bộ lọc, giữ mức chỉnh để bật lại. Vẫn có thể dùng GPU giải mã video. |
+| **Lite** | 18% | Tắt | Lọc nhẹ ở cỡ nguồn, hạn chế nhiễu nén. Thử trước trên GPU yếu hoặc laptop dùng pin. |
+| **Thi đấu** | 20% | Tắt | Làm nét ở cỡ nguồn, ưu tiên tốc độ. Hợp với game bắn súng khi hình đầu vào đã rõ. |
+| **Thích ứng** | 24% | Tới 2× | Hạn chế viền sáng và nhiễu nén. Thử khi phóng lớn hình Wi-Fi, nhất là nguồn 720p. |
+| **Ultra Sharp** | 55% | Tới 2× | Nhấn mạnh cạnh vật thể. Có thể làm nhiễu và viền chữ dễ thấy hơn. Thử khi GPU còn dư tải. |
+
+Phóng nét chỉ hoạt động khi cửa sổ lớn hơn ảnh nguồn và tỉ lệ được hỗ trợ. **55% là cường độ làm nét**, không thể suy ra GPU dùng thêm 55% hay FPS giảm 55%. Bạn có thể chỉnh độ nét từ 1–100%, tương phản, bão hòa, ánh sáng, vùng tối, sắc ấm và gamma rồi **Lưu cho game**.
+
+Trong **Độ nét và màu sắc** còn có bốn lựa chọn khác. **Tự nhiên** làm nét 15% và giữ màu gốc. **Rực rỡ** làm nét 40%, tăng bão hòa và tương phản. **Performance** làm nét 15% ở cỡ nguồn. **Balanced** làm nét 35% và cho phép phóng nét. Các tên này điều chỉnh hình trên PC, tách biệt với cấu hình truyền video trong **Hình và tiếng**.
+
+### Chi phí GPU đo được
+
+Thử trên **NVIDIA GeForce RTX 3060** với bộ lọc của v0.96.0, Direct3D 11, ảnh NV12 SDR tổng hợp **1280 × 720 → 1920 × 1080**. Mỗi chế độ chạy ba lượt, mỗi lượt 10 giây, 1.200 lần xử lý và 150 mẫu thời gian GPU. Chỉ đo thời gian chạy bộ lọc, không dùng điện thoại, codec video hoặc mạng.
+
+| Chế độ | p95 lượt 1 (ms) | p95 lượt 2 (ms) | p95 lượt 3 (ms) | Tỷ lệ thời gian mỗi khung ở 120 FPS¹ |
+| --- | ---: | ---: | ---: | ---: |
+| Lite 18% | 0,054 | 0,066 | 0,066 | 0,8% |
+| Thi đấu 20% | 0,066 | 0,077 | 0,076 | 0,9% |
+| Thích ứng 24% | 0,307 | 0,288 | 0,308 | 3,7% |
+| Ultra Sharp 55% | 0,307 | 0,307 | 0,307 | 3,7% |
+
+¹ Lấy trung vị ba giá trị p95 chia cho 8,33 ms. Ví dụ, **0,307 ms chiếm khoảng 3,7% thời gian một khung**. Đây là chi phí của bộ lọc trên máy thử. Tỷ lệ FPS thực tế thay đổi bao nhiêu cần đo bằng cách bật và tắt bộ lọc trong cùng cảnh.
+
+Trong bài thử này, **Thích ứng** và **Ultra Sharp** cùng phóng ảnh 1,5× nên chi phí gần nhau dù độ nét khác nhau. **Lite** và **Thi đấu** lọc ở cỡ nguồn. Trên máy khác, tải nền và tốc độ GPU có thể làm kết quả thay đổi. [Điều kiện thử và số đo 30 phút](docs/STATUS.md)
+
+### Cách quyết định có nên bật
+
+1. Trước khi chiếu, chọn **Bộ phím BDuongStacks**, tắt ghi MKV rồi bật **GPU Super Sharp**. Ứng dụng ưu tiên giải mã phần cứng và cửa sổ tích hợp. Nếu có hai GPU, dùng **GPU dựng hình → So hai GPU** trên cùng cảnh.
+2. Chọn **Thử độ nét**. Giữ cùng kích thước cửa sổ và cùng cảnh chuyển động qua ba lượt **Gốc → Có lọc → Gốc**, mỗi lượt 15 giây. Nếu FPS trung bình gần nhau, so thêm p10, p99 dựng và số khung bỏ.
+3. Khi chơi, dùng nút tia sáng để bật tắt bộ lọc ngay trong phiên. **So hai bên** dùng để nhìn khác biệt hình ảnh. Cả hai bên vẫn qua cùng lượt xử lý GPU nên hãy dùng bài đo ba lượt để so hiệu năng.
+4. Nếu hình giật, tắt phóng nét, thử **Lite** rồi về **Gốc**. Khi bật **Ưu tiên FPS · Adaptive**, ứng dụng có thể tự giảm tải theo thứ tự này nếu bộ lọc quá nặng. Để trở về đường phát ban đầu, tắt Super Sharp và mở lại phiên chiếu.
+
+[Xem cách chọn GPU, bảo vệ FPS và lưu cấu hình theo game](docs/GPU.md)
 
 ## Cập nhật
 
