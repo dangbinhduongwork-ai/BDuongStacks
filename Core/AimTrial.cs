@@ -16,9 +16,9 @@ public sealed record AimTrial(AimPoint[] Reference, AimPoint[] Output, int Rate,
         public override long GetTimestamp() => Now;
     }
 
-    public static AimTrial Run(Layout map, double aspect, AimPattern pattern, int polling, int video, int compareRate=0)
+    public static AimTrial Run(Layout map, double aspect, AimPattern pattern, int polling, int video, int compareRate=0, double strokeMm=12.7, bool steady=false)
     {
-        if (aspect is not (>= .1 and <= 10) || polling is not (125 or 250 or 500 or 1000 or 2000 or 4000 or 8000) ||
+        if (strokeMm is not (>= .5 and <= 50.8) || aspect is not (>= .1 and <= 10) || polling is not (125 or 250 or 500 or 1000 or 2000 or 4000 or 8000) ||
             !Enum.IsDefined(pattern) || compareRate is not (0 or 120 or 240))
             throw new ArgumentOutOfRangeException();
         var clock = new Timeline();
@@ -50,6 +50,8 @@ public sealed record AimTrial(AimPoint[] Reference, AimPoint[] Output, int Rate,
         engine.Key("Mouse2", true);
         engine.Key("Mouse1", true);
         tracking = true;
+        long lead = steady ? clock.TimestampFrequency / 2 : 0;
+        double counts = dpi * (strokeMm / 25.4);
         int lastX = 0, lastY = 0, packet = 0;
         for (int frame = 1; frame <= rate + 1; frame++)
         {
@@ -67,12 +69,12 @@ public sealed record AimTrial(AimPoint[] Reference, AimPoint[] Output, int Rate,
                     AimPattern.Flick => new AimPoint(Math.Clamp(Math.Min(t,1-t)*12,0,1),0),
                     _ => new AimPoint(1 - Math.Abs(2 * t - 1), 0)
                 };
-                int px = (int)Math.Round(p.X * dpi / 2), py = (int)Math.Round(p.Y * dpi / 2);
+                int px = (int)Math.Round(p.X * counts), py = (int)Math.Round(p.Y * counts);
                 frames.AddTimed(px - lastX, py - lastY, map.Aim, packet, dpi, map.Fps.Feel);
                 lastX = px;
                 lastY = py;
             }
-            clock.Now = frame * clock.TimestampFrequency / rate;
+            clock.Now = lead + frame * clock.TimestampFrequency / rate;
             frames.Flush(engine, map.Fps.Filter());
             double scale = map.Aim.ReferenceDpi / (double)dpi;
             raw.Add(new(lastX * scale, lastY * scale));

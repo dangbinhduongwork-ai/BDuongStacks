@@ -36,6 +36,38 @@ static class FineAimChecks
             check(Math.Abs(Stroke(dpi,count,hz,vertical,false)-expected)<1e-7 &&
                   Math.Abs(Stroke(dpi,count,hz,vertical,true))<1e-7,"Fine distance and full reversal across DPI and packet boundaries");
         }
+        foreach (int width in new[]{960,1280,1600,1920,2560})
+        foreach (bool reversed in new[]{true,false})
+        {
+            var map=ShooterProfile.Prepare(new Layout());
+            map.PairMouse(!reversed);
+            var packets=new List<Contact>();
+            var engine=new TouchEngine(map,packets.Add) { CoalesceLookPixels=true, TouchPixels=(width,720) };
+            engine.PreparePlayback();
+            foreach(var key in new[]{"W","D","Mouse2","Mouse1"}) engine.Key(key,true);
+            int start=packets.Count;
+            for(int i=0;i<200;i++) engine.Look((i<100?1d:-1d)/width/32,0,120,true);
+            var camera=packets.Skip(start).ToArray();
+            check(engine.ScopedCombat && engine.Count==4 && camera.Length is >3 and <25 &&
+                camera[0].Action==0 && camera.Skip(1).All(c=>c.Id==camera[0].Id && c.Action==2) &&
+                Math.Abs(Contact.Pixel(camera[0].X,width)-Contact.Pixel(camera[^1].X,width))<=1,
+                "Subpixel travel is retained while identical camera packets are suppressed");
+            engine.Release();
+            check(packets.TakeLast(4).All(c=>c.Action==1) && packets.TakeLast(4).Select(c=>c.Id).Distinct().Count()==4,
+                "Subpixel coalescing never suppresses releases");
+        }
+        foreach (int dpi in new[]{400,800,1600,3200,16000})
+        foreach (int hz in new[]{125,250,500,1000,2000,4000,8000})
+        foreach (int tick in new[]{120,240})
+        {
+            var map=ShooterProfile.Prepare(new Layout());
+            map.Aim=map.Aim with { MouseDpi=dpi };
+            map.SensitivityX=1;
+            map.Fps=map.Fps with { Feel=MouseFeel.Smooth, RightScale=.5, ScopedFireScale=.8, AdsMs=250, FireMs=100 };
+            var trial=AimTrial.Run(map,16d/9,AimPattern.Horizontal,hz,120,tick,25.4,true);
+            check(trial.Fingers==4 && Math.Abs(trial.Output[^1].X-map.Aim.ReferenceDpi*.4)<.001,
+                "Physical stroke after ADS/fire ramp is independent of DPI, polling and flush rate");
+        }
         var layout=new Layout { Aim=new(.6,.4,.66,.6,true,.63,.5) };
         var fine=MousePreset.From(layout) with { Feel=MouseFeel.Fine };
         var high=fine with { Aim=fine.Aim with { MouseDpi=1600 } };
