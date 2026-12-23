@@ -1,11 +1,11 @@
 namespace BDuong;
 
-public enum WifiMode { Standard, Competitive, Balanced, Quality }
+public enum WifiMode { Standard, Competitive, Balanced, Quality, CompetitiveHd }
 
 public static class WifiProfiles
 {
     public static bool UseWifiMode(this Options o, Device? d) =>
-        d is { Online:true, Wireless:true } && o.WifiMode is >=WifiMode.Competitive and <=WifiMode.Quality &&
+        d is { Online:true, Wireless:true } && o.WifiMode is >=WifiMode.Competitive and <=WifiMode.CompetitiveHd &&
         o.UseOverlay && WifiGuide.Eligible(o.ForTransport(d));
 
     public static Options ProjectWifi(this Options o) => o with
@@ -22,6 +22,7 @@ public static class WifiProfiles
         return o.WifiMode switch
         {
             WifiMode.Competitive=>plan with { Size=1280,Mbps=high?14:12 },
+            WifiMode.CompetitiveHd=>plan with { Size=1600,Mbps=high?18:14 },
             WifiMode.Balanced=>plan with { Size=1600,Mbps=high?20:16 },
             WifiMode.Quality=>plan with { Size=1920,Mbps=high?26:22 },
             _=>plan

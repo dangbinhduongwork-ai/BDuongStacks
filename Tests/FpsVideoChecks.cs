@@ -23,7 +23,7 @@ static class FpsVideoChecks
         check(SharpModes.Current(manualGrade)==null,"Never label manual Lite as a quick preset");
         var cable = new Device("usb","Test","device");
         foreach (var (mode73,size,rate,delay) in new[]{
-            (WifiMode.Competitive,1280,14,0),(WifiMode.Balanced,1600,20,4),(WifiMode.Quality,1920,26,8)})
+            (WifiMode.CompetitiveHd,1600,18,0),(WifiMode.Competitive,1280,14,0),(WifiMode.Balanced,1600,20,4),(WifiMode.Quality,1920,26,8)})
         {
             var saved=normal with { WifiMode=mode73, VideoBuffer=16 };
             var projected=saved.ForPlay(wireless);
