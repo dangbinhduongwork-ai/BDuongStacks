@@ -2,6 +2,8 @@
 
 ## Super Sharp 2.2 từ v0.83.0
 
+Khi bật bảo vệ FPS và phóng nét ở trần 120, phần mềm theo dõi cả trường hợp GPU chậm từng đợt. Cần từ 20 mẫu, ít nhất một phần tư số mẫu có chi phí từ 0,8 ms và hai thời điểm chậm có bỏ khung cách nhau từ 1,6 đến 6 giây. Khi đó bộ lọc về cỡ nguồn trước. Giữ nguyên nếu chỉ có RTT cao hoặc một đợt bỏ khung đơn lẻ trong tiêu chí này.
+
 Lite 18% có nút riêng trên thanh năm chế độ, dùng bốn điểm ảnh lân cận và không phóng nét. Khi bật hạn chế viền, shader nén phần vượt quá tương phản cục bộ, nhất là cạnh chữ sáng trên nền tối và vùng nhiễu độ phân giải thấp. Không dùng lịch sử khung hình. Thi đấu giữ đường làm nét gốc không bật hạn chế viền. Dùng Gốc để ngừng lọc.
 
 Chọn chế độ rồi **Thử độ nét** với cùng cảnh chuyển động. Sau ba lượt đủ dữ liệu, hàng dưới nút cho biết thời gian shader p95 tính bằng ms. Mũi tên lên chỉ lần đo có phóng nét. Dấu gạch biểu thị chưa có mẫu phù hợp. Gốc không chạy shader. Chỉ so trong cùng điều kiện. Bảng tạm thay nhóm kết quả khi lần đo hợp lệ tiếp theo đổi điện thoại, game, GPU, luồng hoặc cửa sổ. Bộ màu riêng của game có thể làm cấu hình không còn trùng nút chọn nhanh. Xem cả FPS, khung bỏ, tải PC và nhiệt độ trước khi chọn.
