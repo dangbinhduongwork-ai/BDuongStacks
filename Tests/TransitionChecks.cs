@@ -5,12 +5,33 @@ static class TransitionChecks
     sealed class Manual : TimeProvider
     {
         public long Time;
+        public int Reads;
         public override long TimestampFrequency => 1000;
-        public override long GetTimestamp() => Time;
+        public override long GetTimestamp() { Reads++; return Time; }
     }
     public static void Run(Action<bool, string> check)
     {
         CombatTransitions(check);
+        var paired=ShooterProfile.Prepare(new Layout());
+        paired.Fps=paired.Fps with { FireMs=40,AdsMs=55,RightScale=.75,ScopedFireScale=.93,
+            Vertical=new(.85,.9,.82) };
+        var watch=new Manual();
+        var engine=new TouchEngine(paired,_=>{}){ Clock=watch };
+        engine.PreparePlayback();
+        engine.Key("Mouse2",true); engine.Key("Mouse1",true);
+        var frame=new LookFrames(120,1000);
+        void Flick()
+        {
+            foreach(int count in new[]{30,-24,16,-22})
+                frame.AddTimed(count,0,paired.Aim,watch.Time,800,MouseFeel.Competitive);
+            watch.Reads=0;
+            frame.Flush(engine);
+        }
+        watch.Time=12; Flick();
+        check(watch.Reads==1,"Four legs share one timestamp for both fire and scope");
+        watch.Time=60; Flick(); Flick();
+        check(watch.Reads==0,"No transition clock reads once scoped fire has settled");
+        engine.Release();
         CheckFullPad(check);
         var map = new Layout { Fps = new(RightScale: .4) { AdsMs = 100, SteeringMs = 40, LastDirection = true } };
         var time = new Manual();

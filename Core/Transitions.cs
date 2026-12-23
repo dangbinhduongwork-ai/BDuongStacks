@@ -41,9 +41,14 @@ public sealed partial class TouchEngine
     (double X, double Y) CombatGain()
     {
         var fps = layout.Fps;
-        double blend = AdsBlend;
+        bool aiming=fps.AdsMs>0 && adsFrom!=adsTo;
+        bool shooting=fps.FireMs>0 && fireFrom!=fireTo;
+        long now=aiming || shooting ? Clock.GetTimestamp() : 0;
+        double blend=aiming ? adsFrom+(adsTo-adsFrom)*Ease(Clock.GetElapsedTime(adsAt,now).TotalMilliseconds/fps.AdsMs) : adsTo;
         var v = fps.Vertical;
-        double fire = FireBlend;
+        double fire=shooting ? fireFrom+(fireTo-fireFrom)*Ease(Clock.GetElapsedTime(fireAt,now).TotalMilliseconds/fps.FireMs) : fireTo;
+        if(blend==adsTo)adsFrom=adsTo;
+        if(fire==fireTo)fireFrom=fireTo;
         double Axis(double ads, double hip, double scoped)
         {
             double free = 1 + (ads - 1) * blend;
