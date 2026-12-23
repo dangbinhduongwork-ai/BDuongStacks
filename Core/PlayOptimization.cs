@@ -73,6 +73,10 @@ public static class PlayOptimization
             (m.ClippedSweeps>0?"Kiểm tra biên vùng lia.":time.P95>1000d/rate?"Kiểm tra nhịp và hàng đợi.":"Giữ nhịp đang dùng.");
     }
 
+    public static bool UnsteadyTail(RenderReport? a,RenderReport? b,RenderReport? c,int cap)=>
+        cap>=60 && a is {Count:>=100,P99:>0} first && b is {Count:>=100} middle && c is {Count:>=100,P99:>0} last &&
+        middle.P99>Math.Max(first.P99,last.P99)+500000d/cap && middle.P99>2000000d/cap;
+
     public static string Assess(VideoReading reading, RenderReport? timing,int? us,int monitor,int phoneHz)
     {
         if(!reading.Usable || timing is not { Count:>=100, P99:>0 } report)
@@ -82,7 +86,7 @@ public static class PlayOptimization
         string verdict= v.Cap!=120 ? $"Đang thử trần {v.Cap} FPS." :
             monitor is >0 and <120 || phoneHz is >0 and <120 ? "Có màn hình đang báo dưới 120 Hz." :
             monitor<=0 || phoneHz<=0 ? "Chưa biết đủ tần số hai màn hình để xác nhận 120 Hz." :
-            v.MeanFps>=115 && v.P10Fps>=105 && loss<1 && report.P99<=16667 ?
+            v.MeanFps>=115 && v.P10Fps>=110 && loss<1 && report.P99<=16667 ?
                 "Đạt mục tiêu hình 120 trong mẫu ngắn." : "Chưa đạt mục tiêu hình 120 trong mẫu ngắn.";
         string advice=v.Pc is { Cpu:>=80 } or { Gpu:>=90 } ? "Tải PC cao. Thử Lite và đóng ứng dụng nặng." :
             us is >0 && us.Value*v.Cap>=96000 ? "Thử Lite hoặc làm nét ở cỡ nguồn." :

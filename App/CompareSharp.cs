@@ -131,6 +131,7 @@ public partial class MainWindow
         if (optimize && initial != null)
         {
             var mode = VideoReading.Recommend(rows[0],rows[1],rows[2],cost,scaled,pacing[0],pacing[1],pacing[2]);
+            PlayReference? referenceSample=null;
             if(playTrial!=null)
             {
                 if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
@@ -143,6 +144,19 @@ public partial class MainWindow
                 StudioResult.Text+=$"\n{info.Width}×{info.Height} · Android {info.Hz} Hz · màn hình PC {settings.MonitorHz} Hz"+
                     $"\nLượt có lọc · {rows[1].Summary()}\n"+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz)+
                     "\n"+PlayOptimization.MouseReport(layout,info,plan,settings.MonitorHz,rows[1].Video.Texture,history,DateTimeOffset.UtcNow);
+                if(mode!=null && decoders.All(id=>id==adapter))
+                {
+                    var gpu=adapters.FirstOrDefault(a=>a.Luid==adapter)?.Key;
+                    referenceSample=PlayReference.Capture(initial,d,networkKey,info,gpu,layout,settings,viewport,plan,
+                        scaled,rows.ToArray(),pacing[1],cost,DateTimeOffset.UtcNow);
+                    if(referenceSample!=null)
+                        StudioResult.Text+="\n"+referenceSample.Compare(prefs.GameLooks.GetValueOrDefault(initial).References);
+                }
+                if(PlayOptimization.UnsteadyTail(pacing[0],pacing[1],pacing[2],plan.Fps))
+                {
+                    StudioResult.Text+="\nĐuôi nhịp dựng xấu hơn cả hai lượt gốc. Thử Lite hoặc đo lại cùng cảnh trước khi lưu.";
+                    return;
+                }
             }
             GameLink? link = null;
             var source = requestedOptions.ForTransport(d);
@@ -242,8 +256,13 @@ public partial class MainWindow
             }
             token.ThrowIfCancellationRequested();
             if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
+            if(playTrial!=null && settings.MonitorHz!=MonitorRate.Current(this))
+            {
+                StudioResult.Text+="\nTần số màn hình đã đổi khi đo. Chưa lưu.";
+                return;
+            }
             OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network,playTrial,
-                playTrial==null?null:networkKey);
+                playTrial==null?null:networkKey,referenceSample);
             if (maxBattery > 0) StudioResult.Text += $"\nMức cao nhất trong các lần kiểm tra pin ở bước đo bộ lọc và lập đề xuất {maxBattery:0.#} °C.";
         }
     }

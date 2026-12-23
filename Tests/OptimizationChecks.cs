@@ -22,6 +22,12 @@ static class OptimizationChecks
         check(PlayOptimization.Restore(before,w,w with { Audio=false,Glass=42 })==before with { Audio=false,Glass=42 } &&
             PlayOptimization.Restore(before,w,w with { WifiMode=WifiMode.Quality })==null,"Scoped undo and stale field protection");
         var stable=a with { Video=a.Video with { P10Fps=111 } };
+        check(!PlayOptimization.Assess(stable with {Video=stable.Video with {P10Fps=109}},rt,233,165,120).StartsWith("Đạt") &&
+            PlayOptimization.Assess(stable with {Video=stable.Video with {P10Fps=110}},rt,233,165,120).StartsWith("Đạt"),
+            "Require p10 of at least 110 for 120 target");
+        check(PlayOptimization.UnsteadyTail(rt,rt with {P99=24000},rt,120) &&
+            !PlayOptimization.UnsteadyTail(rt,rt with {P99=24000},rt with {P99=22000},120) &&
+            !PlayOptimization.UnsteadyTail(rt,null,rt,120),"Compare tail to both bookends");
         check(PlayOptimization.Assess(stable,rt,233,165,120).StartsWith("Đạt") &&
             !PlayOptimization.Assess(stable,rt,233,60,120).StartsWith("Đạt") &&
             !PlayOptimization.Assess(stable,rt,233,0,120).StartsWith("Đạt") &&
