@@ -34,6 +34,12 @@ static class FpsVideoChecks
                 saved with {Uhid=true},saved with {Fps=90},saved with {Preset=VideoPreset.Light}})
                 check(!manual.ForPlay(wireless).UsesWifiProfile,"No override of manual transport");
             var tested=WifiGuide.Start(initial,projected,0,phone);
+            var congested=new WifiPacing();
+            congested.Record(new(31,5,25),1);
+            congested.Record(new(31,5,25),32);
+            for(int i=0;i<5;i++)congested.Observe(new(110,10),120,new(45,60,1),33+i);
+            check(congested.Relief(initial,projected)==initial with { Mbps=size==1920?20:size==1600?16:12 },
+                "First Wi-Fi step preserves resolution and FPS");
             check(tested.Size<=size && tested.Mbps<=rate,"Warmup cannot promote above selected mode");
             var plan73=initial;
             int steps=0;

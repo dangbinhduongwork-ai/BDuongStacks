@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Theo dõi Wi-Fi từ v0.82.0
+
+Khi bật theo dõi Wi-Fi, xem thời gian từ chuột tới ghi xong trên PC trong bảng thống kê. Cần ít nhất 30 mẫu bốn điểm cho từng khâu. Không cộng các p95 riêng và không cộng RTT để suy ra độ trễ đầu cuối. Chưa tách được thời gian mã hóa trên điện thoại hoặc thời gian giải mã từng khung bằng dữ liệu hiện có.
+
+Ở trần 120 với video tự động, nếu có 12 mẫu liên tiếp bỏ từ 2% đến dưới 5% trên ít nhất 100 khung mỗi mẫu, tải PC còn dư và hai lần kiểm tra RTT xấu, phần mềm có thể giảm khoảng 10% bitrate khi nghỉ. Mẫu đứt quãng, mất tải PC hoặc cảnh ít chuyển động ngắt chuỗi. Bỏ khung nặng hơn ưu tiên giảm bitrate trước khi hạ cạnh dài trên ba cấu hình Wi-Fi. Có thể giảm chi tiết và gián đoạn ngắn khi mở lại video. Không thay đổi USB.
+
 ## Hiệu chỉnh chuột từ v0.81.0
 
 Trong FPS Competitive, xem X/Y sau chuyển tiếp ở bốn trạng thái. Để Y trống để dùng hệ số X tương ứng. Đặt riêng hệ số Y khi cần. Thi đấu cho chuyển động tuyến tính. Fine giảm độ nhạy đầu đường rê. Khi đảo hướng trong một nhịp, các đoạn dùng chung thời điểm ngắm và bắn, chia tối đa 32 bước theo độ nhạy và kích thước vùng lia thực tế.

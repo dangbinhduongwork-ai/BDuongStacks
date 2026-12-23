@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v0.82.0 bài thử bitrate kiểm tra cả số byte theo thời gian PTS lẫn FPS của hai lượt gốc và một lượt giảm. Từ chối nếu hai lượt gốc không ổn định, bitrate không xuống đủ 10%, giảm quá mức, FPS tụt quá 5% hoặc PTS trùng/nhảy. Kiểm tra giả lập không chứng minh codec trên Android sẽ phản ứng như vậy. Tiếp tục dùng bản scrcpy chính thức khi phát hành.
+
 ## Nút Tối ưu chơi game
 
 Chạy scripts/check.ps1. Kiểm tra đề xuất chưa thay hồ sơ, áp dụng và hoàn tác với điện thoại mô phỏng. Trên Android thật thử riêng USB và Wi-Fi, đổi game giữa lượt, hủy đo, đổi GPU, thay phím trước khi lưu và thử lại sau 5 phút. Kiểm tra không áp dụng đề xuất cũ. Không bật tự đo hoặc lịch sử để bù mẫu thiếu. Xem docs/FPS.md.
