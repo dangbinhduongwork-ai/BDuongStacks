@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.78.0 · WifiPacing kiểm tra thêm cửa sổ 10 mẫu. MovePressure so pixel sau lượng tử hóa trên cùng ngón. Thử nghiệm MediaCodec nằm ngoài ứng dụng và server chính thức.
+
 v0.77.0 · LookFrames dùng tích phân theo quãng chuột, đặt lại sau 40 ms hoặc đảo từ 135 độ. Tối đa 32 bước chia theo độ dài. Calibration và CombatCalibration dùng cùng hàm quãng đường. MouseSetup chuyển sang phiên bản 7.
 
 v0.76.1 · Frame thay cặp view NV12 cùng lúc. GraphicsAdapter.ForTrial đối chiếu card đã đo và chọn tạm cho phiên chơi. Bỏ kết quả Auto thiếu định danh, không ghi đè lựa chọn chung.

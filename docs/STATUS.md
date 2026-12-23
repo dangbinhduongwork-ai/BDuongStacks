@@ -1,3 +1,7 @@
+# v0.78.0 · trước phát hành
+
+Ở trần 120, theo dõi Wi-Fi có thể hạ riêng bitrate khi nhiều đợt mất khung đi cùng RTT xấu. Chờ lúc nghỉ để mở lại video. Gộp bớt điểm lia trùng pixel khi đường ghi bị dồn. Đổi bitrate trực tiếp đang thử riêng, chưa bật trên bản cài. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.77.0 · trước phát hành
 
 Chọn Fine trong FPS Competitive để chỉnh tâm theo DPI, tăng tốc dần trong 0,75 mm đầu mà không thêm nhịp làm mượt. Giữ Thi đấu để lia tuyến tính. Cải thiện cú vẩy dài kèm đổi hướng trong vùng hẹp. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
