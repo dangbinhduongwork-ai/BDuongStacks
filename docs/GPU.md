@@ -1,5 +1,13 @@
 # GPU Super Sharp
 
+## Super Sharp 2.3 từ v0.87.0
+
+Bật hạn chế viền ở Lite hoặc Thích ứng để giảm phần nét cộng thêm trên vùng tối có khối nén và cạnh sáng gần trắng. Giữ nguyên màu nguồn trước chỉnh màu. Dùng cùng các điểm lân cận đã đọc, không thêm ảnh lịch sử. Bật tắt thủ công và chế độ Gốc có hiệu lực ngay.
+
+Khi bảo vệ FPS đã hạ phóng nét, chỉ thử phục hồi nếu đủ mẫu ổn định, đang nghỉ và không phát hiện hai GPU khác nhau giữa giải mã và dựng hình. Khi phục hồi tự động, tăng dần độ nét từ khoảng 65% lên mức đặt trong khoảng 0,48 giây. Không thêm bộ đệm hình. Trên laptop có hai GPU, dùng **So hai GPU** khi có dữ liệu không khớp. Nhấn lại Gốc sẽ tắt bộ lọc.
+
+Bài thử `scripts/test-sharp.ps1` so sánh tổng độ lệch tuyệt đối kênh màu với ảnh không lọc tại cùng vị trí trong hai vùng ảnh tổng hợp lúc đặt nét 100%. Vùng tối dùng ô 8 × 8 kèm dao động mức sáng, vùng thứ hai có vân ở tông trung. Mục tiêu là giảm phần nhiễu được tăng cường trong vùng tối trong khi còn chi tiết ở tông trung. Cần xem thêm Wi-Fi thực để đánh giá cảm nhận.
+
 ## Super Sharp 2.2 từ v0.83.0
 
 Khi bật bảo vệ FPS và phóng nét ở trần 120, phần mềm theo dõi cả trường hợp GPU chậm từng đợt. Cần từ 20 mẫu, ít nhất một phần tư số mẫu có chi phí từ 0,8 ms và hai thời điểm chậm có bỏ khung cách nhau từ 1,6 đến 6 giây. Khi đó bộ lọc về cỡ nguồn trước. Giữ nguyên nếu chỉ có RTT cao hoặc một đợt bỏ khung đơn lẻ trong tiêu chí này.
