@@ -814,23 +814,32 @@ internal static class Program
             MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
             MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
             if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
+            shots.PairMouse(true);
+            surface.Load(Layout.Read(shots.Export()), false);
+            await FocusPlayback();
             surface.Engine.Move("LeftShift", .3, .7);
             rail.Actions[5].RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
                 { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
             surface.Engine.Up("LeftShift");
             if (overlay.CurrentStep != DrillStep.Diagonal) throw new Exception("Shift mapping blocked drill start");
             Route(Key.W, true); Route(Key.D, true); MouseEdge(MouseButton.Right, true);
+            MouseEdge(MouseButton.Left, true);
+            overlay.RelativeMotion(40, 10);
+            for (int retry=0; retry<40 && overlay.CurrentStep==DrillStep.Sweep; retry++) await Task.Delay(10);
             lock (surface.InputGate)
             {
-                overlay.RelativeMotion(40, 10); MouseEdge(MouseButton.Left, true); MouseEdge(MouseButton.Left, false);
+                if (overlay.CurrentStep != DrillStep.Reverse || !surface.Engine.ScopedCombat)
+                    throw new Exception("Four-point drill needs real camera motion " + overlay.CurrentStep);
                 Route(Key.D, false); Route(Key.A, true); overlay.RelativeMotion(-40, -10);
+                MouseEdge(MouseButton.Left, false);
+                if (overlay.CurrentStep != DrillStep.LiftFire) throw new Exception("Expected ADS lift after reversal");
                 MouseEdge(MouseButton.Right, false);
                 Route(Key.W, false); Route(Key.A, false);
                 if (overlay.CurrentStep != DrillStep.Complete || surface.Engine.Count != 0)
                     throw new Exception("Incomplete live exercise " + overlay.CurrentStep);
             }
             overlay.ToggleDrill();
-            Console.WriteLine("PASS · guided diagonal, right fire, turn, reversal and ordered release");
+            Console.WriteLine("PASS · eight-step diagonal, right fire, held ADS, turn, reversal and ordered release");
             rail.Actions[5].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (hud.Count != 0) throw new Exception("HUD retained contacts after disabling");
             Console.WriteLine("PASS · non-interactive combat HUD, four contacts and clean dismissal");

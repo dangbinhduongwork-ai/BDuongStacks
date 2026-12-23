@@ -1,5 +1,9 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Bài giữ bốn điểm chạm từ v0.92.1
+
+Khi dùng hai nút chuột ghép đôi, nhả phím và tắt khóa F1 rồi bấm Ctrl + Shift + G trong khu luyện tập. Giữ chéo tiến phải, bắn, giữ thêm ngắm, lia và đổi sang tiến trái khi vẫn lia. Nhả ngắm, nhả bắn, rồi nhả hết. Theo lời nhắc trên màn hình nếu đã đổi nút bắn hoặc phím di chuyển. Chế độ này quan sát thao tác trên PC. Bộ phím không ghép đôi giữ bài 6 bước cũ.
+
 ## Xem trước đề xuất từ v0.88.0
 
 Nhấn **Tối ưu chơi game** khi đã mở game và chọn điều khiển bằng bộ phím. Giữ cảnh chuyển động, chờ ba lượt và các bước đối chiếu bổ sung nếu có. **Kết quả lượt có lọc** là số đo trong bước thử bộ lọc. **Đề xuất cho phiên tới** mô tả cấu hình khi áp dụng, gồm trần FPS, cạnh dài, codec, bitrate, bộ đệm, chế độ lọc, GPU đã đo, vai trò chuột và nhịp lia đặt. Đọc cảnh báo về độ chi tiết, độ đệm và thay đổi chung trước khi lưu. Tự động chọn video vẫn có thể thay đổi theo nhiệt độ, tải máy và điều kiện mạng. Không đổi bộ phím hay DPI.
