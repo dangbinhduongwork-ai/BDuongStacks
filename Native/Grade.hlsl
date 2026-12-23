@@ -4,9 +4,20 @@ cbuffer BDGrade : register(b1) {
     int warmth, gammaBias, splitPercent, displayWidth;
     int liteStrength, cleanEdges, sourceWidth, sourceHeight;
 };
-float4 bdGrade(float4 op, uint x, float yIn, float2 uvIn) {
+// Bound sharpening using input luma, never an earlier frame. The Lite
+// entry point passes its existing four samples, avoiding any extra reads.
+float2 bdLimits(float2 pixel) {
+    int2 hi=int2(sourceWidth,sourceHeight)-1;
+    int2 q=clamp(int2((pixel+.5)*float2(kScaleX,kScaleY)),0,hi);
+    float4 side=float4(in_texture_y.Load(int3(max(q-int2(1,0),0),0)),
+                       in_texture_y.Load(int3(min(q+int2(1,0),hi),0)),
+                       in_texture_y.Load(int3(max(q-int2(0,1),0),0)),
+                       in_texture_y.Load(int3(min(q+int2(0,1),hi),0)));
+    return float2(min(min(side.x,side.y),min(side.z,side.w)),max(max(side.x,side.y),max(side.z,side.w)));
+}
+float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
     float3 raw=YUVtoRGB(float3(yIn,uvIn));
-    if(splitPercent>0 && x*100u<(uint)(displayWidth*splitPercent))
+    if(splitPercent>0 && uint(pixel.x)*100u<(uint)(displayWidth*splitPercent))
         return float4(raw,1);
     // NIS adds the same SDR luma correction to all channels. Attenuate
     // sub-code noise and roll off large overshoots without another texture read.
@@ -20,10 +31,20 @@ float4 bdGrade(float4 op, uint x, float yIn, float2 uvIn) {
     float detail=smoothstep(.002,.014+shadow*.009,magnitude);
     // Reduce amplification of small compression artefacts on low resolution
     // sources. Leave strong silhouettes and the unfiltered split unchanged.
-    if(cleanEdges!=0) {
+    [branch] if(cleanEdges!=0) {
         float lowRes=1-smoothstep(1280,1920,float(max(sourceWidth,sourceHeight)));
         float floorLevel=.004+.004*lowRes+.004*shadow;
-        limited*=lerp(.18,1,smoothstep(floorLevel,.028+.008*lowRes,magnitude));
+        if(liteStrength==0) rangeY=bdLimits(pixel);
+        float loY=min(rangeY.x,yIn), hiY=max(rangeY.y,yIn);
+        float span=hiY-loY;
+        float edge=smoothstep(.025,.12,span);
+        float headroom=delta>0 ? hiY-yIn : yIn-loY;
+        // Compress ringing outside the local envelope. Preserve some
+        // contrast for single-pixel strokes and high contrast silhouettes.
+        float allowance=lerp(.004,.027,edge)*(1-.30*shadow-.18*lowRes);
+        limited=min(limited,headroom+allowance);
+        limited*=lerp(.14,1,smoothstep(floorLevel,.028+.008*lowRes,magnitude));
+        limited*=lerp(.95-.28*lowRes-.24*shadow,1,edge);
     }
     float luma=saturate(dot(raw,float3(.2126,.7152,.0722)));
     float room=delta>0 ? 1-luma : luma;
