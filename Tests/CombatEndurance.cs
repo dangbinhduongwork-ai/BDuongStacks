@@ -7,6 +7,7 @@ static class CombatEndurance
     {
         var timing = new SessionLatency();
         WirelessCombat.Run(check);
+        FineAimChecks.Run(check);
         long ms = System.Diagnostics.Stopwatch.Frequency/1000;
         timing.Scoped(ms,3*ms,6*ms,7*ms);
         timing.Scoped(4,3,2,1);
@@ -41,13 +42,13 @@ static class CombatEndurance
             if (soak.Count!=0) throw new Exception("Stuck contact on focus loss");
         }
         check(render.Read(120) is { Count:512, LongestRun:0 },"One virtual hour at 120 Hz, 10800 focus cycles");
-        foreach (int hz in new[] { 125, 500, 1000, 4000, 8000 })
+        foreach (int hz in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int fps in new[] { 60, 90, 120, 240 })
         foreach (bool rightFire in new[] { false, true })
         {
             var map = ShooterProfile.Prepare(new Layout());
             map.PairMouse(rightFire);
-            map.Fps = map.Fps with { Feel = hz switch { 125 => MouseFeel.Raw, 500 or 4000 => MouseFeel.Competitive, _ => MouseFeel.Adaptive } };
+            map.Fps = map.Fps with { Feel = hz switch { 125 => MouseFeel.Raw, 2000 => MouseFeel.Fine, 500 or 4000 => MouseFeel.Competitive, _ => MouseFeel.Adaptive } };
             var before = MouseSetup.From(map);
             var bound = map.Nodes.FindIndex(n => !n.Fire && n.Key == (rightFire ? "Mouse1" : "Mouse2"));
             map.Nodes[bound] = map.Nodes[bound] with { X = .92 };

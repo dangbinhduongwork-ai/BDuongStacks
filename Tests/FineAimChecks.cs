@@ -1,0 +1,59 @@
+using BDuong;
+
+static class FineAimChecks
+{
+    public static void Run(Action<bool,string> check)
+    {
+        static double Stroke(int dpi,int packets,int rate,bool vertical,bool reverse)
+        {
+            Layout map=new();
+            map.Aim=map.Aim with { MouseDpi=dpi };
+            map.Fps=map.Fps with { Feel=MouseFeel.Fine };
+            double moved=0;
+            Contact last=default;
+            var engine=new TouchEngine(map,c=>{
+                if(c.Action==2 && last.Id==c.Id) moved+=vertical?(c.Y-last.Y)*1080:(c.X-last.X)*1920;
+                last=c;
+            });
+            LookFrames frames=new(rate,1000000);
+            for(int j=0;j<(reverse?2:1);j++)
+            for(int i=1;i<=packets;i++)
+            {
+                int delta=(dpi/10*i/packets-dpi/10*(i-1)/packets)*(j==0?1:-1);
+                frames.AddTimed(vertical?0:delta,vertical?delta:0,map.Aim,(j*packets+i)*10000L/packets,dpi,MouseFeel.Fine);
+                if(i%3==0 || i==packets)frames.Flush(engine,map.Fps.Filter());
+            }
+            if(frames.HasTail)throw new Exception("Fine adds motion after stop");
+            engine.Release();
+            return moved;
+        }
+        foreach(int dpi in new[]{400,800,1600,3200,16000})
+        foreach(int count in new[]{1,5,25,80})
+        foreach(bool vertical in new[]{false,true})
+        foreach(int hz in new[]{120,240})
+        {
+            double expected=80-.135*800/25.4;
+            check(Math.Abs(Stroke(dpi,count,hz,vertical,false)-expected)<1e-7 &&
+                  Math.Abs(Stroke(dpi,count,hz,vertical,true))<1e-7,"Fine distance and full reversal across DPI and packet boundaries");
+        }
+        var layout=new Layout { Aim=new(.6,.4,.66,.6,true,.63,.5) };
+        layout.Fps=layout.Fps with { Feel=MouseFeel.Competitive };
+        var active=new TouchEngine(layout,_=>{});
+        var fast=new LookFrames(120,1000);
+        fast.AddTimed(1800,0,layout.Aim,1,800,MouseFeel.Competitive);
+        fast.AddTimed(-5,0,layout.Aim,2,800,MouseFeel.Competitive);
+        fast.Flush(active);
+        check(active.CameraResets>0 && active.ClippedSweeps==0,"Short correction leaves enough travel for long flick in narrow region");
+        foreach(int rate in new[]{120,240})
+        foreach(int polling in new[]{125,500,1000,2000,4000,8000})
+        foreach(bool rightFire in new[]{true,false})
+        {
+            var paired=ShooterProfile.Prepare(new Layout());
+            paired.PairMouse(rightFire);
+            paired.Fps=paired.Fps with { Feel=MouseFeel.Fine, MatchAspect=true };
+            foreach(var pattern in new[]{AimPattern.Micro,AimPattern.Flick,AimPattern.Reversal})
+                check(AimTrial.Run(paired,20d/9,pattern,polling,120,rate) is { Fingers:4,Clipped:0 },
+                    "Four independent contacts through fine adjustment, reversal and flick");
+        }
+    }
+}
