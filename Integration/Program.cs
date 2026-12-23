@@ -224,8 +224,9 @@ internal static class Program
             if (!surface.Locked || overlay.WifiIdle) throw new Exception("Wi-Fi probe during active look");
             enabled = true;
             await result.Task.WaitAsync(TimeSpan.FromSeconds(12));
-            if (last is not { Wifi.ValidProbe: true, Usb: null, Transport: "wifi", WifiAge: >= 0 and < 5 } || EchoCount() != 1)
-                throw new Exception("Expected one scoped Wi-Fi probe and no USB measurement");
+            if (last is not { Wifi.ValidProbe: true, Usb: null, Transport: "wifi", WifiAge: >= 0 and < 5 } || EchoCount() != 1 ||
+                session.WifiSchedule is not { Starts: 1, Interrupted: 0 })
+                throw new Exception($"Expected one idle Wi-Fi probe without USB. Started {session.WifiSchedule.Starts}, interrupted {session.WifiSchedule.Interrupted}, focus {overlay.HasInputFocus}, idle {overlay.WifiIdle}");
             if (!surface.Locked || !overlay.WifiIdle || !overlay.Busy)
                 throw new Exception("Idle F1 must allow probing while blocking video restart");
             surface.Release();

@@ -4,6 +4,20 @@ static class WirelessCombat
 {
     internal static void Run(Action<bool,string> check)
     {
+        var schedule = new WifiProbeSchedule();
+        check(!schedule.CanStart(0, true, 0) && !schedule.CanStart(3000, true, 1) &&
+              !schedule.CanStart(5999, true, 1) && schedule.CanStart(6000, true, 1),
+              "A tap between polls restarts Wi-Fi quiet time");
+        schedule.Begin();
+        check(!schedule.CanStart(6050, false, 1) && !schedule.CanStart(12000, true, 2), "No overlapping probe");
+        schedule.Finish(12000, true);
+        check(!schedule.CanStart(17000, true, 2) && !schedule.CanStart(41999, true, 2) &&
+              schedule.CanStart(42000, true, 2), "Cancellation cannot trigger a five-second Wi-Fi retry");
+        schedule.Begin();
+        schedule.Finish(44000, false);
+        check(!schedule.CanStart(45000, true, 2) && !schedule.CanStart(73999, false, 2) &&
+              !schedule.CanStart(74000, true, 2) && schedule.CanStart(77000, true, 2) &&
+              schedule is { Starts: 2, Interrupted: 1 }, "Refocus requires a new quiet window");
         var key=MouseSetup.From(ShooterProfile.Prepare(new Layout()));
         var trial=new WifiAim();
         var clear=new Latency(150,.15,.4){ P99=.7 };

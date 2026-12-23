@@ -36,6 +36,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     readonly TimingWindow responseTimes = new(), responseGaps = new();
     void ClearResponses() { responseTimes.Reset(); responseGaps.Reset(); }
     readonly SessionLatency inputSession = new();
+    internal WifiProbeSchedule WifiSchedule { get; } = new();
     TouchLink? link;
     Overlay? overlay;
     PlayerWindow? player;
@@ -553,7 +554,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         CancellationTokenSource? wifiStop = null;
         CancellationTokenSource? usbStop = null;
         long usbStart = 0, wifiStart = 0;
-        var nextProbe = TimeSpan.FromSeconds(3);
+        var nextUsbProbe = TimeSpan.FromSeconds(3);
         using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
         try
         {
@@ -649,7 +650,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     note($"{sharp.Label} · mẫu GPU gần nhất {sharp.CostUs / 1000d:0.00} ms.");
                     overlay?.SharpPaused();
                 }
-                bool wifiIdle = checkWifi && visible && overlay is { WifiIdle: true, EditorVisible: false } && pulse == null;
+                bool wifiIdle = checkWifi && visible && overlay is { WifiIdle: true, EditorVisible: false, HasInputFocus: true } && pulse == null;
+                long wifiActivity = link?.Activity ?? 0;
+                bool wifiDue = WifiSchedule.CanStart(Environment.TickCount64, wifiIdle, wifiActivity);
                 if (!silent && lastFrameAt is { } at && WifiPacing.Silent(watch.Elapsed.TotalSeconds - at,
                     overlay?.RecentInput == true, visible, pulse != null || overlay?.EditorVisible == true))
                 {
@@ -671,6 +674,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     usbStop = null;
                     if (wifiStop != null)
                     {
+                        WifiSchedule.Finish(Environment.TickCount64, interrupted);
                         if (!wifiStop.IsCancellationRequested)
                             wifiPacing.Record(echo.IsCompletedSuccessfully ? echo.Result : null, watch.Elapsed.TotalSeconds);
                         wifiStop.Dispose();
@@ -680,19 +684,20 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     if (PlayPolicy.Unsteady(latestUsb)) note("Khứ hồi USB dao động trên 5 ms giữa trung vị và p95. Thử lại với cổng USB trực tiếp.");
                     _ = echo.Exception;
                     echo = null;
-                    nextProbe = watch.Elapsed + TimeSpan.FromSeconds(interrupted ? 5 : 30);
+                    nextUsbProbe = watch.Elapsed + TimeSpan.FromSeconds(interrupted ? 5 : 30);
                 }
-                if (usbIdle && echo == null && watch.Elapsed >= nextProbe)
+                if (usbIdle && echo == null && watch.Elapsed >= nextUsbProbe)
                 {
                     var channel = link;
                     long start = usbStart = channel?.Activity ?? 0;
                     usbStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
                     echo = Diagnostics.Echo(device.Serial, usbStop.Token, interrupted: () => (channel?.Activity ?? 0) != start);
                 }
-                else if (wifiIdle && echo == null && watch.Elapsed >= nextProbe)
+                else if (wifiDue && echo == null && wifiActivity == (link?.Activity ?? 0))
                 {
                     var channel=link;
-                    long start=wifiStart=channel?.Activity ?? 0;
+                    long start = wifiStart = wifiActivity;
+                    WifiSchedule.Begin();
                     wifiStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
                     echo = Diagnostics.Echo(device.Serial, wifiStop.Token, interrupted: () => (channel?.Activity ?? 0)!=start);
                 }
@@ -715,6 +720,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             poll.Cancel();
             Detach();
             if (echo != null) await ((Task)echo).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            WifiSchedule.Finish(Environment.TickCount64, true);
             wifiStop?.Dispose();
             usbStop?.Dispose();
             if (focus != null) await ((Task)focus).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
