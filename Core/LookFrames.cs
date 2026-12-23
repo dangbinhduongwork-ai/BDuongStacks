@@ -11,7 +11,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     long? previous;
     double distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
-    bool timed, adaptive;
+    bool timed, adaptive, smoothAxes;
     double peakSpeed;
     readonly (double X, double Y)[] turns = new (double, double)[7];
     (double X, double Y) peakX, peakY;
@@ -51,6 +51,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     {
         if (dx == 0 && dy == 0) return;
         timed = true;
+        smoothAxes = feel == MouseFeel.Smooth;
         double gain = feel==MouseFeel.Fine ? FineGain(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,ticks) : 1;
         if ((aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
         {
@@ -76,7 +77,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
-        if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Fine)
+        if (turnCount < turns.Length && feel is MouseFeel.Smooth or MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Fine)
         {
             // A turn may arrive as several small reports even after the main axis
             // stops. Use the last point on a plateau as the start of the return.
@@ -121,7 +122,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
         distance = duration = x = y = tailX = tailY = peakSpeed = 0;
-        adaptive = false;
+        adaptive = smoothAxes = false;
         turnCount = 0;
         timed = false;
     }
@@ -152,8 +153,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             for (int i = 0; i < turnCount; i++)
             {
                 var leg = turns[i];
-                if (adaptive && tailX * leg.X < 0 && Math.Abs(tailX)>=Math.Abs(leg.X)) tailX = 0;
-                if (adaptive && tailY * leg.Y < 0 && Math.Abs(tailY)>=Math.Abs(leg.Y)) tailY = 0;
+                if ((adaptive || smoothAxes) && tailX * leg.X < 0 && Math.Abs(tailX)>=Math.Abs(leg.X)) tailX = 0;
+                if ((adaptive || smoothAxes) && tailY * leg.Y < 0 && Math.Abs(tailY)>=Math.Abs(leg.Y)) tailY = 0;
                 int share=4+(int)(spare*(Length(leg.X,leg.Y)/total));
                 budget-=share;
                 engine.LookSegment((leg.X + tailX) / 1920d, (leg.Y + tailY) / 1080d, Rate, true, share, compact,axes);
@@ -163,9 +164,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             weight = 0;
         }
         double wx = weight, wy = weight;
-        if (adaptive)
+        if (adaptive || smoothAxes)
         {
-            wx = wy = weight * (1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1));
+            if (adaptive) wx = wy = weight * (1 - Math.Clamp((peakSpeed - 3) / 18, 0, 1));
             // A horizontal correction must not dump a vertical smoothing tail
             // into the same frame (or vice versa) during a diagonal sweep.
             // Reconcile a smaller remainder in this tick. Dropping it on every

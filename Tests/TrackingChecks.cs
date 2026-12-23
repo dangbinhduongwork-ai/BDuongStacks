@@ -127,6 +127,48 @@ static class TrackingChecks
             check(!engine.ScopedCombat && engine.Combat && engine.Count == 3, "leaving ADS preserves shooting");
             engine.Release();
         }
+        var trace = new AimTrace();
+        for (int i = 0; i < 20; i++)
+            trace.Update([new(FingerRole.Fire, 1, .9, .4), new(FingerRole.Aim, 2, i * .01, .5)], i*33);
+        check(trace.Points.Length == 12 && trace.Points[0].X == .08 && trace.Points[^1].X == .19,
+            "Trail has a fixed bound and ignores shots");
+        check(trace.Update([new(FingerRole.Aim, 2, .19, .5)], 1027) && trace.Points.Length == 1,
+            "Stationary trace fades after 400 ms");
+        trace.Update([new(FingerRole.Aim, 2, .2, .5)], 1030);
+        trace.Update([new(FingerRole.Aim, 3, .6, .5)], 1040);
+        check(trace.Points.Length == 1 && trace.Points[0].Id == 3 &&
+              trace.Update([], 1050) && trace.Points.IsEmpty, "Never join two aim fingers or retain a hidden path");
+        // The longer axis can keep moving even while the shorter one reverses.
+        foreach (int hz in new[] { 125, 250, 500, 1000, 2000, 4000, 8000 })
+        foreach (bool vertical in new[] { false, true })
+        foreach (int sign in new[] { -1, 1 })
+        {
+            var map = ShooterProfile.Prepare(new Layout());
+            var motionPoints = new List<Contact>();
+            var engine = new TouchEngine(map, motionPoints.Add);
+            engine.PreparePlayback();
+            foreach (var k in new[] { "W", "A", "Mouse2", "Mouse1" }) engine.Key(k, true);
+            var frames = new LookFrames(120, hz);
+            void Feed(int minor, int major, long now) => frames.AddTimed(vertical ? major : minor * sign,
+                vertical ? minor * sign : major, map.Aim, now, 800, MouseFeel.Smooth);
+            double Axis(Contact c) => (vertical ? c.Y : c.X) * sign;
+            Feed(6, 9, 1);
+            frames.Flush(engine, .30);
+            var origin = Axis(motionPoints[^1]);
+            Feed(-1, 10, 2);
+            frames.Flush(engine, .30);
+            var reverse = Axis(motionPoints[^1]);
+            frames.Flush(engine);
+            check(reverse < origin && Axis(motionPoints[^1]) == reverse && engine.ScopedCombat,
+                "Smooth small correction is immediate, orthogonal tail survives");
+            motionPoints.Clear();
+            Feed(12, 2, 3);
+            Feed(-12, -2, 4);
+            frames.Flush(engine, .30);
+            check(motionPoints.Count >= 2 && Axis(motionPoints[0]) > Axis(motionPoints[^1]) && !frames.HasTail,
+                "Smooth out-and-back keeps both legs within one mouse tick");
+            engine.Release();
+        }
         // A shallow V has a positive dot product even though the minor axis reversed.
         foreach (int dpi in new[] { 800, 1600, 3200 })
         foreach (int rate in new[] { 60, 120, 240 })

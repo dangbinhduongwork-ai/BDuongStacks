@@ -49,7 +49,7 @@ static class CombatEndurance
             if (soak.Count!=0) throw new Exception("Stuck contact on focus loss");
         }
         check(render.Read(120) is { Count:512, LongestRun:0 },"Two virtual hours at 120 Hz, 21600 focus cycles");
-        foreach (int hz in new[] { 125, 500, 1000, 2000, 4000, 8000 })
+        foreach (int hz in new[] { 125, 250, 500, 1000, 2000, 4000, 8000 })
         foreach (int fps in new[] { 60, 90, 120, 240 })
         foreach (bool rightFire in new[] { false, true })
         {
