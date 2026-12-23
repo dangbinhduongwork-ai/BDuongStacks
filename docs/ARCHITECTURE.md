@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.83.0 · Grade.hlsl giới hạn tăng nét vượt biên cục bộ theo độ tương phản. Lite giữ bốn mẫu lân cận. SharpCostBoard phân tách thiết bị, GPU, game, trần FPS, kích thước và trạng thái phóng nét. Dữ liệu chỉ nằm trong bộ nhớ.
+
 v0.82.0 · WifiPacing theo dõi thêm chuỗi 12 mẫu nhẹ tại trần 120 kèm hai RTT xấu, kiểm tra tải PC và thời gian. WifiSignals tách tổng bốn điểm và từng khâu. Thí nghiệm riêng ghi nhận cả mức giảm và hồi phục của thông lượng thực trên mẫu thử.
 
 v0.81.0 · LookFrames chia ngân sách tối đa 32 bước theo tỉ lệ vùng chạm trên từng trục. Một lần đọc đồng hồ cho cả ADS và bắn trong một đợt. Calibration.Turn tích phân quãng Fine thực trước khi nhân hệ số góc. MouseSetup phiên bản 8.

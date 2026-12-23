@@ -1,3 +1,7 @@
+# v0.83.0 · trước phát hành
+
+Có nút Lite riêng, giảm quầng sáng trên nền tối, hạn chế nhiễu nguồn nhỏ. Sau khi thử độ nét, xem p95 lọc trên GPU dưới từng chế độ có đủ dữ liệu. Dùng Gốc để tắt lọc. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
+
 # v0.82.0 · trước phát hành
 
 Khi bật theo dõi Wi-Fi, kiểm tra thời gian xử lý bốn điểm trên PC và nhận diện mất khung nhẹ kéo dài. Ưu tiên giảm bitrate khi nghỉ trước khi hạ độ phân giải. Mở lại luồng có thể ngắt hình ngắn. Đổi bitrate trực tiếp vẫn chỉ là thử nghiệm. Cần xác minh gói, cập nhật trực tuyến và thử trên điện thoại.
