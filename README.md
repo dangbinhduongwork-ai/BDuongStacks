@@ -1,5 +1,7 @@
 # BDuongStacks
 
+**v0.89.0** · Chia tối đa 32 bước theo quãng lia, DPI và vùng ngắm. Giữ phần lẻ của tọa độ khi đặt lại ngón ở chế độ Mượt. Mục Thử đường lia có bài đảo chéo liên tục và chuột 250 Hz, hiển thị độ lệch X/Y trên lưới mô phỏng.
+
 **v0.88.1** · Giữ phần chuyển động còn lại khi đảo chuột rất nhẹ trong chế độ Mượt và Thích ứng. Hạn chế quán tính từng trục khi dừng hoặc đổi hướng.
 
 **v0.88.0** · Tối ưu chơi game hiển thị riêng cấu hình đề xuất, trần FPS, codec, đệm, GPU và vai trò chuột. Nếu hai lượt gốc đạt tiêu chí 120 FPS nhưng lượt lọc hụt, ưu tiên hình gốc. Chỉ thay đổi khi bấm Áp dụng. Vẫn có thể hoàn tác.

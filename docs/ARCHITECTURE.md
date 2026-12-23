@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.89.0 · LookFrames dành ít nhất một bước cho từng đoạn, ưu tiên tránh cắt chuyển động ở biên rồi chia phần còn lại cho đoạn dài. Không thay ngón di chuyển, bắn hoặc ngắm. AimTrial tính tổng chênh lệch điểm ảnh qua Contact.Pixel, bỏ qua khoảng UP đến DOWN. Màn hình mẫu cao 1080 px.
+
 v0.88.1 · LookFrames giới hạn phần để lại ở nửa đơn vị đầu vào mỗi trục sau khi áp dụng hệ số. Khi đổi hướng, cộng hết phần dư vào chuyển động mới. MouseSetup tách số đo của hai chế độ này khỏi phiên bản trước.
 
 v0.88.0 · PlayOptimization.Meets120 dùng chung ngưỡng hiển thị và đề xuất, yêu cầu hai đối chứng cùng cấu hình. PlayProposal tách mức thử và mức đề xuất theo đường truyền. Bảng ẩn khi hủy, đổi hồ sơ hoặc áp dụng. Kiểm tra lại đầu vào, GPU, màn hình và mạng trước khi lưu.

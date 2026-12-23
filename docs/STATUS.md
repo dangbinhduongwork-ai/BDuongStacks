@@ -1,3 +1,7 @@
+# v0.89.0 · trước phát hành
+
+Chia tối đa 32 bước theo quãng lia, DPI và vùng ngắm. Giữ phần lẻ của tọa độ khi đặt lại ngón ở chế độ Mượt. Mục Thử đường lia có bài đảo chéo liên tục và chuột 250 Hz, hiển thị độ lệch X/Y trên lưới mô phỏng. Chờ xác minh gói và thử điện thoại thật.
+
 # v0.88.1 · trước phát hành
 
 Giữ phần chuyển động còn lại khi đảo chuột rất nhẹ trong chế độ Mượt và Thích ứng. Hạn chế quán tính từng trục khi dừng hoặc đổi hướng. Chờ xác minh gói và thử điện thoại thật.
