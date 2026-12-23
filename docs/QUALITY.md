@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v0.76.1 dùng `pwsh -File scripts/test-sharp.ps1 -Endurance` sau setup để chạy hai lượt một giờ trong cùng tiến trình. Kiểm tra nhả khung, truy vấn GPU giữa hai lượt và so mức nhớ lúc nóng máy. Bài thử ngắn mặc định cũng thay hai bề mặt NV12 cùng kích thước để kiểm tra pixel và tính liên tục của phép đo. Hồ sơ tối ưu video dùng Auto cũ thiếu GPU đã đo cần đo lại. Thử thêm laptop hai GPU khi có máy.
+
 ## Kiểm tra tải kéo dài và Wi-Fi từ v0.66.0
 
 Sau scripts/setup.ps1, chạy `pwsh -NoProfile -File scripts/test-sharp.ps1 -Soak` khi có thể dành 30 phút cho GPU. Mẫu NV12 BT.709 1280×720 phóng lên 1920×1080, nhịp mục tiêu 120 Hz, độ nét 20%, màu FPS Competitive. Bài thử nhả khung mỗi 10 giây và đo bộ nhớ riêng của tiến trình cùng bộ nhớ DXGI local, nonlocal mỗi phút. Giá trị -1 nghĩa là thiếu số đo DXGI. Xem xu hướng sau khi nóng máy và đối chiếu lần chạy khác. Dữ liệu này không chứng minh độ ổn định của điện thoại hoặc giờ chơi thực tế.
