@@ -68,7 +68,7 @@ public partial class MainWindow
             var v=item.Reading.Video;
             return $"{item.Setting.Label}\n{v.MeanFps:0.#} FPS · p10 {v.P10Fps} · bỏ {v.Skipped} · RTT p95 {v.Transport!.P95:0.#} ms · nhịp dựng p99 {item.Frames.P99/1000d:0.##} ms";
         }
-        string message=$"\nWi-Fi · {trials.Count}/{choices.Length} lượt thử hợp lệ, mỗi lượt 15 giây.\nBan đầu · {Line(first)}"+
+        string message=$"\nWi-Fi · {trials.Count}/{count-2} lượt thử hợp lệ, mỗi lượt 15 giây.\nBan đầu · {Line(first)}"+
             (best==null?"\nGiữ video gốc. Chưa có phương án tốt hơn cả hai lượt đối chứng.":$"\nĐề xuất · {Line(best)}");
         StudioResult.Text+=message;
         MeasureResult.Text=previous+message;

@@ -7,7 +7,7 @@ public partial class MainWindow
 {
     sealed record Proposal(Device Target, Preferences Profile, Options Baseline, string Package,
         SharpLook? Previous, SharpLook Next, string Adapter, long Created,string? NetworkKey,
-        Options? Trial,MouseSetup? Controls);
+        Options? Trial,(MouseSetup Mouse,FpsControls Fps)? Controls);
     Proposal? offer, undo;
     internal Options? PlayTrialFor(Device d)=>d==device?PlayOptimization.Trial(d,prefs.Options):null;
 
@@ -45,7 +45,7 @@ public partial class MainWindow
 
     internal void OfferOptimization(string package, Options settings, string? adapter,
         GameFilter? recommendation, VideoReading tested, RenderReport? timing, GameLink? link = null,
-        UsbPlayback? cable = null, WifiExperiment? network = null, Options? playTrial=null)
+        UsbPlayback? cable = null, WifiExperiment? network = null, Options? playTrial=null, string? trialNetwork=null)
     {
         if (device is not { Online:true } d || phone is not { } info || !ForegroundApp.Valid(package)) return;
         var devices = GraphicsDevices.List();
@@ -119,8 +119,8 @@ public partial class MainWindow
             _ => "Giữ phóng nét khi đủ điều kiện."
         };
         if(playTrial!=null && playTrial!=PlayOptimization.Trial(d,prefs.Options))return;
-        offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64,network?.Key,
-            playTrial,playTrial==null?null:MouseSetup.From(map));
+        offer = new(d,prefs,prefs.Options,package,saved ? prior : null,next,used.Luid,Environment.TickCount64,
+            network?.Key??trialNetwork,playTrial,playTrial==null?null:(MouseSetup.From(map),map.Fps));
         ApplyGame.IsEnabled = true;
         StudioResult.Text += $"\nGợi ý riêng cho {(d.Wireless ? "Wi-Fi" : "USB")} · {suggestion} Bộ phím giữ nguyên. " +
             (playTrial!=null?PlayOptimization.Changes(prefs.Options,playTrial):
@@ -194,7 +194,7 @@ public partial class MainWindow
         ForgetProposal();
         var current=prefs.Maps.GetValueOrDefault(prefs.AppMaps.GetValueOrDefault(p.Package)??prefs.Selected)??prefs.Active;
         if (!sameNetwork || active != p.Package || device != p.Target || prefs != p.Profile || prefs.Options != p.Baseline ||
-            p.Controls!=null && p.Controls!=MouseSetup.From(current) ||
+            p.Controls is { } controls && (controls.Mouse!=MouseSetup.From(current) || controls.Fps!=current.Fps) ||
             session != null || !CanDiscover || CurrentLook(active) != p.Previous || Environment.TickCount64-p.Created > 300000 ||
             !GraphicsDevices.List().Any(g => g.Luid == p.Adapter) || p.Previous == null && prefs.GameLooks.Count >= 128)
         {

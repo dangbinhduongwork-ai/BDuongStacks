@@ -229,7 +229,16 @@ public partial class MainWindow
                     return;
                 }
             }
-            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network,playTrial);
+            if(playTrial!=null && d.Wireless && (networkKey==null && baseline.WifiMode!=playTrial.WifiMode ||
+                networkKey!=await Task.Run(()=>WifiStart.LinkKey(wifiKey),token)))
+            {
+                StudioResult.Text+="\nChưa nhận diện được cùng mạng Wi-Fi qua các lượt. Giữ nguyên thiết lập.";
+                return;
+            }
+            token.ThrowIfCancellationRequested();
+            if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
+            OfferOptimization(initial,settings,adapter,mode,rows[1],pacing[1],link,cable,network,playTrial,
+                playTrial==null?null:networkKey);
             if (maxBattery > 0) StudioResult.Text += $"\nMức cao nhất trong các lần kiểm tra pin ở bước đo bộ lọc và lập đề xuất {maxBattery:0.#} °C.";
         }
     }
