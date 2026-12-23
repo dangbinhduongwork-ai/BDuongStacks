@@ -374,6 +374,7 @@
                 <Button Name="LinkGrade" Content="Lưu cho game" Click="BindGrade" Padding="14,6"/>
                 <Button Name="ReadGrade" Content="Nạp" Click="BindGrade" Padding="14,6" Margin="8,0"/>
                 <Button Name="ClearGrade" Content="Bỏ liên kết" Click="BindGrade" Padding="14,6"/>
+                <Button Name="ClearBenchmarks" Content="Xóa mốc đo" Click="BindGrade" Padding="14,6" Margin="8,0,0,0" ToolTip="Chỉ xóa mốc so sánh của game đang mở. Giữ bộ phím, màu và cấu hình video."/>
               </StackPanel>
               <TextBlock Text="Theo game đang mở" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
             </DockPanel>

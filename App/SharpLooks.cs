@@ -67,7 +67,7 @@ public partial class MainWindow
         pickingLook = false;
         LiveSplit.IsEnabled = o.SuperSharp && session?.CurrentSharp is { Enabled: true };
         if (!LiveSplit.IsEnabled) EndSplit();
-        LinkGrade.IsEnabled = ReadGrade.IsEnabled = ClearGrade.IsEnabled = device is { Online: true };
+        LinkGrade.IsEnabled = ReadGrade.IsEnabled = ClearGrade.IsEnabled = ClearBenchmarks.IsEnabled = device is { Online: true };
         GradeLinkInfo.Text = prefs.GameLooks.Count == 0 ?
             "Mở game trên Android rồi lưu bộ màu. Chỉ tự áp dụng khi đã bật GPU Super Sharp." :
             $"{prefs.GameLooks.Count} bộ màu theo game trên điện thoại này. Nạp để chỉnh, bấm Lưu cho game để cập nhật.";
@@ -129,11 +129,25 @@ public partial class MainWindow
                 return;
             }
             prefs.GameLooks[package] = SharpLook.From(prefs.Options) with
-                { Usb=prior.Usb, Wifi=prior.Wifi, WifiLimit=prior.WifiLimit, Cable=prior.Cable, Networks=prior.Networks };
+                { Usb=prior.Usb, Wifi=prior.Wifi, WifiLimit=prior.WifiLimit, Cable=prior.Cable, Networks=prior.Networks,
+                  References=prior.References };
             session?.AdjustGrade(prefs.Options,false);
             GradeLinkInfo.Text = $"Đã lưu mức nét {prefs.Options.SharpLevel}% và màu cho {package}.";
         }
         else if (!saved) { GradeLinkInfo.Text = $"Chưa lưu màu cho {package}."; return; }
+        else if(sender==ClearBenchmarks)
+        {
+            if(prior.References is not { Length:>0 })
+            {
+                GradeLinkInfo.Text=$"Không có mốc đo cho {package}.";
+                return;
+            }
+            if(!WriteLook(package,prior with {References=null}))return;
+            ForgetProposal(true);
+            StudioResult.Text="";
+            GradeLinkInfo.Text=$"Đã xóa các mốc đo của {package}. Giữ nguyên màu và cấu hình video.";
+            return;
+        }
         else if (sender == ReadGrade)
         {
             LoadLook(prior);

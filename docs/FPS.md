@@ -4,7 +4,7 @@
 
 Khi đã có ba lượt đo cùng điều kiện, GPU giải mã trùng GPU dựng và đủ dữ liệu, nút Tối ưu chơi game cho phép chọn **Lưu mốc có lọc trên PC khi Áp dụng**. Mặc định bỏ chọn ở mỗi lần đo. Tối đa 8 mốc cho một game trên mỗi điện thoại. Chỉ so với mốc hợp lệ trong 7 ngày, cùng màn hình, chế độ hình, cấu hình chuột, luồng và đường truyền. Wi-Fi phải có dấu nhận diện mạng. Các giá trị chênh là lần mới trừ lần trước. Mốc là lượt có lọc ban đầu, chưa bao gồm các phương án thử thêm sau đó.
 
-Hoàn tác phục hồi cả mốc. Xóa liên kết bộ màu của game hoặc lưu lại bộ màu thủ công sẽ xóa các mốc liên quan. Mốc chỉ dùng để tham khảo. Không có báo cáo tự chạy hoặc tải dữ liệu lên mạng.
+Hoàn tác phục hồi cả mốc. Trong trang GPU, dùng **Xóa mốc đo** để xóa mốc của game đang mở và giữ nguyên bộ màu, bộ phím và video. Bỏ liên kết game xóa luôn các mốc liên quan. Mốc chỉ dùng để tham khảo. Không có báo cáo tự chạy hoặc tải dữ liệu lên mạng.
 
 ## Theo dõi Wi-Fi từ v0.82.0
 
