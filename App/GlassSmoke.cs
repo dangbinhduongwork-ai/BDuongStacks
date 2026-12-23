@@ -161,6 +161,10 @@ internal static class GlassSmoke
         if (!competitive.Status.Text.Contains("DPI")) throw new InvalidOperationException("Competitive accepted invalid DPI");
         competitive.Dpi.Text = "800";
         competitive.CombatSuggestion.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        string axes=competitive.EffectiveGains.Text;
+        competitive.ScopedY.Text="0.5";
+        if(competitive.EffectiveGains.Text==axes || !axes.Contains("Cả hai"))throw new InvalidOperationException("Missing combat XY preview");
+        competitive.ScopedY.Clear();
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (competitive.Draft.Fps.FireMs != 25 || competitive.Draft.Fps.AdsMs != 55 ||
             Math.Abs(competitive.Draft.Fps.RightScale * competitive.Draft.Fps.ScopedFireScale - .7) > .00001 ||

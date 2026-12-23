@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Hiệu chỉnh chuột từ v0.81.0
+
+Trong FPS Competitive, xem X/Y sau chuyển tiếp ở bốn trạng thái. Để Y trống để dùng hệ số X tương ứng. Đặt riêng hệ số Y khi cần. Thi đấu cho chuyển động tuyến tính. Fine giảm độ nhạy đầu đường rê. Khi đảo hướng trong một nhịp, các đoạn dùng chung thời điểm ngắm và bắn, chia tối đa 32 bước theo độ nhạy và kích thước vùng lia thực tế.
+
+Trong hiệu chỉnh chuột, chọn góc và nhập khoảng đo đầu tiên. Mở **cm/360° · lấy trung vị 3 lượt** để nhập thêm hai lần đo cùng góc. Nhập mục tiêu cho đủ một vòng, ví dụ 30 cm. Đo từ trạng thái nghỉ, cùng DPI và tốc độ. Chênh lệch tối đa 10% trung vị. Với Fine, hiệu chỉnh đoạn tăng tốc trước khi quy đổi góc. Thử lại trong game. Phiên bản thuật toán chuột 8 bỏ kết quả học nhịp cũ, giữ nguyên bộ phím.
+
 ## Tối ưu chơi game từ v0.80.0
 
 Kết nối một điện thoại, chọn điều khiển Bộ phím và mở game trên máy. Trước khi chiếu, nhấn **Tối ưu chơi game** cạnh nút bắt đầu. Tắt ghi hình và bỏ cấu hình đo cố định nếu đang dùng. Giữ cùng cảnh chuyển động, không thay cửa sổ, game hoặc cài đặt. Bài đo không gửi chạm. Ba lượt hình gốc, có lọc, hình gốc dài 15 giây mỗi lượt. Có thể thêm tối đa 4 lượt USB hoặc 9 lượt Wi-Fi. Có thể dừng và giữ nguyên cấu hình.

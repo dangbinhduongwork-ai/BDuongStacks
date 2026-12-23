@@ -38,8 +38,20 @@ public partial class CompetitiveDialog : Window
         Cap.SelectedIndex = 0;
         Single.IsChecked = !source.Fps.PairedMouse || source.Fps.SingleMouse;
         Fill();
+        void PreviewGains()
+        {
+            double Y(TextBox box,TextBox x)=>Number(string.IsNullOrWhiteSpace(box.Text)?x:box);
+            double x=Number(AxisX)*(Draft.Fps with {MatchAspect=MatchRatio.IsChecked==true}).HorizontalFactor(aspect);
+            double y=Number(AxisY),ads=Number(Ads),adsY=Y(AdsY,Ads);
+            string XY(double a,double b)=>$"{x*a:0.###}/{y*b:0.###}";
+            string summary=$"X/Y · Lia {XY(1,1)}   ·   Bắn {XY(Number(Fire),Y(FireY,Fire))}   ·   "+
+                $"Ngắm {XY(ads,adsY)}   ·   Cả hai {XY(ads*Number(Scoped),adsY*Y(ScopedY,Scoped))}";
+            EffectiveGains.Text=summary.Contains("NaN")?"Nhập đủ độ nhạy để xem X/Y.":summary;
+        }
+        PreviewGains();
+        MatchRatio.Click+=(_,_)=>PreviewGains();
         foreach (var field in new[] { AxisX, AxisY, Dpi, Ads, Fire, Scoped, AdsY, FireY, ScopedY, AimTime, FireTime })
-            field.TextChanged += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
+            field.TextChanged += (_, _) => {PreviewGains();Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";};
         var shot = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == Draft.FireButton);
         var scope = Draft.Nodes.Single(b => !b.Disabled && b.Layer == 0 && b.Key == (Draft.FireButton == "Mouse1" ? "Mouse2" : "Mouse1"));
         void Locations()

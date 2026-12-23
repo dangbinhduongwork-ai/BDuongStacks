@@ -51,6 +51,8 @@
         <StackPanel Margin="0,0,10,6"><TextBlock Text="Bắn × ADS · Y" Style="{StaticResource Label}"/><TextBox Name="ScopedY" MaxLength="12"/></StackPanel>
        </UniformGrid>
        <TextBlock Text="Để trống hệ số Y để dùng cùng hệ số X. Khi bắn lúc ngắm, hệ số bắn nhân với ADS." Style="{StaticResource Meta}" TextWrapping="Wrap"/>
+       <TextBlock Name="EffectiveGains" Margin="0,5,0,3" TextWrapping="Wrap" Style="{StaticResource Meta}"
+                  ToolTip="Độ nhạy X/Y sau khi đã chuyển xong, gồm bù tỷ lệ ảnh. Các hệ số DPI, lớp phím và gia tốc áp dụng riêng."/>
        <WrapPanel><CheckBox Name="MatchRatio" Content="Bù X theo tỷ lệ ảnh" Margin="0,4,18,4"/>
         <CheckBox Name="Single" Content="Chỉ lia bằng chuột rê đầu tiên" Margin="0,4,0,4"/></WrapPanel>
       </StackPanel>
