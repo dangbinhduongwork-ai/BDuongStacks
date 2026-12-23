@@ -61,6 +61,7 @@ internal sealed class SharpControl : IDisposable
     long fresh;
     void ResetSamples()
     {
+        retryAt = null;
         recovery.Interrupt();
         guard.Reset();
         intervals.Clear();
@@ -127,6 +128,7 @@ internal sealed class SharpControl : IDisposable
     readonly BDuong.SharpBudget guard = new();
     readonly BDuong.ScaleRecovery recovery = new();
     bool upscale = true;
+    double? retryAt;
     internal bool Reduced { get; private set; }
     internal int? RecentCost => guard.Percentile();
     internal bool Paused { get; private set; }
@@ -134,12 +136,25 @@ internal sealed class SharpControl : IDisposable
     {
         if (Enabled) CollectFrames();
         if (!Enabled || Status is not (1 or 2)) { guard.Reset(); recovery.Interrupt(); return false; }
+        if (retryAt is double since)
+        {
+            int target = BDuong.ScaleRecovery.Strength(level, elapsed-since);
+            view.Write(0, target);
+            if (target == level) retryAt = null;
+        }
         var action = guard.Check(Sequence,CostUs,elapsed,cap,skipped,Status,protect,Viewport,adaptive:true,lite:Lite);
         if (action == BDuong.SharpAction.Keep)
         {
             if (Lite || !Reduced || !upscale || !protect || Status!=1 || Comparing || gameBypass || Paused) return false;
+            if (!BDuong.ScaleRecovery.CanRetry(view.ReadUInt64(56),view.ReadUInt64(3136)))
+            {
+                recovery.Interrupt();
+                return false;
+            }
             if (!recovery.Ready(elapsed,Sequence,cap,RecentCost,RenderStats(cap),stable && !skipped,idle)) return false;
             ResetSamples();
+            retryAt = elapsed;
+            view.Write(0, BDuong.ScaleRecovery.Strength(level,0));
             view.Write(48,0);
             Reduced=false;
             return true;

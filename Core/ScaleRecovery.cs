@@ -6,6 +6,18 @@ public sealed class ScaleRecovery
     double since = double.NaN, last = double.NegativeInfinity;
     int sample;
     bool spent;
+    // Only the automatic retry fades the requested sharpness back in.
+    // Manual changes and bypass must take effect immediately.
+    public static int Strength(int level, double elapsed)
+    {
+        if (level <= 0 || !double.IsFinite(elapsed) || elapsed >= .48) return level;
+        double t = Math.Clamp(elapsed / .48, 0, 1);
+        return Math.Max(1,(int)Math.Round(level * (.65 + .35*t*t*(3-2*t))));
+    }
+
+    public static bool CanRetry(ulong render, ulong decoder) =>
+        render == 0 || decoder == 0 || render == decoder;
+
     public void Interrupt() => since = double.NaN;
     public bool Ready(double now, int serial, int cap, int? shader, RenderReport? report,
         bool stable, bool idle)

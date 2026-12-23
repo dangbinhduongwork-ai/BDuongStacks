@@ -30,6 +30,22 @@ static class VideoComparisonChecks
         CableChecks.Run(check,a,rt);
         WifiExperimentChecks.Run(check,a,rt);
         OptimizationChecks.Run(check,a,rt);
+        check(!ScaleRecovery.CanRetry(1,2) && ScaleRecovery.CanRetry(2,2) && ScaleRecovery.CanRetry(0,2) &&
+            ScaleRecovery.CanRetry(1,0),"Do not re-enable costly scaling across two confirmed different GPUs");
+        foreach(int level in new[]{0,1,18,20,50,100})
+        {
+            var levels = Enumerable.Range(0,7).Select(i=>ScaleRecovery.Strength(level, i*.12)).ToArray();
+            check(levels.SequenceEqual(levels.Order()) && levels[0] >= (level==0?0:1) && levels[4]==level && levels[6]==level,
+                "Gentle upscale retry finishes at requested level, never powers on a disabled filter");
+        }
+        var cache = new SharpBudget();
+        for(int i=1;i<=20;i++) cache.Check(i,100,i*.12,120,false,2,true);
+        check(cache.Percentile()==100 && cache.Percentile()==100,"Repeated p95 lookup");
+        cache.Check(21,700,2.52,120,false,2,true);
+        cache.Check(22,700,2.64,120,false,2,true);
+        check(cache.Percentile()==700,"Two new costly samples invalidate p95 cache");
+        cache.Reset();
+        check(cache.Percentile()==null,"Clear cached p95 after reset");
         var recovery = new ScaleRecovery();
         foreach(var scenario in new[]{"bursts","single","fast","native","manual","gap","resize","no loss","rare"})
         {

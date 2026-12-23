@@ -8,6 +8,7 @@ public sealed class SharpBudget
     readonly SharpGuard guard = new();
     readonly int[] costs = new int[48];
     int expensive;
+    int? cachedP95;
     double firstBurst=double.NaN;
     double pressureStart;
     int count, index, sequence, mode, size, target;
@@ -15,6 +16,7 @@ public sealed class SharpBudget
 
     public void Reset()
     {
+        cachedP95 = null;
         count = index = expensive = 0;
         firstBurst=double.NaN;
         last = double.NegativeInfinity;
@@ -24,10 +26,11 @@ public sealed class SharpBudget
     public int? Percentile()
     {
         if (count < 20) return null;
+        if (cachedP95.HasValue) return cachedP95;
         Span<int> ordered = stackalloc int[count];
         costs.AsSpan(0,count).CopyTo(ordered);
         ordered.Sort();
-        return ordered[(95 * count - 1) / 100];
+        return cachedP95 = ordered[(95 * count - 1) / 100];
     }
 
     public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect, int viewport = 0,
@@ -46,6 +49,7 @@ public sealed class SharpBudget
         double threshold = (!adaptive || lite ? 180000d : status==2 ? 96000d : 144000d) / Math.Clamp(cap,30,240);
         if (count == costs.Length && costs[index] >= threshold) expensive--;
         if (us >= threshold) expensive++;
+        cachedP95 = null;
         costs[index] = us;
         index = (index + 1) % costs.Length;
         count = Math.Min(count+1,costs.Length);
