@@ -17,13 +17,41 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     (double X, double Y) peakX, peakY;
     int turnCount;
     bool xLast;
+    double travel, priorDx, priorDy;
+    int priorDpi;
+
+    // Integral of a continuous gain curve in physical mm. Subtracting
+    // endpoints preserves displacement across packet splits and button edges.
+    static double FineDistance(double mm)
+    {
+        if(mm<=.15) return .7*mm;
+        if(mm>=.75) return mm-.135;
+        double ramp=mm-.15;
+        return .7*mm+.25*ramp*ramp;
+    }
+
+    double FineGain(int dx,int dy,int dpi,long ticks)
+    {
+        double length2=(double)dx*dx+(double)dy*dy;
+        double dot=priorDx*dx+priorDy*dy;
+        if(priorDpi!=dpi || previous==null || ticks<previous.Value || (ticks-previous.Value)*units>=4.8 ||
+           (dot<0 && dot*dot>=.5*length2*(priorDx*priorDx+priorDy*priorDy))) travel=0;
+        previous=ticks;
+        priorDpi=dpi;
+        priorDx=dx; priorDy=dy;
+        if(travel>=.75) return 1;
+        double mm=Math.Sqrt(length2)*25.4/dpi;
+        double start=travel;
+        travel+=mm;
+        return (FineDistance(travel)-FineDistance(start))/mm;
+    }
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
     {
         if (dx == 0 && dy == 0) return;
         timed = true;
-        double gain = 1;
+        double gain = feel==MouseFeel.Fine ? FineGain(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,ticks) : 1;
         if ((aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
         {
             double dt = previous.HasValue ? (ticks - previous.Value) * units : 0;
@@ -48,7 +76,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
-        if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Raw or MouseFeel.Precision)
+        if (turnCount < turns.Length && feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Fine)
         {
             // A turn may arrive as several small reports even after the main axis
             // stops. Use the last point on a plateau as the start of the return.
@@ -90,6 +118,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public void Clear()
     {
         previous = null;
+        travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
         distance = duration = x = y = tailX = tailY = peakSpeed = 0;
         adaptive = false;

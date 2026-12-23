@@ -366,7 +366,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double spans = Math.Max(Math.Abs(dx) / (right - left), Math.Abs(dy) / (bottom - top));
         int budget = accelerated ? Math.Clamp(stepLimit, 4, 32) : 8;
         steps = Math.Min(steps, budget);
-        if (accelerated && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Adaptive)
+        if (accelerated && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Fine)
             steps = Math.Max(steps, (int)Math.Min(budget, Math.Ceiling(distance / 24)));
         if (spans > .8 * budget)
         {
@@ -410,7 +410,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                     startX = dx > 0 ? left + (right - left) * .1 : right - (right - left) * .1;
                 if (startY + remainingY < top || startY + remainingY > bottom)
                     startY = dy > 0 ? top + (bottom - top) * .1 : bottom - (bottom - top) * .1;
-                if (held && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Adaptive)
+                if (held && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Adaptive or MouseFeel.Fine)
                 {
                     startX = CarryFraction(p.X, startX, left, right, dx / steps, TouchPixels.Width);
                     startY = CarryFraction(p.Y, startY, top, bottom, dy / steps, TouchPixels.Height);

@@ -670,7 +670,7 @@ internal partial class Overlay : Window
         else frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
         if (motionStart != 0) return;
         motionStart = now;
-        if (clock?.Schedule(independent && surface.Map.Fps.Feel == MouseFeel.Competitive) != true)
+        if (clock?.Schedule(independent && surface.Map.Fps.Feel is MouseFeel.Competitive or MouseFeel.Fine) != true)
         {
             var failed = clock;
             long priorLock = lockedSince;
