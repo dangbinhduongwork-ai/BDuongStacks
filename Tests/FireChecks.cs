@@ -77,6 +77,41 @@ static class FireChecks
         catch (InvalidDataException) { }
         check(prefs.Selected == originalName && prefs.Maps.Count == 2 && settings == prefs.Options, "reject an unrelated RMB action atomically");
         foreach (int sweep in new[] { -1, 1 })
+        foreach (bool rightFire in new[] { true,false })
+        foreach (string scenario in new[] { "ok", "lost", "early", "fire", "switch" })
+        {
+            var training = ShooterProfile.Prepare(new());
+            training.PairMouse(rightFire);
+            var engine = new TouchEngine(training,_=>{});
+            engine.PreparePlayback();
+            var drill = new TouchEngine.CombatDrill(engine,true);
+            string trigger = training.FireButton, sight = rightFire ? "Mouse1" : "Mouse2";
+            void Press(string key,bool down=true) { engine.Key(key,down); drill.Observe(); }
+            void Pan(double dx) { engine.Look(dx,.001); drill.Observe(true); }
+            Press("W"); Press("D"); Press(trigger); Pan(sweep*.002);
+            check(drill.Step==DrillStep.Scope && drill.PromptIndex==2,"Unscoped shot cannot advance");
+            Press(sight);
+            check(drill.Step==DrillStep.Sweep && drill.PromptIndex==3,"Wait for a fresh scoped movement");
+            Pan(sweep*.003);
+            check(engine.ScopedCombat && drill.Step==DrillStep.Reverse && drill.PromptIndex==4,"Hold scope through sweep");
+            Press("D",false); Press("A");
+            if(scenario=="lost") { engine.Release(); drill.Observe(); }
+            if(scenario=="early") { Press(sight,false); Press(sight); }
+            if(scenario=="fire") Press(trigger,false);
+            Pan(-sweep*.004);
+            if(scenario is "ok" or "switch")
+            {
+                check(drill.Step==DrillStep.LiftScope && drill.PromptIndex==5,"Reversal needs scope");
+                Press(sight,false);
+                check(drill.Step==DrillStep.LiftFire && engine.Combat && drill.PromptIndex==6,"Keep moving and firing");
+                if(scenario=="switch") Press(sight);
+                Press(trigger,false); engine.Up("Look"); Press("A",false); Press("W",false);
+            }
+            check(scenario=="ok" ? drill.Step==DrillStep.Complete && engine.Count==0 :
+                drill.Step==DrillStep.Interrupted && drill.PromptIndex is 4 or 6,"Scoped drill " + scenario);
+            engine.Release();
+        }
+        foreach (int sweep in new[] { -1, 1 })
         foreach (bool interrupted in new[] { false, true })
         {
             var trainingMap = ShooterProfile.Create(new());

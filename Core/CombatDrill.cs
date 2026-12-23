@@ -1,16 +1,25 @@
 namespace BDuong;
 
-public enum DrillStep { Diagonal, Shoot, Sweep, Reverse, LiftFire, LiftPad, Complete, Interrupted }
+public enum DrillStep { Diagonal, Shoot, Sweep, Reverse, LiftFire, LiftPad, Complete, Interrupted, Scope, LiftScope }
 
 public sealed partial class TouchEngine
 {
     string DrillButton => layout.FireButton;
     // Passive only. Called under the same gate as input dispatch. The drill
     // consumes state, never synthesizes a key, a motion or a touch.
-    public sealed class CombatDrill(TouchEngine engine)
+    public sealed class CombatDrill(TouchEngine engine, bool scoped = false)
     {
         readonly string triggerKey = engine.DrillButton;
-        long stick, shot;
+        readonly string scopeKey = engine.DrillButton == "Mouse2" ? "Mouse1" : "Mouse2";
+        long stick, shot, scope;
+        public int PromptIndex => (FailedAt ?? Step) switch
+        {
+            DrillStep.Scope => 2,
+            DrillStep.LiftScope => 5,
+            DrillStep.Sweep or DrillStep.Reverse when scoped => (int)(FailedAt ?? Step) + 1,
+            DrillStep.LiftFire or DrillStep.LiftPad when scoped => (int)(FailedAt ?? Step) + 2,
+            _ => (int)(FailedAt ?? Step)
+        };
         long resets = engine.CameraResets;
         readonly long start = Environment.TickCount64;
         public int BacklogSamples { get; private set; }
@@ -76,7 +85,7 @@ public sealed partial class TouchEngine
                 if (!right) { Interrupt(); return; }
                 if (shooting == 0) return;
                 shot = shooting;
-                Step = DrillStep.Sweep;
+                Step = scoped ? DrillStep.Scope : DrillStep.Sweep;
             }
             if (Step == DrillStep.LiftFire && shooting == 0)
             {
@@ -85,9 +94,34 @@ public sealed partial class TouchEngine
                 return;
             }
             if (shooting != shot) { Interrupt(shooting == 0 ? "Nhả bắn sớm" : "Đổi điểm bắn"); return; }
+            if (scoped)
+            {
+                long finger = engine.active.GetValueOrDefault(scopeKey).Id;
+                if (Step == DrillStep.Scope)
+                {
+                    if (!right) { Interrupt("Đổi hướng trước khi ngắm"); return; }
+                    if (finger == 0) return;
+                    if (finger == shot || finger == stick) { Interrupt("Điểm ngắm trùng"); return; }
+                    scope = finger;
+                    Step = DrillStep.Sweep;
+                    return;
+                }
+                if (Step == DrillStep.LiftScope && finger == 0)
+                {
+                    Step = DrillStep.LiftFire;
+                    return;
+                }
+                if (Step != DrillStep.LiftFire && finger != scope)
+                {
+                    Interrupt(finger == 0 ? "Nhả ngắm sớm" : "Đổi điểm ngắm");
+                    return;
+                }
+                if (Step == DrillStep.LiftFire && finger != 0) { Interrupt("Ngắm lại trước khi nhả bắn"); return; }
+            }
+            bool moved = cameraMoved && (scoped ? engine.ScopedCombat : engine.Combat);
             if (Step == DrillStep.Sweep && !right) Interrupt();
-            else if (Step == DrillStep.Sweep && engine.Combat && cameraMoved) Step = DrillStep.Reverse;
-            else if (Step == DrillStep.Reverse && left && engine.Combat && cameraMoved) Step = DrillStep.LiftFire;
+            else if (Step == DrillStep.Sweep && moved) Step = DrillStep.Reverse;
+            else if (Step == DrillStep.Reverse && left && moved) Step = scoped ? DrillStep.LiftScope : DrillStep.LiftFire;
         }
     }
 
