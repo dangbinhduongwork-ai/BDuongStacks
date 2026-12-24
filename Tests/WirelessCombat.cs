@@ -5,6 +5,30 @@ static class WirelessCombat
     internal static void Run(Action<bool,string> check)
     {
         var quiet = new WifiProbeSchedule();
+        var auto = new Options { FpsGame=true, Fps=120 }.ForTransport(new Device("10.0.0.5:5555","Sample","device"));
+        var hd = new Plan(120,1600,20,"h264",true,true);
+        foreach (string scenario in new[] {"loss","clean","once","gpu","cpu","gap","90","stale","missing","unknownGpu","one-frame"})
+        {
+            var watch = new WifiPacing();
+            watch.Record(new(31,5,39),1);
+            if (scenario!="once") watch.Record(new(31,6,40),32);
+            for(int i=0; i<20; i++)
+            {
+                int skipped = scenario=="clean" || i%10<2 ? 0 : scenario=="one-frame" ? 1 : 2;
+                var load=new PcLoad(scenario=="cpu"?85:30,scenario=="unknownGpu"?null:35,4);
+                bool pressure=watch.Observe(new(120-skipped,skipped), scenario=="90"?90:120,
+                    scenario=="missing"?null:load, 33+i+(scenario=="gap" && i>12 ? 4 : scenario=="stale" ? 30 : 0),
+                    filterBusy:scenario=="gpu");
+                check(pressure==(i==19 && scenario=="loss"), "Two-frame Wi-Fi guard · "+scenario);
+            }
+            if (watch.SmallLoss)
+            {
+                check(watch.Relief(hd,auto)==hd with { Mbps=19 } &&
+                    watch.Relief(hd,auto with { Mbps=20 })==null && watch.Relief(hd with { Mbps=14 },auto)==null,
+                    "Small loss reduces only Auto bitrate by one Mbps with a floor");
+                check(!watch.Observe(new(120,0),120,new(22,33,3),53) && !watch.SmallLoss,"Fresh frames clear the request");
+            }
+        }
         check(!quiet.CanStart(0, false, 11, 41) && !quiet.CanStart(100, true, 11, 42) &&
             !quiet.CanStart(3099, true, 11, 42) && quiet.CanStart(3100, true, 11, 42),
             "F1 at rest needs one three-second interval after the last active tick");

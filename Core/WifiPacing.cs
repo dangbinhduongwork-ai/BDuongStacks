@@ -8,6 +8,8 @@ public sealed class WifiPacing
     int stressed, loss, good;
     int recentLoss, observed;
     int lightLoss, mildHistory, mildCount;
+    int smallHistory, smallCount;
+    public bool SmallLoss { get; private set; }
     public bool Intermittent { get; private set; }
     public bool Sustained { get; private set; }
     public bool Recurring { get; private set; }
@@ -26,6 +28,8 @@ public sealed class WifiPacing
         stressed = loss = good = 0;
         recentLoss=observed=lightLoss=mildHistory=mildCount=0;
         Intermittent=false;
+        SmallLoss=false;
+        smallHistory=smallCount=0;
         Sustained=Recurring=false;
         lastFrame=0;
     }
@@ -43,7 +47,8 @@ public sealed class WifiPacing
     public bool Observe(Sample frame, int cap, PcLoad? host, double now, bool writePressure = false, bool filterBusy = false)
     {
         if(!double.IsFinite(now) || Last!=null && now<measured){Reset();return false;}
-        if (now - lastFrame is < .5 or > 2.5) loss = recentLoss = observed = lightLoss = mildHistory = mildCount = 0;
+        if (now - lastFrame is < .5 or > 2.5)
+            loss = recentLoss = observed = lightLoss = mildHistory = mildCount = smallHistory = smallCount = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
         bool busy = filterBusy || host is { Cpu: >= 80 } or { Gpu: >= 90 };
@@ -55,6 +60,21 @@ public sealed class WifiPacing
             frame.Skipped>=total*.02 && frame.Skipped<total*.05 && Persistent(now);
         lightLoss=mild ? Math.Min(lightLoss+1,12) : 0;
         Sustained=lightLoss==12;
+        // Two missing frames per second at 120 Hz slip under the 2% guard.
+        // Require loss in both halves, fresh RTT pressure, and spare PC/GPU.
+        bool small = frame.Skipped >= 2 && frame.Skipped < total*.02;
+        if (cap != 120 || !moving || total < 110 || total > 125 || busy ||
+            host is not { Cpu: >=0 and <80, Gpu: >=0 and <90, Samples: >0 } ||
+            !Persistent(now) || frame.Skipped >= total*.02)
+            smallHistory = smallCount = 0;
+        else
+        {
+            smallHistory = ((smallHistory << 1) | (small ? 1 : 0)) & 0xfffff;
+            smallCount = Math.Min(smallCount+1,20);
+        }
+        SmallLoss = small && smallCount == 20 &&
+            System.Numerics.BitOperations.PopCount((uint)(smallHistory & 1023)) >= 8 &&
+            System.Numerics.BitOperations.PopCount((uint)(smallHistory >> 10)) >= 8;
         // Catch brief repeats missed by both the continuous 2% and burst 5%
         // tests. A second active interval must confirm the first one.
         if (cap!=120 || !moving || total<100 || host==null || busy || !Persistent(now) || dropped)
@@ -80,14 +100,14 @@ public sealed class WifiPacing
             System.Numerics.BitOperations.PopCount((uint)recentLoss)>=6;
         // A fresh bad probe, independent pressure on the PC writer AND ongoing
         // frame loss can justify an earlier bitrate step. Never lower FPS here.
-        return Intermittent || Sustained || Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
+        return SmallLoss || Intermittent || Sustained || Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
     }
 
     // Intermittent loss gets only one-axis transport relief. Do not change
     // resolution, user-selected fields or frame cap for this weaker signal.
     public Plan? Relief(Plan p,Options o)
     {
-        if(!Recurring && !Sustained && !Intermittent)
+        if(!Recurring && !Sustained && !Intermittent && !SmallLoss)
         {
             if(o.UsesWifiProfile && WifiGuide.Eligible(o) && p.Fps==120)
             {
@@ -98,6 +118,7 @@ public sealed class WifiPacing
         }
         if(!WifiGuide.Eligible(o) || p.Fps!=120) return null;
         int floor=o.UsesWifiProfile ? (o.WifiMode==WifiMode.Light ? 8 : 12) : 14;
+        if (SmallLoss) return p.Mbps > floor ? p with { Mbps=p.Mbps-1 } : null;
         return p.Mbps>floor ? p with { Mbps=Math.Max(floor,Sustained || Intermittent ? p.Mbps-Math.Max(1,p.Mbps/10):p.Mbps*4/5) } : null;
     }
 
