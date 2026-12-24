@@ -66,6 +66,11 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         float darkness=1-smoothstep(.12,.30,hiY);
         float blockRisk=darkness*(1-smoothstep(.06,.21,span));
         limited*=1-blockRisk*lerp(.28,.58,lowRes);
+        // A flat mid-tone block near a quantization step has no detail
+        // beyond the local envelope. Attenuate only the outward correction
+        // on compressed, low-resolution sources. Leave silhouettes intact.
+        float plateau=(1-smoothstep(.003,.018,headroom))*(1-smoothstep(.065,.135,span));
+        limited*=1-.56*plateau*lowRes*smoothstep(.22,.36,hiY);
         // Bound the light side of bright fine strokes without dimming raw RGB.
         float highlight=smoothstep(.79,.97,yIn)*smoothstep(.10,.42,span);
         limited*=1-.35*highlight;

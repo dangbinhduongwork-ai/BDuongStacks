@@ -249,6 +249,32 @@ int main(int argc, char** argv){
             require(cleanDark*100<dark*26 && cleanTexture*3>texture && texture>0 &&
                 original==draw(false),"2.3 suppress blocks, keep texture and restore bypass");
         }
+        // Pan low-contrast 8x8 quantization steps and high contrast
+        // silhouettes. Measure added luma against the exact original path.
+        for(int lite=0;lite<=1;lite++) {
+            page[786]=lite;
+            int steps=0,edges=0;
+            for(int offset=0;offset<4;offset++) {
+                for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
+                    int bit=(((x+offset)/8+y/8)&1);
+                    flat[y*w+x]=(Uint8)(y<h/2 ? 110+bit*20+(x*3+y*5)%9 : 64+bit*112+(x*7+y*5)%20);
+                }
+                require(SDL_UpdateNVTexture(tex,nullptr,flat.data(),w,neutral.data(),w),"moving steps");
+                auto raw=draw(false);
+                auto clean=draw(true);
+                size_t k=0;
+                for(int y=8;y<h-8;y+=5)for(int x=8;x<w-8;x+=3)for(int j=0;j<3;j++,k++) {
+                    if(abs(y-h/2)<8)continue;
+                    (y<h/2 ? steps : edges)+=abs(clean[k]-raw[k]);
+                }
+                require(raw==draw(false) && clean==draw(true),"repeatable steps and exact bypass");
+            }
+            printf("Steps %s midtones %d silhouettes %d\n",lite?"Lite":"NIS",steps,edges);
+            // The 2.5 reference produced 111930 / 22203 on this
+            // quantized pattern. Allow rounding differences between GPUs.
+            require(steps < (lite?19000:107000) && edges > (lite?35000:115000),
+                "2.6 attenuate low-contrast blocks, retain strong contours");
+        }
         // Moving isolated peaks and a connected stroke of the same luma.
         // Compare only sharpening deltas at their centres against SDL.
         for(int lite=0;lite<=1;lite++) {
