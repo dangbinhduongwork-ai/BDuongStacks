@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Kiểm tra Wi-Fi và Super Sharp 2.6
+
+- Tắt lịch sử Wi-Fi rồi thử phiên Gốc. Bật riêng lịch sử, giữ tắt đo khứ hồi và chơi trên một mạng đã nhận diện. Phải có thể xem và xóa lượt theo game mà không ảnh hưởng thư mục USB. Khi đổi mạng, không được lấy phiên cũ để tư vấn nhịp lia.
+- Chạy `scripts/test-sharp.ps1` với cả NIS và Lite, kiểm tra dòng Steps, Speckle và Lattice. Các tổng sai khác RGB của ảnh thử là chỉ báo mức bổ sung tương phản. Không quy đổi thành chất lượng thị giác hay FPS. Dùng thêm `-Switches` và `-Soak` để thử trả tài nguyên và thời gian lọc.
+- Vào GPU khi đang chiếu. Bật so FPS, đợi đủ từng mức, đổi nút trên thanh chiếu. Đổi cỡ giữa chừng phải hủy cặp. Thử lại với thứ tự ngược. Kiểm tra khi tắt thống kê, đổi game, dừng và kết nối lại. Lặp đủ 15 và 30 phút trên từng đường truyền với cả bốn điểm giữ.
+
 ## Chuột 4.0 và chuyển cửa sổ
 
 Kiểm tra trong khu tập. Đi W+D, giữ bắn và ngắm, lia hình chữ L rồi trả tâm, đổi sang W+A, chuyển cửa sổ giữa lúc kéo. Khi quay lại phải không còn ngón giữ, không tự lặp nút. Thử thứ tự ngắm trước và bắn trước. Đối chiếu Raw → ghi socket PC p95 và p99 với cùng thiết bị, DPI và bộ phím. TrackingChecks cấp các gói giả lập trong một nhịp ở bốn tần số, không đo được độ trễ phần cứng. Trên Windows thử thêm chuột thật 500, 1.000, 2.000 và 4.000 Hz.

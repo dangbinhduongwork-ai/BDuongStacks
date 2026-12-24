@@ -1,5 +1,15 @@
 # GPU Super Sharp
 
+## Super Sharp 2.6 từ v0.99.0
+
+**Hạn chế viền sáng và nhiễu nén** giảm phần nét cộng ra ngoài khoảng sáng cục bộ ở các mảng trung tính ít tương phản, mạnh nhất ở nguồn có cạnh dài tới 1280 px. Tác động bổ sung giảm dần đến 0 tại 1920 px. NIS và Lite dùng lại mẫu đã đọc trong cùng khung. Tắt Hạn chế viền nếu chi tiết nhỏ bị mềm.
+
+**Ưu tiên FPS** theo dõi hai khoảng riêng dài khoảng một giây ở trần 120 FPS. Mỗi khoảng phải có 100–130 lần gửi khung, ít nhất sáu lần cách nhau trên 12,5 ms kèm thời gian xử lý PC từ 2 ms. Cần ít nhất 20 mẫu GPU, ít nhất một nửa và cả mẫu hiện tại đắt (từ 0,8 ms khi phóng hoặc 1,2 ms ở cỡ nguồn). Khi đủ bằng chứng, hạ một mức phóng → cỡ nguồn hoặc cỡ nguồn → Lite. Nhánh này không tự tắt Lite. Các cơ chế bảo vệ trước đó vẫn hoạt động. Mạng chậm riêng lẻ không đủ để kích hoạt.
+
+**So FPS khi chơi** dùng hai khoảng trong phiên, mỗi khoảng giữ 120 báo cáo gần nhất khi hình đang chuyển động. Dùng nút GPU trên thanh chiếu, cùng địa điểm và đường chạy trong game. Thao tác chọn so FPS sẽ đóng chế độ chia đôi hình. Bỏ qua báo cáo giao thời của mỗi mức. Một lần giật vẫn tính vào trung bình. Ba mẫu gần tĩnh liên tiếp, khoảng ngắt trên 2,5 giây, đổi khung chiếu, GPU, trần FPS hoặc cấu hình sẽ hủy cặp đang đo. Đủ hai mức thì giữ kết quả để xem. Bỏ chọn và chọn lại để đo mới. Không lưu tệp hoặc phát lệnh chạm. Cảnh chơi hoặc tải máy thay đổi có thể làm lệch kết quả.
+
+**Thử độ nét** vẫn dùng Gốc → lọc → Gốc. Theo từng chế độ, hiển thị chi phí GPU p95 chia thời gian một khung, chênh lệch FPS và tỷ lệ bỏ khung. Chênh lệch khoảng khung p99 chỉ hiện khi đủ ba lượt, mỗi lượt từ 100 mẫu và hai lượt Gốc lệch tối đa nửa khung. Các số này đo ở PC.
+
 ## Super Sharp 2.5 từ v0.95.0
 
 Bật **Hạn chế viền** để giảm phần nét cộng thêm trên lưới tương phản cao khi lia. Cả NIS và Lite dùng lại bốn điểm lân cận trong cùng khung. Chỉ giảm phần cộng khi cả bốn điểm có độ sáng gần nhau và cách xa điểm giữa. Các nét liền có điểm kề hỗ trợ vẫn giữ độ nét. Không thêm bề mặt lưu khung hoặc bộ lọc theo thời gian. Tắt làm nét để xem bản gốc.
