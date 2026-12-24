@@ -128,7 +128,7 @@ public partial class MainWindow
         if(device==d && profile==prefs && baseline==prefs.Options &&
             adapters.FirstOrDefault(a=>a.Luid==adapter) is { } board &&
             costsByMode.Record(new(d,initial,board,settings.SharpAdapter,rows[1].Video.Texture,viewport,plan,trial.Buffer),
-                settings with { SuperSharp=true },rows[0],rows[1],rows[2],cost,scaled))
+                settings with { SuperSharp=true },rows[0],rows[1],rows[2],cost,scaled,pacing))
             ShowCosts(baseline);
         if (optimize && initial != null)
         {

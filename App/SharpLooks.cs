@@ -20,6 +20,7 @@ public partial class MainWindow
         CostAdaptive.Text=costsByMode.Label(SharpMode.Adaptive);
         CostUltra.Text=costsByMode.Label(SharpMode.Ultra);
         CostContext.Text=$"Lượt đo gần nhất · {c.Board.Model} · {c.Texture} → {c.Viewport>>>16}×{c.Viewport&65535} · {c.Plan.Fps} FPS tối đa · p95 lọc GPU · ↑ phóng nét";
+        if(costsByMode.Impact(SharpModes.Current(o)) is { } impact) CostContext.Text+="\n"+impact;
         if(costsByMode.Hint(SharpModes.Current(o)) is { } hint) CostContext.Text+="\n"+hint;
     }
     void QuickSharp(object sender,RoutedEventArgs e)
