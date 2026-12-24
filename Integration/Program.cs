@@ -146,6 +146,8 @@ internal static class Program
             var player = Application.Current.Windows.OfType<PlayerWindow>().Single(w => w.IsVisible);
             if (player.ToolSlot.Child is not PlaybackToolbar bar || bar.Actions.Count != 9 ||
                 overlay.Sharp is not { Status: 1 or 2 } sharp) throw new Exception("Sharp toolbar");
+            var playComparison = new SharpPlayComparison();
+            int simulatedSecond = 0;
             foreach (bool enabledNow in new[] { false, true })
             {
                 bar.Actions[8].RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
@@ -153,7 +155,16 @@ internal static class Program
                     await Task.Delay(50);
                 if (sharp.Enabled != enabledNow || (enabledNow ? sharp.Status is not (1 or 2) : sharp.Status != 3) ||
                     !player.Attached || !saved.Options.SuperSharp) throw new Exception("Live sharp toggle");
+                // Feed simulated samples only after the real player reports
+                // the requested power state, viewport and adapter.
+                sharp.Comparison = playComparison;
+                for (int i=0; i<=120; i++)
+                    sharp.ObservePlay(new(enabledNow ? 116 : 119,0),++simulatedSecond,120,"480x240",false);
+                sharp.Comparison = null;
             }
+            if (!playComparison.Complete || !playComparison.Describe().Contains("119 → 116"))
+                throw new Exception("Missing comparison from the two player states");
+            Console.WriteLine("PASS · real GPU toolbar states and two simulated 120-sample gameplay windows");
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");
             if (sharp.AdapterLuid != adapter.Luid) throw new Exception("Unexpected rendering adapter");
             Console.WriteLine("PASS · requested DXGI adapter matches the live Direct3D device");

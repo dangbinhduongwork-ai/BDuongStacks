@@ -816,6 +816,8 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("Quick GPU mode "+mode);
         }
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(target, "sharp-adaptive.png"));
+        if (WatchFilter.IsEnabled || WatchFilter.IsChecked==true || FilterStudy.Text.Length!=0)
+            throw new InvalidOperationException("GPU comparison must be off without a live GPU player");
         GlassSmoke.Evidence(this,target);
         ResetSharpOptions(this, new RoutedEventArgs());
         if (prefs.Options.SharpAdapter != null || prefs.Options.SuperSharp || prefs.Options.SharpLevel != 20 || prefs.Options.ColorGrade != default ||

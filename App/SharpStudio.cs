@@ -120,13 +120,26 @@ public partial class MainWindow
         }
         if (!previewClock.IsEnabled) previewClock.Start();
     }
+    void ToggleFilterStudy(object sender, RoutedEventArgs e)
+    {
+        if (WatchFilter.IsChecked==true) EndSplit();
+        if (session?.CurrentSharp is { } sharp)
+            sharp.Comparison = WatchFilter.IsChecked==true ? new() : null;
+        StudioAdvice();
+    }
     void StudioAdvice()
     {
         ShowActiveGpu();
         var o = prefs.Options;
         var active = session?.CurrentSharp;
+        WatchFilter.IsEnabled = active != null && active.Status != -1;
+        WatchFilter.IsChecked = active?.Comparison != null;
+        FilterStudy.Text = active?.Comparison is not { } study ? "" :
+            study.Complete ? study.Describe() :
+            active.Comparing ? "Tắt so hai bên để bắt đầu lấy mẫu." :
+            active.StudyLimited ? "Bộ lọc đã tự đổi mức hoặc tắt theo game. Chọn lại mức ổn định rồi đo." : study.Describe();
         if (active is not { Enabled: true, Comparing: true } && StudioSplit.Value > 0) EndSplit();
-        LiveSplit.IsEnabled = o.SuperSharp && active is { Enabled: true };
+        LiveSplit.IsEnabled = o.SuperSharp && active is { Enabled: true, Comparison: null };
         SharpState.Text = session?.SharpPackage is string app && prefs.GameLooks.ContainsKey(app)
             ? $"Đã lưu bộ màu cho {app}. Dùng Nạp để xem mức riêng của game."
             : o.SuperSharp ? "Mức nét cao làm rõ cả viền và nhiễu nén. Tắt phóng nét để giảm tải khi phóng to." : "";
