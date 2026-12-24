@@ -648,12 +648,12 @@ internal partial class Overlay : Window
         }
         return 0;
     }
-    void ReceiveIndependent(RawMousePump source, int dx, int dy, long at)
+    void ReceiveIndependent(RawMousePump source, ReadOnlySpan<RawMousePump.Delta> reports)
     {
         lock (surface.InputGate)
         {
             if (!rawRegistered || source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
-            AppendMotion(dx, dy, at, true);
+            foreach (var report in reports) AppendMotion(report.X, report.Y, report.At, true);
         }
     }
     internal void RelativeMotion(int dx, int dy)

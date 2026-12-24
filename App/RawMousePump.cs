@@ -21,9 +21,11 @@ internal sealed class RawMousePump : IDisposable
     [DllImport("user32")] static extern uint GetRawInputBuffer([Out] byte[] data, ref uint size, uint header);
 
     readonly TaskCompletionSource<nint> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    readonly Action<RawMousePump, int, int, long> receive;
+    internal readonly record struct Delta(int X, int Y, long At);
+    internal delegate void Receiver(RawMousePump source, ReadOnlySpan<Delta> reports);
+    readonly Receiver receive;
     volatile bool closing, single;
-    public RawMousePump(Action<RawMousePump, int, int, long> receive)
+    public RawMousePump(Receiver receive)
     {
         this.receive = receive;
         new Thread(Run) { IsBackground = true, Name = "BDuong raw mouse" }.Start();
@@ -44,27 +46,35 @@ internal sealed class RawMousePump : IDisposable
         try
         {
             byte[] first = new byte[64], buffer = new byte[48 * 64];
+            Span<Delta> reports = stackalloc Delta[8];
             while (!closing && GetMessageW(out var msg, 0, 0, 0) > 0)
             {
                 if (!closing && msg.Window == hwnd && msg.Id == 0xff && msg.Param == 0)
                 {
                     uint size = (uint)first.Length;
                     uint bytes = GetRawInputData(msg.Data, 0x10000003, first, ref size, 24);
-                    if (bytes == 48) Forward(first);
+                    if (bytes == 48 && Read(first, out reports[0])) receive(this, reports[..1]);
                     // The current message was removed by GetMessage. Drain at most one
                     // additional batch so shutdown cannot be starved by high polling.
                     size = (uint)buffer.Length;
                     uint records = GetRawInputBuffer(buffer, ref size, 24);
                     if (records is > 0 and <= 64)
                     {
-                        int offset = 0;
+                        // Use one input gate per small burst already in the OS
+                        // queue. Never wait for a batch or merge X/Y samples.
+                        int offset = 0, count = 0;
                         for (int i = 0; i < records && !closing && offset <= buffer.Length - 24; i++)
                         {
                             uint length = BitConverter.ToUInt32(buffer, offset + 4);
                             if (length < 24 || length > buffer.Length - offset) break;
-                            Forward(buffer.AsSpan(offset, (int)length));
+                            if (Read(buffer.AsSpan(offset, (int)length), out reports[count]) && ++count == reports.Length)
+                            {
+                                receive(this, reports);
+                                count = 0;
+                            }
                             offset += ((int)length + 7) & ~7;
                         }
+                        if (!closing && count > 0) receive(this, reports[..count]);
                     }
                 }
                 DispatchMessageW(in msg);
@@ -73,10 +83,11 @@ internal sealed class RawMousePump : IDisposable
         finally { DestroyWindow(hwnd); }
     }
     readonly MotionSource motion = new();
-    void Forward(ReadOnlySpan<byte> packet)
+    bool Read(ReadOnlySpan<byte> packet, out Delta report)
     {
-        if (motion.Read(packet, single, out int x, out int y))
-            receive(this, x, y, Stopwatch.GetTimestamp());
+        bool valid = motion.Read(packet, single, out int x, out int y);
+        report = valid ? new(x, y, Stopwatch.GetTimestamp()) : default;
+        return valid;
     }
     public void Dispose()
     {
