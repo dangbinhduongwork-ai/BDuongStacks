@@ -37,7 +37,7 @@ public sealed class SharpBudget
     }
 
     public SharpAction Check(int serial, int us, double seconds, int cap, bool skipped, int status, bool protect, int viewport = 0,
-        bool adaptive=false, bool lite=false)
+        bool adaptive=false, bool lite=false, bool lateSubmissions=false)
     {
         // Native resolution and Lite share a status code but have different
         // thresholds. Retire the complete cost window when switching profiles.
@@ -92,7 +92,11 @@ public sealed class SharpBudget
         }
         if (count == 1 || expensive * 4 < count * 3) pressureStart = seconds;
         bool sustained = (status==2 || adaptive) && count >= 20 && seconds-pressureStart >= 2 && us>=threshold;
-        if (!bursts && !sustained && !guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
+        // Repeated slow submissions can precede actual drops. Downgrade
+        // one level only with independent evidence of expensive GPU work.
+        bool late = lateSubmissions && adaptive && !lite && cap==120 && count>=20 &&
+            expensive*2>=count && us>=threshold;
+        if (!late && !bursts && !sustained && !guard.Observe(serial, us, seconds, cap, skipped)) return SharpAction.Keep;
         Reset();
         return status==2 ? SharpAction.NativeSize : adaptive && !lite ? SharpAction.Lite : SharpAction.Pause;
     }

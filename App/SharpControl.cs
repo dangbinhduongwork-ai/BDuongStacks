@@ -14,6 +14,17 @@ internal sealed class SharpControl : IDisposable
     bool gameBypass;
     bool manualLite, autoLite;
     internal bool Lite => manualLite || autoLite;
+    internal bool StudyLimited => Paused || Reduced || autoLite || gameBypass;
+    internal BDuong.SharpPlayComparison? Comparison { get; set; }
+    internal void ObservePlay(BDuong.Sample sample,double seconds,int cap,string size,bool paused)
+    {
+        if (Comparison == null || Comparison.Complete) return;
+        int status=Status;
+        if (paused || Comparing || StudyLimited)
+        { Comparison.Clear(); return; }
+        if (Enabled ? status==3 : status!=3) return; // wait for the toolbar switch
+        Comparison.Add(sample,seconds,cap,size,Viewport,AdapterLuid,status);
+    }
     void SetMode()
     {
         view.Write(3144,Lite ? 1 : 0);
@@ -30,6 +41,7 @@ internal sealed class SharpControl : IDisposable
     }
     internal void Adjust(BDuong.Options settings, bool switchPower = false, bool keepLook = false)
     {
+        Comparison?.Clear();
         if (!keepLook)
         {
             var colors = settings.ColorGrade.Limited().Values();
@@ -57,6 +69,7 @@ internal sealed class SharpControl : IDisposable
     internal int Sequence => view.ReadInt32(12);
     internal int Viewport => view.ReadInt32(16);
     readonly BDuong.RenderIntervals intervals = new();
+    readonly BDuong.SharpCadence cadence = new();
     int lastFrame, lastMode, lastSize;
     long fresh;
     void ResetSamples()
@@ -65,18 +78,21 @@ internal sealed class SharpControl : IDisposable
         recovery.Interrupt();
         guard.Reset();
         intervals.Clear();
+        cadence.Reset();
         lastFrame = view.ReadInt32(52);
         fresh = 0;
     }
     internal BDuong.RenderReport? RenderStats(int cap) =>
         Environment.TickCount64 - fresh < 800 ? intervals.Read(cap) : null;
-    void CollectFrames()
+    void CollectFrames(bool monitorCadence = false)
     {
+        if (!monitorCadence) cadence.Reset();
         int head=view.ReadInt32(52), mode=Status, size=Viewport;
         long now=Environment.TickCount64;
         if (mode!=lastMode || size!=lastSize || head<lastFrame || head-lastFrame>256 || now-fresh>=800)
         {
             intervals.Clear();
+            cadence.Reset();
             lastFrame=head;
             lastMode=mode; lastSize=size;
             fresh=now;
@@ -86,12 +102,13 @@ internal sealed class SharpControl : IDisposable
         {
             int offset=64+12*(lastFrame%256);
             int serial=++lastFrame;
-            if(view.ReadInt32(offset)!=serial){intervals.Clear();continue;}
+            if(view.ReadInt32(offset)!=serial){intervals.Clear();cadence.Reset();continue;}
             Thread.MemoryBarrier();
             int gap=view.ReadInt32(offset+4), submit=view.ReadInt32(offset+8);
             Thread.MemoryBarrier();
-            if(view.ReadInt32(offset)!=serial){intervals.Clear();continue;}
+            if(view.ReadInt32(offset)!=serial){intervals.Clear();cadence.Reset();continue;}
             intervals.Add(gap,submit);
+            if (monitorCadence) cadence.Add(gap,submit);
             fresh=now;
         }
     }
@@ -134,15 +151,16 @@ internal sealed class SharpControl : IDisposable
     internal bool Paused { get; private set; }
     internal bool Protect(double elapsed, int cap, bool skipped, bool protect, bool stable, bool idle)
     {
-        if (Enabled) CollectFrames();
-        if (!Enabled || Status is not (1 or 2)) { guard.Reset(); recovery.Interrupt(); return false; }
+        if (Enabled) CollectFrames(protect && cap==120 && !Comparing && !Lite);
+        if (!Enabled || Status is not (1 or 2)) { guard.Reset(); cadence.Reset(); recovery.Interrupt(); return false; }
         if (retryAt is double since)
         {
             int target = BDuong.ScaleRecovery.Strength(level, elapsed-since);
             view.Write(0, target);
             if (target == level) retryAt = null;
         }
-        var action = guard.Check(Sequence,CostUs,elapsed,cap,skipped,Status,protect,Viewport,adaptive:true,lite:Lite);
+        var action = guard.Check(Sequence,CostUs,elapsed,cap,skipped,Status,protect,Viewport,adaptive:true,lite:Lite,
+            lateSubmissions:cadence.Pressure);
         if (action == BDuong.SharpAction.Keep)
         {
             if (Lite || !Reduced || !upscale || !protect || Status!=1 || Comparing || gameBypass || Paused) return false;

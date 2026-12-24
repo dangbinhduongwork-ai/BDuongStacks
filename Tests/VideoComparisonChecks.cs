@@ -6,6 +6,42 @@ static class VideoComparisonChecks
     {
         Plan plan = new(120, 1600, 20, "h264", false, true);
         var trials = VideoTrial.Sequence(plan, ["h264", "h265"]);
+        var motionStudy = new SharpPlayComparison();
+        for (int i=0;i<=120;i++)
+            motionStudy.Add(new(i==80?0:60,0),i,120,"1280x720",1,"gpu",3);
+        check(motionStudy.Progress.Contains("Đủ mẫu"),"Keep one stall and allow 60 FPS on a 120 Hz cap");
+        for (int i=121;i<=241;i++)
+            motionStudy.Add(new(60,0),i,120,"1280x720",1,"gpu",1);
+        check(motionStudy.Complete && motionStudy.Describe().Contains("59") &&
+            motionStudy.Progress.Contains("Đã so"),"Isolated stall counts toward the mean");
+        motionStudy.Clear();
+        for (int i=1;i<=12;i++)
+            motionStudy.Add(new(i>9?0:60,0),i,120,"1280x720",1,"gpu",3);
+        check(motionStudy.Progress.Contains("Chờ"),"Three quiet samples invalidate the windows");
+        foreach(int start in new[]{1,2,3})
+        {
+            int end = start==3 ? 2 : 3;
+            var study = new SharpPlayComparison();
+            void Capture(int i,int mode,string gpu="gpu-a") =>
+                study.Add(new(mode==3?119:116,mode==3?0:1),i,120,"1280x720",123,gpu,mode);
+            for(int i=1;i<=121;i++)Capture(i,start);
+            for(int i=122;i<=241;i++)Capture(i,end);
+            check(!study.Complete,"Mixed first second does not count");
+            Capture(242,end);
+            check(study.Complete && study.Describe().Contains("119 → 116"),"Live original / filtered 120-sample pair");
+            string snapshot = study.Describe();
+            Capture(243,start);
+            check(study.Describe()==snapshot,"Complete comparison freezes without a rolling bias");
+            study.Clear();
+            for(int i=1;i<=121;i++)Capture(i,start);
+            for(int i=122;i<=242;i++)Capture(i,end,"gpu-b");
+            check(!study.Complete && study.Describe().Contains(" 0/120"),"Never compare different GPUs");
+            study.Add(new(90,0),243,90,"1280x720",123,"gpu-b",start);
+            check(study.Describe().Contains("Gốc 0/120 · bật lọc 0/120"),"Do not compare across frame caps");
+            Capture(244,start,"gpu-b"); Capture(245,start,"gpu-b");
+            Capture(250,start,"gpu-b");
+            check(study.Describe().Contains("Gốc 0/120 · bật lọc 0/120"),"Discard stale gameplay after a gap");
+        }
         check(trials.Length == 7 && trials[0] == trials[^1] && trials[1].Codec == "h265" &&
             trials[2].Hardware == false && trials.Skip(3).Select(t => t.Buffer).SequenceEqual([4,8,16,0]), "Video sequence");
         check(VideoTrial.Sequence(plan, []).Length == 6, "Do not guess encoder availability");
@@ -13,11 +49,49 @@ static class VideoComparisonChecks
             { Decoder = "d3d11va", P10Fps = 95, Environment = new(33,120,35,20) };
         var a = new VideoReading(trials[0], v, null);
         var rt = new RenderReport(360,8800,11000,1000,1);
+        var cadence = new SharpCadence();
+        void Second(int submit,int count=6)
+        {
+            // 6 x 14 ms + 115 x 8 ms = 1004 ms.
+            for(int i=0;i<121;i++) cadence.Add(i<count?14000:8000,submit);
+        }
+        Second(500); Second(500);
+        check(!cadence.Pressure,"Late network frames do not implicate the GPU");
+        Second(2200);
+        check(!cadence.Pressure,"One local burst is insufficient");
+        Second(2200);
+        check(cadence.Pressure,"Two independent busy intervals");
+        foreach(var scenario in new[]{"scale","native","cheap","lite","manual","90","short","no-pressure"})
+        {
+            var budget99 = new SharpBudget();
+            SharpAction action=SharpAction.Keep;
+            int status=scenario=="native"?1:2;
+            for(int n=1;n<=(scenario=="short"?19:20);n++)
+                action=budget99.Check(n,scenario=="cheap"?300:1250,n*.08,scenario=="90"?90:120,
+                    false,status,scenario!="manual",adaptive:true,lite:scenario=="lite",
+                    lateSubmissions:scenario!="no-pressure" && cadence.Pressure);
+            check(action==(scenario switch { "scale"=>SharpAction.NativeSize, "native"=>SharpAction.Lite, _=>SharpAction.Keep }),
+                "Local stalls need valid matching GPU timings · "+scenario);
+        }
+        Second(1500);
+        check(!cadence.Pressure,"Clear local stalls on a stable interval");
+        Second(2200); Second(2200);
+        cadence.Add(140000,4000);
+        check(!cadence.Pressure,"Large frame gap interrupts GPU cadence evidence");
+        for(int i=0;i<120;i++)cadence.Add(17000,3200);
+        check(!cadence.Pressure,"60 Hz source cannot trigger the 120 Hz cadence guard");
         var board=new SharpCostBoard();
         var scene=new SharpCostBoard.Context(new("usb","Test","device"),"demo.game",new("GPU","hw","id"),null,
             v.Texture,1920<<16|1080,plan,0);
         var lite=SharpModes.Select(new(),SharpMode.Lite);
         var ultra=SharpModes.Select(new(),SharpMode.Ultra);
+        check(board.Record(scene,ultra,a,a with { Video=v with { MeanFps=113 } },a,1000,true,
+            [rt,rt with { P99=14000 },rt]) && board.Impact(SharpMode.Ultra) is { } impact &&
+            impact.Contains("-3") && impact.Contains("12%") && impact.Contains("p99 +3") &&
+            board.Impact(SharpMode.Lite)==null && board.Impact(SharpMode.Original)==null,
+            "Show measured FPS delta, cost and p99 only for the matching preset");
+        check(board.Record(scene,ultra,a,a,a,1000,true,[rt,null,rt]) &&
+            board.Impact(SharpMode.Ultra)?.Contains("p99")==false,"Never infer p99 without all three trials");
         check(board.Record(scene,lite,a,a,a,90,false) && board.Record(scene,ultra,a,a,a,360,true) &&
             board.Label(SharpMode.Ultra).Contains("↑") && board.Label(SharpMode.Lite)!="—","Per-mode GPU samples");
         check(!board.Record(scene,lite,a,a,a,null,false) && !board.Record(scene,lite,a,a,a,90,true) &&

@@ -474,6 +474,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     lastFrameAt = watch.Elapsed.TotalSeconds;
                 }
                 latest = sample;
+                sharp?.ObservePlay(sample,watch.Elapsed.TotalSeconds,plan.Fps,size,
+                    pulse!=null || overlay?.EditorVisible==true);
                 Publish();
                 if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
