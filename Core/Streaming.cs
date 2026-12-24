@@ -27,6 +27,7 @@ public record Options
     public WifiMemory[]? WifiHistory { get; init; }
     public Options ForTransport(Device? device) => this with { Wireless = device?.Wireless == true };
     public bool UseHistory { get; init; } = true;
+    public bool WifiPlayHistory { get; init; }
     public bool SmartFps { get; init; }
     public bool LimitDisplay { get; init; }
     public VideoPreset Preset { get; init; }

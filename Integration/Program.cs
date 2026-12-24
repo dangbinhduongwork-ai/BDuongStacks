@@ -345,6 +345,19 @@ internal static class Program
         if (savedCombat.Scoped is not { Count: 200, P99: 6 } || savedCombat.Combat is not { Count: 600, P99: 4 } || savedCombat.Endurance is not { StartC: 35, EndC: 40 } ||
             !savedCombat.Summary().Contains("120 mẫu đầu")) throw new Exception("Long combat history");
         Console.WriteLine("PASS · 600 simulated samples with independent combat timing and temperature");
+        var wirelessRun = new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"long.example",144);
+        for(int i=0;i<90;i++)
+            wirelessRun.Add(observed with { Transport="wifi", Wifi=new(31,3,11), WifiAge=1, Usb=null, UsbAge=null },i);
+        string wifiA=Profiles.Key("test-wlan-a"), wifiB=Profiles.Key("test-wlan-b");
+        await wirelessRun.Save(wifiA,Console.WriteLine,journalStore);
+        if(journalStore.Read(wifiA,"long.example").Single().EchoP95!=11 ||
+            journalStore.Read(wifiB,"long.example").Length!=0 ||
+            journalStore.Read(device.Serial,"long.example").Single().SessionId!=savedCombat.SessionId)
+            throw new Exception("Mixed Wi-Fi and USB history");
+        journalStore.Clear(wifiA,"long.example");
+        if(journalStore.Read(wifiA,"long.example").Length!=0 ||
+            journalStore.Read(device.Serial,"long.example").Length!=1) throw new Exception("Wrong journal removed");
+        Console.WriteLine("PASS · Wi-Fi history saves its own echo and can be removed without losing USB history");
         var hour = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "hour.example", 144);
         for (int i = 0; i < 3600; i++)
             hour.Add(observed with { Input = trialMouse, Stats = new(i < 900 ? 115 : i < 1800 ? 107 : 98, 1),

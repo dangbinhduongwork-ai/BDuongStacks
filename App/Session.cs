@@ -115,6 +115,21 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         var display = MonitorRate.Current(Application.Current.MainWindow);
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings.ForPlay(device).ForSharpPlayback();
+        wirelessHistoryKey = null;
+        if (device.Wireless && o.WifiPlayHistory && !o.Record && !o.SuperSharp && o.UseOverlay && o.Integrated)
+        {
+            string? key = WifiExperiment.Known(wifiPhone) ? await Task.Run(() => WifiStart.LinkKey(wifiPhone), token) : null;
+            try
+            {
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+                limit.CancelAfter(TimeSpan.FromSeconds(2));
+                if (WifiExperiment.Known(key) && await Diagnostics.PhysicalPhone(device, limit.Token, allowWifi:true))
+                    wirelessHistoryKey = key;
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+            catch (Exception e) when (e is IOException or TimeoutException or System.ComponentModel.Win32Exception) { }
+            if (wirelessHistoryKey == null) note("Chưa xác nhận được máy và mạng duy nhất. Bỏ qua lưu lịch sử Wi-Fi.");
+        }
         if (choice.Settings.FastCable(device)) note("USB Ultra Low Latency · đệm 0 ms, ưu tiên GPU.");
         if (device.Wireless && warmWifi && WifiGuide.Eligible(o)) o = o with { Learned = 0 };
         restore = choice.Restore;
@@ -322,6 +337,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     }
 
     internal void StopProbe() => pulse?.Cancel();
+    string? wirelessHistoryKey;
 
     void Detach()
     {
@@ -373,6 +389,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         bool visible = false, warned = false;
         nint displayWindow = 0;
         PlayJournal? journal = null;
+        string? linkKey = wirelessHistoryKey;
         // Prime the first lock with the history already read for this foreground app.
         // Only the first playback attempt receives it. Re-read after any restart.
         string? ratePackage = initial != null ? choice?.Package : null;
@@ -495,7 +512,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     wifiRecovery.Begin(plan,lighter,false);
                     next = lighter;
-                    var cause=wifiPacing.Intermittent?"Wi-Fi dao động kèm cụm bỏ khung ở cả hai khoảng đo. Chỉ hạ bitrate.":
+                    var cause=wifiPacing.SmallLoss?"Wi-Fi dao động kèm mất nhẹ trong 20 mẫu. Hạ 1 Mbps, giữ trần 120 FPS.":
+                        wifiPacing.Intermittent?"Wi-Fi dao động kèm cụm bỏ khung ở cả hai khoảng đo. Chỉ hạ bitrate.":
                         wifiPacing.Sustained?"Wi-Fi dao động, bỏ 2–5% khung trong 12 mẫu. Chỉ hạ bitrate.":
                         wifiPacing.Recurring?"Wi-Fi dao động, bỏ khung từng đợt. Chỉ hạ bitrate.":"Wi-Fi dao động và bỏ khung kéo dài.";
                     note($"{cause} Mở lại video lúc nghỉ · {lighter.Mbps} Mbps · {lighter.Size} px · trần {lighter.Fps} FPS.");
@@ -597,12 +615,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         displayWindow = player?.Handle ?? hwnd;
                         if (choice is { Track: true } && !fallback && !mode.Sharp)
                             journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode, inputSession);
+                        else if (linkKey != null && !fallback && !mode.Sharp && mode.Integrated)
+                            journal = new PlayJournal(sessionId, phone, plan, null, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player, mode.Sharp ? sharp : null);
-                            overlay.SmartRate = journal != null && o.SmartFps && o.FpsGame;
+                            overlay.SmartRate = journal != null && !device.Wireless && o.SmartFps && o.FpsGame;
                             if (device.Wireless && o.WifiAimAuto && o.FpsGame) overlay.WirelessAim=new();
-                            if (journal != null)
+                            if (journal != null && !device.Wireless)
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },
                                     rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);
                             overlay.RequestStop += Stop;
@@ -636,6 +656,13 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         sharp.ChangeGame(GameGrade(active));
                     }
                     if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
+                    if (journal != null && linkKey != null && await Task.Run(() => WifiStart.LinkKey(wifiPhone)) != linkKey)
+                    {
+                        // A route change invalidates the entire stream, including completed segments.
+                        journal = null;
+                        wirelessHistoryKey = null;
+                        note("Mạng đã thay đổi. Bỏ qua lịch sử Wi-Fi của luồng này.");
+                    }
                     if (journal != null && visible)
                     {
                         int refresh = MonitorRate.Read(displayWindow);
@@ -646,7 +673,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         {
                             ratePackage = active;
                             rateHistory = [];
-                            if (active != null) rateHistory = await Task.Run(() => PlayJournal.Store.Read(device.Serial, active));
+                            if (active != null && !device.Wireless) rateHistory = await Task.Run(() => PlayJournal.Store.Read(device.Serial, active));
                         }
                     }
                     _ = focus.Exception;
@@ -750,7 +777,10 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
             await p.WaitForExitAsync();
             await Dispatcher.Yield(DispatcherPriority.Background);
             video = null;
-            if (journal != null) await journal.Save(device.Serial, note);
+            if (journal != null && !device.Wireless) await journal.Save(device.Serial, note);
+            else if (journal != null && linkKey != null && prefs.Options.WifiPlayHistory &&
+                linkKey == await Task.Run(() => WifiStart.LinkKey(wifiPhone)))
+                await journal.Save(linkKey, note, PlayJournal.Wireless);
         }
         return (p.ExitCode, visible);
     }

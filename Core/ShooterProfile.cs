@@ -119,7 +119,7 @@ public static class ShooterProfile
         prefs.Options = prefs.Options with
         {
             FpsGame = old.FpsGame, SmartFps = old.SmartFps, Competition = old.Competition,
-            MinimalHud = old.MinimalHud, UseHistory = old.UseHistory, Uhid = old.Uhid, Mapped = old.Mapped,
+            MinimalHud = old.MinimalHud, UseHistory = old.UseHistory, WifiPlayHistory = old.WifiPlayHistory, Uhid = old.Uhid, Mapped = old.Mapped,
             Fps = old.Fps, Size = old.Size, Mbps = old.Mbps, VideoBuffer = old.VideoBuffer, Preset = old.Preset
         };
         prefs.BeforeShooter = null;

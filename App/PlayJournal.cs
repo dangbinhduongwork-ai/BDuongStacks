@@ -8,6 +8,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
 {
     internal static readonly PlayHistory Store = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
+    internal static readonly PlayHistory Wireless = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history-wifi"));
     readonly bool initialMotion = Glass.Motion;
     bool mixedMotion;
     string? package = initial;
@@ -59,6 +61,9 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         ended = seconds;
         if (value.Usb is { ValidProbe: true } probe && value.UsbAge <= seconds - started)
             echo = Math.Max(echo ?? 0, probe.P95);
+        if (value.Transport == "wifi" && value.Wifi is { ValidProbe: true } wlan &&
+            value.WifiAge >= 0 && value.WifiAge <= seconds - started)
+            echo = Math.Max(echo ?? 0, wlan.P95);
         if (!mixed) response = value.ResponseTime;
         if (value.Input is { Setup: not null, Frames: > 0 } current)
         {

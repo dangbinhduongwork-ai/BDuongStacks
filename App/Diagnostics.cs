@@ -47,9 +47,9 @@ internal static class Diagnostics
 
     public static bool IsUsb(Device d) => d.Online && d.UsbCandidate;
 
-    public static async Task<bool> PhysicalPhone(Device d, CancellationToken token)
+    public static async Task<bool> PhysicalPhone(Device d, CancellationToken token, bool allowWifi = false)
     {
-        if (!IsUsb(d) || File.Exists(Android.Tool("fixture-only")) || d.Serial == "fixture-device") return false;
+        if (!(IsUsb(d) || allowWifi && d.Online && d.Wireless) || File.Exists(Android.Tool("fixture-only")) || d.Serial == "fixture-device") return false;
         foreach (string prop in new[] { "ro.kernel.qemu", "ro.boot.qemu" })
             if (await Android.Adb(token, "-s", d.Serial, "shell", "getprop", prop) == "1") return false;
         var hw = await Android.Adb(token, "-s", d.Serial, "shell", "getprop", "ro.hardware");
