@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.97.0 · LookFrames chỉ nhớ góc trong một lần Flush, yêu cầu quãng đủ lớn theo DPI. Không thêm nhịp đợi hoặc thêm ngón. MouseSetup dùng Pipeline 13. RawMousePump giữ từng mẫu và thời điểm, chuyển gói đầu ngay và chia hàng chờ sẵn có thành nhóm tối đa tám gói dưới InputGate.
+
 v0.96.1 · WifiRest lấy trạng thái giữ phím, mẫu chờ và dấu thời gian dưới InputGate. WifiProbeSchedule tính một khoảng yên ba giây từ lúc đủ điều kiện và đặt lại nếu có chuyển động dù chưa đổi pixel. Giữ giới hạn 30 giây sau khi kết thúc hoặc hủy.
 
 v0.96.0 · SessionLatency tách phân vị ScopedMotion theo đoạn PlayJournal. MousePolicy kiểm tra thêm p95 và p99 bốn điểm. PlayEvidence chỉ gợi ý từ các phiên độc lập trong 30 ngày khớp cấu hình USB. Bảng kết quả được xóa khi dữ liệu không còn hợp lệ. Chỉ lưu thống kê theo tùy chọn lịch sử chơi.

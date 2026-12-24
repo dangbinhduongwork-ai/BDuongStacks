@@ -1,3 +1,7 @@
+# v0.97.0 · Điều khiển chuột 4.0
+
+`dotnet build BDuongStacks.slnx -c Release --warnaserror` và `dotnet run --project Tests -c Release --no-build` đã qua 6.236 kiểm tra. Đã thử góc vuông tách gói, nhiễu một đơn vị, bốn điểm giữ và nhả trong mô phỏng. Cần đối chứng chuột thật. Bản v0.96.1 đã công khai tại 0bacd3f, xác minh 35 tệp, thử nâng cấp trực tuyến từ v0.96.0 khớp 600 tệp.
+
 # v0.96.1 · Ổn định khi giữ F1
 
 Đã chạy `dotnet run --project Tests -c Release` (6.092 kiểm tra) và `scripts/integration.ps1 -WifiOnly` với F1, ngừng đo và mất tiêu điểm khi còn bốn điểm. Loại khoảng chờ ba giây bị tính hai lần, chưa kết luận đây là nguyên nhân duy nhất của lần hết hạn trước. ADB chưa có điện thoại. Cần thử trực tiếp cả USB và Wi-Fi.
