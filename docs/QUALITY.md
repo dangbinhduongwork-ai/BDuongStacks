@@ -1,5 +1,9 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Chuột 4.0 và chuyển cửa sổ
+
+Kiểm tra trong khu tập. Đi W+D, giữ bắn và ngắm, lia hình chữ L rồi trả tâm, đổi sang W+A, chuyển cửa sổ giữa lúc kéo. Khi quay lại phải không còn ngón giữ, không tự lặp nút. Thử thứ tự ngắm trước và bắn trước. Đối chiếu Raw → ghi socket PC p95 và p99 với cùng thiết bị, DPI và bộ phím. TrackingChecks cấp các gói giả lập trong một nhịp ở bốn tần số, không đo được độ trễ phần cứng. Trên Windows thử thêm chuột thật 500, 1.000, 2.000 và 4.000 Hz.
+
 ## Theo dõi bốn điểm từ v0.96.0
 
 1. Nếu cần so kết quả chơi, bật lịch sử chơi rồi dùng USB, giữ hình gốc và điều khiển bằng bộ phím. Giữ hai hướng WASD, bắn, ngắm rồi lia liên tục trong khu tập. Tích lũy ít nhất 100 mẫu lia lúc giữ đủ vai trò. Đổi game, bộ phím hoặc đổi cấu hình giữa lượt thì thử lại. Chỉ lưu phân vị thời gian trong từng đoạn, không lưu chuỗi thao tác. Tắt lịch sử để bỏ qua bước này.

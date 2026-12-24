@@ -93,6 +93,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 - **Một phím, nhiều điểm chạm.** Chọn một điểm đã gán, bấm **+ Điểm cùng phím** rồi đặt thêm điểm. Nhả phím để nhả cả nhóm.
 - **Bộ phím riêng cho từng game.** Mở game, nhấn `F2`, chọn **Gắn với** rồi **Lưu**. Dùng **Xuất** để sao lưu JSON. Khi nhập BlueStacks CFG hoặc QtScrcpy JSON, kiểm tra lại các nút và độ nhạy vì chỉ một phần định dạng được hỗ trợ.
 - **Độ nhạy X/Y.** Vào **FPS Competitive → Thử đường lia** để so hai nhịp 120 và 240 Hz ở cùng DPI. Đây là nhịp xử lý chuột. [Cách hiệu chỉnh chuột](docs/FPS.md).
+- **Điều khiển chuột 4.0.** Khi bạn lia ngang rồi kéo dọc, nhiều bước nhỏ cùng nhịp có thể tạo thành một góc. Ứng dụng giữ góc này ở các kiểu lia có sẵn trừ Tùy chỉnh. Luồng chuột độc lập xử lý tối đa tám mẫu đã đến mỗi lần giữ khóa xử lý. Mẫu đầu được chuyển ngay. Giữ nguyên vai trò bắn, ngắm và DPI đã đặt.
 
 Hãy kiểm tra quy định của từng game trước khi dùng công cụ gán phím hoặc macro.
 
