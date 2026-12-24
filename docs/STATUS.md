@@ -1,3 +1,7 @@
+# v0.96.1 · Ổn định khi giữ F1
+
+Đã chạy `dotnet run --project Tests -c Release` (6.092 kiểm tra) và `scripts/integration.ps1 -WifiOnly` với F1, ngừng đo và mất tiêu điểm khi còn bốn điểm. Loại khoảng chờ ba giây bị tính hai lần, chưa kết luận đây là nguyên nhân duy nhất của lần hết hạn trước. ADB chưa có điện thoại. Cần thử trực tiếp cả USB và Wi-Fi.
+
 # Đã phát hành v0.92.1 đến v0.96.0
 
 > **Cập nhật tài liệu trên main sau v0.96.0.** [README](../README.md) giới thiệu ứng dụng, cách tải, kết nối và chỉnh phím với ảnh từ màn hình mẫu. [Bản lưu trữ](README-archive.md) giữ nội dung cũ. Đã kiểm tra liên kết, ảnh, bảng Markdown và chạy `scripts/check.ps1` thành công, gồm 6.090 kiểm tra lõi, giao diện WPF và hai ca tích hợp. Giữ nguyên phiên bản và các gói đã phát hành. Khi giao diện thay đổi, cập nhật hướng dẫn theo [quy trình phát hành](RELEASE.md).
