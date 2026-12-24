@@ -1,3 +1,27 @@
+# Đã phát hành v0.96.1 đến v0.99.0
+
+Bốn bản Community Windows x64 đều công khai trên GitHub. [v0.99.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.99.0) là Latest khi xác minh. Tất cả 140 tệp trên bốn Release đều khớp tên, kích thước và SHA-256 với gói tương ứng. Mỗi bản gồm 30 bản vá. Bảng ghi kết quả nâng trực tuyến từ bản ngay trước đó, bắt đầu từ v0.96.0.
+
+| Phiên bản | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp sau cập nhật |
+| --- | --- | ---: | ---: | ---: |
+| [v0.96.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.96.1) | 0bacd3f | 6092 | 1256809 | 600 |
+| [v0.97.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.97.0) | 8dae274 | 6236 | 750945 | 601 |
+| [v0.98.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.98.0) | f2b9ffb | 6461 | 740760 | 602 |
+| [v0.99.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.99.0) | f054b91 | 6498 | 2231928 | 603 |
+
+- **v0.96.1** · Khi bật đo Wi-Fi và khóa chuột bằng F1, phép đo chỉ chờ một khoảng nghỉ ba giây. Cử động dưới một pixel cũng đặt lại thời gian chờ. Bổ sung kiểm thử nhả bốn điểm khi cửa sổ mất tiêu điểm.
+- **v0.97.0** · Chuột 4.0 xử lý ngay mẫu đầu rồi gom tối đa tám gói đang chờ mỗi lần giữ khóa. Giữ góc đổi trục và thiết lập X/Y khi chạy, bắn, ngắm và lia đồng thời.
+- **v0.98.0** · Khi thời gian khứ hồi tăng kèm mất nhẹ kéo dài và máy tính còn dư tải, chế độ tự động có thể giảm 1 Mbps lúc nghỉ, giữ trần 120 FPS và kích thước. Mở lại luồng có thể gián đoạn hình ngắn. Lịch sử Wi-Fi bảy ngày tách khỏi USB, mặc định tắt.
+- **v0.99.0** · GPU Super Sharp 2.6 hạn chế viền ô nén, theo dõi chi phí lọc và hai khoảng dựng chậm liên tiếp. Trong trang GPU, chọn **So FPS khi chơi** khi dùng GPU. Thu 120 mẫu ở mỗi mức, đổi bằng nút GPU trên thanh chiếu. Kết quả chỉ ở RAM.
+
+**Kiểm chứng phát hành.** Đã chạy `scripts/package.ps1` gồm `scripts/check.ps1`, WPF, tích hợp và thử cài đặt, sau đó kiểm tra gói bằng `scripts/audit-package.ps1`, `scripts/smoke.ps1`, `scripts/sign.ps1`, `scripts/release.ps1` và `Tests --verify-latest`. Chữ ký ECDSA áp dụng cho bảng SHA-256 của trình cập nhật. Setup chưa có Authenticode. Hai lần thử đóng gói v0.99.0 dừng vì cửa sổ mô phỏng không lấy được tiêu điểm. Đã chạy lại đầy đủ trên cùng commit khi cửa sổ nhận được tiêu điểm. Tránh thao tác trên desktop trong lúc chạy kiểm thử giao diện.
+
+**Nâng cấp và điều khiển.** Đã chạy `Tests --replay-update` ngoại tuyến và trực tuyến từ v0.42.1, v0.96.0, v0.96.1, v0.97.0 và v0.98.0 lên v0.99.0. Đã thử phục hồi khi giả lập lỗi khởi động. Cả năm đường nâng thành công đều khớp 603 tệp. Với bản sao CFG, `Tests --cfg` đã qua 120 lượt lia, 60 lượt lia khi giữ WASD và liên kết bắn chuột phải, cùng ca giữ rồi nhả ba điểm bằng Mouse5. Đây là kiểm thử mô phỏng.
+
+**Đo GPU riêng.** Sau khi dựng lại bằng `scripts/build-sharp.ps1`, đã đối chiếu SHA-256 của BDSharp.exe dùng đo với bản trong ZIP v0.99.0. `scripts/test-sharp.ps1 -Soak` chạy D3D11 trên NVIDIA GeForce RTX 3060, driver 32.0.16.1088, NV12 tổng hợp BT.709 SDR 1280×720 lên 1920×1080, độ nét 20%, không qua codec hoặc mạng. Trong 30 phút ở nhịp đặt 120 Hz có 216.000 lượt xử lý và 26.821 mẫu thời gian GPU. p50 đạt 0,290 ms, p95 đạt 0,313 ms và p99 đạt 0,757 ms. Bài `-Switches` riêng qua 6.000 lần đổi trong 100 giây.
+
+**Cần đo tiếp.** ADB chưa thấy điện thoại được cấp quyền. Chưa có FPS chơi thực, độ trễ đầu cuối qua Wi-Fi hoặc đối chứng chuột thật với BlueStacks. Đo cùng điện thoại và cảnh ở phút 15 và 30, tách USB với Wi-Fi, so Gốc với Super Sharp và thử đồng thời WASD chéo, giữ phải bắn, trái ngắm, đảo hướng và Alt+Tab. Ghi mẫu máy, codec, kích thước, nhịp chuột, FPS, tỷ lệ bỏ khung và p95/p99 riêng cho bốn điểm theo [hướng dẫn kiểm thử](QUALITY.md).
+
 # v0.99.0 · GPU Super Sharp 2.6
 
 Đã chạy `scripts/build-sharp.ps1`, dựng Release với cảnh báo thành lỗi, 6.498 kiểm tra lõi, `scripts/test-sharp.ps1` và smoke WPF. Đã thử chuyển GPU bằng thanh công cụ với hai đoạn dữ liệu mô phỏng. Thử Native độc lập 6.000 lần chuyển trong 100 giây. Cần đo phiên chơi thật trên điện thoại. Bản v0.98.0 đã công khai tại f2b9ffb, xác minh 35 tệp và nâng trực tuyến từ v0.97.0 khớp 602 tệp.
