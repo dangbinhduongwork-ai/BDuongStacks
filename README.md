@@ -171,6 +171,10 @@ Tùy chọn này cần kết nối cáp, **Tự thích ứng**, **Ưu tiên game
 
 Ở 60 FPS, các mức Wi-Fi riêng không ép kích thước và bitrate trong bảng. Khi bật **Đo Wi-Fi và giảm tải khi rảnh tay**, ứng dụng có thể hạ bitrate nếu nhiều lượt cho thấy khứ hồi xấu kèm bỏ khung. Video chỉ mở lại lúc nghỉ. Nếu muốn kiểm soát hoàn toàn, tắt tùy chọn này.
 
+Ở trần 120 FPS, nếu thường xuyên mất hai khung mỗi giây, phần mềm kiểm tra hai khoảng 10 mẫu, kết quả khứ hồi ADB và tải CPU/GPU trước khi thử giảm 1 Mbps. Bước này giữ nguyên kích thước và trần FPS. Việc mở lại luồng khi nghỉ có thể ngắt hình ngắn.
+
+**Lưu lịch sử Wi-Fi** là tùy chọn riêng, mặc định tắt. Trong **Hình và tiếng**, bật **Wi-Fi · lưu thống kê chơi riêng theo mạng và game**. Chơi ở cửa sổ tích hợp với bộ phím BDuongStacks, hình Gốc và tắt ghi MKV. Khi bật, ứng dụng đọc tên ứng dụng đang mở trên Android để chia phiên. Đổi mạng hoặc không nhận diện được máy và mạng thì bỏ qua lưu. Mỗi game trên mỗi mạng giữ tối đa 24 lượt trên PC, không lưu tên mạng, địa chỉ IP hay thao tác. Xem và xóa ở **Theo dõi → Đọc lại ứng dụng**. Tối ưu trải nghiệm chỉ đối chiếu các phiên Wi-Fi cùng cấu hình trong 7 ngày và đủ 100 mẫu bốn điểm. Lưu lịch sử không tự bật đo khứ hồi.
+
 <details>
 <summary><strong>So sánh 11 cấu hình video trong Hình và tiếng</strong></summary>
 

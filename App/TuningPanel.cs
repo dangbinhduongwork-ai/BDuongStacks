@@ -37,8 +37,12 @@ public partial class MainWindow
 
     async Task ReadTuning(Device d, Phone info, CancellationToken token)
     {
-        if (smoke || !GameTuning.Store.HasDevice(d.Serial) && !PlayJournal.Store.Exists(d.Serial)) { PresentTuning(null, null); return; }
         int stamp = ++tuningRequest;
+        string? key = !smoke && d.Wireless ? await Task.Run(() => WifiStart.LinkKey(wifiKey),token) : null;
+        if (stamp != tuningRequest || d != device || phone != info || closing) return;
+        if (smoke || !GameTuning.Store.HasDevice(d.Serial) &&
+            !(d.Wireless ? key != null && PlayJournal.Wireless.Exists(key) : PlayJournal.Store.Exists(d.Serial)))
+        { PresentTuning(null, null); return; }
         string? package = await GameTuning.Focus(d, token);
         if (stamp != tuningRequest || token.IsCancellationRequested || d != device || phone != info ||
             session != null || measurement != null || closing) return;

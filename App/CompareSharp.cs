@@ -159,6 +159,9 @@ public partial class MainWindow
                 }
                 PlayRun[] history=Diagnostics.IsUsb(d) && baseline.UseHistory && !smoke ?
                     await Task.Run(()=>PlayJournal.Store.Read(d.Serial,initial),token):[];
+                PlayRun[]? wireless = d.Wireless && baseline.WifiPlayHistory && !smoke && networkKey != null &&
+                    networkKey == await Task.Run(()=>WifiStart.LinkKey(wifiKey),token)
+                    ? await Task.Run(()=>PlayJournal.Wireless.Read(networkKey,initial),token) : null;
                 token.ThrowIfCancellationRequested();
                 if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
                 // USB gameplay is journalled without the filter. Match the
@@ -168,8 +171,8 @@ public partial class MainWindow
                 var historyPlan=plan with {Audio=Plan.Pick(info,original).Audio};
                 string texture=rows[1].Video.Texture;
                 var stamp=DateTimeOffset.UtcNow;
-                SetInputSummary(PlayEvidence.Describe(d.Wireless,baseline.UseHistory,layout,info,
-                    settings.MonitorHz,historyPlan,historyMode,texture,history,stamp));
+                SetInputSummary(PlayEvidence.Describe(d.Wireless,d.Wireless ? baseline.WifiPlayHistory : baseline.UseHistory,layout,info,
+                    settings.MonitorHz,historyPlan,historyMode,texture,history,stamp,wireless));
                 StudioResult.Text+=$"\n{info.Width}×{info.Height} · Android {info.Hz} Hz · màn hình PC {settings.MonitorHz} Hz"+
                     $"\nLượt có lọc · {rows[1].Summary()}\n"+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz)+
                     "\n"+PlayOptimization.MouseReport(layout,info,historyPlan,settings.MonitorHz,texture,history,stamp,historyMode);

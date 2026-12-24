@@ -184,6 +184,7 @@ public partial class MainWindow : Window
         SharpValue.Text = $"Độ nét {o.SharpLevel}%";
         BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
         RememberPlays.IsChecked = o.UseHistory;
+        RememberWifiPlays.IsChecked = o.WifiPlayHistory;
         SmartFps.IsChecked = o.SmartFps;
         CapDisplay.IsChecked = o.LimitDisplay;
         QuietPlay.IsChecked = o.Competition;
@@ -264,6 +265,7 @@ public partial class MainWindow : Window
             VideoBuffer = VideoPolicy.LowDelay(prefs.Options.Preset) || prefs.Options.FastCable(device) || prefs.Options.UseWifiMode(device)
                 ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
+            WifiPlayHistory = RememberWifiPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
             Competition = QuietPlay.IsChecked == true, MinimalHud = StartMinimal.IsChecked == true,

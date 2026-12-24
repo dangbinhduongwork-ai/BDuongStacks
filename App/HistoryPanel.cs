@@ -8,10 +8,14 @@ namespace BDuongStacks;
 public partial class MainWindow
 {
     PlayRun[] plays = [];
+    string? shownNetwork;
     void ShowHistory(string? package, PlayRun[]? preview = null)
     {
-        var items = preview ?? (package != null && !smoke && phone != null ?
-            PlayJournal.Store.Read(device?.Serial ?? serial, package) : []);
+        bool wifi = device?.Wireless == true && preview == null;
+        shownNetwork = wifi && package != null && !smoke ? WifiStart.LinkKey(wifiKey) : null;
+        var items = preview ?? (package == null || smoke || phone == null ? [] :
+            !wifi ? PlayJournal.Store.Read(device?.Serial ?? serial, package) :
+            shownNetwork == null ? [] : PlayJournal.Wireless.Read(shownNetwork, package));
         HistoryRows.Visibility = items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ClearPlays.Visibility = HistoryRows.Visibility;
         ClearPlays.Content = "Xóa lịch sử game";
@@ -19,6 +23,10 @@ public partial class MainWindow
             ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Chơi 15, 30 hoặc 60 phút cùng cảnh để đối chiếu đầu và cuối lượt. Mỗi game giữ tối đa 24 lượt." : "Đã tắt lưu và tối ưu theo lịch sử."
             : $"{package} · {items.Length}/24 lượt" + (!prefs.Options.UseHistory ? " · Đã tắt tự học." : "");
         plays = items;
+        if (wifi) HistoryStatus.Text = items.Length > 0
+            ? $"Wi-Fi · {package} · {items.Length}/24 lượt trên mạng này" + (prefs.Options.WifiPlayHistory ? "" : " · Đã tắt lưu.")
+            : prefs.Options.WifiPlayHistory ? "Cần xác định máy và mạng. Chơi với hình gốc ít nhất 30 mẫu rồi tải lại lịch sử."
+            : "Đã tắt lưu phiên Wi-Fi. Có thể bật riêng trong phần cài đặt.";
         if (items.Length == 0) return;
         PreviousA.ItemsSource = items.Select(r => "A · " + r.Label()).ToArray();
         PreviousB.ItemsSource = items.Select(r => "B · " + r.Label()).ToArray();
@@ -43,7 +51,7 @@ public partial class MainWindow
         if ((uint)PreviousA.SelectedIndex >= plays.Length) return;
         try
         {
-            Clipboard.SetText(string.Join("\n", "BDuongStacks · USB", PreviousA.SelectedItem, PreviousB.SelectedItem,
+            Clipboard.SetText(string.Join("\n", shownNetwork == null ? "BDuongStacks · USB" : "BDuongStacks · Wi-Fi", PreviousA.SelectedItem, PreviousB.SelectedItem,
                 HistoryDetail.Text, HistoryDelta.Text,
                 "Tại các mốc, FPS lấy 120 mẫu cuối. Tải PC và thời gian gửi là số đo hiện có tại mốc.",
                 "Chạm → đổi màu đo từ lúc tạo chạm đến khi điểm ảnh thay đổi trên PC. Raw → ghi chỉ đo đường gửi."));
@@ -62,7 +70,14 @@ public partial class MainWindow
         }
         try
         {
-            PlayJournal.Store.Clear(device?.Serial ?? serial, tuningPackage);
+            if (device?.Wireless == true)
+            {
+                if (shownNetwork == null || WifiStart.LinkKey(wifiKey) != shownNetwork)
+                { Note("Mạng đã thay đổi. Hãy tải lại lịch sử."); return; }
+                PlayJournal.Wireless.Clear(shownNetwork, tuningPackage);
+            }
+            else if (shownNetwork == null) PlayJournal.Store.Clear(device?.Serial ?? serial, tuningPackage);
+            else return;
             ShowHistory(tuningPackage);
             Note("Đã xóa lịch sử game trên thiết bị này. Bộ phím và bài đo USB vẫn được giữ.");
         }

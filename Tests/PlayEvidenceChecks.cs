@@ -15,6 +15,21 @@ static class PlayEvidenceChecks
                 basis.Mode,basis.Texture,rows,now);
         var runs=new[]{control,other,trial,retry};
         var proposal=Results(runs);
+        string Wifi(PlayRun[] rows,bool enabled=true) =>
+            PlayEvidence.Describe(true,enabled,map,basis.Device,basis.MonitorHz,basis.Video,
+                basis.Mode,basis.Texture,runs,now,rows);
+        var wlan = control with { EchoP95=17, Ended=now.AddDays(-7) };
+        string measured = Wifi([wlan, wlan, trial, retry]);
+        check(measured.Contains("Wi-Fi đã chơi") && measured.Contains("phút 30") &&
+            measured.Contains("1 lượt") && measured.Contains("17 ms") && !measured.Contains("Thử 240 Hz"),
+            "Use only recent wireless samples from a matching rate, never auto-tune from USB");
+        check(!Wifi([wlan],false).Contains("phút 30") &&
+            !Wifi([wlan with { Ended=now.AddDays(-8) }]).Contains("phút 30") &&
+            !Wifi([wlan with { Video=basis.Video with { Mbps=9 } }]).Contains("phút 30"),
+            "Opt-out, stale wireless session and changed bitrate hide evidence");
+        var saved = new Options { WifiPlayHistory=true, UseHistory=false };
+        check(!new Options().WifiPlayHistory && saved.WifiPlayHistory && !saved.UseHistory,
+            "Wi-Fi gameplay history is an independent opt-in");
         check(proposal.Contains("phút 30") && proposal.Contains("bốn điểm") && proposal.Contains("Thử 240 Hz") &&
             proposal.Contains("socket PC") && !proposal.Contains("đầu cuối"),"Two USB comparisons and a 30-minute checkpoint");
         check(!Results(runs,true).Contains("phút 30") && !Results(runs,false,false).Contains("phút 30"),

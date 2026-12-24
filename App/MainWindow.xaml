@@ -276,6 +276,8 @@
               </StackPanel>
             </Border>
             <CheckBox Name="RememberPlays" Click="Edited" Content="Lưu và tối ưu theo lịch sử từng game qua USB" ToolTip="Chỉ lưu thống kê trên PC, tối đa 24 lượt mỗi game. Xem và xóa trong Theo dõi."/>
+            <CheckBox Name="RememberWifiPlays" Click="Edited" Content="Wi-Fi · lưu thống kê chơi riêng theo mạng và game"
+              ToolTip="Chỉ khi nhận diện được máy và mạng. Lưu tối đa 24 lượt hình gốc trên PC. Xem và xóa ở Theo dõi. Không bật đo khứ hồi hoặc tự đổi nhịp."/>
             <CheckBox Name="WifiWarmup" Content="Đo Wi-Fi trước khi chiếu và nhớ mức ổn định" ToolTip="Chế độ game FPS, cấu hình, bitrate và độ phân giải Tự động. Đo tối đa 8 giây. Giữ 4 mức theo mạng trong 14 ngày trên PC. Không lưu tên mạng."/>
             <CheckBox Name="CapDisplay" Click="Edited" Content="Giới hạn Auto theo màn hình PC" ToolTip="Theo màn hình đặt cửa sổ chính lúc mở phiên. FPS chỉnh tay được ưu tiên."/>
             <CheckBox Name="StartMinimal" Click="Edited" Content="Ẩn nhãn, thanh công cụ và thông số khi mở phiên · F3 hoặc Ctrl + Shift + H"/>
