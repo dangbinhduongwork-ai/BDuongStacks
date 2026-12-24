@@ -1,3 +1,7 @@
+# v0.99.0 · GPU Super Sharp 2.6
+
+Đã chạy `scripts/build-sharp.ps1`, dựng Release với cảnh báo thành lỗi, 6.498 kiểm tra lõi, `scripts/test-sharp.ps1` và smoke WPF. Đã thử chuyển GPU bằng thanh công cụ với hai đoạn dữ liệu mô phỏng. Thử Native độc lập 6.000 lần chuyển trong 100 giây. Cần đo phiên chơi thật trên điện thoại. Bản v0.98.0 đã công khai tại f2b9ffb, xác minh 35 tệp và nâng trực tuyến từ v0.97.0 khớp 602 tệp.
+
 # v0.98.0 · Wi-Fi 120 FPS và lịch sử theo mạng
 
 Đã dựng Release và chạy 6.461 kiểm tra lõi. Thêm ca lịch sử Wi-Fi tắt, dữ liệu quá hạn, khác cấu hình, tải GPU cao và mất nhẹ. Cần đo cùng cảnh trên mạng thực, kiểm tra lại sau 15 và 30 phút. Bản v0.97.0 đã công khai tại 8dae274, xác minh 35 tệp, nâng trực tuyến từ v0.96.1 khớp 601 tệp.

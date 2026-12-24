@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.99.0 · Grade.hlsl dùng lại khoảng sáng cục bộ. SharpCadence đếm khung dựng chậm theo hai khoảng rời và SharpBudget kiểm tra thêm thời gian bộ lọc. SharpPlayComparison chỉ tồn tại khi chọn đo trong phiên. SharpCostBoard hiển thị chênh lệch so với hai lượt Gốc trong cùng bối cảnh. Xem docs/GPU.md.
+
 v0.98.0 · WifiPacing.SmallLoss cần 8/10 mẫu mất hai khung ở cả hai nửa, mỗi mẫu 110–125 khung, khứ hồi xấu liên tiếp và có số đo tải PC. Yêu cầu mất tiếp ở mẫu hiện tại. Lịch sử Wi-Fi dùng PlayJournal.Wireless riêng theo LinkKey đã băm, kiểm tra lại mạng lúc đọc ứng dụng và lúc lưu. Không chuyển vào đường học tự động của USB. Giữ scrcpy chính thức, đổi bitrate trực tiếp vẫn ở phòng thử.
 
 v0.97.0 · LookFrames chỉ nhớ góc trong một lần Flush, yêu cầu quãng đủ lớn theo DPI. Không thêm nhịp đợi hoặc thêm ngón. MouseSetup dùng Pipeline 13. RawMousePump giữ từng mẫu và thời điểm, chuyển gói đầu ngay và chia hàng chờ sẵn có thành nhóm tối đa tám gói dưới InputGate.
