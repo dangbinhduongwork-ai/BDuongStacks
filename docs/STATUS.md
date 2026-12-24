@@ -1,3 +1,7 @@
+# v0.98.0 · Wi-Fi 120 FPS và lịch sử theo mạng
+
+Đã dựng Release và chạy 6.461 kiểm tra lõi. Thêm ca lịch sử Wi-Fi tắt, dữ liệu quá hạn, khác cấu hình, tải GPU cao và mất nhẹ. Cần đo cùng cảnh trên mạng thực, kiểm tra lại sau 15 và 30 phút. Bản v0.97.0 đã công khai tại 8dae274, xác minh 35 tệp, nâng trực tuyến từ v0.96.1 khớp 601 tệp.
+
 # v0.97.0 · Điều khiển chuột 4.0
 
 `dotnet build BDuongStacks.slnx -c Release --warnaserror` và `dotnet run --project Tests -c Release --no-build` đã qua 6.236 kiểm tra. Đã thử góc vuông tách gói, nhiễu một đơn vị, bốn điểm giữ và nhả trong mô phỏng. Cần đối chứng chuột thật. Bản v0.96.1 đã công khai tại 0bacd3f, xác minh 35 tệp, thử nâng cấp trực tuyến từ v0.96.0 khớp 600 tệp.

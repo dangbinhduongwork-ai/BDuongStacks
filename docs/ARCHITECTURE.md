@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.98.0 · WifiPacing.SmallLoss cần 8/10 mẫu mất hai khung ở cả hai nửa, mỗi mẫu 110–125 khung, khứ hồi xấu liên tiếp và có số đo tải PC. Yêu cầu mất tiếp ở mẫu hiện tại. Lịch sử Wi-Fi dùng PlayJournal.Wireless riêng theo LinkKey đã băm, kiểm tra lại mạng lúc đọc ứng dụng và lúc lưu. Không chuyển vào đường học tự động của USB. Giữ scrcpy chính thức, đổi bitrate trực tiếp vẫn ở phòng thử.
+
 v0.97.0 · LookFrames chỉ nhớ góc trong một lần Flush, yêu cầu quãng đủ lớn theo DPI. Không thêm nhịp đợi hoặc thêm ngón. MouseSetup dùng Pipeline 13. RawMousePump giữ từng mẫu và thời điểm, chuyển gói đầu ngay và chia hàng chờ sẵn có thành nhóm tối đa tám gói dưới InputGate.
 
 v0.96.1 · WifiRest lấy trạng thái giữ phím, mẫu chờ và dấu thời gian dưới InputGate. WifiProbeSchedule tính một khoảng yên ba giây từ lúc đủ điều kiện và đặt lại nếu có chuyển động dù chưa đổi pixel. Giữ giới hạn 30 giây sau khi kết thúc hoặc hủy.
