@@ -247,6 +247,20 @@ internal static class Program
             await Task.Delay(2300);
             if (last.Wifi != null || EchoCount() != 1) throw new Exception("Wi-Fi echo remained after disabling");
             Console.WriteLine("PASS · opt-in Wi-Fi echo on synthetic scrcpy, separate USB, cancellation and stale result reset");
+            await WaitForFixtureFocus(overlay, surface);
+            MoveKey(Key.W, true); MoveKey(Key.A, true);
+            Button(MouseButton.Right, true);
+            if (!overlay.UnregisterMouse()) throw new Exception("Isolate focus-loss motion");
+            Button(MouseButton.Left, true);
+            overlay.RelativeMotion(-35, 12);
+            await Task.Delay(140);
+            if (!surface.Engine.ScopedCombat || surface.Engine.Count != 4) throw new Exception("Expected four live contacts before blur");
+            overlay.RelativeMotion(10, -3);
+            Keyboard.ClearFocus();
+            await Task.Delay(80);
+            if (surface.Playing || surface.Engine.Count != 0 || surface.Locked)
+                throw new Exception("Contacts or lock survived keyboard focus loss");
+            Console.WriteLine("PASS · lost keyboard focus while running, firing, aiming and panning clears all four contacts");
         }
         finally
         {
