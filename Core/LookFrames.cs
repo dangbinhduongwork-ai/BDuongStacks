@@ -15,6 +15,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     double peakSpeed;
     readonly (double X, double Y)[] turns = new (double, double)[7];
     (double X, double Y) peakX, peakY;
+    (double X, double Y) corner;
     int turnCount;
     bool xLast;
     double travel, priorDx, priorDy;
@@ -84,6 +85,24 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             if (Math.Abs(x) >= Math.Abs(peakX.X)) { peakX = (x, y); xLast = true; }
             if (Math.Abs(y) >= Math.Abs(peakY.Y)) { peakY = (x, y); xLast = false; }
             double dot = x * dx + y * dy;
+            // A 90° flick often arrives as several one-count packets on a
+            // fast mouse. Remember the actual elbow until the next leg is
+            // significant. Do not interpolate a diagonal across both legs.
+            if (corner != default)
+            {
+                double ax = x + dx * gain - corner.X, ay = y + dy * gain - corner.Y;
+                double along = corner.X * ax + corner.Y * ay;
+                double across = Math.Abs(corner.X * ay - corner.Y * ax);
+                double threshold = 2d * (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / aim.ReferenceDpi;
+                if (2 * Math.Abs(along) > across || across == 0) corner = default;
+                else if (ax * ax + ay * ay >= threshold * threshold)
+                {
+                    turns[turnCount++] = corner;
+                    x = ax; y = ay;
+                    corner = peakX = peakY = default;
+                    return;
+                }
+            }
             if (dot <= 0 || peakX.X * dx < 0 || peakY.Y * dy < 0)
             {
                 double unit = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
@@ -99,10 +118,13 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                     bool reversal = dot < 0 && dot * dot >= .5 * length2 * sample2;
                     if ((reversal || sample2 >= 4 * unit * unit) && length2 >= 16 * unit * unit)
                         vertex = (x, y);
+                    else if (dot == 0 && length2 >= 16 * unit * unit && corner == default)
+                        corner = (x, y);
                 }
                 if (vertex != default)
                 {
                     turns[turnCount++] = vertex;
+                    corner = default;
                     x -= vertex.X;
                     y -= vertex.Y;
                     peakX = peakY = default;
@@ -162,6 +184,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
 
     public void Clear()
     {
+        corner = default;
         previous = null;
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
@@ -173,6 +196,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
 
     public void Flush(TouchEngine engine, double smooth = 0, bool compact = false)
     {
+        corner = default;
         peakX = peakY = default;
         // Two-tap FIR, at most one extra tick. Button boundaries flush the full tail.
         double weight = Math.Clamp(smooth, 0, .5);

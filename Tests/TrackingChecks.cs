@@ -2,9 +2,43 @@ using BDuong;
 
 static class TrackingChecks
 {
+    static void CheckCorners(Action<bool, string> check)
+    {
+        foreach (int hz in new[] { 500, 1000, 2000, 4000 })
+        foreach (int rate in new[] { 120, 240 })
+        foreach (int sign in new[] { -1, 1 })
+        foreach (var feel in new[] { MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Smooth })
+        {
+            var map = ShooterProfile.Prepare(new Layout());
+            map.Fps = map.Fps with { Feel=feel, AdsMs=0, FireMs=0 };
+            var points = new List<Contact>();
+            var engine = new TouchEngine(map, points.Add);
+            engine.PreparePlayback();
+            foreach (var key in new[] { "W","D","Mouse2","Mouse1" }) engine.Key(key,true);
+            var frames = new LookFrames(rate, hz);
+            points.Clear();
+            frames.AddTimed(8*sign,0,map.Aim,0,map.Aim.ReferenceDpi,feel);
+            frames.AddTimed(0,-sign,map.Aim,1,map.Aim.ReferenceDpi,feel);
+            frames.AddTimed(0,-sign,map.Aim,2,map.Aim.ReferenceDpi,feel);
+            frames.Flush(engine, map.Fps.Filter(), compact:true);
+            check(engine.Count==4 && engine.ScopedCombat && points.Count>=3 &&
+                points[0].Y==points[1].Y && points[0].X!=points[1].X &&
+                points[^1].X==points[1].X && points[^1].Y!=points[1].Y &&
+                !frames.HasTail, $"Split elbow {feel} {hz}/{rate} sign {sign}");
+            points.Clear();
+            frames.AddTimed(6,0,map.Aim,3,map.Aim.ReferenceDpi,feel);
+            frames.AddTimed(0,1,map.Aim,4,map.Aim.ReferenceDpi,feel);
+            frames.AddTimed(0,-1,map.Aim,5,map.Aim.ReferenceDpi,feel);
+            frames.Flush(engine);
+            check(points.Count==1 && points[0].Action==2, "Single-count noise must not create an extra turn");
+            engine.Release();
+            check(points.Count(p=>p.Action==1)==4 && engine.Count==0, "Release all four contacts after elbow");
+        }
+    }
     public static void Run(Action<bool, string> check)
     {
         var timing = new RenderIntervals();
+        CheckCorners(check);
         var precise = ShooterProfile.Prepare(new Layout());
         precise.Fps = precise.Fps with { Feel=MouseFeel.Adaptive, AdsMs=0, FireMs=0 };
         var moves = new List<Contact>();
