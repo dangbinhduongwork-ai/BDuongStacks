@@ -4,6 +4,12 @@ static class WirelessCombat
 {
     internal static void Run(Action<bool,string> check)
     {
+        var quiet = new WifiProbeSchedule();
+        check(!quiet.CanStart(0, false, 11, 41) && !quiet.CanStart(100, true, 11, 42) &&
+            !quiet.CanStart(3099, true, 11, 42) && quiet.CanStart(3100, true, 11, 42),
+            "F1 at rest needs one three-second interval after the last active tick");
+        check(!quiet.CanStart(3101, true, 11, 43) && !quiet.CanStart(6100, true, 11, 43) &&
+            quiet.CanStart(6101, true, 11, 43), "Subpixel motion without socket traffic restarts the interval");
         var schedule = new WifiProbeSchedule();
         check(!schedule.CanStart(0, true, 0) && !schedule.CanStart(3000, true, 1) &&
               !schedule.CanStart(5999, true, 1) && schedule.CanStart(6000, true, 1),

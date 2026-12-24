@@ -284,15 +284,18 @@ internal partial class Overlay : Window
     {
         get { lock (surface.InputGate) return lastInput != 0 && Stopwatch.GetElapsedTime(lastInput).TotalSeconds < 3; }
     }
-    internal bool WifiIdle
+    // The scheduler owns the quiet period. Include raw motion even when it
+    // rounded to the same Android pixel and never reached the socket.
+    internal (bool Free, long Input) WifiRest
     {
         get
         {
             lock (surface.InputGate)
-                return !ending && response == null && !surface.ProbeBlocked && motionStart == 0 && tailStart == 0 &&
-                    (lastInput == 0 || Stopwatch.GetElapsedTime(lastInput).TotalSeconds >= 3);
+                return (!ending && response == null && !surface.ProbeBlocked && motionStart == 0 && tailStart == 0, lastInput);
         }
     }
+    internal bool WifiIdle => WifiRest is { Free: true } rest &&
+        (rest.Input == 0 || Stopwatch.GetElapsedTime(rest.Input).TotalSeconds >= 3);
     internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
     public void Stats(Live value)
     {

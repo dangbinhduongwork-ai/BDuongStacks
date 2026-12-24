@@ -670,9 +670,11 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     note($"{sharp.Label} · mẫu GPU gần nhất {sharp.CostUs / 1000d:0.00} ms.");
                     overlay?.SharpPaused();
                 }
-                bool wifiIdle = checkWifi && visible && overlay is { WifiIdle: true, EditorVisible: false, HasInputFocus: true } && pulse == null;
+                var rest = checkWifi && visible && pulse == null && overlay is { EditorVisible: false, HasInputFocus: true }
+                    ? overlay.WifiRest : default;
+                bool wifiIdle = rest.Free && (rest.Input == 0 || Stopwatch.GetElapsedTime(rest.Input).TotalSeconds >= 3);
                 long wifiActivity = link?.Activity ?? 0;
-                bool wifiDue = WifiSchedule.CanStart(Environment.TickCount64, wifiIdle, wifiActivity);
+                bool wifiDue = WifiSchedule.CanStart(Environment.TickCount64, rest.Free, wifiActivity, rest.Input);
                 if (!silent && lastFrameAt is { } at && WifiPacing.Silent(watch.Elapsed.TotalSeconds - at,
                     overlay?.RecentInput == true, visible, pulse != null || overlay?.EditorVisible == true))
                 {
@@ -713,7 +715,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     usbStop = CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
                     echo = Diagnostics.Echo(device.Serial, usbStop.Token, interrupted: () => (channel?.Activity ?? 0) != start);
                 }
-                else if (wifiDue && echo == null && wifiActivity == (link?.Activity ?? 0))
+                else if (wifiDue && wifiIdle && echo == null && wifiActivity == (link?.Activity ?? 0) && overlay?.WifiRest == rest)
                 {
                     var channel=link;
                     long start = wifiStart = wifiActivity;

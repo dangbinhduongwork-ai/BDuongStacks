@@ -6,16 +6,17 @@ public sealed class WifiProbeSchedule
 {
     long? quietSince;
     long next;
-    long activity;
+    long activity, lastInput;
     bool running;
     public int Starts { get; private set; }
     public int Interrupted { get; private set; }
 
-    public bool CanStart(long nowMs, bool idle, long input)
+    public bool CanStart(long nowMs, bool idle, long input, long rawStamp = 0)
     {
-        if (!idle || input != activity)
+        if (!idle || input != activity || rawStamp != lastInput)
         {
             activity = input;
+            lastInput = rawStamp;
             quietSince = null;
         }
         if (!idle || running) return false;
