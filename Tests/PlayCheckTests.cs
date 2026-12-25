@@ -4,6 +4,12 @@ static class PlayCheckTests
 {
     internal static void Run(Action<bool,string> check)
     {
+        var rail=new ToolbarIdle();
+        check(rail.Show(true,false,false,100) && rail.Show(true,false,false,2599) && !rail.Show(true,false,false,2600),
+            "Auto-hide fullscreen tools only after 2.5 seconds");
+        check(rail.Show(true,false,true,3000) && rail.Show(true,true,false,9999) && !rail.Show(true,false,false,12500),
+            "Top edge reveals tools and hover preserves access");
+        check(rail.Show(false,false,false,50000) && rail.Show(true,false,false,60000),"Always show windowed toolbar and reset on F11");
         var intervals=new FrameTrial();
         for(int i=0;i<99;i++) intervals.Add(8333);
         check(intervals.Finish()==null,"Insufficient intervals for one percent low");

@@ -146,6 +146,7 @@ internal partial class Overlay : Window
     int width, height, style;
     RectI original, last;
     bool fullscreen, hidden, wasActive;
+    readonly ToolbarIdle toolbarIdle=new();
     volatile bool ending;
     DateTime until;
     string message = "", metrics = "";
@@ -269,7 +270,12 @@ internal partial class Overlay : Window
         if (showDetails || hud.Count > 0) hud.Refresh(surface, showDetails);
         player?.SetMetricsHidden(metricsHidden);
         rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !metricsHidden && !hidden);
-        rail.Visibility = hidden || surface.Locked || surface.Editing ? Visibility.Collapsed : Visibility.Visible;
+        bool atTop=fullscreen && fg==handle && !surface.Locked && host.IsMouseOver &&
+            Mouse.GetPosition(host).Y is >=0 and <=16;
+        bool reveal=toolbarIdle.Show(fullscreen,hidden || rail.IsMouseOver || rail.IsKeyboardFocusWithin ||
+            surface.Editing || surface.Locked || detailed || surface.Typing,atTop,Environment.TickCount64);
+        var visibility = hidden || surface.Locked || surface.Editing || !reveal ? Visibility.Collapsed : Visibility.Visible;
+        if (rail.Visibility!=visibility) rail.Visibility=visibility;
         var text = DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
