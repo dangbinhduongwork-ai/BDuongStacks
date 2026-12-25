@@ -11,7 +11,8 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     Latency? KeyTime = null, Latency? MouseTime = null, Latency? QueueTime = null, Latency? ResponseTime = null, PcLoad? Pc = null, Latency? Usb = null, double? UsbAge = null,
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
     StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null,
-    Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false);
+    Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false,
+    bool Editing = false);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
     Func<bool>? measureUsb = null, Func<bool>? measureWifi = null, bool warmWifi = false, string? wifiPhone = null)
@@ -425,7 +426,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot(),
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
-                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure);
+                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }

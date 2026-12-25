@@ -492,6 +492,7 @@ public partial class MainWindow : Window
     }
     void LiveData(Live l)
     {
+        ObservePlayCheck(l);
         if (l.Stats != null)
         {
             if (samples.Count >= 21600) samples.Dequeue();
@@ -530,6 +531,8 @@ public partial class MainWindow : Window
     }
     void Running(bool on)
     {
+        PlayCheckButton.IsEnabled=on;
+        if (playCheck!=null || on) EndPlayCheck(on ? "Giữ cùng cảnh chuyển động trong 3 phút để kiểm tra." : "Phiên đã dừng trước khi đủ mẫu.");
         if (on) backgroundUpdate?.Cancel();
         TunePanel.IsEnabled = !on;
         MeasureButton.IsEnabled = !on && phone != null;

@@ -459,6 +459,10 @@
               <Button DockPanel.Dock="Right" Padding="14,7" Name="MeasureButton" IsEnabled="False" Click="MeasureClick" local:Glass.Icon="M1 8H4L6 1L10 15L12 8H15" Content="Đo 15 giây"/>
               <TextBlock Style="{StaticResource Heading}" Text="Đo hiệu năng" VerticalAlignment="Center"/>
             </DockPanel>
+            <DockPanel Margin="0,8,0,4">
+              <Button DockPanel.Dock="Left" Name="PlayCheckButton" Content="Kiểm tra hiệu năng" Padding="14,7" IsEnabled="False" Click="TogglePlayCheck" Margin="0,0,12,0"/>
+              <TextBlock Name="PlayCheckInfo" VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource Meta}" Text="Bật trong lúc chiếu để thử 3 phút. Dữ liệu chỉ ở RAM."/>
+            </DockPanel>
             <TextBlock Name="MeasureResult" FontSize="14" LineHeight="22" TextWrapping="Wrap" Margin="0,7,0,5" Foreground="#B2F5E7" Text="Kết nối Android để đo FPS hiển thị và độ trễ đường truyền."/>
             <TextBlock Name="FrameInfo" Style="{StaticResource Meta}" TextWrapping="Wrap" ToolTip="Thời gian dựng từ IntendedVsync đến FrameCompleted. Nhịp HWUI tính từ các lần hoàn tất liên tiếp, 1% Low theo 1% khoảng dài nhất. Nhiều game không cung cấp các mẫu này."/>
             <Viewbox Name="FrameChart" Stretch="Fill" Height="46" Margin="0,4,0,8" Visibility="Collapsed">
