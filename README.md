@@ -118,7 +118,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.102.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.103.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |
@@ -264,7 +264,9 @@ Trong bài thử này, **Thích ứng** và **Ultra Sharp** cùng phóng ảnh 1
 3. Khi chơi, dùng nút tia sáng để bật tắt bộ lọc ngay trong phiên. **So hai bên** dùng để nhìn khác biệt hình ảnh. Cả hai bên vẫn qua cùng lượt xử lý GPU nên hãy dùng bài đo ba lượt để so hiệu năng.
 4. Nếu hình giật, tắt phóng nét, thử **Lite** rồi về **Gốc**. Khi bật **Ưu tiên FPS · Adaptive**, ứng dụng có thể tự giảm tải theo thứ tự này nếu bộ lọc quá nặng. Để trở về đường phát ban đầu, tắt Super Sharp và mở lại phiên chiếu.
 
-### So FPS khi chơi với Super Sharp 2.6
+### So FPS khi chơi với Super Sharp 3.0
+
+Mở **Hạn chế viền** nếu hình nén lộ viền ở mảng sáng. Nút **Thử độ nét** đo được cả bộ màu tùy chỉnh. Nếu đổi màu hoặc mức nét, hãy đo lại để cập nhật chi phí GPU.
 
 1. Bật Super Sharp trước khi chiếu. Vào trang **GPU Super Sharp** và chọn **So FPS khi chơi · 120 mẫu mỗi mức** dưới ảnh xem trước. Phép đo tắt mặc định.
 2. Chạy lại cùng một tuyến đường trong khu tập. Khi đủ 120 mẫu, dùng **nút GPU trên thanh chiếu** để đổi giữa hình gốc và bật lọc. Chơi thêm 120 mẫu. Mỗi mẫu lấy từ một báo cáo FPS, thường khoảng một giây.

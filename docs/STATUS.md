@@ -1,3 +1,7 @@
+# v0.103.0 · GPU Super Sharp 3.0
+
+Đã chạy build-sharp.ps1, test-sharp.ps1, dựng Release và 6.906 kiểm tra lõi. Xem GPU.md để đối chiếu mẫu. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.102.0 · Wi-Fi thích ứng ở 120 FPS
 
 Build Release và 6.904 kiểm tra lõi đạt. scripts/test-bitrate.ps1 qua 36 đối chiếu, 14 lượt mã hóa mô phỏng và kiểm tra khôi phục. Chưa phân phối bộ mã hóa thử. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).

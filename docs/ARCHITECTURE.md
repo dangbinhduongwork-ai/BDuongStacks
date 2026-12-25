@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.103.0 · Grade.hlsl dùng lại khoảng sáng cho vùng sáng phẳng. Mẫu nền sáng và tâm ngắm có đối chứng chính xác cả NIS và Lite. SharpCostBoard tách mẫu thủ công, PlayReference phiên bản 5 cho CleanEdges.
+
 v0.102.0 · WifiPacing đếm hỗn hợp từ hai khung bị bỏ đến dưới 5% tổng số khung ở hai khoảng mười mẫu, yêu cầu dữ liệu máy và RTT. Khi 120 FPS, CleanRecovery cần 12 mẫu tốt trước khi cho nâng. Không thay giao thức scrcpy.
 
 v0.101.0 · TouchLink cho ghép gói USB nhanh khi có ít nhất hai dấu hiệu tắc và MOVE bốn điểm đã chờ một nhịp 240 Hz. MouseSetup Pipeline 15. FrameTrial chỉ thu tối đa 65.536 khoảng dựng khi yêu cầu. Lỗi số thứ tự, đổi kích thước hoặc mất mốc làm kết quả mất hiệu lực.
