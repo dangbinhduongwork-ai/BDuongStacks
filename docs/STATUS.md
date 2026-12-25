@@ -1,3 +1,7 @@
+# v1.0.0 · Đánh giá phiên chơi 60 phút
+
+Đã chạy build Release, 6.931 kiểm tra lõi và smoke WPF. Đánh giá 60, 90 và 120 FPS dùng chuỗi mẫu tổng hợp. Xem DEVICE-TEST.md về các tiêu chí còn thiếu cho Stable. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.105.0 · Kết nối và chơi toàn màn hình
 
 Build Release, 6.919 kiểm tra lõi và smoke WPF đạt. Đã kiểm tra ảnh kết nối trên dữ liệu mẫu. Cần đối chứng nhiều màn hình DPI khác nhau. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).

@@ -35,6 +35,8 @@ Ví dụ trong game bắn súng, giữ `W + D` để đi chéo, giữ **chuột 
 
 ## Bắt đầu
 
+**v1.0.0 đang thử nghiệm công khai.** [Bản thử v1.0.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.0.0) bổ sung đánh giá phiên 60 phút. Đang chờ [đối chứng Android thật](docs/DEVICE-TEST.md). Nút cập nhật trong ứng dụng chỉ theo bản ổn định.
+
 Trên [GitHub Releases](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest), mở **Assets** và chọn một trong hai gói Community. Cả hai đã có sẵn .NET Desktop và scrcpy.
 
 | Gói Windows x64 | Cách dùng |
@@ -118,7 +120,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.105.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v1.0.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |

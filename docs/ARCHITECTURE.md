@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v1.0.0 · SessionReview đọc các mốc có sẵn theo từng phiên. Build là trường tùy chọn trong PlayRun. Giữ định dạng dữ liệu cũ, lưu cục bộ khi được chọn. Tham số -Prerelease của script chỉ ảnh hưởng trạng thái GitHub, không đổi kênh ứng dụng.
+
 v0.105.0 · ToolbarIdle chạy trong Overlay.Follow có sẵn, không tạo bộ đếm hay hook chuột mới. Giữ thanh khi đang trỏ lên công cụ, gõ, chỉnh phím hoặc xem chi tiết. Lối tắt ở chân cửa sổ tái sử dụng PlayCheck.
 
 v0.104.0 · LongPlayAdvice chọn hai SessionId độc lập, cùng mẫu điện thoại, màn hình, video, bộ phím, nhịp và ít nhất 100 mẫu bốn điểm. USB giữ phạm vi 30 ngày, Wi-Fi theo mạng trong bảy ngày, chỉ xét dữ liệu được phép dùng. Không đo nền.
