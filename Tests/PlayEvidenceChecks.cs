@@ -7,6 +7,21 @@ static class PlayEvidenceChecks
         var control=basis with { Scoped=new(200,4,6,9), Seconds=1800,
             Checkpoints=[new(15,basis.Stats,36,null,null,null,null),new(30,basis.Stats,38,null,null,null,null)] };
         var other=control with { SessionId=Guid.NewGuid() };
+        PlayRun LongSession(PlayRun seed,int fps,double heat,double? gpu=null) => seed with {
+            Checkpoints=[new(15,new(120,111,fps,0,0,0),heat,new(30,gpu,120),null,null,null)] };
+        var hot=LongSession(control,98,43);
+        var loaded=LongSession(other,102,37,96);
+        LongPlayAdvice Advice(PlayRun[] rows,bool wifi=false,bool enabled=true) =>
+            LongPlayAdvice.Evaluate(wifi,enabled,map,basis.Device,basis.MonitorHz,basis.Video,
+                basis.Mode,basis.Texture,[hot,loaded],wifi ? rows : null,now);
+        check(Advice([]).KeepOriginal && Advice([hot,loaded],true).KeepOriginal,
+            "Long sessions under GPU or thermal pressure prefer bypass");
+        check(!Advice([],true).KeepOriginal && !Advice([],false,false).KeepOriginal &&
+            !Advice([hot,hot],true).KeepOriginal,"Independent per-route consent and sessions");
+        foreach(var changed in new[]{loaded with {Ended=now.AddDays(-8)},loaded with {Texture="1280x576"},
+            loaded with {Video=loaded.Video with {Mbps=3}},loaded with {Scoped=null},loaded with {Seconds=899},
+            LongSession(other,119,44),LongSession(other,95,33),loaded with {MonitorHz=60}})
+            check(!Advice([hot,changed],true).KeepOriginal,"No stale or unsupported long-play override");
         var trial=control with { SessionId=Guid.NewGuid(),Scoped=new(200,2,4,8),
             Mouse=control.Mouse! with { Rate=240,DispatchHz=240,RawToWrite=new(200,.5,1){P99=2} } };
         var retry=trial with { SessionId=Guid.NewGuid() };
