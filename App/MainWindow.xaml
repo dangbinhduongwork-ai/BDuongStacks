@@ -91,7 +91,9 @@
             <StackPanel VerticalAlignment="Center">
               <TextBlock Name="DeviceName" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Text="Kết nối điện thoại Android"/>
               <TextBlock Name="Specs" Margin="0,10,0,15" TextWrapping="Wrap" Foreground="#D2E0F3" LineHeight="21" Text="Cắm cáp USB truyền dữ liệu và cho phép gỡ lỗi USB trên điện thoại."/>
-              <local:WaterGroup><WrapPanel><Button Name="Refresh" Style="{StaticResource Action}" Click="Scan" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10" Content="Tìm thiết bị"/><Button Name="DiagnoseButton" Margin="9,0,0,0" Click="DiagnoseConnection" local:Glass.Icon="M1 8H4L6 3L10 13L12 8H15" Content="Chẩn đoán kết nối"/></WrapPanel></local:WaterGroup>
+              <local:WaterGroup><WrapPanel><Button Name="Refresh" Style="{StaticResource Action}" Click="Scan" local:Glass.Icon="M14 6A6 6 0 1 0 13 13M14 2V6H10" Content="Tìm thiết bị"/>
+                <Button Name="OpenWifi" Content="Wi-Fi ADB" Click="Wifi" local:Glass.Icon="M1 6Q8 -1 15 6M3.5 9Q8 4.5 12.5 9M6 12Q8 10 10 12M8 15V15.1" Margin="9,0,0,0" ToolTip="Ghép đôi hoặc nối lại điện thoại qua Wi-Fi"/>
+                <Button Name="DiagnoseButton" Margin="9,0,0,0" Click="DiagnoseConnection" local:Glass.Icon="M1 8H4L6 3L10 13L12 8H15" Content="Chẩn đoán kết nối"/></WrapPanel></local:WaterGroup>
             </StackPanel>
             <local:ConnectionArt Grid.Column="1" MaxHeight="174" Margin="8,0,0,0"/>
           </Grid>
@@ -157,7 +159,10 @@
           <StackPanel>
             <TextBlock Style="{StaticResource Heading}" Text="Thiết bị Android"/>
             <DockPanel>
-              <Button DockPanel.Dock="Right" Content="Wi-Fi ADB" Click="Wifi" local:Glass.Icon="M1 6Q8 -1 15 6M3.5 9Q8 4.5 12.5 9M6 12Q8 10 10 12M8 15V15.1" Margin="10,0,0,0"/>
+              <Button DockPanel.Dock="Right" Name="QuickMeasure" Content="Đo 15 giây" Click="MeasureClick"
+                      Margin="10,0,0,0" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"
+                      ToolTip="Đo FPS và khứ hồi khi đã kết nối. Trong lúc chiếu, dùng Kiểm tra hiệu năng."
+                      local:Glass.Icon="M1 8H4L6 1L10 15L12 8H15"/>
               <ComboBox Name="Devices" SelectionChanged="SelectDevice" ToolTip="Chọn một thiết bị ADB đã được cấp quyền"/>
             </DockPanel>
             <StackPanel Name="WifiPanel" Visibility="Collapsed" Margin="0,12,0,0">
@@ -205,10 +210,10 @@
             <TextBlock Name="Help" Style="{StaticResource Meta}" Margin="0,11,0,0" Text="Đang kiểm tra kết nối…"/>
           </StackPanel>
         </Border>
-        <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+        <Border Style="{StaticResource Card}" Margin="0,16,0,0" Padding="23,14">
           <StackPanel>
             <DockPanel><Button DockPanel.Dock="Right" Click="Settings" local:Glass.Icon="M1 4H5M9 4H15 M1 12H9 M13 12H15 M5 4A2 2 0 1 0 9 4A2 2 0 1 0 5 4M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12" Content="Tùy chỉnh" Padding="12,6"/><TextBlock Style="{StaticResource Heading}" Text="Cấu hình phiên"/></DockPanel>
-            <UniformGrid Columns="4" Margin="0,12,0,0">
+            <UniformGrid Columns="4" Margin="0,6,0,0">
               <StackPanel><TextBlock Style="{StaticResource Label}" Text="FPS tối đa"/><TextBlock Name="P0" FontSize="17" FontWeight="SemiBold"/></StackPanel><StackPanel><TextBlock Style="{StaticResource Label}" Text="Cạnh dài"/><TextBlock Name="P1" FontSize="17" FontWeight="SemiBold"/></StackPanel><StackPanel><TextBlock Style="{StaticResource Label}" Text="Bitrate"/><TextBlock Name="P2" FontSize="17" FontWeight="SemiBold"/></StackPanel><StackPanel><TextBlock Style="{StaticResource Label}" Text="Bộ mã hóa"/><TextBlock Name="P3" FontSize="17" FontWeight="SemiBold"/></StackPanel>
             </UniformGrid>
           </StackPanel>
@@ -610,7 +615,7 @@
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Phím tắt trong cửa sổ chiếu"/>
-          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Khóa chuột để lia • giữ Ctrl để tạm thả con trỏ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím • cũng có thể dùng Ctrl + Shift + A"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn và chỉ số • Ctrl + Shift + H"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F4"/><TextBlock Text="Gõ chữ hoặc chơi • Ctrl + Shift + T luôn dùng được khi chơi"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Bật hoặc tắt toàn màn hình"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
+          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Khóa chuột để lia • giữ Ctrl để tạm thả con trỏ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím • cũng có thể dùng Ctrl + Shift + A"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn và chỉ số • Ctrl + Shift + H"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F4"/><TextBlock Text="Gõ chữ hoặc chơi • Ctrl + Shift + T luôn dùng được khi chơi"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Toàn màn hình · đưa chuột lên mép trên để hiện công cụ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
           <TextBlock Style="{StaticResource Meta}" Margin="0,15,0,0" Text="Ctrl + Shift + P xem điểm chạm và độ trễ. Ctrl + Shift + G tập chạy, bắn và lia trong khu luyện tập của game. Khi CFG đã gán F2, F3, F4, dùng Ctrl + Shift + A, H, T tương ứng. Ctrl + Shift + Q đổi bộ phím. Trong bảng sửa, chọn bộ phím và bấm Gắn với ứng dụng rồi Lưu để tự đổi khi mở lại. Chế độ UHID dùng Alt để nhả chuột. Kiểm tra quy định của game trước khi chơi."/>
         </StackPanel></Border>
       </StackPanel>
@@ -622,6 +627,10 @@
               IsEnabled="{Binding IsEnabled,ElementName=OptimizeGame}" MinHeight="45"
               ToolTip="Mở game trước. Thử hình, GPU và liên kết trong 3 đến 12 lượt × 15 giây. Không gửi chạm. Chỉ lưu sau khi bạn chọn Áp dụng."
               local:Glass.Icon="M8 1V4M8 12V15M1 8H4M12 8H15M8 3A5 5 0 1 0 8 13A5 5 0 1 0 8 3Z"/>
+      <Button Grid.Column="1" Name="CheckShortcut" Visibility="Collapsed" Content="{Binding Content,ElementName=PlayCheckButton}"
+              Margin="0,0,10,0" Padding="14,7" Click="CheckShortcutClick" MinHeight="45" IsEnabled="{Binding IsEnabled,ElementName=PlayCheckButton}"
+              ToolTip="Kiểm tra 180 mẫu khi chơi, không lưu báo cáo. Bấm lần nữa để hủy."
+              local:Glass.Icon="M1 8H4L6 1L10 15L12 8H15"/>
       <Button Grid.Column="2" Style="{StaticResource Action}" IsEnabled="False" Name="Start" Content="Bắt đầu chiếu" MinWidth="168" MinHeight="45" Click="Toggle" local:Glass.Icon="M4 2Q4 1 5 1.5L15 8Q15.8 8.6 15 9L5 15.5Q4 16 4 15Z"/>
     </Grid>
   </Grid>

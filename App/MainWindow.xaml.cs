@@ -532,6 +532,8 @@ public partial class MainWindow : Window
     void Running(bool on)
     {
         PlayCheckButton.IsEnabled=on;
+        CheckShortcut.Visibility=on ? Visibility.Visible : Visibility.Collapsed;
+        OptimizePlay.Visibility=on ? Visibility.Collapsed : Visibility.Visible;
         if (playCheck!=null || on) EndPlayCheck(on ? "Giữ cùng cảnh chuyển động trong 3 phút để kiểm tra." : "Phiên đã dừng trước khi đủ mẫu.");
         if (on) backgroundUpdate?.Cancel();
         TunePanel.IsEnabled = !on;
@@ -547,11 +549,18 @@ public partial class MainWindow : Window
         ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = !on;
         State.Text = on ? "Đang mở…" : "Sẵn sàng";
     }
+    void CheckShortcutClick(object sender, RoutedEventArgs e)
+    {
+        if(session==null) return;
+        Nav.SelectedIndex=4;
+        Scroll.ScrollToTop();
+        TogglePlayCheck(sender,e);
+    }
     void RefreshQuick()
     {
         QuickCard.Visibility = phone == null ? Visibility.Collapsed : Visibility.Visible;
         QuickTitle.Text = prefs.Selected + (prefs.Active.FireButton == "Mouse2" ? " · Phải bắn, trái ngắm" : " · Trái bắn, phải ngắm");
-        QuickHint.Text = "Chỉ phiên này · FPS tự động tới 120 · đệm 0 ms · ghim bộ phím. Bấm Lưu trong trình sửa để giữ bản FPS.";
+        QuickHint.Text = "Chỉ phiên này · tới 120 FPS · F1 khóa chuột · Ctrl + Shift + A sửa phím. Bấm Lưu để giữ thay đổi.";
     }
 
     async void Toggle(object sender, RoutedEventArgs e)
