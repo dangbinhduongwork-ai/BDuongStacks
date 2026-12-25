@@ -1,5 +1,13 @@
 # GPU Super Sharp
 
+## Super Sharp 3.0 từ v0.103.0
+
+Hạn chế viền sử dụng khoảng sáng của bốn điểm lân cận để giảm viền ở vùng sáng ít chi tiết, ví dụ bầu trời trong video nén. Không thêm ảnh lịch sử hay lượt đọc texture. Giữ mặc định nhanh cho Thi đấu, dùng Thích ứng hoặc chọn Balanced trong danh sách bộ màu khi muốn cân bằng. Gốc tắt bộ lọc. Không thay đổi nguồn hình trên Android.
+
+Thử độ nét lưu tạm chi phí của tổ hợp tùy chỉnh gần nhất theo màu, độ nét, Lite, phóng nét, bảo vệ FPS và hạn chế viền. Đổi thông số sẽ ẩn kết quả không khớp. Với các mức nhanh, không gợi ý chuyển sang mức rẻ hơn nếu chênh FPS trung bình kém hơn trên 1 FPS, tỷ lệ bỏ cao hơn trên 0,1 điểm phần trăm hoặc p99 dựng chậm thêm trên 0,5 ms khi có đối chứng. Chỉ số cũ dùng hạn chế viền được tách bằng phiên bản phép đo 5.
+
+Trong kiểm thử D3D11 trên RTX 3060, driver 32.0.16.1088, mẫu NV12 tổng hợp 480×256, bốn vị trí, không codec hay mạng, tổng độ lệch tuyệt đối RGB ở nền sáng của mẫu BT.709 giới hạn giảm từ 64.503 xuống 50.835 ở NIS và từ 16.332 xuống 12.618 ở Lite. Trên nét tâm ngắm, hai tổng giữ nguyên 4.545 và 11.508. Các tổng chỉ dùng để so mẫu trong Native/Verify.cpp. Cần đo trên game để đánh giá chất lượng và FPS.
+
 ## Super Sharp 2.6 từ v0.99.0
 
 **Hạn chế viền sáng và nhiễu nén** giảm phần nét cộng ra ngoài khoảng sáng cục bộ ở các mảng trung tính ít tương phản, mạnh nhất ở nguồn có cạnh dài tới 1280 px. Tác động bổ sung giảm dần đến 0 tại 1920 px. NIS và Lite dùng lại mẫu đã đọc trong cùng khung. Tắt Hạn chế viền nếu chi tiết nhỏ bị mềm.
