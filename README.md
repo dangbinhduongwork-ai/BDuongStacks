@@ -118,7 +118,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.99.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.99.1.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |
@@ -129,6 +129,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 **Đệm 0 ms** nghĩa là trình phát không chủ động giữ thêm video để bù dao động. Bạn vẫn phải chờ các bước xử lý khác. Đệm 4 hoặc 8 ms có thể giúp hình đều hơn trên Wi-Fi nhưng cũng làm hình đến muộn hơn. FPS trên cửa sổ chiếu đếm khung do trình phát dựng. Cảnh tĩnh ít thay đổi có thể cho số FPS thấp dù kết nối vẫn tốt.
 
 ### Tự đo trên máy của bạn
+
+**Trong lúc chiếu**, mở **Theo dõi → Kiểm tra hiệu năng**, chơi cùng một cảnh chuyển động khoảng ba phút. Đổi luồng hoặc ngắt quãng lâu sẽ đo lại. Thống kê độ trễ gần nhất có thể gồm mẫu trước bài thử. Ứng dụng chỉ dùng các nguồn đã bật, không lưu bài thử.
 
 1. Mở khu luyện tập, dùng cùng một cảnh có chuyển động. Nhấn `Ctrl + Shift + P` để xem điểm chạm, FPS và độ trễ trên PC. Chạy thử khi đang giữ cả hướng chạy, bắn và ngắm.
 2. Để đo phản hồi hình ảnh, thả khóa chuột bằng `F1`, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.

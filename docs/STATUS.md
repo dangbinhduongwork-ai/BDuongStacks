@@ -1,3 +1,7 @@
+# v0.99.1 · Kiểm tra hiệu năng khi chơi
+
+Đã dựng Release với cảnh báo thành lỗi và chạy 6.503 kiểm tra lõi bằng dotnet run --project Tests -c Release --no-build. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # Đã phát hành v0.96.1 đến v0.99.0
 
 Bốn bản Community Windows x64 đều công khai trên GitHub. [v0.99.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.99.0) là Latest khi xác minh. Tất cả 140 tệp trên bốn Release đều khớp tên, kích thước và SHA-256 với gói tương ứng. Mỗi bản gồm 30 bản vá. Bảng ghi kết quả nâng trực tuyến từ bản ngay trước đó, bắt đầu từ v0.96.0.
