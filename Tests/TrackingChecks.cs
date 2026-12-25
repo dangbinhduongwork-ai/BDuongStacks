@@ -127,6 +127,14 @@ static class TrackingChecks
             MovePressure.ScopedUsb(cable,1,4.2)==3 && cable[1]==sweep[2] && cable[2]==sweep[4],
             "USB preserves last point and turn during pressure");
         Contact[] edge = [..sweep,new(1,1,.1,.1)];
+        Contact[] tiny=[sweep[0],sweep[0],sweep[2],sweep[2],sweep[4]];
+        check(MovePressure.Usb(tiny,2,4,1920,1080,true,true,true)==5 &&
+              MovePressure.Usb(tiny,2,5,1920,1080,true,true,false)==5 &&
+              MovePressure.Usb(tiny,2,5,1920,1080,true,false,true)==5,
+              "Keep fresh USB motion or unconfirmed bursts");
+        check(MovePressure.Usb(tiny,2,5,1920,1080,true,true,true)==3 &&
+              tiny[0]==sweep[0] && tiny[1]==sweep[2] && tiny[2]==sweep[4],"Keep one reversal across queued USB moves");
+        check(MovePressure.Usb(edge,2,10,1920,1080,true,true,true)==edge.Length,"USB never thins a press");
         check(MovePressure.ScopedUsb(edge,2,10)==edge.Length && MovePressure.ScopedUsb(sweep,2,double.NaN)==5,
             "USB respects releases and invalid timing");
         check(!burst.Update(2,100,5,0) && burst.Update(2,108,5,0) &&

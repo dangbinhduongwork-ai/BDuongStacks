@@ -73,6 +73,21 @@ public static class MovePressure
         return scoped ? ScopedWifi(moves[..count], Math.Min(backlog, 3), ageMs, burst) : count;
     }
 
+    // Include single-MOVE packets in the early USB path. Preserve the
+    // original thresholds for healthy links and unscoped gestures.
+    public static int Usb(Span<Contact> moves, int backlog, double ageMs, int width, int height,
+        bool combat, bool scoped, bool burst)
+    {
+        if (!double.IsFinite(ageMs) || backlog<1 || ageMs<1000d/240 || moves.Length<3) return moves.Length;
+        if (!(burst && scoped)) return Reduce(moves,backlog,ageMs,width,height,combat);
+        foreach(var c in moves)
+            if(c.Action!=2 || c.Id!=moves[0].Id || !double.IsFinite(c.X) || !double.IsFinite(c.Y))
+                return moves.Length;
+        int length=UniqueWifi(moves,width,height);
+        return backlog>=4 && ageMs>=8 ? Reduce(moves[..length],backlog,ageMs,width,height,combat)
+            : ScopedUsb(moves[..length],backlog,ageMs);
+    }
+
     // The USB fast profile has no video buffer. During sustained congestion,
     // only reduce redundant interior points older than a 240 Hz tick.
     public static int ScopedUsb(Span<Contact> moves, int backlog, double ageMs)

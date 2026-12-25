@@ -179,10 +179,8 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                 double age = Stopwatch.GetElapsedTime(At).TotalMilliseconds;
                 if (wifi)
                     count = MovePressure.Wifi(moves,backlog,age,Width,Height,CombatRaw!=0,ScopedRaw!=0,burst);
-                else if (burst && ScopedRaw!=0 && (backlog<4 || age<8))
-                    count = MovePressure.ScopedUsb(moves,backlog,age);
-                else if (backlog >= 4)
-                    count = MovePressure.Reduce(moves,backlog,age,Width,Height,CombatRaw != 0);
+                else
+                    count = MovePressure.Usb(moves,backlog,age,Width,Height,CombatRaw!=0,ScopedRaw!=0,burst);
             }
             for (int i = 0; i < count; i++) Points[i].Write(output[(i * 32)..], Width, Height);
             return count * 32;
@@ -290,7 +288,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         bool burst = (wireless || fastUsb) && pressure.Update(backlog, Stopwatch.GetElapsedTime(0,now).TotalMilliseconds,
                             Stopwatch.GetElapsedTime(first.At,now).TotalMilliseconds,previousWrite);
                         int length, saved;
-                        bool early=wireless && burst && first.ScopedRaw!=0;
+                        bool early=burst && first.ScopedRaw!=0;
                         long stamp = backlog >= 4 || early ? now : 0;
                         if (stamp != 0 && first.CanJoin(stamp,early))
                         {
@@ -316,7 +314,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             // A queued button edge still ends this write, after every preceding turn.
                             int used = wireless
                                 ? MovePressure.Wifi(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0,scopedRaw!=0,burst)
-                                : MovePressure.Reduce(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0);
+                                : MovePressure.Usb(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0,scopedRaw!=0,burst);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
                             saved = 32 * (n - used);
                             length = 32 * used;
