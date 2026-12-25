@@ -4,6 +4,24 @@ static class WirelessCombat
 {
     internal static void Run(Action<bool,string> check)
     {
+        var alternating=new WifiPacing();
+        var spare=new PcLoad(32,36,2);
+        alternating.Record(new(31,6,39),1);
+        alternating.Record(new(31,6,39),32);
+        for(int i=0;i<20;i++)
+        {
+            int drops=i%3==0 ? 3 : 2;
+            check(alternating.Observe(new(120-drops,drops),120,spare,33+i)==(i==19),"Mixed loss across two windows");
+        }
+        for(int i=0;i<12;i++)
+        {
+            alternating.Observe(new(117,0),120,spare,53+i);
+            check(alternating.CleanRecovery(120)==(i==11),"Recover only after sustained clean motion");
+        }
+        alternating.Observe(new(119,1),120,spare,65);
+        check(!alternating.CleanRecovery(120) && alternating.CleanRecovery(90),"No 120 Hz upgrade on fresh drop");
+        for(int i=0;i<12;i++) alternating.Observe(new(120,0),120,spare,66+i,writePressure:i==5);
+        check(!alternating.CleanRecovery(120),"Do not refill bitrate under input pressure");
         var quiet = new WifiProbeSchedule();
         var auto = new Options { FpsGame=true, Fps=120 }.ForTransport(new Device("10.0.0.5:5555","Sample","device"));
         var hd = new Plan(120,1600,20,"h264",true,true);

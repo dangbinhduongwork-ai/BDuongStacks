@@ -481,6 +481,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); return; }
+                if (!CheckWifi() || pulse!=null) wifiPacing.Reset();
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
                 if (!mode.Sharp && !savedWifi && !writePressure && learnedLink != null && policy.CanRecover && !wifiPacing.Persistent(watch.Elapsed.TotalSeconds))
                 {
@@ -515,7 +516,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 {
                     wifiRecovery.Begin(plan,lighter,false);
                     next = lighter;
-                    var cause=wifiPacing.SmallLoss?"Wi-Fi dao động kèm mất nhẹ trong 20 mẫu. Hạ 1 Mbps, giữ trần 120 FPS.":
+                    var cause=wifiPacing.SmallLoss?"Wi-Fi dao động kèm bỏ khung ở cả hai khoảng 10 mẫu. Hạ 1 Mbps, giữ trần 120 FPS.":
                         wifiPacing.Intermittent?"Wi-Fi dao động kèm cụm bỏ khung ở cả hai khoảng đo. Chỉ hạ bitrate.":
                         wifiPacing.Sustained?"Wi-Fi dao động, bỏ 2–5% khung trong 12 mẫu. Chỉ hạ bitrate.":
                         wifiPacing.Recurring?"Wi-Fi dao động, bỏ khung từng đợt. Chỉ hạ bitrate.":"Wi-Fi dao động và bỏ khung kéo dài.";
@@ -524,7 +525,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 if (reason == null && restore == null && CheckWifi() && wifiCeiling is { } top &&
                     wifiRecovery.Higher(plan, top, o, policy.CanRecover,
-                        wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds), writePressure,
+                        wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds) && wifiPacing.CleanRecovery(plan.Fps), writePressure,
                         overlay is { Busy: false, WifiIdle: true, HasInputFocus: true } && pulse == null, slowFilter) is { } higher)
                 {
                     wifiRecovery.Begin(plan,higher,true);

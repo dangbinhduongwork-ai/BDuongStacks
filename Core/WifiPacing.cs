@@ -8,7 +8,8 @@ public sealed class WifiPacing
     int stressed, loss, good;
     int recentLoss, observed;
     int lightLoss, mildHistory, mildCount;
-    int smallHistory, smallCount;
+    int smallHistory, smallCount, cleanFrames;
+    public bool CleanRecovery(int cap) => cap!=120 || cleanFrames>=12;
     public bool SmallLoss { get; private set; }
     public bool Intermittent { get; private set; }
     public bool Sustained { get; private set; }
@@ -29,7 +30,7 @@ public sealed class WifiPacing
         recentLoss=observed=lightLoss=mildHistory=mildCount=0;
         Intermittent=false;
         SmallLoss=false;
-        smallHistory=smallCount=0;
+        smallHistory=smallCount=cleanFrames=0;
         Sustained=Recurring=false;
         lastFrame=0;
     }
@@ -48,7 +49,7 @@ public sealed class WifiPacing
     {
         if(!double.IsFinite(now) || Last!=null && now<measured){Reset();return false;}
         if (now - lastFrame is < .5 or > 2.5)
-            loss = recentLoss = observed = lightLoss = mildHistory = mildCount = smallHistory = smallCount = 0;
+            loss = recentLoss = observed = lightLoss = mildHistory = mildCount = smallHistory = smallCount = cleanFrames = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
         bool busy = filterBusy || host is { Cpu: >= 80 } or { Gpu: >= 90 };
@@ -62,10 +63,15 @@ public sealed class WifiPacing
         Sustained=lightLoss==12;
         // Two missing frames per second at 120 Hz slip under the 2% guard.
         // Require loss in both halves, fresh RTT pressure, and spare PC/GPU.
-        bool small = frame.Skipped >= 2 && frame.Skipped < total*.02;
+        // Keep continuity when loss straddles 2%. Alternating two and
+        // three drops must not reset both counters indefinitely.
+        bool small = frame.Skipped >= 2 && frame.Skipped < total*.05;
+        cleanFrames = cap==120 && !busy && !writePressure && frame.Rendered is >=112 and <=125 &&
+            frame.Skipped==0 && host is { Cpu: >=0 and <75, Gpu: >=0 and <85, Samples:>0 }
+            ? Math.Min(12,cleanFrames+1) : 0;
         if (cap != 120 || !moving || total < 110 || total > 125 || busy ||
             host is not { Cpu: >=0 and <80, Gpu: >=0 and <90, Samples: >0 } ||
-            !Persistent(now) || frame.Skipped >= total*.02)
+            !Persistent(now) || frame.Skipped >= total*.05)
             smallHistory = smallCount = 0;
         else
         {
@@ -87,6 +93,7 @@ public sealed class WifiPacing
         Intermittent = !Sustained && mild && mildCount==16 &&
             System.Numerics.BitOperations.PopCount((uint)(mildHistory & 255))>=4 &&
             System.Numerics.BitOperations.PopCount((uint)(mildHistory >> 8))>=4;
+        if (Sustained || Intermittent) SmallLoss=false;
         loss = dropped ? loss + 1 : 0;
         // Interrupted bursts can evade a consecutive-loss counter indefinitely.
         // Require two independent RTT probes and current loss, not just old bits.
