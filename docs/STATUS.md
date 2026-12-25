@@ -1,3 +1,7 @@
+# v0.101.0 · Độ đều khung hình và phản hồi USB
+
+Đã dựng Release và qua 6.870 kiểm tra lõi. Kiểm tra 1% thấp dùng các khoảng tổng hợp có phân vị biết trước. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.100.0 · Điều khiển chuột 5.0
 
 Build Release, 6.863 kiểm tra lõi và smoke WPF đạt. Mô phỏng 125–8000 Hz ở hai nhịp xử lý, có ca đổi DPI và giữ bốn điểm. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).

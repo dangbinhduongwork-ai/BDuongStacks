@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.101.0 · TouchLink cho ghép gói USB nhanh khi có ít nhất hai dấu hiệu tắc và MOVE bốn điểm đã chờ một nhịp 240 Hz. MouseSetup Pipeline 15. FrameTrial chỉ thu tối đa 65.536 khoảng dựng khi yêu cầu. Lỗi số thứ tự, đổi kích thước hoặc mất mốc làm kết quả mất hiệu lực.
+
 v0.100.0 · LookFrames bảo toàn đoạn rẽ khi độ lớn tích có hướng ít nhất gấp đôi tích vô hướng dương, kể cả gói tách nhỏ. Không chờ thêm nhịp. MouseSetup chuyển sang Pipeline 14. ComboBox nâng cao giữ nguyên enum trong bộ phím.
 
 v0.99.1 · PlayCheck nhận tối đa 180 báo cáo FPS trên luồng UI, đặt lại khi đổi nguồn, giải mã, chế độ lọc, mở trình chỉnh phím, đo cửa sổ, đứt nhịp hoặc ba mẫu tĩnh. Độ trễ và chi phí GPU hiện riêng theo dữ liệu gần nhất trong phiên.
