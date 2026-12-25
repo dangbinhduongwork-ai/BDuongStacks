@@ -71,6 +71,12 @@ float4 bdGrade(float4 op, float2 pixel, float yIn, float2 uvIn, float2 rangeY) {
         // on compressed, low-resolution sources. Leave silhouettes intact.
         float plateau=(1-smoothstep(.003,.018,headroom))*(1-smoothstep(.065,.135,span));
         limited*=1-.56*plateau*lowRes*smoothstep(.22,.36,hiY);
+        // In a bright compressed gradient a small outward correction
+        // exaggerates banding. Use the existing four luma neighbours to
+        // taper just this component. Reticles keep their local contrast.
+        float brightFlat=smoothstep(.52,.66,loY)*(1-smoothstep(.09,.18,span));
+        float outward=1-smoothstep(.002,.023,headroom);
+        limited*=1-.63*lowRes*brightFlat*outward;
         // Bound the light side of bright fine strokes without dimming raw RGB.
         float highlight=smoothstep(.79,.97,yIn)*smoothstep(.10,.42,span);
         limited*=1-.35*highlight;

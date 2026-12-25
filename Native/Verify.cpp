@@ -275,6 +275,31 @@ int main(int argc, char** argv){
             require(steps < (lite?19000:107000) && edges > (lite?35000:115000),
                 "2.6 attenuate low-contrast blocks, retain strong contours");
         }
+        // Pan a bright compressed gradient beneath thin connected reticles.
+        // Measure only the correction energy relative to the exact bypass.
+        for(int lite=0;lite<=1;lite++) {
+            page[786]=lite;
+            int sky=0,strokes=0;
+            for(int offset=0;offset<4;offset++) {
+                for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
+                    int q=x+offset;
+                    bool stroke=y>=h/2 && (q%27<3 || y%31<2);
+                    flat[y*w+x]=(Uint8)(stroke ? 72 : 164+(q/8+y/8)%3*17+(q*3+y*7)%8);
+                }
+                require(SDL_UpdateNVTexture(tex,nullptr,flat.data(),w,neutral.data(),w),"bright steps");
+                auto raw=draw(false),clean=draw(true);
+                size_t k=0;
+                for(int y=8;y<h-8;y+=5)for(int x=8;x<w-8;x+=3)for(int j=0;j<3;j++,k++) {
+                    if(y<h/2-8)sky+=abs(clean[k]-raw[k]);
+                    if(y>=h/2+8 && ((x+offset)%27<3 || y%31<2))strokes+=abs(clean[k]-raw[k]);
+                }
+                require(clean==draw(true) && raw==draw(false),"consistent reticles and bypass");
+            }
+            printf("Bright %s sky %d reticle %d\n",lite?"Lite":"NIS",sky,strokes);
+            // 2.6 reference sky energy was 63342–64503 NIS, 16332–17445 Lite.
+            require(sky<(lite?15500:60000) && strokes>(lite?9200:3450),
+                "3.0 bright gradient suppressed without erasing reticle detail");
+        }
         // Moving isolated peaks and a connected stroke of the same luma.
         // Compare only sharpening deltas at their centres against SDL.
         for(int lite=0;lite<=1;lite++) {
