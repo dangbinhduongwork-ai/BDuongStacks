@@ -949,7 +949,14 @@ internal static class Program
             Route(Key.Q, true);
             if (surface.Engine.Count != 3) throw new Exception("Three points on the same keyboard key");
             surface.Release();
-            await Task.Delay(250);
+            // The independent fixture appends one record per packet. On a busy
+            // disk a fixed delay can expire before even the first append.
+            // Wait for the complete burst, then verify the entire suffix,
+            // including any unexpected extra contacts, in the original order.
+            var mouseDeadline = Environment.TickCount64 + 3000;
+            while (ReadPackets().Length < startMouse+36 && Environment.TickCount64 < mouseDeadline)
+                await Task.Delay(25);
+            await Task.Delay(50);
             var mousePackets = ReadPackets().Skip(startMouse).ToArray();
             if (mousePackets.Length != 36 || mousePackets.Where((p, i) => !p.StartsWith(i % 6 < 3 ? "0200" : "0201")).Any())
                 throw new Exception("Unexpected mouse packet order · " + mousePackets.Length);
