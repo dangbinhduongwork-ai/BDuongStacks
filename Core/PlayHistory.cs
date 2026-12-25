@@ -38,6 +38,7 @@ public sealed record PlayCheckpoint(int Minute, PlaybackStats Video, double Batt
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
+    public Version? Build { get; init; }
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
     public TailStats? Scoped { get; init; }

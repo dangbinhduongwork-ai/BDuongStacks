@@ -6,6 +6,23 @@ static class PlayEvidenceChecks
     {
         var control=basis with { Scoped=new(200,4,6,9), Seconds=1800,
             Checkpoints=[new(15,basis.Stats,36,null,null,null,null),new(30,basis.Stats,38,null,null,null,null)] };
+        foreach(int cap in new[]{60,90,120})
+        {
+            Sample[] reports=Enumerable.Repeat(new Sample(cap,0),3600).ToArray();
+            var video=PlaybackStats.Calculate(reports,null,null)!;
+            var tests=new[]{15,30,60}.Select(m=>new PlayCheckpoint(m,
+                PlaybackStats.Calculate(reports.Take(m*60).TakeLast(120),null,null)!,36,null,null,null,null)).ToArray();
+            var hour=control with { Seconds=3600, MonitorHz=cap, Device=control.Device with { Hz=cap },
+                Video=control.Video with {Fps=cap}, Stats=video, Checkpoints=tests,
+                Endurance=SustainedPlay.Measure(reports,3600,35,36), Build=new Version(1,0,0,0) };
+            string text=SessionReview.Describe(hour);
+            check(text.Contains("3/3") && text.Contains("v1.0.0") && text.Contains("trên 3 ms"),"One-hour simulated FPS coverage "+cap);
+            check(!SessionReview.Describe(hour with {Seconds=3599}).Contains("3/3") &&
+                !SessionReview.Describe(hour with {MonitorHz=cap-1}).Contains("3/3") &&
+                !SessionReview.Describe(hour with {Checkpoints=[tests[0],tests[0],tests[2]]}).Contains("3/3"),"Missing real checkpoint or display");
+            tests[2]=tests[2] with {Video=tests[2].Video with {LossPercent=.5}};
+            check(SessionReview.Describe(hour with {Build=null,Scoped=null}).Contains("2/3"),"Frame-loss threshold and legacy record");
+        }
         var other=control with { SessionId=Guid.NewGuid() };
         PlayRun LongSession(PlayRun seed,int fps,double heat,double? gpu=null) => seed with {
             Checkpoints=[new(15,new(120,111,fps,0,0,0),heat,new(30,gpu,120),null,null,null)] };
