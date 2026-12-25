@@ -103,7 +103,11 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                     return;
                 }
             }
-            if (dot <= 0 || peakX.X * dx < 0 || peakY.Y * dy < 0)
+            // A slight forward drift during a sharp change of direction
+            // still forms a corner. Use the same cone for split and single
+            // reports. Never delay a flush to wait for more motion.
+            bool elbow = dot >= 0 && Math.Abs(x * dy - y * dx) >= 2 * dot;
+            if (dot < 0 || elbow || peakX.X * dx < 0 || peakY.Y * dy < 0)
             {
                 double unit = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
                 // Choose the more recent extreme if both axes reverse. Avoid
@@ -111,14 +115,14 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 bool rx = Reversed(peakX.X, x + dx * gain, unit);
                 bool ry = Reversed(peakY.Y, y + dy * gain, unit);
                 var vertex = rx && (!ry || xLast) ? peakX : ry ? peakY : default;
-                if (vertex == default && dot <= 0)
+                if (vertex == default && (dot < 0 || elbow))
                 {
                     double length2 = x * x + y * y;
                     double sample2 = (double)dx * dx + (double)dy * dy;
                     bool reversal = dot < 0 && dot * dot >= .5 * length2 * sample2;
                     if ((reversal || sample2 >= 4 * unit * unit) && length2 >= 16 * unit * unit)
                         vertex = (x, y);
-                    else if (dot == 0 && length2 >= 16 * unit * unit && corner == default)
+                    else if (elbow && length2 >= 16 * unit * unit && corner == default)
                         corner = (x, y);
                 }
                 if (vertex != default)

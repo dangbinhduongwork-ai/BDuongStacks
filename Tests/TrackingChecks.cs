@@ -4,7 +4,7 @@ static class TrackingChecks
 {
     static void CheckCorners(Action<bool, string> check)
     {
-        foreach (int hz in new[] { 500, 1000, 2000, 4000 })
+        foreach (int hz in new[] { 125, 250, 500, 1000, 2000, 4000, 8000 })
         foreach (int rate in new[] { 120, 240 })
         foreach (int sign in new[] { -1, 1 })
         foreach (var feel in new[] { MouseFeel.Competitive, MouseFeel.Raw, MouseFeel.Smooth })
@@ -31,6 +31,22 @@ static class TrackingChecks
             frames.AddTimed(0,-1,map.Aim,5,map.Aim.ReferenceDpi,feel);
             frames.Flush(engine);
             check(points.Count==1 && points[0].Action==2, "Single-count noise must not create an extra turn");
+            foreach (int drift in new[] { 1, 3 })
+            {
+                points.Clear();
+                frames.AddTimed(sign*8,0,map.Aim,6,map.Aim.ReferenceDpi,feel);
+                frames.AddTimed(sign*drift,sign*3,map.Aim,7,map.Aim.ReferenceDpi,feel);
+                frames.Flush(engine,compact:true);
+                check(engine.ScopedCombat && engine.Count==4 && points.Count==(drift==1 ? 2 : 1) &&
+                    (drift!=1 || points[0].Y!=points[1].Y && points[0].X!=points[1].X),
+                    $"Preserve sharp oblique turn without subdividing diagonal {feel} {hz}/{rate} drift {drift}");
+            }
+            points.Clear();
+            frames.AddTimed(16,0,map.Aim,8,2*map.Aim.ReferenceDpi,feel);
+            frames.AddTimed(1,2,map.Aim,9,2*map.Aim.ReferenceDpi,feel);
+            frames.AddTimed(0,2,map.Aim,10,2*map.Aim.ReferenceDpi,feel);
+            frames.Flush(engine,compact:true);
+            check(points.Count==2 && points[0].Y!=points[1].Y,"Scaled DPI split turn");
             engine.Release();
             check(points.Count(p=>p.Action==1)==4 && engine.Count==0, "Release all four contacts after elbow");
         }
