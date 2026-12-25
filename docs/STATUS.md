@@ -1,3 +1,7 @@
+# v0.100.0 · Điều khiển chuột 5.0
+
+Build Release, 6.863 kiểm tra lõi và smoke WPF đạt. Mô phỏng 125–8000 Hz ở hai nhịp xử lý, có ca đổi DPI và giữ bốn điểm. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.99.1 · Kiểm tra hiệu năng khi chơi
 
 Đã dựng Release với cảnh báo thành lỗi và chạy 6.503 kiểm tra lõi bằng dotnet run --project Tests -c Release --no-build. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).

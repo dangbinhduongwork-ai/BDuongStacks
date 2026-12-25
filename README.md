@@ -93,7 +93,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 - **Một phím, nhiều điểm chạm.** Chọn một điểm đã gán, bấm **+ Điểm cùng phím** rồi đặt thêm điểm. Nhả phím để nhả cả nhóm.
 - **Bộ phím riêng cho từng game.** Mở game, nhấn `F2`, chọn **Gắn với** rồi **Lưu**. Dùng **Xuất** để sao lưu JSON. Khi nhập BlueStacks CFG hoặc QtScrcpy JSON, kiểm tra lại các nút và độ nhạy vì chỉ một phần định dạng được hỗ trợ.
 - **Độ nhạy X/Y.** Vào **FPS Competitive → Thử đường lia** để so hai nhịp 120 và 240 Hz ở cùng DPI. Đây là nhịp xử lý chuột. [Cách hiệu chỉnh chuột](docs/FPS.md).
-- **Điều khiển chuột 4.0.** Khi bạn lia ngang rồi kéo dọc, nhiều bước nhỏ cùng nhịp có thể tạo thành một góc. Ứng dụng giữ góc này ở các kiểu lia có sẵn trừ Tùy chỉnh. Luồng chuột độc lập xử lý tối đa tám mẫu đã đến mỗi lần giữ khóa xử lý. Mẫu đầu được chuyển ngay. Giữ nguyên vai trò bắn, ngắm và DPI đã đặt.
+- **Điều khiển chuột 5.0.** Chọn Thi đấu, Mượt hoặc Tùy chỉnh để mở các kiểu khác. Khi bạn lia ngang rồi kéo gần dọc, nhiều bước nhỏ cùng nhịp có thể tạo thành một góc. Ứng dụng giữ góc này ở các kiểu lia có sẵn trừ Đường cong riêng. Luồng chuột độc lập xử lý tối đa tám mẫu đã đến mỗi lần giữ khóa xử lý. Mẫu đầu được chuyển ngay. Giữ nguyên vai trò bắn, ngắm và DPI đã đặt.
 
 Hãy kiểm tra quy định của từng game trước khi dùng công cụ gán phím hoặc macro.
 
@@ -108,7 +108,7 @@ Hãy kiểm tra quy định của từng game trước khi dùng công cụ gán
 | **Thích ứng** | Rê chậm dùng từ 72% độ nhạy, lia nhanh tăng tới 100%. Hợp khi vừa chỉnh tâm nhỏ vừa cần quay nhanh. |
 | **Precision** | Hạ đến 60% lúc rê chậm, tăng dần theo tốc độ. Dễ chỉnh mục tiêu nhỏ, có thể thấy nặng tay hơn. |
 | **Fine theo DPI** | Bắt đầu ở 70%, đạt 100% sau khoảng 0,75 mm di chuột. Cần nhập đúng DPI. |
-| **Tùy chỉnh** | Dùng đường tăng tốc và mức làm mượt bạn đã đặt. Phù hợp khi cần giữ cảm giác quen tay. |
+| **Đường cong riêng** | Dùng đường tăng tốc và mức làm mượt bạn đã đặt. Phù hợp khi cần giữ cảm giác quen tay. |
 
 Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 ms. Nhịp cao hơn làm PC xử lý thường xuyên hơn. Nếu hàng đợi tăng hoặc tâm khựng khi vừa chạy vừa bắn, so lại ở 120 Hz trước khi đổi độ nhạy.
 
@@ -118,7 +118,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.99.1.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.100.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |

@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.100.0 · LookFrames bảo toàn đoạn rẽ khi độ lớn tích có hướng ít nhất gấp đôi tích vô hướng dương, kể cả gói tách nhỏ. Không chờ thêm nhịp. MouseSetup chuyển sang Pipeline 14. ComboBox nâng cao giữ nguyên enum trong bộ phím.
+
 v0.99.1 · PlayCheck nhận tối đa 180 báo cáo FPS trên luồng UI, đặt lại khi đổi nguồn, giải mã, chế độ lọc, mở trình chỉnh phím, đo cửa sổ, đứt nhịp hoặc ba mẫu tĩnh. Độ trễ và chi phí GPU hiện riêng theo dữ liệu gần nhất trong phiên.
 
 v0.99.0 · Grade.hlsl dùng lại khoảng sáng cục bộ. SharpCadence đếm khung dựng chậm theo hai khoảng rời và SharpBudget kiểm tra thêm thời gian bộ lọc. SharpPlayComparison chỉ tồn tại khi chọn đo trong phiên. SharpCostBoard hiển thị chênh lệch so với hai lượt Gốc trong cùng bối cảnh. Xem docs/GPU.md.
