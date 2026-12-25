@@ -176,6 +176,14 @@ public partial class MainWindow
                 StudioResult.Text+=$"\n{info.Width}×{info.Height} · Android {info.Hz} Hz · màn hình PC {settings.MonitorHz} Hz"+
                     $"\nLượt có lọc · {rows[1].Summary()}\n"+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz)+
                     "\n"+PlayOptimization.MouseReport(layout,info,historyPlan,settings.MonitorHz,texture,history,stamp,historyMode);
+                var longPlay=LongPlayAdvice.Evaluate(d.Wireless,d.Wireless ? baseline.WifiPlayHistory : baseline.UseHistory,
+                    layout,info,settings.MonitorHz,historyPlan,historyMode,texture,history,wireless,stamp);
+                if (longPlay.Message.Length>0)
+                {
+                    TrialSummary.Text+="\n"+longPlay.Message;
+                    if (longPlay.KeepOriginal && mode is GameFilter.Native or GameFilter.Upscale)
+                        mode=GameFilter.Original;
+                }
                 if(mode!=null && decoders.All(id=>id==adapter))
                 {
                     var gpu=adapters.FirstOrDefault(a=>a.Luid==adapter)?.Key;
