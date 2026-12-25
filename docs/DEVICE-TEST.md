@@ -1,3 +1,17 @@
+# Đối chứng trước khi công bố v1.0.0 Stable
+
+Chưa có bảng đo game trên điện thoại thật cho v1.0.0. Dùng phiên bản đã công khai trên GitHub và ghi đúng môi trường. Nếu chưa có thiết bị, để trống kết quả. Chọn Theo dõi và chỉ bật lịch sử khi cần theo dõi phiên dài. Có thể sao chép nhận xét khi đã kết thúc chơi.
+
+| Nhóm Android | USB | Wi-Fi | Thời lượng cần đo |
+| --- | --- | --- | --- |
+| 60 Hz | Chưa đo | Chưa đo | Từ 60 phút mỗi lượt |
+| 90 Hz | Chưa đo | Chưa đo | Từ 60 phút mỗi lượt |
+| 120 Hz trở lên | Chưa đo | Chưa đo | Từ 60 phút mỗi lượt |
+
+Mỗi lượt ghi model, Android, trò chơi và cảnh, phiên bản BDuongStacks, kiểu kết nối, codec, kích thước, bitrate, trần FPS, đệm, chế độ GPU, card, driver, tần số màn hình PC, DPI và nhịp chuột. Đối chứng card tích hợp Intel, AMD và NVIDIA khi có. Với GPU, so cùng cảnh Gốc và lọc. Đối chiếu khung bị bỏ, FPS p10, nhiệt và p95/p99 chuột PC, bấm đến hình bằng camera. Kiểm tra Alt+Tab, F1, đảo hướng và nhả từng nút trong bài bốn điểm. Ghi lỗi kẹt phím kể cả khi FPS đạt. Không đưa serial, IP, tên tài khoản hay hình cá nhân vào tài liệu phát hành.
+
+Từ v1.0.0, nhận xét tự nguyện ở Theo dõi xét các cửa sổ 120 mẫu vào phút 15, 30 và 60 với trần 60, 90 hoặc 120 FPS. Mục tiêu tham khảo là trung bình từ 115/120 trần, p10 từ 112/120 trần và bỏ dưới 0,5% ở từng mốc. Đây là dữ liệu của trình phát. Đánh giá đường gửi bốn điểm riêng với mục tiêu p95 tối đa 3 ms trên PC. Các bản cũ chưa ghi phiên bản trong lịch sử.
+
 # Phân tích phiên từ v0.44.0
 
 Trong Theo dõi chọn Xuất CSV sau khi chơi. Chạy thủ công `pwsh -File scripts/session-summary.ps1 -Path '<đường dẫn CSV>'`. Ghi model, bản ứng dụng, cảnh thử, cáp và thời lượng riêng, không ghi serial. Thử cả hai thứ tự nhả khi đi W+D, giữ chuột phải và trái, lia chéo đổi hướng đơn trục rồi đảo sang A. Ghi nhận nếu camera giật hoặc mất ngón.
