@@ -85,6 +85,14 @@ static class VideoComparisonChecks
             v.Texture,1920<<16|1080,plan,0);
         var lite=SharpModes.Select(new(),SharpMode.Lite);
         var ultra=SharpModes.Select(new(),SharpMode.Ultra);
+        var manual=ultra with {SharpStrength=47};
+        check(board.Record(scene,manual,a,a,a,220,true) && board.ManualImpact(manual)?.Contains("Tùy chỉnh")==true &&
+            board.ManualImpact(manual with {SharpStrength=48})==null && board.Label(SharpMode.Ultra)=="—",
+            "Manual GPU sample isolated by grade and settings");
+        check(board.Record(scene,lite,a,a with { Video=v with { MeanFps=113 } },a,110,false) &&
+            board.Record(scene,ultra,a,a,a,1300,true) && board.Hint(SharpMode.Ultra)==null,
+            "Cheap shader with worse playback is not recommended");
+        board=new SharpCostBoard();
         check(board.Record(scene,ultra,a,a with { Video=v with { MeanFps=113 } },a,1000,true,
             [rt,rt with { P99=14000 },rt]) && board.Impact(SharpMode.Ultra) is { } impact &&
             impact.Contains("-3") && impact.Contains("12%") && impact.Contains("p99 +3") &&
