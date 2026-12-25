@@ -1,3 +1,7 @@
+# v0.105.0 · Kết nối và chơi toàn màn hình
+
+Build Release, 6.919 kiểm tra lõi và smoke WPF đạt. Đã kiểm tra ảnh kết nối trên dữ liệu mẫu. Cần đối chứng nhiều màn hình DPI khác nhau. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.104.0 · Đề xuất theo điện thoại và game
 
 Đã dựng Release và chạy 6.916 kiểm tra lõi gồm phiên trùng, hết hạn, sai chất lượng, khác mạng dữ liệu, thiếu bốn điểm và lịch sử tắt. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).

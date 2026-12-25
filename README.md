@@ -88,7 +88,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 | `Ctrl + Shift + L` | Đo từ lúc tạo chạm đến lúc điểm ảnh đổi màu. |
 | `Ctrl + Shift + P` | Xem điểm chạm, đường lia, FPS và độ trễ trên PC. |
 | `F3` hoặc `Ctrl + Shift + H` | Ẩn hoặc hiện nhãn phím. |
-| `F11` | Bật hoặc tắt toàn màn hình. |
+| `F11` | Bật hoặc tắt toàn màn hình. Công cụ tự ẩn sau 2,5 giây. Thả khóa chuột bằng F1 và đưa con trỏ lên mép trên để hiện lại nếu chưa ẩn thủ công. |
 
 - **Một phím, nhiều điểm chạm.** Chọn một điểm đã gán, bấm **+ Điểm cùng phím** rồi đặt thêm điểm. Nhả phím để nhả cả nhóm.
 - **Bộ phím riêng cho từng game.** Mở game, nhấn `F2`, chọn **Gắn với** rồi **Lưu**. Dùng **Xuất** để sao lưu JSON. Khi nhập BlueStacks CFG hoặc QtScrcpy JSON, kiểm tra lại các nút và độ nhạy vì chỉ một phần định dạng được hỗ trợ.
@@ -118,7 +118,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.104.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.105.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |
@@ -134,7 +134,7 @@ Nếu bật lịch sử, **Tối ưu chơi game** có thể ưu tiên Gốc khi 
 
 Khi dùng BDSharp, bài kiểm tra ba phút có thêm **1% thấp** tính từ trung bình 1% khoảng dựng PC dài nhất, cùng thời gian p99. Chỉ hiện khi có đủ khoảng hợp lệ. FPS trong game và thời gian từ lúc bấm chuột có thể khác.
 
-**Trong lúc chiếu**, mở **Theo dõi → Kiểm tra hiệu năng**, chơi cùng một cảnh chuyển động khoảng ba phút. Đổi luồng hoặc ngắt quãng lâu sẽ đo lại. Thống kê độ trễ gần nhất có thể gồm mẫu trước bài thử. Ứng dụng chỉ dùng các nguồn đã bật, không lưu bài thử.
+Trước khi chiếu có thể chọn **Đo 15 giây** cạnh tên điện thoại. **Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**, chơi cùng một cảnh chuyển động khoảng ba phút. Đổi luồng hoặc ngắt quãng lâu sẽ đo lại. Thống kê độ trễ gần nhất có thể gồm mẫu trước bài thử. Ứng dụng chỉ dùng các nguồn đã bật, không lưu bài thử.
 
 1. Mở khu luyện tập, dùng cùng một cảnh có chuyển động. Nhấn `Ctrl + Shift + P` để xem điểm chạm, FPS và độ trễ trên PC. Chạy thử khi đang giữ cả hướng chạy, bắn và ngắm.
 2. Để đo phản hồi hình ảnh, thả khóa chuột bằng `F1`, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.

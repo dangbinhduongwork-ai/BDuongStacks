@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.105.0 · ToolbarIdle chạy trong Overlay.Follow có sẵn, không tạo bộ đếm hay hook chuột mới. Giữ thanh khi đang trỏ lên công cụ, gõ, chỉnh phím hoặc xem chi tiết. Lối tắt ở chân cửa sổ tái sử dụng PlayCheck.
+
 v0.104.0 · LongPlayAdvice chọn hai SessionId độc lập, cùng mẫu điện thoại, màn hình, video, bộ phím, nhịp và ít nhất 100 mẫu bốn điểm. USB giữ phạm vi 30 ngày, Wi-Fi theo mạng trong bảy ngày, chỉ xét dữ liệu được phép dùng. Không đo nền.
 
 v0.103.0 · Grade.hlsl dùng lại khoảng sáng cho vùng sáng phẳng. Mẫu nền sáng và tâm ngắm có đối chứng chính xác cả NIS và Lite. SharpCostBoard tách mẫu thủ công, PlayReference phiên bản 5 cho CleanEdges.
