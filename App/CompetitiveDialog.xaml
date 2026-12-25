@@ -20,13 +20,14 @@
     <StackPanel Margin="0,0,6,0">
      <Border Style="{StaticResource Card}" Padding="17,12">
       <StackPanel>
-       <TextBlock Text="Điều khiển chuột · 4.0" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+       <TextBlock Text="Điều khiển chuột · 5.0" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
        <UniformGrid Columns="2">
         <StackPanel Margin="0,0,8,0"><TextBlock Text="Giữ hai nút và rê để lia" Style="{StaticResource Label}"/><ComboBox Name="Roles"/></StackPanel>
         <StackPanel Margin="8,0,0,0"><TextBlock Text="Nhịp gửi cảm ứng" Style="{StaticResource Label}"/><ComboBox Name="Rate"/></StackPanel>
        </UniformGrid>
        <DockPanel Margin="0,9,0,0">
-        <ComboBox Name="FeelChoice" DockPanel.Dock="Right" Width="245" ToolTip="Trực tiếp và thi đấu giữ độ nhạy tuyến tính. Thích ứng hạ độ nhạy khi rê chậm."/>
+        <ComboBox Name="AdvancedFeel" DockPanel.Dock="Right" Width="205" Margin="8,0,0,0" Visibility="Collapsed" ToolTip="Fine dùng 70% độ nhạy lúc bắt đầu, đủ 100% từ 0,75 mm. Nhập đúng DPI chuột."/>
+        <ComboBox Name="FeelChoice" DockPanel.Dock="Right" Width="188" ToolTip="Thi đấu giữ độ nhạy tuyến tính. Mượt làm dịu chuyển động từng trục. Tùy chỉnh mở thêm năm kiểu lia."/>
         <TextBlock Text="Cảm giác lia tâm" Style="{StaticResource Label}" VerticalAlignment="Center"/>
        </DockPanel>
        <DockPanel Margin="0,7,0,1">

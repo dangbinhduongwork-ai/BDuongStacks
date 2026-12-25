@@ -175,7 +175,11 @@ internal static class GlassSmoke
         competitive.FireTime.Text = "25";
         foreach (var (index, feel) in new[] { (1, MouseFeel.Raw), (2, MouseFeel.Smooth), (3, MouseFeel.Adaptive), (4, MouseFeel.Precision), (5, MouseFeel.Fine), (6, MouseFeel.Custom), (0, MouseFeel.Competitive) })
         {
-            competitive.FeelChoice.SelectedIndex = index;
+            int advanced = Array.IndexOf(new[]{1,3,4,5,6}, index);
+            competitive.FeelChoice.SelectedIndex = advanced>=0 ? 2 : index==2 ? 1 : 0;
+            if (advanced>=0) competitive.AdvancedFeel.SelectedIndex=advanced;
+            if ((competitive.AdvancedFeel.Visibility==Visibility.Visible)!=(advanced>=0))
+                throw new InvalidOperationException("Advanced mouse selector visibility");
             competitive.Compact.IsChecked = index != 1;
             competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (competitive.Draft.Fps.Feel != feel || competitive.Draft.Fps.CompactLook != (index != 1))
