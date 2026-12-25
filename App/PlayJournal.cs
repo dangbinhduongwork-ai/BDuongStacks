@@ -96,6 +96,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
             {
+                Build = typeof(App).Assembly.GetName().Version,
                 Checkpoints = checkpoints.Count > 0 ? checkpoints.ToArray() : null,
                 GlassMotion = mixedMotion ? null : initialMotion,
                 Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null,

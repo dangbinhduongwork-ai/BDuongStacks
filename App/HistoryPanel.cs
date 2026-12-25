@@ -40,10 +40,11 @@ public partial class MainWindow
         if ((uint)PreviousA.SelectedIndex >= plays.Length) return;
         var a = plays[PreviousA.SelectedIndex];
         var b = (uint)PreviousB.SelectedIndex < plays.Length ? plays[PreviousB.SelectedIndex] : null;
-        string Describe(PlayRun run) => run.Summary() + (run.MonitorHz > 0 ? $" · PC {run.MonitorHz} Hz" : "");
+        string Describe(PlayRun run) => SessionReview.Describe(run)+"\n"+run.Summary();
         HistoryDetail.Text = "A · " + Describe(a) + (b == null ? "" : "\nB · " + Describe(b));
         HistoryDelta.Text = (b == null ? "Chơi thêm một phiên để so sánh." : PlayPolicy.Compare(a, b)) +
-            "\n" + MousePolicy.Coverage(a, plays, DateTimeOffset.UtcNow);
+            "\n" + (shownNetwork==null ? MousePolicy.Coverage(a, plays, DateTimeOffset.UtcNow) :
+                "Chỉ so trên cùng mạng Wi-Fi. Không dùng các lượt này để chọn nhịp chuột USB.");
     }
 
     void CopyComparison(object sender, RoutedEventArgs e)
