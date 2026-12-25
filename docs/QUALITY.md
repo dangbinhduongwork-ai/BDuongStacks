@@ -1,5 +1,9 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Wi-Fi từ v0.102.0
+
+Trong `Tests/WirelessCombat.cs`, thử xen kẽ hai và ba khung bị bỏ, hai đợt RTT xấu và PC còn dư tải. Đợi 12 báo cáo liên tiếp từ 112 đến 125 FPS, không bỏ khung, tải PC thấp và không tắc đường chạm trước khi cho phép phục hồi ở trần 120. Kiểm tra khi ngừng đo, chuyển cảnh hoặc đổi mạng. Trong bài JVM riêng, ba khoảng PTS liền nhau dài hơn năm chu kỳ cũng làm lượt thử thất bại dù p99 đạt. Chưa có bằng chứng về MediaCodec thực trên Android. Bản phát hành giữ scrcpy chính thức.
+
 ## Kiểm tra Wi-Fi và Super Sharp 2.6
 
 - Tắt lịch sử Wi-Fi rồi thử phiên Gốc. Bật riêng lịch sử, giữ tắt đo khứ hồi và chơi trên một mạng đã nhận diện. Phải có thể xem và xóa lượt theo game mà không ảnh hưởng thư mục USB. Khi đổi mạng, không được lấy phiên cũ để tư vấn nhịp lia.
