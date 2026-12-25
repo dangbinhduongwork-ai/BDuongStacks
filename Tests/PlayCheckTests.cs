@@ -4,6 +4,15 @@ static class PlayCheckTests
 {
     internal static void Run(Action<bool,string> check)
     {
+        var intervals=new FrameTrial();
+        for(int i=0;i<99;i++) intervals.Add(8333);
+        check(intervals.Finish()==null,"Insufficient intervals for one percent low");
+        intervals.Add(25000);
+        check(intervals.Finish() is { Low:40, Count:100, P99:8.333 },"Worst one percent from durations");
+        intervals.Add(15000);
+        check(intervals.Finish() is { Low:50, Count:101, P99:15 },"Round up the number of slow intervals");
+        intervals.Invalidate();
+        check(intervals.Finish()==null,"Missing native records invalidate the frame trial");
         var trial=new PlayCheck();
         for(int i=0;i<3;i++) trial.Add(i,"usb",new(3,0),32);
         check(trial.Count==0,"Static scene resets play check");

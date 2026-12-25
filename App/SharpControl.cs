@@ -84,6 +84,15 @@ internal sealed class SharpControl : IDisposable
     }
     internal BDuong.RenderReport? RenderStats(int cap) =>
         Environment.TickCount64 - fresh < 800 ? intervals.Read(cap) : null;
+    BDuong.FrameTrial? playFrames;
+    internal void MeasureFrames(bool enabled)
+    {
+        if ((playFrames!=null)==enabled) return;
+        playFrames=enabled ? new() : null;
+        view.Write(4092,enabled ? 1 : 0);
+        if (enabled && !Enabled) { lastFrame=view.ReadInt32(52); fresh=0; }
+    }
+    internal (double Low, double P99, int Count)? ReadTrial() => playFrames?.Finish();
     void CollectFrames(bool monitorCadence = false)
     {
         if (!monitorCadence) cadence.Reset();
@@ -91,6 +100,7 @@ internal sealed class SharpControl : IDisposable
         long now=Environment.TickCount64;
         if (mode!=lastMode || size!=lastSize || head<lastFrame || head-lastFrame>256 || now-fresh>=800)
         {
+            if (fresh!=0) playFrames?.Invalidate();
             intervals.Clear();
             cadence.Reset();
             lastFrame=head;
@@ -102,12 +112,13 @@ internal sealed class SharpControl : IDisposable
         {
             int offset=64+12*(lastFrame%256);
             int serial=++lastFrame;
-            if(view.ReadInt32(offset)!=serial){intervals.Clear();cadence.Reset();continue;}
+            if(view.ReadInt32(offset)!=serial){playFrames?.Invalidate();intervals.Clear();cadence.Reset();continue;}
             Thread.MemoryBarrier();
             int gap=view.ReadInt32(offset+4), submit=view.ReadInt32(offset+8);
             Thread.MemoryBarrier();
-            if(view.ReadInt32(offset)!=serial){intervals.Clear();cadence.Reset();continue;}
+            if(view.ReadInt32(offset)!=serial){playFrames?.Invalidate();intervals.Clear();cadence.Reset();continue;}
             intervals.Add(gap,submit);
+            playFrames?.Add(gap);
             if (monitorCadence) cadence.Add(gap,submit);
             fresh=now;
         }
@@ -151,7 +162,7 @@ internal sealed class SharpControl : IDisposable
     internal bool Paused { get; private set; }
     internal bool Protect(double elapsed, int cap, bool skipped, bool protect, bool stable, bool idle)
     {
-        if (Enabled) CollectFrames(protect && cap==120 && !Comparing && !Lite);
+        if (Enabled || playFrames!=null) CollectFrames(Enabled && protect && cap==120 && !Comparing && !Lite);
         if (!Enabled || Status is not (1 or 2)) { guard.Reset(); cadence.Reset(); recovery.Interrupt(); return false; }
         if (retryAt is double since)
         {

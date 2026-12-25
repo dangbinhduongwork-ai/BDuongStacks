@@ -16,6 +16,7 @@ public partial class MainWindow
 
     void EndPlayCheck(string text)
     {
+        if (playCheck!=null) session?.CurrentSharp?.MeasureFrames(false);
         playCheck=null;
         PlayCheckButton.Content="Kiểm tra hiệu năng";
         PlayCheckInfo.Text=text;
@@ -25,8 +26,13 @@ public partial class MainWindow
     {
         if (playCheck is not { } check) return;
         var gpu=session?.CurrentSharp;
-        string key=$"{v.Transport}|{v.Plan}|{v.Size}|{v.Decoder}|{v.Renderer}|{gpu?.Status}|{gpu?.Lite}";
+        string key=$"{v.Transport}|{v.Plan}|{v.Size}|{v.Decoder}|{v.Renderer}|{gpu?.Status}|{gpu?.Lite}|{gpu?.Viewport}|{gpu?.Label}";
         check.Add(Environment.TickCount64/1000d,key,v.Probing || v.Editing ? null : v.Stats,v.Temp);
+        if (check.Count<=1 && gpu!=null)
+        {
+            gpu.MeasureFrames(false);
+            if (check.Count==1) gpu.MeasureFrames(true);
+        }
         if (check.Result is not { } r)
         {
             PlayCheckInfo.Text=$"{check.Count}/{PlayCheck.Target} mẫu · Giữ cùng cảnh chuyển động. Đổi cấu hình hoặc đứng hình lâu sẽ đo lại.";
@@ -34,6 +40,8 @@ public partial class MainWindow
         }
         string summary=$"{v.Transport.ToUpperInvariant()} · {v.Size} · {v.Plan.Codec} · TB {r.MeanFps:0.#} FPS · p10 {r.P10Fps} · bỏ {r.LossPercent:0.##}%";
         if (check.Peak>0) summary+=$" · pin cao nhất {check.Peak:0.#} °C";
+        if (gpu?.ReadTrial() is { } frames)
+            summary+=$"\nDựng PC · 1% thấp {frames.Low:0.#} FPS · p99 {frames.P99:0.##} ms · {frames.Count} khoảng";
         var metrics=new List<string>();
         if (v.Input?.RawToWrite is {Count:>=30} raw) metrics.Add($"Chuột → ghi PC p95 {raw.P95:0.##} ms");
         if (v.ResponseTime is {Count:>=30} tap) metrics.Add($"Chạm → đổi màu ≈ {tap.Median:0.#} ms (trung vị)");

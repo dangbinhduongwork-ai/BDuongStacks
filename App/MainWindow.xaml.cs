@@ -888,6 +888,10 @@ public partial class MainWindow : Window
         }
         Editor.Map.CopyFrom(Layout.Read(Editor.Map.Export()));
         Nav.SelectedIndex = 4;
+        TogglePlayCheck(this,new RoutedEventArgs());
+        if (playCheck==null) throw new InvalidOperationException("Manual check did not start");
+        TogglePlayCheck(this,new RoutedEventArgs());
+        if (playCheck!=null || !PlayCheckInfo.Text.Contains("hủy")) throw new InvalidOperationException("Cancel play check");
         for (int i = 0; i < 65; i++) LiveData(new(new Plan(120, 1920, 40, "h264", true, true), new Sample(60 + i, 0), "1920 × 864", 35, "d3d11va"));
         if (PlotFrames([1, 2, 3])?.P95 != 3 || FrameLine.Points.Count != 3 || PlotFrames([]) != null ||
             FrameChart.Visibility != Visibility.Collapsed) throw new InvalidOperationException("HWUI chart");
