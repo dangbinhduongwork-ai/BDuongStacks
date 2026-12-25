@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-param([switch]$Publish)
+param([switch]$Publish, [switch]$Prerelease)
 $ErrorActionPreference='Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
@@ -34,7 +34,8 @@ try {
     & "$PSScriptRoot/sign.ps1" -Directory $dir
     $files=@(Get-ChildItem $dir -File)
     if ($files.Count -ne $allowed.Count) {throw 'Incomplete release'}
-    if(!$Publish){Write-Host "Checked $tag at $commit. Use -Publish only when authorized.";return}
+    $state=if ($Prerelease) { 'prerelease' } else { 'latest' }
+    if(!$Publish){Write-Host "Checked $tag at $commit ($state). Use -Publish only when authorized.";return}
     $api="https://api.github.com/repos/$repo/releases"
     $token=$env:GH_TOKEN
     if(!$token){
@@ -67,8 +68,14 @@ try {
     }
     $uploaded=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)"
     if(!$uploaded.draft -or $uploaded.assets.Count -ne $files.Count -or $uploaded.target_commitish -ne $commit) {throw 'Unexpected draft state'}
-    $result=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)" -Method Patch -ContentType 'application/json' -Body '{"draft":false,"prerelease":false,"make_latest":"true"}'
-    if($result.draft -or $result.prerelease -or $result.tag_name -ne $tag){throw 'Release did not publish as requested'}
+    $visibility = @{
+        draft=$false
+        prerelease=[bool]$Prerelease
+        make_latest=if ($Prerelease) {'false'} else {'true'}
+    } | ConvertTo-Json -Compress
+    $result=Invoke-RestMethod -Headers $headers -Uri "$api/$($draft.id)" -Method Patch -ContentType 'application/json' -Body $visibility
+    if($result.draft -or $result.prerelease -ne [bool]$Prerelease -or $result.tag_name -ne $tag -or
+        $result.target_commitish -ne $commit){throw 'Release did not publish as requested'}
     Write-Host $result.html_url
 } finally { $token=$null;$headers=$null;$auth=$null;Pop-Location }
 

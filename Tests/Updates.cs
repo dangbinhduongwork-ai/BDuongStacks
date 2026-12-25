@@ -51,6 +51,12 @@ internal sealed class UpdateChecks : HttpMessageHandler
         var updates = new UpdateClient(client);
         var r = await updates.Check(current, default) ?? throw new Exception("No release");
         check(r.Version == new Version(0, 10, 0), "numeric version ordering");
+        const string major="""{"draft":false,"prerelease":false,"tag_name":"v1.0.0"}""";
+        check(ReleaseInfo.Newer(major,new Version(0,105,0))?.Tag=="v1.0.0","Next major after three digit minor");
+        check(ReleaseInfo.Newer(major.Replace("prerelease\":false","prerelease\":true"),new Version(0,105,0))==null,
+            "Public prerelease must never be offered on the stable feed");
+        check(ReleaseInfo.Newer(metadata.Replace("v0.10.0","v0.105.0"),new Version(1,0,0))==null,
+            "Do not offer older stable to a candidate user");
         check(ReleaseInfo.Newer(metadata, new Version(0, 10, 0, 1)) == null && ReleaseInfo.Newer(metadata, new Version(1, 0, 0)) == null, "no reinstall or downgrade");
         check(ReleaseInfo.Newer(metadata.Replace("false", "true"), current) == null, "ignore unpublished versions");
         try { ReleaseInfo.Newer(metadata.Replace("v0.10.0", "../x"), current); throw new Exception("bad tag"); }

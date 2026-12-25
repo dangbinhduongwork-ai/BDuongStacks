@@ -166,6 +166,14 @@ pwsh -File scripts/release.ps1 -Publish
 if ($LASTEXITCODE) { throw 'Đọc trạng thái GitHub và bảng khôi phục trước khi tiếp tục' }
 ~~~
 
+### Bản công khai đang chờ thử nghiệm thiết bị
+
+Nếu cần công bố gói thử trước khi đủ điều kiện cho kênh ổn định, chạy cùng quy trình trên với `pwsh -File scripts/release.ps1 -Prerelease` để kiểm tra, rồi `pwsh -File scripts/release.ps1 -Publish -Prerelease` để phát hành. Mọi kiểm tra gói, chữ ký và nâng cấp vẫn bắt buộc. Đây vẫn là ứng dụng Community. Không đưa bản thử vào danh sách nguồn delta cho đến khi bản đó thực sự ổn định.
+
+Kiểm tra `$api/tags/$tag` phải có đúng SHA, draft=false, prerelease=true. Đối chiếu mọi tệp theo mục 6. Mục Latest phải giữ nguyên phiên bản ổn định trước đó. Thay lệnh kiểm tra Latest cho bản thử bằng `dotnet run --project Tests -c Release --no-build -- --verify-candidate $tag "v$from"`. Sau đó thử replay trực tuyến từ các bản nguồn. Trình cập nhật bình thường không đề nghị cài bản thử.
+
+Với v1.0.0, chỉ đánh dấu ổn định khi đã đối chứng đầy đủ theo DEVICE-TEST.md và có yêu cầu công bố Stable. Giữ nguyên tag, SHA và mọi tệp nếu chỉ thay trạng thái trên GitHub. Nếu sửa mã hoặc gói, dùng phiên bản mới. Khi chuyển sang ổn định, xác minh lại Latest, hash, chữ ký, nâng cấp theo mục 6.
+
 ## 6. Xác nhận sau khi công khai
 
 Đợi GitHub cập nhật Latest nếu cần. Xác nhận tag đã xuất hiện, cùng SHA, đúng Release, đủ tài sản và không ở draft hay pre-release. Khi chạy lại độc lập phải lấy `$head` từ bản build đúng tag, `$dist` từ gói đã đăng và dùng đúng biến phiên bản. Không suy ra SHA phát hành từ HEAD nếu sau đó đã có commit mới.
