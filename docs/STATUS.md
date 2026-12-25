@@ -1,3 +1,7 @@
+# v0.102.0 · Wi-Fi thích ứng ở 120 FPS
+
+Build Release và 6.904 kiểm tra lõi đạt. scripts/test-bitrate.ps1 qua 36 đối chiếu, 14 lượt mã hóa mô phỏng và kiểm tra khôi phục. Chưa phân phối bộ mã hóa thử. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.101.0 · Độ đều khung hình và phản hồi USB
 
 Đã dựng Release và qua 6.870 kiểm tra lõi. Kiểm tra 1% thấp dùng các khoảng tổng hợp có phân vị biết trước. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
