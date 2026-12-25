@@ -1,34 +1,35 @@
-# v1.0.0 · Đánh giá phiên chơi 60 phút
+# Đã phát hành v0.99.1 đến v1.0.0
 
-Đã chạy build Release, 6.931 kiểm tra lõi và smoke WPF. Đánh giá 60, 90 và 120 FPS dùng chuỗi mẫu tổng hợp. Xem DEVICE-TEST.md về các tiêu chí còn thiếu cho Stable. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+**v0.105.0 là bản ổn định trên GitHub Latest.** v1.0.0 là bản thử công khai, tải thủ công qua Setup hoặc ZIP. Cả hai đều là BDuongStacks Community. Đã xác minh trình cập nhật giữ người dùng ở v0.105.0 và không đề nghị hạ phiên bản cho người thử v1.0.0. Còn thiếu [đối chứng Android](DEVICE-TEST.md) để công bố v1.0.0 ổn định.
 
-# v0.105.0 · Kết nối và chơi toàn màn hình
+Cả tám Release đều công khai, đúng tag và commit. Đã đối chiếu tên, kích thước và SHA-256 của 280 tệp, mỗi bản 35 tệp gồm 30 bản vá. Bảng ghi bản vá trực tuyến từ phiên bản liền trước, bắt đầu ở v0.99.0.
 
-Build Release, 6.919 kiểm tra lõi và smoke WPF đạt. Đã kiểm tra ảnh kết nối trên dữ liệu mẫu. Cần đối chứng nhiều màn hình DPI khác nhau. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+| Phiên bản | Commit | Kiểm tra lõi | Byte bản vá | Tệp khớp | Thay đổi |
+| --- | --- | ---: | ---: | ---: | --- |
+| [v0.99.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.99.1) | f73cf82 | 6503 | 746328 | 604 | Kiểm tra chủ động 180 mẫu khi chơi |
+| [v0.100.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.100.0) | 02f27bf | 6863 | 746960 | 605 | Chuột 5.0, giữ góc lia và ba nhóm thiết lập |
+| [v0.101.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.101.0) | 056f5f3 | 6870 | 748190 | 606 | Gộp bước lia USB khi tắc, đo 1% thấp và p99 trên PC |
+| [v0.102.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.102.0) | 9803746 | 6904 | 761648 | 607 | Nhận diện bỏ khung xen kẽ và đợi 12 mẫu ổn định trước khi tăng tải Wi-Fi |
+| [v0.103.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.103.0) | 7e79bdf | 6906 | 2226054 | 608 | GPU Super Sharp 3.0 giảm viền vùng sáng |
+| [v0.104.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.104.0) | 1a1a9bf | 6916 | 751575 | 609 | Gợi ý theo hai phiên 15 phút cùng thiết bị, game và kết nối |
+| [v0.105.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v0.105.0) | 28838df | 6919 | 752495 | 610 | Truy cập Wi-Fi nhanh và tự ẩn công cụ toàn màn hình |
+| [v1.0.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.0.0) | 88a8d39 | 6931 | 770738 | 611 | Đánh giá phiên 60 phút ở ba mốc khi bật lịch sử |
 
-# v0.104.0 · Đề xuất theo điện thoại và game
+## Kiểm thử và cập nhật
 
-Đã dựng Release và chạy 6.916 kiểm tra lõi gồm phiên trùng, hết hạn, sai chất lượng, khác mạng dữ liệu, thiếu bốn điểm và lịch sử tắt. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+- Mỗi bản đã chạy `scripts/package.ps1` gồm `scripts/check.ps1`, kiểm thử tích hợp, WPF và cài đặt. Đã thử nâng cấp khi thư viện USB cũ còn bị khóa. Chạy thêm `scripts/audit-package.ps1`, `scripts/smoke.ps1` trên ZIP, `scripts/sign.ps1`, `scripts/release.ps1` theo [quy trình phát hành](RELEASE.md). Bản thử dùng thêm `-Prerelease`.
+- Đã tải lại Setup và ZIP bằng `Tests --verify-latest` hoặc `Tests --verify-candidate`. Trình cập nhật xác nhận chữ ký ECDSA của bảng SHA-256 và đối chiếu từng tệp. Setup chưa có Authenticode. GitHub từng trả 504 trước khi đẩy v1.0.0, đã kiểm tra lại Latest và hoàn tất trên cùng bản dựng.
+- `Tests --replay-update` đạt cả ngoại tuyến và trực tuyến trên 18 đường nâng cấp. Mỗi đường đều thử khôi phục sau lỗi khởi động giả lập và đối chiếu đầy đủ bản đích. Ngoài các đường trong bảng, đã thử nâng thẳng từ v0.42.1 và v0.99.0 lên v0.105.0. Tổng cộng chín nguồn lên v1.0.0 gồm v0.42.1, v0.99.0 và bảy bản ổn định trong bảng. Bài thử chỉ định rõ bản đích, độc lập với lựa chọn Latest của ứng dụng.
+- Từng bản đã chạy `Tests --cfg` trên bản sao cấu hình, gồm 120 lượt lia, 60 lượt lia khi giữ WASD và chuột phải, nhấn và nhả ba điểm bằng Mouse5. Tích hợp kiểm tra chuột trái, phải, giữa, X1, X2 và Q. Khi đóng gói v0.100.0, trình giả lập từng chưa ghi xong sau 250 ms. Đã sửa bài thử để chờ đủ 36 gói trong tối đa ba giây, kiểm tra thứ tự và số lượng rồi chạy lại toàn bộ.
+- `scripts/test-bitrate.ps1` đạt 36 đối chiếu và 14 lượt mã hóa giả lập với 50.414 bộ đệm. Đổi bitrate trực tiếp qua MediaCodec vẫn trong thử nghiệm. Bản phát hành mở lại luồng lúc nghỉ để đổi bitrate, có thể ngắt hình ngắn.
 
-# v0.103.0 · GPU Super Sharp 3.0
+## Đối chứng GPU Super Sharp 3.0 và phần còn thiếu
 
-Đã chạy build-sharp.ps1, test-sharp.ps1, dựng Release và 6.906 kiểm tra lõi. Xem GPU.md để đối chiếu mẫu. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+Đã dựng lại bằng `scripts/build-sharp.ps1` và chạy `scripts/test-sharp.ps1` với bốn ma trận màu, `-Benchmark`, `-Switches` và `-Hour`. Từ v0.103.0 đến v1.0.0, BDSharp trong bốn ZIP khớp SHA-256 với bản dựng đã thử. Bài chuyển trạng thái đạt 6.000 lần trong 100 giây. Xem thêm [đối chứng hình ảnh](GPU.md).
 
-# v0.102.0 · Wi-Fi thích ứng ở 120 FPS
+Trên NVIDIA GeForce RTX 3060, driver 32.0.16.1088, D3D11, dùng ảnh tổng hợp NV12 BT.709 dải giới hạn 1280×720 lên 1920×1080, nét 20%, tương phản +4, bão hòa +6 và vùng tối +3. Luân phiên phóng nét và Lite mỗi năm phút ở nhịp đặt 120 Hz. Trong 3.600 giây có 432.000 lượt xử lý và 53.641 mẫu thời gian GPU. p50 là 0,291 ms, p95 là 0,321 ms và p99 là 0,802 ms. Máy đang đóng gói ứng dụng cùng lúc. Bài thử chỉ đo bộ lọc, không dùng codec, mạng hay điện thoại.
 
-Build Release và 6.904 kiểm tra lõi đạt. scripts/test-bitrate.ps1 qua 36 đối chiếu, 14 lượt mã hóa mô phỏng và kiểm tra khôi phục. Chưa phân phối bộ mã hóa thử. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
-
-# v0.101.0 · Độ đều khung hình và phản hồi USB
-
-Đã dựng Release và qua 6.870 kiểm tra lõi. Kiểm tra 1% thấp dùng các khoảng tổng hợp có phân vị biết trước. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
-
-# v0.100.0 · Điều khiển chuột 5.0
-
-Build Release, 6.863 kiểm tra lõi và smoke WPF đạt. Mô phỏng 125–8000 Hz ở hai nhịp xử lý, có ca đổi DPI và giữ bốn điểm. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
-
-# v0.99.1 · Kiểm tra hiệu năng khi chơi
-
-Đã dựng Release với cảnh báo thành lỗi và chạy 6.503 kiểm tra lõi bằng dotnet run --project Tests -c Release --no-build. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+ADB chưa thấy điện thoại. Các ca bốn điểm ở 125–8000 Hz và nhận xét phiên 60, 90, 120 FPS dùng dữ liệu mô phỏng. Cần đối chứng USB và Wi-Fi trên thiết bị thật, độ trễ từ nút bấm đến hình, nhiều DPI và GPU Intel, AMD, NVIDIA theo [kế hoạch đo](DEVICE-TEST.md). Giữ nguyên lựa chọn tắt lịch sử và tự đo của người dùng.
 
 # Đã phát hành v0.96.1 đến v0.99.0
 
