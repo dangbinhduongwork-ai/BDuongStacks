@@ -1,5 +1,7 @@
 # Kiến trúc và lý do lựa chọn
 
+v0.104.0 · LongPlayAdvice chọn hai SessionId độc lập, cùng mẫu điện thoại, màn hình, video, bộ phím, nhịp và ít nhất 100 mẫu bốn điểm. USB giữ phạm vi 30 ngày, Wi-Fi theo mạng trong bảy ngày, chỉ xét dữ liệu được phép dùng. Không đo nền.
+
 v0.103.0 · Grade.hlsl dùng lại khoảng sáng cho vùng sáng phẳng. Mẫu nền sáng và tâm ngắm có đối chứng chính xác cả NIS và Lite. SharpCostBoard tách mẫu thủ công, PlayReference phiên bản 5 cho CleanEdges.
 
 v0.102.0 · WifiPacing đếm hỗn hợp từ hai khung bị bỏ đến dưới 5% tổng số khung ở hai khoảng mười mẫu, yêu cầu dữ liệu máy và RTT. Khi 120 FPS, CleanRecovery cần 12 mẫu tốt trước khi cho nâng. Không thay giao thức scrcpy.

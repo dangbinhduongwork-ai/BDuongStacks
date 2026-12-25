@@ -118,7 +118,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.103.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v0.104.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |
@@ -129,6 +129,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 **Đệm 0 ms** nghĩa là trình phát không chủ động giữ thêm video để bù dao động. Bạn vẫn phải chờ các bước xử lý khác. Đệm 4 hoặc 8 ms có thể giúp hình đều hơn trên Wi-Fi nhưng cũng làm hình đến muộn hơn. FPS trên cửa sổ chiếu đếm khung do trình phát dựng. Cảnh tĩnh ít thay đổi có thể cho số FPS thấp dù kết nối vẫn tốt.
 
 ### Tự đo trên máy của bạn
+
+Nếu bật lịch sử, **Tối ưu chơi game** có thể ưu tiên Gốc khi cả hai phiên gần nhất cùng cấu hình từ 15 phút đều giảm FPS hoặc bỏ khung kèm tải GPU cao hay pin nóng. Chỉ so các phiên đủ mẫu chạy, bắn, ngắm và lia. Wi-Fi xét riêng từng mạng. Quyết định lưu vẫn do bạn bấm **Áp dụng**.
 
 Khi dùng BDSharp, bài kiểm tra ba phút có thêm **1% thấp** tính từ trung bình 1% khoảng dựng PC dài nhất, cùng thời gian p99. Chỉ hiện khi có đủ khoảng hợp lệ. FPS trong game và thời gian từ lúc bấm chuột có thể khác.
 

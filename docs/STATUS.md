@@ -1,3 +1,7 @@
+# v0.104.0 · Đề xuất theo điện thoại và game
+
+Đã dựng Release và chạy 6.916 kiểm tra lõi gồm phiên trùng, hết hạn, sai chất lượng, khác mạng dữ liệu, thiếu bốn điểm và lịch sử tắt. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
+
 # v0.103.0 · GPU Super Sharp 3.0
 
 Đã chạy build-sharp.ps1, test-sharp.ps1, dựng Release và 6.906 kiểm tra lõi. Xem GPU.md để đối chiếu mẫu. Cần kiểm tra trực tiếp trên điện thoại. Xem [quy trình](QUALITY.md).
