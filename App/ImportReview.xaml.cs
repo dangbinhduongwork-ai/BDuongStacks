@@ -20,6 +20,7 @@ public partial class ImportReview : Window
         SourceInitialized += (_, _) => Glass.Enable(this);
         StateChanged += (_, _) => PaneRoot.Margin = new Thickness(WindowState == WindowState.Maximized ? 8 : 0);
         draft = map;
+        Compatibility.IsEnabled = map.ImportedPan != null || map.ImportedStick != null;
         Units.ItemsSource = new[] { "Chọn đơn vị WAIT", "Mili giây", "Giây" };
         Heading.Text = string.IsNullOrWhiteSpace(map.Scheme) ? "Xem trước bộ phím" : map.Scheme;
         Diagram.Preview = true; Diagram.Load(map, true);
@@ -116,6 +117,17 @@ public partial class ImportReview : Window
         try { draft.ConvertToSequence(item.Id, key, Units.SelectedIndex == 2); Refresh(); }
         catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
     }
+    void UseCfg(object sender, RoutedEventArgs e)
+    {
+        Result.Text = draft.ApplyCfgControls();
+        Compatibility.IsEnabled = false;
+        Refresh();
+    }
+    void GroupTaps(object sender, RoutedEventArgs e)
+    {
+        Result.Text = $"Đã ghép {draft.GroupCfgTaps()} nhóm chạm. Kiểm tra trước khi lưu.";
+        Refresh();
+    }
     void PickAim(object sender, RoutedEventArgs e)
     {
         draft.Aim = ((Button)sender).Tag == null ? draft.Aim with { UseZone = false } : draft.Aim.Balanced();
@@ -155,6 +167,10 @@ public partial class ImportReview : Window
         var nodes = Points(item);
         TitleLine.Text = $"{item.Id:00}    {item.Type}    {item.Key}    {item.Label}";
         var lines = new List<string>();
+        if (item.Type == "Pan" && draft.ImportedPan is { } pan)
+            lines.Add($"X {draft.SensitivityX:0.##} · Y {draft.SensitivityY:0.##} · CFG {(pan.Accelerate ? "có" : "không")} tăng tốc · {pan.ActivationMs} ms · Tweaks {pan.Tweaks} (tham khảo)");
+        if (item.Type is "Dpad" or "DPad" && draft.ImportedStick is { } pad)
+            lines.Add($"CFG · tốc độ {pad.Speed} · kích hoạt {pad.ActivationMs} ms · tốc độ đầu {pad.ActivationSpeed}");
         if (item.Category != "") lines.Add(item.Category);
         foreach (var n in nodes) lines.Add($"{Surface.Caption(n.Key)}   {n.X:P2} × {n.Y:P2}   {(n.Disabled ? "Tạm tắt" : n.Together ? "Đồng thời" : "Đang bật")}");
         if (nodes.Length == 0 && item.X != null) lines.Add($"Vị trí gốc   {item.X:P2} × {item.Y:P2}");

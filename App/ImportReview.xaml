@@ -58,7 +58,11 @@
   <DockPanel Grid.Row="2" Margin="0,16,0,0">
    <Button Name="Accept" DockPanel.Dock="Right" Click="Save" Content="Lưu thành bộ mới" Style="{StaticResource Action}"/>
    <Button DockPanel.Dock="Right" Content="Hủy" Margin="0,0,8,0" IsCancel="True"/>
-   <TextBlock VerticalAlignment="Center" Foreground="{StaticResource Dim}" TextWrapping="Wrap" Text="Ctrl + Shift + A sửa phím   ·   Ctrl + Shift + H ẩn nhãn   ·   Ctrl + Shift + T gõ chữ"/>
+   <WrapPanel>
+    <Button x:Name="Compatibility" Content="Theo CFG" Click="UseCfg" ToolTip="Dùng điểm lia gốc và ước lượng tăng tốc nếu CFG bật. Kiểm tra lại độ nhạy trong game."/>
+    <Button Content="Ghép phím trùng" Click="GroupTaps" Margin="6,0" ToolTip="Bật chạm đồng thời các điểm Tap cùng phím, cùng lớp, tối đa 10 điểm."/>
+    <TextBlock Name="Result" TextWrapping="Wrap" MaxWidth="300" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
+   </WrapPanel>
   </DockPanel>
  </Grid></Border>
 </Window>
