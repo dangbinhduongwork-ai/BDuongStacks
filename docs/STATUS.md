@@ -1,3 +1,7 @@
+# v1.3.0 · D-pad 2.0 và đổi hướng khi giữ bắn
+
+Dựng Release và 7.120 kiểm tra lõi đạt, gồm đổi hướng chéo, khôi phục tốc độ sau F1, nhả sớm và nhập lại CFG. Ba lượt mô phỏng bốn điểm từ CFG đều đạt. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.2.0 · Ngắm, lia và bắn
 
 Đã dựng cả solution với cảnh báo thành lỗi và chạy 7.110 kiểm tra lõi, gồm hai chiều ghép nút, xung đột phím tắt và nhìn tự do giữ ba điểm còn lại. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
