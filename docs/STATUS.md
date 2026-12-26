@@ -1,3 +1,7 @@
+# v1.1.0 · Chuột 6.0 và điều khiển vùng lia
+
+Build Release, 7.102 kiểm tra lõi và ba lượt mô phỏng 10.000 chu kỳ bốn điểm từ CFG đạt, không kẹt chạm. Kiểm tra sai số từng trục trên lưới 2400×1080 ở 125–8000 Hz với nhịp xử lý 120 và 240 Hz. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.0.1 · Nhập bộ phím CFG và giữ mốc phiên chơi
 
 Build Release, 6.934 kiểm tra lõi, thử CFG cá nhân trên bản sao với bốn nhóm chạm và 120 lượt lia đều đạt. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
