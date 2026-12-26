@@ -17,7 +17,7 @@ internal sealed partial class ToolsPanel : Border
         ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
         ("Look","Ngắm & lia","F1 để khóa chuột. Vùng lia tự tránh D-pad và nút bắn."),
         ("Fire","Nút bắn","Giữ chuột phải để bắn, rê để lia. Bấm để dùng điểm bắn từ CFG hoặc kéo vào game để đặt lại RMB."),
-        ("Free","Nhìn tự do","Giữ phím và di chuột khi con trỏ mở."),
+        ("Free","Nhìn tự do","Giữ phím và di chuột để nhìn tự do, kể cả khi khóa lia."),
         ("Swipe","Vuốt","Vuốt theo góc và khoảng cách đã chọn."),
         ("Zoom","Thu phóng","Chụm hoặc tách hai ngón. Có thể gán cuộn chuột."),
         ("Rotate","Xoay","Xoay theo nửa vòng tròn."),
@@ -170,7 +170,7 @@ internal sealed partial class ToolsPanel : Border
         Range("Độ nhạy Y", map.SensitivityY, .1, 5, .01, v => { map.SensitivityY = v; target.Change(); }, "×");
     }
 
-    void QuickAim()
+    void QuickAim(bool detailed=false)
     {
         var map = target.Map;
         if (!map.Has("Look")) return;
@@ -179,7 +179,7 @@ internal sealed partial class ToolsPanel : Border
             try { map.PairMouse(right); }
             catch (System.IO.InvalidDataException ex) { Explain(ex.Message); return; }
             target.Change();
-            Palette();
+            if(detailed) Details(); else Palette();
             target.FocusBoard();
         }
         var rightFire = ButtonOf("Phải bắn");
@@ -189,6 +189,7 @@ internal sealed partial class ToolsPanel : Border
         options.Children.Add(Pair(rightFire, leftFire));
         if (map.Fps.PairedMouse) Explain(map.FireButton == "Mouse2" ? "Phải bắn · Trái ngắm. Kéo LMB tới nút ngắm." : "Trái bắn · Phải ngắm. Kéo RMB tới nút ngắm.");
         Sensitivity(map);
+        if (detailed) return;
         var zone = ButtonOf("Vẽ vùng lia");
         zone.Click += (_, _) => target.ArmZone();
         var test = ButtonOf("Thử 4 hướng");
@@ -418,7 +419,7 @@ internal sealed partial class ToolsPanel : Border
             output.Text = "Số lần nhả mô phỏng  ← → ↑ ↓\n" +
                 string.Join("\n", new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive}.Select(Row));
         };
-        Flag("Giữ Ctrl để thả chuột", m.Aim.Suspend, on => Apply(m.Aim with { Suspend = on }));
+
         Range("DPI gốc", m.Aim.ReferenceDpi, 100, 32000, 50, v => Apply(m.Aim with { ReferenceDpi = (int)v }), "");
         Range("DPI chuột", m.Aim.MouseDpi, 100, 32000, 50, v => Apply(m.Aim with { MouseDpi = (int)v }), "");
         Explain("Bấm vào số để nhập chính xác. DPI gốc là mức khi tạo bộ. Đặt hai số bằng nhau để dùng trực tiếp.");
@@ -507,7 +508,8 @@ internal sealed partial class ToolsPanel : Border
                 target.Change(); Details(); target.FocusBoard();
             };
             options.Children.Add(Pair(calibrate, swap));
-            Sensitivity(map);
+            QuickAim(true);
+            AimShortcuts(map);
             Camera(map);
         }
         else

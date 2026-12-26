@@ -17,10 +17,10 @@ internal sealed partial class Surface
     }
     bool SuspendLocked(Key key, bool down)
     {
-        if (key is not (Key.LeftCtrl or Key.RightCtrl)) return false;
+        if (!Map.ShouldSuspend(KeyName(key))) return false;
         if (down)
         {
-            if (!IsKeyboardFocused || !(Locked || Suspended) || !Map.Aim.Suspend || Map.Uses(key.ToString())) return false;
+            if (!IsKeyboardFocused || !(Locked || Suspended)) return false;
             if (FireLocked)
             {
                 // Ctrl ends the temporary lock. Releasing Ctrl must not silently re-lock the cursor.

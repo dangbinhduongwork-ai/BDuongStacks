@@ -10,7 +10,7 @@ internal sealed partial class ToolsPanel
 {
     void ChooseShortcut(string label, string current, Action<string> use)
     {
-        var keys = new[] { "" }.Concat(FpsControls.Keys.Where(k => k == current || !target.Map.Uses(k))).ToArray();
+        var keys = new[] { "" }.Concat(FpsControls.Keys.Where(k => k == current || !target.Map.Uses(k) && !target.Map.Blocked(k))).ToArray();
         var combo = new ComboBox { ItemsSource = keys.Select(k => k == "" ? "Tắt" : Surface.Caption(k)), SelectedIndex = Array.IndexOf(keys, current), MinWidth = 110 };
         combo.SelectionChanged += (_, _) =>
         {
@@ -20,6 +20,30 @@ internal sealed partial class ToolsPanel
             target.FocusBoard();
         };
         options.Children.Add(Pair(Text(label), combo));
+    }
+
+    void AimShortcuts(Layout map)
+    {
+        var keys = map.Shortcuts ?? new AimKeys();
+        void Picker(string label, string fallback, string current, string other, Func<string,AimKeys> choose)
+        {
+            var choices = new[]{""}.Concat(AimKeys.Choices.Where(k=>k!=other && keys.Free(map,k))).ToArray();
+            var box = new ComboBox { ItemsSource=choices.Select(k=>k=="" ? fallback : Surface.Caption(k)),
+                SelectedIndex=Array.IndexOf(choices,current),MinWidth=98 };
+            System.Windows.Automation.AutomationProperties.SetName(box,label);
+            box.SelectionChanged+=(_,_)=>{
+                if(box.SelectedIndex<0) return;
+                map.Shortcuts=choose(choices[box.SelectedIndex]);
+                target.Change(); Details(); target.FocusBoard();
+            };
+            options.Children.Add(Pair(Text(label),box));
+        }
+        Picker("Khóa lia","F1",keys.Toggle,keys.Suspend,k=>(map.Shortcuts??new()) with {Toggle=k});
+        Picker("Giữ thả chuột","Ctrl",keys.Suspend,keys.Toggle,k=>(map.Shortcuts??new()) with {Suspend=k});
+        Flag("Cho tạm thả chuột",map.Aim.Suspend,on=>map.Aim=map.Aim with {Suspend=on});
+        Flag("Bấm để bật/tắt ngắm", keys.ToggleAds,
+            on=>map.Shortcuts=(map.Shortcuts??new()) with {ToggleAds=on});
+        Explain("F1 luôn dùng được. Bật/tắt ngắm cần ghép hai nút chuột và khóa lia. Khi chưa khóa, giữ nút để ngắm.");
     }
 
     void MouseSettings(Layout map)

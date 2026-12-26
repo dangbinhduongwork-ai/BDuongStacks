@@ -641,6 +641,27 @@ internal static class Program
                 { RoutedEvent = down ? Mouse.MouseDownEvent : Mouse.MouseUpEvent }));
             }
 
+            var keysTrial=ShooterProfile.Prepare(new Layout());
+            keysTrial.Shortcuts=new("F8","V",true);
+            surface.Load(keysTrial,false);
+            await FocusPlayback();
+            IsolateMotion(()=>Route(Key.F8,true));Route(Key.F8,false);
+            if(!surface.Locked) throw new Exception("Assigned camera lock");
+            Route(Key.W,true);
+            MouseEdge(MouseButton.Left,true);MouseEdge(MouseButton.Left,false);
+            MouseEdge(MouseButton.Right,true);
+            if(surface.Engine.Count!=3 || !surface.Engine.Steering) throw new Exception("ADS toggle released early");
+            MouseEdge(MouseButton.Left,true);MouseEdge(MouseButton.Left,false);
+            if(surface.Engine.Count!=2) throw new Exception("ADS toggle disturbed shot");
+            Route(Key.V,true);
+            if(!surface.Suspended || surface.Locked) throw new Exception("Assigned suspend");
+            IsolateMotion(()=>Route(Key.V,false));
+            if(surface.Suspended || !surface.Locked) throw new Exception("Assigned resume");
+            MouseEdge(MouseButton.Right,false);Route(Key.W,false);
+            surface.Release();
+            if(surface.Engine.Count!=0 || surface.Locked) throw new Exception("Stuck toggle");
+            Console.WriteLine("PASS · assigned lock, suspend, resume and ADS toggle while firing");
+
             var custom = new Layout { Layers = ["LeftCtrl", "RightAlt"], Fps = new(DpiKey: "F8", WalkKey: "LeftShift", RightScale: .5, Smooth: .2) };
             custom.Nodes.Add(new("Q", .34, .3) { Layer = 1, Together = true, ContactMs = 60 });
             custom.Nodes.Add(new("Q", .48, .6) { Layer = 1, Together = true, When = TapMode.Release, ContactMs = 150 });

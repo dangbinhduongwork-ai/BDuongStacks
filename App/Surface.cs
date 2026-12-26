@@ -397,6 +397,13 @@ internal sealed partial class Surface : Canvas
                 if (!CaptureMouse()) return;
                 FlushPointer();
             }
+            // Toggle ADS only with a deliberately locked pointer. Temporary fire
+            // capture, typing and direct touchscreen gestures remain hold-to-use.
+            if (Locked && !FireLocked && Map.ToggleAdsFor(key))
+            {
+                Handle(key, !held.Contains(key));
+                return;
+            }
             Handle(key, true);
             if (!Locked && !Suspended && held.Contains(key) && ActualWidth > 0 && ActualHeight > 0)
             {
@@ -465,7 +472,8 @@ internal sealed partial class Surface : Canvas
                     }
                 }
             }
-            else Handle(MouseName(e.ChangedButton), false);
+            else if (!Locked || !Map.ToggleAdsFor(MouseName(e.ChangedButton)))
+                Handle(MouseName(e.ChangedButton), false);
             if (e.ChangedButton == MouseButton.Left) { direct = false; LiftDirect(); }
         }
         if (IsMouseCaptured && !FireLocked && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
