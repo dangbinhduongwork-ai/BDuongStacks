@@ -83,7 +83,7 @@ public static partial class LayoutImport
                             Opacity: Math.Clamp(c.Number("CrosshairOpacity", 75) / 100, 0, 1),
                             Color: Aim.IsColor(color) ? color : "#FFFFFF");
                         if (Aim.Edge(x.Value, y.Value)) { map.Aim = map.Aim.Balanced(); note = "Điểm gốc sát biên. Đề xuất vùng lia cân bằng."; }
-                        if (c.Child("MouseAcceleration").ValueKind == JsonValueKind.True) note += " CFG bật tăng tốc. Mặc định dùng tuyến tính, có thể chỉnh trong mục ngắm.";
+                        if (c.Child("MouseAcceleration").ValueKind == JsonValueKind.True) note += " CFG bật tăng tốc.";
                         if (c.Child("IsShootOnClickEnabled").ValueKind == JsonValueKind.True)
                         {
                             if (Position(c, "LButtonX") is double lx && Position(c, "LButtonY") is double ly) Add(new("Mouse1", lx, ly));

@@ -128,6 +128,18 @@ public partial class ImportReview : Window
         Result.Text = $"Đã ghép {draft.GroupCfgTaps()} nhóm chạm. Kiểm tra trước khi lưu.";
         Refresh();
     }
+    void SwapRoles(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } item || !draft.CanPairCfgMouse(item.Id)) return;
+        try
+        {
+            bool right = !draft.Fps.PairedMouse || draft.FireButton != "Mouse2";
+            draft.PairMouse(right);
+            Result.Text = right ? "Đã chọn chuột phải bắn, trái ngắm." : "Đã chọn chuột trái bắn, phải ngắm.";
+            Refresh();
+        }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
+    }
     void PickAim(object sender, RoutedEventArgs e)
     {
         draft.Aim = ((Button)sender).Tag == null ? draft.Aim with { UseZone = false } : draft.Aim.Balanced();
@@ -138,6 +150,8 @@ public partial class ImportReview : Window
         SettingsScroll.ScrollToHome();
         var item = Current;
         ZoneOptions.Visibility = item?.Type == "Pan" && Points(item).Any(n => n.Key == "Look") ? Visibility.Visible : Visibility.Collapsed;
+        SwapMouse.Visibility = item != null && draft.CanPairCfgMouse(item.Id) ? Visibility.Visible : Visibility.Collapsed;
+        SwapMouse.Content = draft.Fps.PairedMouse && draft.FireButton == "Mouse2" ? "Đổi sang trái bắn" : "Phải bắn, trái ngắm";
         Diagram.Highlight = item?.Id ?? 0; Diagram.Redraw();
         Actions.Visibility = Remap.Visibility = item != null && Target(item) >= 0 ? Visibility.Visible : Visibility.Collapsed;
         ActionTarget.Visibility = Visibility.Collapsed;
@@ -167,10 +181,20 @@ public partial class ImportReview : Window
         var nodes = Points(item);
         TitleLine.Text = $"{item.Id:00}    {item.Type}    {item.Key}    {item.Label}";
         var lines = new List<string>();
-        if (item.Type == "Pan" && draft.ImportedPan is { } pan)
-            lines.Add($"X {draft.SensitivityX:0.##} · Y {draft.SensitivityY:0.##} · CFG {(pan.Accelerate ? "có" : "không")} tăng tốc · {pan.ActivationMs} ms · Tweaks {pan.Tweaks} (tham khảo)");
-        if (item.Type is "Dpad" or "DPad" && draft.ImportedStick is { } pad)
+        if (item.Type == "Pan" && draft.ImportedPan is { } pan && nodes.Any(n => n.Key == "Look"))
+        {
+            string gain = draft.Fps.Feel != MouseFeel.Custom ? draft.Fps.Feel.ToString() :
+                draft.Aim.Boost > 0 ? $"tăng tốc tối đa {draft.Aim.Boost:P0} (ước lượng)" : "tuyến tính";
+            lines.Add($"X {draft.SensitivityX:0.##} · Y {draft.SensitivityY:0.##} · {gain}");
+            if (SwapMouse.Visibility == Visibility.Visible && draft.Fps.PairedMouse)
+                lines.Add(draft.FireButton == "Mouse2" ? "Phải bắn, trái ngắm" : "Trái bắn, phải ngắm");
+            lines.Add($"CFG · {pan.ActivationMs} ms · Tweaks {pan.Tweaks} (tham khảo)");
+        }
+        if (item.Type is "Dpad" or "DPad" && draft.ImportedStick is { } pad && nodes.Any(n => n.Key == "WASD"))
+        {
+            lines.Add($"Đang dùng · chờ {draft.Fps.ActivationMs} ms · kéo đầu {draft.Fps.StartSwipeMs} ms · đổi hướng {draft.Fps.SteeringMs} ms");
             lines.Add($"CFG · tốc độ {pad.Speed} · kích hoạt {pad.ActivationMs} ms · tốc độ đầu {pad.ActivationSpeed}");
+        }
         if (item.Category != "") lines.Add(item.Category);
         foreach (var n in nodes) lines.Add($"{Surface.Caption(n.Key)}   {n.X:P2} × {n.Y:P2}   {(n.Disabled ? "Tạm tắt" : n.Together ? "Đồng thời" : "Đang bật")}");
         if (nodes.Length == 0 && item.X != null) lines.Add($"Vị trí gốc   {item.X:P2} × {item.Y:P2}");

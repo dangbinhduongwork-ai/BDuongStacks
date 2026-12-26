@@ -122,6 +122,18 @@ public partial class App : Application
                 if (review.Compatibility.IsEnabled)
                     review.Compatibility.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 review.GroupDuplicates.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                if (sample.Map.Items.FirstOrDefault(i => sample.Map.CanPairCfgMouse(i.Id)) is { } pan)
+                {
+                    review.Rows.SelectedIndex = pan.Id - 1;
+                    foreach (string key in new[] { "Mouse2", "Mouse1", "Mouse2" })
+                    {
+                        if (review.SwapMouse.Visibility != Visibility.Visible) throw new Exception("Missing mouse role choice");
+                        review.SwapMouse.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                        if (!sample.Map.Fps.PairedMouse || sample.Map.FireButton != key)
+                            throw new Exception("CFG mouse choice did not apply");
+                        BDuong.Layout.Read(sample.Map.Export());
+                    }
+                }
                 sample.Map.CheckBindings();
                 if (sample.Map.Nodes.Any(n=>n.Macro!=null && n.SourceId>0))
                     throw new InvalidDataException("Imported CFG must not enable macros");
