@@ -36,6 +36,29 @@ static class CameraChecks
     }
     public static void Run(Action<bool,string> check)
     {
+        foreach(bool right in new[]{true,false})
+        {
+            var map=ShooterProfile.Prepare(new Layout());
+            map.PairMouse(right);
+            map.Shortcuts=new("F8","V",true);
+            map.Nodes.Add(new("G",.7,.25,"Free"));
+            map=Layout.Read(map.Export());
+            check(map.ShouldSuspend("V") && !map.ShouldSuspend("LeftCtrl") && map.Blocked("F8") &&
+                !map.ToggleAdsFor(map.FireButton) && map.ToggleAdsFor(right?"Mouse1":"Mouse2"), "ADS role and suspend hotkeys");
+            check(!new AimKeys("W","V").Valid(map) && !new AimKeys("G","V").Valid(map) &&
+                !new AimKeys("K","K").Valid(map),"No direction, duplicate or tap used for toggles");
+            var trail=new List<Contact>();
+            var engine=new TouchEngine(map,trail.Add);
+            engine.PreparePlayback();
+            engine.Key("W",true);engine.Key("Mouse1",true);engine.Key("Mouse2",true);
+            engine.Look(.01,.02);
+            engine.Key("G",true);
+            engine.Look(.14,-.01);
+            check(engine.Count==4 && !engine.Looking && trail[^1].Action==2 && trail[^1].X>.7,"Locked free look keeps three fingers");
+            engine.Key("G",false);engine.Look(.01,.02);
+            check(engine.ScopedCombat && engine.Count==4,"Restored camera after free look");
+            engine.Release();
+        }
         foreach (var mode in new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive})
         foreach (int hz in new[]{125,250,500,1000,2000,4000,8000})
         foreach (int rate in new[]{120,240})

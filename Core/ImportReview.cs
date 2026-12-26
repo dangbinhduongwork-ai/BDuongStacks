@@ -8,7 +8,7 @@ public partial record Layout
     public string Scheme { get; set; } = "";
     public List<CfgItem> Items { get; set; } = [];
     public bool GameFunctions { get; set; }
-    public bool Blocked(string key) => Reserved.Contains(key) && !(GameFunctions && key is "F2" or "F3");
+    public bool Blocked(string key) => Shortcuts?.Assigned(key) == true || Reserved.Contains(key) && !(GameFunctions && key is "F2" or "F3");
 
     bool ValidImport()
     {

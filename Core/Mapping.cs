@@ -39,6 +39,7 @@ public partial record Layout
     public bool Uses(string key) => Fps.Takes(key) || Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
+        Shortcuts = other.Shortcuts;
         ImportedPan = other.ImportedPan; ImportedStick = other.ImportedStick;
         LeftWhileUnlocked = other.LeftWhileUnlocked;
         Layers = [.. other.Layers]; Guidance = other.Guidance;
@@ -91,7 +92,7 @@ public partial record Layout
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
             || l.ImportedPan?.Valid() == false || l.ImportedStick?.Valid() == false
             || l.PreviousMouse?.Valid() == false || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers() || l.Fps == null || !l.Fps.Valid(l)
-            || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
+            || l.Shortcuts?.Valid(l) == false || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)
             || (l.Has("WASD") && l.Nodes.Any(b => !b.Disabled && l.Pad.Contains(b.Key))))
             throw new InvalidDataException("Bố cục không hợp lệ hoặc trùng phím.");
@@ -178,6 +179,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     {
         ResetTransitions(keepPad);
         dragFire = null;
+        freeLook = null;
         sharedOwners.Clear();
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
         if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
@@ -233,6 +235,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         {
             if (name is "Mouse1" or "Mouse2") SetAds(name, false);
             if (dragFire == name) { dragFire = null; Up("Look"); }
+            if (freeLook?.Key == name) freeLook = null;
             latched.Remove(name);
             if (groups.Remove(name, out var ids)) foreach (string id in ids) PointUp(id);
             if (motions.TryGetValue(name, out var motion) && (motion.Node.Tool == "Drag" || motion.Node.UntilUp)) motions.Remove(name);
@@ -246,6 +249,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             {
                 if (motions.ContainsKey(name) || !TryPress(node)) return;
                 latched[name] = node;
+                if (node.Tool=="Free")
+                {
+                    Up("Look");
+                    freeLook=node;
+                }
             }
             if ((name == "Mouse2" || name == "Mouse1" && layout.Fps.PairedMouse) && !IsFire(name))
                 SetAds(name, true);
@@ -392,7 +400,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         gain *= LayerGain;
         dx *= gain * axes.X;
         dy *= gain * axes.Y;
-        if (!double.IsFinite(dx) || !double.IsFinite(dy)) return;
+        if (!double.IsFinite(dx) || !double.IsFinite(dy) || RouteFree(dx,dy)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
         var area = AreaFor(anchor);

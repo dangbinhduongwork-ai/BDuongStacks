@@ -53,6 +53,17 @@ public partial record Layout
         {
             Aim = Aim with { UseZone = false, Camera = CameraMode.Classic, Boost = pan.Accelerate ? .25 : 0, Curve = 1 };
             Fps = Fps with { Feel = MouseFeel.Custom };
+            string Pick(string key,string fallback)
+            {
+                if(key.Length==0 || key==fallback) return "";
+                if(new AimKeys().Free(this,key)) return key;
+                notes.Add($"Giữ {fallback}, phím {key} chưa dùng được.");
+                return "";
+            }
+            var toggle=Pick(pan.Toggle,"F1");
+            var suspend=Pick(pan.Suspend,"LeftCtrl");
+            if(toggle==suspend) suspend="";
+            Shortcuts=new(toggle,suspend);
             notes.Add(pan.Accelerate ? "Điểm gốc, tăng tốc 25% ước lượng." : "Điểm gốc, tuyến tính.");
             if (pan.FreeKey.Length > 0 && pan.FreeX is double x && pan.FreeY is double y)
             {

@@ -57,7 +57,8 @@ public static partial class LayoutImport
             else if (type == "Pan")
             {
                 var a = layout.Aim;
-                c["KeyStartStop"] = "F1"; c["Sensitivity"] = layout.SensitivityX;
+                c["KeyStartStop"] = layout.Shortcuts?.Toggle is {Length:>0} hotkey ? hotkey : "F1";
+                c["KeySuspend"] = !a.Suspend ? "" : layout.Shortcuts?.Suspend is {Length:>0} pause ? pause : "Ctrl"; c["Sensitivity"] = layout.SensitivityX;
                 c["SensitivityRatioY"] = layout.SensitivityY / layout.SensitivityX;
                 c["IsCrosshairEnabled"] = a.Cross; c["CrosshairX"] = a.X * 100; c["CrosshairY"] = a.Y * 100;
                 c["CrosshairSize"] = a.Size; c["CrosshairOpacity"] = a.Opacity * 100; c["CrosshairColor"] = a.Color;
