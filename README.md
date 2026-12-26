@@ -35,7 +35,7 @@ Ví dụ trong game bắn súng, giữ `W + D` để đi chéo, giữ **chuột 
 
 ## Bắt đầu
 
-**v1.0.0 đang thử nghiệm công khai.** [Bản thử v1.0.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.0.0) bổ sung đánh giá phiên 60 phút. Đang chờ [đối chứng Android thật](docs/DEVICE-TEST.md). Nút cập nhật trong ứng dụng chỉ theo bản ổn định.
+Nút cập nhật trong ứng dụng theo GitHub Latest. [Bản thử v1.0.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.0.0) vẫn giữ nguyên trên GitHub. Khi chuyển từ bản thử, dùng Setup hoặc ZIP. Xem [kế hoạch đối chứng Android](docs/DEVICE-TEST.md).
 
 Trên [GitHub Releases](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest), mở **Assets** và chọn một trong hai gói Community. Cả hai đã có sẵn .NET Desktop và scrcpy.
 
@@ -94,6 +94,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 
 - **Một phím, nhiều điểm chạm.** Chọn một điểm đã gán, bấm **+ Điểm cùng phím** rồi đặt thêm điểm. Nhả phím để nhả cả nhóm.
 - **Bộ phím riêng cho từng game.** Mở game, nhấn `F2`, chọn **Gắn với** rồi **Lưu**. Dùng **Xuất** để sao lưu JSON. Khi nhập BlueStacks CFG hoặc QtScrcpy JSON, kiểm tra lại các nút và độ nhạy vì chỉ một phần định dạng được hỗ trợ.
+- **Nhập CFG.** Chọn **Theo CFG** để dùng điểm lia gốc. Nếu CFG bật tăng tốc, ứng dụng thử đường cong riêng với tăng tốc tối đa 25%, có thể chỉnh lại. Tweaks và thời gian kích hoạt Pan chỉ để đối chiếu. Nếu điểm gốc sát mép, dùng **Vùng cân bằng** rồi thử lại. Chọn **Ghép phím trùng** để ghép các Tap khác tọa độ, hoặc chọn từng điểm và gán lớp. Giữ JSON làm bản sao đầy đủ. Script từ CFG không tự chạy.
 - **Độ nhạy X/Y.** Vào **FPS Competitive → Thử đường lia** để so hai nhịp 120 và 240 Hz ở cùng DPI. Đây là nhịp xử lý chuột. [Cách hiệu chỉnh chuột](docs/FPS.md).
 - **Điều khiển chuột 5.0.** Chọn Thi đấu, Mượt hoặc Tùy chỉnh để mở các kiểu khác. Khi bạn lia ngang rồi kéo gần dọc, nhiều bước nhỏ cùng nhịp có thể tạo thành một góc. Ứng dụng giữ góc này ở các kiểu lia có sẵn trừ Đường cong riêng. Luồng chuột độc lập xử lý tối đa tám mẫu đã đến mỗi lần giữ khóa xử lý. Mẫu đầu được chuyển ngay. Giữ nguyên vai trò bắn, ngắm và DPI đã đặt.
 
