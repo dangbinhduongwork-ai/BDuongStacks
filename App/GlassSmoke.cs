@@ -323,6 +323,8 @@ internal static class GlassSmoke
         if (editor.Map.Nodes.Count(n => n.Key == "E" && n.Together) != 3) throw new InvalidOperationException("Reusing default key");
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         root.UpdateLayout(); CheckButtons(root);
+        editor.PreviewInspectorHover();
+        root.UpdateLayout();
         Capture(root, Path.Combine(folder, "multitouch.png"));
         editor.Load(new Layout(), true);
         root.UpdateLayout();

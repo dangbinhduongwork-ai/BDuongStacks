@@ -349,6 +349,17 @@ internal sealed partial class Surface : Canvas
                 Inspect?.Invoke(); Note?.Invoke("Đã đặt điểm đích."); return;
             }
         }
+        if (button == MouseButton.Left && CanHover && hovered is { } settings && OnSettings(settings,pos))
+        {
+            int index=Map.Nodes.FindIndex(n=>ReferenceEquals(n,settings));
+            if(index>=0)
+            {
+                SelectGroup(index,false);
+                pending=null; padIndex=-1;
+                SelectionChanged?.Invoke(); ShowInspector(); Redraw();
+                return;
+            }
+        }
         if (button == MouseButton.Left && CanHover && hovered is { } target && OnDelete(target, pos))
         {
             int index = Map.Nodes.FindIndex(n => ReferenceEquals(n, target));
@@ -582,6 +593,8 @@ internal sealed partial class Surface : Canvas
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (!Editing && e.Key == Key.Escape && CancelMacros()) { e.Handled = true; return; }
+        if (Editing && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift &&
+            Nudge(e.Key,Keyboard.Modifiers==ModifierKeys.Shift)) { e.Handled=true; return; }
         if (Editing && e.Key == Key.Escape && CancelPlacement()) { e.Handled = true; return; }
         if (Typing)
         {

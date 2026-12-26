@@ -25,6 +25,36 @@ internal sealed partial class Surface
 
     int[] Chosen() => selection.Contains(selected) ? selection.Order().ToArray() : Selected == null ? [] : [selected];
 
+    internal void PreviewInspectorHover()
+    {
+        if(Selected is { } n) UpdateHover(Center(n));
+    }
+    internal int SelectionCount => Chosen().Length;
+    bool Nudge(Key key,bool large)
+    {
+        if (!Editing || listening || padIndex>=0 || picking || addingTouch || choosingZone || dragging ||
+            Selected is not { } anchor || ActualWidth<1 || ActualHeight<1) return false;
+        double step=large?10:1;
+        double x=key==Key.Left?-step:key==Key.Right?step:0;
+        double y=key==Key.Up?-step:key==Key.Down?step:0;
+        if (x==0 && y==0) return false;
+        // One editor unit, independent of the optional mouse snap grid.
+        DragSelection(anchor.X+x/ActualWidth,anchor.Y+y/ActualHeight,false);
+        Change(); SelectionChanged?.Invoke();
+        return true;
+    }
+
+    internal void AlignSelection(bool sameX)
+    {
+        if (!Editing || Selected is not { } anchor || SelectionCount<2) return;
+        foreach(int index in Chosen())
+        {
+            var n=Map.Nodes[index];
+            Map.Nodes[index]=sameX ? n with { X=anchor.X } : n with { Y=anchor.Y };
+        }
+        Change(); SelectionChanged?.Invoke(); FocusBoard();
+    }
+
     internal void CopySelection()
     {
         if (!Editing) return;
@@ -62,6 +92,12 @@ internal sealed partial class Surface
         DragSelection(.56, .42); Change();
         if (Math.Abs(Map.Nodes[3].X - .55) > .0001 || Math.Abs(Map.Nodes[3].X - Map.Nodes[2].X - vector) > .0001)
             throw new InvalidOperationException("Grid group displacement");
+        var oldY=Map.Nodes[3].Y;
+        if (!Nudge(Key.Up,false) || Math.Abs((oldY-Map.Nodes[3].Y)*ActualHeight-1)>.00001 ||
+            Math.Abs(Map.Nodes[3].X-Map.Nodes[2].X-vector)>.00001)
+            throw new InvalidOperationException("Editor nudge should bypass snap");
+        AlignSelection(false);
+        if (Map.Nodes[2].Y!=Map.Nodes[3].Y) throw new InvalidOperationException("Align group on last selected");
         int before = Map.Nodes.Count;
         CopySelection(); PasteSelection();
         if (Map.Nodes.Count != before + 2) throw new InvalidOperationException("Group paste");
@@ -74,6 +110,12 @@ internal sealed partial class Surface
         string beforeHoverDelete = Map.Export();
         UpdateHover(Center(targetNode));
         if (!ReferenceEquals(hovered, targetNode)) throw new InvalidOperationException("Hover target");
+        UpdateHover(SettingsPoint(targetNode));
+        EditAt(SettingsPoint(targetNode),MouseButton.Left);
+        if(!ReferenceEquals(Selected,targetNode) || Map.Export()!=beforeHoverDelete)
+            throw new InvalidOperationException("Hover settings must only select the pointed node");
+        SelectGroup(3,true);
+        UpdateHover(Center(targetNode));
         UpdateHover(DeletePoint(targetNode));
         EditAt(DeletePoint(targetNode), MouseButton.Left);
         if (Map.Nodes.Count != before + 1 || Map.Nodes.Exists(n => ReferenceEquals(n, targetNode)))
@@ -86,11 +128,11 @@ internal sealed partial class Surface
         Load(original, true);
     }
 
-    internal void DragSelection(double x, double y)
+    internal void DragSelection(double x, double y, bool snap=true)
     {
         if (Selected is not { } anchor) return;
         var indices = Chosen();
-        if (Map.Fps.Snap) { x = Math.Round(x * 40) / 40; y = Math.Round(y * 40) / 40; }
+        if (snap && Map.Fps.Snap) { x = Math.Round(x * 40) / 40; y = Math.Round(y * 40) / 40; }
         var dx = Math.Clamp(x - anchor.X, -indices.Min(i => Map.Nodes[i].X), 1 - indices.Max(i => Map.Nodes[i].X));
         var dy = Math.Clamp(y - anchor.Y, -indices.Min(i => Map.Nodes[i].Y), 1 - indices.Max(i => Map.Nodes[i].Y));
         foreach (int index in indices)

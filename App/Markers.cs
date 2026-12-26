@@ -30,18 +30,33 @@ internal sealed partial class Surface
     double Radius(Node n) => n.Key switch { "WASD" => Math.Max(35, ActualHeight * Map.Radius), "Look" => 30, _ => 17 };
     Node? hovered;
     static readonly Brush EditorFill = Ink("#E5223048");
+    static readonly Brush KeyFace = Tint("#FFFFFFFF","#F1EFF9FF","#DEE0EFFF");
+    static readonly Brush KeyInk = Ink("#11213F");
+    static readonly Pen KeyOutline = Outline(Ink("#8C15203C"),1.25);
     static readonly Brush DeleteFill = Ink("#FF923B50");
     static readonly Pen EditorOutline = Outline(Ink("#AFB7CFDC"), 1);
 
+    string LockCaption => Map.Shortcuts?.Toggle is {Length:>0} key ? key : "F1";
     double EditorHalfWidth(Node node) => node.Key == "WASD" ? Radius(node) :
-        Math.Max(13, Caption(node.Key == "Look" ? "F1" : node.Key).Length * 3.8 + 7);
+        Math.Max(13, Caption(node.Key == "Look" ? LockCaption : node.Key).Length * 3.8 + 7);
     double EditorHalfHeight(Node node) => node.Key == "WASD" ? Radius(node) : 13;
     Point DeletePoint(Node node)
     {
         var p = Center(node);
-        return new(Math.Clamp(p.X + EditorHalfWidth(node), 9, Math.Max(9, ActualWidth - 9)),
-            Math.Clamp(p.Y - EditorHalfHeight(node), 9, Math.Max(9, ActualHeight - 9)));
+        double y=p.Y-EditorHalfHeight(node);
+        if(y<9 && p.Y+EditorHalfHeight(node)<=ActualHeight-9) y=p.Y+EditorHalfHeight(node);
+        return new(Math.Clamp(p.X + EditorHalfWidth(node),9,Math.Max(9,ActualWidth-9)),
+            Math.Clamp(y,9,Math.Max(9,ActualHeight-9)));
     }
+    Point SettingsPoint(Node node)
+    {
+        var p=Center(node);
+        var cross=DeletePoint(node);
+        double x=Math.Clamp(p.X-EditorHalfWidth(node),9,Math.Max(9,ActualWidth-9));
+        if (cross.X-x<20) x=cross.X+20<ActualWidth-9 ? cross.X+20 : Math.Max(9,cross.X-20);
+        return new(x,cross.Y);
+    }
+    bool OnSettings(Node node,Point p) => (SettingsPoint(node)-p).Length<=9 && !OnDelete(node,p);
     bool CanHover => Editing && !dragging && !listening && !addingTouch && !choosingZone && !picking;
     bool OnDelete(Node node, Point p) => (DeletePoint(node) - p).Length <= 9;
     bool EditorHit(Node node, Point p)
@@ -53,7 +68,7 @@ internal sealed partial class Surface
     {
         Node? next = null;
         if (CanHover)
-            next = hovered != null && Map.Nodes.Exists(n => ReferenceEquals(n, hovered)) && OnDelete(hovered, p)
+            next = hovered != null && Map.Nodes.Exists(n => ReferenceEquals(n, hovered)) && (OnDelete(hovered, p) || OnSettings(hovered,p))
                 ? hovered : Map.Nodes.FindLast(n => EditorHit(n, p));
         if (ReferenceEquals(next, hovered)) return;
         hovered = next;
@@ -68,7 +83,7 @@ internal sealed partial class Surface
 
     Point[] PadPoints(Node n)
     {
-        var p = Center(n); double r = Radius(n) * .76;
+        var p = Center(n); double r = Radius(n) * .65;
         return [new(p.X, p.Y - r), new(p.X - r, p.Y), new(p.X, p.Y + r), new(p.X + r, p.Y)];
     }
     internal static string Caption(string key) => key switch { "Oem3" => "` ~", "LeftAlt" => "Alt", "Capital" => "Caps", "Mouse1" => "LMB", "Mouse2" => "RMB", "Mouse3" => "MMB", "Mouse4" => "X1", "Mouse5" => "X2", "WheelUp" => "↑", "WheelDown" => "↓", "LeftShift" => "Shift", "LeftCtrl" => "Ctrl", _ => key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]) ? key[1..] : key };
@@ -130,29 +145,54 @@ internal sealed partial class Surface
                     last = next;
                 }
             }
-            var rim = picked || held.Contains(n.Key) ? SelectedRim : EditorOutline;
+            bool hot = picked || held.Contains(n.Key);
+            var rim = hot ? SelectedRim : Editing ? KeyOutline : EditorOutline;
+            var face = Editing ? hot ? Mint : KeyFace : EditorFill;
+            var ink = Editing ? KeyInk : Brushes.White;
             if (n.Key == "WASD")
             {
-                g.DrawEllipse(EditorFill, rim, p, r, r);
+                g.DrawEllipse(EditorFill, hot ? SelectedRim : EditorOutline, p, r, r);
                 var directions = PadPoints(n);
-                for (int j = 0; j < 4; j++) Text(Caption(Map.Pad[j]), directions[j], 11, Brushes.White);
+                var size=Math.Clamp(r*.53,18,34);
+                g.DrawEllipse(null,EditorOutline,p,4,4);
+                for (int j=0;j<4;j++)
+                {
+                    var pt=directions[j];
+                    string key=Caption(Map.Pad[j]);
+                    double width=Math.Max(size,key.Length*6+6);
+                    if(Editing || held.Contains(Map.Pad[j]))
+                        g.DrawRoundedRectangle(held.Contains(Map.Pad[j]) ? Mint : KeyFace,KeyOutline,
+                            new Rect(pt.X-width*.5,pt.Y-size*.5,width,size),size*.3,size*.3);
+                    Text(key,pt,11,Editing || held.Contains(Map.Pad[j]) ? KeyInk : Brushes.White);
+                }
             }
             else
             {
                 double half = EditorHalfWidth(n);
-                g.DrawRoundedRectangle(EditorFill, rim, new Rect(x - half, y - 13, half * 2, 26), 13, 13);
-                Text(n.Key == "Look" ? "F1" : Caption(n.Key), p, 12, Brushes.White);
+                g.DrawRoundedRectangle(face, rim, new Rect(x - half, y - 13, half * 2, 26), 13, 13);
+                Text(Caption(n.Key == "Look" ? LockCaption : n.Key), p, 12, ink);
             }
             g.Pop();
         }
         if (CanHover && hovered is { } hover && Map.Nodes.Exists(n => ReferenceEquals(n, hover)))
         {
+            var gear=SettingsPoint(hover);
+            g.DrawEllipse(EditorFill,EditorOutline,gear,8,8);
+            var pen=Outline(Mint,1.5);
+            g.DrawEllipse(null,pen,gear,3.2,3.2);
+            for(int i=0;i<8;i++)
+            {
+                double theta=Math.PI*i/4;
+                var dir=new Vector(Math.Cos(theta),Math.Sin(theta));
+                g.DrawLine(pen,gear+dir*3.6,gear+dir*5.4);
+            }
             var corner = DeletePoint(hover);
             g.DrawEllipse(DeleteFill, EditorOutline, corner, 8, 8);
             Text("×", corner, 14, Brushes.White);
             var label = new Point(Math.Clamp(Center(hover).X, 62, Math.Max(62, ActualWidth - 62)),
                 Center(hover).Y + EditorHalfHeight(hover) + 15);
-            if (label.Y + 10 > ActualHeight) label.Y = Math.Max(10, Center(hover).Y - EditorHalfHeight(hover) - 15);
+            if (corner.Y>Center(hover).Y) label.Y=corner.Y+22;
+            if (label.Y + 10 > ActualHeight) label.Y = Math.Max(10, corner.Y - 22);
             g.DrawRoundedRectangle(EditorFill, null, new Rect(label.X - 62, label.Y - 10, 124, 20), 7, 7);
             Text($"X {hover.X:P1}   Y {hover.Y:P1}", label, 10, Brushes.White);
         }

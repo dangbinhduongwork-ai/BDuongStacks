@@ -43,7 +43,16 @@ internal sealed partial class ToolsPanel : Border
     static Button ButtonOf(string value) => new() { Content = value, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(2), FontSize = 13, MinWidth = 30 };
     static UIElement Pair(UIElement left, UIElement right)
     {
-        var g = new DockPanel(); DockPanel.SetDock(right, Dock.Right); g.Children.Add(right); g.Children.Add(left); return left is Button && right is Button ? new WaterGroup { Child = g } : g;
+        if (left is Button && right is Button)
+        {
+            var row = new UniformGrid { Columns = 2 };
+            row.Children.Add(left); row.Children.Add(right);
+            return new WaterGroup { Child = row };
+        }
+        var g = new DockPanel();
+        DockPanel.SetDock(right, Dock.Right);
+        g.Children.Add(right); g.Children.Add(left);
+        return g;
     }
     public ToolsPanel()
     {
@@ -238,7 +247,16 @@ internal sealed partial class ToolsPanel : Border
                 options.Children.Add(more);
             }
         }
-        else Explain("Kéo vào màn hình hoặc bấm để thêm.");
+        else Explain("Kéo nút vào màn hình. Rê lên nút để chỉnh bằng bánh răng hoặc xóa bằng ×.");
+        if (target.SelectionCount>1)
+        {
+            Explain($"{target.SelectionCount} nút · Căn theo nút chọn cuối");
+            var alignX=ButtonOf("Cùng X");
+            var alignY=ButtonOf("Cùng Y");
+            alignX.Click+=(_,_)=>target.AlignSelection(true);
+            alignY.Click+=(_,_)=>target.AlignSelection(false);
+            options.Children.Add(Pair(alignX,alignY));
+        }
         var tiles = new UniformGrid { Columns = 3 };
         foreach (var t in tools)
         {
@@ -277,7 +295,7 @@ internal sealed partial class ToolsPanel : Border
         options.Children.Add(moreTools);
         if (!allTools) QuickAim();
         Flag("Căn lưới khi kéo", target.Map.Fps.Snap, on => target.Map.Fps = target.Map.Fps with { Snap = on });
-        Explain("Shift + bấm để chọn nhiều nút. Ctrl+C / Ctrl+V sao chép và dán. Ctrl+Z / Ctrl+Y hoàn tác và làm lại.");
+        Explain("Shift + bấm chọn nhiều nút. Dùng mũi tên để dịch 1 bước, thêm Shift để dịch 10. Ctrl+C / Ctrl+V sao chép, dán. Ctrl+Z / Ctrl+Y hoàn tác, làm lại.");
         if (target.Map.Nodes.Exists(target.Map.SharesFire))
             Explain("Nhiều phím cùng giữ nút bắn. Chỉ nhả điểm bắn khi thả phím cuối cùng.");
         int near = target.Map.Nodes.Count(n => !n.Disabled && !target.Map.SharesFire(n) && target.Map.Near(n));
