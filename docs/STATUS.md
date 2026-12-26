@@ -1,3 +1,7 @@
+# v1.2.0 · Ngắm, lia và bắn
+
+Đã dựng cả solution với cảnh báo thành lỗi và chạy 7.110 kiểm tra lõi, gồm hai chiều ghép nút, xung đột phím tắt và nhìn tự do giữ ba điểm còn lại. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.1.0 · Chuột 6.0 và điều khiển vùng lia
 
 Build Release, 7.102 kiểm tra lõi và ba lượt mô phỏng 10.000 chu kỳ bốn điểm từ CFG đạt, không kẹt chạm. Kiểm tra sai số từng trục trên lưới 2400×1080 ở 125–8000 Hz với nhịp xử lý 120 và 240 Hz. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
