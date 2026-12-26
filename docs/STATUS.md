@@ -1,6 +1,6 @@
 # v1.4.0 · Chỉnh phím trực tiếp và căn nhóm
 
-Đã dựng Release, chạy 7.122 kiểm tra lõi và thử điều khiển trên giao diện mẫu. Bài phát lại trên bản sao CFG xử lý 7,2 triệu mẫu theo đồng hồ mô phỏng, 864.000 nhịp, không mất ngón hoặc cắt chuyển động. Đây là dữ liệu kiểm thử trên PC. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+Đã dựng Release, chạy 7.131 kiểm tra lõi và thử nhập CFG, ghép nút và FPS nhanh qua giao diện. Hai lượt phát lại trên bản sao CFG, mỗi lượt 7,2 triệu mẫu theo đồng hồ mô phỏng và 864.000 nhịp, giữ nguyên ID ngón WASD, bắn và ngắm, không cắt chuyển động. Đây là dữ liệu kiểm thử trên PC. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
 
 # v1.3.0 · D-pad 2.0 và đổi hướng khi giữ bắn
 
