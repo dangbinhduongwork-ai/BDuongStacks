@@ -36,7 +36,8 @@ public partial record Layout
     public bool ShowKeys { get; set; } = true;
     public string[] Pad { get; set; } = ["W", "A", "S", "D"];
     public static readonly string[] Tools = ["Tap", "Repeat", "WASD", "Look", "Free", "Swipe", "Zoom", "Rotate", "Scroll", "Moba", "Skill", "Edge", "Sequence", "Drag", "Macro"];
-    public bool Uses(string key) => Fps.Takes(key) || Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
+    public bool Uses(string key) => Shortcuts?.Assigned(key) == true || UsesControl(key);
+    internal bool UsesControl(string key) => Fps.Takes(key) || Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
         Shortcuts = other.Shortcuts;

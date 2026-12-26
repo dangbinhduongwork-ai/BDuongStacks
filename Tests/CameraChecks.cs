@@ -51,6 +51,10 @@ static class CameraChecks
             var trail=new List<Contact>();
             var engine=new TouchEngine(map,trail.Add);
             engine.PreparePlayback();
+            check(map.Uses("F8") && map.Uses("V") && engine.Uses("F8") && engine.Uses("V"),
+                "Editor and cached bindings reserve aim shortcuts");
+            try { map.SetLayerKey(1,"F8"); throw new Exception("Camera key stolen by layer"); }
+            catch (InvalidDataException) { }
             engine.Key("W",true);engine.Key("Mouse1",true);engine.Key("Mouse2",true);
             engine.Look(.01,.02);
             engine.Key("G",true);

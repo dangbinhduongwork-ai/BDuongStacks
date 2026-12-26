@@ -19,6 +19,11 @@ public sealed partial class TouchEngine
             }
             if (Keys.Contains("WASD")) Keys.UnionWith(source.Pad);
             foreach (var key in source.Layers) if (key.Length != 0) Keys.Add(key);
+            if (source.Shortcuts is { } shortcuts)
+            {
+                if(shortcuts.Toggle.Length>0) Keys.Add(shortcuts.Toggle);
+                if(shortcuts.Suspend.Length>0) Keys.Add(shortcuts.Suspend);
+            }
             if (source.Fps.DpiKey.Length > 0) Keys.Add(source.Fps.DpiKey);
             if (source.Fps.SprintKey.Length > 0) Keys.Add(source.Fps.SprintKey);
             if (source.Fps.WalkKey.Length > 0) Keys.Add(source.Fps.WalkKey);

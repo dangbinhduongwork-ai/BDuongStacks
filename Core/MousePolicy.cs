@@ -13,6 +13,7 @@ public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker
             map.Radius,
             Buttons = map.Nodes.Where(n => !n.Disabled && (n.Fire || n.Key is "Mouse1" or "Mouse2")),
             map.LeftWhileUnlocked,
+            map.Shortcuts,
             map.Aim,
             map.SensitivityX,
             map.SensitivityY,

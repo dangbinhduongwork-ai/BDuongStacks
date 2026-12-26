@@ -6,7 +6,7 @@ public sealed record AimKeys(string Toggle = "", string Suspend = "", bool Toggl
     public static readonly string[] Choices = ["F8","F9","F10","F12","LeftShift","RightShift",
         .. Enumerable.Range('A',26).Select(c=>((char)c).ToString())];
     public bool Assigned(string key) => key.Length>0 && (key==Toggle || key==Suspend);
-    public bool Free(Layout map,string key) => Choices.Contains(key) && !map.Uses(key) &&
+    public bool Free(Layout map,string key) => Choices.Contains(key) && !map.UsesControl(key) &&
         !map.Nodes.Exists(n=>n.Key==key);
     public bool Valid(Layout map) =>
         (Toggle=="" || Toggle!=Suspend && Free(map,Toggle)) &&
