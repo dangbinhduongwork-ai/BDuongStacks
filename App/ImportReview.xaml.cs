@@ -128,6 +128,19 @@ public partial class ImportReview : Window
         Result.Text = $"Đã ghép {draft.GroupCfgTaps()} nhóm chạm. Kiểm tra trước khi lưu.";
         Refresh();
     }
+    void Optimize(object sender, RoutedEventArgs e)
+    {
+        if (Current is not { } item) return;
+        try
+        {
+            draft.QuickCfgFps(item.Id, Compatibility.IsEnabled);
+            Compatibility.IsEnabled = false;
+            var origin = draft with { Aim = draft.Aim with { UseZone = false, Camera = CameraMode.Classic } };
+            Result.Text = $"Nhấc ngón mô phỏng · gốc {origin.Trial().Sum()} → FPS nhanh {draft.Trial().Sum()}";
+            Refresh();
+        }
+        catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }
+    }
     void SwapRoles(object sender, RoutedEventArgs e)
     {
         if (Current is not { } item || !draft.CanPairCfgMouse(item.Id)) return;
@@ -151,6 +164,7 @@ public partial class ImportReview : Window
         var item = Current;
         ZoneOptions.Visibility = item?.Type == "Pan" && Points(item).Any(n => n.Key == "Look") ? Visibility.Visible : Visibility.Collapsed;
         SwapMouse.Visibility = item != null && draft.CanPairCfgMouse(item.Id) ? Visibility.Visible : Visibility.Collapsed;
+        QuickFps.Visibility = draft.Has("WASD") ? SwapMouse.Visibility : Visibility.Collapsed;
         SwapMouse.Content = draft.Fps.PairedMouse && draft.FireButton == "Mouse2" ? "Đổi sang trái bắn" : "Phải bắn, trái ngắm";
         Diagram.Highlight = item?.Id ?? 0; Diagram.Redraw();
         Actions.Visibility = Remap.Visibility = item != null && Target(item) >= 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -185,7 +199,7 @@ public partial class ImportReview : Window
         {
             string gain = draft.Fps.Feel != MouseFeel.Custom ? draft.Fps.Feel.ToString() :
                 draft.Aim.Boost > 0 ? $"tăng tốc tối đa {draft.Aim.Boost:P0} (ước lượng)" : "tuyến tính";
-            lines.Add($"X {draft.SensitivityX:0.##} · Y {draft.SensitivityY:0.##} · {gain}");
+            lines.Add($"X {draft.SensitivityX:0.##} · Y {draft.SensitivityY:0.##} · {gain}" + (draft.Aim.Camera == CameraMode.Existing ? "" : $" · {draft.Aim.Camera}"));
             if (SwapMouse.Visibility == Visibility.Visible && draft.Fps.PairedMouse)
                 lines.Add(draft.FireButton == "Mouse2" ? "Phải bắn, trái ngắm" : "Trái bắn, phải ngắm");
             lines.Add($"CFG · {pan.ActivationMs} ms · Tweaks {pan.Tweaks} (tham khảo)");

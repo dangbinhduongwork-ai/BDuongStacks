@@ -133,6 +133,13 @@ public partial class App : Application
                             throw new Exception("CFG mouse choice did not apply");
                         BDuong.Layout.Read(sample.Map.Export());
                     }
+                    if (sample.Map.Has("WASD"))
+                    {
+                        if (review.QuickFps.Visibility != Visibility.Visible) throw new Exception("Missing quick FPS button");
+                        review.QuickFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                        if (sample.Map.Aim.Camera != BDuong.CameraMode.Adaptive || sample.Map.Fps.ActivationMs != 0 ||
+                            sample.Map.FireButton != "Mouse2") throw new Exception("Quick CFG optimization missing");
+                    }
                 }
                 sample.Map.CheckBindings();
                 if (sample.Map.Nodes.Any(n=>n.Macro!=null && n.SourceId>0))
