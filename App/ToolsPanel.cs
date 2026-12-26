@@ -482,10 +482,15 @@ internal sealed partial class ToolsPanel : Border
             if (!map.Fps.LastDirection)
                 Flag("Giữ tâm khi ngược hướng", map.KeepPadCenter, on => map.KeepPadCenter = on);
             else Explain("Giữ A rồi nhấn D để đổi hướng. Nhả D sẽ trở về A mà không nhấc điểm chạm.");
-            ChooseShortcut("Giữ để đi bộ", map.Fps.WalkKey, key => map.Fps = map.Fps with { WalkKey = key });
+            ChooseShortcut("Đi bộ", map.Fps.WalkKey, key => { map.Fps = map.Fps with { WalkKey = key }; Details(); });
+            ChooseShortcut("Chạy nhanh", map.Fps.SprintKey, key => { map.Fps = map.Fps with { SprintKey = key }; Details(); });
+            Range("Chạy nhanh", map.Fps.SprintScale * 100, 10, 300, 5, v => { map.Fps = map.Fps with { SprintScale = v / 100 }; target.Change(); }, "%");
+            Range("Chờ kích hoạt",map.Fps.ActivationMs,0,250,5,v=>{map.Fps=map.Fps with {ActivationMs=(int)v};target.Change();}," ms");
+            Range("Kéo ban đầu",map.Fps.StartSwipeMs,0,120,5,v=>{map.Fps=map.Fps with {StartSwipeMs=(int)v};target.Change();}," ms");
+            Explain("Để 0 ms cho phản hồi ngay. Tỉ lệ theo bán kính gốc, tối đa 30% chiều cao. Đi bộ ưu tiên khi giữ cả hai phím.");
             Range("Đổi hướng", map.Fps.SteeringMs, 0, 80, 5, v => { map.Fps = map.Fps with { SteeringMs = (int)v }; target.Change(); }, " ms");
             Explain("0 ms đổi ngay. Khi giữ hướng, tăng thời gian để cần di chuyển mềm hơn. Thả hết phím sẽ nhấc ngay.");
-            Range("Đi bộ / chạy", map.Fps.WalkScale * 100, 10, 100, 1, v => { map.Fps = map.Fps with { WalkScale = v / 100 }; target.Change(); }, "%");
+            Range("Đi bộ / chạy", map.Fps.WalkScale * 100, 10, 300, 1, v => { map.Fps = map.Fps with { WalkScale = v / 100 }; target.Change(); }, "%");
             Range("Bán kính", map.Radius * 100, 3, 30, .5, v => { map.Radius = v / 100; target.Change(); }, "%");
         }
         else if (n.Tool == "Look")

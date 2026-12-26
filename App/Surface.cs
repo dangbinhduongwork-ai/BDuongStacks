@@ -238,7 +238,7 @@ internal sealed partial class Surface : Canvas
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation();
         Engine.ReleaseForLookToggle();
-        if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key) && key != Map.Fps.WalkKey);
+        if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key) && !Map.Fps.SpeedKey(key));
         else held.Clear();
         Locked = !Locked; LockChanged?.Invoke(); Redraw();
     }
