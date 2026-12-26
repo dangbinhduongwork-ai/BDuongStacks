@@ -1,3 +1,7 @@
+# v1.4.0 · Chỉnh phím trực tiếp và căn nhóm
+
+Đã dựng Release, chạy 7.122 kiểm tra lõi và thử điều khiển trên giao diện mẫu. Bài phát lại trên bản sao CFG xử lý 7,2 triệu mẫu theo đồng hồ mô phỏng, 864.000 nhịp, không mất ngón hoặc cắt chuyển động. Đây là dữ liệu kiểm thử trên PC. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.3.0 · D-pad 2.0 và đổi hướng khi giữ bắn
 
 Dựng Release và 7.120 kiểm tra lõi đạt, gồm đổi hướng chéo, khôi phục tốc độ sau F1, nhả sớm và nhập lại CFG. Ba lượt mô phỏng bốn điểm từ CFG đều đạt. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
