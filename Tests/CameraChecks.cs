@@ -9,6 +9,25 @@ static class CameraChecks
         map.ApplyCfgControls();
         map.PairMouse(true);
         map.Aim=map.Aim with { Camera=CameraMode.Adaptive };
+        RunPath(map, 2400, 7200);
+        if (original.Items.FirstOrDefault(i => original.CanPairCfgMouse(i.Id)) is not { } pan) return;
+        var quick = Layout.Read(original.Export());
+        quick.GroupCfgTaps();
+        quick.QuickCfgFps(pan.Id, true);
+        var saved = new SchemeFile(quick.Export(), "FPS").Read(0).Map;
+        if (saved.Export()!=quick.Export() || saved.FireButton!="Mouse2" || saved.Aim.Camera!=CameraMode.Adaptive)
+            throw new Exception("Quick CFG round trip");
+        var baseline = saved with { Aim = saved.Aim with { UseZone = false, Camera = CameraMode.Classic } };
+        foreach (int width in new[]{1920,2340,2400})
+        {
+            long source=RunPath(baseline,width,180), tuned=RunPath(saved,width,180);
+            Console.WriteLine($"PASS · quick CFG {width}x1080 · 180s simulated camera resets {source} -> {tuned}");
+        }
+        RunPath(saved,2400,7200);
+    }
+
+    static long RunPath(Layout map, int width, int seconds)
+    {
         var active=new HashSet<long>();
         long edges=0;
         var e=new TouchEngine(map,c=>
@@ -16,13 +35,15 @@ static class CameraChecks
             if(c.Action==0 ? !active.Add(c.Id) : c.Action==1 ? !active.Remove(c.Id) : !active.Contains(c.Id))
                 throw new Exception("Contact lifetime during long replay");
             if(c.Action!=2) edges++;
-        }){ Aspect=20d/9,TouchPixels=(2400,1080),CoalesceLookPixels=true };
+        }){ Aspect=width/1080d,TouchPixels=(width,1080),CoalesceLookPixels=true };
         e.PreparePlayback();
         var frames=new LookFrames(120,1000);
-        for(int second=0;second<7200;second++)
+        for(int second=0;second<seconds;second++)
         {
             e.Key(map.Pad[0],true);e.Key(map.Pad[3],true);
             e.Key("Mouse2",true);e.Key("Mouse1",true);
+            var held=active.ToArray();
+            if (held.Length != 3) throw new Exception("Missing stick or mouse points");
             for(int t=0;t<1000;t++)
             {
                 int stamp=second*1000+t;
@@ -37,13 +58,17 @@ static class CameraChecks
                 {
                     e.Advance(1000d/120);
                     frames.Flush(e);
-                    if(!e.ScopedCombat || active.Count!=4) throw new Exception("Lost finger in two-hour timeline");
+                    if(!e.ScopedCombat || active.Count!=4 || !active.Contains(held[0]) ||
+                        !active.Contains(held[1]) || !active.Contains(held[2])) throw new Exception("Lost or replaced held finger");
                 }
             }
             e.Release();frames.Clear();
             if(e.Moving || active.Count!=0 || e.Count!=0) throw new Exception("Endurance cleanup");
         }
-        Console.WriteLine($"PASS · simulated 7200 s, 7200000 input reports, 864000 frames, {edges} edges, {e.ClippedSweeps} clipped");
+        if (seconds==7200)
+            Console.WriteLine($"PASS · simulated 7200 s, 7200000 input reports, 864000 frames, {edges} edges, {e.ClippedSweeps} clipped");
+        if (e.ClippedSweeps != 0) throw new Exception("Clipped movement in endurance test");
+        return e.CameraResets;
     }
 
     public static void Replay(Layout original)
