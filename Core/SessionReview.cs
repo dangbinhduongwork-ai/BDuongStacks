@@ -4,6 +4,14 @@ namespace BDuong;
 // one-second FPS samples cannot establish game FPS or click-to-photon latency.
 public static class SessionReview
 {
+    // Missing an earlier sample window must not hide later, independent checkpoints.
+    public static int Due(double seconds, int samples, int lastMinute)
+    {
+        int minute = seconds switch { >= 900 and < 905 => 15, >= 1800 and < 1805 => 30,
+            >= 3600 and < 3605 => 60, _ => 0 };
+        return minute > lastMinute && Math.Abs(seconds - samples) <= seconds * .05 ? minute : 0;
+    }
+
     public static string Describe(PlayRun run)
     {
         string build=run.Build is { Build:>=0 } v ? $"v{v.ToString(3)}" : "Chưa rõ phiên bản";

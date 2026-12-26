@@ -71,10 +71,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
                 changedMouse = true;
             mouse = current;
         }
-        int minute = checkpoints.Count switch { 0 => 15, 1 => 30, 2 => 60, _ => 0 };
-        double duration = ended - started + 1;
-        if (minute != 0 && duration >= minute * 60 && duration < minute * 60 + 5 &&
-            Math.Abs(duration - samples.Count) <= duration * .05)
+        int minute = SessionReview.Due(ended - started + 1, samples.Count, checkpoints.LastOrDefault()?.Minute ?? 0);
+        if (minute != 0)
         {
             // Frame statistics describe only the last 120 samples. Input values are
             // snapshots of the active measurement windows, never differences of percentiles.

@@ -183,6 +183,9 @@ void Check(bool ok, string name)
     if (!ok) throw new Exception("FAIL: " + name);
     checks++;
 }
+Check(SessionReview.Due(900, 750, 0) == 0 && SessionReview.Due(1801, 1770, 0) == 30 &&
+    SessionReview.Due(1803, 1803, 30) == 0 && SessionReview.Due(3600, 3600, 15) == 60 &&
+    SessionReview.Due(3605, 3605, 30) == 0, "Independent checkpoints, incomplete and duplicate samples");
 void Invalid(string json)
 {
     try { Layout.Read(json); }
