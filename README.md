@@ -94,6 +94,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 
 - **Một phím, nhiều điểm chạm.** Chọn một điểm đã gán, bấm **+ Điểm cùng phím** rồi đặt thêm điểm. Nhả phím để nhả cả nhóm.
 - **Bộ phím riêng cho từng game.** Mở game, nhấn `F2`, chọn **Gắn với** rồi **Lưu**. Dùng **Xuất** để sao lưu JSON. Khi nhập BlueStacks CFG hoặc QtScrcpy JSON, kiểm tra lại các nút và độ nhạy vì chỉ một phần định dạng được hỗ trợ.
+- **Chỉnh nhanh.** Rê lên nút để chỉnh bằng bánh răng hoặc xóa bằng ×. Shift + bấm chọn nhiều nút, dùng **Cùng X**, **Cùng Y** hoặc mũi tên để căn. Giữ Shift để dịch 10 bước. Xem [hướng dẫn chuyển bộ phím và thử bốn điểm](docs/FPS.md).
 - **Nhập CFG.** Chọn **Theo CFG** để dùng điểm lia gốc. Nếu CFG bật tăng tốc, ứng dụng thử đường cong riêng với tăng tốc tối đa 25%, có thể chỉnh lại. Tweaks và thời gian kích hoạt Pan chỉ để đối chiếu. Nếu điểm gốc sát mép, dùng **Vùng cân bằng** rồi thử lại. Chọn **Ghép phím trùng** để ghép các Tap khác tọa độ, hoặc chọn từng điểm và gán lớp. Giữ JSON làm bản sao đầy đủ. Script từ CFG không tự chạy.
 - **Độ nhạy X/Y.** Vào **FPS Competitive → Thử đường lia** để so hai nhịp 120 và 240 Hz ở cùng DPI. Đây là nhịp xử lý chuột. [Cách hiệu chỉnh chuột](docs/FPS.md).
 - **D-pad 2.0.** Chọn D-pad để đặt hai phím giữ cho đi bộ và chạy nhanh. Giữ cả hai sẽ ưu tiên đi bộ. Bán kính tối đa bằng 30% chiều cao. Đặt thời gian chờ và kéo ban đầu về 0 ms để phản hồi ngay. Nếu chọn Theo CFG, thời gian đổi hướng và kéo ban đầu được ước lượng từ tốc độ. Chỉnh lại theo cảm giác thực tế trong game.
@@ -123,7 +124,7 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ## Chơi game có trễ bao nhiêu?
 
-**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho v1.0.0.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
+**Hiện chưa có số đo từ lúc nhấn nút chuột đến khi hình ảnh phản hồi trên điện thoại thật cho các bản 1.x.** Để biết một cú bắn phản hồi nhanh đến đâu, cần tính cả lúc PC xử lý chuột, điện thoại nhận chạm và dựng game, mã hóa video, truyền ngược về PC, giải mã và hiển thị. Độ trễ tới máy chủ của game là một yếu tố riêng khi chơi trực tuyến.
 
 | FPS thực tế nếu giữ đều | Thời gian mỗi khung | Ý nghĩa khi chơi |
 | --- | ---: | --- |

@@ -1,5 +1,16 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Chuột 6.0 và trình sửa từ v1.4.0
+
+1. Vào **Bộ phím → Nhập**, chọn CFG rồi xem danh sách. **Theo CFG** khôi phục tọa độ Pan gốc nếu nằm trong vùng an toàn. Với CFG bật tăng tốc, ứng dụng dùng đường cong tùy chỉnh tăng tối đa 25%. Có thể đổi thông số hoặc dùng Raw tuyến tính. Hệ số Y là tích của độ nhạy cơ sở với tỉ lệ Y, giới hạn từng trục từ 0,1 đến 5. Không có ánh xạ chính xác của Tweaks và thời gian kích hoạt Pan. Số liệu này chỉ dùng đối chiếu.
+2. Dùng **Ghép phím trùng** cho các nhóm Tap 2–10 điểm riêng cùng phím và lớp. Những phím kích hoạt theo ngữ cảnh có thể cần chọn từng điểm và chuyển lớp thủ công. Không tự chạy lệnh từ file. Lưu JSON để giữ tất cả lựa chọn. Bản xuất CFG chỉ hỗ trợ một số trường, chưa kiểm chứng trên trình giả lập.
+3. Chọn **Ngắm & lia** và ghép hai nút chuột theo hướng mong muốn. Khi cần bắn phải, ngắm trái, chọn **Phải bắn** rồi kiểm tra cả hai tọa độ. **Bấm để bật/tắt ngắm** dùng với khóa thủ công, một điểm ngắm đơn và không có gán khác trên lớp phụ cho nút đó. Mất tiêu điểm luôn nhả. Giữ phím **Nhìn tự do** để điều khiển ngón riêng, đặt điểm ở biểu tượng con mắt trong game. F1 luôn khóa hoặc mở lia, có thể chọn thêm phím khác. Ctrl mặc định tạm thả nếu còn trống.
+4. Nếu nhấc camera quá thường xuyên, dùng **Thử lia 4 hướng**. Classic ưu tiên điểm gốc, Competitive chừa khoảng dài cho cú vẩy và Adaptive chừa thêm chỗ đảo hướng lúc rê chậm. Thử vùng cân bằng nếu điểm gốc sát mép. Ngón lia luôn phải tránh vùng cần và nút bắn. Dùng Hiệu chỉnh chuột với DPI thực để đối chiếu góc quay trong game.
+5. Trong D-pad, thử chờ kích hoạt, kéo ban đầu và đổi hướng đều bằng 0 ms trước. Nếu chọn Theo CFG, thời gian chờ tối đa 250 ms. Tốc độ kéo được ước lượng bằng 1000 chia cho tốc độ gốc khi dương, tối đa 120 ms cho lần đầu và 80 ms cho đổi hướng. Đó là quy ước của BDuongStacks. Phím tốc độ 1 và 2 điều chỉnh bán kính theo tỉ lệ, giới hạn 30% chiều cao. Giữ cả hai ưu tiên phím 1.
+6. Rê lên nhãn để thấy tọa độ, bánh răng và dấu ×. Shift + bấm chọn nhóm. Dùng **Cùng X** hoặc **Cùng Y** để căn theo nút chọn cuối. Khi đang chọn, mũi tên dịch một đơn vị giao diện và Shift + mũi tên dịch mười đơn vị, bỏ qua căn lưới. Muốn gán phím mũi tên cho điểm chạm, dùng **Gán lại**. Ctrl+C/V sao chép và dán, Ctrl+Z/Y hoàn tác và làm lại.
+
+Mốc so sánh thực tế là cùng game, cảnh, DPI và khoảng rê cho 90°, 180°, 360°. Thử cả hai thứ tự nhả ngắm và bắn khi chuyển W+D sang W+A, tạm thả, đổi cửa sổ và ngắt phiên. Ghi riêng sai số góc, nhịp hình và thời gian bấm tới hình. Không suy ra độ giống BlueStacks từ FPS trình phát hoặc bài thử tổng hợp.
+
 ## Điều khiển chuột 3.0 từ v0.93.0
 
 Trong FPS Competitive, chọn Thi đấu hoặc Raw cho đường tuyến tính, Mượt cho chuyển độ nhạy theo trục và Thích ứng cho hệ số theo tốc độ. Tùy chọn Nâng cao giữ Precision, Fine và tùy chỉnh. Nhập DPI thực, đặt riêng X/Y khi bắn, ngắm và kết hợp. Mượt tính trung bình đường chuyển độ nhạy trong tối đa một nhịp, không đợi thêm khung hay hoãn nhấn nhả. Trên lưới Android, hai MOVE lia liên tiếp trùng điểm ảnh chỉ cần gửi một lần. Vẫn tích lũy phần lẻ.

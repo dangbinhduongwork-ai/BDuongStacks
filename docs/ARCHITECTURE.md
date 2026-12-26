@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+v1.0.1–v1.4.0 · CfgControls giữ thông số nguồn đã giới hạn. ApplyCfgControls và GroupCfgTaps chỉ chuyển khi người dùng chọn trên bản xem trước. AimKeys kiểm tra xung đột với UsesControl, còn Uses và PlaybackIndex dành sẵn các phím mới. Overlay xử lý phím khóa, Surface xử lý nhấn nhả, gõ chữ, tạm thả và ngắm bật tắt. Khi đã khóa, RouteFree chuyển chuyển động đến đúng ngón nhìn tự do. Không đưa thư viện WPF vào Core.
+
+CameraMode.Existing duy trì cách cũ. Ba cách đặt lại mới giữ phần lẻ điểm ảnh và góc đổi hướng kể cả đường cong riêng. Chờ, kéo ban đầu và đổi hướng D-pad dùng cùng vòng Advance và cùng ID. LookArea loại vùng bán kính lớn nhất của hai phím đổi tốc độ. Trình sửa độc lập và lúc chiếu dùng chung Surface, GroupEditor và ToolsPanel. Thay đổi JSON phải qua CheckBindings và hỗ trợ đọc các bộ phím cũ.
+
 v1.0.0 · SessionReview đọc các mốc có sẵn theo từng phiên. Build là trường tùy chọn trong PlayRun. Giữ định dạng dữ liệu cũ, lưu cục bộ khi được chọn. Tham số -Prerelease của script chỉ ảnh hưởng trạng thái GitHub, không đổi kênh ứng dụng.
 
 v0.105.0 · ToolbarIdle chạy trong Overlay.Follow có sẵn, không tạo bộ đếm hay hook chuột mới. Giữ thanh khi đang trỏ lên công cụ, gõ, chỉnh phím hoặc xem chi tiết. Lối tắt ở chân cửa sổ tái sử dụng PlayCheck.
