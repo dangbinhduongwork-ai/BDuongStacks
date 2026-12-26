@@ -74,7 +74,20 @@ public partial record Layout
             if (pan.Tweaks != 0 || pan.ActivationMs > 0) notes.Add("Tweaks và thời gian Pan chỉ dùng đối chiếu.");
         }
         if (ImportedStick is { } stick)
-            notes.Add($"D-pad gốc · tốc độ {stick.Speed}, kích hoạt {stick.ActivationMs} ms.");
+        {
+            // No public conversion constant for BlueStacks speed. Expose the
+            // estimated travel time and allow overriding it in the editor.
+            static int Duration(int speed,int limit) => speed<=0 ? 0 : Math.Clamp((int)Math.Round(1000d/speed),1,limit);
+            string Key(string k) => FpsControls.Keys.Contains(k) && !Blocked(k) && !Uses(k) ? k : "";
+            string walk=Key(stick.First), sprint=Key(stick.Second);
+            if(sprint==walk) sprint="";
+            double Scale(double radius,double fallback)=>radius<=0 ? fallback : Math.Clamp(radius/Radius,.1,3);
+            Fps=Fps with {WalkKey=walk,SprintKey=sprint,WalkScale=Scale(stick.Radius1,.5),
+                SprintScale=Scale(stick.Radius2,1.35), ActivationMs=Math.Min(250,stick.ActivationMs),
+                StartSwipeMs=Duration(stick.ActivationSpeed,120),SteeringMs=Duration(stick.Speed,80)};
+            notes.Add($"D-pad · chờ {Fps.ActivationMs} ms, đổi hướng ước tính {Fps.SteeringMs} ms.");
+            if(walk!=stick.First || sprint!=stick.Second) notes.Add("Cần chọn lại phím tốc độ.");
+        }
         return string.Join(" ", notes);
     }
 

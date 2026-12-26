@@ -37,6 +37,13 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public int FireMs { get; init; }
     public int SteeringMs { get; init; }
+    public string SprintKey { get; init; } = "";
+    public double SprintScale { get; init; } = 1.35;
+    public int ActivationMs { get; init; }
+    public int StartSwipeMs { get; init; }
+    public bool SpeedKey(string key) => key.Length > 0 && (key == WalkKey || key == SprintKey);
+    public double PadExtent(double radius) => Math.Min(.30,radius * Math.Max(1,
+        Math.Max(WalkKey.Length>0 ? WalkScale : 1,SprintKey.Length>0 ? SprintScale : 1)));
     public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];
     public int ResolveHz(int video) => LookHz != 0 && Rates.Contains(LookHz) ? LookHz :
         Feel is MouseFeel.Competitive or MouseFeel.Fine ? 120 : Math.Clamp(video, 60, 120);
@@ -49,7 +56,7 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
         _ => 1
     };
     public static readonly string[] Keys = ["F8", "F9", "F10", "F12", "LeftShift", "RightShift", "LeftCtrl", "RightCtrl", "V", "B", "N", "K", "L", "Mouse4", "Mouse5"];
-    public bool Takes(string key) => !string.IsNullOrEmpty(key) && (key == DpiKey || key == WalkKey);
+    public bool Takes(string key) => !string.IsNullOrEmpty(key) && (key == DpiKey || SpeedKey(key));
 
     public bool Valid(Layout l)
     {
@@ -57,8 +64,10 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
             l.SwitchKey != k && !(l.Has("WASD") && l.Pad.Contains(k));
         return Vertical?.Valid() != false && FireScale is >= .1 and <= 3 && ScopedFireScale is >= .1 and <= 3 && AdsMs is >= 0 and <= 250 && FireMs is >= 0 and <= 100 && SteeringMs is >= 0 and <= 80 &&
             Enum.IsDefined(Feel) && Rates.Contains(LookHz) && RightScale is >= .1 and <= 3 && Layer1 is >= .1 and <= 3 && Layer2 is >= .1 and <= 3 &&
-            Smooth is >= 0 and <= .5 && WalkScale is >= .1 and <= 1 && AlternateDpi is >= 100 and <= 32000 &&
-            Available(WalkKey) && Available(DpiKey) && (DpiKey == "" || DpiKey != WalkKey);
+            Smooth is >= 0 and <= .5 && WalkScale is >= .1 and <= 3 && SprintScale is >= .1 and <= 3 &&
+            ActivationMs is >= 0 and <= 250 && StartSwipeMs is >= 0 and <= 120 && AlternateDpi is >= 100 and <= 32000 &&
+            Available(WalkKey) && Available(SprintKey) && Available(DpiKey) &&
+            (SprintKey == "" || SprintKey != WalkKey) && !SpeedKey(DpiKey);
     }
 }
 

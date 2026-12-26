@@ -52,6 +52,14 @@ public static partial class LayoutImport
                 string?[] keys = layout.Pad.Select(ExportKey).ToArray();
                 if (keys.Any(k => k == null)) continue;
                 c["KeyUp"] = keys[0]!; c["KeyLeft"] = keys[1]!; c["KeyDown"] = keys[2]!; c["KeyRight"] = keys[3]!;
+                var fps=layout.Fps;
+                c["KeySpeedModifier1"]=ExportKey(fps.WalkKey)??"";
+                c["KeySpeedModifier2"]=ExportKey(fps.SprintKey)??"";
+                c["XRadius1"]=fps.WalkKey==""?0:Math.Min(30,layout.Radius*fps.WalkScale*100);
+                c["XRadius2"]=fps.SprintKey==""?0:Math.Min(30,layout.Radius*fps.SprintScale*100);
+                c["ActivationTime"]=fps.ActivationMs;
+                c["Speed"]=fps.SteeringMs>0 ? Math.Round(1000d/fps.SteeringMs) : 0;
+                c["ActivationSpeed"]=fps.StartSwipeMs>0 ? Math.Round(1000d/fps.StartSwipeMs) : 0;
                 c["XRadius"] = layout.Radius * 100; c["DeadzoneRadius"] = layout.Radius * 100 * layout.Deadzone;
             }
             else if (type == "Pan")

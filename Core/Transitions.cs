@@ -90,13 +90,16 @@ public sealed partial class TouchEngine
         if (layout.Fps.AdsMs > 0) adsAt = Clock.GetTimestamp();
     }
 
-    void StartSteering(Contact from, double x, double y)
+    int stickDelay,stickDuration;
+    void StartSteering(Contact from, double x, double y, bool initial=false)
     {
         // Releasing the losing A/D key must not restart an ongoing turn to the same destination.
         if (steering && stickStart.Id == from.Id && stickX == Math.Clamp(x, 0, 1) && stickY == Math.Clamp(y, 0, 1)) return;
         stickStart = from;
         stickX = Math.Clamp(x, 0, 1);
         stickY = Math.Clamp(y, 0, 1);
+        stickDelay=initial ? layout.Fps.ActivationMs : 0;
+        stickDuration=initial ? layout.Fps.StartSwipeMs : layout.Fps.SteeringMs;
         travel = 0;
         steering = stickX != from.X || stickY != from.Y;
     }
@@ -106,7 +109,8 @@ public sealed partial class TouchEngine
         if (!steering) return;
         if (!active.TryGetValue("WASD", out var now) || now.Id != stickStart.Id) { steering = false; return; }
         travel += ms;
-        double t = travel >= layout.Fps.SteeringMs ? 1 : Ease(travel / layout.Fps.SteeringMs);
+        if(travel<stickDelay) return;
+        double t = travel >= stickDelay+stickDuration ? 1 : Ease((travel-stickDelay)/stickDuration);
         steering = t < 1;
         Move("WASD", stickStart.X + (stickX - stickStart.X) * t, stickStart.Y + (stickY - stickStart.Y) * t);
     }
@@ -117,7 +121,7 @@ public sealed partial class TouchEngine
         adsButtons = 0;
         adsFrom = adsTo = 0;
         fireFrom = fireTo = 0;
-        if (keepPad && steering) AdvanceSteering(80);
+        if (keepPad && steering) AdvanceSteering(370);
         steering = false;
     }
 }

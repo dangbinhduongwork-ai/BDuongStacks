@@ -183,7 +183,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         sharedOwners.Clear();
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
         if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
-        if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && key != layout.Fps.WalkKey);
+        if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && !layout.Fps.SpeedKey(key));
         else pressed.Clear();
         // Removing the current entry is supported by Dictionary on .NET 10.
         foreach (var key in active.Keys)
@@ -205,7 +205,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if (down) Alternate = !Alternate;
             return;
         }
-        if ((layout.Pad.Contains(name) || name == layout.Fps.WalkKey) && Match("WASD", 0) is { } stick)
+        if ((layout.Pad.Contains(name) || layout.Fps.SpeedKey(name)) && Match("WASD", 0) is { } stick)
         {
             int Held(string k) => pressed.Contains(k) ? 1 : 0;
             var dx = Held(layout.Pad[3]) - Held(layout.Pad[1]);
@@ -316,9 +316,23 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if (!HasSlots(stick.Key, 1)) return;
             Move(stick.Key, stick.X, stick.Y);
         }
-        var radius = stick.Key == "WASD" ? layout.Radius * (pressed.Contains(layout.Fps.WalkKey) ? layout.Fps.WalkScale : 1) : stick.Distance;
+        // Walking takes priority over sprint so releasing walk restores a held sprint.
+        var fps=layout.Fps;
+        double factor=pressed.Contains(fps.WalkKey) ? fps.WalkScale : pressed.Contains(fps.SprintKey) ? fps.SprintScale : 1;
+        var radius = stick.Key == "WASD" ? Math.Min(.30,layout.Radius * factor) : stick.Distance;
         double scale = Math.Min(1, (length - layout.Deadzone) / (1 - layout.Deadzone)) * radius / length;
         double x = stick.X + dx * scale / Aspect, y = stick.Y + dy * scale;
+        if (stick.Key == "WASD" && !heldStick && (fps.ActivationMs>0 || fps.StartSwipeMs>0))
+        {
+            StartSteering(active[stick.Key],x,y,true);
+            return;
+        }
+        if (heldStick && stick.Key=="WASD" && steering && travel<stickDelay)
+        {
+            // A W+D chord and changes of pace during activation must share the same deadline.
+            stickX=Math.Clamp(x,0,1); stickY=Math.Clamp(y,0,1);
+            return;
+        }
         if (heldStick && stick.Key == "WASD" && layout.Fps.SteeringMs > 0)
         {
             StartSteering(origin, x, y);

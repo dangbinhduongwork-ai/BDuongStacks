@@ -63,7 +63,7 @@ public sealed partial class TouchEngine
     LookArea ComputeArea(Binding anchor)
     {
         var aim = layout.Aim;
-        var area = LookArea.For(aim, anchor, Match("WASD", 0), layout.Radius, Aspect);
+        var area = LookArea.For(aim, anchor, Match("WASD", 0), layout.Fps.PadExtent(layout.Radius), Aspect);
         double x = aim.UseZone ? aim.OriginX : anchor.X, y = aim.UseZone ? aim.OriginY : anchor.Y;
         // Keep the same region on both edges of a shot so the camera never jumps on press.
         if (playback != null)

@@ -21,6 +21,7 @@ static class CameraChecks
             for(int i=0;i<10000;i++)
             {
                 engine.Key(layout.Pad[0],true);engine.Key(layout.Pad[3],true);
+                engine.Advance(layout.Fps.ActivationMs + layout.Fps.StartSwipeMs + 1);
                 engine.Key("Mouse2",true);engine.Key("Mouse1",true);
                 long tick=i*16;
                 raw.AddTimed(620,-420,layout.Aim,tick);raw.AddTimed(-160,560,layout.Aim,tick+2);

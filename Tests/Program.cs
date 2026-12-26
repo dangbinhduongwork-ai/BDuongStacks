@@ -208,6 +208,7 @@ Check(!sourceControls.Aim.UseZone && sourceControls.Aim.Boost > 0 && sourceContr
     sourceControls.GroupCfgTaps() == 1 && sourceControls.GroupCfgTaps() == 0 &&
     Layout.Read(sourceControls.Export()).ImportedPan?.Tweaks == 23, "CFG origin, free look, grouping and source values");
 CameraChecks.Run(Check);
+StickChecks.Run(Check);
 void Invalid(string json)
 {
     try { Layout.Read(json); }
