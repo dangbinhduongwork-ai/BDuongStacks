@@ -383,6 +383,16 @@ internal sealed partial class ToolsPanel : Border
         void Apply(Aim a) { m.Aim = a; target.Change(); Chart(); }
         Chart();
         MouseSettings(m);
+        Explain("Chuột 6.0 · Đặt lại điểm lia");
+        var mode = new ComboBox { ItemsSource = new[] { "Giữ cách cũ", "Classic · Điểm gốc", "Competitive · Lia dài", "Adaptive · Theo tốc độ" },
+            SelectedIndex = (int)m.Aim.Camera, Margin = new(0,0,0,5) };
+        System.Windows.Automation.AutomationProperties.SetName(mode, "Cách đặt lại camera");
+        mode.SelectionChanged += (_, _) =>
+        {
+            if (mode.SelectedIndex >= 0) Apply(m.Aim with { Camera = (CameraMode)mode.SelectedIndex });
+        };
+        options.Children.Add(mode);
+        Explain("Classic quay về gốc khi chạm biên. Competitive dành chỗ cho cú vẩy. Adaptive chừa thêm khoảng đảo hướng khi rê chậm.");
         var area = ButtonOf("Vẽ vùng lia"); area.Click += (_, _) => target.ArmZone();
         var reset = ButtonOf("Điểm gốc"); reset.Click += (_, _) => { Apply(m.Aim with { UseZone = false }); Details(); };
         var auto = ButtonOf("Cân bằng"); auto.Click += (_, _) => { Apply(m.Aim.Balanced()); Details(); };
@@ -398,7 +408,16 @@ internal sealed partial class ToolsPanel : Border
         else Explain("Lia từ điểm F1 gốc. Nếu sát mép, thử Cân bằng.");
         var trial = ButtonOf("Thử lia 4 hướng"); options.Children.Add(trial);
         var output = Text("", 12); options.Children.Add(output);
-        trial.Click += (_, _) => output.Text = "Số lần nhả mô phỏng\n←  →  ↑  ↓     " + string.Join(" / ", m.Trial());
+        trial.Click += (_, _) =>
+        {
+            string Row(CameraMode choice)
+            {
+                var sample = m with { Aim = m.Aim with { Camera = choice } };
+                return $"{choice}  ·  {string.Join(" / ",sample.Trial())}";
+            }
+            output.Text = "Số lần nhả mô phỏng  ← → ↑ ↓\n" +
+                string.Join("\n", new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive}.Select(Row));
+        };
         Flag("Giữ Ctrl để thả chuột", m.Aim.Suspend, on => Apply(m.Aim with { Suspend = on }));
         Range("DPI gốc", m.Aim.ReferenceDpi, 100, 32000, 50, v => Apply(m.Aim with { ReferenceDpi = (int)v }), "");
         Range("DPI chuột", m.Aim.MouseDpi, 100, 32000, 50, v => Apply(m.Aim with { MouseDpi = (int)v }), "");
