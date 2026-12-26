@@ -1,3 +1,7 @@
+# v1.0.1 · Nhập bộ phím CFG và giữ mốc phiên chơi
+
+Build Release, 6.934 kiểm tra lõi, thử CFG cá nhân trên bản sao với bốn nhóm chạm và 120 lượt lia đều đạt. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # Đã phát hành v0.99.1 đến v1.0.0
 
 **v0.105.0 là bản ổn định trên GitHub Latest.** v1.0.0 là bản thử công khai, tải thủ công qua Setup hoặc ZIP. Cả hai đều là BDuongStacks Community. Đã xác minh trình cập nhật giữ người dùng ở v0.105.0 và không đề nghị hạ phiên bản cho người thử v1.0.0. Còn thiếu [đối chứng Android](DEVICE-TEST.md) để công bố v1.0.0 ổn định.
