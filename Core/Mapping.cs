@@ -39,6 +39,7 @@ public partial record Layout
     public bool Uses(string key) => Fps.Takes(key) || Modifier(key) || SwitchKey == key || Has(key) || (Has("WASD") && Pad.Contains(key));
     public void CopyFrom(Layout other)
     {
+        ImportedPan = other.ImportedPan; ImportedStick = other.ImportedStick;
         LeftWhileUnlocked = other.LeftWhileUnlocked;
         Layers = [.. other.Layers]; Guidance = other.Guidance;
         Aim = other.Aim; Fps = other.Fps; PreviousMouse = other.PreviousMouse;
@@ -88,6 +89,7 @@ public partial record Layout
             || !Tools.Contains(b.Tool) || b.Distance is < .02 or > .48 || b.Angle is < 0 or > 360
             || b.Duration is < 40 or > 1500 || b.Count is < 2 or > 20 || (b.Tool is "WASD" or "Look" && b.Key != b.Tool)
             || !b.Key.All(char.IsAsciiLetterOrDigit) || b.X is < 0 or > 1 || b.Y is < 0 or > 1)
+            || l.ImportedPan?.Valid() == false || l.ImportedStick?.Valid() == false
             || l.PreviousMouse?.Valid() == false || l.Aim == null || !l.Aim.Valid() || !l.ValidImport() || !l.ValidLayers() || l.Fps == null || !l.Fps.Valid(l)
             || l.Deadzone is < 0 or > .50 || l.Radius is < .03 or > .3 || l.SensitivityX is < .1 or > 5 || l.SensitivityY is < .1 or > 5
             || l.Has(l.SwitchKey) || l.Has("WASD") && l.Pad.Contains(l.SwitchKey)

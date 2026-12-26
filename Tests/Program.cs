@@ -89,6 +89,20 @@ if (args is ["--cfg", var path])
 {
     var importedCfg = LayoutImport.Parse(File.ReadAllText(path)).Map;
     var restored = Layout.Read(importedCfg.Export());
+    var compat = Layout.Read(importedCfg.Export());
+    compat.ApplyCfgControls();
+    int merged = compat.GroupCfgTaps();
+    var compatible = Layout.Read(compat.Export());
+    foreach (var batch in compatible.Nodes.Where(n => n.Together).GroupBy(n => n.Key))
+    {
+        var probe = new TouchEngine(compatible, _ => {});
+        probe.PreparePlayback();
+        probe.Key(batch.Key, true);
+        if (probe.Count != batch.Count()) throw new Exception("CFG grouped press");
+        probe.Key(batch.Key, false);
+        if (probe.Count != 0) throw new Exception("CFG grouped release");
+    }
+    Console.WriteLine($"PASS · CFG {merged} groups · X {compat.SensitivityX:0.##} Y {compat.SensitivityY:0.##} · gain {compat.Aim.Boost:P0}");
     var catalog = new SchemeFile(File.ReadAllText(path), "Sample");
     foreach (var choice in catalog.Choices)
     {
@@ -186,6 +200,12 @@ void Check(bool ok, string name)
 Check(SessionReview.Due(900, 750, 0) == 0 && SessionReview.Due(1801, 1770, 0) == 30 &&
     SessionReview.Due(1803, 1803, 30) == 0 && SessionReview.Due(3600, 3600, 15) == 60 &&
     SessionReview.Due(3605, 3605, 30) == 0, "Independent checkpoints, incomplete and duplicate samples");
+var sourceControls = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Pan","X":95,"Y":91,"MouseAcceleration":true,"IsLookAroundEnabled":true,"LookAroundX":80,"LookAroundY":25,"KeyLookAround":"M","Tweaks":23},{"Type":"Tap","Key":"F","X":3,"Y":4},{"Type":"Tap","Key":"F","X":9,"Y":5}]}]}""").Map;
+Check(sourceControls.Aim.UseZone && sourceControls.Aim.Boost == 0 && !sourceControls.Has("M"), "CFG preview stays inert");
+sourceControls.ApplyCfgControls();
+Check(!sourceControls.Aim.UseZone && sourceControls.Aim.Boost > 0 && sourceControls.Has("M") &&
+    sourceControls.GroupCfgTaps() == 1 && sourceControls.GroupCfgTaps() == 0 &&
+    Layout.Read(sourceControls.Export()).ImportedPan?.Tweaks == 23, "CFG origin, free look, grouping and source values");
 void Invalid(string json)
 {
     try { Layout.Read(json); }

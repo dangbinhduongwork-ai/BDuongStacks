@@ -65,6 +65,7 @@ public static partial class LayoutImport
                     case "Dpad" or "DPad":
                         if (map.Has("WASD")) { note = "Chỉ hỗ trợ một cần di chuyển."; break; }
                         Add(new("WASD", x.Value, y.Value));
+                        map.ImportedStick = ReadStick(c);
                         map.Radius = Math.Clamp(c.Number("XRadius", 10) / 100, .03, .30);
                         map.Deadzone = Math.Clamp(c.Number("DeadzoneRadius", map.Radius * 10) / (100 * map.Radius), 0, .50);
                         if (!directions.SequenceEqual(map.Pad)) note = "Dùng hướng WASD mặc định.";
@@ -72,6 +73,7 @@ public static partial class LayoutImport
                     case "Pan":
                         if (map.Has("Look")) { note = "Chỉ hỗ trợ một vùng lia."; break; }
                         Add(new("Look", x.Value, y.Value));
+                        map.ImportedPan = ReadPan(c);
                         map.SensitivityX = Math.Clamp(c.Number("Sensitivity", 1), .1, 5);
                         map.SensitivityY = Math.Clamp(map.SensitivityX * c.Number("SensitivityRatioY", 1), .1, 5);
                         string color = c.Child("CrosshairColor").ToString();
