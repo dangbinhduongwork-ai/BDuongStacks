@@ -2,8 +2,53 @@ using BDuong;
 
 static class CameraChecks
 {
+    // Simulated input time, using exactly 1000 reports/s. No hardware or latency measurement.
+    static void Endurance(Layout original)
+    {
+        var map=Layout.Read(original.Export());
+        map.ApplyCfgControls();
+        map.PairMouse(true);
+        map.Aim=map.Aim with { Camera=CameraMode.Adaptive };
+        var active=new HashSet<long>();
+        long edges=0;
+        var e=new TouchEngine(map,c=>
+        {
+            if(c.Action==0 ? !active.Add(c.Id) : c.Action==1 ? !active.Remove(c.Id) : !active.Contains(c.Id))
+                throw new Exception("Contact lifetime during long replay");
+            if(c.Action!=2) edges++;
+        }){ Aspect=20d/9,TouchPixels=(2400,1080),CoalesceLookPixels=true };
+        e.PreparePlayback();
+        var frames=new LookFrames(120,1000);
+        for(int second=0;second<7200;second++)
+        {
+            e.Key(map.Pad[0],true);e.Key(map.Pad[3],true);
+            e.Key("Mouse2",true);e.Key("Mouse1",true);
+            for(int t=0;t<1000;t++)
+            {
+                int stamp=second*1000+t;
+                frames.AddTimed((stamp/113%2==0?1:-1)*(t%127==0?100:2),
+                    stamp/61%2==0?1:-1,map.Aim,stamp,800,MouseFeel.Custom);
+                if(t%250==0)
+                {
+                    e.Key(map.Pad[1],t%500==0);
+                    e.Key(map.Pad[3],t%500!=0);
+                }
+                if((t+1)*120/1000!=t*120/1000)
+                {
+                    e.Advance(1000d/120);
+                    frames.Flush(e);
+                    if(!e.ScopedCombat || active.Count!=4) throw new Exception("Lost finger in two-hour timeline");
+                }
+            }
+            e.Release();frames.Clear();
+            if(e.Moving || active.Count!=0 || e.Count!=0) throw new Exception("Endurance cleanup");
+        }
+        Console.WriteLine($"PASS · simulated 7200 s, 7200000 input reports, 864000 frames, {edges} edges, {e.ClippedSweeps} clipped");
+    }
+
     public static void Replay(Layout original)
     {
+        Endurance(original);
         foreach(var mode in new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive})
         {
             var layout=Layout.Read(original.Export());

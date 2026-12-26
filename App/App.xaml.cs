@@ -117,6 +117,23 @@ public partial class App : Application
                 review.ConvertSteps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                 if (sample.Map.Nodes.Last().Tool != "Sequence") throw new Exception("Missing confirmed sequence");
             }
+            if (e.Args.Length == 4)
+            {
+                if (review.Compatibility.IsEnabled)
+                    review.Compatibility.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                review.GroupDuplicates.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                sample.Map.CheckBindings();
+                if (sample.Map.Nodes.Any(n=>n.Macro!=null && n.SourceId>0))
+                    throw new InvalidDataException("Imported CFG must not enable macros");
+                review.UpdateLayout();
+                GlassSmoke.CheckButtons(review);
+                var preview = new RenderTargetBitmap((int)review.ActualWidth,(int)review.ActualHeight,96,96,PixelFormats.Pbgra32);
+                preview.Render(review);
+                var grouped=new PngBitmapEncoder();
+                grouped.Frames.Add(BitmapFrame.Create(preview));
+                using var imageFile=File.Create(Path.Combine(target,"review-grouped.png"));
+                grouped.Save(imageFile);
+            }
             for (int row = 0; row < review.Rows.Items.Count; row++) { review.Rows.SelectedIndex = row; review.UpdateLayout(); }
             review.Close();
             window.ExerciseTuning(target);
