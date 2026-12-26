@@ -349,6 +349,23 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         return next < low ? high - margin : low + margin;
     }
 
+    // Keep the orthogonal coordinate on its current trajectory. A return to the
+    // original corner on both axes can cause consecutive lifts even on a straight line.
+    static double Relaunch(CameraMode mode, double prior, double delta, double low, double high, int steps, int rate)
+    {
+        double next = prior + delta / steps;
+        if (next >= low && next <= high) return prior;
+        double span = high - low;
+        double fraction = mode switch
+        {
+            CameraMode.Competitive => .045,
+            CameraMode.Adaptive => .22 - .19 * Math.Clamp(Math.Abs(delta) * Math.Clamp(rate,60,240) / (120 * span * .18),0,1),
+            _ => -1
+        };
+        if (fraction < 0) return RestartAxis(prior,delta,low,high,steps,rate);
+        return next < low ? high - span * fraction : low + span * fraction;
+    }
+
     public long CameraResets { get; private set; }
     internal (double X,double Y) AimAxes(int smoothRate=0)
     {
@@ -386,7 +403,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double spans = Math.Max(Math.Abs(dx) / (right - left), Math.Abs(dy) / (bottom - top));
         int budget = accelerated ? Math.Clamp(stepLimit, 1, 32) : 8;
         steps = Math.Min(steps, budget);
-        if (accelerated && layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Fine)
+        if (accelerated && (a.Camera != CameraMode.Existing || layout.Fps.Feel is MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Fine))
             steps = Math.Max(steps, (int)Math.Min(budget, Math.Ceiling(distance / 24)));
         if (spans > .8 * budget)
         {
@@ -417,12 +434,12 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                     startX = left + .8 * (right - left);
                 if (held && right == LookArea.LeftHalf && p.X + dx / steps > right && startX > right - .3 * (right - left))
                     startX = right - .8 * (right - left);
-                if (held && layout.Fps.FireLock)
+                if (held && (a.Camera is CameraMode.Competitive or CameraMode.Adaptive || a.Camera == CameraMode.Existing && layout.Fps.FireLock))
                 {
                     // Keep the perpendicular coordinate across a long pan. Leave
                     // headroom to reverse, rather than pressing on the screen edge.
-                    startX = RestartAxis(p.X, dx, left, right, steps, rate);
-                    startY = RestartAxis(p.Y, dy, top, bottom, steps, rate);
+                    startX = Relaunch(a.Camera, p.X, dx, left, right, steps, rate);
+                    startY = Relaunch(a.Camera, p.Y, dy, top, bottom, steps, rate);
                 }
                 // Leave enough space for the rest of the current batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
@@ -430,7 +447,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                     startX = dx > 0 ? left + (right - left) * .1 : right - (right - left) * .1;
                 if (startY + remainingY < top || startY + remainingY > bottom)
                     startY = dy > 0 ? top + (bottom - top) * .1 : bottom - (bottom - top) * .1;
-                if (held && layout.Fps.Feel is MouseFeel.Smooth or MouseFeel.Competitive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Adaptive or MouseFeel.Fine)
+                if (held && (a.Camera != CameraMode.Existing || layout.Fps.Feel != MouseFeel.Custom))
                 {
                     startX = CarryFraction(p.X, startX, left, right, dx / steps, TouchPixels.Width);
                     startY = CarryFraction(p.Y, startY, top, bottom, dy / steps, TouchPixels.Height);

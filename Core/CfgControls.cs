@@ -51,7 +51,7 @@ public partial record Layout
         var notes = new List<string>();
         if (ImportedPan is { } pan && Has("Look"))
         {
-            Aim = Aim with { UseZone = false, Boost = pan.Accelerate ? .25 : 0, Curve = 1 };
+            Aim = Aim with { UseZone = false, Camera = CameraMode.Classic, Boost = pan.Accelerate ? .25 : 0, Curve = 1 };
             Fps = Fps with { Feel = MouseFeel.Custom };
             notes.Add(pan.Accelerate ? "Điểm gốc, tăng tốc 25% ước lượng." : "Điểm gốc, tuyến tính.");
             if (pan.FreeKey.Length > 0 && pan.FreeX is double x && pan.FreeY is double y)

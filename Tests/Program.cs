@@ -143,6 +143,7 @@ if (args is ["--cfg", var path])
             e360.Release();
             if (e360.Count != 0 || !ShooterProfile.Restore(prepared360)) throw new Exception("CFG undo");
             Console.WriteLine("PASS · paired CFG, 120 sweeps, release and restore");
+            CameraChecks.Replay(importedCfg);
             FireChecks.Replay(importedCfg, (ok, label) => { if (!ok) throw new Exception(label); });
             Console.WriteLine("PASS · CFG linked shot on RMB, held WASD and 60 camera sweeps on a copy");
         }
@@ -206,6 +207,7 @@ sourceControls.ApplyCfgControls();
 Check(!sourceControls.Aim.UseZone && sourceControls.Aim.Boost > 0 && sourceControls.Has("M") &&
     sourceControls.GroupCfgTaps() == 1 && sourceControls.GroupCfgTaps() == 0 &&
     Layout.Read(sourceControls.Export()).ImportedPan?.Tweaks == 23, "CFG origin, free look, grouping and source values");
+CameraChecks.Run(Check);
 void Invalid(string json)
 {
     try { Layout.Read(json); }

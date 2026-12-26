@@ -1,0 +1,88 @@
+using BDuong;
+
+static class CameraChecks
+{
+    public static void Replay(Layout original)
+    {
+        foreach(var mode in new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive})
+        {
+            var layout=Layout.Read(original.Export());
+            layout.ApplyCfgControls();
+            layout.Aim=layout.Aim with { Camera=mode };
+            layout.PairMouse(true);
+            var active=new HashSet<long>();
+            var engine=new TouchEngine(layout,c=>
+            {
+                if(c.Action==0 ? !active.Add(c.Id) : c.Action==1 ? !active.Remove(c.Id) : !active.Contains(c.Id))
+                    throw new Exception("Invalid CFG contact lifetime");
+            }) { TouchPixels=(2400,1080), Aspect=20d/9, CoalesceLookPixels=true };
+            engine.PreparePlayback();
+            var raw=new LookFrames(120,1000);
+            for(int i=0;i<10000;i++)
+            {
+                engine.Key(layout.Pad[0],true);engine.Key(layout.Pad[3],true);
+                engine.Key("Mouse2",true);engine.Key("Mouse1",true);
+                long tick=i*16;
+                raw.AddTimed(620,-420,layout.Aim,tick);raw.AddTimed(-160,560,layout.Aim,tick+2);
+                raw.Flush(engine);
+                engine.Key(layout.Pad[1],true);engine.Key(layout.Pad[3],false);
+                if(!engine.ScopedCombat || active.Count!=4) throw new Exception("Lost four-point CFG combat");
+                if(i%3!=0) engine.Key(i%2==0?"Mouse1":"Mouse2",false);
+                engine.Release();raw.Clear();
+                if(active.Count!=0 || engine.Count!=0 || raw.HasTail) throw new Exception("Stuck CFG contact");
+            }
+            Console.WriteLine($"PASS · {mode} 10000 four-contact cycles · {engine.CameraResets} resets · {engine.ClippedSweeps} clipped");
+        }
+    }
+    public static void Run(Action<bool,string> check)
+    {
+        foreach (var mode in new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive})
+        foreach (int hz in new[]{125,250,500,1000,2000,4000,8000})
+        foreach (int rate in new[]{120,240})
+        {
+            var m = ShooterProfile.Prepare(new Layout());
+            m.Aim = m.Aim with { Camera=mode, MouseDpi=1600, ReferenceDpi=800 };
+            m.Fps = m.Fps with { Feel=MouseFeel.Custom };
+            var packets = new List<Contact>();
+            var e = new TouchEngine(m,packets.Add){TouchPixels=(2400,1080),CoalesceLookPixels=true, Aspect=20d/9};
+            e.PreparePlayback();
+            foreach (var key in new[]{"W","D","Mouse2","Mouse1"}) e.Key(key,true);
+            long[] fingers = packets.Where(p=>p.Action==0).Select(p=>p.Id).ToArray();
+            packets.Clear();
+            var clock = new LookFrames(rate, hz);
+            int count = 0;
+            // A chain of one-count corrections and flicks in one second.
+            for(int i=0;i<hz;i++)
+            {
+                int dx = i%13==0 ? 160 : 1;
+                count+=dx;
+                clock.AddTimed(dx,1,m.Aim,i,1600,MouseFeel.Custom);
+                if((i+1)*rate/hz!=i*rate/hz) clock.Flush(e);
+            }
+            clock.Flush(e);
+            var last = new Contact();
+            int x=0,y=0;
+            bool valid=true;
+            foreach (var p in packets)
+            {
+                valid &= !fingers.Contains(p.Id) && e.CameraArea.Contains(p.X,p.Y);
+                if (p.Action==2)
+                {
+                    x+=Contact.Pixel(p.X,2400)-Contact.Pixel(last.X,2400);
+                    y+=Contact.Pixel(p.Y,1080)-Contact.Pixel(last.Y,1080);
+                }
+                last=p;
+            }
+            var axes=e.AimAxes();
+            check(valid && e.Count==4 && fingers.Length==3 && e.ClippedSweeps==0,"Camera relaunch preserves held contacts");
+            check(Math.Abs(x-count*.5*axes.X*2400/1920)<=1.01 && Math.Abs(y-hz*.5*axes.Y)<=1.01,
+                $"Pixel travel {mode} {hz}/{rate} counts {x},{y}");
+            packets.Clear();
+            clock.AddTimed(64,0,m.Aim,hz+1);clock.AddTimed(-64,0,m.Aim,hz+2);
+            clock.Flush(e);
+            check(packets.Count(c=>c.Action==2)>=2 && !clock.HasTail,"Custom curve keeps flick reversal without drift");
+            e.Release();
+            check(e.Count==0,"Release after relaunch");
+        }
+    }
+}

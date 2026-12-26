@@ -78,7 +78,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
-        if (turnCount < turns.Length && feel is MouseFeel.Smooth or MouseFeel.Competitive or MouseFeel.Adaptive or MouseFeel.Raw or MouseFeel.Precision or MouseFeel.Fine)
+        if (turnCount < turns.Length && (feel != MouseFeel.Custom || aim.Camera != CameraMode.Existing))
         {
             // A turn may arrive as several small reports even after the main axis
             // stops. Use the last point on a plateau as the start of the return.
