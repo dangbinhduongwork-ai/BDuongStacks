@@ -207,6 +207,23 @@ sourceControls.ApplyCfgControls();
 Check(!sourceControls.Aim.UseZone && sourceControls.Aim.Boost > 0 && sourceControls.Has("M") &&
     sourceControls.GroupCfgTaps() == 1 && sourceControls.GroupCfgTaps() == 0 &&
     Layout.Read(sourceControls.Export()).ImportedPan?.Tweaks == 23, "CFG origin, free look, grouping and source values");
+var pairCfg = LayoutImport.Parse("""{"ControlSchemes":[{"GameControls":[{"Type":"Pan","X":70,"Y":62,"IsShootOnClickEnabled":true,"LButtonX":71,"LButtonY":81},{"Type":"Tap","Key":"MouseRButton","X":91,"Y":45}]}]}""").Map;
+Check(pairCfg.CanPairCfgMouse(1) && !pairCfg.CanPairCfgMouse(2) && !sourceControls.CanPairCfgMouse(1),
+    "Offer CFG swap only for the linked Pan and its own mouse point");
+foreach (bool rightFire in new[] { true, false, true })
+{
+    pairCfg.PairMouse(rightFire);
+    pairCfg = Layout.Read(pairCfg.Export());
+    Check(pairCfg.CanPairCfgMouse(1) && pairCfg.FireButton == (rightFire ? "Mouse2" : "Mouse1") &&
+        pairCfg.Nodes.Any(n => n.SourceId == 1 && n.Fire && n.X == .71 && n.Y == .81) &&
+        pairCfg.Nodes.Any(n => n.SourceId == 2 && !n.Fire && n.X == .91 && n.Y == .45),
+        "Keep imported fire and scope coordinates through swaps");
+}
+pairCfg.Nodes.Add(new("Mouse1", .1, .2) { Disabled = true });
+Check(!pairCfg.CanPairCfgMouse(1), "Do not reassign an ambiguous CFG mouse key");
+pairCfg.Nodes.RemoveAt(pairCfg.Nodes.Count - 1);
+pairCfg.Nodes[2] = pairCfg.Nodes[2] with { X = .71, Y = .81 };
+Check(!pairCfg.CanPairCfgMouse(1), "CFG preview must not invent a missing scope position");
 CameraChecks.Run(Check);
 StickChecks.Run(Check);
 void Invalid(string json)

@@ -91,6 +91,19 @@ public partial record Layout
         return string.Join(" ", notes);
     }
 
+    // Only offer a swap for two distinct, unambiguous points from the original CFG.
+    public bool CanPairCfgMouse(int panId)
+    {
+        if (panId < 1 || panId > Items.Count || Items[panId - 1].Type != "Pan" ||
+            !Nodes.Any(n => n.SourceId == panId && !n.Disabled && n.Key == "Look")) return false;
+        var pair = Nodes.Where(n => n.Layer == 0 && n.Key is "Mouse1" or "Mouse2").ToArray();
+        if (pair.Length != 2 || pair[0].Key == pair[1].Key || pair.Any(n => !HeldPoint(n) || n.Together) ||
+            (pair[0].X, pair[0].Y) == (pair[1].X, pair[1].Y)) return false;
+        var fire = pair.FirstOrDefault(n => n.SourceId == panId);
+        return fire != null && (fire.Fire || fire.Key == "Mouse1") &&
+            pair.Any(n => n.SourceId > 0 && n.SourceId <= Items.Count && Items[n.SourceId - 1].Type == "Tap" && !n.Fire);
+    }
+
     public int GroupCfgTaps()
     {
         int joined = 0;
