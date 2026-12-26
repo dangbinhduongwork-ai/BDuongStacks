@@ -219,6 +219,19 @@ foreach (bool rightFire in new[] { true, false, true })
         pairCfg.Nodes.Any(n => n.SourceId == 2 && !n.Fire && n.X == .91 && n.Y == .45),
         "Keep imported fire and scope coordinates through swaps");
 }
+var quickCfg = Layout.Read(pairCfg.Export());
+var beforeQuickCfg = quickCfg.Export();
+try { quickCfg.QuickCfgFps(1, true); throw new Exception("Missing D-pad"); }
+catch (InvalidDataException) { Check(quickCfg.Export() == beforeQuickCfg, "Invalid quick CFG keeps draft"); }
+quickCfg.Nodes.Add(new("WASD",.2,.6));
+quickCfg.Fps = quickCfg.Fps with { ActivationMs=60, StartSwipeMs=80, SteeringMs=40 };
+quickCfg.QuickCfgFps(1, true);
+Check(quickCfg.FireButton == "Mouse2" && quickCfg.Fps is { ActivationMs:0, StartSwipeMs:0, SteeringMs:0, Worker:true } &&
+    quickCfg.Aim is { UseZone:true, Camera:CameraMode.Adaptive }, "Quick CFG balanced camera and immediate stick");
+quickCfg.PairMouse(false);
+quickCfg.QuickCfgFps(1, false);
+Check(quickCfg.FireButton == "Mouse1" && quickCfg.Nodes.Single(n => n.Fire).X == .71,
+    "Quick CFG preserves explicit role reversal");
 pairCfg.Nodes.Add(new("Mouse1", .1, .2) { Disabled = true });
 Check(!pairCfg.CanPairCfgMouse(1), "Do not reassign an ambiguous CFG mouse key");
 pairCfg.Nodes.RemoveAt(pairCfg.Nodes.Count - 1);

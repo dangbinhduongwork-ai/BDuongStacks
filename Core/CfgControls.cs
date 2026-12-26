@@ -104,6 +104,21 @@ public partial record Layout
             pair.Any(n => n.SourceId > 0 && n.SourceId <= Items.Count && Items[n.SourceId - 1].Type == "Tap" && !n.Fire);
     }
 
+    public void QuickCfgFps(int panId, bool useSource)
+    {
+        if (!Has("WASD") || !CanPairCfgMouse(panId))
+            throw new InvalidDataException("Cần một D-pad và hai điểm chuột độc lập.");
+        var next = Read(Export());
+        if (useSource) next.ApplyCfgControls();
+        next.PairMouse(!next.Fps.PairedMouse || next.FireButton == "Mouse2");
+        next.Fps = next.Fps.ForShooter() with { Feel = MouseFeel.Custom, ActivationMs = 0, StartSwipeMs = 0 };
+        next.Aim = next.Aim.Balanced() with { Camera = CameraMode.Adaptive };
+        next.CheckBindings();
+        if (!new TouchEngine(next, static _ => { }).CameraArea.Usable)
+            throw new InvalidDataException("Vùng lia chồng lên điều khiển khác. Chọn lại vị trí thủ công.");
+        CopyFrom(next);
+    }
+
     public int GroupCfgTaps()
     {
         int joined = 0;
