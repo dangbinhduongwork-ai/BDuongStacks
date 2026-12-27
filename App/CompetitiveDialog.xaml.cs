@@ -28,6 +28,11 @@ public partial class CompetitiveDialog : Window
         SourceInitialized += (_, _) => Glass.Enable(this);
         Roles.ItemsSource = new[] { "Phải bắn · Trái ngắm", "Trái bắn · Phải ngắm" };
         Roles.SelectedIndex = Draft.FireButton == "Mouse2" ? 0 : 1;
+        CameraChoice.ItemsSource = new[] { "Giữ cách cũ", "Classic", "Competitive", "Adaptive" };
+        CameraChoice.SelectedIndex = (int)Draft.Aim.Camera;
+        string suspend = Draft.Shortcuts?.Suspend is { Length: >0 } key ? Surface.Caption(key)
+            : Draft.ShouldSuspend("LeftCtrl") ? "Ctrl trái" : Draft.ShouldSuspend("RightCtrl") ? "Ctrl phải" : "";
+        Shortcuts.Text = "F1 khóa lia" + (Draft.Aim.Suspend && suspend.Length>0 ? $" · Giữ {suspend} để tạm thả" : "") + " · Ctrl + Shift + H hiện công cụ";
         Movement.Text = string.Join("  ", Draft.Pad);
         Rate.ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray();
         Rate.SelectedIndex = Array.IndexOf(FpsControls.Rates, source.Fps.LookHz);
@@ -77,7 +82,7 @@ public partial class CompetitiveDialog : Window
             Points.Text = $"Bắn ({side})   X {shot.X * 100:0.#}%   Y {shot.Y * 100:0.#}%       •       Ngắm ({aim})   X {scope.X * 100:0.#}%   Y {scope.Y * 100:0.#}%";
         }
         Locations();
-        foreach (var choice in new[] { Roles, Rate, Cap, FeelChoice, AdvancedFeel })
+        foreach (var choice in new[] { Roles, Rate, Cap, FeelChoice, AdvancedFeel, CameraChoice })
             choice.SelectionChanged += (_, _) => { Locations(); Status.Text = "Đã thay đổi. Thử lại trước khi chơi."; };
         foreach (var toggle in new[] { Single, MatchRatio, Compact, Reserve })
             toggle.Click += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
@@ -118,7 +123,7 @@ public partial class CompetitiveDialog : Window
         double dpi = Number(Dpi);
         if (dpi is not (>= 100 and <= 32000) || dpi != Math.Truncate(dpi))
         { Status.Text = "DPI phải là số nguyên từ 100 đến 32.000."; return false; }
-        if (Rate.SelectedIndex < 0 || Cap.SelectedIndex < 0 || Roles.SelectedIndex < 0) return false;
+        if (Rate.SelectedIndex < 0 || Cap.SelectedIndex < 0 || Roles.SelectedIndex < 0 || CameraChoice.SelectedIndex < 0) return false;
         if (FeelChoice.SelectedIndex < 0 || AdvancedFeel.SelectedIndex < 0) return false;
         static double? Optional(TextBox field) => string.IsNullOrWhiteSpace(field.Text) ? null : Number(field);
         var y = new VerticalGains(Optional(AdsY), Optional(FireY), Optional(ScopedY));
@@ -133,7 +138,7 @@ public partial class CompetitiveDialog : Window
             Feel = SelectedFeel,
             Smooth = SelectedFeel == MouseFeel.Custom ? customSmooth : 0,
             FireScale = Number(Fire), ScopedFireScale = Number(Scoped),
-            Aim = Draft.Aim with { MouseDpi = (int)dpi }, Rate = FpsControls.Rates[Rate.SelectedIndex],
+            Aim = Draft.Aim with { MouseDpi = (int)dpi, Camera = (CameraMode)CameraChoice.SelectedIndex }, Rate = FpsControls.Rates[Rate.SelectedIndex],
             MatchAspect = MatchRatio.IsChecked == true
         };
         if (!proposed.Valid())
