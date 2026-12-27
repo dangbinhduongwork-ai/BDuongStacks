@@ -80,6 +80,29 @@ static class VideoComparisonChecks
         check(!cadence.Pressure,"Large frame gap interrupts GPU cadence evidence");
         for(int i=0;i<120;i++)cadence.Add(17000,3200);
         check(!cadence.Pressure,"60 Hz source cannot trigger the 120 Hz cadence guard");
+        void MildSecond(int stalls, int submit=2200)
+        {
+            // 3 x 14 ms + 120 x 8 ms = 1002 ms. Count only local stalls.
+            for (int i=0;i<123;i++) cadence.Add(i<3?14000:8000,i<stalls?submit:500);
+        }
+        cadence.Reset();
+        MildSecond(3); MildSecond(3);
+        check(!cadence.Pressure,"Two mild intervals are insufficient");
+        MildSecond(3);
+        check(cadence.Pressure,"Three independent mild local intervals");
+        MildSecond(2);
+        check(!cadence.Pressure,"Two mild stalls clear pressure");
+        foreach (string cause in new[]{"fast","network","gap","reset"})
+        {
+            cadence.Reset();
+            MildSecond(3); MildSecond(3);
+            if (cause=="gap") cadence.Add(120000,4000);
+            if (cause=="reset") cadence.Reset();
+            if (cause=="network") MildSecond(3,500);
+            if (cause=="fast") MildSecond(3,1999);
+            MildSecond(3);
+            check(!cadence.Pressure,"Interrupt local evidence · "+cause);
+        }
         var board=new SharpCostBoard();
         var scene=new SharpCostBoard.Context(new("usb","Test","device"),"demo.game",new("GPU","hw","id"),null,
             v.Texture,1920<<16|1080,plan,0);
