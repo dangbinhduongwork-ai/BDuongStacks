@@ -1,3 +1,7 @@
+# v1.8.0 · Giữ nhịp 120 FPS khi chơi qua USB và Wi-Fi
+
+Đã dựng Release, chạy 7.393 kiểm tra lõi, thử phục hồi USB, Wi-Fi, phân biệt GPU với khung mạng đến muộn. Với bộ phím CFG, kiểm tra 14.430 nhịp trong 42 tổ hợp, sai số dịch lớn nhất trên từng trục 1 pixel ở đầu ra PC. Đã chạy hai lượt mô phỏng 7.200 giây và 100.000 chu kỳ bốn điểm. Chưa đo độ trễ từ nút vật lý hay góc quay trong game. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.7.0 · Giữ bốn điểm khi giao tranh
 
 Đã qua 7.315 kiểm tra lõi, WPF với CFG, nhóm sáu điểm phụ trong năm thứ tự chạm, đảo vai trò bắn ngắm, thao tác ở giới hạn 10 ngón và kiểm tra thứ tự khi nghẽn. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
