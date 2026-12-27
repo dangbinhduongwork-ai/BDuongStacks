@@ -88,25 +88,43 @@ static class CameraChecks
             }) { TouchPixels=(2400,1080), Aspect=20d/9, CoalesceLookPixels=true };
             engine.PreparePlayback();
             var raw=new LookFrames(120,1000);
-            for(int i=0;i<10000;i++)
+            int cycles=mode==CameraMode.Adaptive ? 80000 : 10000;
+            for(int i=0;i<cycles;i++)
             {
                 engine.Key(layout.Pad[0],true);engine.Key(layout.Pad[3],true);
                 engine.Advance(layout.Fps.ActivationMs + layout.Fps.StartSwipeMs + 1);
-                engine.Key("Mouse2",true);engine.Key("Mouse1",true);
+                string first = i%4<2 ? "Mouse2" : "Mouse1";
+                engine.Key(first,true);engine.Key(first=="Mouse2"?"Mouse1":"Mouse2",true);
+                var held=active.ToArray();
                 long tick=i*16;
                 raw.AddTimed(620,-420,layout.Aim,tick);raw.AddTimed(-160,560,layout.Aim,tick+2);
                 raw.Flush(engine);
                 engine.Key(layout.Pad[1],true);engine.Key(layout.Pad[3],false);
                 if(!engine.ScopedCombat || active.Count!=4) throw new Exception("Lost four-point CFG combat");
-                if(i%3!=0) engine.Key(i%2==0?"Mouse1":"Mouse2",false);
+                if(held.Length!=3 || !held.All(active.Contains)) throw new Exception("Replaced held CFG contact");
+                if(i%3!=0)
+                {
+                    string lift=i%2==0?"Mouse1":"Mouse2";
+                    engine.Key(lift,false);
+                    if(active.Count!=3) throw new Exception("Extra release during CFG combat");
+                    engine.Key(lift,true);
+                    if(active.Count!=4 || !engine.ScopedCombat) throw new Exception("Missed quick repress");
+                }
                 engine.Release();raw.Clear();
                 if(active.Count!=0 || engine.Count!=0 || raw.HasTail) throw new Exception("Stuck CFG contact");
             }
-            Console.WriteLine($"PASS · {mode} 10000 four-contact cycles · {engine.CameraResets} resets · {engine.ClippedSweeps} clipped");
+            Console.WriteLine($"PASS · {mode} {cycles} four-contact cycles · {engine.CameraResets} resets · {engine.ClippedSweeps} clipped");
         }
     }
     public static void Run(Action<bool,string> check)
     {
+        var probe = new Layout();
+        var low = probe.Trial(125);
+        probe.Aim = probe.Aim with { MouseDpi=3200 };
+        check(low.SequenceEqual(probe.Trial(8000)), "Timed sweep keeps physical distance across DPI and polling");
+        var csv = new InputHealth(null,null,null,120,1,0,1) { CameraResets=37 };
+        check(csv.Csv(null,null,null,null).Split(',')[Array.IndexOf(InputHealth.Header.Split(','),"camera_resets")]=="37",
+            "Camera reset counter exported in matching column");
         foreach(bool right in new[]{true,false})
         {
             var map=ShooterProfile.Prepare(new Layout());

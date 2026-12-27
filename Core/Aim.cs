@@ -33,16 +33,30 @@ public partial record Layout
     public Aim Aim { get; set; } = new();
 
     // Counts touch lifts caused by the software boundary, never device latency.
-    public int[] Trial()
+    public int[] Trial(int polling = 1000, int video = 120, double aspect = 16d / 9)
     {
-        (int X, int Y)[] directions = [(-20, 0), (20, 0), (0, -20), (0, 20)];
+        if (polling is < 125 or > 8000 || aspect is not (>= .1 and <= 10)) throw new ArgumentOutOfRangeException();
+        int rate = Fps.ResolveHz(video), dpi = Aim.MouseDpi;
+        int samples = (int)Math.Round(polling / 3d);
+        // One inch per swipe over 1/3 s. Round the cumulative position, never individual packets.
+        (int X, int Y)[] directions = [(-1, 0), (1, 0), (0, -1), (0, 1)];
         return directions.Select(delta =>
         {
-            int lifts = 0;
-            TouchEngine engine = new(this, c => { if (c.Action == 1) lifts++; });
-            LookFrames frames = new(120);
-            for (int i = 0; i < 40; i++) { frames.Add(delta.X, delta.Y); frames.Flush(engine); }
-            return lifts;
+            TouchEngine engine = new(this, static _ => { }) { Aspect = aspect,
+                TouchPixels = ((int)Math.Round(1080 * aspect), 1080), CoalesceLookPixels = true };
+            LookFrames frames = new(rate, polling);
+            int prior = 0;
+            for (int i = 1; i <= samples; i++)
+            {
+                int pos = (int)Math.Round(i * (double)dpi / samples);
+                frames.AddTimed((pos - prior) * delta.X, (pos - prior) * delta.Y, Aim, i, dpi, Fps.Feel);
+                prior = pos;
+                if (i * rate / polling != (i - 1) * rate / polling)
+                    frames.Flush(engine, Fps.Filter(), Fps.CompactLook);
+            }
+            frames.Flush(engine, 0, Fps.CompactLook);
+            engine.Release();
+            return (int)engine.CameraResets;
         }).ToArray();
     }
 }
