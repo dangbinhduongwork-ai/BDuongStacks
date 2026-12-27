@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Bốn điểm khi giao tranh từ v1.7.0
+
+Trong **FPS Competitive** hoặc **Bộ phím → Ngắm & lia**, bật **Dành 4 điểm** để bảo đảm có chỗ cho cần, bắn, ngắm và camera ở lớp chính dù giữ phím phụ trước. Tùy chọn cần D-pad, điểm lia và hai nút chuột giữ riêng đã ghép. FPS nhanh khi nhập CFG bật sẵn tùy chọn này. Các bộ phím đã lưu vẫn giữ cách cũ.
+
+Tổng cộng có 10 chỗ. Khi bật, còn sáu chỗ cho các nút khác, ví dụ hai nhóm ba điểm. Nếu không đủ, cả nhóm chạm đồng thời bị từ chối. Nhả bớt và bấm lại. Để dùng một phím 7–10 điểm, tắt giữ chỗ. Khi bấm hoặc nhả trong lúc lia, thứ tự chạm luôn được giữ. Nếu đường ghi bị dồn, ứng dụng có thể lược bớt điểm giữa thẳng hàng trước nút, giữ cú đảo chiều, điểm đầu và điểm cuối.
+
 ## So quãng rê ở ba tốc độ từ v1.6.0
 
 Chọn **Custom → Hiệu chỉnh chuột → Đối chiếu X/Y với BlueStacks**. Cùng một game, cùng độ nhạy trong game, góc nhìn, tư thế và DPI. Chọn hai mốc trong cảnh tập, không bắn. Tránh điểm giới hạn ngẩng hoặc cúi. Rê ngang giữa hai mốc, dùng thước đo cm. Làm ba lần cho mỗi tốc độ trên từng ứng dụng. Điền giá trị ở giữa sau khi sắp xếp ba kết quả. Làm lại nếu chênh lệch quá 10% trung vị. Lặp lại với hai mốc dọc.
