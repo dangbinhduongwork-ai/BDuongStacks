@@ -2,6 +2,41 @@ namespace BDuong;
 
 public static class MovePressure
 {
+    // A press or lift may be batched behind its final camera movement. Spend no
+    // time waiting for a batch. Under pressure remove only exact interior points
+    // on the wire grid. Retain the final aim pixel, then every edge in order.
+    public static int BeforeButton(Span<Contact> batch, int width, int height, int queued, double ageMs, bool burst)
+    {
+        if (batch.Length < 4 || width is < 1 or > 65535 || height is < 1 or > 65535 ||
+            queued < (burst ? 1 : 2) || !double.IsFinite(ageMs) || ageMs < 1000d / (burst ? 240 : 120))
+            return batch.Length;
+        int n=0;
+        while (n<batch.Length && batch[n].Action==2 && batch[n].Id==batch[0].Id)
+        {
+            if (batch[n].X is not (>=0 and <=1) || batch[n].Y is not (>=0 and <=1)) return batch.Length;
+            n++;
+        }
+        if (n<3 || n==batch.Length || batch[n].Action is not (0 or 1)) return batch.Length;
+
+        int kept=1;
+        for(int i=1;i<n-1;i++)
+        {
+            var a=batch[kept-1];
+            var b=batch[i];
+            var c=batch[i+1];
+            long bx=Contact.Pixel(b.X,width), by=Contact.Pixel(b.Y,height);
+            long dx=bx-Contact.Pixel(a.X,width), dy=by-Contact.Pixel(a.Y,height);
+            long ex=Contact.Pixel(c.X,width)-bx, ey=Contact.Pixel(c.Y,height)-by;
+            // Do not create a long jump or collapse a reversal or a corner.
+            if (dx*ey==dy*ex && dx*ex+dy*ey>=0 && Math.Max(Math.Abs(dx+ex),Math.Abs(dy+ey))<=24)
+                continue;
+            batch[kept++]=b;
+        }
+        if (kept==n-1) return batch.Length;
+        batch[(n-1)..].CopyTo(batch[kept..]);
+        return kept+batch.Length-n+1;
+    }
+
     // The wire protocol truncates to phone pixels. Under pressure remove
     // only redundant interior MOVE records of an all-camera packet. Keep
     // both endpoints so a corner or a button boundary remains observable.

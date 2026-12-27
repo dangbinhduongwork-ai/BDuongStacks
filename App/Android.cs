@@ -173,7 +173,10 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         {
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
-            if (Raw != 0 && backlog >= (burst || wifi && ScopedRaw != 0 ? 1 : 2) && Press == 0 && !EndsWrite)
+            if (Raw != 0 && Press != 0 && CombatRaw != 0 && backlog > 0 && count >= 4)
+                count = MovePressure.BeforeButton(Points.AsSpan(0,count),Width,Height,backlog,
+                    Stopwatch.GetElapsedTime(At).TotalMilliseconds,burst);
+            else if (Raw != 0 && backlog >= (burst || wifi && ScopedRaw != 0 ? 1 : 2) && Press == 0 && !EndsWrite)
             {
                 var moves = Points.AsSpan(0,count);
                 double age = Stopwatch.GetElapsedTime(At).TotalMilliseconds;

@@ -4,6 +4,22 @@ static class ReserveChecks
 {
     public static void Run(Action<bool,string> check)
     {
+        static Contact M(int x,int y=8)=>new(4,2,x/256d,y/256d);
+        Contact[] path=[M(1),M(4),M(8),M(8,10),M(8,12),M(8,10),new(3,1,.7,.6),new(5,0,.5,.6)];
+        foreach (bool burst in new[]{false,true})
+        {
+            var working=path.ToArray();
+            int queue=burst?1:2;
+            check(MovePressure.BeforeButton(working,256,256,queue,3,burst)==path.Length && working.SequenceEqual(path),
+                "Fresh aim before an edge is intact");
+            int n=MovePressure.BeforeButton(working,256,256,queue,burst?5:9,burst);
+            check(n==6 && working.Take(n).SequenceEqual(new[]{path[0],path[2],path[4],path[5],path[6],path[7]}),
+                "Stale press keeps corners, reversal, endpoint and both edges");
+        }
+        Contact[] distinct=[M(1),M(10),M(20),new(3,2,.5,.6),new(3,1,.5,.6)];
+        check(MovePressure.BeforeButton(distinct,256,256,6,22,true)==5,"No thinning across two fingers");
+        Contact[] longJump=[M(1),M(21),M(45),new(4,1,.5,.6)];
+        check(MovePressure.BeforeButton(longJump,256,256,6,22,true)==4,"No long jumps before fire");
         foreach (bool cached in new[]{false,true})
         foreach (bool right in new[]{false,true})
         foreach (int timing in new[]{0,1,2,3,4})
