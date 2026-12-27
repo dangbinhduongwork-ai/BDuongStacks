@@ -169,6 +169,8 @@ Trong **Hình và tiếng**, kích thước tính theo **cạnh dài**. Ví dụ
 
 Với game bắn súng, thử **USB Ultra Low Latency**. Ứng dụng dùng cửa sổ tích hợp, ưu tiên giải mã GPU và đệm 0 ms. Khi kích thước và bitrate để tự động, mục tiêu là **1600 px** với **16 / 20 / 24 Mbps** tương ứng **60 / 90 / 120 FPS**. Mức đặt tay vẫn được ưu tiên.
 
+Khi chơi qua USB ở trần tự động 120 FPS, nếu PC tải cao và bỏ 2–5% khung lặp lại, ứng dụng có thể thử hạ một mức cạnh dài lúc nghỉ. Ví dụ từ 1600 xuống 1280 px. Bước này chỉ thử một lần trong phiên. Hình có thể kém chi tiết và ngắt ngắn khi mở lại video. Nếu không mở được, ứng dụng thử lại mức cũ.
+
 Tùy chọn này cần kết nối cáp, **Tự thích ứng**, **Ưu tiên game FPS**, bộ phím BDuongStacks, tắt ghi MKV và không dùng cấu hình cố định từ bài đo. Khi tắt, phiên kế tiếp dùng lại thiết lập chung.
 
 ### Wi-Fi
@@ -187,6 +189,8 @@ Tùy chọn này cần kết nối cáp, **Tự thích ứng**, **Ưu tiên game
 Ở 60 FPS, các mức Wi-Fi riêng không ép kích thước và bitrate trong bảng. Khi bật **Đo Wi-Fi và giảm tải khi rảnh tay**, ứng dụng có thể hạ bitrate nếu nhiều lượt cho thấy khứ hồi xấu kèm bỏ khung. Video chỉ mở lại lúc nghỉ. Nếu muốn kiểm soát hoàn toàn, tắt tùy chọn này.
 
 Ở trần 120 FPS, nếu thường xuyên mất hai khung mỗi giây, phần mềm kiểm tra hai khoảng 10 mẫu, kết quả khứ hồi ADB và tải CPU/GPU trước khi thử giảm 1 Mbps. Bước này giữ nguyên kích thước và trần FPS. Việc mở lại luồng khi nghỉ có thể ngắt hình ngắn.
+
+Ở **Thi đấu** và **Thi đấu HD** với trần tự động, nếu đã hạ về 1280 px / 12 Mbps mà mạng vẫn dao động và liên tục bỏ từ 5% khung, ứng dụng có thể thử **960 px / 10 Mbps** trước khi hạ trần 120 FPS. Cần bật đo Wi-Fi. Khi ổn định trở lại, ứng dụng có thể khôi phục kích thước trước rồi mới tăng bitrate. Chọn trần 120 thủ công sẽ bỏ qua bước đổi kích thước này.
 
 **Lưu lịch sử Wi-Fi** là tùy chọn riêng, mặc định tắt. Trong **Hình và tiếng**, bật **Wi-Fi · lưu thống kê chơi riêng theo mạng và game**. Chơi ở cửa sổ tích hợp với bộ phím BDuongStacks, hình Gốc và tắt ghi MKV. Khi bật, ứng dụng đọc tên ứng dụng đang mở trên Android để chia phiên. Đổi mạng hoặc không nhận diện được máy và mạng thì bỏ qua lưu. Mỗi game trên mỗi mạng giữ tối đa 24 lượt trên PC, không lưu tên mạng, địa chỉ IP hay thao tác. Xem và xóa ở **Theo dõi → Đọc lại ứng dụng**. Tối ưu trải nghiệm chỉ đối chiếu các phiên Wi-Fi cùng cấu hình trong 7 ngày và đủ 100 mẫu bốn điểm. Lưu lịch sử không tự bật đo khứ hồi.
 

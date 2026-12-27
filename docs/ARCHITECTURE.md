@@ -1,5 +1,12 @@
 # Kiến trúc và lý do lựa chọn
 
+## Đường đi của thao tác và khung hình từ v1.8.0
+
+- FPS nhanh từ CFG gọi QuickCfgFps trên bản sao. Đọc XY, ghép hai điểm chuột, bỏ chờ của D-pad và chọn Adaptive. Khi dùng Custom, AxisResponse áp dụng riêng hai đường cong theo vận tốc sau khi người dùng nhập số đo. Không suy diễn Tweaks từ CFG.
+- LookFrames giữ thời gian gói, phần lẻ và hướng đổi. Bộ nhận Raw Input có thể chuyển ngay nhịp đã đến hạn. Camera Adaptive chọn chỗ đặt tiếp dựa trên quãng lia trước theo từng trục. Không dời các ngón đang giữ. MovePressure chỉ rút gọn MOVE thẳng hàng trước nhấn nhả khi nghẽn. ReserveCombat chỉ giới hạn nhóm phụ nếu bộ điều khiển có đủ vai trò.
+- Session giữ một CableFrameGuard cho phiên. Thay luồng hoặc kích thước chỉ xóa cửa sổ mẫu. Khi thử mức nhẹ hơn, ghi nhớ Plan để phục hồi nếu khởi động thất bại, kể cả khi mã hóa hoặc âm thanh khác mặc định. Thử tối đa một lần, ưu tiên bảo vệ nhiệt và không ghi tùy chọn mới.
+- WifiPacing yêu cầu RTT xấu cùng mất khung, tách riêng với USB. WifiRecovery theo dõi mức trước và mức đang thử. SharpCadence và SharpBudget chỉ dùng thời gian cục bộ. Tất cả chạy trên thống kê sẵn có, không tạo luồng đo hoặc báo cáo mới.
+
 v1.0.1–v1.4.0 · CfgControls giữ thông số nguồn đã giới hạn. ApplyCfgControls và GroupCfgTaps chỉ chuyển khi người dùng chọn trên bản xem trước. AimKeys kiểm tra xung đột với UsesControl, còn Uses và PlaybackIndex dành sẵn các phím mới. Overlay xử lý phím khóa, Surface xử lý nhấn nhả, gõ chữ, tạm thả và ngắm bật tắt. Khi đã khóa, RouteFree chuyển chuyển động đến đúng ngón nhìn tự do. Không đưa thư viện WPF vào Core.
 
 CameraMode.Existing duy trì cách cũ. Ba cách đặt lại mới giữ phần lẻ điểm ảnh và góc đổi hướng kể cả đường cong riêng. Chờ, kéo ban đầu và đổi hướng D-pad dùng cùng vòng Advance và cùng ID. LookArea loại vùng bán kính lớn nhất của hai phím đổi tốc độ. Trình sửa độc lập và lúc chiếu dùng chung Surface, GroupEditor và ToolsPanel. Thay đổi JSON phải qua CheckBindings và hỗ trợ đọc các bộ phím cũ.

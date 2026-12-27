@@ -1,5 +1,12 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Chọn mức chơi và kiểm chứng từ v1.8.0
+
+1. Thử USB Ultra Low Latency, hình Gốc, trần và cạnh dài tự động. Đo trong cùng cảnh khi giữ W + D, bắn, ngắm và đảo hướng lia. Nhả lần lượt từng phím, rồi thử ngược lại. Khi Alt + Tab, mọi điểm phải được nhả.
+2. Kiểm tra vị trí HUD, vai trò chuột và DPI trước khi bù X/Y. Bắt đầu ở nhịp chạm 120 Hz rồi so với 240 Hz. Trần hình và nhịp chạm độc lập. Dùng cột `camera_resets` khi tự xuất CSV để so cùng đường rê giữa hai cấu hình.
+3. Thử Wi-Fi Thi đấu. Nếu bật đo Wi-Fi, trần Auto có thêm mức 960 px / 10 Mbps khi 1280 px / 12 Mbps vẫn liên tục mất khung kèm RTT xấu. Hình có thể mờ hơn và gián đoạn ngắn khi mở lại. USB dùng tín hiệu tải PC riêng. Tránh so hai phiên có cạnh dài khác nhau.
+4. Sau cùng, thử GPU Super Sharp. Khi bật bảo vệ, ba khoảng liên tiếp với nhiều lần nộp khung chậm và bộ lọc tốn thời gian có thể làm giảm mức xử lý trên PC. So với hình Gốc cùng cảnh. Nếu hình rõ hơn nhưng ngắm khó hơn, ưu tiên cấu hình có p95 phản hồi thấp hơn và ít khung bỏ hơn.
+
 ## Bốn điểm khi giao tranh từ v1.7.0
 
 Trong **FPS Competitive** hoặc **Bộ phím → Ngắm & lia**, bật **Dành 4 điểm** để bảo đảm có chỗ cho cần, bắn, ngắm và camera ở lớp chính dù giữ phím phụ trước. Tùy chọn cần D-pad, điểm lia và hai nút chuột giữ riêng đã ghép. FPS nhanh khi nhập CFG bật sẵn tùy chọn này. Các bộ phím đã lưu vẫn giữ cách cũ.

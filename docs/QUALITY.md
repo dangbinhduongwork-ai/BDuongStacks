@@ -1,5 +1,12 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Các ca bổ sung từ v1.4.1 đến v1.8.0
+
+- CameraChecks thử chuột 125–8.000 Hz, hướng đảo liên tiếp, đối chiếu từng trục và sai số điểm ảnh. ResponseChecks kiểm tra ba mốc vận tốc, nhận DPI, giới hạn hệ số và lưu JSON. ReserveChecks thử các thứ tự vào trận, đảo hai chuột và giữ nhóm phụ. Với CFG tương thích, chạy đủ 10.000 lượt Classic, 10.000 Competitive và 80.000 Adaptive. Kiểm tra thứ tự nhấn nhả, số ID, không dính ngón và không mất quãng lia.
+- FrameGuardChecks thử hai nửa 12 mẫu USB, bỏ ít nhất 2% và dưới 5% khung kèm tải PC cao ở ít nhất năm mẫu mỗi nửa, gồm mẫu cuối. Kiểm tra Auto, lựa chọn tay, nhiệt, khởi động lỗi và không đổi lúc bận. Wi-Fi cần hai lượt RTT và năm mẫu liên tiếp bỏ từ 5% trong luồng 100–130 khung/giây, còn dư CPU/GPU. Thử giảm xuống 960 px, phục hồi, lỗi lúc mở và quay lui khi thử tăng không thành công.
+- VideoComparisonChecks phân biệt lỗi mạng với khung nộp chậm tại PC. Thử hai khoảng có ít nhất sáu lần trễ mỗi khoảng và ba khoảng có ít nhất ba lần trễ mỗi khoảng. Mỗi khoảng xấp xỉ một giây. Cần kèm chi phí bộ lọc cao để tự hạ mức. Thử trực tiếp khi tắt bộ lọc và khi tắt bảo vệ.
+- Đối chứng trên điện thoại theo [quy trình thiết bị](DEVICE-TEST.md). Cùng điện thoại, game, cảnh, HUD, DPI, codec, bitrate, kích thước và thời lượng. Thử riêng USB và Wi-Fi, Gốc và Super Sharp. Ghi FPS hiển thị, p99 thời gian khung, khung bỏ, số lần đặt lại camera và p95 phản hồi đổi màu. Ghi lại cả những lúc mở lại luồng. Không gộp mẫu sau khi đổi cấu hình vào mức cũ.
+
 ## Kiểm tra bộ phím CFG từ v1.4.0
 
 Chạy `dotnet run --project Tests -c Release -- --cfg <đường-dẫn-CFG>` với cấu hình đã được phép thử. Dùng tệp có D-pad, Pan liên kết chuột trái và Tap chuột phải ở hai vị trí khác nhau để chạy đầy đủ. Bài so sánh chạy 180 giây mô phỏng ở 1920×1080, 2340×1080 và 2400×1080. Giữ nguyên vai trò chuột, độ nhạy và thông số D-pad, so điểm gốc Classic với vùng cân bằng Adaptive. Hai lượt dài 7.200 giây mô phỏng, 1.000 gói mỗi giây, xử lý 120 Hz, kiểm tra ID của ba ngón giữ và ngón lia độc lập khi đảo hướng. Không quy đổi số lần nhấc ngón thành FPS hay độ trễ.
