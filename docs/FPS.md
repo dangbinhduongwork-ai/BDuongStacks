@@ -15,7 +15,7 @@ Tổng cộng có 10 chỗ. Khi bật, còn sáu chỗ cho các nút khác, ví 
 
 ## So quãng rê ở ba tốc độ từ v1.6.0
 
-Chọn **Custom → Hiệu chỉnh chuột → Đối chiếu X/Y với BlueStacks**. Cùng một game, cùng độ nhạy trong game, góc nhìn, tư thế và DPI. Chọn hai mốc trong cảnh tập, không bắn. Tránh điểm giới hạn ngẩng hoặc cúi. Rê ngang giữa hai mốc, dùng thước đo cm. Làm ba lần cho mỗi tốc độ trên từng ứng dụng. Điền giá trị ở giữa sau khi sắp xếp ba kết quả. Làm lại nếu chênh lệch quá 10% trung vị. Lặp lại với hai mốc dọc.
+Chọn **FPS Competitive → Tùy chỉnh → Đường cong riêng → Hiệu chỉnh chuột → Đối chiếu X/Y với BlueStacks**. Cùng một game, cùng độ nhạy trong game, góc nhìn, tư thế và DPI. Chọn hai mốc trong cảnh tập, không bắn. Tránh điểm giới hạn ngẩng hoặc cúi. Rê ngang giữa hai mốc, dùng thước đo cm. Làm ba lần cho mỗi tốc độ trên từng ứng dụng. Điền giá trị ở giữa sau khi sắp xếp ba kết quả. Làm lại nếu chênh lệch quá 10% trung vị. Lặp lại với hai mốc dọc.
 
 - Tốc độ chậm, thường, nhanh tương ứng 5, 20, 40 cm/s. Tập lần lượt rê 10 cm trong 2 giây, 0,5 giây và 0,25 giây.
 - **Tính vào B** lấy hệ số A nhân tỉ số quãng rê A trên quãng rê đích. Mỗi mốc phải có hệ số trong 0,5–2×. Phần mềm nội suy theo vận tốc vật lý và giữ giá trị biên khi vượt phạm vi. Bấm tính lại không nhân chồng. Bù theo trục chỉ chạy trong Custom. Raw bỏ qua bù.

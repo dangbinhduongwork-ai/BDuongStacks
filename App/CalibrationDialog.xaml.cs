@@ -97,7 +97,7 @@ public partial class CalibrationDialog : Window
     void DescribeSpeed()
     {
         var axis = SpeedAxis.SelectedIndex == 1 ? trial.Aim.ResponseY : trial.Aim.ResponseX;
-        SpeedInfo.Text = original.Feel != MouseFeel.Custom ? "Chọn Custom trong FPS Competitive để dùng bù theo tốc độ." :
+        SpeedInfo.Text = original.Feel != MouseFeel.Custom ? "Trong FPS Competitive, chọn Tùy chỉnh → Đường cong riêng để bù theo tốc độ." :
             axis == null ? "Chưa bù thêm. Giữ nguyên hệ số cơ sở khi đo." :
             $"B · 5 / 20 / 40 cm/s    {axis.Slow:0.###}×   {axis.Medium:0.###}×   {axis.Fast:0.###}×";
     }
