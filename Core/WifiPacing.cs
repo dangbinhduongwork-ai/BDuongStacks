@@ -5,7 +5,7 @@ namespace BDuong;
 public sealed class WifiPacing
 {
     double measured, lastFrame;
-    int stressed, loss, good;
+    int stressed, loss, good, fullLoss;
     int recentLoss, observed;
     int lightLoss, mildHistory, mildCount;
     int smallHistory, smallCount, cleanFrames;
@@ -26,7 +26,7 @@ public sealed class WifiPacing
     public void Reset()
     {
         Last = null;
-        stressed = loss = good = 0;
+        stressed = loss = good = fullLoss = 0;
         recentLoss=observed=lightLoss=mildHistory=mildCount=0;
         Intermittent=false;
         SmallLoss=false;
@@ -49,7 +49,7 @@ public sealed class WifiPacing
     {
         if(!double.IsFinite(now) || Last!=null && now<measured){Reset();return false;}
         if (now - lastFrame is < .5 or > 2.5)
-            loss = recentLoss = observed = lightLoss = mildHistory = mildCount = smallHistory = smallCount = cleanFrames = 0;
+            fullLoss = loss = recentLoss = observed = lightLoss = mildHistory = mildCount = smallHistory = smallCount = cleanFrames = 0;
         lastFrame = now;
         int total = frame.Rendered + frame.Skipped;
         bool busy = filterBusy || host is { Cpu: >= 80 } or { Gpu: >= 90 };
@@ -95,6 +95,9 @@ public sealed class WifiPacing
             System.Numerics.BitOperations.PopCount((uint)(mildHistory >> 8))>=4;
         if (Sustained || Intermittent) SmallLoss=false;
         loss = dropped ? loss + 1 : 0;
+        fullLoss = dropped && cap==120 && total is >=100 and <=130 && Persistent(now) &&
+            host is { Cpu:>=0 and <80, Gpu:>=0 and <90, Samples:>0 }
+            ? Math.Min(5, fullLoss+1) : 0;
         // Interrupted bursts can evade a consecutive-loss counter indefinitely.
         // Require two independent RTT probes and current loss, not just old bits.
         if(!moving || busy) recentLoss=observed=0;
@@ -120,6 +123,12 @@ public sealed class WifiPacing
             {
                 int target=p.Size>1600?20:p.Size>1280?16:12;
                 if(p.Mbps>target)return p with {Mbps=target};
+                // Trade the last resolution tier for frame rate only after two
+                // high RTT probes and five fresh, busy video samples on Auto.
+                if(fullLoss==5 && Persistent(lastFrame) && o.Fps==0 &&
+                    o.WifiMode is WifiMode.Competitive or WifiMode.CompetitiveHd &&
+                    p is { Size:1280, Mbps:12 })
+                    return p with { Size=960, Mbps=10 };
             }
             return Reduce(p,o,allowFixed120:true);
         }

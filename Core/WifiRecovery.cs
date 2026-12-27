@@ -16,6 +16,13 @@ public sealed class WifiRecovery
         if (!stable || !healthyRtt || !idle || congested || blocked || attempts >= 2 ||
             slowFilter || ceiling.Codec != current.Codec || ceiling.Hardware != current.Hardware)
             return null;
+        // Restore image size first after a 1280 -> 960 competitive trial.
+        // This leaves only the bitrate to recover on the second attempt.
+        if (attempts==0 && !raising && current==proposed && current is { Fps:120, Size:960, Mbps:10 } &&
+            baseline is { Fps:120, Size:1280, Mbps:12 } && ceiling is { Fps:120, Size:>=1280, Mbps:>=10 } &&
+            o.UsesWifiProfile && o.Fps==0 && WifiGuide.Eligible(o) &&
+            o.WifiMode is WifiMode.Competitive or WifiMode.CompetitiveHd)
+            return current with { Size=1280 };
         var step = WifiGuide.StepUp(current, ceiling, o);
         if (step == null) return null;
         // The second trial may only refill bitrate. Never raise two other

@@ -7,6 +7,7 @@ static class FrameGuardChecks
         var phone = new Phone(34,1080,2400,120,8192,36);
         var cable = new Device("usb","Test","device");
         var wireless = new Device("192.168.7.9:37000","Test","device");
+        WifiSteps(check, wireless);
         var fast = new Options { UsbFast=true }.ForPlay(cable);
         var plan = new Plan(120,1280,18,"h265",false,true);
         foreach (string scenario in new[]{"cpu","gpu","return","idle","busy","group","first","last","clean","unknown",
@@ -51,6 +52,54 @@ static class FrameGuardChecks
                 guard.CompleteStart(result,true)==null,"USB recovery matches the actual candidate once");
             guard.ResetWindow();
             check(Enumerable.Range(30,50).All(i=>Tick(i)==null),"Only one mild adjustment per USB session");
+        }
+    }
+
+    static void WifiSteps(Action<bool,string> check, Device wireless)
+    {
+        var prior = new Plan(120,1280,12,"h265",false,true);
+        var next = prior with { Size=960, Mbps=10 };
+        foreach (string scenario in new[]{"normal","hd","manual","size","rate","balanced","record","one","stale",
+            "burst","late","skip","static","busy","unknown","hot-filter","low","reset","inactive"})
+        {
+            var mode = scenario switch { "hd"=>WifiMode.CompetitiveHd, "balanced"=>WifiMode.Balanced, _=>WifiMode.Competitive };
+            var o = new Options { WifiMode=mode }.ForPlay(wireless);
+            o = scenario switch
+            {
+                "manual"=>o with { Fps=120 }, "size"=>o with { Size=1280 }, "rate"=>o with { Mbps=12 },
+                "record"=>o with { Record=true }, "inactive"=>new Options(), _=>o
+            };
+            var p = new WifiPacing();
+            if (scenario!="one") p.Record(new(31,8,38),1);
+            p.Record(new(31,8,38),32);
+            bool ready = false;
+            for (int i=0;i<5;i++)
+            {
+                Sample frame = scenario switch { "skip" when i==1=>new(120,0), "static"=>new(73,7), _=>new(110,10) };
+                double time = scenario switch { "late" when i==2=>34.2,"stale"=>80, _=>33 };
+                PcLoad? host = scenario switch { "busy"=>new(95,31,3), "unknown"=>null, _=>new(42,43,3) };
+                ready=p.Observe(frame,scenario=="low"?90:120,host,time+i,scenario=="one",scenario=="hot-filter");
+                if (scenario=="burst" && i==3) break;
+            }
+            if (scenario=="reset") p.Reset();
+            bool valid = scenario is "normal" or "hd";
+            check(valid ? ready && p.Relief(prior,o)==next : p.Relief(prior,o)!=next,
+                "Wi-Fi competitive 120 loss · "+scenario);
+            if (!valid) continue;
+            check(p.Relief(prior with { Mbps=14 },o)==prior && p.Relief(next,o)==next with { Fps=90 },
+                "Wi-Fi step down preserves the first bitrate step and ultimate 90 fallback");
+            var recovery = new WifiRecovery();
+            recovery.Begin(prior,next,false);
+            check(recovery.FailedStart(next)==prior && recovery.FailedPlan==next,"Wi-Fi failed 960 start");
+            recovery = new();
+            recovery.Begin(prior,next,false);
+            check(recovery.Higher(next,prior,o,true,true,false,false,false)==null &&
+                recovery.Higher(next,prior,o,true,true,false,true,false)==next with { Size=1280 },
+                "Only recover image size while idle");
+            var raised = next with { Size=1280 };
+            recovery.Begin(next,raised,true);
+            check(recovery.Higher(raised,prior,o,true,true,false,true,false)==prior &&
+                recovery.RejectUnstable(raised,56)==next,"Recover bitrate or roll back a bad step");
         }
     }
 }
