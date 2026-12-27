@@ -1,3 +1,7 @@
+# v1.4.1 · Kiểm tra lia theo DPI và nhịp chuột
+
+Đã dựng WPF Release và qua 7.133 kiểm tra lõi. Bản sao CFG qua 100.000 chu kỳ bốn điểm, hai bài 7.200 giây mô phỏng và kiểm tra thay đổi DPI. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # Đã phát hành v1.0.1 đến v1.4.0
 
 **[v1.4.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.4.0) đã lên GitHub Latest** cho Windows x64 Community. Năm bản dưới đây đều công khai, đúng commit và đã được xác minh khi lần lượt là Latest. Đã đối chiếu tên, dung lượng và SHA-256 của đủ 175 tệp, gồm 150 bản vá. Mỗi lần đều kiểm tra chữ ký bảng băm của ứng dụng và tải lại cả Setup và ZIP. v1.0.0 vẫn là bản thử cũ, không dùng làm nguồn vá trực tiếp. Người đang chạy bản thử dùng Setup hoặc ZIP mới.
