@@ -149,7 +149,7 @@ WifiStart đo tối đa 8 giây. WifiGuide lấy mức thận trọng hơn của
 
 ## v0.50.1 · Giữ trần 120 FPS khi giảm tải Wi-Fi
 
-Overlay.WifiIdle tách khỏi Busy. Cho phép một ngón Look đứng yên, cấm đo khi đang giữ phím, gõ, chỉnh, có cử chỉ hoặc đang lia. Giữ nguyên hàng rào mở lại video. Với trần 120 cố định chỉ thay bitrate tự động đến sàn 14 Mbps. UpgradeReplay kiểm tra trùng và in mã băm tên tương đối nếu lệch.
+Overlay.InputIdle tách khỏi Busy. Cho phép một ngón Look đứng yên, cấm đo khi đang giữ phím, gõ, chỉnh, có cử chỉ hoặc đang lia. Giữ nguyên hàng rào mở lại video. Với trần 120 cố định chỉ thay bitrate tự động đến sàn 14 Mbps. UpgradeReplay kiểm tra trùng và in mã băm tên tương đối nếu lệch.
 
 ## v0.50.0 · So sánh Wi-Fi với USB trong phiên chơi
 
