@@ -12,7 +12,7 @@
 
 Chạy `dotnet run --project Tests -c Release -- --cfg <đường-dẫn-CFG>` với cấu hình đã được phép thử. Dùng tệp có D-pad, Pan liên kết chuột trái và Tap chuột phải ở hai vị trí khác nhau để chạy đầy đủ. Bài so sánh chạy 180 giây mô phỏng ở 1920×1080, 2340×1080 và 2400×1080. Giữ nguyên vai trò chuột, độ nhạy và thông số D-pad, so điểm gốc Classic với vùng cân bằng Adaptive. Hai lượt dài 7.200 giây mô phỏng, 1.000 gói mỗi giây, xử lý 120 Hz, kiểm tra ID của ba ngón giữ và ngón lia độc lập khi đảo hướng. Không quy đổi số lần nhấc ngón thành FPS hay độ trễ.
 
-Có thể chạy bản dựng bằng `BDuongStacks.exe --smoke <thư-mục-tạm> --cfg <đường-dẫn-CFG>` để thử giao diện nhập, xem ảnh review-grouped.png và kiểm tra vai trò bắn ngắm qua ba lần đổi. Lưu ảnh và dữ liệu cá nhân trong thư mục cục bộ được Git bỏ qua. Không đưa chúng vào release. Tránh chạy hai lượt thử giao diện cùng lúc vì phép thử lấy tiêu điểm cần cửa sổ riêng.
+Có thể chạy bản dựng bằng `BDuongStacks.exe --smoke <thư-mục-tạm> --cfg <đường-dẫn-CFG>` để thử giao diện nhập, xem ảnh review-grouped.png và kiểm tra vai trò bắn ngắm qua ba lần đổi. Nếu có D-pad và hai điểm chuột phù hợp, thử mở lại bản nhập trong FPS Competitive, so vị trí nút, vai trò, XY, camera, nhịp chạm và giữ chỗ. Xem competitive-cfg.png cho bộ phím thật. Ảnh competitive.png và speed-fit.png dùng số liệu minh họa. Lưu ảnh và dữ liệu cá nhân trong thư mục cục bộ được Git bỏ qua. Không đưa chúng vào release. Tránh chạy hai lượt thử giao diện cùng lúc vì phép thử lấy tiêu điểm cần cửa sổ riêng.
 
 ## Wi-Fi từ v0.102.0
 

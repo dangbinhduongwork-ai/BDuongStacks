@@ -139,6 +139,25 @@ public partial class App : Application
                         review.QuickFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
                         if (sample.Map.Aim.Camera != BDuong.CameraMode.Adaptive || sample.Map.Fps.ActivationMs != 0 ||
                             sample.Map.FireButton != "Mouse2") throw new Exception("Quick CFG optimization missing");
+                        // Reopen the actual import in the same dialog used by Play FPS.
+                        // Capture it separately from the generic demonstration layout.
+                        var original = sample.Map.Export();
+                        var fps = new CompetitiveDialog(BDuong.Layout.Read(original),20d/9)
+                        { ShowInTaskbar=false, ShowActivated=false, Left=-5000, Top=-5000, WindowStartupLocation=WindowStartupLocation.Manual };
+                        fps.Show();
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        fps.TryAim.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+                        var actual = fps.Draft;
+                        if (!fps.Status.Text.Contains("4 điểm") || !actual.Fps.ReserveCombat ||
+                            actual.Fps.Feel!=BDuong.MouseFeel.Custom || actual.Fps.LookHz!=sample.Map.Fps.LookHz ||
+                            actual.Aim!=sample.Map.Aim || actual.FireButton!=sample.Map.FireButton ||
+                            Math.Abs(actual.SensitivityX-sample.Map.SensitivityX)>1e-9 ||
+                            Math.Abs(actual.SensitivityY-sample.Map.SensitivityY)>1e-9 ||
+                            !actual.Nodes.SequenceEqual(sample.Map.Nodes))
+                            throw new InvalidDataException("FPS dialog changed the imported controls");
+                        fps.UpdateLayout();
+                        GlassSmoke.Capture(fps,Path.Combine(target,"competitive-cfg.png"));
+                        fps.Close();
                     }
                 }
                 sample.Map.CheckBindings();
