@@ -33,6 +33,8 @@ public partial class CalibrationDialog : Window
         Dpi.TextChanged+=(_,_)=>{SecondTurn.Clear(); ThirdTurn.Clear();};
         CombatMode.SelectionChanged += (_, _) => ClearTrials();
         CombatAxis.SelectionChanged += (_, _) => ClearTrials();
+        SpeedAxis.SelectionChanged += (_, _) => ClearSpeedMeasurements();
+        FitSpeed.IsEnabled = original.Feel == MouseFeel.Custom;
         var setup = MouseSetup.From(map);
         turn = recent != null && (recent.Setup == setup || map.Fps.LearnWorker && recent.Setup == (setup with { Worker = !setup.Worker })) ? recent : null;
         Mode.Text = $"{original.Feel}   ·   {(original.Rate == 0 ? "Auto" : original.Rate + " Hz")}";
@@ -55,7 +57,7 @@ public partial class CalibrationDialog : Window
         if (dpi is not (>= 100 and <= 32000) || dpi != Math.Truncate(dpi)) return null;
         double milliseconds = Number(AdsTime);
         if (milliseconds is not (>= 0 and <= 250) || milliseconds != Math.Truncate(milliseconds)) return null;
-        var aim = Balance.IsChecked == true ? original.Aim.Balanced() : original.Aim;
+        var aim = Balance.IsChecked == true ? trial.Aim.Balanced() : trial.Aim;
         var draft = trial with
         {
             Aim = aim with { MouseDpi = (int)dpi },
@@ -73,6 +75,7 @@ public partial class CalibrationDialog : Window
     {
         updating = true;
         trial = original;
+        ClearSpeedMeasurements();
         ClearTrials();
         AspectMatch.IsChecked = original.MatchAspect;
         MeasuredY.Clear(); DesiredY.Clear();
@@ -84,6 +87,42 @@ public partial class CalibrationDialog : Window
         Measured.Clear(); Desired.Clear(); Both.IsChecked = true;
         SecondTurn.Clear(); ThirdTurn.Clear(); TripleTurn.IsExpanded=false;
         updating = false;
+        UpdatePreview();
+    }
+    void ClearSpeedMeasurements()
+    {
+        foreach (var box in new[] { Here0, Here1, Here2, There0, There1, There2 }) box.Clear();
+        DescribeSpeed();
+    }
+    void DescribeSpeed()
+    {
+        var axis = SpeedAxis.SelectedIndex == 1 ? trial.Aim.ResponseY : trial.Aim.ResponseX;
+        SpeedInfo.Text = original.Feel != MouseFeel.Custom ? "Chọn Custom trong FPS Competitive để dùng bù theo tốc độ." :
+            axis == null ? "Chưa bù thêm. Giữ nguyên hệ số cơ sở khi đo." :
+            $"B · 5 / 20 / 40 cm/s    {axis.Slow:0.###}×   {axis.Medium:0.###}×   {axis.Fast:0.###}×";
+    }
+    void SpeedClick(object sender, RoutedEventArgs args)
+    {
+        bool y = SpeedAxis.SelectedIndex == 1;
+        AxisResponse? correction = null;
+        double error = 0;
+        if (sender == FitSpeed)
+        {
+            if (Read() is not { } current || current.Feel != MouseFeel.Custom ||
+                current.Aim.MouseDpi != original.Aim.MouseDpi || current.MatchAspect != original.MatchAspect ||
+                (y ? current.Y != original.Y : current.X != original.X))
+            { SpeedInfo.Text = "Giữ đúng DPI, tỷ lệ và độ nhạy trục A. Áp dụng thay đổi cơ sở trước rồi đo lại."; return; }
+            Span<double> measured = [Number(Here0),Number(Here1),Number(Here2)];
+            Span<double> target = [Number(There0),Number(There1),Number(There2)];
+            correction = AxisResponse.Fit(y ? original.Aim.ResponseY : original.Aim.ResponseX, measured, target);
+            if (correction != null)
+                for(int i=0;i<3;i++) error = Math.Max(error, Math.Abs(measured[i]/target[i] - 1));
+            if (correction == null)
+            { SpeedInfo.Text = "Nhập đủ 6 quãng rê từ 0,1 đến 250 cm. Mức bù mỗi tốc độ từ 0,5× đến 2×."; return; }
+        }
+        trial = trial with { Aim = y ? trial.Aim with { ResponseY=correction } : trial.Aim with { ResponseX=correction } };
+        DescribeSpeed();
+        if (correction != null) SpeedInfo.Text += $"\nQuãng rê A lệch tối đa {error:P1}. Áp dụng B rồi đo lại để kiểm tra mốc 3%.";
         UpdatePreview();
     }
     void ClearTrials()

@@ -226,6 +226,21 @@ internal static class GlassSmoke
         CheckButtons(calibration);
         if (calibration.Accept.IsEnabled || !calibration.UseTurn.IsEnabled || calibration.Bars.Children.Count != 2)
             throw new InvalidOperationException("Initial calibration state");
+        calibration.SpeedPanel.IsExpanded=true;
+        calibration.Here0.Text="8"; calibration.Here1.Text="10"; calibration.Here2.Text="12";
+        calibration.There0.Text=calibration.There1.Text=calibration.There2.Text="10";
+        calibration.FitSpeed.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        calibration.UpdateLayout();
+        if(!calibration.Accept.IsEnabled || !calibration.SpeedInfo.Text.Contains("cm/s") ||
+            config.Aim.ResponseX!=null || calibration.Viewport.ScrollableWidth>1) throw new InvalidOperationException("Speed fit");
+        calibration.SpeedPanel.BringIntoView();
+        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        Capture(calibration, Path.Combine(target,"speed-fit.png"));
+        calibration.SpeedAxis.SelectedIndex=1;
+        if(calibration.Here0.Text!="" || calibration.There2.Text!="") throw new InvalidOperationException("Stale speed samples");
+        calibration.UndoTest.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        calibration.SpeedPanel.IsExpanded=false;
+        calibration.Viewport.ScrollToTop();
         calibration.UseTurn.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         calibration.Desired.Text = "20,32";
         calibration.Calculate.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
