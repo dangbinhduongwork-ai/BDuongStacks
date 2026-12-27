@@ -1,3 +1,7 @@
+# v1.7.0 · Giữ bốn điểm khi giao tranh
+
+Đã qua 7.315 kiểm tra lõi, WPF với CFG, nhóm sáu điểm phụ trong năm thứ tự chạm, đảo vai trò bắn ngắm, thao tác ở giới hạn 10 ngón và kiểm tra thứ tự khi nghẽn. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.6.0 · Hiệu chuẩn X/Y theo tốc độ vật lý
 
 Đã dựng Release, qua 7.189 kiểm tra lõi, chạy hai mô phỏng 7.200 giây với CFG và thử WPF gồm nhập số, chọn trục, áp dụng vào bản thử và hoàn tác. Mục tiêu sai lệch 3% cần đo lại theo từng game. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
