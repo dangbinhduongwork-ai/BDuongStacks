@@ -25,10 +25,10 @@ public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrit
         static string Full(Latency? t) => t == null ? ",,," :
             FormattableString.Invariant($"{t.Count},{t.Median:F4},{t.P95:F4},{Tail(t)}");
         return string.Join(",", Tail(key), Tail(mouse), Tail(queue), Tail(response), Full(Ui), Full(Write), Full(RawToWrite),
-            Rate, PeakBurst, LateFrames, Frames, ReducedMoves, ClippedSweeps, PacketHz, Setup?.Dpi, Setup?.Feel, Setup?.Worker, DispatchHz, Session?.Csv() ?? SessionStats.Blank);
+            Rate, PeakBurst, LateFrames, Frames, ReducedMoves, ClippedSweeps, PacketHz, Setup?.Dpi, Setup?.Feel, Setup?.Worker, DispatchHz, CameraResets, Session?.Csv() ?? SessionStats.Blank);
     }
     public static readonly string Header = "dispatch_p99_ms,mouse_p99_ms,queue_p99_ms,response_p99_ms," +
         "ui_n,ui_p50_ms,ui_p95_ms,ui_p99_ms,write_n,write_p50_ms,write_p95_ms,write_p99_ms," +
-        "raw_write_n,raw_write_p50_ms,raw_write_p95_ms,raw_write_p99_ms,look_hz,peak_raw_packets,late_ui_frames,ui_frames,reduced_moves,clipped_sweeps,active_packets_sec,mouse_dpi,mouse_feel,mouse_worker,active_ticks_sec," + SessionStats.Header;
+        "raw_write_n,raw_write_p50_ms,raw_write_p95_ms,raw_write_p99_ms,look_hz,peak_raw_packets,late_ui_frames,ui_frames,reduced_moves,clipped_sweeps,active_packets_sec,mouse_dpi,mouse_feel,mouse_worker,active_ticks_sec,camera_resets," + SessionStats.Header;
     public static readonly string EmptyCsv = new(',', Header.Count(c => c == ','));
 }
