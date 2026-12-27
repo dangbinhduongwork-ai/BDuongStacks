@@ -23,7 +23,63 @@ static class CameraChecks
             long source=RunPath(baseline,width,180), tuned=RunPath(saved,width,180);
             Console.WriteLine($"PASS · quick CFG {width}x1080 · 180s simulated camera resets {source} -> {tuned}");
         }
+        CheckImportedAxes(saved);
         RunPath(saved,2400,7200);
+    }
+
+    // With constant absolute counts per packet, speed and Custom gain after
+    // the first packet have a closed form. Compare with emitted integer pixels
+    // on EVERY tick so that errors in opposite directions cannot cancel out.
+    static void CheckImportedAxes(Layout map)
+    {
+        double worst=0;
+        int runs=0, ticks=0;
+        foreach(int width in new[]{1920,2340,2400})
+        foreach(int hz in new[]{125,250,500,1000,2000,4000,8000})
+        foreach(int rate in new[]{120,240})
+        {
+            int outX=0,outY=0;
+            Contact prior=default;
+            bool moving=false;
+            var engine=new TouchEngine(map,c=>
+            {
+                if (!moving) return;
+                if (c.Action==2)
+                {
+                    if (prior.Id!=c.Id) throw new Exception("Interrupted CFG stroke");
+                    outX+=Contact.Pixel(c.X,width)-Contact.Pixel(prior.X,width);
+                    outY+=Contact.Pixel(c.Y,1080)-Contact.Pixel(prior.Y,1080);
+                }
+                prior=c;
+            }) { Aspect=width/1080d, TouchPixels=(width,1080), CoalesceLookPixels=true };
+            engine.PreparePlayback();
+            foreach(string k in new[]{map.Pad[0],map.Pad[3],"Mouse2","Mouse1"}) engine.Key(k,true);
+            moving=true;
+            var frames=new LookFrames(rate,hz);
+            int count=Math.Max(1,2000/hz), dpi=engine.EffectiveDpi;
+            double scale=map.Aim.ReferenceDpi/(double)dpi;
+            double gain=map.Aim.Gain(2d*count*hz*scale/120);
+            double x=0,y=0;
+            var axes=engine.AimAxes();
+            for(int i=1;i<=hz*2;i++)
+            {
+                int dx=(i*9/hz%2==0?2:-2)*count,dy=(i*7/hz%2==0?-1:1)*count;
+                frames.AddTimed(dx,dy,map.Aim,i,dpi,map.Fps.Feel);
+                double factor=scale*(i==1?1:gain);
+                x+=dx*factor*axes.X*width/1920;
+                y+=dy*factor*axes.Y;
+                if(i*rate/hz==(i-1)*rate/hz)continue;
+                frames.Flush(engine,0,map.Fps.CompactLook);
+                ticks++;
+                worst=Math.Max(worst,Math.Max(Math.Abs(x-outX),Math.Abs(y-outY)));
+                if(!(worst<=1.01) || !engine.ScopedCombat || engine.Count!=4 || engine.ClippedSweeps!=0)
+                    throw new Exception($"CFG displacement · {width} px · {hz}/{rate} Hz · {i} · {x:F3}/{y:F3} vs {outX}/{outY}");
+            }
+            moving=false;
+            engine.Release();
+            runs++;
+        }
+        Console.WriteLine($"PASS · CFG Custom XY · {runs} runs · {ticks} ticks · worst wire error {worst:F4} px per axis");
     }
 
     static long RunPath(Layout map, int width, int seconds)
