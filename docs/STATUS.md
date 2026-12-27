@@ -1,3 +1,7 @@
+# v1.6.0 · Hiệu chuẩn X/Y theo tốc độ vật lý
+
+Đã dựng Release, qua 7.189 kiểm tra lõi, chạy hai mô phỏng 7.200 giây với CFG và thử WPF gồm nhập số, chọn trục, áp dụng vào bản thử và hoàn tác. Mục tiêu sai lệch 3% cần đo lại theo từng game. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.5.0 · Chuột 7.0 và đảo hướng Adaptive
 
 Đã chạy 7.162 kiểm tra lõi và thử CFG trên PC. Ở 2400×1080, cùng đường rê 180 giây mô phỏng với vùng cân bằng Adaptive, từ 818 lần đặt lại còn 251. Thử 125–8.000 Hz, xử lý 120/240 Hz với chuyển động đổi hướng và đối chiếu XY mỗi nhịp. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
