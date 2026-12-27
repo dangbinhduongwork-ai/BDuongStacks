@@ -155,6 +155,7 @@ internal static class GlassSmoke
         var competitive = new CompetitiveDialog(config, 20d/9)
         { ShowInTaskbar = false, ShowActivated = false, Left = -5000, Top = -5000, WindowStartupLocation = WindowStartupLocation.Manual };
         competitive.Show();
+        competitive.Reserve.IsChecked = true;
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         competitive.Dpi.Text = "0";
         competitive.TryAim.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -213,6 +214,7 @@ internal static class GlassSmoke
             throw new InvalidOperationException("Missing steady ADS comparison");
         lab.Baseline.SelectedIndex=2;
         lab.UpdateLayout();
+        if (!competitive.Draft.Fps.ReserveCombat || config.Fps.ReserveCombat) throw new InvalidOperationException("Draft touch reservation");
         if (lab.Trace.Points.Count < 10 || !lab.Detail.Text.Contains("4 điểm")) throw new InvalidOperationException("Aim trace missing");
         Capture(lab, Path.Combine(target, "lab.png"));
         lab.Close();

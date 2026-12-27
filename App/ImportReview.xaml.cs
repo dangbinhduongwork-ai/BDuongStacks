@@ -136,7 +136,7 @@ public partial class ImportReview : Window
             draft.QuickCfgFps(item.Id, Compatibility.IsEnabled);
             Compatibility.IsEnabled = false;
             var origin = draft with { Aim = draft.Aim with { UseZone = false, Camera = CameraMode.Classic } };
-            Result.Text = $"Nhấc ngón mô phỏng · gốc {origin.Trial().Sum()} → FPS nhanh {draft.Trial().Sum()}";
+            Result.Text = $"Nhấc ngón mô phỏng {origin.Trial().Sum()} → {draft.Trial().Sum()} · Dành 4 điểm FPS, còn 6 điểm khác.";
             Refresh();
         }
         catch (InvalidDataException ex) { Warning.Text = ex.Message; SettingsScroll.ScrollToEnd(); }

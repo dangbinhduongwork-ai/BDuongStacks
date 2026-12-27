@@ -45,6 +45,7 @@ public partial class CompetitiveDialog : Window
             ? "Auto chọn theo thiết bị và lịch sử game. "
             : "Mức cố định tắt Auto FPS. ") + "Đệm 0 ms · giảm hiệu ứng kính · ẩn công cụ lúc mở phiên.";
         Cap.SelectedIndex = 0;
+        Reserve.IsChecked = source.Fps.ReserveCombat;
         Single.IsChecked = !source.Fps.PairedMouse || source.Fps.SingleMouse;
         Fill();
         void PreviewGains()
@@ -78,7 +79,7 @@ public partial class CompetitiveDialog : Window
         Locations();
         foreach (var choice in new[] { Roles, Rate, Cap, FeelChoice, AdvancedFeel })
             choice.SelectionChanged += (_, _) => { Locations(); Status.Text = "Đã thay đổi. Thử lại trước khi chơi."; };
-        foreach (var toggle in new[] { Single, MatchRatio, Compact })
+        foreach (var toggle in new[] { Single, MatchRatio, Compact, Reserve })
             toggle.Click += (_, _) => Status.Text = "Đã thay đổi. Thử lại trước khi chơi.";
         Status.Text = "Kiểm tra vị trí bắn và ngắm trong Bộ phím. Bản gốc được giữ lại.";
     }
@@ -141,7 +142,7 @@ public partial class CompetitiveDialog : Window
         {
             Draft.PairMouse(Roles.SelectedIndex == 0);
             proposed.Apply(Draft);
-            Draft.Fps = Draft.Fps with { SingleMouse = Single.IsChecked == true, CompactLook = Compact.IsChecked == true };
+            Draft.Fps = Draft.Fps with { SingleMouse = Single.IsChecked == true, CompactLook = Compact.IsChecked == true, ReserveCombat = Reserve.IsChecked == true };
             ShooterProfile.Verify(Draft, aspect);
             Status.Text = "Mô phỏng đạt · 4 điểm chạm khi chạy, bắn, ngắm và lia. Nhả nút phải còn 3 điểm.";
             return true;

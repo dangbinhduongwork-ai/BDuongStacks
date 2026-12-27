@@ -38,6 +38,8 @@
         <TextBlock Text="Chuyển độ nhạy bắn (ms)" VerticalAlignment="Center"/>
         <TextBox Name="FireTime" Width="60" Margin="7,0,0,0" HorizontalAlignment="Left" MaxLength="3"/>
        </DockPanel>
+       <CheckBox Name="Reserve" Content="Dành 4 điểm cho WASD, bắn, ngắm và lia" Margin="0,6,0,1"
+        ToolTip="Còn 6 điểm cho phím khác. Tắt khi cần chạm 7–10 điểm bằng một phím."/>
        <CheckBox Name="Compact" Content="Gom bước lia khi đường truyền chạm bị dồn" Margin="0,6,0,1"
         ToolTip="Chỉ giảm bước trung gian trong vùng lia. Giữ hướng đổi, vị trí đích và thứ tự bấm nhả."/>
        <UniformGrid Columns="3" Margin="0,9,0,0">

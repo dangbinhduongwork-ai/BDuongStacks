@@ -138,7 +138,9 @@ internal sealed partial class Surface : Canvas
     {
         var engine = new TouchEngine(Map, Output);
         engine.InsufficientContacts += (key, left, needed) =>
-            Note?.Invoke($"Còn {left} chỗ · {Caption(key)} cần {needed} điểm chạm. Nhả bớt rồi bấm lại.");
+            Note?.Invoke($"Còn {left} chỗ · {Caption(key)} cần {needed} điểm chạm. " +
+                (Map.Fps.ReserveCombat && Map.Fps.PairedMouse && needed > 6 ?
+                    "Tắt Dành 4 điểm FPS để dùng nhóm lớn." : "Nhả bớt rồi bấm lại."));
         return engine;
     }
     public Surface()

@@ -197,6 +197,8 @@ internal sealed partial class ToolsPanel : Border
         leftFire.Click += (_, _) => PairButtons(false);
         options.Children.Add(Pair(rightFire, leftFire));
         if (map.Fps.PairedMouse) Explain(map.FireButton == "Mouse2" ? "Phải bắn · Trái ngắm. Kéo LMB tới nút ngắm." : "Trái bắn · Phải ngắm. Kéo RMB tới nút ngắm.");
+        if (map.Fps.PairedMouse)
+            Flag("Dành 4 điểm FPS · còn 6", map.Fps.ReserveCombat, on => map.Fps = map.Fps with { ReserveCombat = on });
         Sensitivity(map);
         if (detailed) return;
         var zone = ButtonOf("Vẽ vùng lia");
