@@ -1,3 +1,21 @@
+# Đã phát hành v1.0.1 đến v1.4.0
+
+**[v1.4.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.4.0) đã lên GitHub Latest** cho Windows x64 Community. Năm bản dưới đây đều công khai, đúng commit và đã được xác minh khi lần lượt là Latest. Đã đối chiếu tên, dung lượng và SHA-256 của đủ 175 tệp, gồm 150 bản vá. Mỗi lần đều kiểm tra chữ ký bảng băm của ứng dụng và tải lại cả Setup và ZIP. v1.0.0 vẫn là bản thử cũ, không dùng làm nguồn vá trực tiếp. Người đang chạy bản thử dùng Setup hoặc ZIP mới.
+
+| Phiên bản | Commit | Kiểm tra lõi | Nguồn nâng cấp | Byte tải vá | Tệp khớp sau vá |
+| --- | --- | ---: | --- | ---: | ---: |
+| [v1.0.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.0.1) | f1e6e2b | 6.934 | v0.105.0 | 776.334 | 612 |
+| [v1.1.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.1.0) | 0d0fb46 | 7.102 | v1.0.1 | 725.226 | 613 |
+| [v1.2.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.2.0) | 9d388ef | 7.110 | v1.1.0 | 728.236 | 614 |
+| [v1.3.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.3.0) | 4f7efd0 | 7.120 | v1.2.0 | 729.853 | 615 |
+| [v1.4.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.4.0) | 7919ed9 | 7.131 | v1.3.0 | 794.120 | 616 |
+
+Đã thử 10 đường nâng cấp. Ngoài năm dòng trong bảng, thử trực tiếp lên v1.4.0 từ v0.42.1, v0.105.0, v1.0.1, v1.1.0 và v1.2.0. Tất cả khôi phục được bản cũ khi mô phỏng lỗi mở ứng dụng, nâng cấp ngoại tuyến và trực tuyến đều khởi động được. Đã chạy `scripts/package.ps1` gồm kiểm tra và thử tích hợp, `scripts/audit-package.ps1`, `scripts/smoke.ps1`, `scripts/sign.ps1`, `scripts/release.ps1` kiểm tra rồi `-Publish`, các chế độ `--cfg`, `--verify-latest` và `--replay-update` của Tests. Lượt dựng v1.1.0 có lần chưa lấy được tiêu điểm cửa sổ thử, đã chạy lại trọn quy trình cùng commit và qua cả hai lượt tích hợp. Không bỏ điều kiện kiểm thử.
+
+**Bộ phím đã thử.** Ứng dụng từ ZIP v1.4.0 đã thử `--smoke <thư-mục-tạm> --cfg <tệp>` với cùng đầu vào cục bộ của bài kiểm tra lõi. Có 35 mục nguồn, 32 điểm được chuyển, ban đầu bật 25. Sau khi chọn FPS nhanh và ghép bốn nhóm, bật 31 điểm. Bốn script không chạy. Không đưa cấu hình, ảnh cá nhân hoặc bản ghi vào Git.
+
+**Phạm vi số liệu.** Với cùng hai nút chuột và đường rê mô phỏng 180 giây ở 2400×1080, số lần đặt lại điểm chạm lia là 6.301 ở điểm gốc Classic và 818 ở vùng cân bằng Adaptive. Đó là số đếm phần mềm. Chưa có điện thoại được ADB nhận để đo FPS, trễ bấm tới hình hoặc góc quay trong game. Bước kế tiếp là [đối chứng trên Android](DEVICE-TEST.md) qua USB và Wi-Fi, so cùng DPI, HUD và góc 90°/180°/360° với BlueStacks. Vẫn cần tinh chỉnh đường tăng tốc và thời gian kích hoạt theo từng game. Giữ nguyên tùy chọn tắt tự đo.
+
 # v1.4.0 · Chỉnh phím trực tiếp và căn nhóm
 
 Đã dựng Release, chạy 7.131 kiểm tra lõi và thử nhập CFG, ghép nút và FPS nhanh qua giao diện. Hai lượt phát lại trên bản sao CFG, mỗi lượt 7,2 triệu mẫu theo đồng hồ mô phỏng và 864.000 nhịp, giữ nguyên ID ngón WASD, bắn và ngắm, không cắt chuyển động. Đây là dữ liệu kiểm thử trên PC. Chưa có số đo trên Android thật. Xem [kiểm thử](QUALITY.md).
@@ -20,7 +38,7 @@ Build Release, 6.934 kiểm tra lõi, thử CFG cá nhân trên bản sao với 
 
 # Đã phát hành v0.99.1 đến v1.0.0
 
-**v0.105.0 là bản ổn định trên GitHub Latest.** v1.0.0 là bản thử công khai, tải thủ công qua Setup hoặc ZIP. Cả hai đều là BDuongStacks Community. Đã xác minh trình cập nhật giữ người dùng ở v0.105.0 và không đề nghị hạ phiên bản cho người thử v1.0.0. Còn thiếu [đối chứng Android](DEVICE-TEST.md) để công bố v1.0.0 ổn định.
+**Tại thời điểm phát hành v1.0.0, GitHub Latest trỏ đến v0.105.0.** v1.0.0 là bản thử công khai, tải thủ công qua Setup hoặc ZIP. Cả hai đều là BDuongStacks Community. Đã xác minh trình cập nhật giữ người dùng ở v0.105.0 và không đề nghị hạ phiên bản cho người thử v1.0.0. Còn thiếu [đối chứng Android](DEVICE-TEST.md) để công bố v1.0.0 ổn định.
 
 Cả tám Release đều công khai, đúng tag và commit. Đã đối chiếu tên, kích thước và SHA-256 của 280 tệp, mỗi bản 35 tệp gồm 30 bản vá. Bảng ghi bản vá trực tuyến từ phiên bản liền trước, bắt đầu ở v0.99.0.
 
