@@ -242,6 +242,7 @@ pairCfg.Nodes.RemoveAt(pairCfg.Nodes.Count - 1);
 pairCfg.Nodes[2] = pairCfg.Nodes[2] with { X = .71, Y = .81 };
 Check(!pairCfg.CanPairCfgMouse(1), "CFG preview must not invent a missing scope position");
 CameraChecks.Run(Check);
+ResponseChecks.Run(Check);
 StickChecks.Run(Check);
 void Invalid(string json)
 {

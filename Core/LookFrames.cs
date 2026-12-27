@@ -9,7 +9,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public int Rate { get; } = Math.Clamp(targetFps, 60, 240);
     readonly double units = 120d / (frequency > 0 ? frequency : Stopwatch.Frequency);
     long? previous;
-    double distance, duration, x, y, tailX, tailY;
+    double path, distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive, smoothAxes;
     double peakSpeed;
@@ -54,17 +54,19 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         timed = true;
         smoothAxes = feel == MouseFeel.Smooth;
         double gain = feel==MouseFeel.Fine ? FineGain(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,ticks) : 1;
-        if ((aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
+        bool calibrate = feel == MouseFeel.Custom && (aim.ResponseX != null || aim.ResponseY != null);
+        if (calibrate || (aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
         {
             double dt = previous.HasValue ? (ticks - previous.Value) * units : 0;
             previous = ticks;
-            if (dt < 0 || dt > 4) { distance = duration = 0; dt = 0; }
+            if (dt < 0 || dt > 4) { path = distance = duration = 0; dt = 0; }
             // Estimate counts per 1/120 s, with about one reference frame of memory.
             // Ignore an unknown first interval and cap the effect of a burst of queued events.
             if (dt > 0)
             {
                 double keep = 1 / (1 + dt);
                 distance = distance * keep + Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
+                if (calibrate) path = path * keep + Math.Sqrt((double)dx * dx + (double)dy * dy);
                 duration = duration * keep + dt;
             }
             double speed = duration > 0 ? distance / Math.Max(duration, .015) : Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
@@ -75,6 +77,13 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 if (adaptive) peakSpeed = Math.Max(peakSpeed, reference);
                 gain = FpsControls.Factor(feel, aim, reference);
             }
+        }
+        double gainX = gain, gainY = gain;
+        if (calibrate)
+        {
+            double cps = duration > 0 ? path * (120 * 2.54) / (duration * (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi)) : 0;
+            gainX *= aim.ResponseX?.At(cps) ?? 1;
+            gainY *= aim.ResponseY?.At(cps) ?? 1;
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
@@ -90,7 +99,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             // significant. Do not interpolate a diagonal across both legs.
             if (corner != default)
             {
-                double ax = x + dx * gain - corner.X, ay = y + dy * gain - corner.Y;
+                double ax = x + dx * gainX - corner.X, ay = y + dy * gainY - corner.Y;
                 double along = corner.X * ax + corner.Y * ay;
                 double across = Math.Abs(corner.X * ay - corner.Y * ax);
                 double threshold = 2d * (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / aim.ReferenceDpi;
@@ -112,8 +121,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 double unit = (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi) / (double)aim.ReferenceDpi;
                 // Choose the more recent extreme if both axes reverse. Avoid
                 // joining two different points into a fictitious diagonal.
-                bool rx = Reversed(peakX.X, x + dx * gain, unit);
-                bool ry = Reversed(peakY.Y, y + dy * gain, unit);
+                bool rx = Reversed(peakX.X, x + dx * gainX, unit);
+                bool ry = Reversed(peakY.Y, y + dy * gainY, unit);
                 var vertex = rx && (!ry || xLast) ? peakX : ry ? peakY : default;
                 if (vertex == default && (dot < 0 || elbow))
                 {
@@ -135,8 +144,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
                 }
             }
         }
-        x += dx * gain;
-        y += dy * gain;
+        x += dx * gainX;
+        y += dy * gainY;
     }
 
     static bool Reversed(double peak, double current, double unit) =>
@@ -192,7 +201,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         previous = null;
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
-        distance = duration = x = y = tailX = tailY = peakSpeed = 0;
+        path = distance = duration = x = y = tailX = tailY = peakSpeed = 0;
         adaptive = smoothAxes = false;
         turnCount = 0;
         timed = false;

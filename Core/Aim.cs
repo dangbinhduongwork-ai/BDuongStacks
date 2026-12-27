@@ -10,6 +10,11 @@ public record Aim(double Left = 0, double Top = 0, double Right = 1, double Bott
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public CameraMode Camera { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AxisResponse? ResponseX { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AxisResponse? ResponseY { get; init; }
+
     public static bool IsColor(string? color) => color is { Length: 7 } && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit);
     public double Gain(double speed)
     {
@@ -17,7 +22,8 @@ public record Aim(double Left = 0, double Top = 0, double Right = 1, double Bott
         double t = Math.Min(1, (speed - 4) / 44);
         return 1 + Boost * (Curve == 1 ? t : Math.Pow(t, Curve));
     }
-    public bool Valid() => Enum.IsDefined(Camera) && ReferenceDpi is >= 100 and <= 32000 && MouseDpi is >= 100 and <= 32000 &&
+    public bool Valid() => ResponseX?.Valid() != false && ResponseY?.Valid() != false &&
+        Enum.IsDefined(Camera) && ReferenceDpi is >= 100 and <= 32000 && MouseDpi is >= 100 and <= 32000 &&
         Curve is >= .5 and <= 3 && Left >= 0 && Top >= 0 && Right <= 1 && Bottom <= 1 &&
         Contains(OriginX, OriginY) && Right - Left >= .05 && Bottom - Top >= .05 && Boost is >= 0 and <= 1 &&
         X is >= 0 and <= 1 && Y is >= 0 and <= 1 && Size is >= .25 and <= 4 && Opacity is >= 0 and <= 1 && IsColor(Color);
