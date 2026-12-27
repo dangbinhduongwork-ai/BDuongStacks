@@ -1,3 +1,7 @@
+# v1.5.0 · Chuột 7.0 và đảo hướng Adaptive
+
+Đã chạy 7.162 kiểm tra lõi và thử CFG trên PC. Ở 2400×1080, cùng đường rê 180 giây mô phỏng với vùng cân bằng Adaptive, từ 818 lần đặt lại còn 251. Thử 125–8.000 Hz, xử lý 120/240 Hz với chuyển động đổi hướng và đối chiếu XY mỗi nhịp. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.4.1 · Kiểm tra lia theo DPI và nhịp chuột
 
 Đã dựng WPF Release và qua 7.133 kiểm tra lõi. Bản sao CFG qua 100.000 chu kỳ bốn điểm, hai bài 7.200 giây mô phỏng và kiểm tra thay đổi DPI. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
