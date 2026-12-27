@@ -116,8 +116,56 @@ static class CameraChecks
             Console.WriteLine($"PASS · {mode} {cycles} four-contact cycles · {engine.CameraResets} resets · {engine.ClippedSweeps} clipped");
         }
     }
+    static void ReversalTravel(Action<bool,string> check)
+    {
+        foreach (int hz in new[]{125,250,500,1000,2000,4000,8000})
+        foreach (int rate in new[]{120,240})
+        foreach (int sign in new[]{-1,1})
+        {
+            var map=ShooterProfile.Prepare(new Layout());
+            map.Aim=map.Aim.Balanced() with { Camera=CameraMode.Adaptive };
+            map.Fps=map.Fps with { Feel=MouseFeel.Raw };
+            var frames=new LookFrames(rate,hz);
+            var emitted=new List<Contact>();
+            var e=new TouchEngine(map,emitted.Add) { Aspect=20d/9, TouchPixels=(2400,1080), CoalesceLookPixels=true };
+            e.PreparePlayback();
+            foreach (var key in new[]{"W","D","Mouse2","Mouse1"}) e.Key(key,true);
+            long[] held=emitted.Select(p=>p.Id).ToArray();
+            emitted.Clear();
+            int ix=0,iy=0,ox=0,oy=0;
+            Contact prior=default;
+            bool safe=true;
+            for(int i=1;i<=hz*3;i++)
+            {
+                double t=i/(double)hz;
+                int x=(int)Math.Round(sign*(254*Math.Sin(Math.Tau*4*t)+145*t));
+                int y=(int)Math.Round(191*Math.Sin(Math.Tau*5*t));
+                frames.AddTimed(x-ix,y-iy,map.Aim,i,800,map.Fps.Feel);
+                ix=x;iy=y;
+                if(i*rate/hz==(i-1)*rate/hz) continue;
+                frames.Flush(e);
+                foreach(var p in emitted)
+                {
+                    safe &= !held.Contains(p.Id) && e.CameraArea.Contains(p.X,p.Y);
+                    if(p.Action==2)
+                    {
+                        safe &= p.Id==prior.Id;
+                        ox+=Contact.Pixel(p.X,2400)-Contact.Pixel(prior.X,2400);
+                        oy+=Contact.Pixel(p.Y,1080)-Contact.Pixel(prior.Y,1080);
+                    }
+                    prior=p;
+                }
+                emitted.Clear();
+                safe &= Math.Abs(ox-x*1.25)<=1.01 && Math.Abs(oy-y)<=1.01 && e.Count==4;
+            }
+            check(safe && e.CameraResets>0 && e.ClippedSweeps==0,$"Independent XY travel at every tick {hz}/{rate}/{sign}");
+            e.Release();
+        }
+    }
+
     public static void Run(Action<bool,string> check)
     {
+        ReversalTravel(check);
         var probe = new Layout();
         var low = probe.Trial(125);
         probe.Aim = probe.Aim with { MouseDpi=3200 };

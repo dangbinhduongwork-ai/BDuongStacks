@@ -372,9 +372,35 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         return next < low ? high - margin : low + margin;
     }
 
+    // Estimate the next reversal from the previous stroke, independently for X and Y.
+    // This changes only where a new DOWN is placed. Never scale or postpone a MOVE.
+    struct Stroke
+    {
+        double run, previous;
+        public void Observe(double step)
+        {
+            if (step == 0) return;
+            if (run * step < 0)
+            {
+                previous = Math.Abs(run);
+                run = 0;
+            }
+            run = Math.Clamp(run + step, -2, 2);
+        }
+        public readonly double Margin(double speed)
+        {
+            double current = Math.Abs(run);
+            double steady = .22 - .19 * Math.Clamp(speed / .18, 0, 1);
+            if (previous is < .04 or > .95 || current > .9) return steady;
+            // Center the expected back-and-forth path on the usable interval.
+            return Math.Clamp(.5 + current - previous * .5, .08, .84);
+        }
+    }
+    Stroke strokeX, strokeY;
+
     // Keep the orthogonal coordinate on its current trajectory. A return to the
     // original corner on both axes can cause consecutive lifts even on a straight line.
-    static double Relaunch(CameraMode mode, double prior, double delta, double low, double high, int steps, int rate)
+    static double Relaunch(CameraMode mode, double prior, double delta, double low, double high, int steps, int rate, in Stroke stroke)
     {
         double next = prior + delta / steps;
         if (next >= low && next <= high) return prior;
@@ -382,7 +408,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         double fraction = mode switch
         {
             CameraMode.Competitive => .045,
-            CameraMode.Adaptive => .22 - .19 * Math.Clamp(Math.Abs(delta) * Math.Clamp(rate,60,240) / (120 * span * .18),0,1),
+            CameraMode.Adaptive => stroke.Margin(Math.Abs(delta) * Math.Clamp(rate,60,240) / (120 * span)),
             _ => -1
         };
         if (fraction < 0) return RestartAxis(prior,delta,low,high,steps,rate);
@@ -439,6 +465,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         if (compact && active.TryGetValue("Look", out var current) && area.Contains(current.X, current.Y) &&
             area.Contains(current.X + dx, current.Y + dy))
             steps = Math.Min(steps, Math.Max(1, (int)Math.Min(budget, Math.Ceiling(distance / 24))));
+        // A CFG using its literal corner anchor keeps the original speed-based strategy.
+        bool predict = a.Camera == CameraMode.Adaptive && a.UseZone;
+        if (!predict || !active.ContainsKey("Look")) strokeX = strokeY = default;
+        double normalizedX = predict ? dx / steps / (right - left) : 0;
+        double normalizedY = predict ? dy / steps / (bottom - top) : 0;
         for (int i = 0; i < steps; i++)
         {
             bool held = active.TryGetValue("Look", out var p);
@@ -461,8 +492,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
                 {
                     // Keep the perpendicular coordinate across a long pan. Leave
                     // headroom to reverse, rather than pressing on the screen edge.
-                    startX = Relaunch(a.Camera, p.X, dx, left, right, steps, rate);
-                    startY = Relaunch(a.Camera, p.Y, dy, top, bottom, steps, rate);
+                    startX = Relaunch(a.Camera, p.X, dx, left, right, steps, rate, strokeX);
+                    startY = Relaunch(a.Camera, p.Y, dy, top, bottom, steps, rate, strokeY);
                 }
                 // Leave enough space for the rest of the current batch.
                 double remainingX = dx * ((steps - i) / (double)steps), remainingY = dy * ((steps - i) / (double)steps);
@@ -480,6 +511,11 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             }
             double x = p.X + dx / steps, y = p.Y + dy / steps;
             Move("Look", Math.Clamp(x, left, right), Math.Clamp(y, top, bottom));
+            if (predict)
+            {
+                strokeX.Observe(normalizedX);
+                strokeY.Observe(normalizedY);
+            }
         }
     }
 }
