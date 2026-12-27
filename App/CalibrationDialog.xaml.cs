@@ -197,8 +197,8 @@ public partial class CalibrationDialog : Window
         ValueB.Text = $"━  B   {draft.X:0.###}×";
         var copy = map with { };
         draft.Apply(copy);
-        int lifts = copy.Trial().Sum();
-        int balanced = (copy with { Aim = copy.Aim.Balanced() }).Trial().Sum();
+        int lifts = copy.Trial(aspect: aspect).Sum();
+        int balanced = (copy with { Aim = copy.Aim.Balanced() }).Trial(aspect: aspect).Sum();
         Lifts.Text = $"Nhả chạm khi thử 4 hướng · B {lifts} lần · cân bằng {balanced} lần." +
             (balanced < lifts ? " Nên thử vùng cân bằng." : "");
     }

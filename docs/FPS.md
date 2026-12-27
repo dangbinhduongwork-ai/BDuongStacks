@@ -1,6 +1,12 @@
 # Thiết lập cho game FPS trên điện thoại
 
-## Chuột 6.0 và trình sửa từ v1.4.0
+## Chuột 7.0 từ v1.5.0
+
+Chọn **Ngắm & lia → Cân bằng → Adaptive**. Khi rê qua lại trong vùng chọn, ứng dụng dùng độ dài chặng trước để đặt điểm chạm mới gần giữa quỹ đạo dự kiến. Hai trục độc lập. Lia dài một chiều và dùng điểm gốc tiếp tục chừa khoảng dựa trên tốc độ. Chỉ thay đổi vị trí bắt đầu khi đã phải nhấc. Khoảng rê còn lại vẫn được gửi trong nhịp hiện tại.
+
+**FPS nhanh** đặt nhịp chuột 120 Hz nếu bộ đang ở Auto, giữ mức đã đặt tay. Khi dùng luồng chuột riêng và không cần lọc, gói đầu có thể gửi ngay nếu đã đến hạn. Tốc độ dựng video có thể thấp hơn. Từ v1.4.1, phép thử bốn hướng mô phỏng một inch ở 1.000 Hz và cột CSV `camera_resets` ghi số lần đặt lại tích lũy từ đầu phiên. Không cộng lại các mẫu tích lũy.
+
+## Trình sửa từ v1.4.0
 
 **Thiết lập nhanh cho game bắn súng**. Khi nhập CFG có D-pad, mục Pan gắn nút bắn và một điểm chuột phải riêng, chọn **Pan → FPS nhanh**. Nếu chưa lấy thông số gốc, thao tác này cũng áp dụng **Theo CFG**. Ứng dụng ghép phải bắn, trái ngắm hoặc giữ lựa chọn đã ghép, bật khóa khi bắn, dùng camera Adaptive trong vùng cân bằng, ưu tiên hướng mới khi giữ hai hướng ngược nhau và đặt thời gian chờ, kéo ban đầu, đổi hướng về 0 ms. Các con số này chỉ mô tả thời gian chờ do bộ phím thêm vào. Cảm giác thực còn phụ thuộc game, chuột và đường truyền.
 

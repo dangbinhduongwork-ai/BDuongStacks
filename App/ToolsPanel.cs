@@ -203,7 +203,7 @@ internal sealed partial class ToolsPanel : Border
         zone.Click += (_, _) => target.ArmZone();
         var test = ButtonOf("Thử 4 hướng");
         var result = Text("", 12);
-        test.Click += (_, _) => result.Text = "Đặt lại lia mô phỏng   ← → ↑ ↓\n" + string.Join(" / ", map.Trial());
+        test.Click += (_, _) => result.Text = "Đặt lại lia mô phỏng   ← → ↑ ↓\n" + string.Join(" / ", map.Trial(aspect: target.Engine.Aspect));
         options.Children.Add(Pair(zone, test));
         options.Children.Add(result);
         Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
@@ -402,8 +402,8 @@ internal sealed partial class ToolsPanel : Border
         void Apply(Aim a) { m.Aim = a; target.Change(); Chart(); }
         Chart();
         MouseSettings(m);
-        Explain("Chuột 6.0 · Đặt lại điểm lia");
-        var mode = new ComboBox { ItemsSource = new[] { "Giữ cách cũ", "Classic · Điểm gốc", "Competitive · Lia dài", "Adaptive · Theo tốc độ" },
+        Explain("Chuột 7.0 · Đặt lại điểm lia");
+        var mode = new ComboBox { ItemsSource = new[] { "Giữ cách cũ", "Classic · Điểm gốc", "Competitive · Lia dài", "Adaptive · Theo hướng rê" },
             SelectedIndex = (int)m.Aim.Camera, Margin = new(0,0,0,5) };
         System.Windows.Automation.AutomationProperties.SetName(mode, "Cách đặt lại camera");
         mode.SelectionChanged += (_, _) =>
@@ -411,7 +411,7 @@ internal sealed partial class ToolsPanel : Border
             if (mode.SelectedIndex >= 0) Apply(m.Aim with { Camera = (CameraMode)mode.SelectedIndex });
         };
         options.Children.Add(mode);
-        Explain("Classic quay về gốc khi chạm biên. Competitive dành chỗ cho cú vẩy. Adaptive chừa thêm khoảng đảo hướng khi rê chậm.");
+        Explain("Classic quay về gốc khi chạm biên. Competitive dành chỗ cho cú vẩy. Adaptive xét quãng rê từng trục khi đổi hướng trong vùng đã chọn.");
         var area = ButtonOf("Vẽ vùng lia"); area.Click += (_, _) => target.ArmZone();
         var reset = ButtonOf("Điểm gốc"); reset.Click += (_, _) => { Apply(m.Aim with { UseZone = false }); Details(); };
         var auto = ButtonOf("Cân bằng"); auto.Click += (_, _) => { Apply(m.Aim.Balanced()); Details(); };
@@ -432,7 +432,7 @@ internal sealed partial class ToolsPanel : Border
             string Row(CameraMode choice)
             {
                 var sample = m with { Aim = m.Aim with { Camera = choice } };
-                return $"{choice}  ·  {string.Join(" / ",sample.Trial())}";
+                return $"{choice}  ·  {string.Join(" / ",sample.Trial(aspect: target.Engine.Aspect))}";
             }
             output.Text = "Số lần nhả mô phỏng  ← → ↑ ↓\n" +
                 string.Join("\n", new[]{CameraMode.Classic,CameraMode.Competitive,CameraMode.Adaptive}.Select(Row));
