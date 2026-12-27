@@ -143,10 +143,28 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
     public event Action<string, int, int>? InsufficientContacts;
     bool HasSlots(string key, int required)
     {
-        if (Count + required <= 10) return true;
-        InsufficientContacts?.Invoke(key, 10 - Count, required);
+        if (Count + required <= 6) return true;
+        int available = 10 - Count;
+        // The four roles can arrive in any order. Do not evict another held finger
+        // or start part of a group when it would strand the next camera DOWN.
+        if (layout.Fps is { ReserveCombat: true, PairedMouse: true } &&
+            key is not ("WASD" or "Look" or "Mouse1" or "Mouse2") &&
+            Match("WASD",0) != null && Match("Look",0) != null &&
+            Match("Mouse1",0) is { Together:false } left && Layout.HeldPoint(left) &&
+            Match("Mouse2",0) is { Together:false } right && Layout.HeldPoint(right) && left.Fire != right.Fire)
+        {
+            if (!Steering) available--;
+            if (!Looking) available--;
+            if (!MouseContact(left)) available--;
+            if (!MouseContact(right)) available--;
+        }
+        if (required <= available) return true;
+        InsufficientContacts?.Invoke(key, Math.Max(0, available), required);
         return false;
     }
+    bool MouseContact(Binding b) => active.ContainsKey(b.Key) ||
+        SharedSlot(b) is { } slot && active.ContainsKey(slot);
+
     public void Move(string name, double x, double y)
     {
         bool moving = active.TryGetValue(name, out var old);

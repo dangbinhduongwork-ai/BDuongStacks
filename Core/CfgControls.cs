@@ -112,7 +112,7 @@ public partial record Layout
         if (useSource) next.ApplyCfgControls();
         next.PairMouse(!next.Fps.PairedMouse || next.FireButton == "Mouse2");
         next.Fps = next.Fps.ForShooter() with { Feel = MouseFeel.Custom, ActivationMs = 0, StartSwipeMs = 0,
-            LookHz = next.Fps.LookHz == 0 ? 120 : next.Fps.LookHz };
+            ReserveCombat = true, LookHz = next.Fps.LookHz == 0 ? 120 : next.Fps.LookHz };
         next.Aim = next.Aim.Balanced() with { Camera = CameraMode.Adaptive };
         next.CheckBindings();
         if (!new TouchEngine(next, static _ => { }).CameraArea.Usable)
