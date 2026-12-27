@@ -44,6 +44,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     bool classic;
     Process? video;
     Plan? next, restore;
+    readonly CableFrameGuard cableFrames = new();
     string? learnedLink;
     Plan? wifiCeiling;
     readonly WifiRecovery wifiRecovery = new();
@@ -250,11 +251,18 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 var (code, started) = await Play(plan, o, token, fallback, mode, startupHistory);
                 startupHistory = null;
                 if (token.IsCancellationRequested) break;
+                var previousCable = cableFrames.CompleteStart(plan, !started && code==1);
                 if (next != null)
                 {
                     originalWifi=null;
                     plan = next;
                     o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    continue;
+                }
+                if (previousCable != null)
+                {
+                    plan = previousCable;
+                    note($"Không mở được mức USB nhẹ hơn. Quay về {plan.Size} px · trần {plan.Fps} FPS.");
                     continue;
                 }
                 if (!started && code == 1 && device.Wireless && wifiRecovery.FailedStart(plan) is { } known)
@@ -399,6 +407,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
         string renderer = "";
         var policy = new MonitorPolicy();
         var wifiPacing = new WifiPacing();
+        cableFrames.ResetWindow();
         var wifiWatch = new WifiWatch();
         bool writePressure = false;
         bool savedWifi = false;
@@ -459,7 +468,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                         width<=0 || height<=0 || (tw==width && th==height)) return;
                     StopProbe();
                     tw=width; th=height;
-                    overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); wifiPacing.Reset();
+                    overlay?.ResetGame(); ClearResponses(); policy.Reset(); streamWindow.Reset(); wifiPacing.Reset(); cableFrames.ResetWindow();
                     size = $"{tw} × {th}";
                     overlay?.Display(tw, th);
                     lastFrameAt = null;
@@ -480,7 +489,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 Publish();
                 if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
-                if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); return; }
+                if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); cableFrames.ResetWindow(); return; }
                 if (!CheckWifi() || pulse!=null) wifiPacing.Reset();
                 var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
                 if (!mode.Sharp && !savedWifi && !writePressure && learnedLink != null && policy.CanRecover && !wifiPacing.Persistent(watch.Elapsed.TotalSeconds))
@@ -495,8 +504,19 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     wifiPacing.Observe(sample, plan.Fps, pc.Latest, watch.Elapsed.TotalSeconds,
                         writePressure && plan.Mbps > (plan.Fps >= 90 ? o.UsesWifiProfile ? 12 : 14 : 10), slowFilter);
                 // Re-evaluate each sample. Never act on a stale drop streak after unlocking.
-                if (policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(),
-                    overlay?.Busy == true || device.Wireless && overlay?.RecentInput==true, plan.Fps, watch.Elapsed))
+                bool defer = policy.DeferRestart(o.FpsGame || Glass.QuietSession || CheckWifi(),
+                    overlay?.Busy == true || (device.Wireless || o.UsbFast || o.Competition) && overlay?.RecentInput==true,
+                    plan.Fps, watch.Elapsed);
+                if (!device.Wireless && cableFrames.Observe(device, phone with { BatteryC=temp }, o, plan, sample,
+                    pc.Latest, watch.Elapsed.TotalSeconds, pulse!=null || restore!=null || policy.ThermalLimit ||
+                        sharp?.Enabled==true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps),
+                    !defer && reason==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true }) is { } gentle)
+                {
+                    next = gentle;
+                    note($"USB · PC tải cao kèm bỏ khung lặp lại. Mở lại lúc nghỉ ở {gentle.Size} px · giữ trần 120 FPS.");
+                    return;
+                }
+                if (defer)
                 {
                     if (reason != null && !warned) { overlay?.Deferred(); warned = true; }
                     return;
@@ -526,7 +546,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 if (reason == null && restore == null && CheckWifi() && wifiCeiling is { } top &&
                     wifiRecovery.Higher(plan, top, o, policy.CanRecover,
                         wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds) && wifiPacing.CleanRecovery(plan.Fps), writePressure,
-                        overlay is { Busy: false, WifiIdle: true, HasInputFocus: true } && pulse == null, slowFilter) is { } higher)
+                        overlay is { Busy: false, InputIdle: true, HasInputFocus: true } && pulse == null, slowFilter) is { } higher)
                 {
                     wifiRecovery.Begin(plan,higher,true);
                     next = higher;

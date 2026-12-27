@@ -244,6 +244,7 @@ Check(!pairCfg.CanPairCfgMouse(1), "CFG preview must not invent a missing scope 
 CameraChecks.Run(Check);
 ResponseChecks.Run(Check);
 ReserveChecks.Run(Check);
+FrameGuardChecks.Run(Check);
 StickChecks.Run(Check);
 void Invalid(string json)
 {

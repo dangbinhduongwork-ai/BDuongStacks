@@ -300,7 +300,7 @@ internal partial class Overlay : Window
                 return (!ending && response == null && !surface.ProbeBlocked && motionStart == 0 && tailStart == 0, lastInput);
         }
     }
-    internal bool WifiIdle => WifiRest is { Free: true } rest &&
+    internal bool InputIdle => WifiRest is { Free: true } rest &&
         (rest.Input == 0 || Stopwatch.GetElapsedTime(rest.Input).TotalSeconds >= 3);
     internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
     public void Stats(Live value)
