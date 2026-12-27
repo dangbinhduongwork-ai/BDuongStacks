@@ -1,5 +1,14 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## So quãng rê ở ba tốc độ từ v1.6.0
+
+Chọn **Custom → Hiệu chỉnh chuột → Đối chiếu X/Y với BlueStacks**. Cùng một game, cùng độ nhạy trong game, góc nhìn, tư thế và DPI. Chọn hai mốc trong cảnh tập, không bắn. Tránh điểm giới hạn ngẩng hoặc cúi. Rê ngang giữa hai mốc, dùng thước đo cm. Làm ba lần cho mỗi tốc độ trên từng ứng dụng. Điền giá trị ở giữa sau khi sắp xếp ba kết quả. Làm lại nếu chênh lệch quá 10% trung vị. Lặp lại với hai mốc dọc.
+
+- Tốc độ chậm, thường, nhanh tương ứng 5, 20, 40 cm/s. Tập lần lượt rê 10 cm trong 2 giây, 0,5 giây và 0,25 giây.
+- **Tính vào B** lấy hệ số A nhân tỉ số quãng rê A trên quãng rê đích. Mỗi mốc phải có hệ số trong 0,5–2×. Phần mềm nội suy theo vận tốc vật lý và giữ giá trị biên khi vượt phạm vi. Bấm tính lại không nhân chồng. Bù theo trục chỉ chạy trong Custom. Raw bỏ qua bù.
+- **Áp dụng B**, đo lại, kiểm tra chênh lệch từng tốc độ và góc 90°, 180°, 360° nếu game cho phép. Mốc 3% là mục tiêu kiểm tra. Làm bước này trước khi tinh chỉnh riêng ba trạng thái ngắm, bắn và ngắm kèm bắn. Dùng bộ phím riêng cho mỗi game, liên kết thiết bị và lưu JSON để giữ đường cong.
+- Nếu chưa có số đo đối chứng, giữ X/Y nhập từ CFG và tắt bù theo tốc độ. Các giá trị tăng tốc, Tweaks và thời gian kích hoạt Pan của phần mềm khác vẫn cần kiểm tra thực tế.
+
 ## Chuột 7.0 từ v1.5.0
 
 Chọn **Ngắm & lia → Cân bằng → Adaptive**. Khi rê qua lại trong vùng chọn, ứng dụng dùng độ dài chặng trước để đặt điểm chạm mới gần giữa quỹ đạo dự kiến. Hai trục độc lập. Lia dài một chiều và dùng điểm gốc tiếp tục chừa khoảng dựa trên tốc độ. Chỉ thay đổi vị trí bắt đầu khi đã phải nhấc. Khoảng rê còn lại vẫn được gửi trong nhịp hiện tại.
