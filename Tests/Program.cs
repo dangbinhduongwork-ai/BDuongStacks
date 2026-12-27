@@ -228,9 +228,13 @@ quickCfg.Fps = quickCfg.Fps with { ActivationMs=60, StartSwipeMs=80, SteeringMs=
 quickCfg.QuickCfgFps(1, true);
 Check(quickCfg.FireButton == "Mouse2" && quickCfg.Fps is { ActivationMs:0, StartSwipeMs:0, SteeringMs:0, Worker:true } &&
     quickCfg.Aim is { UseZone:true, Camera:CameraMode.Adaptive }, "Quick CFG balanced camera and immediate stick");
+Check(quickCfg.Fps.ResolveHz(60)==120 && quickCfg.Fps.DispatchOnDue() &&
+    !(quickCfg.Fps with { Smooth=.2 }).DispatchOnDue() && !(quickCfg.Fps with { Feel=MouseFeel.Adaptive }).DispatchOnDue(),
+    "Unfiltered quick camera runs at 120 Hz independently of video, without bypassing filters");
+quickCfg.Fps=quickCfg.Fps with { LookHz=240 };
 quickCfg.PairMouse(false);
 quickCfg.QuickCfgFps(1, false);
-Check(quickCfg.FireButton == "Mouse1" && quickCfg.Nodes.Single(n => n.Fire).X == .71,
+Check(quickCfg.Fps.LookHz==240 && quickCfg.FireButton == "Mouse1" && quickCfg.Nodes.Single(n => n.Fire).X == .71,
     "Quick CFG preserves explicit role reversal");
 pairCfg.Nodes.Add(new("Mouse1", .1, .2) { Disabled = true });
 Check(!pairCfg.CanPairCfgMouse(1), "Do not reassign an ambiguous CFG mouse key");

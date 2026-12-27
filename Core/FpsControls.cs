@@ -47,6 +47,10 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
     public static readonly int[] Rates = [0, 60, 90, 120, 144, 240];
     public int ResolveHz(int video) => LookHz != 0 && Rates.Contains(LookHz) ? LookHz :
         Feel is MouseFeel.Competitive or MouseFeel.Fine ? 120 : Math.Clamp(video, 60, 120);
+    // The independent RAWINPUT receiver already owns InputGate. The clock still
+    // enforces its next deadline and no filtered remainder can be pending.
+    public bool DispatchOnDue() => Feel is MouseFeel.Competitive or MouseFeel.Fine or MouseFeel.Raw ||
+        Feel == MouseFeel.Custom && Smooth == 0 && PairedMouse && FireLock;
     public double Filter() => Feel switch { MouseFeel.Smooth => .30, MouseFeel.Adaptive => .32, MouseFeel.Custom => Smooth, _ => 0 };
     public static double Factor(MouseFeel feel, Aim aim, double speed) => feel switch
     {
