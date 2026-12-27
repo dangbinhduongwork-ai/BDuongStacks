@@ -1,3 +1,25 @@
+# Đã phát hành v1.4.1 đến v1.8.0
+
+**[v1.8.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.8.0) là bản Community mới nhất khi kiểm tra.** Cả năm Release đều công khai và trỏ đúng commit. Mỗi bản đã được kiểm tra khi là Latest. Đã đối chiếu tên, kích thước và SHA-256 của 175 tệp, gồm 150 bản vá. Đã tải lại Setup và ZIP từng bản, kiểm tra chữ ký bảng băm bằng khóa của ứng dụng.
+
+| Bản Windows x64 | Commit | Kiểm tra lõi | Nâng từ | Byte tải vá | Tệp khớp sau vá |
+| --- | --- | ---: | --- | ---: | ---: |
+| [v1.4.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.4.1) | `bdfece7` | 7133 | v1.4.0 | 724157 | 617 |
+| [v1.5.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.5.0) | `87161f6` | 7162 | v1.4.1 | 735938 | 618 |
+| [v1.6.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.6.0) | `bd67403` | 7189 | v1.5.0 | 751637 | 619 |
+| [v1.7.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.7.0) | `fe523f9` | 7315 | v1.6.0 | 753158 | 620 |
+| [v1.8.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.8.0) | `6e2cd76` | 7393 | v1.7.0 | 805292 | 621 |
+
+**Kiểm tra cập nhật.** Ngoài năm đường nâng cấp liền kề, v1.8.0 đã thử thêm từ v0.42.1, v1.4.0, v1.4.1, v1.5.0 và v1.6.0. Cả mười đường đều thử ngoại tuyến với lỗi khởi động giả lập để kiểm tra khôi phục, sau đó nâng cấp qua GitHub và kiểm tra khởi động. Mỗi bản có 30 nguồn vá, xem danh sách trong `scripts/delta-bases.txt` tại đúng tag.
+
+**Lệnh kiểm chứng.** Đã chạy `scripts/package.ps1` với `scripts/check.ps1`, kiểm tra gói qua `scripts/audit-package.ps1` và `scripts/smoke.ps1`, ký bảng băm qua `scripts/sign.ps1`, sau đó chạy `scripts/release.ps1` và `scripts/release.ps1 -Publish`. Với Tests Release đã chạy `--cfg`, `--replay-update` và `--verify-latest`. Kiểm tra tích hợp gồm đường hình gốc và GPU, giữ bắn khi đổi ngắm, nhả khi mất focus, gán ba điểm trên năm nút chuột và nâng cấp khi DLL USB còn mở.
+
+Đã sửa bốn tham chiếu cũ tới trạng thái rảnh tay trong Integration. Dựng lại `dotnet build BDuongStacks.slnx -c Release --warnaserror` rồi chạy lại trọn quy trình. Lúc kiểm tra cuối, ADB chưa liệt kê điện thoại nào.
+
+**Bộ phím cá nhân.** Đã mở lại ứng dụng từ ZIP với `--smoke <thư-mục-tạm> --cfg <tệp>`. Trên v1.8.0, nhập 35 mục, chuyển thành 32 nút, bật 31 sau FPS nhanh và ghép bốn nhóm. Không chạy bốn script. Bảng FPS Competitive giữ đúng vị trí nút, phải bắn, trái ngắm, X 1,30 và Y 1,14. Đã đọc lại JSON bằng chính thư viện phát hành. CFG, JSON và ảnh thử ở ngoài Git và gói cài đặt.
+
+**Giới hạn và bước tiếp theo.** Cùng vùng cân bằng Adaptive, 2400 × 1080, 800 DPI, 1.000 gói mỗi giây và nhịp 120 Hz trong 180 giây mô phỏng, số lần đặt lại điểm lia giảm từ 818 ở v1.4.1 xuống 251 ở v1.8.0. Phép thử quãng dịch tính sai số pixel từng trục trên lệnh chạm. Không dùng hai kết quả này thay FPS, góc quay hoặc độ trễ trong game. Cần [đo Android thật](DEVICE-TEST.md) trên cùng HUD qua USB và Wi-Fi, so Gốc với GPU Super Sharp, thử 5/20/40 cm/s và kiểm tra lại 90°/180°/360° theo từng game. Giữ nguyên lựa chọn tắt tự đo.
+
 # v1.8.0 · Giữ nhịp 120 FPS khi chơi qua USB và Wi-Fi
 
 Đã dựng Release, chạy 7.393 kiểm tra lõi, thử phục hồi USB, Wi-Fi, phân biệt GPU với khung mạng đến muộn. Với bộ phím CFG, kiểm tra 14.430 nhịp trong 42 tổ hợp, sai số dịch lớn nhất trên từng trục 1 pixel ở đầu ra PC. Đã chạy hai lượt mô phỏng 7.200 giây và 100.000 chu kỳ bốn điểm. Chưa đo độ trễ từ nút vật lý hay góc quay trong game. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
