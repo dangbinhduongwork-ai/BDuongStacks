@@ -173,8 +173,8 @@ public partial class MainWindow
                 var stamp=DateTimeOffset.UtcNow;
                 SetInputSummary(PlayEvidence.Describe(d.Wireless,d.Wireless ? baseline.WifiPlayHistory : baseline.UseHistory,layout,info,
                     settings.MonitorHz,historyPlan,historyMode,texture,history,stamp,wireless));
-                StudioResult.Text+=$"\n{info.Width}×{info.Height} · Android {info.Hz} Hz · màn hình PC {settings.MonitorHz} Hz"+
-                    $"\nLượt có lọc · {rows[1].Summary()}\n"+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.Hz)+
+                StudioResult.Text+=$"\n{info.Width}×{info.Height} · {info.Display.Label} · màn hình PC {settings.MonitorHz} Hz"+
+                    $"\nLượt có lọc · {rows[1].Summary()}\n"+PlayOptimization.Assess(rows[1],pacing[1],cost,settings.MonitorHz,info.AutoHz)+
                     "\n"+PlayOptimization.MouseReport(layout,info,historyPlan,settings.MonitorHz,texture,history,stamp,historyMode);
                 var longPlay=LongPlayAdvice.Evaluate(d.Wireless,d.Wireless ? baseline.WifiPlayHistory : baseline.UseHistory,
                     layout,info,settings.MonitorHz,historyPlan,historyMode,texture,history,wireless,stamp);

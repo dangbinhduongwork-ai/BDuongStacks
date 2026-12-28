@@ -91,8 +91,8 @@ public partial class MainWindow
         var map = prefs.Maps.GetValueOrDefault(layout) ?? prefs.Active;
         int rate = map.Fps.ResolveHz(tested.Video.Cap);
         string limit = hz > 0 && hz < tested.Video.Cap ? " · màn hình PC dưới trần FPS" : "";
-        if (info.Hz > 0 && info.Hz < tested.Video.Cap) limit += " · Android báo tần số thấp hơn trần";
-        StudioResult.Text += $"\n{package} · {used?.Model ?? "GPU chưa xác định"} · PC {hz} Hz{limit} · Android {info.Hz} Hz" +
+        if (info.AutoHz > 0 && info.AutoHz < tested.Video.Cap) limit += " · Android báo tần số thấp hơn trần";
+        StudioResult.Text += $"\n{package} · {used?.Model ?? "GPU chưa xác định"} · PC {hz} Hz{limit} · {info.Display.Label}" +
             (playTrial==null?$"\n{tested.Summary()}":"")+
             $"\n{timing?.Label}\nNhịp lia theo cấu hình {rate} Hz · bài thử chỉ đọc, chưa đo độ trễ thao tác.";
         if (tested.Video.Pc is { } host)

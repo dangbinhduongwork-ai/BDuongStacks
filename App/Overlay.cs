@@ -306,10 +306,11 @@ internal partial class Overlay : Window
     public void Stats(Live value)
     {
         if (Sharp != null && !ending) rail.SetSharp(Sharp);
-        metrics = $"{value.Stats?.Rendered.ToString() ?? "–"} FPS   •   {value.Size}   •   {value.Plan.Mbps} Mbps";
+        metrics = $"{value.Stats?.Rendered.ToString() ?? "–"} FPS   •   trần {value.Plan.Fps}   •   {value.Size}   •   {value.Plan.Mbps} Mbps";
         if (Sharp?.Comparison is { } study && !hidden && !metricsHidden) metrics += "   •   " + study.Progress;
         detail = detailed && !hidden ? CombatHud.Summary(value) : "";
     }
+    internal void ShowHeat(string text) => Notify(text);
     internal void SharpPaused()
     {
         if (Sharp == null || ending) return;

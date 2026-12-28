@@ -48,7 +48,7 @@ public partial class CompetitiveDialog : Window
         Cap.ItemsSource = new[] { "Auto · tới 120", "120 FPS", "90 FPS", "60 FPS" };
         Cap.SelectionChanged += (_, _) => Hint.Text = (Cap.SelectedIndex == 0
             ? "Auto chọn theo thiết bị và lịch sử game. "
-            : "Mức cố định tắt Auto FPS. ") + "Đệm 0 ms · giảm hiệu ứng kính · ẩn công cụ lúc mở phiên.";
+            : "Trần cố định không tự giảm khi pin nóng. ") + "Đệm 0 ms · giảm hiệu ứng kính · ẩn công cụ lúc mở phiên.";
         Cap.SelectedIndex = 0;
         Reserve.IsChecked = source.Fps.ReserveCombat;
         Single.IsChecked = !source.Fps.PairedMouse || source.Fps.SingleMouse;

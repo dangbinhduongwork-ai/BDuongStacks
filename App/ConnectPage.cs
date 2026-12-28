@@ -226,7 +226,7 @@ public partial class MainWindow
             connectionRetry.ResetProbe();
             DeviceName.Text = d.Model == d.Serial ? "Điện thoại Android" : d.Model;
             Specs.Text = string.Join("   ·   ", new[]{"API "+info.Api,info.Width>0?$"{info.Width} × {info.Height}":null,
-                info.Hz>0?info.Hz+" Hz":null, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
+                info.Display.Label, info.RamMb>0?$"{info.RamMb/1024d:0.#} GB RAM":null, info.BatteryC>0?$"{info.BatteryC:0.#} °C":null}.Where(x => x != null));
             State.Text = "Sẵn sàng"; Dot.Fill = (Brush)FindResource("Accent");
             Help.Text = "Tùy chọn và bộ phím được lưu riêng cho điện thoại này.";
             ShowConnection(LinkIssue.Ready);

@@ -12,7 +12,7 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
     StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null,
     Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false,
-    bool Editing = false);
+    bool Editing = false, DisplayRate Display = default);
 
 internal sealed class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
     Func<bool>? measureUsb = null, Func<bool>? measureWifi = null, bool warmWifi = false, string? wifiPhone = null)
@@ -50,6 +50,14 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     readonly WifiRecovery wifiRecovery = new();
     bool stopping, recovered, channelBroken;
     double temp = phone.BatteryC;
+    readonly ThermalNotice heatWarning = new();
+    void CheckTemperature(Options settings)
+    {
+        if (!heatWarning.Observe(temp)) return;
+        string message = ThermalNotice.Describe(temp,settings.Fps!=0);
+        note(message);
+        overlay?.ShowHeat(message);
+    }
     string size = "", decoder = "", lastError = "";
     int tw, th;
     public void Stop()
@@ -115,6 +123,20 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
     {
         int current = ++generation;
         var display = MonitorRate.Current(Application.Current.MainWindow);
+        // Refresh a known active mode once at launch, never poll during play.
+        if (phone.CurrentHz>0 && prefs.Options.Fps==0)
+        {
+            using var refresh=CancellationTokenSource.CreateLinkedTokenSource(token);
+            refresh.CancelAfter(1500);
+            try
+            {
+                var snapshot=DisplayRate.Parse(await Android.Adb(refresh.Token,"-s",device.Serial,"shell","dumpsys","display"));
+                if (snapshot.Current>0)
+                    phone=phone with { CurrentHz=snapshot.Current, Hz=Math.Max(snapshot.Maximum,phone.Hz) };
+            }
+            catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException)
+            { token.ThrowIfCancellationRequested(); }
+        }
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings.ForPlay(device).ForSharpPlayback();
         wirelessHistoryKey = null;
@@ -435,9 +457,9 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot(),
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
-                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true);
+                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true, phone.Display);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
-                device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null);
+                device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
             if (value.Input != null && !value.Probing && overlay?.EditorVisible != true && value.Stats != null)
@@ -662,6 +684,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                             if (ratePackage != null && overlay.TrackPackage) overlay.ObservePackage(ratePackage);
                             player?.UpdateStats(null, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs);
                         }
+                        CheckTemperature(o);
                         readyMs = watch.ElapsedMilliseconds;
                         pulseWindow = displayWindow;
                         pulsePid = player == null ? p.Id : Environment.ProcessId;
@@ -778,7 +801,7 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                 }
                 if (battery is { IsCompleted: true })
                 {
-                    if (battery.IsCompletedSuccessfully) temp = Phone.Temperature(battery.Result);
+                    if (battery.IsCompletedSuccessfully) { temp = Phone.Temperature(battery.Result); if (visible) CheckTemperature(o); }
                     else _ = battery.Exception;
                     battery = null;
                 }

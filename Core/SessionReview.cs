@@ -15,10 +15,10 @@ public static class SessionReview
     public static string Describe(PlayRun run)
     {
         string build=run.Build is { Build:>=0 } v ? $"v{v.ToString(3)}" : "Chưa rõ phiên bản";
-        string summary=$"{build} · Android API {run.Device.Api} · {run.Device.Hz} Hz · PC {run.MonitorHz} Hz";
+        string summary=$"{build} · Android API {run.Device.Api} · {run.Device.Display.Label} · PC {run.MonitorHz} Hz";
         if (!run.Useful) return summary+" · Dữ liệu chưa đủ.";
         int cap=run.Video.Fps;
-        if (run.Device.Hz<cap || run.MonitorHz<cap)
+        if (run.Device.AutoHz<cap || run.MonitorHz<cap)
             return summary+" · Cần kiểm tra tần số hai màn hình so với trần đã chọn.";
         if (cap is not (60 or 90 or 120)) return summary;
         var windows=run.Checkpoints;

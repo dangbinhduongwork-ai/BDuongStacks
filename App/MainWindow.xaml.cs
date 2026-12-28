@@ -322,7 +322,7 @@ public partial class MainWindow : Window
         P3.Text = Codec.SelectedIndex switch { 1 => "H.265", 2 => "AV1", _ => "H.264" };
         string mode = o.Preset != VideoPreset.Auto ? "Cấu hình áp dụng cho các trường Auto. " : o.FpsGame && o.Size == 0 ? "Từ 90 FPS, Auto ưu tiên cạnh dài 1600 px. " : "";
         if (o.FpsGame && o.UseOverlay) mode += "F1 ẩn nhãn phím khi khóa chuột. ";
-        string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Tốc độ thực tùy game và thiết bị." :
+        string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Mức cố định không tự giảm khi pin nóng." :
             o.Learned > 0 ? $"Auto đã lưu trần {o.Learned} FPS. Đánh giá lại để thử mức cao hơn." :
             o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :
             "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
@@ -335,6 +335,7 @@ public partial class MainWindow : Window
                "Wi-Fi cần Auto, cạnh dài và bitrate tự động, trần Auto hoặc 120, ưu tiên FPS, bộ phím và tắt ghi hình. ")+detail
             : (o.UsbFast ? o.FastCable(device) ? "USB · ưu tiên GPU, đệm 0 ms. " :
             "USB nhanh đang chờ kết nối cáp và cấu hình Auto phù hợp. " : "") + mode + detail;
+        if (phone!=null) Learned.Text += " " + phone.Display.Label + ".";
         PreviewTuning();
     }
     void RestoreShooter(object sender, RoutedEventArgs e)
@@ -525,6 +526,7 @@ public partial class MainWindow : Window
             (l.ResponseTime is { Count: >= 30 } r ? $"p95 ≈ {r.P95:0.#} ms từ lúc tạo chạm. " : "") +
             "Để đo từ nút vật lý cần camera tốc độ cao.";
         InputSummary.Text = TimingText(l);
+        AndroidRate.Text = l.Display.Label + $" · trần video {l.Plan.Fps} FPS · FPS hiển thị đo trên PC";
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
         M4.Text = l.Decoder.Length > 0 ? l.Decoder : "—"; M5.Text = l.Plan.Fps.ToString();

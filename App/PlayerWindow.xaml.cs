@@ -145,9 +145,10 @@ internal partial class PlayerWindow : Window
         };
     }
 
-    internal void UpdateStats(int? fps, string size, string renderer, int buffer, string? link=null)
+    internal void UpdateStats(int? fps, string size, string renderer, int buffer, string? link=null, int cap=0, BDuong.DisplayRate display=default)
     {
         Rate.Text = (fps?.ToString() ?? "–") + " FPS";
+        Rate.ToolTip = cap>0 ? $"FPS hiển thị trên PC · trần {cap} FPS\n{display.Label}" : "FPS hiển thị trên PC";
         resolution = size;
         videoInfo = $"{size}   ·   {renderer}   ·   Đệm {buffer} ms";
         fullInfo = videoInfo + "   ·   F11 toàn màn hình";
