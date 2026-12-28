@@ -1,3 +1,7 @@
+# v1.12.0 · Giải thích kết quả phiên dài và kiểm tra tự động
+
+Đã chạy scripts/check-core.ps1 trên bản lấy từ git archive, 8.059 kiểm tra lõi và thử cấu hình ký lỗi. Đã dựng toàn bộ dự án, thử CFG và giao diện WPF. Không có chứng thư ký mã Windows trên máy phát hành, chưa thử ký với dịch vụ đóng dấu thời gian thật. Chưa bật thêm bất cứ phép đo nền nào. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.11.0 · Ba chế độ chơi cho USB và Wi-Fi
 
 Đã qua 8.047 kiểm tra lõi, dựng Release và thử CFG. Smoke WPF bấm cả ba nút, hoàn tác về trần 90 và ảnh gốc, kiểm tra mức Wi-Fi Thi đấu dự kiến rồi đặt tay. Mở lại trong đúng hồ sơ để xem thiết lập đã lưu. Hoàn tác chỉ tồn tại trong lượt chỉnh hiện tại. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
