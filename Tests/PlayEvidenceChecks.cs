@@ -20,7 +20,18 @@ static class PlayEvidenceChecks
             check(!SessionReview.Describe(hour with {Seconds=3599}).Contains("3/3") &&
                 !SessionReview.Describe(hour with {MonitorHz=cap-1}).Contains("3/3") &&
                 !SessionReview.Describe(hour with {Checkpoints=[tests[0],tests[0],tests[2]]}).Contains("3/3"),"Missing real checkpoint or display");
+            check(SessionReview.Describe(hour with {Device=hour.Device with {CurrentHz=0}}).Contains("Chưa xác nhận") &&
+                !SessionReview.Describe(hour with {Device=hour.Device with {CurrentHz=cap}}).Contains("Chưa xác nhận"),
+                "Do not present reported maximum as current refresh");
+            check(!SessionReview.Describe(hour with {Stats=video with {Count=3419}}).Contains("3/3") &&
+                SessionReview.Describe(hour with {Stats=video with {Count=3420}}).Contains("3/3") &&
+                !SessionReview.Describe(hour with {Stats=video with {MeanFps=cap*2}}).Contains("3/3"),
+                "Reject sparse or implausible one-hour video");
             tests[2]=tests[2] with {Video=tests[2].Video with {LossPercent=.5}};
+            check(SessionReview.Describe(hour).Contains("Phút 60 · bỏ khung"),"Locate missed minute and reason");
+            var low=tests[0] with {Video=tests[0].Video with {MeanFps=cap*.9, P10Fps=cap/2}};
+            check(SessionReview.Describe(hour with {Checkpoints=[low,tests[1],tests[2]]})
+                .Contains("Phút 15 · trung bình thấp, p10 thấp"),"Explain multiple causes at a checkpoint");
             check(SessionReview.Describe(hour with {Build=null,Scoped=null}).Contains("2/3"),"Frame-loss threshold and legacy record");
         }
         var other=control with { SessionId=Guid.NewGuid() };
