@@ -1,0 +1,248 @@
+using BDuong;
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Threading;
+
+namespace BDuongStacks;
+
+internal partial class Session
+{
+    async Task<bool> Connected(CancellationToken token)
+    {
+        int current = ++generation;
+        var display = MonitorRate.Current(Application.Current.MainWindow);
+        // Refresh a known active mode once at launch, never poll during play.
+        if (phone.CurrentHz>0 && prefs.Options.Fps==0)
+        {
+            using var refresh=CancellationTokenSource.CreateLinkedTokenSource(token);
+            refresh.CancelAfter(1500);
+            try
+            {
+                var snapshot=DisplayRate.Parse(await Android.Adb(refresh.Token,"-s",device.Serial,"shell","dumpsys","display"));
+                if (snapshot.Current>0)
+                    phone=phone with { CurrentHz=snapshot.Current, Hz=Math.Max(snapshot.Maximum,phone.Hz) };
+            }
+            catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException)
+            { token.ThrowIfCancellationRequested(); }
+        }
+        choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
+        var o = choice.Settings.ForPlay(device).ForSharpPlayback();
+        wirelessHistoryKey = null;
+        if (device.Wireless && o.WifiPlayHistory && !o.Record && !o.SuperSharp && o.UseOverlay && o.Integrated)
+        {
+            string? key = WifiExperiment.Known(wifiPhone) ? await Task.Run(() => WifiStart.LinkKey(wifiPhone), token) : null;
+            try
+            {
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+                limit.CancelAfter(TimeSpan.FromSeconds(2));
+                if (WifiExperiment.Known(key) && await Diagnostics.PhysicalPhone(device, limit.Token, allowWifi:true))
+                    wirelessHistoryKey = key;
+            }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+            catch (Exception e) when (e is IOException or TimeoutException or System.ComponentModel.Win32Exception) { }
+            if (wirelessHistoryKey == null) note("Chưa xác nhận được máy và mạng duy nhất. Bỏ qua lưu lịch sử Wi-Fi.");
+        }
+        if (choice.Settings.FastCable(device)) note("USB Ultra Low Latency · đệm 0 ms, ưu tiên GPU.");
+        if (device.Wireless && warmWifi && WifiGuide.Eligible(o)) o = o with { Learned = 0 };
+        restore = choice.Restore;
+        Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);
+        if (choice.Hint.Length > 0) note(choice.Hint);
+        if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
+        token.ThrowIfCancellationRequested();
+        var plan = Plan.Pick(phone, o);
+        networkGame=null;
+        networkFilter=null;
+        learnedLink = null;
+        wifiCeiling = WifiGuide.Eligible(o) ? plan : null;
+        if (device.Wireless && warmWifi && restore == null && current == 1)
+        {
+            if (wifiCeiling != null)
+                (plan, learnedLink) = await WifiStart.Pick(device, phone, plan, o, wifiPhone, note, token);
+            else note("Đo trước cần chế độ game FPS, cấu hình, bitrate và độ phân giải Tự động, trần tự động hoặc 120.");
+        }
+        token.ThrowIfCancellationRequested();
+        if (device.Wireless && restore == null && o.SuperSharp && WifiGuide.Eligible(o) &&
+            prefs.GameLooks.Values.Any(x=>x.WifiLimit != null && x.Networks is not { Length:>0 }))
+        {
+            string? game = await GameTuning.Focus(device,token);
+            if (game != null && prefs.GameLooks.TryGetValue(game,out var look) && look.Networks is not { Length:>0 } &&
+                look.WifiLimit is { } limit &&
+                limit.Limit(o,plan,DateTimeOffset.UtcNow) is { } adjusted && adjusted != plan)
+            {
+                plan = adjusted;
+                wifiCeiling = adjusted;
+                learnedLink = null;
+                note($"Đã dùng mức Wi-Fi đo riêng cho game · {plan.Mbps} Mbps.");
+            }
+        }
+        if (device.Wireless)
+            note($"Wi-Fi · trần {plan.Fps} FPS · {plan.Mbps} Mbps. Nếu hình bị giật, thử hạ bitrate hoặc dùng mạng 5 GHz gần bộ phát.");
+        if (o.Suggestion != null)
+            note($"Cấu hình từ bài đo · trần {plan.Fps} FPS · {plan.Codec.ToUpperInvariant()} · {plan.Mbps} Mbps.");
+        if (o.UseOverlay && phone.Width > 0)
+        {
+            var channel = new TouchLink(device.Serial, inputSession, msg => ui.BeginInvoke(() =>
+            {
+                if (!stopping && current == generation)
+                {
+                    note(msg + " Đang dùng điều khiển mặc định.");
+                    Detach();
+                    channelBroken = true;
+                }
+            }), device.Wireless, choice.Settings.FastCable(device));
+            try
+            {
+                await channel.Open(token);
+                link = channel;
+            }
+            catch (Exception e)
+            {
+                await channel.DisposeAsync();
+                if (!token.IsCancellationRequested) note("Chuyển sang điều khiển gốc. " + e.Message);
+            }
+        }
+        else if (o.UseOverlay) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
+        try
+        {
+            bool fallback = false;
+            var startupHistory = choice.History;
+            bool tryCable = restore==null && UsbPlayback.Eligible(device,choice.Settings,plan) &&
+                prefs.GameLooks.Values.Any(look=>look.Cable!=null);
+            bool cableApplied=false;
+            bool tryNetwork=device.Wireless && restore==null && WifiExperiment.Eligible(o,plan) &&
+                prefs.GameLooks.Values.Any(x=>x.Networks is { Length:>0 });
+            Plan? originalWifi=null;
+            var baseOptions=o;
+            while (!token.IsCancellationRequested)
+            {
+                next = null;
+                var mode = PlayerMode.Pick(o, !classic && !fallback && link != null && !channelBroken);
+                if (tryNetwork && mode.Sharp)
+                {
+                    tryNetwork=false;
+                    string? key=await Task.Run(()=>WifiStart.LinkKey(wifiPhone),token);
+                    string? game=key==null ? null : await GameTuning.Focus(device,token);
+                    token.ThrowIfCancellationRequested();
+                    if (game!=null && (choice.Package==null || choice.Package==game) &&
+                        prefs.GameLooks.TryGetValue(game,out var saved) && saved.Networks is { } list &&
+                        list.FirstOrDefault(x=>x.Matches(key,saved.Apply(baseOptions),plan,DateTimeOffset.UtcNow)) is { } tested &&
+                        GraphicsAdapter.ForTrial(GraphicsDevices.List(),o.SharpAdapter,tested.MeasuredGpu) is { } measured)
+                    {
+                        originalWifi=plan;
+                        networkGame=game;
+                        networkFilter=tested.Filter;
+                        var setting=tested.Selected;
+                        plan=plan with { Codec=setting.Codec, Size=setting.Size, Mbps=setting.Mbps };
+                        o=o with { Codec=setting.Codec, VideoBuffer=setting.Buffer, SharpAdapter=measured.Key };
+                        mode=PlayerMode.Pick(o);
+                        wifiCeiling=plan;
+                        learnedLink=null;
+                        note($"Wi-Fi theo game và mạng · {setting.Label}.");
+                    }
+                }
+                if (tryCable && mode.Sharp)
+                {
+                    tryCable=false;
+                    var game=await GameTuning.Focus(device,token);
+                    token.ThrowIfCancellationRequested();
+                    if (game!=null && (choice.Package==null || choice.Package==game) &&
+                        prefs.GameLooks.TryGetValue(game,out var look) && look.Cable is { } cable &&
+                        cable.Apply(device,choice.Settings,plan,look.Usb,DateTimeOffset.UtcNow) is { } tested && tested!=plan &&
+                        GraphicsAdapter.ForTrial(GraphicsDevices.List(),o.SharpAdapter,cable.MeasuredGpu) is { } measured)
+                    {
+                        restore=plan;
+                        plan=tested;
+                        cableApplied=true;
+                        o=o with { Codec=plan.Codec, SharpAdapter=measured.Key };
+                        note($"USB theo game · {plan.Codec.ToUpperInvariant()} · {plan.Size} px · {plan.Mbps} Mbps.");
+                    }
+                }
+                if (o.Integrated && !mode.Integrated && !classic) note("Chiếu cửa sổ gốc · chế độ tích hợp cần bộ phím và phiên không ghi hình.");
+                var (code, started) = await Play(plan, o, token, fallback, mode, startupHistory);
+                startupHistory = null;
+                if (token.IsCancellationRequested) break;
+                var previousCable = cableFrames.CompleteStart(plan, !started && code==1);
+                if (next != null)
+                {
+                    originalWifi=null;
+                    plan = next;
+                    o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    continue;
+                }
+                if (previousCable != null)
+                {
+                    plan = previousCable;
+                    note($"Không mở được mức USB nhẹ hơn. Quay về {plan.Size} px · trần {plan.Fps} FPS.");
+                    continue;
+                }
+                if (!started && code == 1 && device.Wireless && wifiRecovery.FailedStart(plan) is { } known)
+                {
+                    plan = known;
+                    o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    note($"Mở mức Wi-Fi mới thất bại. Quay về {plan.Mbps} Mbps · {plan.Size} px · {plan.Fps} FPS.");
+                    continue;
+                }
+                if (!started && code==1 && originalWifi!=null)
+                {
+                    plan=originalWifi;
+                    wifiCeiling=plan;
+                    originalWifi=null;
+                    networkGame=null;
+                    networkFilter=null;
+                    o=baseOptions;
+                    note("Không mở được cấu hình Wi-Fi đã đo. Thử lại với video gốc.");
+                    continue;
+                }
+                if (!started && code==1 && cableApplied && restore!=null)
+                {
+                    plan=restore;
+                    restore=null;
+                    cableApplied=false;
+                    o=o with { Codec=plan.Codec, SharpAdapter=baseOptions.SharpAdapter };
+                    note("Không mở được cấu hình USB của game. Đang thử lại với video gốc.");
+                    continue;
+                }
+                if (!started && mode.Integrated && code == 1)
+                {
+                    classic = true;
+                    note("Không mở được cửa sổ tích hợp. Thử lại cửa sổ gốc với cùng cấu hình video.");
+                    continue;
+                }
+                if (code == 0) break;
+                if (started && code == 2) return true;
+                if (!started && o.Uhid && code == 1)
+                {
+                    o = o with { Uhid = false, Mapped = false };
+                    note("Không mở được phiên UHID. Thử lại với điều khiển gốc scrcpy.");
+                    continue;
+                }
+                if (!started && code == 1 && restore != null)
+                {
+                    plan = restore;
+                    restore = null;
+                    o = o with { Codec = plan.Codec, Hardware = plan.Hardware };
+                    note("Auto FPS · không mở được cấu hình thử. Trở về cấu hình đã đo.");
+                    continue;
+                }
+                if (!started && !fallback && code == 1)
+                {
+                    fallback = true;
+                    plan = plan.StartupFallback();
+                    note($"Không mở được video. Thử lại H.264, cạnh dài tối đa {plan.Size} px, trần {plan.Fps} FPS, {plan.Mbps} Mbps, không âm thanh.");
+                    continue;
+                }
+                throw new IOException(code == 2 ? "Đã ngắt kết nối điện thoại." : lastError.Length > 0 ? lastError : "Không thể mở video. Kiểm tra quyền USB hoặc đổi codec.");
+            }
+        }
+        finally
+        {
+            generation++;
+            Detach();
+            if (link != null) await link.DisposeAsync();
+            link = null;
+        }
+        return false;
+    }
+}
