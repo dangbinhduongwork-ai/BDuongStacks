@@ -368,7 +368,8 @@ public partial class MainWindow : Window
             try
             {
                 QuietPlay.IsChecked = StartMinimal.IsChecked = true;
-                FpsGame.IsChecked = RememberPlays.IsChecked = true;
+                FpsGame.IsChecked = true;
+                RememberPlays.IsChecked = prefs.Options.UseHistory;
                 SmartFps.IsChecked = prefs.Options.SmartFps;
                 PresetPicker.SelectedIndex = (int)VideoPreset.Auto;
                 Fps.SelectedIndex = Index(Caps, prefs.Options.Fps);

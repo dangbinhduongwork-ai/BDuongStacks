@@ -52,6 +52,11 @@ public static class ShooterProfile
             map.PlaceTouch(scopeKey, shot.X, shot.Y);
         }
         map.PairMouse(rightFire);
+        // Both temporary and saved FPS profiles start from the same controls.
+        // Do not reset a calibrated CFG to the linear Competitive preset.
+        if (source.Fps.PairedMouse)
+            map.Fps = source.Fps with { FireLock = true, Worker = true };
+        else map.Fps = map.Fps with { CompactLook = true };
         map.CheckBindings();
         return map;
     }
@@ -105,7 +110,7 @@ public static class ShooterProfile
         prefs.Selected = existing;
         prefs.Options = prefs.Options with
         {
-            FpsGame = true, SmartFps = cap == 0, Competition = true, MinimalHud = true, UseHistory = true, Uhid = false, Mapped = true,
+            FpsGame = true, SmartFps = cap == 0 && prefs.Options.UseHistory, Competition = true, MinimalHud = true, Uhid = false, Mapped = true,
             Fps = cap, Size = 0, Mbps = 0, VideoBuffer = 0, Preset = VideoPreset.Auto
         };
         return existing;

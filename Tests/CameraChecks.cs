@@ -23,6 +23,14 @@ static class CameraChecks
             long source=RunPath(baseline,width,180), tuned=RunPath(saved,width,180);
             Console.WriteLine($"PASS · quick CFG {width}x1080 · 180s simulated camera resets {source} -> {tuned}");
         }
+        var settings = new Preferences { Options = new() { UseHistory=false } };
+        settings.Maps[settings.Selected] = saved;
+        var session = new QuickPlay(settings,20d/9).Session;
+        ShooterProfile.Apply(settings);
+        if(settings.Options.UseHistory || settings.Active.Export()!=session.Active.Export() ||
+            settings.Active.Aim!=saved.Aim || settings.Active.Fps.LookHz!=saved.Fps.LookHz ||
+            settings.Active.Fps.Feel!=MouseFeel.Custom) throw new Exception("CFG calibration reset");
+        Console.WriteLine("PASS · quick and saved CFG match, no history opt-in");
         CheckImportedAxes(saved);
         RunPath(saved,2400,7200);
     }

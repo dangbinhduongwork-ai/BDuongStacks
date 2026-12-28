@@ -10,6 +10,21 @@ static class QuickPlayChecks
             Fps = 90, Size = 1920, Mbps = 28, UseHistory = false, Learned = 60, Codec = "h265",
             VideoBuffer = 16, Integrated = false, Hardware = false, Uhid = true, LimitDisplay = true
         };
+        foreach (var feel in new[]{MouseFeel.Custom,MouseFeel.Raw,MouseFeel.Smooth})
+        foreach (bool right in new[]{true,false})
+        foreach (int rate in new[]{0,120,240})
+        {
+            var data = new Preferences { Options = options };
+            data.Active.PairMouse(right);
+            data.Active.Fps = data.Active.Fps with { Feel=feel, LookHz=rate, Smooth=.15, ReserveCombat=true };
+            data.Active.Aim = data.Active.Aim with { Boost=.25, ResponseX=new(.9,1,1.1) };
+            var temporary = new QuickPlay(data,20d/9).Session;
+            ShooterProfile.Apply(data);
+            check(data.Active.Export()==temporary.Active.Export() && data.Active.Fps.Feel==feel &&
+                data.Active.Fps.LookHz==rate && data.Active.Fps.ReserveCombat, "Saved and temporary FPS share calibration");
+            check(!data.Options.UseHistory && !data.Options.SmartFps &&
+                ShooterProfile.Restore(data) && data.Options==options, "Preserve opt-out and undo");
+        }
         var source = new Preferences { Options = options };
         source.AppMaps["game.example"] = source.Selected;
         string before = JsonSerializer.Serialize(source);

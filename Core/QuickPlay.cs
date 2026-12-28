@@ -15,12 +15,6 @@ public sealed class QuickPlay
         saved = source;
         var original = source.Active;
         var map = ShooterProfile.Prepare(original);
-        if (original.Fps.PairedMouse)
-        {
-            // Respect tuned axes, hand preference, filters and chosen look rate.
-            map.Fps = original.Fps with { FireLock = true, Worker = true };
-        }
-        else map.Fps = map.Fps with { CompactLook = true };
         Session = new()
         {
             Selected = source.Selected, Maps = new(source.Maps), AppMaps = new(source.AppMaps),
