@@ -94,6 +94,9 @@ static class ResponseChecks
             double solo=Run(0), diagonal=Run(12);
             check(solo>0 && Math.Abs(solo-diagonal)<.00001,"Orthogonal flick must not amplify a calibrated axis");
         }
+        var profile=new FpsControls { Feel=MouseFeel.Custom, PairedMouse=true, LookHz=240, Smooth=.15 };
+        check(profile.ForFpsSetup() is { LookHz:240,Feel:MouseFeel.Custom,Smooth:.15,Worker:true,FireLock:true },
+            "Configured shooting shortcut keeps the calibrated input pipeline");
         var legacy=new Layout { Aim = new() {ResponseX=new(.8,1,1.2)} };
         var split=Layout.Read(legacy.Export());
         split.Aim=split.Aim with {SeparateSpeed=true};

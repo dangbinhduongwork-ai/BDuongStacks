@@ -1,5 +1,11 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Kiểm tra riêng từng trục từ v1.10.0
+
+Trong **FPS Competitive → Tùy chỉnh → Đường cong riêng → Hiệu chỉnh chuột**, mở mục đối chiếu. Đo riêng X và Y. Dùng **Kiểm tra sai số** để xem độ lệch có dấu ở 5, 20 và 40 cm/s. Dấu cộng nghĩa là quãng rê BDuongStacks dài hơn. Chỉ hiện đạt khi cả ba trị tuyệt đối không quá 3%. Kiểm tra không áp dụng, lưu hay tự điền hệ số. Sau khi áp dụng B, mở lại và nhập quãng rê mới đo trong game.
+
+**Tính vận tốc riêng cho từng trục** giúp trục đã hiệu chỉnh giữ đúng mức khi rê nhanh theo hướng vuông góc. Cấu hình đã có đường cong cũ tiếp tục tính vận tốc tổng. Khi tạo đường cong đầu tiên, mục này được chọn sẵn và có thể tắt. Trục chưa bù tiếp tục theo mức cơ sở. Thử cả lúc giữ bắn, chỉ ngắm và vừa bắn vừa ngắm. Bấm Gợi ý FPS chỉ thay nhóm thông số bắn và ngắm, giữ nhịp và chế độ chuột đã chọn.
+
 ## Chọn mức chơi và kiểm chứng từ v1.8.0
 
 1. Thử USB Ultra Low Latency, hình Gốc, trần và cạnh dài tự động. Đo trong cùng cảnh khi giữ W + D, bắn, ngắm và đảo hướng lia. Nhả lần lượt từng phím, rồi thử ngược lại. Khi Alt + Tab, mọi điểm phải được nhả.

@@ -34,7 +34,10 @@ public partial class CalibrationDialog : Window
         CombatMode.SelectionChanged += (_, _) => ClearTrials();
         CombatAxis.SelectionChanged += (_, _) => ClearTrials();
         SpeedAxis.SelectionChanged += (_, _) => ClearSpeedMeasurements();
-        FitSpeed.IsEnabled = original.Feel == MouseFeel.Custom;
+        FitSpeed.IsEnabled = SplitSpeed.IsEnabled = original.Feel == MouseFeel.Custom;
+        SplitSpeed.Click += (_,_) => UpdatePreview();
+        foreach(var box in new[]{Here0,Here1,Here2,There0,There1,There2})
+            box.TextChanged += (_,_) => TravelResult.Text="";
         var setup = MouseSetup.From(map);
         turn = recent != null && (recent.Setup == setup || map.Fps.LearnWorker && recent.Setup == (setup with { Worker = !setup.Worker })) ? recent : null;
         Mode.Text = $"{original.Feel}   ·   {(original.Rate == 0 ? "Auto" : original.Rate + " Hz")}";
@@ -58,6 +61,8 @@ public partial class CalibrationDialog : Window
         double milliseconds = Number(AdsTime);
         if (milliseconds is not (>= 0 and <= 250) || milliseconds != Math.Truncate(milliseconds)) return null;
         var aim = Balance.IsChecked == true ? trial.Aim.Balanced() : trial.Aim;
+        if (original.Feel==MouseFeel.Custom)
+            aim=aim with { SeparateSpeed=SplitSpeed.IsChecked==true && (aim.ResponseX!=null || aim.ResponseY!=null) };
         var draft = trial with
         {
             Aim = aim with { MouseDpi = (int)dpi },
@@ -75,6 +80,7 @@ public partial class CalibrationDialog : Window
     {
         updating = true;
         trial = original;
+        SplitSpeed.IsChecked=original.Aim.SeparateSpeed || original.Aim is { ResponseX:null, ResponseY:null };
         ClearSpeedMeasurements();
         ClearTrials();
         AspectMatch.IsChecked = original.MatchAspect;
@@ -101,6 +107,21 @@ public partial class CalibrationDialog : Window
             axis == null ? "Chưa bù thêm. Giữ nguyên hệ số cơ sở khi đo." :
             $"B · 5 / 20 / 40 cm/s    {axis.Slow:0.###}×   {axis.Medium:0.###}×   {axis.Fast:0.###}×";
     }
+    void VerifyTravelClick(object sender, RoutedEventArgs args)
+    {
+        var result=AxisResponse.Compare([Number(Here0),Number(Here1),Number(Here2)],
+            [Number(There0),Number(There1),Number(There2)]);
+        if (result is not { } e)
+        {
+            TravelResult.Text="Nhập đủ 6 quãng rê thực tế từ 0,1 đến 250 cm.";
+            return;
+        }
+        string delta(double value)=>value.ToString("+0.##%;-0.##%;0%",CultureInfo.InvariantCulture);
+        TravelResult.Text=$"{(SpeedAxis.SelectedIndex==1?"Y":"X")} · 5 / 20 / 40 cm/s   {delta(e.Slow)}   {delta(e.Medium)}   {delta(e.Fast)}\n"+
+            (e.WithinGoal?"Đạt mốc 3% ở cả ba tốc độ.":"Còn tốc độ lệch trên 3%.")+
+            " Dấu + là rê xa hơn.";
+    }
+
     void SpeedClick(object sender, RoutedEventArgs args)
     {
         bool y = SpeedAxis.SelectedIndex == 1;

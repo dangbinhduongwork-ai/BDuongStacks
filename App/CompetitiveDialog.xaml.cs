@@ -113,10 +113,8 @@ public partial class CompetitiveDialog : Window
     {
         Ads.Text = "0.75"; Fire.Text = "0.9"; Scoped.Text = "0.9333333333";
         AimTime.Text = "55"; FireTime.Text = "25";
-        FeelChoice.SelectedIndex = 0;
-        Rate.SelectedIndex = 0;
-        Single.IsChecked = Compact.IsChecked = true;
-        Status.Text = "Ngắm ×0,75 · bắn ×0,90 · cả hai ×0,70. Giữ hệ số Y đã nhập riêng. Bấm và nhả ngay.";
+        // This suggestion adjusts combat multipliers, not the input pipeline.
+        Status.Text = "Ngắm ×0,75 · bắn ×0,90 · cả hai ×0,70. Giữ hệ số Y riêng, chế độ chuột và nhịp đã chọn.";
     }
     bool Read()
     {

@@ -58,6 +58,7 @@
        <Expander Name="SpeedPanel" Header="Đối chiếu X/Y với BlueStacks" Foreground="White" Margin="0,10,0,4">
         <StackPanel Margin="0,8,0,0">
          <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Chọn Tùy chỉnh → Đường cong riêng. Rê giữa cùng hai mốc trong game, cùng DPI và góc nhìn. Nhập trung vị 3 lần đo quãng rê (cm) ở mỗi tốc độ. 5, 20 và 40 cm/s tương ứng 10 cm trong 2, 0,5 và 0,25 giây."/>
+         <CheckBox Name="SplitSpeed" Content="Tính vận tốc riêng cho từng trục" Margin="0,6,0,2" ToolTip="Khi có bù, lia ngang nhanh không tăng độ nhạy dọc và ngược lại. Bỏ chọn để dùng vận tốc tổng như trước."/>
          <ComboBox x:Name="SpeedAxis" SelectedIndex="0" Margin="0,6,0,6">
           <ComboBoxItem Content="Ngang X"/><ComboBoxItem Content="Dọc Y"/>
          </ComboBox>
@@ -78,6 +79,8 @@
           <Button Content="Bỏ bù trục này" Name="ClearSpeed" Click="SpeedClick"/>
          </UniformGrid></local:WaterGroup>
          <TextBlock Name="SpeedInfo" TextWrapping="Wrap" Foreground="#AFEFED"/>
+         <Button Name="VerifyTravel" Content="Kiểm tra sai số · giữ nguyên B" Click="VerifyTravelClick" Margin="0,6,0,4"/>
+         <TextBlock Name="TravelResult" TextWrapping="Wrap" Foreground="#BDF7F0"/>
         </StackPanel>
        </Expander>
        <CheckBox Name="Both" Content="Giữ tỉ lệ X/Y khi tính" IsChecked="True" Margin="0,10,0,8"/>

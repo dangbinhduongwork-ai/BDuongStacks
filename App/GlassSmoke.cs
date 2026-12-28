@@ -232,6 +232,9 @@ internal static class GlassSmoke
         calibration.SpeedPanel.IsExpanded=true;
         calibration.Here0.Text="8"; calibration.Here1.Text="10"; calibration.Here2.Text="12";
         calibration.There0.Text=calibration.There1.Text=calibration.There2.Text="10";
+        calibration.VerifyTravel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(calibration.Accept.IsEnabled || !calibration.TravelResult.Text.Contains("trên 3%"))
+            throw new InvalidOperationException("Travel check changed B");
         calibration.FitSpeed.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         calibration.UpdateLayout();
         if(!calibration.Accept.IsEnabled || !calibration.SpeedInfo.Text.Contains("cm/s") ||
@@ -239,6 +242,11 @@ internal static class GlassSmoke
         calibration.SpeedPanel.BringIntoView();
         await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
         Capture(calibration, Path.Combine(target,"speed-fit.png"));
+        calibration.Here0.Text="10,3"; calibration.Here2.Text="9.7";
+        if(calibration.TravelResult.Text!="") throw new InvalidOperationException("Stale travel score");
+        calibration.VerifyTravel.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if(!calibration.TravelResult.Text.Contains("Đạt mốc") || calibration.SplitSpeed.IsChecked!=true)
+            throw new InvalidOperationException("Travel goal");
         calibration.SpeedAxis.SelectedIndex=1;
         if(calibration.Here0.Text!="" || calibration.There2.Text!="") throw new InvalidOperationException("Stale speed samples");
         calibration.UndoTest.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

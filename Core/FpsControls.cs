@@ -26,6 +26,10 @@ public record FpsControls(double RightScale = 1, double Layer1 = 1, double Layer
         Feel = MouseFeel.Competitive, FireLock = true, LastDirection = true, SteeringMs = 0,
         LookHz = 0, SingleMouse = true, Worker = true, Smooth = 0
     };
+    public FpsControls ForFpsSetup() => PairedMouse
+        ? this with { FireLock=true, Worker=true, LastDirection=true, SteeringMs=0 }
+        : ForShooter();
+
     public bool LearnRate { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool LearnWorker { get; init; }

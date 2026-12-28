@@ -49,10 +49,10 @@ internal sealed partial class ToolsPanel
     void MouseSettings(Layout map)
     {
         var fps = ButtonOf("Thiết lập WASD + bắn + lia");
-        fps.ToolTip = "Competitive · ưu tiên hướng mới · đổi hướng tức thì · tự khóa khi giữ nút bắn RMB · nhịp Auto trên luồng riêng";
+        fps.ToolTip = "Ưu tiên hướng mới, đổi hướng tức thì, giữ cảm giác và tần số đã chỉnh cho nút chuột ghép.";
         fps.Click += (_, _) =>
         {
-            map.Fps = map.Fps.ForShooter();
+            map.Fps = map.Fps.ForFpsSetup();
             target.Change(); Details(); target.FocusBoard();
         };
         options.Children.Add(fps);
