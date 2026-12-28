@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace BDuong;
@@ -37,6 +36,11 @@ public record Device(string Serial, string Model, string State)
 
 public record Phone(int Api, int Width, int Height, int Hz, int RamMb, double BatteryC)
 {
+    public int CurrentHz { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DisplayRate Display => new(CurrentHz,Hz);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int AutoHz => CurrentHz is >=24 and <=360 ? Hz>0 ? Math.Min(Hz,CurrentHz) : CurrentHz : Hz;
     public static double Temperature(string text) =>
         int.TryParse(Regex.Match(text, @"(?m)^\s*temperature:\s*(-?\d+)").Groups[1].Value, out var t)
         && t is > 0 and < 900 ? t / 10d : 0;
@@ -47,11 +51,9 @@ public record Phone(int Api, int Width, int Height, int Hz, int RamMb, double Ba
         var dims = Regex.Matches(size, @"(?i)(?:Physical|Override) size:\s*(\d+)x(\d+)").LastOrDefault();
         int w = dims == null ? 0 : int.Parse(dims.Groups[1].Value);
         int h = dims == null ? 0 : int.Parse(dims.Groups[2].Value);
-        var hz = Regex.Matches(display, @"(?i)\b(?:fps|refreshRate|vsyncRate|mPeakRefreshRate)\s*[=: ]\s*([0-9.]+)")
-            .Select(m => double.TryParse(m.Groups[1].Value, CultureInfo.InvariantCulture, out var r) ? (int)Math.Round(r) : 0)
-            .Where(r => r is >= 24 and <= 360).DefaultIfEmpty().Max();
+        var rates = DisplayRate.Parse(display);
         int.TryParse(Regex.Match(memory, @"MemTotal:\s*(\d+)").Groups[1].Value, out var kb);
-        return new(api, w, h, hz, kb / 1024, Temperature(battery));
+        return new(api, w, h, rates.Maximum, kb / 1024, Temperature(battery)) { CurrentHz = rates.Current };
     }
 
     public (int W, int H) Oriented(int textureW, int textureH)

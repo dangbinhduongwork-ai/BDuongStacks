@@ -80,7 +80,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     {
         bool limited = p.RamMb is > 0 and < 3600 || p.Api is > 0 and < 29;
         static int Tier(int hz) => hz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 };
-        var fps = p.Hz == 0 ? 120 : Tier(p.Hz);
+        var fps = p.AutoHz == 0 ? 120 : Tier(p.AutoHz);
         if (o.LimitDisplay && o.MonitorHz > 0)
             fps = Math.Min(fps, Tier(o.MonitorHz));
         if (limited || o.Preset == VideoPreset.Light) fps = Math.Min(fps, 60);

@@ -245,6 +245,7 @@ CameraChecks.Run(Check);
 ResponseChecks.Run(Check);
 ReserveChecks.Run(Check);
 FrameGuardChecks.Run(Check);
+DisplayChecks.Run(Check);
 StickChecks.Run(Check);
 void Invalid(string json)
 {
