@@ -1,3 +1,7 @@
+# v1.11.0 · Ba chế độ chơi cho USB và Wi-Fi
+
+Đã qua 8.047 kiểm tra lõi, dựng Release và thử CFG. Smoke WPF bấm cả ba nút, hoàn tác về trần 90 và ảnh gốc, kiểm tra mức Wi-Fi Thi đấu dự kiến rồi đặt tay. Mở lại trong đúng hồ sơ để xem thiết lập đã lưu. Hoàn tác chỉ tồn tại trong lượt chỉnh hiện tại. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.10.0 · Hiệu chỉnh chuột độc lập X và Y
 
 Đã qua 8.014 kiểm tra lõi, thử WPF và CFG. Thử đổi hướng trục vuông góc khi đi chéo ở 800/1600/3200 DPI, 120 và 240 Hz trong bốn trạng thái chuột. Mốc 3% chỉ áp dụng cho quãng đường người chơi nhập. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
