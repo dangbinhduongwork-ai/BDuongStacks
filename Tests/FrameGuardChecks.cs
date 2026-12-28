@@ -59,6 +59,25 @@ static class FrameGuardChecks
     {
         var prior = new Plan(120,1280,12,"h265",false,true);
         var next = prior with { Size=960, Mbps=10 };
+        foreach (var tier in new[]{WifiMode.Competitive, WifiMode.CompetitiveHd})
+        foreach (int first in new[]{20,28,31,32,33})
+        {
+            var settings = new Options { WifiMode=tier }.ForPlay(wireless);
+            var pacing = new WifiPacing();
+            pacing.Record(new(31,8,38),1);
+            int due=Math.Max(first,32)+4;
+            for(int i=2;i<=due;i++)
+            {
+                if(i==32) pacing.Record(new(31,8,38),32);
+                bool ready=pacing.Observe(i>=first?new(110,10):new(120,0),120,new(42,43,3),i);
+                bool confirming=pacing.Confirming120(prior,settings);
+                check(confirming==(i>=due-4 && i<due),"Only fresh samples hold the 120 decision");
+                if(ready) check(pacing.Relief(prior,settings)==(i<due?null:next),"Never jump straight to 90 across probe boundary");
+                if(i==due) check(ready && !confirming,"Bound confirmation to five samples");
+            }
+            pacing.Observe(new(120,0),120,new(42,43,3),due+1);
+            check(!pacing.Confirming120(prior,settings),"Clean video cannot hold the generic policy");
+        }
         foreach (string scenario in new[]{"normal","hd","manual","size","rate","balanced","record","one","stale",
             "burst","late","skip","static","busy","unknown","hot-filter","low","reset","inactive"})
         {

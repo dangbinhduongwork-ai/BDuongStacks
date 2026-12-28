@@ -113,10 +113,20 @@ public sealed class WifiPacing
         return SmallLoss || Intermittent || Sustained || Recurring || loss >= 5 && (Persistent(now) || writePressure && stressed == 1 && Age(now) <= 20);
     }
 
+    static bool CompetitiveStep(Plan p, Options o) =>
+        p is { Fps:120, Size:1280, Mbps:12 } && o.UsesWifiProfile && o.Fps==0 && WifiGuide.Eligible(o) &&
+        o.WifiMode is WifiMode.Competitive or WifiMode.CompetitiveHd;
+
+    // A loss streak can predate the second RTT probe. Complete the fresh
+    // five-sample window before allowing either downgrade path to cut FPS.
+    public bool Confirming120(Plan p, Options o) =>
+        fullLoss is >0 and <5 && Persistent(lastFrame) && CompetitiveStep(p,o);
+
     // Intermittent loss gets only one-axis transport relief. Do not change
     // resolution, user-selected fields or frame cap for this weaker signal.
     public Plan? Relief(Plan p,Options o)
     {
+        if(Confirming120(p,o)) return null;
         if(!Recurring && !Sustained && !Intermittent && !SmallLoss)
         {
             if(o.UsesWifiProfile && WifiGuide.Eligible(o) && p.Fps==120)
@@ -125,9 +135,7 @@ public sealed class WifiPacing
                 if(p.Mbps>target)return p with {Mbps=target};
                 // Trade the last resolution tier for frame rate only after two
                 // high RTT probes and five fresh, busy video samples on Auto.
-                if(fullLoss==5 && Persistent(lastFrame) && o.Fps==0 &&
-                    o.WifiMode is WifiMode.Competitive or WifiMode.CompetitiveHd &&
-                    p is { Size:1280, Mbps:12 })
+                if(fullLoss==5 && Persistent(lastFrame) && CompetitiveStep(p,o))
                     return p with { Size=960, Mbps=10 };
             }
             return Reduce(p,o,allowFixed120:true);

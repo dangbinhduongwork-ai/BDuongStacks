@@ -529,6 +529,8 @@ internal sealed class Session(Device device, Phone phone, Preferences prefs, Act
                     note($"Mức thử Wi-Fi không ổn định. Trở về {prior.Mbps} Mbps · {prior.Size} px · {prior.Fps} FPS.");
                     return;
                 }
+                if (!policy.ThermalLimit && CheckWifi() && restore==null && pulse==null &&
+                    wifiPacing.Confirming120(plan,o)) return;
                 if (!slowFilter && !wifiLoss && reason != null && !policy.ThermalLimit && CheckWifi() && overlay != null && restore == null && pulse == null &&
                     wifiPacing.Confirming(watch.Elapsed.TotalSeconds, pc.Latest) && WifiPacing.Reduce(plan, o) != null)
                     return;
