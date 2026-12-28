@@ -38,6 +38,7 @@ try {
     & "$PSScriptRoot/smoke.ps1" -AppPath "$out/BDuongStacks.exe"
     [IO.Compression.ZipFile]::CreateFromDirectory($out,"$dist/$base.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
     & "$PSScriptRoot/compile-installer.ps1" -Iscc $Iscc -Version $version -Payload $out -OutputDir $dist
+    & "$PSScriptRoot/installer-signing.ps1" -Path "$dist/$base-Setup.exe" -Sign
     & "$PSScriptRoot/test-installer.ps1" -Iscc $Iscc -Payload $out -Smoke
     $inventory="$dist/Files-v$version.sha256"
     Get-ChildItem -LiteralPath $out -File -Recurse -Force | Sort-Object FullName | ForEach-Object {

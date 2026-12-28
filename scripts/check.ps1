@@ -13,6 +13,7 @@ try {
     & "$PSScriptRoot/test-sharp.ps1"
     dotnet run --project Tests -c Release --no-build
     if ($LASTEXITCODE) { throw 'Core tests failed' }
+    & "$PSScriptRoot/test-installer-signing.ps1"
     & "$PSScriptRoot/smoke.ps1" -AppPath "$PWD/artifacts/bin/BDuongStacks/release/BDuongStacks.exe"
     & "$PSScriptRoot/integration.ps1"
 } finally { Pop-Location }

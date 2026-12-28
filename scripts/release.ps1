@@ -31,6 +31,7 @@ try {
         $hash=(Get-FileHash "$dir/$name").Hash
         if($sums -notcontains "$hash  $name"){ throw "Checksum mismatch $name" }
     }
+    & "$PSScriptRoot/installer-signing.ps1" -Path "$dir/$base-Setup.exe"
     & "$PSScriptRoot/sign.ps1" -Directory $dir
     $files=@(Get-ChildItem $dir -File)
     if ($files.Count -ne $allowed.Count) {throw 'Incomplete release'}
