@@ -1,5 +1,7 @@
 # BDuongStacks · Tiếp quản từ một phiên làm việc mới
 
+Từ v1.12.0 có thể chạy `pwsh -File scripts/check-core.ps1` trên Windows vừa lấy mã. Không cần điện thoại hay công cụ đóng gói cho bước này. Xem [trình tự kiểm tra](QUALITY.md) và [quy trình phát hành](RELEASE.md) trước khi tạo gói. Nếu sửa giao diện, kiểm tra cả trạng thái chưa kết nối, USB và Wi-Fi. Các chế độ chơi ở Hình và tiếng dùng `Core/VideoChoices.cs`. Chơi FPS dùng cấu hình tạm riêng.
+
 Từ v0.68.0, xem phần đầu docs/GPU.md, docs/FPS.md và docs/QUALITY.md. Luôn giữ riêng cấu hình USB và Wi-Fi. Giới hạn GameLink theo game có hiệu lực tối đa bảy ngày, chỉ được giảm bitrate khi cùng chế độ video ở đầu phiên. Không tự sửa vai trò hoặc độ nhạy khi đo GPU. Đổi GPU, độ phân giải hoặc mạng thì nên đo lại. Khi kiểm thử tích hợp, giữ các cửa sổ video thử mở cho đến khi bài đo tự kết thúc.
 
 Từ v0.64.0, xem docs/GPU.md cho lựa chọn GPU, ba lượt đối chứng và liên kết tối ưu theo game. Kiểm tra GPU thực, cả USB và Wi-Fi, không coi GPU 0 là GPU rời. Quyết định lưu luôn do người dùng bấm Áp dụng. Bộ phím FPS có hai tham số chuyển độ nhạy theo thời gian. Giữ tùy chọn cũ, không tự thay hệ số khi cập nhật.
@@ -77,8 +79,8 @@ dotnet --version
 | Yêu cầu hoặc lỗi | Mở trước | Bằng chứng cần thu |
 |---|---|---|
 | Windows thấy điện thoại, app chưa nhận | `App/ConnectionScan.cs`, `App/UsbInventory.cs`, `Core/Connection.cs` | Giao diện USB, trạng thái ADB, quyền, chọn máy, đọc được Android |
-| Kết nối được nhưng đen, trễ hoặc rớt FPS | `App/Session.cs`, `Core/Streaming.cs`, `Core/StreamHealth.cs` | Cấu hình yêu cầu và thực tế, codec, decoder, texture, khung bỏ, nhiệt |
-| WASD loạn, lia nhảy, bắn/ngắm dính | `App/Overlay.cs`, `App/Surface.cs`, `Core/Mapping.cs`, `Core/LookArea.cs` | Thứ tự nhấn/nhả, số điểm, nguồn chuột, khóa F1, focus |
+| Kết nối được nhưng đen, trễ hoặc rớt FPS | `App/Session.cs`, `App/SessionConnection.cs`, `App/SessionPlayback.cs`, `Core/Streaming.cs`, `Core/StreamHealth.cs` | Cấu hình yêu cầu và thực tế, codec, decoder, texture, khung bỏ, nhiệt |
+| WASD loạn, lia nhảy, bắn/ngắm dính | `App/OverlayInput.cs`, `App/Overlay.cs`, `App/Surface.cs`, `Core/Mapping.cs`, `Core/LookArea.cs` | Thứ tự nhấn/nhả, số điểm, nguồn chuột, khóa F1, focus |
 | Một phím nhiều điểm hoặc CFG bị lệch | `Core/MultiTouch.cs`, `Core/BlueStacks.cs`, `App/ImportReview.xaml.cs` | So tọa độ chuẩn hóa, lớp, điểm tắt, JSON trước và sau |
 | Chỉnh bộ phím, toolbar, giọt nước | `App/LivePanel.cs`, `App/PlaybackChrome.cs`, `App/PlayerWindow.xaml`, `App/GlassTheme.xaml` | Ảnh smoke, vùng bấm, cửa sổ hẹp, DPI, F11, gõ chữ |
 | Lịch sử chọn sai cấu hình | `App/PlayJournal.cs`, `Core/PlayHistory.cs`, `Core/MousePolicy.cs` | Cùng máy, game, chế độ, tuổi mẫu, đủ lần đo, quyền ghi lịch sử |

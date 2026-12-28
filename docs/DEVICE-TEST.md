@@ -1,4 +1,12 @@
-# Đối chứng trước khi công bố v1.0.0 Stable
+# Đối chứng trên điện thoại thật từ v1.12.0
+
+Chưa có số đo game trên Android thật cho đợt v1.8.1 đến v1.12.0. Chạy riêng USB và Wi-Fi trên máy 60, 90 và 120 Hz. Ghi model, Android, phiên bản, màn hình PC, loại kết nối, thời lượng, game và cảnh thử. Lưu codec, chiều ảnh, bitrate, đệm, trạng thái GPU, nhiệt độ, Hz lúc đọc và trần đầu phiên. Thử Auto và trần cố định riêng. Giữ tùy chọn đo, lịch sử theo người dùng. Chỉ dùng dữ liệu đã đồng ý lưu.
+
+1. Dùng Bắt đầu chiếu, so cùng một cảnh và lần lượt chọn Thi đấu, Cân bằng, Chất lượng cao. Kiểm tra lại khi màn hình Android đang ở 60 Hz trên máy báo hỗ trợ 120 Hz. Ghi tách biệt nhịp video và FPS trong game.
+2. Trong phòng tập cho phép, giữ W+D, chuột phải bắn, trái ngắm, lia X rồi Y và đảo A/D. Nhả hai nút theo cả hai thứ tự, thử mất focus. So quãng rê đến cùng mốc ở 5, 20, 40 cm/s theo từng trục, cùng DPI, cùng chế độ ngắm. Mức 3% là mục tiêu riêng cho quãng rê. Muốn so thời gian từ bấm đến hình phải đo riêng, chẳng hạn bằng camera tốc độ cao.
+3. Với lịch sử đã bật, thử phiên một giờ và đọc các mốc 15, 30, 60 phút trong Theo dõi. Nếu thiếu hơn 5% số mẫu một giây, thừa hơn 5% hoặc thiếu một mốc, không kết luận đủ giờ. Khi không rõ tần số đang dùng, chỉ đánh giá luồng video. Tách p95 trên PC với độ trễ từ bấm đến hình. Không chủ động làm nóng thiết bị để thử cảnh báo.
+
+## Bảng tham chiếu v1.0.0
 
 Chưa có bảng đo game trên điện thoại thật cho v1.0.0. Dùng phiên bản đã công khai trên GitHub và ghi đúng môi trường. Nếu chưa có thiết bị, để trống kết quả. Chọn Theo dõi và chỉ bật lịch sử khi cần theo dõi phiên dài. Có thể sao chép nhận xét khi đã kết thúc chơi.
 

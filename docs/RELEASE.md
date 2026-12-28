@@ -69,6 +69,10 @@ Nếu đang xem tài liệu của bản đã phát hành, kiểm tra trên sẽ 
 
 ## 3. Đóng gói và thử bản Windows
 
+Từ v1.12.0, `scripts/installer-signing.ps1` hỗ trợ ký Authenticode cho **Setup** trước khi tạo SHA256SUMS. Mặc định khi không khai báo cả hai biến, Setup vẫn chưa ký Authenticode. Chữ ký ECDSA của bảng băm cập nhật vẫn bắt buộc.
+
+Nếu đã có chứng thư ký mã hợp lệ cùng khóa riêng trong kho **CurrentUser/My**, đặt cả `BD_AUTHENTICODE_THUMBPRINT` (40 ký tự hex) và `BD_AUTHENTICODE_TIMESTAMP` (địa chỉ HTTPS của dịch vụ đóng dấu thời gian) cho cùng phiên đóng gói và phát hành. Không đưa chứng thư, khóa hay thông tin xác thực vào repo. Kiểm tra `Get-AuthenticodeSignature` trước khi công khai. Nếu cấu hình thiếu, không tìm thấy chứng thư, thiếu dấu thời gian hoặc chữ ký sai thì sửa nguyên nhân và dựng lại trước khi phát hành. Không sửa tệp Setup sau khi đã băm.
+
 ~~~powershell
 pwsh -File scripts/package.ps1
 if ($LASTEXITCODE) { throw 'Package lỗi. Không dùng đường dẫn lần trước' }

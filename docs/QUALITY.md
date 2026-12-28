@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## v1.12.0 · Kiểm tra nhanh và kiểm tra toàn bộ
+
+`pwsh -File scripts/check-core.ps1` dựng Tests cùng Core bằng .NET 10, coi cảnh báo là lỗi, chạy bộ thử và kiểm tra trường hợp cấu hình ký Setup sai trên Windows. GitHub Actions chạy cùng lệnh cho mỗi lần đẩy lên main hoặc mở và cập nhật pull request. Tệp quy trình ở `.github/workflows/core.yml`. Máy chạy CI chỉ cần quyền đọc, không cần tệp người dùng, Android hay khóa ký.
+
+`scripts/check.ps1` và `scripts/package.ps1` vẫn kiểm tra WPF, GPU, tích hợp trình phát và gói trên Windows x64. Chạy thêm CFG riêng khi được cung cấp. `Tests/ConfigCommands.cs` xử lý --cfg và --lookup. `Tests/UpdateCommands.cs` kiểm tra bản tải xuống và thử nâng cấp. Lệnh sai hoặc thiếu tham số phải trả mã lỗi. Xem [đối chứng Android](DEVICE-TEST.md) để phân biệt mục tiêu với kết quả đo.
+
 ## v1.11.0 · Chế độ chơi
 
 - Thử ba lựa chọn trên USB và Wi-Fi, so dự kiến với Plan sau ForPlay, pin nóng và trần đã học. Thử giá trị tay và kiểm tra nhãn Tùy chỉnh.

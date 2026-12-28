@@ -19,7 +19,11 @@ App/Session → Plan + PlayerMode → scrcpy.exe → video, âm thanh, ghi hình
               socket qua adb forward → scrcpy-server điều khiển
 ~~~
 
-Sơ đồ rút gọn đường đi của video và thao tác chạm. Xem `App/Overlay.cs` để phân biệt luồng UI và luồng phụ.
+Sơ đồ rút gọn đường đi của video và thao tác chạm. Xem `App/Overlay.cs` cho vòng đời cửa sổ và `App/OverlayInput.cs` cho focus, khóa con trỏ, gửi theo lô và tích lũy delta chuột.
+
+Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thiết bị, kết nối và xử lý hạ mức. `App/SessionPlayback.cs` quản lý một lần mở trình phát cùng các mẫu đo. `App/Session.cs` giữ vòng đời và việc thử kết nối lại. Các phần vẫn dùng chung một Session, mã thế hệ và cơ chế hủy.
+
+`App/VideoSettings.cs` áp dụng thay đổi thủ công và tính thông số dự kiến. `App/VideoChoices.cs` đồng bộ các nút chọn nhanh. Tính lại nhãn từ Options mỗi lần cập nhật. Khi hoàn tác, chỉ khôi phục trường thuộc chế độ đó trên đúng hồ sơ và loại kết nối. Không nạp lại bộ phím đang chỉnh.
 
 - **Core** sở hữu mô hình, xác thực, toán học, giao thức, chính sách, nhập/xuất và logic cập nhật độc lập WPF. Dùng kiểu dữ liệu kiểm thử được, tránh buộc test phải có cửa sổ hay điện thoại.
 - **App** sở hữu WPF, HWND, Win32, thiết bị, socket, tiến trình và vòng đời tác vụ. `MainWindow`, `Overlay`, `Surface` và `TouchEngine` có phần triển khai ở nhiều tệp. Tìm cả khai báo `partial` và nơi gọi.
@@ -64,7 +68,7 @@ Sơ đồ rút gọn đường đi của video và thao tác chạm. Xem `App/Ov
 | W + D, đổi D sang A | Một hướng chéo trên cùng tiếp điểm cần. Tôn trọng LastDirection, đi bộ và chuyển hướng. | `Mapping.cs`, `Transitions.cs`, `FpsControls.cs` |
 | W + D + bắn + ngắm + rê | Với bản FPS có hai điểm riêng, tổng cộng bốn điểm là cần, bắn, ngắm, lia. Nhả một nút vẫn còn cần, nút kia và lia. | `ShooterProfile.cs`, `Fire.cs`, `SharedFire.cs`, `Tests/CombatMatrix.cs` |
 | Rê chạm mép | Nhấc rồi neo lại chỉ ngón lia, giữ quãng đường và phần lẻ, không quét qua cần hoặc nút tĩnh. | `LookArea.cs`, `Mapping.cs`, `Tests/LookAreaChecks.cs` |
-| Bấm giữ tạm và F1 | Phân biệt khóa để bắn với F1 chủ động. Kiểm tra Ctrl, Alt+Tab, nhả hai nút theo cả hai thứ tự và thao tác khi chưa khóa. | `App/Surface.cs`, `App/Overlay.cs`, `Tests/FireChecks.cs` |
+| Bấm giữ tạm và F1 | Phân biệt khóa để bắn với F1 chủ động. Kiểm tra Ctrl, Alt+Tab, nhả hai nút theo cả hai thứ tự và thao tác khi chưa khóa. | `App/Surface.cs`, `App/OverlayInput.cs`, `Tests/FireChecks.cs` |
 | Một phím nhiều điểm | Ghép các Tap tương thích, cùng lớp, khác vị trí. Phân biệt chạm đồng thời với chuỗi có chờ. Bản đồ tối đa 64 nút, một nhóm tối đa 10, tổng sức chứa runtime 10 ngón kể cả cần và camera. | `MultiTouch.cs`, `Layers.cs`, `PointTimers.cs` |
 | Nhiều thao tác cùng tọa độ | Giữ cơ chế chia sẻ tiếp điểm của SharedFire khi phù hợp. Nhả chủ cuối mới thực sự nhấc. Không suy từ bốn điểm mẫu rằng mọi map đều cần bốn ID. | `SharedFire.cs`, `FireChecks.cs` trong Tests |
 
