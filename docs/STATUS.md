@@ -1,3 +1,7 @@
+# v1.9.0 · Tách tần số Android, trần video và FPS hiển thị
+
+Đã dựng bản Release và qua 7.867 kiểm tra. Thử 12 dạng thông tin màn hình, mất cảm biến nhiệt và cảnh báo có khoảng trễ chống lặp. Đã kiểm tra lại CFG. Tần số lúc đọc có thể khác khi game đổi chế độ giữa phiên. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.8.1 · Giữ thiết lập chuột và ổn định Wi-Fi Thi đấu
 
 Đã dựng toàn bộ dự án, qua 7.829 kiểm tra và thử CFG. So hai cách áp dụng cùng một bộ phím, đảo vai trò chuột và tắt lịch sử. Đã mô phỏng mất khung bắt đầu trước, trong và sau lần đo RTT thứ hai. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
