@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Kiểm tra trần và tần số từ v1.9.0
+
+Thử kết quả đọc màn hình có mode 60 Hz và danh sách hỗ trợ 60/120 Hz. Auto phải chọn tối đa 60 tại thời điểm đọc. Xác nhận riêng mode 90, 119,88, màn hình phụ, thiếu dữ liệu và trần tay. Xem Theo dõi để so trần với FPS trình phát. Thử nhiệt 43, 44, mất cảm biến rồi 45 °C, chỉ báo một lần. Sau khi về 41 °C, lần tiếp theo lên 43 °C phải báo lại. Giữ nguyên trần đặt tay.
+
+Từ v1.8.1, thử mất khung trước và sau lần đo Wi-Fi thứ hai ở mức 1280 px / 12 Mbps, hai chế độ Thi đấu. So Chơi FPS với tạo bản FPS từ CFG đã ghép. Xác nhận nhịp chuột, chế độ và lựa chọn tắt lưu lịch sử không đổi.
+
 ## Các ca bổ sung từ v1.4.1 đến v1.8.0
 
 - CameraChecks thử chuột 125–8.000 Hz, hướng đảo liên tiếp, đối chiếu từng trục và sai số điểm ảnh. ResponseChecks kiểm tra ba mốc vận tốc, nhận DPI, giới hạn hệ số và lưu JSON. ReserveChecks thử các thứ tự vào trận, đảo hai chuột và giữ nhóm phụ. Với CFG tương thích, chạy đủ 10.000 lượt Classic, 10.000 Competitive và 80.000 Adaptive. Kiểm tra thứ tự nhấn nhả, số ID, không dính ngón và không mất quãng lia.

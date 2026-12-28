@@ -74,7 +74,7 @@ Dùng điện thoại **Android 11 trở lên** và PC trên cùng một mạng 
 | **scrcpy · điều khiển gốc** | Bấm, kéo và nhập liệu trực tiếp trong cửa sổ scrcpy. | Dùng ứng dụng Android thông thường, không cần bố trí nút game. |
 | **UHID · bàn phím và chuột ngoài** | Android nhận thiết bị nhập như bàn phím và chuột ngoài. Nhấn `Alt` để bắt hoặc thả chuột. | Điện thoại hỗ trợ UHID và game có sẵn điều khiển chuột, phím vật lý. |
 
-**Chơi FPS** tạo cấu hình tạm cho phiên hiện tại với bộ phím đa chạm, cửa sổ tích hợp và trần FPS tự động. Cấu hình gốc vẫn còn khi kết thúc phiên. Nếu đã chỉnh vị trí các nút trong lúc chiếu, bấm **Lưu** để giữ chúng.
+**Chơi FPS** và thao tác tạo bản FPS giữ cảm giác, nhịp của hai nút chuột đã ghép cùng lựa chọn lưu lịch sử. **Chơi FPS** tạo cấu hình tạm cho phiên hiện tại với bộ phím đa chạm, cửa sổ tích hợp và trần FPS tự động. Cấu hình gốc vẫn còn khi kết thúc phiên. Nếu đã chỉnh vị trí các nút trong lúc chiếu, bấm **Lưu** để giữ chúng.
 
 ### Gán phím và thử trong game
 
@@ -213,7 +213,9 @@ Ví dụ tính bằng bộ chọn cấu hình v0.96.0 với thông số giả đ
 | FPS Balanced | 1600 / 16 | 1600 / 20 | 1600 / 20 | Auto tối đa 90 FPS để giảm tải kéo dài. |
 | FPS Quality | 1920 / 20 | 1920 / 28 | 1920 / 35 | Ưu tiên chi tiết ở trần cao. |
 
-Auto có thể hạ trần theo màn hình, RAM, nhiệt độ pin và kết quả đã học. Mức FPS thủ công ghi đè trần tự động. Các mức trên 120 FPS là thử nghiệm. [Quy tắc chọn video](https://github.com/dangbinhduongwork-ai/BDuongStacks/blob/v0.96.0/Core/VideoPreset.cs) · [Cách ứng dụng tính cấu hình](https://github.com/dangbinhduongwork-ai/BDuongStacks/blob/v0.96.0/Core/Streaming.cs)
+**Theo dõi** tách Hz lúc đọc trên Android, Hz tối đa được báo cáo, trần video yêu cầu và FPS hiển thị trên PC. Di chuột lên chỉ số FPS trên thanh chiếu để xem nguồn. Auto dùng mode màn hình hiện hành nếu nhận diện được và đọc lại một lần lúc mở phiên khi có số liệu lúc kết nối. Tần số có thể thay đổi sau đó. Nếu thiếu mode, Auto dùng tối đa đã biết hoặc thử trần 120 khi không có thông tin. Tần số chưa rõ được ghi rõ. Khi game đã đổi mode màn hình, mở lại phiên để lấy mẫu mới.
+
+Auto có thể hạ trần theo màn hình, RAM, nhiệt độ pin và kết quả đã học. Mức FPS thủ công ghi đè trần tự động. Khi pin từ 43 °C, ứng dụng cảnh báo dù đặt tay. Cảnh báo được kích hoạt lại sau khi nhiệt độ ghi nhận về 41 °C hoặc thấp hơn. Các mức trên 120 FPS là thử nghiệm. [Quy tắc chọn video](https://github.com/dangbinhduongwork-ai/BDuongStacks/blob/v0.96.0/Core/VideoPreset.cs) · [Cách ứng dụng tính cấu hình](https://github.com/dangbinhduongwork-ai/BDuongStacks/blob/v0.96.0/Core/Streaming.cs)
 
 </details>
 
