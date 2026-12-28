@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## v1.11.0 · Chế độ chơi
+
+- Thử ba lựa chọn trên USB và Wi-Fi, so dự kiến với Plan sau ForPlay, pin nóng và trần đã học. Thử giá trị tay và kiểm tra nhãn Tùy chỉnh.
+- Trước khi chọn, sửa một điểm chạm chưa lưu. Đổi ba chế độ, đổi âm thanh, hoàn tác video. Xác nhận giữ điểm chạm và âm thanh. Chuyển hồ sơ không được mang hoàn tác qua máy mới.
+- Chọn UHID hoặc ghi MKV để kiểm tra trạng thái khóa. Bắt đầu chiếu dùng thiết lập lưu. Chơi FPS có cấu hình tạm riêng.
+
 ## Kiểm tra trần và tần số từ v1.9.0
 
 Thử kết quả đọc màn hình có mode 60 Hz và danh sách hỗ trợ 60/120 Hz. Auto phải chọn tối đa 60 tại thời điểm đọc. Xác nhận riêng mode 90, 119,88, màn hình phụ, thiếu dữ liệu và trần tay. Xem Theo dõi để so trần với FPS trình phát. Thử nhiệt 43, 44, mất cảm biến rồi 45 °C, chỉ báo một lần. Sau khi về 41 °C, lần tiếp theo lên 43 °C phải báo lại. Giữ nguyên trần đặt tay.

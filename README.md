@@ -163,6 +163,16 @@ Trước khi chiếu có thể chọn **Đo 15 giây** cạnh tên điện tho�
 
 ## Chọn cấu hình video và kết nối
 
+Trong **Hình và tiếng**, chọn điện thoại ở **Kết nối** trước, sau đó chọn chế độ chơi. **Bắt đầu chiếu** dùng thiết lập vừa lưu. **Chơi FPS** vẫn tạo phiên tạm riêng.
+
+| Chế độ chơi | USB ở trần 120 | Wi-Fi ở trần 120 | Đệm video |
+| --- | --- | --- | --- |
+| Thi đấu | 1600 px · 24 Mbps | 1280 px · 14 Mbps | 0 ms |
+| Cân bằng | 1600 px · 30 Mbps | 1600 px · 20 Mbps | 4 ms |
+| Chất lượng cao | 1920 px · 35 Mbps | 1920 px · 26 Mbps | 8 ms |
+
+Các số trên là mục tiêu khi khởi chạy trên thiết bị đủ khả năng. Đệm chỉ là một phần của độ trễ. Khi chọn chế độ, ứng dụng chuyển FPS, cạnh dài và bitrate về Auto, bật ưu tiên FPS và cửa sổ tích hợp. **Thi đấu** giảm chuyển động giao diện. Cần bộ phím BDuongStacks và tắt ghi MKV. **Hoàn tác video** trả các trường này về trước lần chọn đầu trong chuỗi thử trên cùng hồ sơ. Mở **Tùy chỉnh nâng cao** để đặt tay. Trường đã sửa có thể chuyển nhãn sang **Tùy chỉnh** và kết thúc chuỗi hoàn tác.
+
 Trong **Hình và tiếng**, kích thước tính theo **cạnh dài**. Ví dụ, 1600 px trên màn hình 20∶9 tương ứng khoảng 1600 × 720. Bitrate cao hơn có thể giữ thêm chi tiết khi lia nhanh nhưng cần nhiều băng thông hơn. Bắt đầu với **H.264**. Thử **H.265 / HEVC** khi cần giữ chi tiết ở bitrate thấp hơn và cả hai máy hỗ trợ. **AV1** là tùy chọn thử nghiệm. Dùng **Theo dõi → Thử video** để so codec, giải mã và đệm trên cùng cảnh.
 
 ### USB
