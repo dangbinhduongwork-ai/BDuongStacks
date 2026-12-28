@@ -1,0 +1,128 @@
+using System.Windows;
+using System.Windows.Controls;
+using BDuong;
+
+namespace BDuongStacks;
+
+public partial class MainWindow
+{
+    (Preferences Owner, bool Wifi, Options Original, VideoChoice Current)? undoVideo;
+
+    void RefreshVideoChoices(Options playback, Plan? plan)
+    {
+        bool wifi = device?.Wireless == true;
+        var o = prefs.Options;
+        var selected = VideoChoices.Selected(o, wifi);
+        if (undoVideo is { } last && (last.Owner != prefs || last.Wifi != wifi || last.Current != selected))
+            undoVideo = null;
+        UndoVideo.Visibility = undoVideo.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        void Mark(Button button, VideoChoice choice)
+        {
+            if (selected == choice) button.Style = (Style)FindResource("Action");
+            else button.ClearValue(StyleProperty);
+        }
+        Mark(FastChoice, VideoChoice.Competitive);
+        Mark(BalanceChoice, VideoChoice.Balanced);
+        Mark(FineChoice, VideoChoice.Quality);
+        VideoPresets.IsEnabled = VideoChoices.Available(o);
+        var name = selected switch
+        {
+            VideoChoice.Competitive => "Thi đấu",
+            VideoChoice.Balanced => "Cân bằng",
+            VideoChoice.Quality => "Chất lượng cao",
+            _ => "Tùy chỉnh"
+        };
+        string source = device == null ? "Mặc định USB" : wifi ? "Wi-Fi" : device.Emulator ? "Giả lập" : "USB";
+        if (smoke && device != null) source += " mô phỏng";
+        VideoChoiceTitle.Text = $"Chế độ chơi  ·  {source}  /  {name}";
+        string buffer = PlayerMode.Pick(playback).Integrated ? $"Đệm {VideoPolicy.Buffer(playback)} ms" : "Cửa sổ gốc";
+        VideoTarget.Text = plan == null ? "Kết nối điện thoại để xem mức dự kiến  ·  " + buffer :
+            $"Dự kiến  ·  Trần {plan.Fps} FPS  ·  {(plan.Size == 0 ? "Ảnh gốc" : $"{plan.Size} px")}  ·  {plan.Mbps} Mbps  ·  {buffer}";
+        VideoChoiceHint.Text = !VideoPresets.IsEnabled
+            ? "Để chọn chế độ, dùng bộ phím BDuongStacks và tắt ghi MKV."
+            : "Chọn một chế độ để dùng cửa sổ tích hợp, đưa FPS, cạnh dài và bitrate về Auto. Dùng Bắt đầu chiếu để áp dụng.";
+    }
+
+    void ChooseVideo(object sender, RoutedEventArgs e)
+    {
+        if (loading || !CanDiscover || !VideoChoices.Available(prefs.Options)) return;
+        var choice = sender == FastChoice ? VideoChoice.Competitive :
+            sender == FineChoice ? VideoChoice.Quality : VideoChoice.Balanced;
+        bool wifi = device?.Wireless == true;
+        var current = prefs.Options;
+        var updated = VideoChoices.Apply(current, choice, wifi);
+        if (updated == current) return;
+        var original = undoVideo is { } last && last.Owner == prefs && last.Wifi == wifi ? last.Original : current;
+        undoVideo = (prefs, wifi, original, choice);
+        SetVideoFields(updated);
+    }
+
+    void UndoVideoClick(object sender, RoutedEventArgs e)
+    {
+        if (loading || !CanDiscover || undoVideo is not { } last || last.Owner != prefs ||
+            last.Wifi != (device?.Wireless == true) || VideoChoices.Selected(prefs.Options, last.Wifi) != last.Current) return;
+        undoVideo = null;
+        SetVideoFields(VideoChoices.Restore(prefs.Options, last.Original, last.Wifi));
+    }
+
+    // Deliberately avoid SyncOptions and LoadMap: the user may have unsaved key edits.
+    void SetVideoFields(Options o)
+    {
+        prefs.Options = o;
+        loading = true;
+        try
+        {
+            FpsGame.IsChecked = o.FpsGame;
+            UsbFast.IsChecked = o.UsbFast;
+            WifiPreset.SelectedIndex = (int)o.WifiMode;
+            PresetPicker.SelectedIndex = (int)o.Preset;
+            DockVideo.IsChecked = o.Integrated;
+            BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
+            QuietPlay.IsChecked = o.Competition;
+            Fps.SelectedIndex = Index(Caps, o.Fps);
+            Resolution.SelectedIndex = Index(Sizes, o.Size);
+            Rate.SelectedIndex = Index(Bitrates, o.Mbps);
+        }
+        finally { loading = false; }
+        Save();
+        Summary();
+    }
+
+    void ExerciseVideoChoices(string folder)
+    {
+        if (!smoke) return;
+        var old = prefs.Options;
+        var test = old with { Fps = 90, Size = -1, Mbps = 20, Record = false, Mapped = true, Uhid = false };
+        SetVideoFields(test);
+        foreach (var button in new[] { FastChoice, BalanceChoice, FineChoice })
+        {
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (!VideoChoiceTitle.Text.EndsWith((string)button.Content, StringComparison.Ordinal) ||
+                UndoVideo.Visibility != Visibility.Visible || Fps.SelectedIndex != 0 ||
+                Resolution.SelectedIndex != 0 || Rate.SelectedIndex != 0)
+                throw new InvalidOperationException("Video choice mismatch");
+        }
+        UndoVideo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (prefs.Options != test || UndoVideo.Visibility != Visibility.Collapsed ||
+            Fps.SelectedIndex != Index(Caps, 90) || Resolution.SelectedIndex != Index(Sizes, -1))
+            throw new InvalidOperationException("Video choice undo");
+        var savedDevice = device;
+        var savedPhone = phone;
+        Nav.SelectedIndex = 1;
+        device = new Device("192.168.7.9:37000", "Demo", "device");
+        phone = new Phone(34, 1080, 2400, 120, 8192, 36);
+        FastChoice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (WifiPreset.SelectedIndex != (int)WifiMode.Competitive || !VideoTarget.Text.Contains("14 Mbps"))
+            throw new InvalidOperationException("Wi-Fi preview");
+        UpdateLayout();
+        GlassSmoke.Capture((FrameworkElement)Content, System.IO.Path.Combine(folder, "video-choice.png"));
+        AdvancedStream.IsExpanded = true;
+        Fps.SelectedIndex = Index(Caps, 90);
+        if (!VideoChoiceTitle.Text.EndsWith("Tùy chỉnh") || UndoVideo.Visibility != Visibility.Collapsed)
+            throw new InvalidOperationException("Manual override not reflected");
+        AdvancedStream.IsExpanded = false;
+        device = savedDevice;
+        phone = savedPhone;
+        SetVideoFields(old);
+    }
+}

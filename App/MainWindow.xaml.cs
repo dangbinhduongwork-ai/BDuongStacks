@@ -313,6 +313,7 @@ public partial class MainWindow : Window
             "F11 để chiếu toàn màn hình. Tự trở về cửa sổ gốc nếu không mở được chế độ tích hợp.";
         CapDisplay.Content = o.MonitorHz > 0 ? $"Giới hạn Auto theo màn hình PC · {o.MonitorHz} Hz" : "Giới hạn Auto theo màn hình PC";
         var p = phone == null ? null : Plan.Pick(phone, playback);
+        RefreshVideoChoices(playback, p);
         OptimizeGame.Content = device is { } cable && p!=null && UsbPlayback.Eligible(cable,o,p)
             ? "Tối ưu USB + GPU" : device?.Wireless==true && p!=null && WifiExperiment.Eligible(playback,p)
                 ? "Tối ưu Wi-Fi + GPU" : "Tối ưu trải nghiệm";

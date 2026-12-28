@@ -98,6 +98,7 @@ public partial class MainWindow
     {
         if (!smoke) return;
         var saved = prefs.Options;
+        ExerciseVideoChoices(folder);
         Nav.SelectedIndex = 4;
         phone = new Phone(34, 1080, 2400, 120, 8192, 36);
         prefs.Options = new();
