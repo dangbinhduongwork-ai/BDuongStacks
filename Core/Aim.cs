@@ -14,6 +14,8 @@ public record Aim(double Left = 0, double Top = 0, double Right = 1, double Bott
     public AxisResponse? ResponseX { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AxisResponse? ResponseY { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SeparateSpeed { get; init; }
 
     public static bool IsColor(string? color) => color is { Length: 7 } && color[0] == '#' && color.Skip(1).All(char.IsAsciiHexDigit);
     public double Gain(double speed)

@@ -10,6 +10,10 @@ static class ResponseChecks
         check(AxisResponse.Fit(null,[.1,10,12],[10,10,10])==null &&
             AxisResponse.Fit(null,[10,double.NaN,12],[10,10,10])==null &&
             AxisResponse.Fit(axis,[20,20,20],[10,10,10])==null, "Reject malformed or excessive correction");
+        check(AxisResponse.Compare([10.3,10,9.7],[10,10,10]) is { WithinGoal:true, Slow:>0, Fast:<0 } &&
+            AxisResponse.Compare([10,10.31,10],[10,10,10]) is { WithinGoal:false } &&
+            AxisResponse.Compare([1,1,1],[1,0,1])==null && AxisResponse.Compare([1],[2])==null,"Verify 3% at every speed");
+        AxisIndependence(check);
         var source=new Layout();
         var before=source.Export();
         var preset=MousePreset.From(source);
@@ -46,5 +50,54 @@ static class ResponseChecks
             check(Math.Abs((vertical?y:x)-expected)<.00001 && Math.Abs(vertical?x:y)<.00001 && e.ClippedSweeps==0,
                 $"Independent {feel} gain {vertical}/{speed}/{rate}");
         }
+    }
+
+    static void AxisIndependence(Action<bool,string> check)
+    {
+        foreach(int rate in new[]{120,240})
+        foreach(int dpi in new[]{800,1600,3200})
+        foreach(bool vertical in new[]{false,true})
+        foreach(bool ads in new[]{false,true})
+        foreach(bool firing in new[]{false,true})
+        {
+            var m=ShooterProfile.Prepare(new Layout());
+            m.Fps=m.Fps with { Feel=MouseFeel.Custom, RightScale=.8, ScopedFireScale=.95, FireScale=.9 };
+            m.Aim=m.Aim.Balanced() with { MouseDpi=dpi, Boost=.25, Camera=CameraMode.Adaptive,
+                ResponseX=new(.7,1,1.4), ResponseY=new(.8,1,1.5), SeparateSpeed=true };
+            double Run(int cross)
+            {
+                Contact previous=default;
+                double distance=0;
+                bool tracking=false;
+                var e=new TouchEngine(m,c=>
+                {
+                    if(!tracking)return;
+                    if(c.Action==2) distance+=vertical?(c.Y-previous.Y)*1080:(c.X-previous.X)*1920;
+                    previous=c;
+                });
+                e.PreparePlayback();e.Key("W",true);e.Key("D",true);
+                if(ads)e.Key("Mouse1",true);
+                if(firing)e.Key("Mouse2",true);
+                tracking=true;
+                var batch=new LookFrames(rate,1000);
+                for(int i=0;i<500;i++)
+                {
+                    int a=dpi/800,b=(i/67%2==0?cross:-cross)*a;
+                    batch.AddTimed(vertical?b:a,vertical?a:b,m.Aim,i,dpi,m.Fps.Feel);
+                    if(i*rate/1000!=(i+1)*rate/1000) batch.Flush(e);
+                }
+                tracking=false;
+                check(e.ClippedSweeps==0 && e.Count==2+(ads?1:0)+(firing?1:0),"Mixed-axis held fingers");
+                e.Release();
+                return distance;
+            }
+            double solo=Run(0), diagonal=Run(12);
+            check(solo>0 && Math.Abs(solo-diagonal)<.00001,"Orthogonal flick must not amplify a calibrated axis");
+        }
+        var legacy=new Layout { Aim = new() {ResponseX=new(.8,1,1.2)} };
+        var split=Layout.Read(legacy.Export());
+        split.Aim=split.Aim with {SeparateSpeed=true};
+        check(!legacy.Export().Contains("SeparateSpeed") && Layout.Read(split.Export()).Aim.SeparateSpeed &&
+            MouseSetup.From(legacy)!=MouseSetup.From(split),"Keep existing curve semantics and separate history");
     }
 }

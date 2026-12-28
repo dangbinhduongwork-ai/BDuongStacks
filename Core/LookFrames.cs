@@ -9,7 +9,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public int Rate { get; } = Math.Clamp(targetFps, 60, 240);
     readonly double units = 120d / (frequency > 0 ? frequency : Stopwatch.Frequency);
     long? previous;
-    double path, distance, duration, x, y, tailX, tailY;
+    double path, pathY, distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive, smoothAxes;
     double peakSpeed;
@@ -59,14 +59,18 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         {
             double dt = previous.HasValue ? (ticks - previous.Value) * units : 0;
             previous = ticks;
-            if (dt < 0 || dt > 4) { path = distance = duration = 0; dt = 0; }
+            if (dt < 0 || dt > 4) { path = pathY = distance = duration = 0; dt = 0; }
             // Estimate counts per 1/120 s, with about one reference frame of memory.
             // Ignore an unknown first interval and cap the effect of a burst of queued events.
             if (dt > 0)
             {
                 double keep = 1 / (1 + dt);
                 distance = distance * keep + Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
-                if (calibrate) path = path * keep + Math.Sqrt((double)dx * dx + (double)dy * dy);
+                if (calibrate)
+                {
+                    path = path * keep + (aim.SeparateSpeed ? Math.Abs((double)dx) : Math.Sqrt((double)dx*dx+(double)dy*dy));
+                    if (aim.SeparateSpeed) pathY = pathY * keep + Math.Abs((double)dy);
+                }
                 duration = duration * keep + dt;
             }
             double speed = duration > 0 ? distance / Math.Max(duration, .015) : Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
@@ -81,9 +85,14 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         double gainX = gain, gainY = gain;
         if (calibrate)
         {
-            double cps = duration > 0 ? path * (120 * 2.54) / (duration * (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi)) : 0;
-            gainX *= aim.ResponseX?.At(cps) ?? 1;
-            gainY *= aim.ResponseY?.At(cps) ?? 1;
+            int dpi = effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi;
+            double factor = duration>0 ? (120 * 2.54)/(duration*dpi) : 0;
+            // A fast horizontal sweep must not amplify tiny vertical corrections
+            // on an independently calibrated axis. Keep legacy radial fits intact.
+            if (aim.ResponseX is { } rx)
+                gainX = (aim.SeparateSpeed ? AxisGain(path,aim,dpi) : gain) * rx.At(path*factor);
+            if (aim.ResponseY is { } ry)
+                gainY = (aim.SeparateSpeed ? AxisGain(pathY,aim,dpi) : gain) * ry.At((aim.SeparateSpeed?pathY:path)*factor);
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
@@ -148,6 +157,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         y += dy * gainY;
     }
 
+    double AxisGain(double counts, Aim aim, int dpi) =>
+        duration>0 ? aim.Gain(counts / Math.Max(duration,.015) * aim.ReferenceDpi / dpi) : 1;
+
     static bool Reversed(double peak, double current, double unit) =>
         Math.Abs(peak) >= 4 * unit && (peak > 0 ? peak - current : current - peak) >= 2 * unit;
 
@@ -201,7 +213,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         previous = null;
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
-        path = distance = duration = x = y = tailX = tailY = peakSpeed = 0;
+        path = pathY = distance = duration = x = y = tailX = tailY = peakSpeed = 0;
         adaptive = smoothAxes = false;
         turnCount = 0;
         timed = false;

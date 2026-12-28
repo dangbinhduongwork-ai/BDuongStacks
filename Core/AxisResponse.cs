@@ -8,6 +8,20 @@ public sealed record AxisResponse(double Slow, double Medium, double Fast)
         ? Slow + (Medium - Slow) * Math.Clamp((cmPerSecond - 5) / 15, 0, 1)
         : Medium + (Fast - Medium) * Math.Clamp((cmPerSecond - 20) / 20, 0, 1);
 
+    // Signed distance error, measured by the player. This never predicts B's
+    // performance from the values that were just used to fit it.
+    public static TravelError? Compare(ReadOnlySpan<double> measured, ReadOnlySpan<double> target)
+    {
+        if (measured.Length!=3 || target.Length!=3) return null;
+        Span<double> errors=stackalloc double[3];
+        for (int i=0;i<3;i++)
+        {
+            if (measured[i] is not (>=.1 and <=250) || target[i] is not (>=.1 and <=250)) return null;
+            errors[i]=(measured[i]-target[i])/target[i];
+        }
+        return new(errors[0],errors[1],errors[2]);
+    }
+
     // Distances to the same landmark at the same speed, after any zoom transition.
     // Fit from A every time, so repeated clicks cannot amplify a correction.
     public static AxisResponse? Fit(AxisResponse? original, ReadOnlySpan<double> measured, ReadOnlySpan<double> target)
@@ -23,4 +37,10 @@ public sealed record AxisResponse(double Slow, double Medium, double Fast)
             ratios[2] * (original?.Fast ?? 1));
         return fit.Valid() ? fit : null;
     }
+}
+
+public readonly record struct TravelError(double Slow,double Medium,double Fast)
+{
+    public double Worst => Math.Max(Math.Abs(Slow),Math.Max(Math.Abs(Medium),Math.Abs(Fast)));
+    public bool WithinGoal => Worst <= .03 + 1e-12;
 }
