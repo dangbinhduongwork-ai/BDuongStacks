@@ -1,3 +1,7 @@
+# v1.8.1 · Giữ thiết lập chuột và ổn định Wi-Fi Thi đấu
+
+Đã dựng toàn bộ dự án, qua 7.829 kiểm tra và thử CFG. So hai cách áp dụng cùng một bộ phím, đảo vai trò chuột và tắt lịch sử. Đã mô phỏng mất khung bắt đầu trước, trong và sau lần đo RTT thứ hai. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # Đã phát hành v1.4.1 đến v1.8.0
 
 **[v1.8.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.8.0) là bản Community mới nhất khi kiểm tra.** Cả năm Release đều công khai và trỏ đúng commit. Mỗi bản đã được kiểm tra khi là Latest. Đã đối chiếu tên, kích thước và SHA-256 của 175 tệp, gồm 150 bản vá. Đã tải lại Setup và ZIP từng bản, kiểm tra chữ ký bảng băm bằng khóa của ứng dụng.
