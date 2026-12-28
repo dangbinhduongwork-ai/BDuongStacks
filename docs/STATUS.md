@@ -1,3 +1,20 @@
+# Đã phát hành v1.8.1 đến v1.12.0
+
+**[v1.12.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.12.0) là bản Community mới nhất khi kiểm tra.** Năm bản đều đã công khai dưới dạng Release, từng bản được kiểm tra khi là Latest. Đã đối chiếu tag với commit, tên, kích thước và SHA-256 của 175 tệp, gồm 150 bản vá. Đã tải lại Setup và ZIP từng bản qua --verify-latest và xác minh với bảng băm đã ký ECDSA. Setup chưa ký Authenticode.
+
+| Release | Commit | Kiểm tra lõi | Nguồn liền trước | Bản vá (byte) |
+| --- | --- | ---: | --- | ---: |
+| [v1.8.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.8.1) | 4a9df78 | 7.829 | v1.8.0 | 731.712 |
+| [v1.9.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.9.0) | aa290cf | 7.867 | v1.8.1 | 761.713 |
+| [v1.10.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.10.0) | 3342e53 | 8.014 | v1.9.0 | 749.427 |
+| [v1.11.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.11.0) | 335893c | 8.047 | v1.10.0 | 767.572 |
+| [v1.12.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.12.0) | edacc92 | 8.059 | v1.11.0 | 788.611 |
+
+- Mỗi bản đã chạy scripts/package.ps1 gồm scripts/check.ps1, giao diện, tích hợp, kiểm thử D3D11 và bộ cài, sau đó audit-package.ps1, smoke.ps1 trên bản giải nén, Tests --cfg, sign.ps1 và release.ps1. [GitHub Actions trên commit v1.12.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52289702943) đã đạt.
+- Tests --replay-update đã thử 10 đường nâng cấp, mỗi đường có cả mô phỏng lỗi khởi động rồi khôi phục ngoại tuyến và khởi động bản mới trực tuyến. Đã nâng thẳng từ v0.42.1, v1.8.0, v1.8.1, v1.9.0, v1.10.0 và v1.11.0 lên v1.12.0. Bản vá từ v1.8.0 là 816.786 byte.
+- Thử CFG cá nhân ngoài Git. Trên v1.12.0 mô phỏng 100.000 chu kỳ bốn điểm, 42 lượt X/Y với sai số tọa độ gửi tối đa 1 px mỗi trục. Thử riêng bộ phím đã xuất rồi nhập lại với thư viện từ ZIP, mô phỏng 7.200 giây ở nhịp chuột 120 Hz, 2400 × 1080, không mất điểm giữ. Các số này chỉ mô tả bài thử trên máy tính.
+- ADB chưa thấy điện thoại. Bước tiếp theo là [đối chứng thiết bị](DEVICE-TEST.md), đánh giá thực tế tần số, nhiệt, tốc độ khung hình và độ trễ trên USB và Wi-Fi. Giữ nguyên tùy chọn tắt đo. Khi có chứng thư ký mã, thử ký Setup có dấu thời gian trước khi phát hành bản mới.
+
 # v1.12.0 · Giải thích kết quả phiên dài và kiểm tra tự động
 
 Đã chạy scripts/check-core.ps1 trên bản lấy từ git archive, 8.059 kiểm tra lõi và thử cấu hình ký lỗi. Đã dựng toàn bộ dự án, thử CFG và giao diện WPF. Không có chứng thư ký mã Windows trên máy phát hành, chưa thử ký với dịch vụ đóng dấu thời gian thật. Chưa bật thêm bất cứ phép đo nền nào. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
