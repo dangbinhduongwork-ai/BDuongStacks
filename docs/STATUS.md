@@ -1,3 +1,7 @@
+# v1.10.0 · Hiệu chỉnh chuột độc lập X và Y
+
+Đã qua 8.014 kiểm tra lõi, thử WPF và CFG. Thử đổi hướng trục vuông góc khi đi chéo ở 800/1600/3200 DPI, 120 và 240 Hz trong bốn trạng thái chuột. Mốc 3% chỉ áp dụng cho quãng đường người chơi nhập. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.9.0 · Tách tần số Android, trần video và FPS hiển thị
 
 Đã dựng bản Release và qua 7.867 kiểm tra. Thử 12 dạng thông tin màn hình, mất cảm biến nhiệt và cảnh báo có khoảng trễ chống lặp. Đã kiểm tra lại CFG. Tần số lúc đọc có thể khác khi game đổi chế độ giữa phiên. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
