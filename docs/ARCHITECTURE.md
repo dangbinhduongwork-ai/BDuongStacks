@@ -1,5 +1,11 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.20.0 · Đối chiếu độ trễ từ bấm đến hình
+
+CameraDelay xử lý hai dãy số khung độc lập, không đọc tệp hoặc theo dõi đầu vào. Chỉ tính chênh lệch khi cả hai dãy hợp lệ, cùng FPS quay, đủ 30 mẫu và người dùng đã xác nhận điều kiện. Sửa số liệu hủy xác nhận. Báo chênh lệch B trừ A của từng phân vị, p99 chỉ khi cả hai có ít nhất 100 mẫu. Ngưỡng hai khung quay hạn chế diễn giải quá mức khi tốc độ thu thấp. Không dùng kết quả để đổi cấu hình.
+
+SessionStats.FourTouches xử lý số liệu phía PC cho đúng kết nối được bật ở Theo dõi. Giữ riêng khứ hồi ADB và quan sát từ camera ngoài. Không cộng phân vị các khâu để tạo tổng. Xem [thử thiết bị](DEVICE-TEST.md) và [chi phí thống kê](INPUT-PERFORMANCE.md).
+
 ## v1.19.0 · Giảm việc chờ khi gửi điều khiển qua USB và Wi-Fi
 
 TouchLink có một luồng tiêu thụ kênh, không chạy phần tiếp tục ghi trên luồng nhận chuột. Thử TryRead trước WaitToReadAsync. Xử lý tối đa số mục có sẵn khi bắt đầu lượt ghi, dừng tại biên điều khiển hoặc dung lượng bộ đệm. Dữ liệu mới được đọc ngay ở lượt sau. SessionLatency duy trì tổng theo từng khối 64 ô để bỏ qua các khối trước phân vị, giữ nguyên độ phân giải và giá trị lớn nhất.

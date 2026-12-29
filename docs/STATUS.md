@@ -1,3 +1,9 @@
+# v1.20.0 · Đối chiếu độ trễ từ bấm đến hình
+
+Dựng Release với cảnh báo là lỗi, scripts/check-core.ps1 đạt 9.001 điều kiện, thử gialap.cfg trên bản sao và scripts/smoke.ps1 đạt. Đã thử hai lượt camera mô phỏng, thiếu mẫu, khác nhịp, đổi phía, p50 và p95 khác chiều, sửa và xóa dữ liệu. Bảng đo chi tiết đã kiểm tra cả hai kết nối và trạng thái tắt. Hai lượt thử chi phí thống kê cho CSV trùng nhau, xem [số đo PC](INPUT-PERFORMANCE.md).
+
+Chưa có Android được cấp quyền và video đối chứng BlueStacks. Cần thực hiện [bài đo thiết bị](DEVICE-TEST.md) trên USB và Wi-Fi riêng để xác định FPS, độ trễ thật và mức chênh lệch. Giữ điều khiển bằng C# trong khi chưa có bằng chứng cần mô-đun native.
+
 # v1.19.0 · Giảm việc chờ khi gửi điều khiển qua USB và Wi-Fi
 
 Đã dựng Release, chạy scripts/check-core.ps1 đạt 8.996 điều kiện và scripts/integration.ps1 -WifiOnly. Đối chiếu p95/p99 hàng đợi với dữ liệu sắp xếp riêng qua các ngưỡng. Giữ lượt ghi đầu rồi xếp 181 gói và đóng đầu vào. Hai đường gửi đều khớp từng byte đến khi nhả điểm cuối. Đạt kiểm tra hẹn giờ chậm, biên bắn/nhả, F1 Wi-Fi và mất focus trên thiết bị mô phỏng. Cần đo trên thiết bị thật để kết luận mức cải thiện.

@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Từ v1.20.0, để [so sánh phản hồi với BlueStacks](docs/DEVICE-TEST.md), mở **Theo dõi → Ước tính từ bấm đến hình bằng video quay chậm → Đối chiếu với BlueStacks**. Dùng camera ngoài quay chuột và màn hình PC, nhập từng cặp số khung của cả hai lượt. Cần cùng tốc độ quay, ít nhất 30 lần bấm mỗi bên và 100 lần cho p99. Chênh lệch dương ở dòng **B trừ A** nghĩa là BDuongStacks phản hồi sớm hơn ở phân vị đó trong hai lượt thử.
+
 Khi xem độ trễ, tách **đợi ghi** và **ghi socket**. Hai số này mô tả công việc trên PC. Khứ hồi ADB, thời gian Android xử lý và thời gian xuất hình được đo theo cách khác.
 
 Khi đường gửi chậm, ứng dụng có thể bỏ bớt điểm giữa trên đoạn lia thẳng đã trễ trước lúc bắn hoặc nhả. Điểm ngắm cuối và thứ tự nút vẫn được giữ.
