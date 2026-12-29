@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.18.0 · Giữ đúng điểm ngắm trước khi bắn và nhả
+
+TouchLink chỉ xem trước gói kế tiếp qua TryPeek. Khi cùng kích thước và nút bắn, chuột hoặc thao tác nhả đang chờ, MovePressure.BeforeQueuedButton chỉ giảm đoạn MOVE thẳng cùng ID có tuổi ít nhất một nhịp 120 Hz, hoặc 240 Hz khi nghẽn kéo dài. Giữ hai đầu và giới hạn bước mới tối đa 24 pixel. Gói có nút nằm cuối vẫn kết thúc lượt ghi. Không đọc vượt nút. Gói chứa cả lia và nút đã quá một nhịp 60 Hz cũng có thể giảm khi không còn gói sau.
+
 ## v1.17.0 · Gửi chuyển động đã đến hạn ngay trên luồng chuột
 
 FrameCadence.TryTick cho phép một lượt tiêu thụ nhịp đã đến hạn. Sau một nhóm Raw Input có sẵn, khi luồng độc lập vẫn sở hữu InputGate, LookClock.TryDispatchPending dùng cùng mốc với hẹn giờ. Callback cũ chỉ đặt lại lịch nếu có chuyển động mới. Kiểm tra focus và nhả phím vẫn qua Overlay. Không chờ gom mẫu, không bật đường này khi còn đuôi lọc.

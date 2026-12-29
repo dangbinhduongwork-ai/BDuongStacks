@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Khi đường gửi chậm, ứng dụng có thể bỏ bớt điểm giữa trên đoạn lia thẳng đã trễ trước lúc bắn hoặc nhả. Điểm ngắm cuối và thứ tự nút vẫn được giữ.
+
 Khi dùng luồng chuột độc lập với Thi đấu hoặc Raw, phần mềm có thể gửi ngay đợt lia đã đến hạn nếu bộ hẹn giờ còn chờ. Giữ nguyên độ nhạy để so hai chế độ ở cùng nhịp.
 
 Giữ W+D, chuột phải bắn và chuột trái ngắm rồi lia X/Y. Đảo A/D vài lần trước khi nhả chuột. Từ v1.16.0, **Theo dõi** hiển thị thêm chênh lệch p10 video và p95/p99 từ chuột đến lúc ghi xong vào socket trên PC giữa hai phiên đủ mẫu. Dùng cùng cảnh và cùng thiết lập để so.

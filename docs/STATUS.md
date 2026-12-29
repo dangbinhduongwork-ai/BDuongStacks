@@ -1,3 +1,7 @@
+# v1.18.0 · Giữ đúng điểm ngắm trước khi bắn và nhả
+
+Dựng Release và scripts/check-core.ps1 đạt 8.812 điều kiện. Bổ sung kiểm tra dữ liệu gửi cho USB và Wi-Fi, nhấn và nhả, cùng kích thước và sau xoay. Đối chiếu gói cũ, mới, đảo hướng, chuyển ngón, bước dài và tọa độ không hợp lệ. Chưa xác nhận cảm giác bắn trên Android thật.
+
 # v1.17.0 · Gửi chuyển động đã đến hạn ngay trên luồng chuột
 
 Đã dựng Release với cảnh báo là lỗi và chạy scripts/check-core.ps1 đạt 8.801 điều kiện. Mô phỏng 10.000 mốc mỗi mức 60/90/120/144/240 Hz, gồm trễ nhiều chu kỳ và hai yêu cầu trùng mốc. Thêm ca tích hợp giữ InputGate để làm chậm hẹn giờ và kiểm tra đợt kế tiếp. Cần đo p95/p99 trên điện thoại khi chơi. Không thêm thư viện điều khiển native.
