@@ -32,6 +32,8 @@ public partial class MainWindow : Window
     {
         this.smoke = smoke;
         InitializeComponent();
+        Title = $"BDuongStacks {UpdateWorker.Current.ToString(3)}";
+        HelpVersion.Text = $"{Title}  ·  Windows x64";
         saveTimer.Tick += (_, _) => Save();
         SetUpdateAction();
         Loaded += (_, _) => StartUpdates();
@@ -587,6 +589,9 @@ public partial class MainWindow : Window
     }
     internal async Task Exercise(string target)
     {
+        var expectedTitle = $"BDuongStacks {typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
+        if (Title != expectedTitle || HelpVersion.Text != $"{expectedTitle}  ·  Windows x64")
+            throw new InvalidOperationException("Window and help must show the running version");
         Nav.SelectedIndex = 1;
         if (smoke)
         {
