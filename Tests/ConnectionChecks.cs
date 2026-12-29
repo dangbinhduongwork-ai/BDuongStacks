@@ -42,21 +42,23 @@ static class ConnectionChecks
         var burstPlan=new Plan(120,1600,20,"h264",true,true);
         TailStats?[] stages=new TailStats?[Enum.GetValues<InputPath>().Length];
         var live=new SessionStats(stages);
+        check(SessionStats.FourTouches(new SessionStats([new(100,1,2,3)]),120)=="",
+            "Ignore earlier session layouts without scoped stage data");
         stages[(int)InputPath.ScopedMotion]=new(29,11,12,14);
-        check(WifiSignals.FourTouches(live,120)=="" && WifiSignals.FourTouches(null,120)=="","No premature four-finger report");
+        check(SessionStats.FourTouches(live,120)=="" && SessionStats.FourTouches(null,120)=="","No premature four-finger report");
         stages[(int)InputPath.ScopedMotion]=new(110,11,12,14);
         stages[(int)InputPath.ScopedQueue]=new(60,1,null,2);
-        check(WifiSignals.FourTouches(live,120).Contains("vượt một nhịp") &&
-            WifiSignals.FourTouches(live,120).Contains("ghi —") && !WifiSignals.FourTouches(live,60).Contains("vượt"),
+        check(SessionStats.FourTouches(live,120).Contains("vượt một nhịp") &&
+            SessionStats.FourTouches(live,120).Contains("ghi —") && !SessionStats.FourTouches(live,60).Contains("vượt"),
             "Compare PC total to actual period without summing percentiles");
         stages[(int)InputPath.ScopedMotion]=new(220,4,18,22);
         stages[(int)InputPath.ScopedWrite]=new(200,.1,4,7);
-        check(WifiSignals.FourTouches(live,120).Contains("thời gian ghi") &&
-            WifiSignals.FourTouches(live,120).Contains("chờ —"),"No p95 fallback for missing stage tail");
+        check(SessionStats.FourTouches(live,120).Contains("thời gian ghi") &&
+            SessionStats.FourTouches(live,120).Contains("chờ —"),"No p95 fallback for missing stage tail");
         stages[(int)InputPath.ScopedQueue]=new(200,.2,5,7);
-        check(WifiSignals.FourTouches(live,120).Contains("p99 vượt hai nhịp") &&
-            WifiSignals.FourTouches(live,120).Contains("hàng đợi PC") &&
-            !WifiSignals.FourTouches(live,60).Contains("p99 vượt"),"Rare aim stalls behind a good p95");
+        check(SessionStats.FourTouches(live,120).Contains("p99 vượt hai nhịp") &&
+            SessionStats.FourTouches(live,120).Contains("hàng đợi PC") &&
+            !SessionStats.FourTouches(live,60).Contains("p99 vượt"),"Rare aim stalls behind a good p95");
         foreach(string kind in new[]{"ok","late","first","idle","gap","probe","hot","gpu","90","unknown","recovered"})
         {
             var mild=new WifiPacing();
