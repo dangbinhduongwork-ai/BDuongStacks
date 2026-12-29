@@ -244,7 +244,7 @@
             <DockPanel Margin="0,0,0,3">
               <CheckBox Name="FpsGame" DockPanel.Dock="Right" Click="Edited" Content="Ưu tiên game FPS" VerticalAlignment="Center"
                         ToolTip="Giảm tải hình ở trần cao khi để Auto. F1 ẩn nhãn phím khi khóa chuột. Giữ nguyên các giá trị đã chọn thủ công."/>
-              <CheckBox Name="SmartFps" DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Click="Edited" Content="Auto FPS theo game" ToolTip="Cần lịch sử và bài đo USB chuyên sâu. Mỗi lần thử một thay đổi video. Nhịp chuột chỉ đổi khi khóa F1."/>
+              <CheckBox Name="SmartFps" DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Click="Edited" Content="Auto FPS theo game" ToolTip="Cần lịch sử USB và trần Auto. Tự chọn mức đã thử theo game. Thử codec hoặc giải mã cần bài đo chuyên sâu. Nhịp chuột chỉ đổi khi khóa F1."/>
               <TextBlock Style="{StaticResource Heading}" Text="Luồng video" VerticalAlignment="Center"/>
             </DockPanel>
             <DockPanel Margin="0,7,0,6">
@@ -301,7 +301,7 @@
                 <TextBlock Name="PlayerTip" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="3,5,0,0"/>
               </StackPanel>
             </Border>
-            <CheckBox Name="RememberPlays" Click="Edited" Content="Lưu và tối ưu theo lịch sử từng game qua USB" ToolTip="Chỉ lưu thống kê trên PC, tối đa 24 lượt mỗi game. Xem và xóa trong Theo dõi."/>
+            <CheckBox Name="RememberPlays" Click="Edited" Content="Lưu lịch sử từng game qua USB" ToolTip="Chỉ lưu thống kê trên PC, tối đa 24 lượt mỗi game. Xem và xóa trong Theo dõi. Bật Auto FPS theo game nếu muốn tự đổi video từ lịch sử."/>
             <CheckBox Name="RememberWifiPlays" Click="Edited" Content="Wi-Fi · lưu thống kê chơi riêng theo mạng và game"
               ToolTip="Chỉ khi nhận diện được máy và mạng. Lưu tối đa 24 lượt hình gốc trên PC. Xem và xóa ở Theo dõi. Không bật đo khứ hồi hoặc tự đổi nhịp."/>
             <CheckBox Name="WifiWarmup" Content="Đo Wi-Fi trước khi chiếu và nhớ mức ổn định" ToolTip="Chế độ game FPS, cấu hình, bitrate và độ phân giải Tự động. Đo tối đa 8 giây. Giữ 4 mức theo mạng trong 14 ngày trên PC. Không lưu tên mạng."/>

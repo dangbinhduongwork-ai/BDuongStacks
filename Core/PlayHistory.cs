@@ -120,7 +120,8 @@ public static class PlayPolicy
             return (o, "");
         var requested = Plan.Pick(phone, o);
         var mode = PlayerMode.Pick(o);
-        var rows = history.Where(r => r.Mode == mode && r.Matches(phone, o.MonitorHz) && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
+        var rows = history.Where(r => r.Mode == mode && r.Matches(phone, o.MonitorHz) &&
+                r.Device.CurrentHz==phone.CurrentHz && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
                 (measured == null || r.Ended > measured) && r.Video.Hardware == requested.Hardware &&
                 r.Video.Audio == requested.Audio && PerformanceStudy.Cool(r.PeakC))
             .OrderByDescending(r => r.Ended).DistinctBy(r => (r.SessionId, r.Video)).ToArray();
@@ -141,10 +142,17 @@ public static class PlayPolicy
                 hint = $"Có thể thử {alternative[0].Video.Codec.ToUpperInvariant()} · hai phiên ổn định" +
                     (quicker ? ", p95 đổi màu thấp hơn." : ".") + " ";
         }
-        if (baseline.Any(r => r.Stats.LossPercent < 5) || baseline[0].Texture != baseline[1].Texture)
+        // Retaining history permits a recommendation. Applying a learned stream
+        // also requires the player's explicit per-game Auto FPS switch.
+        if (!o.SmartFps || baseline.Any(r => r.Stats.LossPercent < 5) || baseline[0].Texture != baseline[1].Texture)
             return (o, hint);
+        bool scoped=baseline.Any(r=>r.Scoped!=null);
         bool SafeLatency(PlayRun[] pair)
         {
+            if (scoped && (!baseline.All(r=>PlayEvidence.Reliable(r.Scoped) && MousePolicy.Valid(r.Mouse)) ||
+                !pair.All(r=>PlayEvidence.Reliable(r.Scoped) && MousePolicy.Valid(r.Mouse) &&
+                    baseline.All(b=>b.Mouse!.Setup==r.Mouse!.Setup && b.Mouse.Rate==r.Mouse.Rate &&
+                        r.Scoped!.P95<=b.Scoped!.P95 && r.Scoped.P99<=b.Scoped.P99)))) return false;
             if (baseline.All(r => r.Combat is { Count: >= 100, P99: not null }) &&
                 pair.Any(r => r.Combat is not { Count: >= 100, P99: not null } combat ||
                     baseline.Any(b => combat.P95 > b.Combat!.P95 || combat.P99 > b.Combat.P99))) return false;
@@ -180,7 +188,7 @@ public static class PlayPolicy
                     better = pair;
             }
         }
-        if (better == null && candidates.Length > 0)
+        if (better == null && (scoped || candidates.Length > 0))
             return (o, hint + "Mức khác chưa chứng minh được độ trễ giao tranh ổn định.");
         var target = better?[0].Video ?? requested.UnderLoad(phone, o, false);
         if (target == requested || target.Fps > requested.Fps) return (o, hint);

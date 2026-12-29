@@ -1106,7 +1106,7 @@ Check(sessionReset.Snapshot() == new Latency(1, 1.5, 1.5), "first post-reset sam
 Check(PcLoad.Mean([new(5.5, 15.5, 1), new(13.5, 30, 1)]) == new PcLoad(9.5, 22.75, 2), "same window device load mean");
 Check(FramePacing.From(Enumerable.Range(1, 102).Select(i => i * 8_000_000L).Append(832_000_000L))
     is { Intervals: 102, LowFps: > 83.33 and < 83.34 }, "round slow bucket size up with two long intervals");
-var gameOptions = new Options { MonitorHz = 144 };
+var gameOptions = new Options { MonitorHz = 144, SmartFps=true };
 var nowHistory = DateTimeOffset.UtcNow;
 var gamePlan = Plan.Pick(phone, gameOptions);
 PlayRun Past(Plan plan, double loss = 0, double? ms = null) => new(Guid.NewGuid(), nowHistory.AddHours(-2),
@@ -1138,6 +1138,11 @@ Check(Choice411(37) == 960 && Choice411(39) == 1280 && Choice411(null) == 1280, 
 var lostRun = Past(gamePlan, 8);
 var stablePlan = gamePlan with { Size = 1280, Mbps = 18 };
 var playRuns = new[] { lostRun, Past(gamePlan, 7), Past(stablePlan), Past(stablePlan) };
+var storeOnly=gameOptions with {SmartFps=false};
+Check(PlayPolicy.Choose(phone,storeOnly,playRuns,nowHistory).Settings==storeOnly &&
+    PlayPolicy.Choose(phone,storeOnly,playRuns.Take(2),nowHistory).Settings==storeOnly &&
+    PlayPolicy.Choose(phone with {CurrentHz=120},gameOptions,playRuns,nowHistory).Settings==gameOptions,
+    "History consent alone, unmatched refresh or untested fallback cannot change USB stream");
 Check(Plan.Pick(phone, PlayPolicy.Choose(phone, gameOptions, playRuns, nowHistory).Settings) == stablePlan, "keep 120 and use stable smaller stream");
 Check(PlayPolicy.Choose(phone, gameOptions, [lostRun, lostRun], nowHistory).Settings == gameOptions, "one vote across reconnects");
 Check(PlayPolicy.Choose(phone, gameOptions, [lostRun, lostRun with { SessionId = Guid.NewGuid(), PeakC = 44 }], nowHistory).Settings == gameOptions &&
@@ -1380,6 +1385,14 @@ var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240
 int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone19, 144, plan19, default, "1280x576", history, nowHistory);
 Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
 var candidate19 = records19[^1];
+var fourWayVideo=playRuns.Select(r=>r with { Device=phone19, Mouse=candidate19.Mouse, Scoped=new(210,3,4,6) }).ToArray();
+Check(PlayPolicy.Choose(phone19,gameOptions,fourWayVideo,nowHistory).Settings.Suggestion?.Size==1280 &&
+    PlayPolicy.Choose(phone19,gameOptions,fourWayVideo.Take(2),nowHistory).Settings==gameOptions,
+    "Require positive four-contact evidence to change a scoped stream");
+foreach(var bad in new[]{fourWayVideo[3] with { Scoped=null },fourWayVideo[3] with { Scoped=new(200,3,5,8) },
+    fourWayVideo[3] with { Mouse=candidate19.Mouse! with { Rate=120 } }})
+    Check(PlayPolicy.Choose(phone19,gameOptions,fourWayVideo.Take(3).Append(bad),nowHistory).Settings==gameOptions,
+        "Reject slower, missing or different scoped input while learning USB video");
 Check(Choose19(records19.Select(r=>r with { Scoped=null }))==120 &&
     MousePolicy.Choose(120,key19,phone19 with { CurrentHz=0 },144,plan19,default,"1280x576",
         records19.Select(r=>r with {Device=phone19 with {CurrentHz=0}}),nowHistory)==120,
