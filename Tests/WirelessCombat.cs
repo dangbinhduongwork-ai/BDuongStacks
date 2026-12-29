@@ -125,6 +125,23 @@ static class WirelessCombat
             }
             check(trial.Select(key,120,120)==120,"No stale scoped, elevated p95/p99, dropped frames or pressure at relock");
         }
+        foreach (bool fresh in new[] { false, true })
+        foreach (bool tailOnly in new[] { false, true })
+        {
+            trial.Reset();
+            trial.Select(key,120,120);
+            for (int n=1;n<=3;n++) trial.Observe(Report(120,n,6),video,35,clear,false);
+            check(trial.Select(key,120,120)==240,"Wi-Fi trial for ordinary motion");
+            for (int n=1;n<=3;n++) trial.Observe(Report(240,n,3),video,35,clear,false);
+            for (int n=4;n<=33;n++)
+                check(!trial.Observe(Report(240,n,3) with { ScopedSamples=360, ScopedWindow=null },
+                    video,35,clear,false),"Stable unscoped motion keeps the approved rate");
+            check(trial.Select(key,120,120)==240,"No rejection just because ADS stopped");
+            var slow=Report(240,34,3) with { ScopedSamples=fresh ? 480 : 360,
+                RawToWrite=new(150,2,tailOnly ? 3 : 5.6){ P99=tailOnly ? 8 : 7 } };
+            check(trial.Observe(slow,video,35,clear,false) && trial.Select(key,120,120)==120,
+                "Regressed p95 or p99 vetoes 240 Hz at relock even without new scoped samples");
+        }
         var delays=new[]{2d,4,4.2,6,8,12,16.7,24,33,50,80,100};
         Contact[] grid=[new(1,2,.6,.5),new(1,2,.6002,.5),new(1,2,.602,.5),
             new(1,2,.6021,.5),new(1,2,.6,.5)];

@@ -45,8 +45,10 @@ public sealed class WifiAim
             temp is >0 and <41 && video.Rendered>=115 && video.Skipped==0;
         if (!fine) return StopTrial(h);
 
-        // At least 100 new scoped writes per decision, even if regular look
-        // samples keep arriving. No history files or input replay are needed.
+        // After promotion, ordinary motion must remain better even when ADS
+        // stops. Scoped evidence is still mandatory for promotion and approval.
+        if (current==240 && (h.RawToWrite.P95>reference-.5 ||
+            h.RawToWrite.P99>Math.Min(tail99,reference+2))) return StopTrial(h);
         if (h.ScopedSamples-lastScoped<100 ||
             h.ScopedWindow is not { Count:>=100, Median:>=0, P95:>=0, P99:>=0 and <1000 } scoped ||
             !(scoped.P95>=scoped.Median && scoped.P99>=scoped.P95))
@@ -68,8 +70,7 @@ public sealed class WifiAim
             if (++windows>=3) trial=true;
             return false;
         }
-        if (h.RawToWrite.P95>reference-.5 || h.RawToWrite.P99>Math.Min(tail99,reference+2) ||
-            scoped.P95>scoped95 || scoped.P99>scoped99) return StopTrial(h);
+        if (scoped.P95>scoped95 || scoped.P99>scoped99) return StopTrial(h);
         if (++windows>=3) { approved=true; trial=false; }
         return false;
     }
