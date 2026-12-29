@@ -56,6 +56,23 @@ Các số đo là thời gian thực thi trên PC để chạy hết một giây
 | GPU | Giữ [Sharp.cpp](../Native/Sharp.cpp) và HLSL. | So tắt, Lite và Adaptive ở cùng GPU, kích thước và bộ giải mã. Tách thời gian shader khỏi nhịp đưa hình lên màn hình. |
 | USB, Wi-Fi và Android | Điều chỉnh tải video theo đúng kết nối và nhiệt. | Đổi ngôn ngữ phía Windows không tăng trực tiếp tốc độ vật lý của liên kết, bộ mã hóa hoặc FPS game. Đo độ trễ toàn trình bằng camera ngoài. |
 
+## Đối chứng chi phí thống kê sau v1.19.0
+
+Ngày 29/12/2026, trên cùng PC Windows x64 i7-10700F với .NET 10 Release, đối chiếu riêng `Core/SessionLatency.cs` tại `473c675` và `ac0c248`. Biên dịch hai tệp trong cùng chương trình thử, đổi namespace, đặt `DOTNET_TieredCompilation=0`. Mỗi lần gọi `Scoped` tạo bốn số đo cho xử lý, chờ, ghi và tổng. Mốc bắt đầu là 1 tick, các mốc tiếp theo ở 50%, 90% và 100% thời gian mô phỏng, tính theo Stopwatch.Frequency. Có 1 trong 40 mẫu dài gấp ba lần. Không đợi theo thời gian này.
+
+Đảo thứ tự A và B giữa các vòng, làm nóng hai vòng rồi lấy trung vị 11 vòng, chạy lại cả bài lần thứ hai. Bảng ghi khoảng giữa **hai trung vị** tính bằng microgiây cho trọn một lượt. Thử 140.000 lượt mỗi vòng nếu chỉ ghi, 16.000 nếu đọc sau một mẫu và 1.300 nếu đọc sau 120 mẫu. Giữ dữ liệu tích lũy theo từng trường hợp, so CSV sau mỗi vòng ngoài thời gian đo. Các kết quả CSV trùng nhau.
+
+| Công việc mỗi lượt | Đầu vào mô phỏng | v1.16.1 (µs) | v1.19.0 (µs) |
+| --- | --- | ---: | ---: |
+| Ghi một mẫu | 2 ms | 0,0816–0,0848 | 0,0821–0,0823 |
+| Ghi một mẫu | 12 ms | 0,0817–0,0823 | 0,0826–0,0857 |
+| Ghi một mẫu và đọc thống kê | 2 ms | 2,1315–2,1419 | 1,0958–1,1026 |
+| Ghi một mẫu và đọc thống kê | 12 ms | 4,5017–4,5584 | 1,1597–1,1633 |
+| Ghi 120 mẫu và đọc thống kê | 2 ms | 11,84–13,42 | 10,89–10,92 |
+| Ghi 120 mẫu và đọc thống kê | 12 ms | 14,30–14,45 | 10,99–11,00 |
+
+Khi chỉ ghi, thời gian có thể tăng vài nano giây do cập nhật thêm bộ đếm. Đọc thống kê rút ngắn được vài microgiây nhờ bỏ qua cả nhóm ô đếm. Đây là phép thử đơn luồng trên dữ liệu tạo sẵn. Chưa đo tranh chấp khóa khi chơi, thời gian truyền qua mạng, FPS game hay thời gian từ bấm đến hình. Chưa có cơ sở chuyển phần này sang C++ hoặc Rust.
+
 ## Nếu cần thử native sau này
 
 1. Lấy mốc C# ổn định trước. Dùng cùng máy, game, cảnh, độ phân giải, codec, bitrate và nhiệt độ. Thử theo thứ tự A–B rồi B–A trên USB và Wi-Fi riêng. So thời gian từ nhận chuột đến ghi socket, thời gian trong hàng đợi, p10 FPS, tỷ lệ bỏ khung và độ trễ nhìn thấy. Xem [quy trình thiết bị](DEVICE-TEST.md).
