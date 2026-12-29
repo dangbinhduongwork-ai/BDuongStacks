@@ -13,6 +13,14 @@ Chưa có số đo game trên Android thật cho đợt v1.8.1 đến v1.12.0. C
 - Công cụ tính chênh lệch theo Wi-Fi trừ USB. FPS trung bình và p10 cao hơn thường tốt hơn. Khứ hồi ADB p95 cao hơn cho thấy đường truyền chậm hơn trong bài đo. Mỗi lượt cần đủ 31 mẫu ADB, đủ mẫu video và có chuyển động. Máy không tự xác định hai cảnh chơi giống nhau. Lặp lại theo thứ tự ngược trước khi kết luận.
 - Hai kết quả nhanh được lưu riêng tại thư mục dữ liệu ứng dụng trong `last-measurement.json` và `last-wifi-measurement.json`. Cặp so sánh chỉ ở trong bộ nhớ của lần mở hiện tại. Bài thử không gửi phím, không ghi video và không thay cấu hình người dùng. Không dùng cho đánh giá tác động của bộ lọc hay để suy ra thời gian từ bấm đến hình.
 
+## Đo từ bấm đến hình bằng video ngoài
+
+Dùng một camera quay được nút chuột và vùng hình thay đổi trên PC trong cùng khung. Đặt tốc độ thu cố định. Tránh nội suy khung, video bỏ khung, nén thời gian hoặc mốc bị che. Ghi độ phân giải, FPS gốc của camera, Hz màn hình PC, cấu hình game và điều kiện chiếu. Cùng một thao tác và cảnh cho cả hai lượt. Không đưa video cá nhân vào Git.
+
+Trong **Theo dõi → Ước tính từ bấm đến hình bằng video quay chậm**, nhập FPS thu thực (30 đến 2000) và các cặp số khung dạng `40-52 90-103`. Mốc đầu là lúc thấy nút bắt đầu nhấn xuống, mốc sau là thay đổi hình đầu tiên do thao tác. Tính thời gian theo chênh số khung nhân 1000 rồi chia FPS thu thực. Một khung 240 FPS dài khoảng 4,17 ms. Tránh kết luận khi chênh lệch nhỏ so với một khung hoặc khó xác định mốc.
+
+Công cụ chỉ tính từ số nhập tay, tối đa 200 cặp, mỗi cặp cách nhau không quá 10 giây. Nhập riêng USB và Wi-Fi. Từ 30 mẫu có p95, từ 100 mẫu có p99. Cần thêm lượt nếu kết quả dao động. Tách các mốc này với thời gian gửi trên PC, ADB và phép thử đổi màu. Không tự động áp dụng kết quả.
+
 ## Bảng tham chiếu v1.0.0
 
 Chưa có bảng đo game trên điện thoại thật cho v1.0.0. Dùng phiên bản đã công khai trên GitHub và ghi đúng môi trường. Nếu chưa có thiết bị, để trống kết quả. Chọn Theo dõi và chỉ bật lịch sử khi cần theo dõi phiên dài. Có thể sao chép nhận xét khi đã kết thúc chơi.

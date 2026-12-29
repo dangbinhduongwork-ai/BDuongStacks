@@ -1,5 +1,12 @@
 # Thiết lập cho game FPS trên điện thoại
 
+## Chơi bốn điểm từ v1.16.0
+
+1. Nhập CFG của bạn, xem lại các nút rồi thử trên bản sao. Xác nhận vị trí joystick, vai trò hai nút chuột và cảm giác X/Y trước khi đổi nhịp. Khi dùng đường cong riêng và tách tốc độ, trục chưa có đường cong vẫn dùng gia tốc theo tốc độ riêng của nó. Hồ sơ cũ có thể giữ cách tính chung.
+2. Đặt nhịp lia Auto nếu muốn thử tự chọn. Nhịp thủ công giữ nguyên. USB chỉ chọn nhịp đã có hai lượt đối chứng mỗi mức, cùng game, cấu hình, tần số Android lúc đọc và màn hình PC. Cần ít nhất 100 mẫu chạy + bắn + ngắm + lia trong từng phiên. Với trần 120, mỗi phiên cần trung bình từ 115 FPS, p10 từ 112, tỷ lệ bỏ dưới 0,5%. Mức mới phải giữ p10 và tỷ lệ bỏ so với mức thấp nhất và tỷ lệ cao nhất của cặp gốc, đồng thời không tăng p95/p99 bốn điểm.
+3. Wi-Fi dùng lựa chọn riêng. Khi video đặt từ 120 FPS và chuột gửi từ 500 Hz, thử giữ đồng thời cả bốn điểm. Mỗi trong ba lượt cần ít nhất 100 lần ghi mới có đủ bốn điểm, nhịp video từ 115 FPS, không bỏ khung và hàng đợi thông thoáng. Chỉ thử 240 Hz khi có khả năng giảm trễ. Trở lại 120 Hz ở lần khóa kế nếu nghẽn, pin từ 41 °C, thiếu mẫu khi thử, p95 chung không giảm được 0,5 ms hoặc p95/p99 bốn điểm tăng. Không ghi những cửa sổ đo này vào lịch sử.
+4. Khi so A với B, dấu âm cho biết A thấp hơn B. Ưu tiên p10 cao, tỷ lệ bỏ và p95/p99 thấp. Phân vị cho biết mức dưới đó có tỷ lệ mẫu tương ứng. Thử cùng cảnh và lặp lại theo thứ tự ngược. Chênh lệch trong game cần đối chứng bằng video ngoài.
+
 ## Kiểm tra riêng từng trục từ v1.10.0
 
 Trong **FPS Competitive → Tùy chỉnh → Đường cong riêng → Hiệu chỉnh chuột**, mở mục đối chiếu. Đo riêng X và Y. Dùng **Kiểm tra sai số** để xem độ lệch có dấu ở 5, 20 và 40 cm/s. Dấu cộng nghĩa là quãng rê BDuongStacks dài hơn. Chỉ hiện đạt khi cả ba trị tuyệt đối không quá 3%. Kiểm tra không áp dụng, lưu hay tự điền hệ số. Sau khi áp dụng B, mở lại và nhập quãng rê mới đo trong game.

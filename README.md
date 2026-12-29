@@ -137,6 +137,14 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 **Đệm 0 ms** nghĩa là trình phát không chủ động giữ thêm video để bù dao động. Bạn vẫn phải chờ các bước xử lý khác. Đệm 4 hoặc 8 ms có thể giúp hình đều hơn trên Wi-Fi nhưng cũng làm hình đến muộn hơn. FPS trên cửa sổ chiếu đếm khung do trình phát dựng. Cảnh tĩnh ít thay đổi có thể cho số FPS thấp dù kết nối vẫn tốt.
 
+### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
+
+Giữ W+D, chuột phải bắn và chuột trái ngắm rồi lia X/Y. Đảo A/D vài lần trước khi nhả chuột. Từ v1.16.0, **Theo dõi** hiển thị thêm chênh lệch p10 video và p95/p99 từ chuột đến lúc ghi xong vào socket trên PC giữa hai phiên đủ mẫu. Dùng cùng cảnh và cùng thiết lập để so.
+
+- **USB** · Lưu lịch sử cho phép xem lại các phiên. Muốn tự áp dụng mức video từ lịch sử, bật thêm **Auto FPS theo game** và dùng trần Auto. Để tự chọn nhịp chuột cần đặt nhịp Auto và có hai phiên cho mỗi mức, với đủ mẫu bốn điểm và video ổn định.
+- **Wi-Fi** · Tùy chọn **thử nhịp lia 120 / 240 Hz** dùng mẫu trong phiên hiện tại. Giữ nhịp 120 Hz nếu chưa đủ dữ liệu. Nếu thử 240 Hz làm tăng trễ hoặc gây nghẽn, ứng dụng trở về 120 Hz lúc khóa chuột lần sau. Xem [điều kiện chi tiết](docs/FPS.md).
+- **Độ trễ từ bấm đến hình** · Trong **Theo dõi**, mở công cụ tính từ video quay chậm. Nếu camera quay 240 FPS, nhập `40-52` cho một lần bấm ở khung 40 và thấy thay đổi đầu tiên ở khung 52. Chênh 12 khung tương ứng khoảng 50 ms. Đây là ví dụ tính toán. Xem [cách đo trên điện thoại](docs/DEVICE-TEST.md).
+
 ### Tự đo trên máy của bạn
 
 Nếu bật lịch sử, **Tối ưu chơi game** có thể ưu tiên Gốc khi cả hai phiên gần nhất cùng cấu hình từ 15 phút đều giảm FPS hoặc bỏ khung kèm tải GPU cao hay pin nóng. Chỉ so các phiên đủ mẫu chạy, bắn, ngắm và lia. Wi-Fi xét riêng từng mạng. Quyết định lưu vẫn do bạn bấm **Áp dụng**.
