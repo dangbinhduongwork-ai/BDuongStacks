@@ -14,18 +14,63 @@ public readonly record struct DisplayRate(int Current, int Maximum)
         double.TryParse(raw, NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out double hz)
             && hz is >=24 and <=360 ? (int)Math.Round(hz) : 0;
     const string Frequency=@"(?i)\b(fps|refreshRate|vsyncRate|mPeakRefreshRate|currentRefreshRate)\s*[=: ]\s*([0-9.]+)";
+    // dumpsys may wrap the chosen mode and its list across multiple lines.
+    // Bound the assembly and stop at a new display to isolate malformed sections.
+    static IEnumerable<string> Records(string display)
+    {
+        var lines=display.Split('\n');
+        const string header=@"(?i)\b(?:DisplayInfo|DisplayDeviceInfo)\s*\{";
+        const string section=@"(?i)^\s*(?:mDisplayId|displayId)\s*[=: ]\s*\d+";
+        for (int i=0;i<lines.Length;i++)
+        {
+            string first=lines[i];
+            bool info=Regex.IsMatch(first,header);
+            bool selected=!info && Regex.IsMatch(first,@"(?i)\b(?:mode|modeId|activeModeId)\s*[=: ]\s*\d+");
+            bool wrapped=selected && i+1<lines.Length &&
+                Regex.IsMatch(lines[i+1],@"(?i)^\s*(?:supportedModes|modes)\b");
+            bool list=selected && Regex.IsMatch(first,@"(?i)\b(?:supportedModes|modes)\b");
+            if (!info && !wrapped && !list) { yield return first; continue; }
+
+            int depth=0;
+            int start=i;
+            int length=0;
+            do
+            {
+                foreach(char c in lines[i])
+                    depth+=c is '{' or '[' ? 1 : c is '}' or ']' ? -1 : 0;
+                length+=lines[i].Length;
+                if ((depth<=0 && !(wrapped && i==start)) || i+1>=lines.Length ||
+                    i-start>=127 || length>=65536 || Regex.IsMatch(lines[i+1],header) ||
+                    (Regex.IsMatch(lines[i+1],section) &&
+                     !(info && first.TrimEnd().EndsWith('{') && i==start))) break;
+                i++;
+            } while (true);
+            if (depth<=0) yield return i==start ? first : string.Join(" ",lines,start,i-start+1);
+        }
+    }
+
+    public Phone Refresh(Phone previous)
+    {
+        if (Current<=0 && Maximum<=0) return previous;
+        return previous with
+        {
+            CurrentHz=Current>0 ? Current : previous.CurrentHz,
+            Hz=Math.Max(previous.Hz, Maximum)
+        };
+    }
+
     public static DisplayRate Parse(string display)
     {
         HashSet<int> direct=[], modes=[];
         int maximum=0;
         bool primary=true;
-        foreach (string line in display.Split('\n'))
+        foreach (string line in Records(display))
         {
-            var block=Regex.Match(line,@"^\s*mDisplayId\s*=\s*(\d+)\b");
+            var block=Regex.Match(line,@"(?i)^\s*(?:mDisplayId|displayId)\s*[=: ]\s*(\d+)\b");
             if(block.Success) primary=block.Groups[1].Value=="0";
-            if(!primary) continue;
             var id=Regex.Match(line,@"(?i)\bdisplayId\s*[=: ]\s*(\d+)\b");
-            if(id.Success && id.Groups[1].Value!="0") continue;
+            // An explicit id on this record has priority over the preceding section.
+            if(id.Success ? id.Groups[1].Value!="0" : !primary) continue;
 
             var list=Regex.Match(line,@"(?i)\b(?:supportedModes|modes|supportedRefreshRates|alternativeRefreshRates)\b");
             string header=list.Success?line[..list.Index]:line;

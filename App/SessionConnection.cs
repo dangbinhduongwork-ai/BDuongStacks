@@ -13,19 +13,23 @@ internal partial class Session
     {
         int current = ++generation;
         var display = MonitorRate.Current(Application.Current.MainWindow);
-        // Refresh a known active mode once at launch, never poll during play.
-        if (phone.CurrentHz>0 && prefs.Options.Fps==0)
+        // Auto gets one bounded refresh, including an unknown initial mode. No in-game polling.
+        if (prefs.Options.Fps==0)
         {
             using var refresh=CancellationTokenSource.CreateLinkedTokenSource(token);
             refresh.CancelAfter(1500);
             try
             {
                 var snapshot=DisplayRate.Parse(await Android.Adb(refresh.Token,"-s",device.Serial,"shell","dumpsys","display"));
-                if (snapshot.Current>0)
-                    phone=phone with { CurrentHz=snapshot.Current, Hz=Math.Max(snapshot.Maximum,phone.Hz) };
+                phone=snapshot.Refresh(phone);
+                note(snapshot.Current>0 ? $"Đọc lại lúc {DateTime.Now:HH:mm:ss} · {phone.Display.Label}." :
+                    "Chưa xác định được tần số mới. Auto giữ dữ liệu lúc kết nối nếu có.");
             }
             catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException)
-            { token.ThrowIfCancellationRequested(); }
+            {
+                token.ThrowIfCancellationRequested();
+                note("Chưa đọc lại được tần số. Dùng thông tin lúc kết nối.");
+            }
         }
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings.ForPlay(device).ForSharpPlayback();
