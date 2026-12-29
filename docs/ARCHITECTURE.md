@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.20.1 · Đo đúng nhịp lia và đối chiếu từng video
+
+SessionLatency theo dõi bốn khâu riêng từ mốc đổi cấu hình. Dữ liệu tới muộn có mốc chuột cũ chỉ tính vào toàn phiên. CameraDelay kiểm tra cặp chỉ số khung theo từng clip, cho phép hai lần bấm khác nhau có cùng độ trễ.
+
 ## v1.20.0 · Đối chiếu độ trễ từ bấm đến hình
 
 CameraDelay xử lý hai dãy số khung độc lập, không đọc tệp hoặc theo dõi đầu vào. Chỉ tính chênh lệch khi cả hai dãy hợp lệ, cùng FPS quay, đủ 30 mẫu và người dùng đã xác nhận điều kiện. Sửa số liệu hủy xác nhận. Báo chênh lệch B trừ A của từng phân vị, p99 chỉ khi cả hai có ít nhất 100 mẫu. Ngưỡng hai khung quay hạn chế diễn giải quá mức khi tốc độ thu thấp. Không dùng kết quả để đổi cấu hình.

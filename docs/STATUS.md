@@ -1,3 +1,7 @@
+# v1.20.1 · Đo đúng nhịp lia và đối chiếu từng video
+
+Đã dựng Release, chạy scripts/check-core.ps1 đạt 9.004 điều kiện. Kiểm tra chuyển 6 sang 3 ms với gói hoàn tất muộn, cặp khung trùng và dấu chênh lệch. Bước kế tiếp là kiểm tra quãng lia khi gói đến dồn. Chưa đo Android thật.
+
 # Sau phát hành v1.16.1 đến v1.20.0
 
 Ngày 29/12/2026, GitHub Latest là [v1.20.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.20.0). Cả năm bản Community Windows x64 đều công khai. Đã đối chiếu từng tag với commit, trạng thái Release, kích thước và SHA-256 của 35 tệp mỗi bản, tổng cộng 175 tệp. Chữ ký ECDSA xác thực danh sách SHA-256. Bộ cài chưa có chữ ký Authenticode.
