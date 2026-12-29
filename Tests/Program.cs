@@ -71,6 +71,7 @@ ResponseChecks.Run(Check);
 VideoChoiceChecks.Run(Check);
 WifiCapChecks.Run(Check);
 MeasurementPlanChecks.Run(Check);
+CameraDelayChecks.Run(Check);
 ReserveChecks.Run(Check);
 FrameGuardChecks.Run(Check);
 DisplayChecks.Run(Check);
