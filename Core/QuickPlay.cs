@@ -27,7 +27,7 @@ public sealed class QuickPlay
         Session.BeforeShooter = null;
         Session.Options = Session.Options with
         {
-            Integrated = true, SmartFps = source.Options.UseHistory, UseHistory = source.Options.UseHistory,
+            Integrated = true,
             Learned = 0, Suggestion = null
         };
     }

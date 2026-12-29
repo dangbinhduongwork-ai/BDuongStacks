@@ -1,6 +1,9 @@
 namespace BDuong;
 
-public sealed record ShooterBackup(string Selected, Options Options);
+public sealed record ShooterBackup(string Selected, Options Options)
+{
+    public bool? AppliedSmartFps { get; init; }
+}
 
 public static class ShooterProfile
 {
@@ -106,11 +109,13 @@ public static class ShooterProfile
             for (int i = 2; prefs.Maps.ContainsKey(existing); i++) existing = name + " " + i;
             prefs.Maps.Add(existing, map);
         }
-        prefs.BeforeShooter ??= new(prefs.Selected, prefs.Options);
+        bool smart = cap == 0 && prefs.Options.UseHistory && prefs.Options.SmartFps;
+        prefs.BeforeShooter = (prefs.BeforeShooter ?? new ShooterBackup(prefs.Selected, prefs.Options))
+            with { AppliedSmartFps = smart };
         prefs.Selected = existing;
         prefs.Options = prefs.Options with
         {
-            FpsGame = true, SmartFps = cap == 0 && prefs.Options.UseHistory, Competition = true, MinimalHud = true, Uhid = false, Mapped = true,
+            FpsGame = true, SmartFps = smart, Competition = true, MinimalHud = true, Uhid = false, Mapped = true,
             Fps = cap, Size = 0, Mbps = 0, VideoBuffer = 0, Preset = VideoPreset.Auto
         };
         return existing;
@@ -120,11 +125,13 @@ public static class ShooterProfile
     {
         if (prefs.BeforeShooter is not { Selected: not null, Options: { } old } saved ||
             !prefs.Maps.ContainsKey(saved.Selected)) return false;
+        // History choices belong to the user. Only undo our own automatic FPS change.
+        bool smart = saved.AppliedSmartFps == prefs.Options.SmartFps ? old.SmartFps : prefs.Options.SmartFps;
         prefs.Selected = saved.Selected;
         prefs.Options = prefs.Options with
         {
-            FpsGame = old.FpsGame, SmartFps = old.SmartFps, Competition = old.Competition,
-            MinimalHud = old.MinimalHud, UseHistory = old.UseHistory, WifiPlayHistory = old.WifiPlayHistory, Uhid = old.Uhid, Mapped = old.Mapped,
+            FpsGame = old.FpsGame, SmartFps = smart && prefs.Options.UseHistory, Competition = old.Competition,
+            MinimalHud = old.MinimalHud, Uhid = old.Uhid, Mapped = old.Mapped,
             Fps = old.Fps, Size = old.Size, Mbps = old.Mbps, VideoBuffer = old.VideoBuffer, Preset = old.Preset
         };
         prefs.BeforeShooter = null;

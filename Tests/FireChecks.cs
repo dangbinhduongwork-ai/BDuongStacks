@@ -56,7 +56,7 @@ static class FireChecks
 
     public static void Run(Action<bool, string> check)
     {
-        var prefs = new Preferences { Options = new() { Size = 1920, Fps = 60, Mbps = 15, Uhid = true, VideoBuffer = 8, Codec = "h265" } };
+        var prefs = new Preferences { Options = new() { Size = 1920, Fps = 60, Mbps = 15, Uhid = true, VideoBuffer = 8, Codec = "h265", SmartFps = true } };
         var original = prefs.Active;
         var originalName = prefs.Selected;
         prefs.AppMaps["test.app"] = originalName;

@@ -413,6 +413,14 @@ try
     Check(comp390.Active.SensitivityX == 1.3 && comp390.Active.FireButton == "Mouse1" &&
         comp390.Active.Fps.LookHz == 240 && comp390.Options is { Fps: 90, SmartFps: false } &&
         ShooterProfile.Restore(comp390), "save calibrated profile and undo manual cap");
+    var privacyStore = new Profiles(Path.Combine(folder, "privacy"));
+    var privacy = new Preferences { Options = new() { UseHistory=true, WifiPlayHistory=true, SmartFps=true } };
+    ShooterProfile.Apply(privacy);
+    privacy.Options = privacy.Options with { UseHistory=false, WifiPlayHistory=false, SmartFps=false };
+    privacyStore.Save("undo", privacy);
+    var reopened = privacyStore.Load("undo");
+    Check(ShooterProfile.Restore(reopened) && reopened.Options is { UseHistory:false, WifiPlayHistory:false, SmartFps:false },
+        "User opt-outs survive saved FPS undo and reopen");
     var store = new Profiles(folder);
     foreach (bool right in new[] { true, false })
     {

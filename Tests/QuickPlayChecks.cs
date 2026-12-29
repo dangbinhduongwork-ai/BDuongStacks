@@ -5,6 +5,19 @@ static class QuickPlayChecks
 {
     internal static void Run(Action<bool, string> check)
     {
+        foreach (bool usb in new[]{true,false})
+        foreach (bool wifi in new[]{true,false})
+        foreach (bool smart in new[]{true,false})
+        {
+            var user = new Preferences { Options = new() { UseHistory=usb, WifiPlayHistory=wifi, SmartFps=smart } };
+            var trial = new QuickPlay(user, 20d / 9);
+            check(trial.Session.Options.SmartFps == (smart && usb), "Quick play respects smart FPS opt-in");
+            ShooterProfile.Apply(user);
+            check(user.Options.SmartFps == (smart && usb), "Saved FPS respects smart FPS opt-in");
+            user.Options = user.Options with { UseHistory=!usb, WifiPlayHistory=!wifi };
+            check(ShooterProfile.Restore(user) && user.Options.UseHistory==!usb &&
+                user.Options.WifiPlayHistory==!wifi, "Undo FPS preserves latest history choices");
+        }
         Options options = new()
         {
             Fps = 90, Size = 1920, Mbps = 28, UseHistory = false, Learned = 60, Codec = "h265",

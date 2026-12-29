@@ -46,6 +46,8 @@ public partial class MainWindow
             Mapped = InputMode.SelectedIndex == 0,
             Uhid = InputMode.SelectedIndex == 2
         };
+        if (sender == SmartFps && prefs.BeforeShooter is { } backup)
+            prefs.BeforeShooter = backup with { AppliedSmartFps = null };
         if (sender == SuperSharp || sender == ProtectSharp || sender == AllowScale || sender==UseLite || sender==Denoise)
             session?.AdjustGrade(prefs.Options, sender == SuperSharp, keepLook: true);
         Save(); Summary();
