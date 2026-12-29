@@ -1,3 +1,20 @@
+# Sau phát hành v1.16.1 đến v1.20.0
+
+Ngày 29/12/2026, GitHub Latest là [v1.20.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.20.0). Cả năm bản Community Windows x64 đều công khai. Đã đối chiếu từng tag với commit, trạng thái Release, kích thước và SHA-256 của 35 tệp mỗi bản, tổng cộng 175 tệp. Chữ ký ECDSA xác thực danh sách SHA-256. Bộ cài chưa có chữ ký Authenticode.
+
+| Bản | Commit phát hành | Kiểm tra Core | GitHub Actions |
+| --- | --- | ---: | --- |
+| [v1.16.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.16.1) | `473c675` | 8.791 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52520584225) |
+| [v1.17.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.17.0) | `df8de98` | 8.801 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52522478342) |
+| [v1.18.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.18.0) | `d65b4e1` | 8.812 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52524605919) |
+| [v1.19.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.19.0) | `ac0c248` | 8.996 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52526654767) |
+| [v1.20.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.20.0) | `df2dc72` | 9.001 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52529045826) |
+
+- Mỗi bản chạy `scripts/package.ps1` gồm `scripts/check.ps1`, thử D3D11, giao diện, tích hợp bình thường và ngắt kết nối, thử lỗi mã 5 khi DLL USB đang được dùng và phục hồi sau lỗi cài đặt. Chạy thêm `scripts/audit-package.ps1`, `scripts/smoke.ps1` trên ZIP đã giải nén, `Tests --cfg`, `scripts/sign.ps1`, `scripts/release.ps1` rồi `scripts/release.ps1 -Publish` sau khi CI đạt. Dùng `Tests --verify-latest` tải và xác minh lại Setup và ZIP khi mỗi bản là Latest.
+- Đã chạy `Tests --replay-update` cả cục bộ và trực tuyến cho 10 cặp. Gồm bốn bước liên tiếp từ v1.16.0 đến v1.19.0 và sáu đường trực tiếp lên v1.20.0 từ v0.42.1, v1.16.0, v1.16.1, v1.17.0, v1.18.0 và v1.19.0. Từng cặp đã thử khôi phục cục bộ sau lỗi khởi động giả lập. Sau nâng cấp trực tuyến lên v1.20.0, cả 637 tệp khớp bản đầy đủ. Gói từ v1.19.0 có 10 tệp thay đổi, 825.628 byte.
+- Với bản sao gialap.cfg, 42 lượt X/Y sai số tối đa 1 px mỗi trục, 72 cặp tách trục có độ lệch chéo 0,0000% sau làm tròn. Mô phỏng 100.000 chu kỳ bốn điểm không bị cắt. Chuyển đổi CFG cơ bản giữ 25 điều khiển, bỏ qua 7 mục, không chạy script. Mã điều khiển vẫn dùng C# theo [kết quả đối chứng](INPUT-PERFORMANCE.md).
+- ADB chưa có điện thoại được cấp quyền. Chưa đo FPS trò chơi, độ trễ đầu cuối, chênh lệch USB và Wi-Fi thật hoặc hiệu năng so với BlueStacks. Bước tiếp theo là [đo trên thiết bị](DEVICE-TEST.md) với cùng cảnh và hai lượt quay ngoài độc lập.
+
 # v1.20.0 · Đối chiếu độ trễ từ bấm đến hình
 
 Dựng Release với cảnh báo là lỗi, scripts/check-core.ps1 đạt 9.001 điều kiện, thử gialap.cfg trên bản sao và scripts/smoke.ps1 đạt. Đã thử hai lượt camera mô phỏng, thiếu mẫu, khác nhịp, đổi phía, p50 và p95 khác chiều, sửa và xóa dữ liệu. Bảng đo chi tiết đã kiểm tra cả hai kết nối và trạng thái tắt. Hai lượt thử chi phí thống kê cho CSV trùng nhau, xem [số đo PC](INPUT-PERFORMANCE.md).
