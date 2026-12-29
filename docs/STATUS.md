@@ -1,3 +1,7 @@
+# v1.17.0 · Gửi chuyển động đã đến hạn ngay trên luồng chuột
+
+Đã dựng Release với cảnh báo là lỗi và chạy scripts/check-core.ps1 đạt 8.801 điều kiện. Mô phỏng 10.000 mốc mỗi mức 60/90/120/144/240 Hz, gồm trễ nhiều chu kỳ và hai yêu cầu trùng mốc. Thêm ca tích hợp giữ InputGate để làm chậm hẹn giờ và kiểm tra đợt kế tiếp. Cần đo p95/p99 trên điện thoại khi chơi. Không thêm thư viện điều khiển native.
+
 # v1.16.1 · Chọn đúng cấu hình và giữ lựa chọn người dùng
 
 Các commit từ `5ebe8b2` đến `304ac9f` sửa lỗi sau v1.16.0. Bản này gồm cả sửa số phiên bản ở tiêu đề và Hướng dẫn. Các bản thử C++ và Rust chỉ dùng trong phòng thử. [Đánh giá chuyển ngôn ngữ](INPUT-PERFORMANCE.md) ghi số đo, giới hạn và điều kiện cân nhắc chuyển mã.

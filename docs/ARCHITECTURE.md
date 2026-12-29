@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.17.0 · Gửi chuyển động đã đến hạn ngay trên luồng chuột
+
+FrameCadence.TryTick cho phép một lượt tiêu thụ nhịp đã đến hạn. Sau một nhóm Raw Input có sẵn, khi luồng độc lập vẫn sở hữu InputGate, LookClock.TryDispatchPending dùng cùng mốc với hẹn giờ. Callback cũ chỉ đặt lại lịch nếu có chuyển động mới. Kiểm tra focus và nhả phím vẫn qua Overlay. Không chờ gom mẫu, không bật đường này khi còn đuôi lọc.
+
 ## v1.16.1 · Cấu hình hiệu lực
 
 Khi mở phiên, kiểm tra lại Hz để loại gợi ý Auto đã cũ. Hồ sơ và trần đặt tay vẫn được giữ. Đối chiếu lịch sử USB theo cấu hình sau khi áp dụng chế độ USB và Super Sharp. Bảng A/B đọc Hz khi bấm lấy mẫu. Trên Wi-Fi, sau khi duyệt 240 Hz, độ trễ lia thường có quyền hủy nhịp đã học dù không có mẫu ngắm mới. Xem [điều kiện hồi quy](QUALITY.md).
