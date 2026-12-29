@@ -97,6 +97,7 @@ static class ConfigCommands
                     if (e360.Count != 0 || !ShooterProfile.Restore(prepared360)) throw new Exception("CFG undo");
                     Console.WriteLine("PASS · paired CFG, 120 sweeps, release and restore");
                     CameraChecks.Replay(importedCfg);
+                    BurstAimChecks.Replay(importedCfg);
                     FireChecks.Replay(importedCfg, (ok, label) => { if (!ok) throw new Exception(label); });
                     Console.WriteLine("PASS · CFG linked shot on RMB, held WASD and 60 camera sweeps on a copy");
                 }
