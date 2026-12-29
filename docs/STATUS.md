@@ -1,3 +1,23 @@
+# Sau phát hành v1.12.1 đến v1.16.0
+
+GitHub Latest là [v1.16.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.16.0). Năm bản Community Windows x64 đều phát hành công khai và đã đối chiếu tag, commit, kích thước và SHA-256 của 35 tệp mỗi bản. Đã tải lại Setup và ZIP, kiểm tra chữ ký ECDSA của danh sách SHA-256. Setup chưa có chữ ký Authenticode.
+
+| Bản | Commit phát hành | Kiểm tra Core | GitHub Actions |
+| --- | --- | ---: | --- |
+| [v1.12.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.12.1) | `01edb64` | 8.372 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52430984801) |
+| [v1.13.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.13.0) | `6c62930` | 8.467 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52432902210) |
+| [v1.14.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.14.0) | `62389ca` | 8.498 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52434492337) |
+| [v1.15.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.15.0) | `9d4731f` | 8.541 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52467384675) |
+| [v1.16.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.16.0) | `183a832` | 8.601 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52469353327) |
+
+Đã chạy riêng từng bản bằng `scripts/package.ps1` gồm setup và check, kiểm toán gói, `scripts/smoke.ps1` trên ZIP, kiểm tra CFG riêng, `scripts/sign.ps1`, `scripts/release.ps1` và `-Publish`, `--verify-latest` và `--replay-update` offline, online. Đạt 10 lượt nâng cấp trực tuyến kèm khởi động và 10 lượt khôi phục khi giả lập lỗi khởi động. Đã thử trực tiếp lên v1.16.0 từ v0.42.1, v1.12.0, v1.12.1, v1.13.0, v1.14.0 và v1.15.0. Từ v1.12.0 cần bản vá 817.112 byte, từ v1.15.0 cần 814.341 byte.
+
+Đối chiếu Core.dll trong ZIP v1.12.0 và v1.16.0 với bản sao cùng CFG. Trên PC, 500 mẫu ở 1.000 Hz, 800/1.600 DPI, nhịp lia 120/240 Hz, tăng tốc 25%, chỉ bù một trục. Sai lệch chéo cực đại khi tính quãng lia giảm từ 21,9534% xuống 0,0000% sau làm tròn. Mô phỏng màn hình 60/120 Hz ở ba định dạng đều chọn trần 60. Tắt Auto FPS giữ nguyên mức video USB khi chỉ bật lưu lịch sử. Mức Wi-Fi Thi đấu 60 FPS đã về 1280 px / 9 Mbps trên cấu hình thử.
+
+`scripts/test-sharp.ps1 -Benchmark` trên Windows x64, RTX 3060, D3D11, NV12 tổng hợp 1280 × 720 ra 1920 × 1080, độ nét 20%, Lite và bảo vệ nén. Trong 10 giây, 1.200 lượt theo lịch 120 Hz, 150 mẫu GPU có p95 0,072 ms, p99 0,074 ms. Không dùng codec điện thoại. Mã Native giữ nguyên cả đợt. Chưa có máy Android đã cấp quyền khi kiểm tra. Còn phải đo [trong game](DEVICE-TEST.md) thời gian dài ở 60/90/120 Hz, đối chiếu USB, Wi-Fi và camera ngoài. Giữ tự đo theo lựa chọn người dùng.
+
+**Thay đổi sau tag** · Cửa sổ và Hướng dẫn của tệp đã phát hành ghi cố định 1.0.0. Trình cập nhật và phiên bản tệp đọc đúng. Commit `ab6f8f8` trên main dùng phiên bản ứng dụng cho cả hai nhãn. Đã kiểm tra build Release, `scripts/check-core.ps1`, `scripts/smoke.ps1` và ảnh Hướng dẫn. Thay đổi này dành cho lần phát hành tiếp theo. Giữ nguyên toàn bộ tài sản công khai.
+
 # v1.16.0 · Học nhịp chuột theo mẫu bốn điểm và chất lượng video
 
 Đã kiểm tra điều kiện học nhịp, tách lựa chọn lưu và áp dụng lịch sử video, so p10 cùng p95/p99 bốn điểm, tính từ số khung quay nhập tay. Chạy `scripts/check-core.ps1` đạt 8.601 kiểm tra, `scripts/integration.ps1 -WifiOnly` xác nhận lấy mẫu tại socket rồi đặt lại. `dotnet run --project Tests -c Release --no-build -- --cfg` trên bản riêng cho sai lệch chéo tối đa hiển thị 0,0000% trong 72 cặp, sai số tọa độ tối đa 1 pixel mỗi trục trong 42 lượt khác, 100.000 chu kỳ không bị cắt. Đây là mô phỏng. Chưa có phép đo game hay camera ngoài trên máy thật. Xem [quy trình đối chứng](DEVICE-TEST.md).
