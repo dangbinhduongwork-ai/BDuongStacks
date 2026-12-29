@@ -1,5 +1,13 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## v1.14.0 · Kiểm tra màn hình
+
+Kiểm tra các bản ghi DisplayInfo và DisplayDeviceInfo cùng dòng, xuống dòng, đổi thứ tự màn hình và bản ghi bị cắt. Chỉ chọn mode của màn hình mặc định. Không coi renderFrameRate là tần số vật lý. Với trần Auto, đọc lại khi bắt đầu phiên kể cả lúc chưa biết Hz. Khi hết thời gian hoặc mất dữ liệu, giữ thông tin hợp lệ lúc kết nối. Xem ghi chú ở Theo dõi. Không gọi ADB theo từng khung hình.
+
+## v1.13.0 · Mức Wi-Fi
+
+Đối chiếu 5 chế độ với trần 30/45/60/90/120 từ màn hình Android, giới hạn PC và trần đã học. Cùng trần thấp cần cùng mức video. So lúc khởi động nóng với nhánh hạ nhiệt giữa phiên. Giữ giới hạn nhẹ hơn khi đã giảm tải vì mạng. Kiểm tra riêng các trường đặt tay, kích thước gốc và ghi hình.
+
 ## v1.12.1 · X/Y và quyền lưu
 
 Với Custom, tăng tốc 25%, tách trục bật, thử từng trường hợp chỉ bù X, chỉ bù Y và bù cả hai. Giữ W+D, bắn, ngắm. So tổng dịch chuyển trục chậm với khi thêm chuyển động nhanh vuông góc. Kiểm tra 120 và 240 Hz, DPI 800/1600/3200. Trục chưa nhập đường cong vẫn phải tính tăng tốc riêng. Giữ hành vi cũ khi tắt tách trục.

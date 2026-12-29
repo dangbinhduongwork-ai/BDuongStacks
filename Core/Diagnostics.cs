@@ -22,8 +22,10 @@ public record Latency(int Count, double Median, double P95)
 
 public sealed record MeasurementContext(int Api, int DisplayHz, double StartBatteryC, int RequestedMbps)
 {
-    public static MeasurementContext From(Phone phone, Plan plan) => new(phone.Api, phone.Hz, phone.BatteryC, plan.Mbps);
-    public string Detail => $"API {Api} · {DisplayHz} Hz · yêu cầu {RequestedMbps} Mbps" +
+    public int CurrentHz { get; init; }
+    public static MeasurementContext From(Phone phone, Plan plan) =>
+        new(phone.Api, phone.Hz, phone.BatteryC, plan.Mbps) { CurrentHz=phone.CurrentHz };
+    public string Detail => $"API {Api} · {new DisplayRate(CurrentHz,DisplayHz).Label} · yêu cầu {RequestedMbps} Mbps" +
         (StartBatteryC > 0 ? $" · pin lúc đầu {StartBatteryC:0.#} °C" : "");
 }
 

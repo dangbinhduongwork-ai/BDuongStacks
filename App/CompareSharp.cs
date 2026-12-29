@@ -145,14 +145,14 @@ public partial class MainWindow
                 if(device!=d || profile!=prefs || baseline!=prefs.Options)return;
                 var layoutName=prefs.AppMaps.GetValueOrDefault(initial)??prefs.Selected;
                 var layout=prefs.Maps.GetValueOrDefault(layoutName)??prefs.Active;
-                var review = ShowPlayReview(rows,pacing,cost,settings,layout.Fps.ResolveHz(plan.Fps),info.Hz,d.Wireless);
+                var review = ShowPlayReview(rows,pacing,cost,settings,layout.Fps.ResolveHz(plan.Fps),info.AutoHz,d.Wireless);
                 if (!review.Comparable)
                 {
                     StudioResult.Text += "\n" + review.Summary;
                     return;
                 }
                 if (mode is GameFilter.Native or GameFilter.Upscale &&
-                    (review.PreferOriginal || PlayOptimization.PreferOriginal(rows,pacing,settings.MonitorHz,info.Hz)))
+                    (review.PreferOriginal || PlayOptimization.PreferOriginal(rows,pacing,settings.MonitorHz,info.AutoHz)))
                 {
                     mode = GameFilter.Original;
                     StudioResult.Text += "\nHai lượt gốc đều giữ nhịp tốt hơn theo tiêu chí 120 FPS. Ưu tiên hình gốc cho game này.";
