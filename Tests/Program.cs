@@ -1222,7 +1222,7 @@ try
     string savedPath = Directory.GetFiles(archiveRoot, "*.json", SearchOption.AllDirectories).Single();
     string savedData = savedPath + File.ReadAllText(savedPath);
     Check(!savedData.Contains("private.play") && !savedData.Contains("secretPhone"), "no raw identifiers in session history");
-    Check(PlayPolicy.Compare(entries[0], entries[1]).Contains("A trừ B"), "compare recent runs");
+    Check(PlayPolicy.Compare(entries[0], entries[1]).Contains("B trừ A"), "compare recent runs");
     File.WriteAllText(savedPath, "[null,{}]");
     Check(book.Read("secretPhone", "private.play").Length == 0, "bad history never blocks startup");
     book.Clear("secretPhone", "private.play");

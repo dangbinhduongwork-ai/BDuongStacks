@@ -59,8 +59,8 @@ static class PlayEvidenceChecks
                 basis.Mode,basis.Texture,rows,now);
         string delta=PlayPolicy.Compare(trial,control);
         check(delta.Contains("Bốn điểm") && delta.Contains("p10 0 FPS") &&
-            delta.Contains("240 so với 120 Hz") && delta.Contains("p99 -2"),
-            "A minus B uses comparable four-contact PC percentiles and video p10");
+            delta.Contains("240 so với 120 Hz") && delta.Contains("p99 +2"),
+            "B minus A uses comparable four-contact PC percentiles and video p10");
         foreach(var mismatch in new[]{trial with {SessionId=control.SessionId},trial with {Scoped=null},
             trial with {Scoped=new(99,1,2,3)},trial with {Device=trial.Device with {CurrentHz=60}},
             trial with {Video=trial.Video with {Mbps=9}},trial with {Mouse=null},
