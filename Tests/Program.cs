@@ -907,6 +907,22 @@ foreach (var invalidAlt in new[] { hevc.Video! with { Cap = 120 }, hevc.Video! w
     hevc.Video! with { Model = "other" }, hevc.Video! with { Transport = null }, hevc.Video! with { P10Fps = 82 } })
     Check((lab with { Alternatives = [hevc with { Video = invalidAlt }] }).Best == lab.Baseline, "keep baseline for mismatched trials and ties");
 var recommendation = new TuningProfile(comparison, TuneMode.Auto);
+foreach (int measuredHz in new[] { 0, 60, 90, 120 })
+foreach (int liveHz in new[] { 0, 60, 90, 120 })
+{
+    var measured = phone with { CurrentHz = measuredHz };
+    var current = phone with { CurrentHz = liveHz };
+    int cap = measuredHz == 0 ? 120 : measuredHz;
+    var displayReport = lab with { Device = measured, Tested = Plan.Pick(measured, auto),
+        Levels = [TuneLevel(cap, cap - 2)] };
+    var saved = displayReport.Propose(null, true);
+    var result = saved.Apply(current, auto);
+    Check((result.Suggestion != null) == (measuredHz == liveHz) &&
+        Plan.Pick(current,result) == Plan.Pick(current,auto), "Auto never sticks to another display mode");
+    Check((saved with { Mode=TuneMode.Balanced }).Apply(current,auto).Suggestion != null &&
+        Plan.Pick(current,saved.Apply(current,auto with { Fps=90, Mbps=17 })) is { Fps:90, Mbps:17 },
+        "Retain manual tuning selection and explicit video fields when Hz changes");
+}
 var tuned = recommendation.Apply(phone, auto);
 Check(tuned.Codec == "h264" && Plan.Pick(phone, tuned) is { Fps: 90, Size: 1600, Mbps: 30 } &&
     (recommendation with { UseCodec = true }).Apply(phone, auto).Codec == "h265", "explicit override required for codec, auto preserves measured bitrate");

@@ -133,9 +133,16 @@ public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, Tie
 
 public record TuningProfile(TuneReport Report, TuneMode Mode, bool UseCodec = false, bool UseDecoder = false)
 {
+    // Keep the stored profile accessible for inspection and manual selection.
+    // A known rate and an unknown rate are not interchangeable evidence.
+    public bool NeedsRefresh(Phone phone) =>
+        Mode == TuneMode.Auto && Report.Device.CurrentHz != phone.CurrentHz;
+
+    public const string RefreshHint = "Tần số Android đã thay đổi hoặc thiếu dữ liệu. Bỏ qua gợi ý Auto cũ. Đo lại khi màn hình ổn định.";
+
     public Options Apply(Phone phone, Options current)
     {
-        if (Mode == TuneMode.Off || current.Record || !Report.Matches(phone) ||
+        if (Mode == TuneMode.Off || current.Record || !Report.Matches(phone) || NeedsRefresh(phone) ||
             current.Codec != Report.Tested.Codec || current.Hardware != Report.Tested.Hardware ||
             Report.Suggest(Mode, UseCodec) is not { } proposal) return current;
         var preview = Plan.Pick(phone, current with { Suggestion = proposal });

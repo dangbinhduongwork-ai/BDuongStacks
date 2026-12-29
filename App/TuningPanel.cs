@@ -80,6 +80,7 @@ public partial class MainWindow
             profile.Mode == TuneMode.Auto ? "Theo bài đo" : "Gợi ý chưa đo riêng";
         TunePreview.Text = enabled ?
             $"{description} · trần {plan.Fps} FPS · {size} · {plan.Mbps} Mbps · {plan.Codec.ToUpperInvariant()}" :
+            profile.NeedsRefresh(phone) ? TuningProfile.RefreshHint :
             prefs.Options.Record || prefs.Options.Codec != profile.Report.Tested.Codec || prefs.Options.Hardware != profile.Report.Tested.Hardware ?
                 "Đang ghi hình hoặc đã đổi codec, giải mã. Tắt ghi hình hoặc đo lại theo thiết lập mới." :
                 "Chưa đủ dữ liệu ổn định. Có thể thử Máy yếu hoặc giữ Hình và tiếng.";

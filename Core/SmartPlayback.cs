@@ -13,7 +13,7 @@ public sealed record PlaybackTrial(Options Settings, Plan? Restore, string Hint)
             profile is not { Mode: TuneMode.Auto, UseCodec: false, UseDecoder: false } ||
             !PerformanceStudy.Cool(phone.BatteryC)) return Keep();
         var report = profile.Report;
-        if (!report.Matches(phone) || report.RunId == Guid.Empty || report.Captured > now ||
+        if (!report.Matches(phone) || profile.NeedsRefresh(phone) || report.RunId == Guid.Empty || report.Captured > now ||
             report.Captured < now.AddDays(-30) || report.Levels.Any(r => !r.Video.PhysicalUsb)) return Keep();
         var stable = report.Baseline;
         var original = Plan.Pick(phone, settings);

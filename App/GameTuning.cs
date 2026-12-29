@@ -38,14 +38,17 @@ internal static class GameTuning
         string? package = await Focus(d, token);
         token.ThrowIfCancellationRequested();
         var profile = Store.Resolve(d.Serial, package, phone);
+        bool refresh = profile?.NeedsRefresh(phone) == true;
+        if (refresh) profile = null;
         var options = profile?.Apply(phone, settings) ?? settings;
         if (profile?.Mode == TuneMode.Competitive) options = options with { Competition = true };
         if (!track || package == null || profile != null && profile.Mode != TuneMode.Auto)
-            return new(options, package, track, "");
+            return new(options, package, track, refresh ? TuningProfile.RefreshHint : "");
         var history = await Task.Run(() => PlayJournal.Store.Read(d.Serial, package), token);
         token.ThrowIfCancellationRequested();
         var now = DateTimeOffset.UtcNow;
         var (adjusted, hint) = PlayPolicy.Choose(phone, options, history, now, profile?.Report.Captured);
+        if (refresh) hint = (TuningProfile.RefreshHint + " " + hint).TrimEnd();
         // Only use a dedicated game report, never borrow another game's device fallback.
         if (adjusted.SmartFps && profile?.Mode == TuneMode.Auto)
         {
