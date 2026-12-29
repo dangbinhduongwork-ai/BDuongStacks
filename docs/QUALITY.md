@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## v1.16.0 · Đối chứng điều khiển và đường truyền
+
+1. Chạy `pwsh -NoProfile -File scripts/check-core.ps1` và `dotnet run --project Tests -c Release --no-build -- --cfg "<đường dẫn CFG>"`. Với bộ có đủ WASD, ngắm, lia và nút bắn tương thích, đọc kết quả `CFG Custom XY` và `CFG split X/Y`. Kiểm tra từng nhịp 120/240 Hz, 800/1600/3200 DPI và các chiều rộng 1920/2340/2400. Không dùng các số này để công bố độ trễ thật.
+2. Chạy `pwsh -NoProfile -File scripts/integration.ps1 -WifiOnly` để thử đường ghi socket bốn điểm trên cầu nối giả lập. Chạy đầy đủ `scripts/check.ps1` trước khi phát hành. Kiểm tra các trường hợp hủy đo, mất focus, khóa lại, nhịp thủ công, thiếu mẫu, nhịp thấp, p95/p99 tăng, nghẽn, nhiệt và tắt từng quyền riêng.
+3. Chạy thêm [quy trình thiết bị thật](DEVICE-TEST.md) khi có điện thoại. Đổi giữa USB và Wi-Fi, thử hồ sơ riêng, hồ sơ dùng chung và một điện thoại khác cùng model. Kiểm tra lại đường truyền, nhiệt độ, kích thước, đệm, tần số và giới hạn 20 phút. Ghi riêng các kết quả đã quan sát với kết quả còn thiếu.
+
 ## v1.14.0 · Kiểm tra màn hình
 
 Kiểm tra các bản ghi DisplayInfo và DisplayDeviceInfo cùng dòng, xuống dòng, đổi thứ tự màn hình và bản ghi bị cắt. Chỉ chọn mode của màn hình mặc định. Không coi renderFrameRate là tần số vật lý. Với trần Auto, đọc lại khi bắt đầu phiên kể cả lúc chưa biết Hz. Khi hết thời gian hoặc mất dữ liệu, giữ thông tin hợp lệ lúc kết nối. Xem ghi chú ở Theo dõi. Không gọi ADB theo từng khung hình.

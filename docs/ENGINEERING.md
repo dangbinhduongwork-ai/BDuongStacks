@@ -2,6 +2,14 @@
 
 Mốc biên soạn v0.42.1. Tài liệu này mô tả cách các phần phối hợp. Xem [ARCHITECTURE](ARCHITECTURE.md) để tra lịch sử, [QUALITY](QUALITY.md) để chứng minh thay đổi, [RELEASE](RELEASE.md) để đóng gói.
 
+## Điều kiện giữ từ v1.12.1 đến v1.16.0
+
+- `LookFrames` tính vận tốc riêng trên cả X và Y khi Custom có ít nhất một đường cong và đã bật tách tốc độ. Trục chưa có đường cong dùng hệ số bù 1. `MouseSetup.From` phân biệt hồ sơ một trục cũ với cách tính mới. Kiểm tra trên bản sao CFG đã qua `QuickCfgFps`, cả đường gửi pixel và quãng lia chưa lượng tử hóa. Không thực thi mục script nhập.
+- `UseHistory` và `WifiPlayHistory` độc lập. `PlayPolicy.Choose` chỉ áp dụng thay đổi video từ lịch sử nếu bật `SmartFps`. Các lựa chọn cấu hình đo thủ công, học chuột và theo dõi mạng có công tắc riêng. `ShooterProfile` và `QuickPlay` giữ lựa chọn của người dùng. Hoàn tác sau khi mở lại không kéo theo cờ lưu cũ.
+- `DisplayRate` đọc màn hình mặc định. `SessionConnection` thử đọc lại một lần khi bắt đầu Auto. Giữ kết quả hợp lệ nếu đọc lại thất bại. `WifiProfiles` phân mức khi trần thấp. Kiểm tra cả lúc vào phiên, khi nóng và sau khi học mức nhẹ hơn.
+- `MeasurementPlan` tạo bản sao thiết lập đo. Đọc lại tần số và nhiệt trước bài thử. Kết nối Wi-Fi chỉ đo khi bấm, không thừa hưởng bài USB dài. `QuickLinkMeter` chỉ giữ mẫu gần nhất trong bộ nhớ để đối chiếu khi nhận ra cùng điện thoại. `CameraDelay` chỉ nhận số khung nhập tay.
+- `WifiAim` đọc thời gian ghi thật từ `TouchLink.ScopedWindow` khi bật thử nhịp Wi-Fi. Đây là cửa sổ tối đa 256 mẫu, `ScopedSamples` là số lần ghi từ lần đặt lại. Không dùng số mẫu tích lũy cả phiên để suy ra phân vị cho một nhịp mới. Xóa cả hai khi đổi nhịp. Không ghi cửa sổ này vào lịch sử USB hay Wi-Fi. Chỉ chuyển nhịp khi khóa lại. Lịch sử USB dùng dữ liệu phân đoạn từ `PlayJournal` và `SessionLatency`.
+
 ## Ai sở hữu việc gì
 
 ~~~text
