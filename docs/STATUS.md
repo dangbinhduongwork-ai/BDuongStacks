@@ -1,3 +1,7 @@
+# v1.14.0 · Nhận diện đúng tần số đang dùng của Android
+
+Dựng Release, 8.498 kiểm tra lõi cùng CFG, WPF. Ba dạng dữ liệu thử của màn hình 60/120 Hz đều chọn trần Auto 60. Thử danh sách bị cắt, CRLF, thông tin nhiều màn hình và giữ dữ liệu cũ nếu đọc lại thất bại. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.13.0 · Wi-Fi nhẹ hơn ở 30, 45 và 60 FPS
 
 Dựng Release, 8.467 kiểm tra lõi và thử CFG. Đã đối chiếu khởi chạy nóng và hạ nhiệt từ 120 FPS, 5 cấu hình theo Hz và trần đã học. WPF kiểm tra 60 Hz, cảnh báo tải khi pin nóng và đệm 8 ms của Chất lượng cao. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
