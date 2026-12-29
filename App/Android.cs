@@ -207,12 +207,15 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(new BoundedChannelOptions(256)
         { SingleReader=true, AllowSynchronousContinuations=false });
     internal SessionStats Totals() => session.Snapshot();
+    internal SessionStats? CurrentScope() => session.CurrentScope();
+    internal void BeginScope() => session.BeginScope(Stopwatch.GetTimestamp());
     internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();
     internal TimingWindow? ScopedWindow { get; init; }
     long reducedMoves;
     internal long ReducedMoves => Interlocked.Read(ref reducedMoves);
     internal void ResetTiming()
     {
+        BeginScope();
         QueueDelay.Reset(); WriteTime.Reset(); RawToWrite.Reset(); ScopedWindow?.Reset(); Interlocked.Exchange(ref reducedMoves, 0);
     }
     readonly CancellationTokenSource life = new();

@@ -8,7 +8,7 @@ public sealed record LatencyAdvice(string Code, string Message)
     {
         if (probing) return new("probe", "Đang đo nhịp cửa sổ. Chờ đo xong trước khi so sánh.");
         if (temperature >= 43) return new("heat", "Nhiệt độ pin cao. Để máy nguội rồi đo lại ở cùng cảnh.");
-        if (input?.Session?.Samples is { } path && path.Length > (int)InputPath.ScopedWrite &&
+        if (input?.CurrentScope?.Samples is { } path && path.Length > (int)InputPath.ScopedWrite &&
             path[(int)InputPath.ScopedMotion] is { Count:>=100, P95:>4 } total &&
             path[(int)InputPath.ScopedWrite] is { } write && write.Count==total.Count &&
             path[(int)InputPath.ScopedQueue] is { } wait && wait.Count==total.Count &&

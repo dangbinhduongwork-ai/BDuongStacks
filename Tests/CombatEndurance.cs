@@ -20,7 +20,16 @@ static class CombatEndurance
             "Four-finger PC stages use one matched packet and ignore reversed clocks");
         var soak = new TouchEngine(ShooterProfile.Prepare(new Layout()), _ => {});
         for (int i=1;i<120;i++) timing.Scoped(ms,3*ms,6*ms,7*ms);
-        var report = new InputHealth(null,null,null,120,1,0,120) { Session=timing.Snapshot() };
+        var report = new InputHealth(null,null,null,120,1,0,120) { Session=timing.Snapshot(), CurrentScope=timing.CurrentScope() };
+        timing.BeginScope(10*ms);
+        timing.Scoped(ms,3*ms,6*ms,12*ms);
+        check(timing.CurrentScope()==null && timing.Snapshot().Samples[(int)InputPath.ScopedMotion]?.Count==121,
+            "Previous write stays in session when it completes after the rate change");
+        for(int i=0;i<120;i++) timing.Scoped(10*ms,11*ms,12*ms,13*ms);
+        var segment=timing.CurrentScope()!;
+        check(segment.Samples[(int)InputPath.ScopedMotion] is { Count:120,P95:3 } &&
+            segment.Samples.Count(s=>s?.Count==120)==4 && !SessionStats.FourTouches(segment,240).Contains("vượt") &&
+            timing.Snapshot().Samples[(int)InputPath.ScopedMotion]?.P95==6,"120 → 240 Hz does not reuse the 6 ms window");
         check(LatencyAdvice.Evaluate(report,null,null,null,null,null,null,34,false).Code=="combat-queue" &&
             LatencyAdvice.Evaluate(report,null,null,null,null,null,null,43,false).Code=="heat",
             "Four-contact queue diagnosis never overrides temperature");

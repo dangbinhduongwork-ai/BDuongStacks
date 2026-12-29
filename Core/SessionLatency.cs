@@ -35,7 +35,7 @@ public sealed record SessionStats(TailStats?[] Samples)
             ? " · kiểm tra hàng đợi PC" : At(InputPath.ScopedWrite)>=2
             ? " · kiểm tra thời gian ghi" : At(InputPath.ScopedDispatch)>=1000d/rate
             ? " · kiểm tra xử lý chuột" : " · đối chiếu nhịp nhận chuột" : "";
-        return $"\nBốn điểm · chuột đến ghi socket PC · {total}"+
+        return $"\nBốn điểm · cấu hình hiện tại {rate} Hz · chuột đến ghi socket PC · {total}"+
             $"\nTừng khâu p{(tail?99:95)} (ms) · xử lý {Stage(InputPath.ScopedDispatch)} · chờ {Stage(InputPath.ScopedQueue)} · ghi {Stage(InputPath.ScopedWrite)}"+
             (late?" · vượt một nhịp lia":tail?" · p99 vượt hai nhịp":"")+hint;
     }
@@ -111,6 +111,29 @@ public sealed class SessionLatency
         }
     }
     readonly Histogram[] data = Enum.GetValues<InputPath>().Select(_ => new Histogram()).ToArray();
+    // Keep the session CSV intact. An old socket write may complete after
+    // the UI changed the rate, so assign by first raw input, not completion.
+    readonly System.Threading.Lock scopeGate = new();
+    long since;
+    Histogram[]? stages;
+    public void BeginScope(long timestamp)
+    {
+        lock (scopeGate)
+        {
+            since=timestamp;
+            stages=null;
+        }
+    }
+    public SessionStats? CurrentScope()
+    {
+        lock (scopeGate)
+        {
+            if (stages==null) return null;
+            var result=new TailStats?[data.Length];
+            for(int i=0;i<4;i++) result[(int)InputPath.ScopedMotion+i]=stages[i].Snapshot();
+            return new(result);
+        }
+    }
     sealed class Segment
     {
         internal readonly Histogram Moving = new(), Scoped = new();
@@ -136,6 +159,15 @@ public sealed class SessionLatency
         Observe(InputPath.ScopedQueue, Ms(enqueued,begin));
         Observe(InputPath.ScopedWrite, Ms(begin,end));
         Observe(InputPath.ScopedMotion, Ms(raw,end));
+        lock (scopeGate)
+        {
+            if (raw<since) return;
+            stages ??= [new(),new(),new(),new()];
+            stages[0].Observe(Ms(raw,end));
+            stages[1].Observe(Ms(raw,enqueued));
+            stages[2].Observe(Ms(enqueued,begin));
+            stages[3].Observe(Ms(begin,end));
+        }
     }
     public void Edge(InputPath path, double milliseconds, InputContext context)
     {

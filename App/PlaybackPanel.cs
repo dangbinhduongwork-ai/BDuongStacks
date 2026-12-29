@@ -106,7 +106,7 @@ public partial class MainWindow
         var stages = new TailStats?[Enum.GetValues<InputPath>().Length];
         stages[(int)InputPath.ScopedMotion] = new(150,4,19,25);
         stages[(int)InputPath.ScopedQueue] = new(150,.2,3,8);
-        var scoped = test with { Transport="usb", Input=test.Input with { Session=new(stages) } };
+        var scoped = test with { Transport="usb", Input=test.Input with { CurrentScope=new(stages) } };
         ShowPerformance(scoped);
         if (!UsbStats.Text.Contains("hàng đợi PC") || !UsbStats.Text.Contains("Từng khâu p99") || WifiStats.Text.Contains("Từng khâu"))
             throw new InvalidOperationException("Show scoped tails for USB alone");
@@ -178,12 +178,12 @@ public partial class MainWindow
                 (value.WifiPressure ? " · cao hai đợt liên tiếp" : "")
             : "Cần chiếu Wi-Fi với bộ phím. Nghỉ tay 3 giây, có thể giữ khóa F1.";
         if(value.Transport=="wifi" && LiveWifi.IsChecked==true && value.Input is { } health)
-            WifiStats.Text+=SessionStats.FourTouches(health.Session,health.Rate);
+            WifiStats.Text+=SessionStats.FourTouches(health.CurrentScope,health.Rate);
         UsbStats.Text = value.Usb is { ValidProbe:true } usb && value.UsbAge is >=0 and <=45 ?
             $"Khứ hồi USB cách đây {value.UsbAge:0} giây · {usb}\nDao động p95 − p50 {usb.P95-usb.Median:0.00} ms · " +
             (PlayPolicy.Unsteady(usb) ? "Thử cáp hoặc cổng trực tiếp và đo lại." : "Chưa thấy dao động lớn.") :
             "Đang chờ khoảng nghỉ và kết nối USB.";
         if (value.Transport=="usb" && LiveUsb.IsChecked==true && value.Input is { } usbHealth)
-            UsbStats.Text+=SessionStats.FourTouches(usbHealth.Session,usbHealth.Rate);
+            UsbStats.Text+=SessionStats.FourTouches(usbHealth.CurrentScope,usbHealth.Rate);
     }
 }

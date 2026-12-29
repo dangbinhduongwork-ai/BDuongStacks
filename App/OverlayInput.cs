@@ -116,7 +116,7 @@ internal partial class Overlay
             return new(ui, write, path, frames.Rate, peakBurst, late, ticks)
             {
                 ScopedWindow=scoped, ScopedSamples=observed,
-                Session = totals, CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
+                Session = totals, CurrentScope = link.CurrentScope(), CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
                 ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced),
                 ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped),
                 Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz
@@ -128,6 +128,7 @@ internal partial class Overlay
     }
     void ResetStudyLocked()
     {
+        link.BeginScope();
         rateWatch.Reset();
         initialReduced = link.ReducedMoves;
         initialResets = surface.Engine.CameraResets;
