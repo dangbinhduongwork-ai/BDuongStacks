@@ -147,6 +147,8 @@ Giữ W+D, chuột phải bắn và chuột trái ngắm rồi lia X/Y. Đảo A
 
 ### Tự đo trên máy của bạn
 
+Nếu vừa đổi tần số màn hình Android, hãy mở lại phiên. Auto bỏ qua gợi ý cũ khi Hz thay đổi. Trong **Theo dõi → So sánh USB và Wi-Fi**, lấy một lượt mỗi đường truyền trong vòng 20 phút. Giữ cùng tần số, cảnh chơi và thiết lập. Mỗi lượt dùng 60 mẫu gần nhất.
+
 Nếu bật lịch sử, **Tối ưu chơi game** có thể ưu tiên Gốc khi cả hai phiên gần nhất cùng cấu hình từ 15 phút đều giảm FPS hoặc bỏ khung kèm tải GPU cao hay pin nóng. Chỉ so các phiên đủ mẫu chạy, bắn, ngắm và lia. Wi-Fi xét riêng từng mạng. Quyết định lưu vẫn do bạn bấm **Áp dụng**.
 
 Khi dùng BDSharp, bài kiểm tra ba phút có thêm **1% thấp** tính từ trung bình 1% khoảng dựng PC dài nhất, cùng thời gian p99. Chỉ hiện khi có đủ khoảng hợp lệ. FPS trong game và thời gian từ lúc bấm chuột có thể khác.

@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.16.1 · Cấu hình hiệu lực
+
+Khi mở phiên, kiểm tra lại Hz để loại gợi ý Auto đã cũ. Hồ sơ và trần đặt tay vẫn được giữ. Đối chiếu lịch sử USB theo cấu hình sau khi áp dụng chế độ USB và Super Sharp. Bảng A/B đọc Hz khi bấm lấy mẫu. Trên Wi-Fi, sau khi duyệt 240 Hz, độ trễ lia thường có quyền hủy nhịp đã học dù không có mẫu ngắm mới. Xem [điều kiện hồi quy](QUALITY.md).
+
 ## Đường đi của thao tác và khung hình từ v1.8.0
 
 - FPS nhanh từ CFG gọi QuickCfgFps trên bản sao. Đọc XY, ghép hai điểm chuột, bỏ chờ của D-pad và chọn Adaptive. Khi dùng Custom, AxisResponse áp dụng riêng hai đường cong theo vận tốc sau khi người dùng nhập số đo. Không suy diễn Tweaks từ CFG.

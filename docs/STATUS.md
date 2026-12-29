@@ -1,6 +1,6 @@
-# Sau v1.16.0 · Đã sửa trên máy phát triển, chưa phát hành
+# v1.16.1 · Chọn đúng cấu hình và giữ lựa chọn người dùng
 
-Các commit từ `5ebe8b2` đến `304ac9f` giữ nguyên phiên bản. Chưa thay đổi GitHub Latest. Các bản thử C++ và Rust chỉ dùng trong phòng thử. [Đánh giá chuyển ngôn ngữ](INPUT-PERFORMANCE.md) ghi số đo, giới hạn và điều kiện cân nhắc chuyển mã.
+Các commit từ `5ebe8b2` đến `304ac9f` sửa lỗi sau v1.16.0. Bản này gồm cả sửa số phiên bản ở tiêu đề và Hướng dẫn. Các bản thử C++ và Rust chỉ dùng trong phòng thử. [Đánh giá chuyển ngôn ngữ](INPUT-PERFORMANCE.md) ghi số đo, giới hạn và điều kiện cân nhắc chuyển mã.
 
 - Đổi Hz Android thì gợi ý Auto từ bài đo cũ và phép thử giải mã không còn được áp dụng ngầm. Giữ hồ sơ để xem và giữ lựa chọn thủ công. Mở lại với dữ liệu thử 60 → 90/120 đã chọn lại trần 90/120. Áp dụng nhiều lần và hoàn tác FPS giữ lựa chọn Auto FPS mới nhất.
 - Khi ngừng ngắm trên Wi-Fi, p95/p99 tổng của các lượt lia mới vẫn có thể hủy nhịp 240 Hz đã duyệt. Chỉ chuyển về 120 khi khóa lại. Đầu vào giả lập p95 tăng từ 3 lên 8 ms sau khi duyệt đã trở về 120 Hz ở cả hai nhánh có và không có thêm mẫu bốn điểm.
@@ -11,7 +11,7 @@ Các commit từ `5ebe8b2` đến `304ac9f` giữ nguyên phiên bản. Chưa th
 
 `dotnet run --project Tests -c Release --no-build -- --cfg "<CFG>"` trên tệp người dùng, không sửa nguồn. Sai số tối đa 1 px mỗi trục trong 42 lượt, chênh chéo 0,0000% sau làm tròn trong 72 cặp, 100.000 chu kỳ bốn điểm không bị cắt. Phép chuyển đổi cơ bản vẫn bỏ qua 7 mục. Đã đối chiếu lại các ca đánh giá trên Core.dll mới.
 
-ADB chưa có Android được cấp quyền. Chưa đo FPS thực, thao tác tới hình ảnh hoặc tác động trên Wi-Fi/USB thật. Bước tiếp theo là [đối chứng thiết bị](DEVICE-TEST.md) và so p95/p99 ở từng đoạn chờ khi vừa chạy, bắn, ngắm và lia. Chưa đóng gói hay phát hành trong đợt này.
+ADB chưa có Android được cấp quyền. Chưa đo FPS thực, thao tác tới hình ảnh hoặc tác động trên Wi-Fi/USB thật. Bước tiếp theo là [đối chứng thiết bị](DEVICE-TEST.md) và so p95/p99 ở từng đoạn chờ khi vừa chạy, bắn, ngắm và lia.
 
 # Sau phát hành v1.12.1 đến v1.16.0
 

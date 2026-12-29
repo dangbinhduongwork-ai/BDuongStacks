@@ -19,7 +19,7 @@ Chỉ phát hành khi được yêu cầu. Chạy từng khối ở gốc repo, 
 | Thay đổi trong commit phát hành | Kiểm tra |
 |---|---|
 | `Directory.Build.props` | Sửa Version. Chỉ đổi EngineDirectory khi thay engine đã kiểm tra. |
-| `App/MainWindow.xaml` | Cập nhật cả tiêu đề cửa sổ và phần giới thiệu, tìm theo chuỗi phiên bản cũ. |
+| `App/MainWindow.xaml.cs` | Từ v1.16.1 tiêu đề và Hướng dẫn đọc số phiên bản từ ứng dụng. Xác minh bằng smoke, không chèn số phiên bản cố định vào XAML. |
 | `scripts/delta-bases.txt` | Thêm bản ổn định gần nhất, mỗi dòng một phiên bản không có v. Không thêm chính đích. |
 | `README.md` | Giữ trang giới thiệu ngắn, cập nhật hướng dẫn và ảnh mẫu khi cách dùng thay đổi. Liên kết tải luôn trỏ tới [Latest](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/latest). Ghi chú theo phiên bản đặt ở `docs/releases/`. [README cũ](README-archive.md) lưu lịch sử đến v0.96.0. |
 | `docs/STATUS.md`, `docs/ARCHITECTURE.md` | Tóm tắt hành vi, giới hạn, bằng chứng và thay đổi thiết kế. Giữ lịch sử cũ. |
