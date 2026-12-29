@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Từ v1.21.0, khi Windows đọc nhiều gói chuột sát nhau, chế độ Chính xác, Thích ứng và đường cong tùy chỉnh ước lượng lại nhịp. Giữ nguyên độ nhạy X/Y trước khi thử. Khi chậm gửi, ứng dụng giữ các điểm cần thiết để tránh nhảy xa lúc ngắm.
+
 Bảng bốn điểm hiển thị riêng cấu hình đang chơi. CSV vẫn giữ tổng phiên. Các bảng so sánh dùng B trừ A. Nếu nhập nhiều video, ngăn các clip bằng dấu | và chỉ nhập một lần cho mỗi cặp khung trong cùng clip.
 
 Từ v1.20.0, để [so sánh phản hồi với BlueStacks](docs/DEVICE-TEST.md), mở **Theo dõi → Ước tính từ bấm đến hình bằng video quay chậm → Đối chiếu với BlueStacks**. Dùng camera ngoài quay chuột và màn hình PC, nhập từng cặp số khung của cả hai lượt. Cần cùng tốc độ quay, ít nhất 30 lần bấm mỗi bên và 100 lần cho p99. Chênh lệch dương ở dòng **B trừ A** nghĩa là BDuongStacks phản hồi sớm hơn ở phân vị đó trong hai lượt thử.

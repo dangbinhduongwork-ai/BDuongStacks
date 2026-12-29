@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.21.0 · Giữ quãng lia khi dồn chuột và nghẽn đường gửi
+
+MovePressure kiểm tra khoảng cách đến điểm cuối đã giữ theo lưới tọa độ scrcpy ở cả hai mức nghẽn. LookFrames dùng khoảng giữa đầu hai nhóm chia số báo cáo nhóm trước, tối đa 64 báo cáo, khi đủ căn cứ. Nhóm đầu chưa biết nhịp. Mốc đo socket không qua bộ ước lượng.
+
 ## v1.20.1 · Đo đúng nhịp lia và đối chiếu từng video
 
 SessionLatency theo dõi bốn khâu riêng từ mốc đổi cấu hình. Dữ liệu tới muộn có mốc chuột cũ chỉ tính vào toàn phiên. CameraDelay kiểm tra cặp chỉ số khung theo từng clip, cho phép hai lần bấm khác nhau có cùng độ trễ.

@@ -1,3 +1,7 @@
+# v1.21.0 · Giữ quãng lia khi dồn chuột và nghẽn đường gửi
+
+Đã dựng Release và chạy scripts/check-core.ps1 với 9.336 kiểm tra. Phát lại gialap.cfg trên Windows ở 1.000 Hz, lia 120 Hz, 1 giây, đọc dồn 8 báo cáo, sai lệch quãng X/Y tối đa 0,13% so với đều. Ca nghẽn 1920×1080 giữ nguyên 8 điểm cách nhau 24 px trên cả hai đường mô phỏng. Còn phải đo p99 đường gửi trên máy thật. Tiếp theo kiểm tra lịch sử Auto FPS và điều kiện so sánh.
+
 # v1.20.1 · Đo đúng nhịp lia và đối chiếu từng video
 
 Đã dựng Release, chạy scripts/check-core.ps1 đạt 9.004 điều kiện. Kiểm tra chuyển 6 sang 3 ms với gói hoàn tất muộn, cặp khung trùng và dấu chênh lệch. Bước kế tiếp là kiểm tra quãng lia khi gói đến dồn. Chưa đo Android thật.
