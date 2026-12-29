@@ -95,7 +95,8 @@ public static class MousePolicy
         string texture, IEnumerable<PlayRun> history, DateTimeOffset now, bool allowWorker)
     {
         var original = new MouseDecision(baseline, setup.Worker, null, null);
-        if (!PerformanceStudy.Cool(phone.BatteryC) || display < plan.Fps || phone.AutoHz<plan.Fps ||
+        if (!PerformanceStudy.Cool(phone.BatteryC) || DisplayRate.Nominal(display) < plan.Fps ||
+            DisplayRate.Nominal(phone.AutoHz)<plan.Fps ||
             phone.CurrentHz is <24 or >360) return original;
         var rows = Matching(setup, phone, display, plan, mode, texture, history, now, allowWorker)
             .GroupBy(r => (r.Mouse!.Rate, r.Mouse.Setup!.Worker)).Select(g => g.Take(2).ToArray()).Where(g => g.Length == 2).ToArray();

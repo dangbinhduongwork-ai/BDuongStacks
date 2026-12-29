@@ -81,7 +81,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     public static Plan Pick(Phone p, Options o)
     {
         bool limited = p.RamMb is > 0 and < 3600 || p.Api is > 0 and < 29;
-        static int Tier(int hz) => hz switch { >= 119 => 120, >= 89 => 90, >= 59 => 60, >= 45 => 45, _ => 30 };
+        static int Tier(int hz) => DisplayRate.Nominal(hz) switch { >= 120 => 120, >= 90 => 90, >= 60 => 60, >= 45 => 45, _ => 30 };
         var fps = p.AutoHz == 0 ? 120 : Tier(p.AutoHz);
         if (o.LimitDisplay && o.MonitorHz > 0)
             fps = Math.Min(fps, Tier(o.MonitorHz));

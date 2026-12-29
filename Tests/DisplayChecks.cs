@@ -33,6 +33,14 @@ static class DisplayChecks
             check(Plan.Pick(p,new(){Fps=120}).Fps==120,"Explicit cap is still explicit");
             check(JsonSerializer.Deserialize<Phone>(JsonSerializer.Serialize(p))==p,"Persist frequency snapshot");
         }
+        const string panel="DisplayInfo{displayId 0, mode 1, supportedModes [{id=1, fps=60},{id=2, fps=120}]}";
+        const string external="DisplayDeviceInfo{\"External\", modeId 1, supportedModes [{id=1,fps=165}]}";
+        foreach (var dump in new[] { panel+"\n"+external, external+"\n"+panel, "mDisplayId=0\n"+panel+"\n"+external })
+            check(DisplayRate.Parse(dump)==new DisplayRate(60,120),"An unscoped panel cannot contaminate display 0");
+        check(DisplayRate.Parse(external)==new DisplayRate(165,165),"Keep fallback when no logical display was reported");
+        foreach (int hz in new[]{60,90,120})
+            check(DisplayRate.Nominal(hz-1)==hz && DisplayRate.Nominal(hz-2)<hz && DisplayRate.Nominal(hz)==hz,
+                "Only one Hz tolerance at supported video tiers");
         var unknown=new Phone(34,1080,2400,120,8192,36);
         var primary=new DisplayRate(60,120).Refresh(unknown);
         check(primary.CurrentHz==60 && Plan.Pick(primary,new()).Fps==60 &&

@@ -7,6 +7,9 @@ namespace BDuong;
 // from the mode in use. Conflicting current-rate hints are not measurements.
 public readonly record struct DisplayRate(int Current, int Maximum)
 {
+    // Match the video tiers when drivers expose an integer just below a
+    // standard refresh rate. Preserve raw Hz for labels and history matching.
+    public static int Nominal(int hz) => hz switch { 59=>60, 89=>90, 119=>120, _=>hz };
     public string Label => $"Android lúc đọc {Show(Current)} · tối đa báo cáo {Show(Maximum)}";
     static string Show(int value) => value>0 ? $"{value} Hz" : "chưa rõ";
 
@@ -59,19 +62,20 @@ public readonly record struct DisplayRate(int Current, int Maximum)
         };
     }
 
-    public static DisplayRate Parse(string display)
+    sealed class Rates
     {
-        HashSet<int> direct=[], modes=[];
-        int maximum=0;
-        bool primary=true;
-        foreach (string line in Records(display))
-        {
-            var block=Regex.Match(line,@"(?i)^\s*(?:mDisplayId|displayId)\s*[=: ]\s*(\d+)\b");
-            if(block.Success) primary=block.Groups[1].Value=="0";
-            var id=Regex.Match(line,@"(?i)\bdisplayId\s*[=: ]\s*(\d+)\b");
-            // An explicit id on this record has priority over the preceding section.
-            if(id.Success ? id.Groups[1].Value!="0" : !primary) continue;
+        readonly HashSet<int> direct=[], modes=[];
+        int maximum;
 
+        public DisplayRate Snapshot()
+        {
+            // Rendering can be slower than the physical panel. Prefer its selected mode.
+            var active=modes.Count>0 ? modes : direct;
+            return new(active.Count==1 ? active.First() : 0,maximum);
+        }
+
+        public void Add(string line)
+        {
             var list=Regex.Match(line,@"(?i)\b(?:supportedModes|modes|supportedRefreshRates|alternativeRefreshRates)\b");
             string header=list.Success?line[..list.Index]:line;
             var selected=Regex.Match(header,@"(?i)\b(?:modeId|mode|activeModeId)\s*[=: ]\s*(\d+)\b");
@@ -97,9 +101,25 @@ public readonly record struct DisplayRate(int Current, int Maximum)
                 }
             }
         }
-        // Rendering can be slower than the physical panel. Prefer its selected mode.
-        var active=modes.Count>0 ? modes : direct;
-        return new(active.Count==1 ? active.First() : 0,maximum);
+    }
+
+    public static DisplayRate Parse(string display)
+    {
+        Rates primary=new(), fallback=new();
+        bool? mainSection=null;
+        foreach (string line in Records(display))
+        {
+            var block=Regex.Match(line,@"(?i)^\s*(?:mDisplayId|displayId)\s*[=: ]\s*(\d+)\b");
+            if(block.Success) mainSection=block.Groups[1].Value=="0";
+            var id=Regex.Match(line,@"(?i)\bdisplayId\s*[=: ]\s*(\d+)\b");
+            if(id.Success ? id.Groups[1].Value!="0" : mainSection==false) continue;
+            // Physical device records can refer to another panel, even after
+            // a logical display 0 block. Use them only as a fallback.
+            bool scoped=id.Success || mainSection==true && !Regex.IsMatch(line,@"(?i)\bDisplayDeviceInfo\s*\{");
+            (scoped ? primary : fallback).Add(line);
+        }
+        var result=primary.Snapshot();
+        return result.Maximum>0 ? result : fallback.Snapshot();
     }
 }
 

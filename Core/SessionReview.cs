@@ -18,8 +18,10 @@ public static class SessionReview
         string summary=$"{build} · Android API {run.Device.Api} · {run.Device.Display.Label} · PC {run.MonitorHz} Hz";
         if (!run.Useful) return summary+" · Dữ liệu chưa đủ.";
         int cap=run.Video.Fps;
-        if (run.Device.AutoHz<cap || run.MonitorHz<cap)
+        if (DisplayRate.Nominal(run.Device.AutoHz)<cap || DisplayRate.Nominal(run.MonitorHz)<cap)
             return summary+" · Cần kiểm tra tần số hai màn hình so với trần đã chọn.";
+        if (run.Device.AutoHz<cap || run.MonitorHz<cap)
+            return summary+$" · Auto xếp vào mức {cap} FPS. Một màn hình báo thấp hơn 1 Hz nên chưa xác nhận đủ trần khi chơi dài.";
         if (run.Device.CurrentHz is <24 or >360)
             summary += " · Chưa xác nhận tần số đang dùng. Chỉ đánh giá luồng video.";
         if (cap is not (60 or 90 or 120)) return summary;

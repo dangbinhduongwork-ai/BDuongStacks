@@ -1439,6 +1439,15 @@ var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240
 int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone19, 144, plan19, default, "1280x576", history, nowHistory);
 Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
 var candidate19 = records19[^1];
+foreach (int hz in new[]{118,119,120})
+{
+    var panel19=phone19 with { CurrentHz=hz };
+    var evidence19=records19.Select(r=>r with { Device=panel19, MonitorHz=hz }).ToArray();
+    Check(MousePolicy.Choose(120,key19,panel19,hz,plan19,default,"1280x576",evidence19,nowHistory)==(hz>=119?240:120) &&
+        SessionReview.Describe(evidence19[0]).Contains("kiểm tra tần số")==(hz<119) &&
+        SessionReview.Describe(evidence19[0]).Contains("thấp hơn 1 Hz")==(hz==119),
+        "Use the video tier tolerance for both learning and review without changing recorded rates");
+}
 var fourWayVideo=playRuns.Select(r=>r with { Device=phone19, Mouse=candidate19.Mouse, Scoped=new(210,3,4,6) }).ToArray();
 Check(PlayPolicy.Choose(phone19,gameOptions,fourWayVideo,nowHistory).Settings.Suggestion?.Size==1280 &&
     PlayPolicy.Choose(phone19,gameOptions,fourWayVideo.Take(2),nowHistory).Settings==gameOptions,
