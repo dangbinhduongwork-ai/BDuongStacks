@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.22.0 · Auto FPS và so sánh đúng điều kiện chiếu
+
+PlayPolicy so hai tích chéo với dung sai 2% cho kích thước làm tròn. Session lấy HMONITOR và Hz từ cửa sổ phát. FilterState lưu giá trị bộ lọc thực tế trong bộ nhớ. Khi thiếu thông tin game, thao tác lấy lượt cho phép luồng kiểm tra foreground sẵn có chạy trong hai phút. Chỉ giữ mã đối chiếu tạm thời, không lưu định danh vào kết quả.
+
 ## v1.21.0 · Giữ quãng lia khi dồn chuột và nghẽn đường gửi
 
 MovePressure kiểm tra khoảng cách đến điểm cuối đã giữ theo lưới tọa độ scrcpy ở cả hai mức nghẽn. LookFrames dùng khoảng giữa đầu hai nhóm chia số báo cáo nhóm trước, tối đa 64 báo cáo, khi đủ căn cứ. Nhóm đầu chưa biết nhịp. Mốc đo socket không qua bộ ước lượng.

@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Từ v1.22.0, khi so USB và Wi-Fi, giữ cùng màn hình PC, game, tần số và mức lọc đủ 60 mẫu. Nếu ứng dụng cần xác nhận game, bấm lấy lượt để bắt đầu kiểm tra rồi bấm lại sau 60 mẫu. Chọn cùng cài đặt để so đường truyền. Dùng bài thử GPU riêng khi đổi mức lọc.
+
 Từ v1.21.0, khi Windows đọc nhiều gói chuột sát nhau, chế độ Chính xác, Thích ứng và đường cong tùy chỉnh ước lượng lại nhịp. Giữ nguyên độ nhạy X/Y trước khi thử. Khi chậm gửi, ứng dụng giữ các điểm cần thiết để tránh nhảy xa lúc ngắm.
 
 Bảng bốn điểm hiển thị riêng cấu hình đang chơi. CSV vẫn giữ tổng phiên. Các bảng so sánh dùng B trừ A. Nếu nhập nhiều video, ngăn các clip bằng dấu | và chỉ nhập một lần cho mỗi cặp khung trong cùng clip.
