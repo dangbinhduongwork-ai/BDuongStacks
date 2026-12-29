@@ -13,7 +13,8 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null,
     Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false,
     bool Editing = false, DisplayRate Display = default, int PlayerHz = 0, nint Monitor = 0,
-    FilterState? Filter = null, string? FocusKey = null);
+    FilterState? Filter = null, string? FocusKey = null, SessionLatency.Cursor Start = default,
+    SessionLatency.Cursor End = default);
 
 internal sealed partial class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
     Func<bool>? measureUsb = null, Func<bool>? measureWifi = null, bool warmWifi = false, string? wifiPhone = null)
@@ -41,6 +42,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
     readonly TimingWindow responseTimes = new(), responseGaps = new();
     void ClearResponses() { responseTimes.Reset(); responseGaps.Reset(); }
     readonly SessionLatency inputSession = new();
+    internal TailStats? Window(Live first, Live last) => inputSession.Between(first.Start,last.End);
     internal WifiProbeSchedule WifiSchedule { get; } = new();
     TouchLink? link;
     Overlay? overlay;

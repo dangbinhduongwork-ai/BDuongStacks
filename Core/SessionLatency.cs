@@ -52,6 +52,8 @@ public sealed record SessionStats(TailStats?[] Samples)
 
 public sealed class SessionLatency
 {
+    // Positions in a bounded buffer of aggregate durations. No raw events.
+    public readonly record struct Cursor(long Epoch, long Count);
     sealed class Histogram
     {
         const int BinCount = 2802, BlockSize = 64;
@@ -63,6 +65,11 @@ public sealed class SessionLatency
         // Upper edges at 0.01 ms through 10 ms, then 0.1 through 100, then 1 through 1000.
         public void Observe(double ms)
         {
+            lock (bins) Add(ms);
+        }
+        // Caller already owns either bins or scopeGate.
+        public void Add(double ms)
+        {
             if (!double.IsFinite(ms) || ms < 0) return;
             int index = ms switch
             {
@@ -71,13 +78,18 @@ public sealed class SessionLatency
                 <= 1000 => 1800 + (int)Math.Ceiling(ms),
                 _ => 2801
             };
-            lock (bins)
-            {
-                bins[index]++;
-                blocks[index/BlockSize]++;
-                total++;
-                maximum = Math.Max(ms, maximum);
-            }
+            bins[index]++;
+            blocks[index/BlockSize]++;
+            total++;
+            maximum = Math.Max(ms, maximum);
+        }
+        public void Reset()
+        {
+            Array.Clear(bins);
+            Array.Clear(blocks);
+            total = 0;
+            maximum = 0;
+            prior = null;
         }
         public TailStats? Snapshot()
         {
@@ -115,20 +127,52 @@ public sealed class SessionLatency
     // the UI changed the rate, so assign by first raw input, not completion.
     readonly System.Threading.Lock scopeGate = new();
     long since;
-    Histogram[]? stages;
+    readonly Histogram[] stages = [new(),new(),new(),new()];
+    const int Capacity = 16384;
+    readonly double[] durations = new double[Capacity];
+    long epoch, observed;
+
+    public Cursor Mark()
+    {
+        lock (scopeGate) return new(epoch,observed);
+    }
+
+    public TailStats? Between(Cursor first, Cursor last)
+    {
+        if (first.Count < 0 || last.Count <= first.Count || last.Count-first.Count > Capacity) return null;
+        var values = new double[(int)(last.Count-first.Count)];
+        lock (scopeGate)
+        {
+            if (first.Epoch != epoch || last.Epoch != epoch || last.Count > observed ||
+                observed-first.Count > Capacity) return null;
+            int start = (int)(first.Count % Capacity);
+            int n = Math.Min(values.Length,Capacity-start);
+            Array.Copy(durations,start,values,0,n);
+            Array.Copy(durations,0,values,n,values.Length-n);
+        }
+        Array.Sort(values);
+        int count = values.Length;
+        return new(count, values[count-count/20-1], count>=100 ? values[count-count/100-1] : null, values[^1]);
+    }
     public void BeginScope(long timestamp)
     {
         lock (scopeGate)
         {
             since=timestamp;
-            stages=null;
+            if (observed > 0)
+            {
+                foreach (var stage in stages) stage.Reset();
+                Array.Clear(durations,0,(int)Math.Min(observed,Capacity));
+            }
+            observed = 0;
+            epoch++;
         }
     }
     public SessionStats? CurrentScope()
     {
         lock (scopeGate)
         {
-            if (stages==null) return null;
+            if (observed==0) return null;
             var result=new TailStats?[data.Length];
             for(int i=0;i<4;i++) result[(int)InputPath.ScopedMotion+i]=stages[i].Snapshot();
             return new(result);
@@ -155,18 +199,19 @@ public sealed class SessionLatency
     {
         if (raw <= 0 || raw > enqueued || enqueued > begin || begin > end) return;
         static double Ms(long a, long b) => System.Diagnostics.Stopwatch.GetElapsedTime(a,b).TotalMilliseconds;
-        Observe(InputPath.ScopedDispatch, Ms(raw,enqueued));
-        Observe(InputPath.ScopedQueue, Ms(enqueued,begin));
-        Observe(InputPath.ScopedWrite, Ms(begin,end));
-        Observe(InputPath.ScopedMotion, Ms(raw,end));
+        double dispatch=Ms(raw,enqueued), wait=Ms(enqueued,begin), write=Ms(begin,end), motion=Ms(raw,end);
+        Observe(InputPath.ScopedDispatch, dispatch);
+        Observe(InputPath.ScopedQueue, wait);
+        Observe(InputPath.ScopedWrite, write);
+        Observe(InputPath.ScopedMotion, motion);
         lock (scopeGate)
         {
             if (raw<since) return;
-            stages ??= [new(),new(),new(),new()];
-            stages[0].Observe(Ms(raw,end));
-            stages[1].Observe(Ms(raw,enqueued));
-            stages[2].Observe(Ms(enqueued,begin));
-            stages[3].Observe(Ms(begin,end));
+            stages[0].Add(motion);
+            stages[1].Add(dispatch);
+            stages[2].Add(wait);
+            stages[3].Add(write);
+            durations[observed++ % Capacity] = motion;
         }
     }
     public void Edge(InputPath path, double milliseconds, InputContext context)

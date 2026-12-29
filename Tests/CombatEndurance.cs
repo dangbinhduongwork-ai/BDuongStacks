@@ -2,12 +2,37 @@ using BDuong;
 
 static class CombatEndurance
 {
+    static void CheckCursor(Action<bool,string> check)
+    {
+        var session = new SessionLatency();
+        long ms = System.Diagnostics.Stopwatch.Frequency / 1000;
+        var original = session.Mark();
+        for (int i=0;i<16360;i++) session.Scoped(ms,ms,ms,50*ms);
+        var start = session.Mark();
+        for (int i=1;i<=100;i++) session.Scoped(ms,ms,ms,(i+1)*ms);
+        var end = session.Mark();
+        session.Scoped(ms,ms,ms,999*ms);
+        check(session.Between(start,end) is { Count:100, P95:95, P99:99, Max:100 } &&
+              session.Between(original,start)==null && session.Between(end,start)==null,
+              "Count both sides of ring wrap, discard expired windows and ignore later writes");
+        session.BeginScope(2*ms);
+        session.Scoped(ms,ms,ms,30*ms);
+        check(session.Between(start,end)==null && session.CurrentScope()==null,"Scope reset invalidates A/B cursor");
+        var clean = session.Mark();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i=0;i<120;i++) session.Scoped(3*ms,4*ms,5*ms,6*ms);
+        long bytes = GC.GetAllocatedBytesForCurrentThread()-before;
+        check(bytes==0 && session.Between(clean,session.Mark()) is { Count:120, P99:3 },
+              "First scoped writes after a rate change reuse existing histograms");
+    }
+
     // Synthetic timestamps only. This checks invariants, never hardware speed.
     public static void Run(Action<bool, string> check)
     {
         var timing = new SessionLatency();
         CheckSocketRanks(check);
         BurstAimChecks.Run(check);
+        CheckCursor(check);
         WirelessCombat.Run(check);
         FineAimChecks.Run(check);
         long ms = System.Diagnostics.Stopwatch.Frequency/1000;
