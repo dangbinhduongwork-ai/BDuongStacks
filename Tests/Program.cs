@@ -1145,6 +1145,29 @@ PlayRun Past(Plan plan, double loss = 0, double? ms = null) => new(Guid.NewGuid(
     new(61, plan.Fps * (1 - loss / 100), (int)(plan.Fps * .92), 0, loss, 1), 39, 3,
     ms.HasValue ? new Latency(30, 20, ms.Value) : null);
 var smaller380 = gamePlan with { Size = 1280, Mbps = 16 };
+foreach (bool sharp in new[] { false, true })
+{
+    var cableDevice = new Device("usb-test", "Test", "device");
+    var selected = VideoChoices.Apply(gameOptions, VideoChoice.Competitive, false) with
+        { Hardware=false, Integrated=false, SuperSharp=sharp, VideoBuffer=16 };
+    var actual = selected.ForPlayback(cableDevice);
+    var video = Plan.Pick(phone, actual);
+    var mode = PlayerMode.Pick(actual);
+    Check(video is { Mbps:24, Size:1600, Hardware:true } && mode is { Integrated:true, BufferMs:0 } &&
+        mode.Sharp==sharp,"History uses the launched USB video and player");
+    PlayRun[] Evidence(int bitrate) => new[] { Past(video with { Mbps=bitrate },7), Past(video with { Mbps=bitrate },8),
+        Past(video with { Size=1280, Mbps=18 }), Past(video with { Size=1280, Mbps=18 }) }
+        .Select(r=>r with { Mode=mode }).ToArray();
+    var learned = PlayPolicy.Choose(phone, selected, Evidence(24), nowHistory, usb:cableDevice).Settings;
+    Check(learned.FastCable(cableDevice) && PlayerMode.Pick(learned.ForPlayback(cableDevice))==mode &&
+        Plan.Pick(phone,learned.ForPlayback(cableDevice))==video with { Size=1280, Mbps=18 },
+        "Apply matched USB history without losing FastCable, GPU or the learned bitrate");
+    Check(PlayPolicy.Choose(phone, selected, Evidence(30), nowHistory, usb:cableDevice).Settings==selected &&
+        PlayPolicy.Choose(phone, selected, Evidence(24), nowHistory, usb:new("192.168.1.2:34567","Test","device")).Settings==selected &&
+        PlayPolicy.Choose(phone, selected with { SmartFps=false }, Evidence(24), nowHistory, usb:cableDevice).Settings.Suggestion==null &&
+        PlayPolicy.Choose(phone, selected with { Mbps=27 }, Evidence(24), nowHistory, usb:cableDevice).Settings.Suggestion==null,
+        "Exclude the unprojected bitrate, Wi-Fi, manual rates and history-only sessions");
+}
 var lean380 = gamePlan with { Size = 960, Mbps = 13 };
 var measured380 = new[] { Past(gamePlan, 8, 40), Past(gamePlan, 7, 41), Past(smaller380, 0, 57), Past(smaller380, 0, 58) };
 Check(PlayPolicy.Choose(phone, gameOptions, measured380, nowHistory).Settings == gameOptions, "avoid slower visible response");

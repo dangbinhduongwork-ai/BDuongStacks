@@ -47,7 +47,7 @@ internal static class GameTuning
         var history = await Task.Run(() => PlayJournal.Store.Read(d.Serial, package), token);
         token.ThrowIfCancellationRequested();
         var now = DateTimeOffset.UtcNow;
-        var (adjusted, hint) = PlayPolicy.Choose(phone, options, history, now, profile?.Report.Captured);
+        var (adjusted, hint) = PlayPolicy.Choose(phone, options, history, now, profile?.Report.Captured, d);
         if (refresh) hint = (TuningProfile.RefreshHint + " " + hint).TrimEnd();
         // Only use a dedicated game report, never borrow another game's device fallback.
         if (adjusted.SmartFps && profile?.Mode == TuneMode.Auto)

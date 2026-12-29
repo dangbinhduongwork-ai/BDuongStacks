@@ -5,7 +5,11 @@ namespace BDuong;
 public enum TuneMode { Off, Auto, Competitive, Balanced, Quality, Light }
 
 public record CodecTry(string Codec, Benchmark? Video, double BatteryC);
-public record Suggestion(int Fps, int Size, int Mbps);
+public record Suggestion(int Fps, int Size, int Mbps)
+{
+    // Only an in-session history decision made against FastCable can retain it.
+    internal bool FromFastCable { get; init; }
+}
 
 public record TuneReport(DateTimeOffset Captured, Phone Device, Plan Tested, TierRun[] Levels, CodecTry[] Alternatives)
 {

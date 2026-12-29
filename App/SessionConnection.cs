@@ -32,7 +32,7 @@ internal partial class Session
             }
         }
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
-        var o = choice.Settings.ForPlay(device).ForSharpPlayback();
+        var o = choice.Settings.ForPlayback(device);
         wirelessHistoryKey = null;
         if (device.Wireless && o.WifiPlayHistory && !o.Record && !o.SuperSharp && o.UseOverlay && o.Integrated)
         {

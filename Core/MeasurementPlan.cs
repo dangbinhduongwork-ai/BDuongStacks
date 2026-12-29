@@ -13,7 +13,7 @@ public readonly record struct MeasurementPlan(bool Effects, bool Study)
 
     public static Options Stream(Options saved, Device device, int monitorHz)
     {
-        var playback=saved.ForPlay(device).ForSharpPlayback();
+        var playback=saved.ForPlayback(device);
         return playback with
         {
             MonitorHz=monitorHz, VideoBuffer=PlayerMode.Pick(playback).BufferMs,

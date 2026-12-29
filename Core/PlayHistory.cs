@@ -114,12 +114,14 @@ public static class PlayPolicy
 
     // Each session gets one vote for each configuration even after reconnects or rotation.
     public static (Options Settings, string Hint) Choose(Phone phone, Options o, IEnumerable<PlayRun> history,
-        DateTimeOffset now, DateTimeOffset? measured = null)
+        DateTimeOffset now, DateTimeOffset? measured = null, Device? usb = null)
     {
         if (!o.UseHistory || o.Record || !o.FpsGame || o.Fps != 0 || !PerformanceStudy.Cool(phone.BatteryC))
             return (o, "");
-        var requested = Plan.Pick(phone, o);
-        var mode = PlayerMode.Pick(o);
+        if (usb != null && (!usb.Online || !usb.UsbCandidate)) return (o, "");
+        var playback = o.ForPlayback(usb);
+        var requested = Plan.Pick(phone, playback);
+        var mode = PlayerMode.Pick(playback);
         var rows = history.Where(r => r.Mode == mode && r.Matches(phone, o.MonitorHz) &&
                 r.Device.CurrentHz==phone.CurrentHz && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
                 (measured == null || r.Ended > measured) && r.Video.Hardware == requested.Hardware &&
@@ -190,9 +192,11 @@ public static class PlayPolicy
         }
         if (better == null && (scoped || candidates.Length > 0))
             return (o, hint + "Mức khác chưa chứng minh được độ trễ giao tranh ổn định.");
-        var target = better?[0].Video ?? requested.UnderLoad(phone, o, false);
+        var target = better?[0].Video ?? requested.UnderLoad(phone, playback, false);
         if (target == requested || target.Fps > requested.Fps) return (o, hint);
-        return (o with { Suggestion = new(target.Fps, target.Size == 0 ? -1 : target.Size, target.Mbps) },
+        var suggestion = new Suggestion(target.Fps, target.Size == 0 ? -1 : target.Size, target.Mbps)
+            { FromFastCable = o.FastCable(usb) };
+        return (o with { Suggestion = suggestion },
             hint + $"Hai phiên bỏ từ 5% khung. Auto chọn trần {target.Fps} FPS · {(target.Size == 0 ? "gốc" : target.Size + " px")}.");
     }
 }

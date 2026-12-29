@@ -11,7 +11,9 @@ public record Options
     [System.Text.Json.Serialization.JsonIgnore]
     public bool UsesWifiProfile => WifiActive && Wireless;
     public bool FastCable(Device? device) => UsbFast && device is { Online:true, UsbCandidate:true, Wireless:false }
-        && !Record && UseOverlay && FpsGame && Preset==VideoPreset.Auto && Suggestion==null;
+        && !Record && UseOverlay && FpsGame && Preset==VideoPreset.Auto &&
+        (Suggestion==null || Suggestion.FromFastCable);
+    public Options ForPlayback(Device? device) => ForPlay(device).ForSharpPlayback();
     // Apply only to a throwaway playback copy. Explicit resolution, codec,
     // FPS and bitrate remain authoritative, including native resolution (-1).
     public Options ForPlay(Device? device)
@@ -103,7 +105,8 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (size is > 0 and <= 1280) rate /= 2;
         if (size >= 2560 || size == 0 && Math.Max(p.Width, p.Height) >= 2560) rate *= 2;
         if (o.Size == 0 && o.Preset != VideoPreset.Auto) rate = VideoPolicy.Bitrate(o.Preset, size, fps, rate);
-        if (!VideoPolicy.FpsProfile(o.Preset) && o.Suggestion is { } tuned && (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
+        if (o.Suggestion is { } tuned && (!VideoPolicy.FpsProfile(o.Preset) || tuned.FromFastCable) &&
+            (o.Size == 0 || o.Size == tuned.Size) && (bound == 0 || size == tuned.Size) && fps <= tuned.Fps)
             rate = Math.Max(5, tuned.Mbps * fps / tuned.Fps);
         // Reduce network demand before sacrificing FPS. Never replace a measured
         // profile, chosen bitrate, recording target or explicit resolution.
