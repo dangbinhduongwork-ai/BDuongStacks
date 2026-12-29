@@ -87,12 +87,15 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         {
             int dpi = effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi;
             double factor = duration>0 ? (120 * 2.54)/(duration*dpi) : 0;
-            // A fast horizontal sweep must not amplify tiny vertical corrections
-            // on an independently calibrated axis. Keep legacy radial fits intact.
-            if (aim.ResponseX is { } rx)
-                gainX = (aim.SeparateSpeed ? AxisGain(path,aim,dpi) : gain) * rx.At(path*factor);
-            if (aim.ResponseY is { } ry)
-                gainY = (aim.SeparateSpeed ? AxisGain(pathY,aim,dpi) : gain) * ry.At((aim.SeparateSpeed?pathY:path)*factor);
+            // Split the base boost on both axes, even when only one curve is fitted.
+            // A missing curve contributes a neutral multiplier, not radial acceleration.
+            if (aim.SeparateSpeed)
+            {
+                gainX = AxisGain(path,aim,dpi);
+                gainY = AxisGain(pathY,aim,dpi);
+            }
+            if (aim.ResponseX is { } rx) gainX *= rx.At(path*factor);
+            if (aim.ResponseY is { } ry) gainY *= ry.At((aim.SeparateSpeed?pathY:path)*factor);
         }
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.

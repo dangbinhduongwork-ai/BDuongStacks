@@ -59,11 +59,12 @@ static class ResponseChecks
         foreach(bool vertical in new[]{false,true})
         foreach(bool ads in new[]{false,true})
         foreach(bool firing in new[]{false,true})
+        foreach(int axes in new[]{1,2,3})
         {
             var m=ShooterProfile.Prepare(new Layout());
             m.Fps=m.Fps with { Feel=MouseFeel.Custom, RightScale=.8, ScopedFireScale=.95, FireScale=.9 };
             m.Aim=m.Aim.Balanced() with { MouseDpi=dpi, Boost=.25, Camera=CameraMode.Adaptive,
-                ResponseX=new(.7,1,1.4), ResponseY=new(.8,1,1.5), SeparateSpeed=true };
+                ResponseX=axes==2 ? null : new(.7,1,1.4), ResponseY=axes==1 ? null : new(.8,1,1.5), SeparateSpeed=true };
             double Run(int cross)
             {
                 Contact previous=default;
@@ -92,7 +93,7 @@ static class ResponseChecks
                 return distance;
             }
             double solo=Run(0), diagonal=Run(12);
-            check(solo>0 && Math.Abs(solo-diagonal)<.00001,"Orthogonal flick must not amplify a calibrated axis");
+            check(solo>0 && Math.Abs(solo-diagonal)<.00001,$"Cross-axis gain · axes={axes} vertical={vertical} dpi={dpi} rate={rate}");
         }
         var profile=new FpsControls { Feel=MouseFeel.Custom, PairedMouse=true, LookHz=240, Smooth=.15 };
         check(profile.ForFpsSetup() is { LookHz:240,Feel:MouseFeel.Custom,Smooth:.15,Worker:true,FireLock:true },

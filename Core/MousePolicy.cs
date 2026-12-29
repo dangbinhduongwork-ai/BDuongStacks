@@ -8,7 +8,8 @@ public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker
     {
         var signature = new
         {
-            Pipeline = map.Aim.SeparateSpeed ? 17 : 16,
+            Pipeline = !map.Aim.SeparateSpeed ? 16 :
+                (map.Aim.ResponseX == null) != (map.Aim.ResponseY == null) ? 18 : 17,
             Pad = map.Nodes.FirstOrDefault(n => n.Key == "WASD" && !n.Disabled),
             map.Radius,
             Buttons = map.Nodes.Where(n => !n.Disabled && (n.Fire || n.Key is "Mouse1" or "Mouse2")),
