@@ -23,9 +23,18 @@ public record Latency(int Count, double Median, double P95)
 public sealed record MeasurementContext(int Api, int DisplayHz, double StartBatteryC, int RequestedMbps)
 {
     public int CurrentHz { get; init; }
+    public string? Connection { get; init; }
+    public int? BufferMs { get; init; }
+    public static MeasurementContext From(Phone phone, Plan plan, Device device, int bufferMs) =>
+        From(phone,plan) with
+        {
+            Connection=device.Wireless ? "Wi-Fi" : device.Emulator ? "Giả lập" : "USB",
+            BufferMs=bufferMs
+        };
     public static MeasurementContext From(Phone phone, Plan plan) =>
         new(phone.Api, phone.Hz, phone.BatteryC, plan.Mbps) { CurrentHz=phone.CurrentHz };
-    public string Detail => $"API {Api} · {new DisplayRate(CurrentHz,DisplayHz).Label} · yêu cầu {RequestedMbps} Mbps" +
+    public string Detail => (Connection is { } link ? $"{link} · " : "") +
+        (BufferMs is int buffer ? $"đệm {buffer} ms · " : "") + $"API {Api} · {new DisplayRate(CurrentHz,DisplayHz).Label} · yêu cầu {RequestedMbps} Mbps" +
         (StartBatteryC > 0 ? $" · pin lúc đầu {StartBatteryC:0.#} °C" : "");
 }
 
