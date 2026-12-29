@@ -1,5 +1,14 @@
 # Phát hành BDuongStacks Windows x64
 
+## Phục hồi cập nhật trực tiếp từ máy đang chạy v1.24.0 trở lên
+
+Trình cập nhật trên máy nguồn quyết định khả năng phục hồi. Khi nâng từ một bản cũ hơn lên v1.24.0, máy vẫn chạy trình cập nhật cũ cho lần đó. Không có thay đổi đối với Setup, khóa xác minh hay định dạng gói vá.
+
+1. Worker kiểm tra chữ ký danh sách SHA-256, gói và tệp như trước. Worker sao lưu và đẩy dữ liệu xuống đĩa, kiểm tra lại, rồi ghi nguyên tử `stage/pending.bin` trong thư mục `.bd-update-<GUID>` trước lần thay tệp đầu tiên. DPAPI gắn nhật ký với tài khoản Windows và đường dẫn. Giữ nguyên thư mục cho đến khi có xác nhận cửa sổ WPF.
+2. Nếu bị ngắt, đóng các bản đang chạy và mở lại ứng dụng bình thường. Ứng dụng kiểm tra bộ tệp của worker trước khi chuyển quyền phục hồi. Nếu ứng dụng chính không khởi động được, chỉ sử dụng bản sao BDuongStacks.exe của chính lần cập nhật trong thư mục hỗ trợ đã biết, hoặc dùng Setup tin cậy. Không mở tệp do bên khác gửi.
+3. Worker kiểm tra toàn bộ danh sách trước khi phục hồi theo thứ tự ngược. Tệp đã đúng bản cũ được giữ nguyên. Khi tệp ngoài dự kiến, bản sao hỏng, tài khoản thay đổi hoặc thư mục bị chuyển chỗ, giữ các bản sao để kiểm tra. Không xóa thủ công nhật ký để ép cập nhật. Sau khi mở lại bản cũ hoàn chỉnh, có thể thử cập nhật lại.
+4. Kiểm tra bằng `scripts/test-recovery.ps1` và `scripts/check.ps1`. Thử dừng tiến trình và phục hồi ứng dụng trong thư mục tạm. Mất điện vật lý, hỏng ổ đĩa và bộ cài bên ngoài nằm ngoài ca thử.
+
 Từ v0.61.0, scripts/build-sharp.ps1 gọi scripts/player-sdl.ps1 để liên kết tĩnh SDL cho BDSharp. Tải bản CMake và Ninja có SHA-256 ghim cố định vào .cache/sharp, không cài lên hệ thống. Lượt đầu cấu hình và dựng thêm SDL. Không chuyển thư mục obj hoặc player-obj giữa các đường dẫn. Sau khi đổi Native/ hoặc bản dựng SDL, chạy lại scripts/setup.ps1 trước khi kiểm tra. Xác nhận dòng requested DXGI adapter matches the live Direct3D device trong Integration.
 
 Từ v0.55.0, setup.ps1 gọi build-sharp.ps1. Cần tar.exe và dung lượng cho nguồn và LLVM-MinGW trong .cache/sharp. Kiểm tra các SHA-256 đã ghim trước giải nén, biên dịch lại trước phát hành. audit-package.ps1 đối chiếu riêng BDSharp.exe và giấy phép bổ sung, vẫn kiểm từng tệp gốc với ZIP chính thức. Không commit tệp thực thi, shader đã biên dịch hoặc cache.

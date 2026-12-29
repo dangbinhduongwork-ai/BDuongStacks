@@ -1,5 +1,12 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Hồi quy v1.20.1 đến v1.24.0
+
+- Chạy `pwsh -NoProfile -File scripts/check-core.ps1`. Trên Windows, lệnh gọi riêng `scripts/test-recovery.ps1` để chạy WindowsTests với DPAPI của tài khoản hiện tại. Không dùng khóa phát hành, GPU hoặc điện thoại. `scripts/check.ps1` kiểm tra thêm dừng tiến trình, khôi phục tệp ứng dụng và mở WPF trong thư mục cách ly. Chạy trên desktop tương tác có GPU. Nếu báo lỗi focus, kiểm tra xem hộp thoại hệ thống có chiếm tiêu điểm hay không, rồi chạy lại đầy đủ. Không bỏ điều kiện foreground.
+- `Tests/BurstAimChecks.cs` so đọc đều và dồn 8 gói với nhịp chuột giả lập 125–8.000 Hz. Thử thêm X/Y trên bản sao CFG bằng `dotnet run --project Tests -c Release --no-build -- --cfg "<đường dẫn>"`. Khi chọn xuất CFG, đối chiếu từng mục bị bỏ qua. Xuất và nhập JSON để kiểm tra đầy đủ.
+- Đo tách bạch từng cặp. Đổi USB sang Wi-Fi khi giữ mức lọc và màn hình, hoặc giữ kết nối và đổi mức lọc GPU. Mỗi bên cần 60 mẫu liên tiếp, ít nhất 48 mẫu có từ 20 khung được dựng. Giữ nguyên game, cảnh, trần FPS, bitrate, độ phân giải, codec và thiết lập chuột. Chỉ so p99 khi mỗi bên có 100 lần ghi hợp lệ. Chỉ số p10 tính trên số khung từng giây. Phải ghi thêm nhiệt và thời lượng khi công bố.
+- Kiểm tra chéo nhịp lia khi giữ bốn điểm. Mốc 6 ms trước đổi và 3 ms sau đổi phải cho 3 ms ở phần hiện tại. Đổi màn hình, game, Hz, chế độ lọc trong lượt phải yêu cầu lấy lại. Kiểm tra cả hai chiều B trừ A, phát hiện trùng cặp khung trong một clip, cho phép đánh số lại ở clip sau dấu |. Giữ đo tự động ở trạng thái người dùng đã chọn.
+
 ## Sau v1.16.0 · Hồi quy trước khi phát hành
 
 1. Đo ở 60 Hz rồi mở phiên sau khi Android báo 90/120 Hz. Thử chiều ngược lại và khi không rõ Hz. Giữ trần đặt tay. Đổi Auto FPS, áp dụng FPS hai lần, lưu, mở lại rồi hoàn tác. Kiểm tra cả bật và tắt.
