@@ -108,8 +108,18 @@ public partial class MainWindow
             throw new InvalidOperationException("Video choice undo");
         var savedDevice = device;
         var savedPhone = phone;
+        var wasExtended = ExtendedStudy.IsChecked;
+        ExtendedStudy.IsChecked = true;
+        device = new Device("usb-demo","Demo","device");
+        UpdateMeasureButtons();
+        if (MeasureShort.Visibility != Visibility.Visible || MeasureLabel!="Đo chuyên sâu")
+            throw new InvalidOperationException("Short USB measurement with extended enabled");
         Nav.SelectedIndex = 1;
         device = new Device("192.168.7.9:37000", "Demo", "device");
+        UpdateMeasureButtons();
+        if (MeasureShort.Visibility != Visibility.Collapsed || !MeasureLabel.Contains("Wi-Fi"))
+            throw new InvalidOperationException("Wi-Fi remains measurable with USB preferences");
+        ExtendedStudy.IsChecked = wasExtended;
         phone = new Phone(34, 1080, 2400, 120, 8192, 36);
         FastChoice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         if (WifiPreset.SelectedIndex != (int)WifiMode.Competitive || !VideoTarget.Text.Contains("14 Mbps"))
@@ -135,6 +145,7 @@ public partial class MainWindow
         AdvancedStream.IsExpanded = false;
         device = savedDevice;
         phone = savedPhone;
+        UpdateMeasureButtons();
         SetVideoFields(old);
     }
 }

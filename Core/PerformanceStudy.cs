@@ -87,7 +87,7 @@ public record PerformanceStudy(int Api, int Hz, int Mbps, int[] Targets, Effects
             $"ADB {r.Video.Transport!.Median:0.00} ms · p95 {r.Video.Transport.P95:0.00} ms");
         string delta = Effects.Length == 3 ? "\nBật trừ tắt qua 3 lần (FPS) · " +
             string.Join("  /  ", Effects.Select(e => (e.Mean(true) - e.Mean(false)).ToString("+0.0;-0.0;0.0"))) : "";
-        return $"Đo chuyên sâu · {Runs[0].Video.Model} · {Hz} Hz · {Mbps} Mbps · pin {StartC:0.#} → {EndC:0.#} °C\n" +
+        return $"Đo chuyên sâu · {Runs[0].Video.Model} · {new DisplayRate(Runs[0].Video.Environment?.CurrentHz??0,Hz).Label} · {Mbps} Mbps · pin {StartC:0.#} → {EndC:0.#} °C\n" +
             string.Join("\n", rows) + delta + SizeComparison();
     }
 }

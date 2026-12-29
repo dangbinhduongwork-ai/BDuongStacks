@@ -483,6 +483,9 @@
           <StackPanel>
             <DockPanel>
               <Button DockPanel.Dock="Right" Padding="14,7" Name="MeasureButton" IsEnabled="False" Click="MeasureClick" local:Glass.Icon="M1 8H4L6 1L10 15L12 8H15" Content="Đo 15 giây"/>
+              <Button DockPanel.Dock="Right" Name="MeasureShort" Padding="14,7" Content="Đo nhanh 15 giây"
+                      Margin="0,0,8,0" Click="MeasureShortClick" ToolTip="Đo hình gốc một lượt. Để so với Wi-Fi, giữ cùng cảnh, trần, bitrate, codec và đệm."
+                      IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}" Visibility="Collapsed"/>
               <TextBlock Style="{StaticResource Heading}" Text="Đo hiệu năng" VerticalAlignment="Center"/>
             </DockPanel>
             <DockPanel Margin="0,8,0,4">

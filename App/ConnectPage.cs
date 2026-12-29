@@ -135,7 +135,7 @@ public partial class MainWindow
     void Empty()
     {
         phone = null; UpdateRatio(); device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
-        MeasureButton.Content = MeasureLabel;
+        UpdateMeasureButtons();
         RefreshQuick();
         PresentTuning(null, null);
         State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
@@ -197,7 +197,7 @@ public partial class MainWindow
         PresentTuning(null, null);
         bool switched = (device?.Wireless==true)!=d.Wireless;
         device = d;
-        MeasureButton.Content = MeasureLabel;
+        UpdateMeasureButtons();
         if (switched && !smoke) ShowLastResult();
         var profileId = d.Online ? d.Serial : "default";
         if (serial != profileId && !(d.Wireless && d.Online)) LoadProfile(profileId);
@@ -237,6 +237,7 @@ public partial class MainWindow
             await ReadTuning(d, info, t.Token);
             if (t.IsCancellationRequested) return;
             Start.IsEnabled = MeasureButton.IsEnabled = updating == null;
+            UpdateMeasureButtons();
             RefreshQuick();
             Summary(); Note("Thiết bị đã sẵn sàng. Chọn Bắt đầu chiếu để mở cửa sổ Android.");
             await TryAutoMeasure();

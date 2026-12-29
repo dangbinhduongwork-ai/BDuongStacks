@@ -11,6 +11,7 @@ public partial class MainWindow
     static string MeasurePreference => Path.Combine(DataDirectory, "auto-measure-usb.txt");
     static string ComparePreference => Path.Combine(DataDirectory, "compare-effects.txt");
     readonly HashSet<string> measured = [];
+    readonly QuickLinkMeter quickMeter = new();
     CancellationTokenSource? measurement;
     bool Compare => CompareEffects.IsChecked == true;
     string MeasureLabel => device?.Wireless==true ? "Đo Wi-Fi 15 giây" : UsbMeasureLabel;
@@ -31,9 +32,16 @@ public partial class MainWindow
         { MeasureResult.Text = "Chưa đọc được tùy chọn đo."; }
     }
 
-    void ShowLastResult()
+    void UpdateMeasureButtons()
     {
         MeasureButton.Content = MeasureLabel;
+        MeasureShort.Visibility = device?.Wireless!=true && (Extended || Compare && Glass.Motion)
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    void ShowLastResult()
+    {
+        UpdateMeasureButtons();
         if (device?.Wireless==true) StudyResult.Text = "";
         else LoadStudy();
         FrameChart.Visibility = Visibility.Collapsed;
@@ -99,10 +107,12 @@ public partial class MainWindow
         File.Move(path + ".tmp", path, true);
     }
 
+    async void MeasureShortClick(object sender, RoutedEventArgs e) => await MeasureNow(false,quick:true);
+
     async void CompareVideoClick(object sender, RoutedEventArgs e) => await MeasureNow(false, true);
 
     async void CompareSharpClick(object sender, RoutedEventArgs e) => await MeasureNow(false, compareSharp: true);
-    async Task MeasureNow(bool automatic, bool compareVideo = false, bool compareSharp = false, bool optimize = false, GraphicsAdapter? against = null, Options? playTrial = null)
+    async Task MeasureNow(bool automatic, bool compareVideo = false, bool compareSharp = false, bool optimize = false, GraphicsAdapter? against = null, Options? playTrial = null, bool quick = false)
     {
         if (!CanDiscover ||
             phone is not { } info || device is not { Online: true } d) return;
@@ -116,10 +126,11 @@ public partial class MainWindow
         FrameChart.Visibility = Visibility.Collapsed;
         FrameInfo.Text = "";
         StudyResult.Text = "";
+        MeasureShort.Visibility = Visibility.Collapsed;
         MeasureButton.Content = "Dừng đo";
         Nav.SelectedIndex = 4;
         State.Text = "Đang đo";
-        var request=MeasurementPlan.For(d,Compare,Extended);
+        var request=MeasurementPlan.For(d,!quick && Compare,!quick && Extended);
         MeasureResult.Text = request.Effects ? "Đang so sánh 4 lượt. Giữ nguyên cửa sổ chiếu và cùng cảnh chuyển động trên điện thoại." :
             "Đang đo trong 15 giây. Giữ hình chuyển động trên điện thoại để đánh giá FPS.";
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
@@ -184,7 +195,13 @@ public partial class MainWindow
                 moving = PerformanceStudy.Moving(result);
                 string file = d.Wireless ? "wifi-measurement.json" : "measurement.json";
                 StoreResult("attempt-"+file, result);
-                if (complete) StoreResult("last-"+file, result);
+                if (complete)
+                {
+                    StoreResult("last-"+file, result);
+                    var identity=d.Wireless ? wifiUsbId : physical ? d.Serial : null;
+                    string pair=quickMeter.Add(identity==null?null:Profiles.Key(identity),d.Wireless,result,DateTimeOffset.UtcNow);
+                    if (pair.Length>0) MeasureResult.Text+="\n"+pair;
+                }
             }
             if (request.Study && moving)
             {
@@ -213,7 +230,7 @@ public partial class MainWindow
             TunePanel.IsEnabled = true;
             ConnectPage.IsEnabled = MapPage.IsEnabled = VideoPage.IsEnabled = UpdateButton.IsEnabled = true;
             AutoMeasure.IsEnabled = ExtendedStudy.IsEnabled = CompareEffects.IsEnabled = true;
-            MeasureButton.Content = MeasureLabel;
+            UpdateMeasureButtons();
             State.Text = "Sẵn sàng";
             Start.IsEnabled = phone != null;
             if (closing) Close();
