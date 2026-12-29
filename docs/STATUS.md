@@ -1,3 +1,7 @@
+# v1.15.0 · Đo nhanh USB và Wi-Fi theo cấu hình đang chọn
+
+`dotnet build -c Release -warnaserror`, 8.541 kiểm tra, CFG cá nhân và smoke giao diện đạt trên bản phát triển. Đã tách báo cáo nhanh USB và Wi-Fi, bỏ so sánh khi lệch đệm, nhiệt, thông số hình hay thiếu mẫu. Xem [đối chứng](DEVICE-TEST.md) để đo 60/90/120 theo thiết bị và cùng cảnh. Còn thiếu thử nghiệm game dài, bộ lọc và camera. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.14.0 · Nhận diện đúng tần số đang dùng của Android
 
 Dựng Release, 8.498 kiểm tra lõi cùng CFG, WPF. Ba dạng dữ liệu thử của màn hình 60/120 Hz đều chọn trần Auto 60. Thử danh sách bị cắt, CRLF, thông tin nhiều màn hình và giữ dữ liệu cũ nếu đọc lại thất bại. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
