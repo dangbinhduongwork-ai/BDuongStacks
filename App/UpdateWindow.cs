@@ -63,6 +63,7 @@ public partial class MainWindow
         string text = result switch
         {
             "ok" => $"Đã cập nhật lên v{UpdateWorker.Current.ToString(3)}.",
+            "recovered" => "Đã phục hồi bản cũ sau khi cập nhật bị ngắt. Bạn có thể thử cập nhật lại.",
             "invalid" => "Chưa cập nhật được. Tệp gốc hoặc gói tải không còn khớp. Hãy kiểm tra lại bản cập nhật.",
             "denied" => "Thư mục đang bị khóa hoặc thiếu quyền ghi. Đã giữ bản cũ.",
             _ => "Không thể hoàn tất cập nhật. Đã trở về bản cũ. Đóng các cửa sổ BDuongStacks khác và thử lại."

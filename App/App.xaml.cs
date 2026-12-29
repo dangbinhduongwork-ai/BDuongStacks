@@ -12,6 +12,8 @@ public partial class App : Application
     {
         base.OnStartup(e);
         if (e.Args.FirstOrDefault() == "--apply-update") { Shutdown(UpdateWorker.Run(e.Args)); return; }
+        if (e.Args is ["--recover-update", var parent]) { Shutdown(UpdateWorker.WaitAndResume(parent)); return; }
+        if (e.Args.Length == 0 && UpdateWorker.Resume() is int resultCode) { Shutdown(resultCode); return; }
         bool probe = e.Args is ["--update-probe"];
         bool smoke = e.Args is ["--smoke", _] or ["--smoke", _, "--cfg", _];
         try

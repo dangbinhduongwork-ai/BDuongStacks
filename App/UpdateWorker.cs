@@ -20,7 +20,86 @@ internal static class UpdateWorker
         return Process.Start(start) ?? throw new IOException("Không mở được trình cập nhật.");
     }
 
-    static string Folder(string root, Guid id) => Path.Combine(root, ".bd-update-" + id.ToString("N"));
+    const string Prefix = ".bd-update-";
+    static string Folder(string root, Guid id) => Path.Combine(root, Prefix + id.ToString("N"));
+    static bool Helper(string path, out Guid id)
+    {
+        id = default;
+        string name = Path.GetFileName(path);
+        return name.StartsWith(Prefix,StringComparison.Ordinal) && Guid.TryParseExact(name[Prefix.Length..],"N",out id);
+    }
+
+    static FileStream Guard(string root) => new(Path.Combine(root,".bd-update.lock"),FileMode.OpenOrCreate,
+        FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose);
+
+    // Invoked on a normal launch only. The worker must run outside the live
+    // folder so that Windows releases the old DLLs before restoration.
+    internal static int? Resume()
+    {
+        string current = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+        try
+        {
+            if (Helper(current,out Guid id))
+            {
+                var journal = new UpdateRecovery(current);
+                if (!journal.Pending) return 2;
+                string root = Directory.GetParent(current)!.FullName;
+                using var guard = Guard(root);
+                UpdateFiles.Recover(root,journal.Stage,journal);
+                using var app = Start(root,"--after-update",id.ToString("N"),"recovered");
+                return 0;
+            }
+            foreach (var folder in Directory.EnumerateDirectories(current,Prefix+"*"))
+            {
+                if (!Helper(folder,out _)) continue;
+                var journal = new UpdateRecovery(folder);
+                if (!journal.Pending) continue;
+                using (Guard(current))
+                {
+                    try { _ = journal.Read(); }
+                    catch (Exception error) when (error is InvalidDataException or System.Security.Cryptography.CryptographicException
+                        or System.Text.Json.JsonException)
+                    {
+                        // A stale or damaged journal must never run a helper,
+                        // or block a repaired installation on every startup.
+                        MessageBox.Show("Không xác minh được bản sao cũ. Đã bỏ qua phục hồi tự động. Nếu ứng dụng thiếu tệp, hãy dùng Setup để sửa.",
+                            "BDuongStacks",MessageBoxButton.OK,MessageBoxImage.Warning);
+                        continue;
+                    }
+                }
+                using var worker = Start(folder,"--recover-update",Environment.ProcessId.ToString());
+                return 0;
+            }
+            return null;
+        }
+        catch (Exception)
+        {
+            MessageBox.Show("Cập nhật chưa hoàn tất. Đóng các phiên khác và mở lại. Nếu vẫn lỗi, dùng Setup để sửa. Các bản sao được giữ lại.",
+                "BDuongStacks",MessageBoxButton.OK,MessageBoxImage.Warning);
+            return 4;
+        }
+    }
+
+    internal static int WaitAndResume(string parentId)
+    {
+        string folder = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
+        if (!Helper(folder,out _) || !int.TryParse(parentId,out int pid)) return 2;
+        try
+        {
+            using var parent = Process.GetProcessById(pid);
+            if (!parent.HasExited && (!string.Equals(parent.MainModule?.FileName,Path.Combine(Directory.GetParent(folder)!.FullName,Exe),
+                StringComparison.OrdinalIgnoreCase) || !parent.WaitForExit(40000))) return 3;
+        }
+        catch (ArgumentException) { } // The launcher already exited.
+        catch (InvalidOperationException) { }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // The parent can finish between HasExited and MainModule.
+            try { using var remaining = Process.GetProcessById(pid); if (!remaining.HasExited) return 3; }
+            catch (ArgumentException) { }
+        }
+        return Resume() ?? 2;
+    }
     static string Signal(Guid id) => @"Local\BDuongStacks-" + id.ToString("N");
     static bool RuntimeFile(string file) => Path.GetFileName(file) is Exe or "BDuongStacks.deps.json" or "BDuongStacks.runtimeconfig.json"
         || file.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
@@ -110,15 +189,16 @@ internal static class UpdateWorker
             string cache = Cache(target);
             var bundle = UpdateBundle.Load(cache, target, Current);
             if (args[4] == "full") bundle = bundle.Full();
-            using var guard = new FileStream(Path.Combine(root, ".bd-update.lock"), FileMode.OpenOrCreate,
-                FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            using var guard = Guard(root);
             using var ready = EventWaitHandle.OpenExisting(Signal(id));
             ready.Set();
             if (!parent.WaitForExit(40000)) return 3;
+            bool confirmed = false;
             try
             {
-                UpdateFiles.Apply(bundle, cache, root, Path.Combine(folder, "stage"),
-                    () => Probe(root, target) && OpenUpdated(root, id));
+                var journal = new UpdateRecovery(folder);
+                UpdateFiles.Apply(bundle, cache, root, journal.Stage,
+                    () => confirmed = Probe(root, target) && OpenUpdated(root, id), journal);
                 try { CleanupCache(cache, bundle); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
                 return 0;
@@ -131,6 +211,12 @@ internal static class UpdateWorker
             }
             catch (Exception e)
             {
+                if (confirmed)
+                {
+                    MessageBox.Show("Bản mới đã chạy nhưng chưa dọn được bản sao phục hồi. Hãy kiểm tra quyền ghi và dùng Setup để sửa nếu cần.",
+                        "BDuongStacks",MessageBoxButton.OK,MessageBoxImage.Warning);
+                    return 4;
+                }
                 result = e is InvalidDataException ? "invalid" : e is UnauthorizedAccessException ? "denied" : "failed";
             }
             using var reopened = Start(root, "--after-update", nonce, result);
@@ -174,6 +260,7 @@ internal static class UpdateWorker
             var path = Folder(root, id);
             if (!Directory.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return;
             var stage = Path.Combine(path, "stage");
+            if (new UpdateRecovery(path).Pending) return;
             if (Directory.Exists(stage))
             {
                 if (File.GetAttributes(stage).HasFlag(FileAttributes.ReparsePoint)) return;

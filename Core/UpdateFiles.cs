@@ -1,8 +1,17 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace BDuong;
+
+// Only the Windows worker owns the per-user sealed journal.
+public interface IUpdateJournal
+{
+    void Prepare(byte[] plan);
+    byte[] Read();
+    void Complete();
+}
 
 // The helper runs outside the live payload. No caller-supplied executable,
 // extraction directory or command from GitHub is interpreted as an instruction.
@@ -50,6 +59,36 @@ public static class UpdateFiles
     }
 
     sealed record Change(string Live, string? Staged, string? Old, string? New, string Backup);
+    sealed record Entry(string File, string? Old, string? New);
+
+    // Preflight the entire authenticated plan before changing a single file.
+    // Repeating a rollback after another interruption is safe. Never replace
+    // an unrelated user edit or recover from a different work directory.
+    public static void Recover(string root, string work, IUpdateJournal journal)
+    {
+        var entries = JsonSerializer.Deserialize<Entry[]>(journal.Read()) ?? throw Bad();
+        if (entries.Length > 8192) throw Bad();
+        var seen = new HashSet<string>(Names);
+        var todo = new List<Change>();
+        for (int i=0;i<entries.Length;i++)
+        {
+            var e = entries[i];
+            if (!seen.Add(e.File) || e.New == e.Old) throw Bad();
+            var live = Resolve(root,e.File);
+            var backup = Resolve(work,i+".bak");
+            if (Directory.Exists(live)) throw Bad();
+            string? current = File.Exists(live) ? Hash(live) : null;
+            if (current == e.Old) continue;
+            if (current != e.New || e.Old != null && Hash(backup) != e.Old) throw Bad();
+            todo.Add(new(live,null,e.Old,e.New,backup));
+        }
+        foreach (var change in Enumerable.Reverse(todo))
+        {
+            var current = File.Exists(change.Live) ? Hash(change.Live) : null;
+            if (current!=change.New || !Restore(change)) throw new RecoveryException(Bad());
+        }
+        journal.Complete();
+    }
 
     // Check the untouched part of the installation before the app exits.
     // The worker performs its own independent checks after handoff.
@@ -90,9 +129,10 @@ public static class UpdateFiles
                 }
                 if (File.Exists(change.Live) && Hash(change.Live) == change.Old) return true;
                 if (Hash(change.Backup) != change.Old) return false;
-                string temp = change.Backup + ".restore";
-                File.Copy(change.Backup, temp, true);
-                File.Move(temp, change.Live, true);
+                string temp = change.Backup + "." + Guid.NewGuid().ToString("N") + ".restore";
+                File.Copy(change.Backup, temp);
+                try { File.Move(temp, change.Live, true); }
+                finally { File.Delete(temp); }
                 if (Hash(change.Live) == change.Old) return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -101,7 +141,8 @@ public static class UpdateFiles
         return false;
     }
 
-    public static int Apply(UpdateBundle bundle, string cache, string root, string work, Func<bool> healthy)
+    public static int Apply(UpdateBundle bundle, string cache, string root, string work, Func<bool> healthy,
+        IUpdateJournal? journal = null)
     {
         byte[] data = UpdateBundle.Limited(Path.Combine(cache, bundle.Release.Inventory), 1024 * 1024);
         if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(data), bundle.InventoryHash)) throw Bad();
@@ -162,9 +203,16 @@ public static class UpdateFiles
             Directory.CreateDirectory(Path.GetDirectoryName(change.Live)!);
             if (change.Old == null) continue;
             using (File.Open(change.Live, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
-            File.Copy(change.Live, change.Backup);
+            using (var source = File.OpenRead(change.Live))
+            using (var copy = new FileStream(change.Backup,FileMode.CreateNew,FileAccess.Write))
+            {
+                source.CopyTo(copy);
+                if (journal!=null) copy.Flush(true);
+            }
             if (Hash(change.Backup) != change.Old) throw Bad();
         }
+        journal?.Prepare(JsonSerializer.SerializeToUtf8Bytes(plan.Select(c=>
+            new Entry(Path.GetRelativePath(root,c.Live).Replace('\\','/'),c.Old,c.New)).ToArray()));
         int written = 0;
         try
         {
@@ -177,14 +225,16 @@ public static class UpdateFiles
                 if (change.New != null && Hash(change.Live) != change.New) throw Bad();
             }
             if (!healthy()) throw new IOException("Bản mới không khởi động được.");
-            return written;
         }
         catch (Exception failure)
         {
             bool restored = true;
             for (int i = written - 1; i >= 0; i--) restored &= Restore(plan[i]);
             if (!restored) throw new RecoveryException(failure);
+            journal?.Complete();
             throw;
         }
+        journal?.Complete();
+        return written;
     }
 }
