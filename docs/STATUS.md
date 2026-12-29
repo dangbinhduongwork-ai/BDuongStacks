@@ -1,3 +1,7 @@
+# v1.16.0 · Học nhịp chuột theo mẫu bốn điểm và chất lượng video
+
+Đã kiểm tra điều kiện học nhịp, tách lựa chọn lưu và áp dụng lịch sử video, so p10 cùng p95/p99 bốn điểm, tính từ số khung quay nhập tay. Chạy `scripts/check-core.ps1` đạt 8.601 kiểm tra, `scripts/integration.ps1 -WifiOnly` xác nhận lấy mẫu tại socket rồi đặt lại. `dotnet run --project Tests -c Release --no-build -- --cfg` trên bản riêng cho sai lệch chéo tối đa hiển thị 0,0000% trong 72 cặp, sai số tọa độ tối đa 1 pixel mỗi trục trong 42 lượt khác, 100.000 chu kỳ không bị cắt. Đây là mô phỏng. Chưa có phép đo game hay camera ngoài trên máy thật. Xem [quy trình đối chứng](DEVICE-TEST.md).
+
 # v1.15.0 · Đo nhanh USB và Wi-Fi theo cấu hình đang chọn
 
 `dotnet build -c Release -warnaserror`, 8.541 kiểm tra, CFG cá nhân và smoke giao diện đạt trên bản phát triển. Đã tách báo cáo nhanh USB và Wi-Fi, bỏ so sánh khi lệch đệm, nhiệt, thông số hình hay thiếu mẫu. Xem [đối chứng](DEVICE-TEST.md) để đo 60/90/120 theo thiết bị và cùng cảnh. Còn thiếu thử nghiệm game dài, bộ lọc và camera. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
