@@ -85,6 +85,14 @@ public partial class MainWindow
         catch (Exception ex) { Note("Không lưu được tùy chọn đo. " + ex.Message); }
     }
 
+    void UpdateCameraDelay(object sender, RoutedEventArgs e)
+    {
+        if (CaptureSummary==null || CapturePairs==null || CaptureRate==null) return;
+        CaptureSummary.Text=string.IsNullOrWhiteSpace(CapturePairs.Text) ? "Chưa nhập số khung." :
+            CameraDelay.FromFrames(CaptureRate.Text,CapturePairs.Text)?.Summary() ??
+            "Kiểm tra FPS quay (30–2000) và từng cặp như 40-52. Tối đa 200 cặp, mỗi lần từ 0 đến 10 giây.";
+    }
+
     async Task TryAutoMeasure()
     {
         if (smoke || !CanDiscover || phone == null ||

@@ -108,6 +108,16 @@ public partial class MainWindow
             throw new InvalidOperationException("Video choice undo");
         var savedDevice = device;
         var savedPhone = phone;
+        CameraPanel.IsExpanded = true;
+        CapturePairs.Text = "40-52";
+        if (!CaptureSummary.Text.Contains("50 ms")) throw new InvalidOperationException("External frame calculation");
+        CaptureRate.Text = "120";
+        if (!CaptureSummary.Text.Contains("100 ms")) throw new InvalidOperationException("Recompute at capture rate");
+        CapturePairs.Text = "10-9";
+        if (!CaptureSummary.Text.Contains("Kiểm tra")) throw new InvalidOperationException("Invalid frame order");
+        CapturePairs.Clear();
+        CaptureRate.Text = "240";
+        CameraPanel.IsExpanded = false;
         var wasExtended = ExtendedStudy.IsChecked;
         ExtendedStudy.IsChecked = true;
         device = new Device("usb-demo","Demo","device");
