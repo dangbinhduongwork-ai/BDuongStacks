@@ -9,6 +9,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public int Rate { get; } = Math.Clamp(targetFps, 60, 240);
     readonly double units = 120d / (frequency > 0 ? frequency : Stopwatch.Frequency);
     long? previous;
+    long groupStart;
+    int reports;
+    double cadence;
     double path, pathY, distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive, smoothAxes;
@@ -48,6 +51,28 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     }
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
+    // Raw Input timestamps are read times. A backlog can arrive at intervals
+    // shorter than a mouse report. Use the last credible interval within a
+    // burst, then estimate it from successive group starts. Never delay input
+    // or rewrite the timestamps used to measure dispatch and socket latency.
+    double MotionInterval(long ticks)
+    {
+        double gap = previous.HasValue ? (ticks - previous.Value) * units : 0;
+        previous = ticks;
+        if (reports > 0 && gap is >= 0 and < .006 && reports < 64)
+        {
+            reports++;
+            return cadence;
+        }
+        double elapsed = (ticks - groupStart) * units;
+        double interval = reports > 1 && gap >= .006 && elapsed <= 10 && elapsed / reports <= 1
+            ? elapsed / reports : gap;
+        groupStart = ticks;
+        reports = 1;
+        cadence = interval is >= .006 and <= 1 ? interval : 0;
+        return interval;
+    }
+
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
     {
         if (dx == 0 && dy == 0) return;
@@ -57,8 +82,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         bool calibrate = feel == MouseFeel.Custom && (aim.ResponseX != null || aim.ResponseY != null);
         if (calibrate || (aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
         {
-            double dt = previous.HasValue ? (ticks - previous.Value) * units : 0;
-            previous = ticks;
+            double dt = MotionInterval(ticks);
             if (dt < 0 || dt > 4) { path = pathY = distance = duration = 0; dt = 0; }
             // Estimate counts per 1/120 s, with about one reference frame of memory.
             // Ignore an unknown first interval and cap the effect of a burst of queued events.
@@ -214,6 +238,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     {
         corner = default;
         previous = null;
+        reports = 0;
+        groupStart = 0;
+        cadence = 0;
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
         path = pathY = distance = duration = x = y = tailX = tailY = peakSpeed = 0;

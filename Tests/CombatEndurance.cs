@@ -7,6 +7,7 @@ static class CombatEndurance
     {
         var timing = new SessionLatency();
         CheckSocketRanks(check);
+        BurstAimChecks.Run(check);
         WirelessCombat.Run(check);
         FineAimChecks.Run(check);
         long ms = System.Diagnostics.Stopwatch.Frequency/1000;
