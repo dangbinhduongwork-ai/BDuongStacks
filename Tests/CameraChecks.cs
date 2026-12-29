@@ -32,7 +32,81 @@ static class CameraChecks
             settings.Active.Fps.Feel!=MouseFeel.Custom) throw new Exception("CFG calibration reset");
         Console.WriteLine("PASS · quick and saved CFG match, no history opt-in");
         CheckImportedAxes(saved);
+        CheckSplit(saved);
         RunPath(saved,2400,7200);
+    }
+
+    // Replay the very same imported map twice: once with a quiet second
+    // axis and once with fast reversals. A missing curve must stay neutral.
+    static void CheckSplit(Layout saved)
+    {
+        int comparisons=0, ticks=0;
+        double worst=0;
+        string before=saved.Export();
+        foreach(int width in new[]{1920,2340,2400})
+        foreach(int dpi in new[]{800,1600,3200})
+        foreach(int rate in new[]{120,240})
+        foreach(bool vertical in new[]{false,true})
+        foreach(bool first in new[]{false,true})
+        {
+            var map=saved with {Aim=saved.Aim with { MouseDpi=dpi, SeparateSpeed=true, Boost=.25,
+                ResponseX=first ? new(.8,1,1.2) : null, ResponseY=first ? null : new(.8,1,1.2) }};
+            double[] Trace(int cross)
+            {
+                Contact prior=default;
+                double distance=0;
+                bool moving=false;
+                var e=new TouchEngine(map,c=>
+                {
+                    if (!moving) return;
+                    if (c.Action==2)
+                    {
+                        if(c.Id!=prior.Id) throw new Exception("Mixed camera contact");
+                        distance+=vertical?(c.Y-prior.Y)*1080:(c.X-prior.X)*width;
+                    }
+                    prior=c;
+                }) { Aspect=width/1080d };
+                e.PreparePlayback();
+                foreach(string k in new[]{map.Pad[0],map.Pad[3],"Mouse2","Mouse1"}) e.Key(k,true);
+                var held=new FingerView[4];
+                if(e.CopyFingers(held)!=3) throw new Exception("Expected stick, ADS and fire before aim");
+                var now=new FingerView[4];
+                var frames=new LookFrames(rate,1000);
+                List<double> trace=[];
+                for(int i=0;i<500;i++)
+                {
+                    if(i is 170 or 330)
+                    {
+                        e.Key(map.Pad[1],i==170);
+                        e.Key(map.Pad[3],i!=170);
+                    }
+                    int a=dpi/800,b=(i/67%2==0?cross:-cross)*a;
+                    frames.AddTimed(vertical?b:a,vertical?a:b,map.Aim,i,dpi,map.Fps.Feel);
+                    if(i*rate/1000==(i+1)*rate/1000) continue;
+                    moving=true;
+                    frames.Flush(e,0,map.Fps.CompactLook);
+                    moving=false;
+                    if(!e.ScopedCombat || e.Count!=4 || e.CopyFingers(now)!=4 || e.ClippedSweeps!=0 ||
+                        held.Take(3).Any(h=>!now.Any(p=>p.Role==h.Role && p.Id==h.Id)))
+                        throw new Exception("Interrupted held contact on direction change");
+                    ticks++;
+                    trace.Add(distance);
+                }
+                e.Release();
+                if(e.Count!=0) throw new Exception("CFG held finger after focus loss");
+                return trace.ToArray();
+            }
+            var direct=Trace(0);
+            var diagonal=Trace(8);
+            if (direct.Length!=rate/2 || direct[^1]<=0 || direct.Length!=diagonal.Length)
+                throw new Exception("Missing split-axis displacement");
+            double error=direct.Zip(diagonal,(d,m)=>Math.Abs(m-d)).Max()/direct[^1];
+            if (!(error<=.005)) throw new Exception($"Split CFG {dpi} dpi {rate} Hz drift {error:P4}");
+            worst=Math.Max(worst,error);
+            comparisons++;
+        }
+        if(saved.Export()!=before) throw new Exception("Split test modified source");
+        Console.WriteLine($"PASS · CFG split X/Y · {comparisons} pairs · {ticks} ticks · peak cross-axis drift {worst*100:F4}%");
     }
 
     // With constant absolute counts per packet, speed and Custom gain after
