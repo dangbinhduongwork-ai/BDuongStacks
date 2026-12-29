@@ -116,6 +116,18 @@ public partial class MainWindow
             throw new InvalidOperationException("Wi-Fi preview");
         UpdateLayout();
         GlassSmoke.Capture((FrameworkElement)Content, System.IO.Path.Combine(folder, "video-choice.png"));
+        phone = phone with { CurrentHz = 60 };
+        Summary();
+        if (!VideoTarget.Text.Contains("60 FPS") || !VideoTarget.Text.Contains("1280 px") ||
+            !VideoTarget.Text.Contains("9 Mbps"))
+            throw new InvalidOperationException("60 Hz Wi-Fi preview");
+        phone = phone with { CurrentHz = 120, BatteryC = 43 };
+        FineChoice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (!VideoTarget.Text.Contains("60 FPS") || !VideoTarget.Text.Contains("9 Mbps") ||
+            !VideoTarget.Text.Contains("8 ms"))
+            throw new InvalidOperationException("Thermal Wi-Fi preview preserves buffer");
+        phone = phone with { BatteryC = 36 };
+        FastChoice.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         AdvancedStream.IsExpanded = true;
         Fps.SelectedIndex = Index(Caps, 90);
         if (!VideoChoiceTitle.Text.EndsWith("Tùy chỉnh") || UndoVideo.Visibility != Visibility.Collapsed)

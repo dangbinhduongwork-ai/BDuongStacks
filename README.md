@@ -173,6 +173,15 @@ Trong **Hình và tiếng**, chọn điện thoại ở **Kết nối** trước
 
 Các số trên là mục tiêu khi khởi chạy trên thiết bị đủ khả năng. Đệm chỉ là một phần của độ trễ. Khi chọn chế độ, ứng dụng chuyển FPS, cạnh dài và bitrate về Auto, bật ưu tiên FPS và cửa sổ tích hợp. **Thi đấu** giảm chuyển động giao diện. Cần bộ phím BDuongStacks và tắt ghi MKV. **Hoàn tác video** trả các trường này về trước lần chọn đầu trong chuỗi thử trên cùng hồ sơ. Mở **Tùy chỉnh nâng cao** để đặt tay. Trường đã sửa có thể chuyển nhãn sang **Tùy chỉnh** và kết thúc chuỗi hoàn tác.
 
+**Wi-Fi khi Auto chọn trần thấp.** Bảng dưới ghi cạnh dài (px) và bitrate (Mbps) dự kiến. Các mức đặt tay được ưu tiên. Ở nhiệt độ pin từ 43 °C, Auto giới hạn tối đa 60 FPS. Các chế độ Wi-Fi dưới đây còn giới hạn tối đa 1280 px và 9 Mbps, giữ mức nhẹ hơn nếu đang phải giảm tải. Bật đo mạng có thể làm giảm thêm thông số lúc mở phiên.
+
+| Trần Auto | Thi đấu | Cân bằng | Chất lượng cao |
+| --- | --- | --- | --- |
+| 90 FPS | 1280 / 12 | 1600 / 16 | 1920 / 22 |
+| 60 FPS | 1280 / 9 | 1600 / 13 | 1920 / 18 |
+| 45 FPS | 960 / 7 | 1280 / 9 | 1600 / 10 |
+| 30 FPS | 960 / 5 | 1280 / 7 | 1600 / 9 |
+
 Trong **Hình và tiếng**, kích thước tính theo **cạnh dài**. Ví dụ, 1600 px trên màn hình 20∶9 tương ứng khoảng 1600 × 720. Bitrate cao hơn có thể giữ thêm chi tiết khi lia nhanh nhưng cần nhiều băng thông hơn. Bắt đầu với **H.264**. Thử **H.265 / HEVC** khi cần giữ chi tiết ở bitrate thấp hơn và cả hai máy hỗ trợ. **AV1** là tùy chọn thử nghiệm. Dùng **Theo dõi → Thử video** để so codec, giải mã và đệm trên cùng cảnh.
 
 ### USB
