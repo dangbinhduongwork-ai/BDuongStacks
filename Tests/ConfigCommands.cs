@@ -57,6 +57,10 @@ static class ConfigCommands
             {
                 var scheme = catalog.Read(choice.Index);
                 var candidateCfg = LayoutImport.ExportCfg(scheme.Map, "Test");
+                if (candidateCfg.Omissions.Count!=candidateCfg.Skipped ||
+                    candidateCfg.Omissions.Select(o=>o.Position).Distinct().Count()!=candidateCfg.Skipped ||
+                    candidateCfg.Skipped+candidateCfg.Written!=scheme.Map.Nodes.Count)
+                    throw new Exception("Missing CFG omission detail");
                 var outputMap = LayoutImport.Parse(candidateCfg.Text).Map;
                 if (outputMap.Nodes.Count != candidateCfg.Written || outputMap.Nodes.Any(n => n.Disabled)) throw new Exception("CFG export mismatch");
                 Console.WriteLine($"PASS · CFG roundtrip {candidateCfg.Written} basic controls, {candidateCfg.Skipped} omitted, no scripts executed");

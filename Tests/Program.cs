@@ -885,6 +885,9 @@ Check(cfgSimple.Skipped == 1 && simpleBack.Pad.SequenceEqual(cfgBase.Pad) && Mat
 var groupedCfg = new Layout { Nodes = [new("Mouse1", .1, .1), new("E", .2, .2)] };
 groupedCfg.AddTouch(0, .8, .8);
 var simpleGroup = LayoutImport.ExportCfg(groupedCfg, "Group");
+Check(simpleGroup.Omissions.Count==2 && simpleGroup.Omissions.All(o=>o.Key=="Mouse1" && o.Reason.Contains("Nhóm")) &&
+      simpleGroup.Omissions.Select(o=>o.Position).Distinct().Count()==2 &&
+      Layout.Read(groupedCfg.Export()).Export()==groupedCfg.Export(),"Each omitted group member is listed, JSON remains complete");
 Check(simpleGroup is { Skipped: 2, Written: 1 } && !LayoutImport.Parse(simpleGroup.Text).Map.Has("Mouse1"), "never export a partial group");
 var shortDips = Benchmark.From(new("demo", "Android", "device"), target, "1600x720", TimeSpan.FromSeconds(15),
     Enumerable.Range(1, 15).Select(i => new Sample(i switch { 8 => 14, 12 => 57, _ => 120 }, 0)), new(31, 1, 2), true);

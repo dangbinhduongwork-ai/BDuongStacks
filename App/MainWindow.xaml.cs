@@ -567,7 +567,19 @@ public partial class MainWindow : Window
             if (cfg)
             {
                 var preview = LayoutImport.ExportCfg(prefs.Active, prefs.Selected);
-                if (!GlassDialog.Confirm(this, "Xuất CFG cơ bản", preview.Message, "Xuất CFG")) return;
+                var details = preview.Skipped == 0 ? null : new ScrollViewer
+                {
+                    MaxHeight = Math.Min(155, SystemParameters.WorkArea.Height*.23),
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    Margin = new Thickness(0,10,0,0),
+                    Content = new TextBlock
+                    {
+                        Text = string.Join("\n",preview.Omissions.Select(o=>$"#{o.Position}  ·  {o.Key}  ·  {o.Reason}")),
+                        TextWrapping = TextWrapping.Wrap, Foreground = Glass.Brush("Dim"), LineHeight = 21
+                    }
+                };
+                var dialog = new GlassDialog("Xuất CFG cơ bản",preview.Message,"Xuất CFG",extra:details) { Owner=this };
+                if (dialog.ShowDialog()!=true) return;
                 output = preview.Text;
             }
             else output = prefs.Active.Export();

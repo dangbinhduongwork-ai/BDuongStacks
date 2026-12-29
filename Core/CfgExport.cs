@@ -2,7 +2,11 @@ using System.Text.Json;
 
 namespace BDuong;
 
-public record CfgPreview(string Text, int Written, int Skipped, string Message);
+public record CfgOmission(int Position, string Key, string Reason);
+public record CfgPreview(string Text, int Written, int Skipped, string Message)
+{
+    public IReadOnlyList<CfgOmission> Omissions { get; init; } = [];
+}
 
 public static partial class LayoutImport
 {
@@ -31,11 +35,22 @@ public static partial class LayoutImport
         Layout.Validate(layout);
         List<Dictionary<string, object>> controls = [];
         List<Binding> expected = [];
+        var omissions = new List<CfgOmission>();
         foreach (var n in layout.Nodes)
         {
-            if (n.Disabled || n.Fire || n.Layer != 0 || n.Together || n.Pulse || n.When != TapMode.Press || n.ContactMs != 0) continue;
+            void Skip(string reason)
+            {
+                // No script text, imported labels or commands in the dialog.
+                string key = n.Key is { Length:>0 and <=20 } && n.Key.All(char.IsAsciiLetterOrDigit)
+                    ? n.Key : "—";
+                omissions.Add(new(controls.Count+omissions.Count+1,key,reason));
+            }
+            string? why = n.Disabled ? "Đang tắt" : n.Fire ? "Nút bắn riêng" :
+                n.Layer != 0 ? "Lớp phụ" : n.Together ? "Nhóm nhiều điểm chạm" :
+                n.Pulse || n.When != TapMode.Press || n.ContactMs != 0 ? "Kiểu nhấn hoặc thời gian giữ riêng" : null;
+            if (why != null) { Skip(why); continue; }
             string type = n.Tool switch { "Tap" => "Tap", "WASD" => "Dpad", "Look" => "Pan", "Repeat" => "TapRepeat", _ => "" };
-            if (type == "") continue;
+            if (type == "") { Skip("Công cụ ngoài CFG cơ bản"); continue; }
             var c = new Dictionary<string, object>
             {
                 ["$type"] = type + ", Bluestacks",
@@ -50,7 +65,7 @@ public static partial class LayoutImport
             if (type == "Dpad")
             {
                 string?[] keys = layout.Pad.Select(ExportKey).ToArray();
-                if (keys.Any(k => k == null)) continue;
+                if (keys.Any(k => k == null)) { Skip("Phím D-pad không tương thích"); continue; }
                 c["KeyUp"] = keys[0]!; c["KeyLeft"] = keys[1]!; c["KeyDown"] = keys[2]!; c["KeyRight"] = keys[3]!;
                 var fps=layout.Fps;
                 c["KeySpeedModifier1"]=ExportKey(fps.WalkKey)??"";
@@ -74,7 +89,7 @@ public static partial class LayoutImport
             }
             else
             {
-                if (ExportKey(n.Key) is not string key) continue;
+                if (ExportKey(n.Key) is not string key) { Skip("Phím không tương thích"); continue; }
                 c["Key"] = key;
                 if (type == "TapRepeat")
                 {
@@ -97,6 +112,7 @@ public static partial class LayoutImport
             check.Has("WASD") && !check.Pad.SequenceEqual(layout.Pad))
             throw new InvalidDataException("Không thể kiểm tra lại ánh xạ CFG. Dùng JSON để tránh sai nút.");
         int skipped = layout.Nodes.Count - controls.Count;
-        return new(output, controls.Count, skipped, $"Xuất {controls.Count} nút, bỏ qua {skipped} nút. CFG chỉ giữ Tap, TapRepeat, Dpad và Pan cơ bản. Nút bắn, lớp, nhóm chạm, nút tắt, script, macro, DPI và vùng lia riêng không được chuyển. Chưa kiểm chứng trên BlueStacks. JSON giữ nguyên bộ.");
+        return new(output, controls.Count, skipped, $"Giữ {controls.Count}/{layout.Nodes.Count} nút · bỏ qua {skipped}. CFG chỉ chuyển chạm, chạm lặp, D-pad và lia cơ bản. DPI và vùng lia riêng có thể mất. Chưa thử trên BlueStacks. Chọn JSON để giữ nguyên bộ.")
+            { Omissions=omissions.AsReadOnly() };
     }
 }
