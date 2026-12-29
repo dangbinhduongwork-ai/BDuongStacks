@@ -143,6 +143,21 @@ static class ConnectionChecks
         var withGpu = usbTest with { Monitor=1, Filter=filter, Mode=usbTest.Mode with { Sharp=true } };
         var other = withGpu with { Wireless=true };
         check(LinkComparison.Compare(withGpu,other).Contains("B trừ A"), "Same monitor and filter");
+        foreach (bool wireless in new[] { true,false })
+        {
+            var native = withGpu with { Wireless=wireless, Filter=filter with { Strength=0,Status=3 } };
+            var lite = withGpu with { Wireless=wireless, Filter=filter with { Lite=true } };
+            check(LinkComparison.Compare(native,lite).Contains("Bộ lọc GPU · B trừ A") &&
+                LinkComparison.Compare(native,lite).Contains("p99") &&
+                !LinkComparison.Compare(native,lite with { Filter=filter with { Viewport=1080 } }).Contains("B trừ A") &&
+                !LinkComparison.Compare(native,lite with { Filter=filter with { Adapter="different" } }).Contains("B trừ A"),
+                "Same transport accepts a controlled filter change and rejects a device or viewport change");
+        }
+        var headroom = new StreamHealth(30,108,100,1,.8,0);
+        check(headroom.RoomToRaise(120,null,null) && !headroom.RoomToRaise(120,new(30,1,5),null) &&
+            !headroom.RoomToRaise(120,null,new(30,1,3)) && !(headroom with { P10=107 }).RoomToRaise(120,null,null) &&
+            !(headroom with { LongestBurst=2 }).RoomToRaise(120,null,null) &&
+            !(headroom with { Loss=1 }).RoomToRaise(120,null,null),"Check p10, loss bursts and input before a recovery");
         foreach (var modified in new[] { other with { Monitor=2 },other with { Filter=filter with { Lite=true } },
                      other with { Filter=filter with { Grade2=4 } },other with { Filter=filter with { Strength=20 } },
                      other with { Filter=filter with { Adapter="other" } },other with { Filter=null } })

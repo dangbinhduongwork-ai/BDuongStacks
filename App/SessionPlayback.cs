@@ -75,6 +75,8 @@ internal partial class Session
         double usbAt = 0;
         string? focusKey = null;
         long focusAt = 0;
+        var previousSample = inputSession.Mark();
+        bool roomToRaise = false;
         void Publish()
         {
             if (latest == null || pulse != null || overlay?.EditorVisible == true) stability.Reset();
@@ -87,6 +89,7 @@ internal partial class Session
                 writePressure = wifiWatch.Add(link?.WriteTime.Snapshot(), link?.QueueDelay.Snapshot(),
                     trend == null ? null : latest, pc.Latest, watch.Elapsed.TotalSeconds);
             int playerHz = MonitorRate.Read(displayWindow, out nint monitor);
+            var sampleEnd = inputSession.Mark();
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
@@ -94,7 +97,9 @@ internal partial class Session
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
                 device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true, phone.Display,
                 playerHz,monitor,mode.Sharp ? sharp?.SnapshotFilter() : null,
-                Environment.TickCount64-focusAt <= 5000 ? focusKey : null);
+                Environment.TickCount64-focusAt <= 5000 ? focusKey : null, previousSample, sampleEnd);
+            previousSample = sampleEnd;
+            roomToRaise = health?.RoomToRaise(plan.Fps,value.QueueTime,value.Input?.Write) == true;
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
@@ -205,7 +210,7 @@ internal partial class Session
                     return;
                 }
                 if (reason == null && restore == null && CheckWifi() && wifiCeiling is { } top &&
-                    wifiRecovery.Higher(plan, top, o, policy.CanRecover,
+                    wifiRecovery.Higher(plan, top, o, policy.CanRecover && roomToRaise,
                         wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds) && wifiPacing.CleanRecovery(plan.Fps), writePressure,
                         overlay is { Busy: false, InputIdle: true, HasInputFocus: true } && pulse == null, slowFilter) is { } higher)
                 {
@@ -217,7 +222,9 @@ internal partial class Session
                 if (o.Fps != 0) return;
                 if (reason == null)
                 {
-                    if (!device.Wireless && !recovered && restore == null && policy.CanRecover)
+                    if (!device.Wireless && !recovered && restore == null && policy.CanRecover && roomToRaise &&
+                        (overlay == null || overlay is { Busy:false, InputIdle:true, HasInputFocus:true }) &&
+                        !(sharp?.Enabled == true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps)))
                     {
                         var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
                         if (upper.Fps > plan.Fps)

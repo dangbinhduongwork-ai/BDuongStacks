@@ -4,6 +4,12 @@ namespace BDuong;
 // percentile or 1% Low from these aggregates.
 public sealed record StreamHealth(int Samples, int P10, int Worst, int LongestBurst, double Loss, int BusySamples)
 {
+    // Veto an optional upgrade only. No downgrade based on static scenes,
+    // missing probes or CPU load alone.
+    public bool RoomToRaise(int cap, Latency? queue, Latency? writer) =>
+        cap is >=30 and <=240 && Samples>=30 && P10>=.9*cap && LongestBurst<2 && Loss is >=0 and <1 &&
+        BusySamples==0 && (queue is not {Count:>=30} || queue.P95<500d/cap) &&
+        (writer is not {Count:>=30} || writer.P95<250d/cap);
     public string Summary() => $"{Samples} mẫu scrcpy gần nhất · p10 {P10} FPS · thấp nhất {Worst} · bỏ {Loss:0.##}%" +
         $" · chuỗi bỏ ≥5% dài nhất {LongestBurst} mẫu" +
         (BusySamples > 0 ? $" · tải PC cao trùng {BusySamples} mẫu sụt" : "");

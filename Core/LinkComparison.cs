@@ -32,22 +32,27 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     public string Summary()
     {
         string rtt = Echo == null ? "" : $" · ADB p95 {Echo.P95:0.##} ms";
-        string aim = Scoped is { Count: >= 30 } ? $" · lia 4 ngón cả phiên p95 {Scoped.P95:0.##} ms" : "";
+        string aim = Scoped is { Count: >= 30 } ? $" · lia 4 ngón đến ghi PC {Scoped}" : "";
+        string gpu = Filter is { Strength:>0 } f ? $" · {(f.Lite ? "Lite" : "Sharp")} {f.Strength}" : " · gốc";
         string hz = AndroidHz > 0 ? $"Android {AndroidHz} Hz" : "Chưa rõ Hz Android";
         return $"{(Wireless ? "Wi-Fi" : "USB")} · {Size} · {Plan.Codec} · {Plan.Mbps} Mbps · trần {Plan.Fps} FPS · {hz}\n" +
             $"TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
-            (Temp > 0 ? $" · pin {Temp:0.#} °C" : "") + rtt + aim + (Host == null ? "" : " · " + Host.Summary());
+            gpu + (Temp > 0 ? $" · pin {Temp:0.#} °C" : "") + rtt + aim + (Host == null ? "" : " · " + Host.Summary());
     }
 
     public static string Compare(LinkComparison a, LinkComparison b)
     {
-        if (a.Wireless == b.Wireless) return "Hai lượt cùng đường truyền. Lấy một lượt USB và một lượt Wi-Fi.";
+        bool gpu = a.Wireless == b.Wireless;
+        if (gpu && (!a.Mode.Sharp || a.Filter is not { Ready:true } first || b.Filter is not { Ready:true } second ||
+            first == second || first.Strength == 0 && second.Strength == 0 || first.Adapter == null ||
+            first.Adapter != second.Adapter || first.Decoder != second.Decoder || first.Viewport != second.Viewport))
+            return "Hai lượt cùng đường truyền cần hai mức lọc khác nhau trên cùng GPU và cùng kích thước cửa sổ.";
         if (a.Match.Length == 0 || a.Match != b.Match) return "Cần cùng điện thoại và game.";
         if (a.AndroidHz is <24 or >360 || a.AndroidHz != b.AndroidHz)
             return "Cần hai lượt có cùng tần số Android đã xác nhận.";
         if (a.Captured == default || b.Captured == default || (a.Captured-b.Captured).Duration()>TimeSpan.FromMinutes(20))
             return "Hãy lấy lại hai lượt cách nhau tối đa 20 phút.";
-        if (a.Monitor != b.Monitor || a.Filter != b.Filter ||
+        if (a.Monitor != b.Monitor || !gpu && a.Filter != b.Filter ||
             a.Mode.Sharp && a.Filter is not { Ready:true })
             return "Khác màn hình, GPU hoặc mức lọc. Tắt chia đôi và giữ cùng thiết lập khi đo.";
         if (a.Plan != b.Plan || a.Size != b.Size || a.Mode != b.Mode || a.Decoder != b.Decoder ||
@@ -58,8 +63,10 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
         string echo = a.Echo != null && b.Echo != null ? $" · ADB p95 {b.Echo.P95 - a.Echo.P95:+0.00;-0.00;0} ms" : "";
         string aim = a.Setup != null && a.Setup == b.Setup && a.Rate > 0 && a.Rate == b.Rate &&
             a.Scoped is { Count: >= 30 } x && b.Scoped is { Count: >= 30 } y
-            ? $" · lia 4 ngón cả phiên p95 {y.P95 - x.P95:+0.00;-0.00;0} ms" : "";
-        return $"B trừ A · TB {b.Stats.MeanFps - a.Stats.MeanFps:+0.0;-0.0;0} FPS · p10 {b.Stats.P10Fps - a.Stats.P10Fps:+0;-0;0}" +
+            ? $" · lia 4 ngón đến ghi PC p95 {y.P95 - x.P95:+0.00;-0.00;0} ms" +
+              (x.P99 is double p && y.P99 is double q && x.Count>=100 && y.Count>=100
+                  ? $" · p99 {q-p:+0.00;-0.00;0} ms" : "") : "";
+        return (gpu ? "Bộ lọc GPU · " : "") + $"B trừ A · TB {b.Stats.MeanFps - a.Stats.MeanFps:+0.0;-0.0;0} FPS · p10 {b.Stats.P10Fps - a.Stats.P10Fps:+0;-0;0}" +
             $" · bỏ {b.Stats.LossPercent - a.Stats.LossPercent:+0.00;-0.00;0} điểm %" + echo + aim +
             (a.Temp <= 0 || b.Temp <= 0 ? " · thiếu nhiệt độ pin" : "");
     }

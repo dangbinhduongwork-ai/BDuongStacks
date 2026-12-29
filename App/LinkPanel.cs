@@ -44,9 +44,9 @@ public partial class MainWindow
         var captured = new DateTimeOffset(samples.Last().Time);
         int monitorHz = last.PlayerHz;
         if (d.Wireless != (last.Transport == "wifi")) { LinkDiff.Text = "Đường truyền vừa đổi. Hãy lấy lại lượt đo."; return; }
-        bool consistent = last.Trend!.Count == samples.Count && samples.Count < 21600 &&
-            samples.All(item => item.Value.Input?.Setup == null ||
-                item.Value.Input.Setup == last.Input?.Setup && item.Value.Input.Rate == last.Input.Rate);
+        bool consistent = last.Input?.Setup != null && rows.All(v => v.Input?.Setup == last.Input.Setup &&
+            v.Input?.Rate == last.Input.Rate);
+        var scoped = consistent ? current.Window(rows[0],last) : null;
         var stats = LinkComparison.Video(rows.Select(v => v.Stats!).ToArray(), rows[0].Temp, last.Temp);
         if (stats == null) { LinkDiff.Text = "Cần ít nhất 48 trong 60 mẫu đạt 20 khung/giây. Hãy chơi trong cảnh chuyển động."; return; }
         TakeLinkA.IsEnabled = TakeLinkB.IsEnabled = ClearLinks.IsEnabled = false;
@@ -65,7 +65,6 @@ public partial class MainWindow
                 last.Display.Current > 0 && last.Display.Current != display.Current)
             { LinkDiff.Text = "Tần số màn hình chưa rõ hoặc đã đổi. Mở lại phiên khi màn hình ổn định."; return; }
             var echo = d.Wireless ? LinkComparison.Fresh(last.Wifi, last.WifiAge) : LinkComparison.Fresh(last.Usb, last.UsbAge);
-            var scoped = consistent ? last.Input?.Session?.Samples[(int)InputPath.ScopedMotion] : null;
             var point = new LinkComparison(Profiles.Key(id + "/" + package), d.Wireless, last.Plan, last.Size, last.Mode,
                 last.Decoder, last.Renderer, monitorHz, stats, last.Temp, echo,
                 last.Input?.Setup, scoped, PcLoad.Mean(rows.Select(r => r.Pc).OfType<PcLoad>()), last.Input?.Rate ?? 0)
