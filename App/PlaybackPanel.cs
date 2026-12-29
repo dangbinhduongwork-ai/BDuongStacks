@@ -126,6 +126,15 @@ public partial class MainWindow
             Trend = new StabilitySnapshot(n - 1, n, 118, 1, 36, 0, 0)
         }).ToArray();
         if (!Continuous(frames)) throw new InvalidOperationException("Continuous A/B window");
+        var unchanged = frames[34];
+        foreach (var changed in new[] { unchanged with { PlayerHz=165 }, unchanged with { Monitor=2 },
+                     unchanged with { FocusKey="changed" }, unchanged with { Editing=true },
+                     unchanged with { Filter=new FilterState(null,null,3,720,0,false,false,false,0,0,0,0) } })
+        {
+            frames[34] = changed;
+            if (Continuous(frames)) throw new InvalidOperationException("Changed conditions leaked into comparison");
+        }
+        frames[34] = unchanged;
         frames[34] = frames[34] with { Probing = true };
         if (Continuous(frames)) throw new InvalidOperationException("Probe leaked into comparison");
         frames[34] = frames[0];

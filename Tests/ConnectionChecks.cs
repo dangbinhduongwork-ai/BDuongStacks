@@ -126,6 +126,10 @@ static class ConnectionChecks
         }
         var full = Enumerable.Repeat(new Sample(115, 1), 60).ToArray();
         var stats = LinkComparison.Video(full, 34, 36);
+        check(LinkComparison.Video(Enumerable.Repeat(new Sample(0,120),60).ToArray(),34,36)==null &&
+            LinkComparison.Video([..full[..47],..Enumerable.Repeat(new Sample(19,101),13)],34,36)==null &&
+            LinkComparison.Video([..full[..48],..Enumerable.Repeat(new Sample(19,101),12)],34,36)!=null,
+            "Only rendered frames count towards the 48 moving seconds");
         check(stats is { P10Fps: 115, DeltaC: 2 } && LinkComparison.Video(full[..59], 35, 36) == null &&
             LinkComparison.Video(Enumerable.Repeat(new Sample(1, 0), 60).ToArray(), 35, 36) == null, "60 moving samples only");
         check(LinkComparison.Fresh(slow, 45) == slow && LinkComparison.Fresh(slow, 46) == null &&
@@ -135,6 +139,16 @@ static class ConnectionChecks
             new(100, 7, 10, 12), new(15, 20, 2), 120) { AndroidHz=120, Captured=DateTimeOffset.UtcNow };
         var wifiTest = usbTest with { Wireless = true, Temp = 37, Echo = slow, Scoped = new(31, 8, null, 11) };
         string summary = LinkComparison.Compare(usbTest, wifiTest);
+        var filter = new FilterState("gpu","decoder",1,720,60,false,true,true,1,2,3,0);
+        var withGpu = usbTest with { Monitor=1, Filter=filter, Mode=usbTest.Mode with { Sharp=true } };
+        var other = withGpu with { Wireless=true };
+        check(LinkComparison.Compare(withGpu,other).Contains("B trừ A"), "Same monitor and filter");
+        foreach (var modified in new[] { other with { Monitor=2 },other with { Filter=filter with { Lite=true } },
+                     other with { Filter=filter with { Grade2=4 } },other with { Filter=filter with { Strength=20 } },
+                     other with { Filter=filter with { Adapter="other" } },other with { Filter=null } })
+            check(!LinkComparison.Compare(withGpu, modified).Contains("B trừ A"), "Check effective filter and monitor");
+        check(!(filter with { Status=3 }).Ready && !(filter with { Split=50 }).Ready &&
+            (filter with { Status=3, Strength=0 }).Ready,"Exclude split and transition states");
         check(LinkComparison.Compare(wifiTest with { Captured=usbTest.Captured.AddMinutes(20) },usbTest).Contains("B trừ A"),
             "A/B works in reverse order at twenty minutes");
         foreach (var invalid in new[]{ usbTest, wifiTest with { AndroidHz=0 }, wifiTest with { AndroidHz=90 },

@@ -1,5 +1,13 @@
 namespace BDuong;
 
+// Only used in memory to compare user-selected snapshots. The three grade
+// words preserve all six controls without hashing or string formatting.
+public readonly record struct FilterState(string? Adapter, string? Decoder, int Status, int Viewport,
+    int Strength, bool Lite, bool Clean, bool NativeSize, long Grade1, long Grade2, long Grade3, int Split)
+{
+    public bool Ready => Split == 0 && (Strength == 0 ? Status == 3 : Status is 1 or 2);
+}
+
 // One user-selected snapshot per link. Match is an in-memory device + app key.
 // No raw identifiers, input events or game content are part of the summary.
 public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, string Size, PlayerMode Mode,
@@ -7,11 +15,14 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     Latency? Echo, MouseSetup? Setup, TailStats? Scoped, PcLoad? Host, int Rate = 0)
 {
     public int AndroidHz { get; init; }
+    public nint Monitor { get; init; }
+    public FilterState? Filter { get; init; }
     public DateTimeOffset Captured { get; init; }
 
     public static PlaybackStats? Video(IReadOnlyList<Sample> frames, double start, double end)
     {
-        if (frames.Count != 60 || frames.Count(s => s.Rendered + s.Skipped >= 20) < 48) return null;
+        if (frames.Count != 60 || frames.Any(s => s.Rendered < 0 || s.Skipped < 0) ||
+            frames.Count(s => s.Rendered >= 20) < 48) return null;
         return PlaybackStats.Calculate(frames, start, end);
     }
 
@@ -36,6 +47,9 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
             return "Cần hai lượt có cùng tần số Android đã xác nhận.";
         if (a.Captured == default || b.Captured == default || (a.Captured-b.Captured).Duration()>TimeSpan.FromMinutes(20))
             return "Hãy lấy lại hai lượt cách nhau tối đa 20 phút.";
+        if (a.Monitor != b.Monitor || a.Filter != b.Filter ||
+            a.Mode.Sharp && a.Filter is not { Ready:true })
+            return "Khác màn hình, GPU hoặc mức lọc. Tắt chia đôi và giữ cùng thiết lập khi đo.";
         if (a.Plan != b.Plan || a.Size != b.Size || a.Mode != b.Mode || a.Decoder != b.Decoder ||
             a.Renderer != b.Renderer || a.DisplayHz != b.DisplayHz)
             return "Khác cấu hình chiếu. Đặt cùng trần FPS, kích thước, bitrate, codec, âm thanh, bộ đệm, bộ giải mã và màn hình rồi đo lại.";

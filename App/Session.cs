@@ -12,13 +12,17 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     PlayerMode Mode = default, string Renderer = "", long? ReadyMs = null, InputHealth? Input = null,
     StabilitySnapshot? Trend = null, bool Probing = false, StreamHealth? Health = null, Latency? ResponseGaps = null,
     Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false,
-    bool Editing = false, DisplayRate Display = default);
+    bool Editing = false, DisplayRate Display = default, int PlayerHz = 0, nint Monitor = 0,
+    FilterState? Filter = null, string? FocusKey = null);
 
 internal sealed partial class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
     Func<bool>? measureUsb = null, Func<bool>? measureWifi = null, bool warmWifi = false, string? wifiPhone = null)
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     internal Device CurrentDevice => device;
+    long checkGameUntil;
+    internal void RequestComparison() => checkGameUntil = Environment.TickCount64 + 120000;
+    internal int PlayerHz(out nint monitor) => MonitorRate.Read(pulseWindow, out monitor);
     internal SharpControl? CurrentSharp => overlay?.Sharp;
     internal string? SharpPackage { get; private set; }
     string? networkGame;

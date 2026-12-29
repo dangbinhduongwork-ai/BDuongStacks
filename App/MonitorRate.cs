@@ -26,12 +26,14 @@ internal static class MonitorRate
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool GetMonitorInfoW(nint monitor, ref MonitorInfo info);
     [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string device, int mode, ref DisplayMode settings);
     internal static int Current(Window? window) => window == null ? 0 : Read(new WindowInteropHelper(window).Handle);
-    internal static int Read(nint handle)
+    internal static int Read(nint handle) => Read(handle, out _);
+    internal static int Read(nint handle, out nint monitor)
     {
+        monitor = handle == 0 ? 0 : MonitorFromWindow(handle, 2);
         if (handle == 0) return 0;
         MonitorInfo info = new() { Size = (uint)Marshal.SizeOf<MonitorInfo>(), Device = "" };
         DisplayMode mode = new() { Size = (ushort)Marshal.SizeOf<DisplayMode>() };
-        return GetMonitorInfoW(MonitorFromWindow(handle, 2), ref info) &&
+        return GetMonitorInfoW(monitor, ref info) &&
             EnumDisplaySettingsW(info.Device, -1, ref mode) && mode.Frequency is >= 20 and <= 1000 ? (int)mode.Frequency : 0;
     }
 }

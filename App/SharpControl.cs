@@ -68,6 +68,9 @@ internal sealed class SharpControl : IDisposable
     internal int CostUs => view.ReadInt32(8);
     internal int Sequence => view.ReadInt32(12);
     internal int Viewport => view.ReadInt32(16);
+    internal BDuong.FilterState SnapshotFilter() => new(AdapterLuid,DecoderLuid,Status,Viewport,
+        view.ReadInt32(0), Lite, view.ReadInt32(3148)!=0, view.ReadInt32(48)!=0,
+        view.ReadInt64(20),view.ReadInt64(28),view.ReadInt64(36),view.ReadInt32(44));
     readonly BDuong.RenderIntervals intervals = new();
     readonly BDuong.SharpCadence cadence = new();
     int lastFrame, lastMode, lastSize;

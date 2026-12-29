@@ -18,7 +18,9 @@ public partial class MainWindow
             if (row.Stats == null || row.Probing || row.Trend == null || row.Trend.Count != rows[0].Trend!.Count + i ||
                 row.Transport != last.Transport || row.Size != last.Size || row.Plan != last.Plan ||
                 row.Renderer != last.Renderer || row.Decoder != last.Decoder || row.Mode != last.Mode ||
-                row.Display != last.Display) return false;
+                row.Display != last.Display || row.Editing || row.PlayerHz != last.PlayerHz ||
+                row.Monitor != last.Monitor || row.FocusKey != last.FocusKey || row.Filter != last.Filter ||
+                row.Filter is { Ready:false }) return false;
         }
         return true;
     }
@@ -29,12 +31,18 @@ public partial class MainWindow
         if (current == null || smoke) { LinkDiff.Text = "Hãy mở phiên chiếu và chơi trong cùng một cảnh."; return; }
         Device d = current.CurrentDevice;
         Live[] rows = performance.ToArray();
+        if (rows.Length == 0 || rows.Any(v=>v.FocusKey == null))
+        {
+            current.RequestComparison();
+            LinkDiff.Text = "Đang xác nhận game trong 2 phút. Giữ nguyên game rồi bấm lấy lượt sau 60 mẫu liên tục.";
+            return;
+        }
         if (!Continuous(rows) || rows[^1].Transport is not ("usb" or "wifi") ||
             samples.Count == 0 || DateTime.UtcNow - samples.Last().Time > TimeSpan.FromSeconds(5))
         { LinkDiff.Text = "Cần 60 mẫu mới liên tục, cùng cấu hình chiếu. Đóng trình sửa và dừng đo nhịp cửa sổ trước khi lấy."; return; }
         var last = rows[^1];
         var captured = new DateTimeOffset(samples.Last().Time);
-        int monitorHz = MonitorRate.Current(this);
+        int monitorHz = last.PlayerHz;
         if (d.Wireless != (last.Transport == "wifi")) { LinkDiff.Text = "Đường truyền vừa đổi. Hãy lấy lại lượt đo."; return; }
         bool consistent = last.Trend!.Count == samples.Count && samples.Count < 21600 &&
             samples.All(item => item.Value.Input?.Setup == null ||
@@ -51,7 +59,9 @@ public partial class MainWindow
             if (current != session || current.CurrentDevice != d || package == null || id.Length is < 4 or > 128 ||
                 id is "unknown" or "default" || !id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.'))
             { LinkDiff.Text = "Chưa xác nhận được điện thoại và game. Hãy mở lại game rồi thử lại."; return; }
-            if (monitorHz <= 0 || monitorHz != MonitorRate.Current(this) || display.Current <= 0 ||
+            if (Profiles.Key(package) != last.FocusKey || current.CurrentSharp?.SnapshotFilter() != last.Filter)
+            { LinkDiff.Text = "Game hoặc bộ lọc vừa thay đổi. Hãy lấy lại lượt đo."; return; }
+            if (monitorHz <= 0 || monitorHz != current.PlayerHz(out nint monitor) || monitor != last.Monitor || display.Current <= 0 ||
                 last.Display.Current > 0 && last.Display.Current != display.Current)
             { LinkDiff.Text = "Tần số màn hình chưa rõ hoặc đã đổi. Mở lại phiên khi màn hình ổn định."; return; }
             var echo = d.Wireless ? LinkComparison.Fresh(last.Wifi, last.WifiAge) : LinkComparison.Fresh(last.Usb, last.UsbAge);
@@ -59,7 +69,7 @@ public partial class MainWindow
             var point = new LinkComparison(Profiles.Key(id + "/" + package), d.Wireless, last.Plan, last.Size, last.Mode,
                 last.Decoder, last.Renderer, monitorHz, stats, last.Temp, echo,
                 last.Input?.Setup, scoped, PcLoad.Mean(rows.Select(r => r.Pc).OfType<PcLoad>()), last.Input?.Rate ?? 0)
-                { AndroidHz = display.Current, Captured = captured };
+                { AndroidHz = display.Current, Captured = captured, Monitor=last.Monitor, Filter=last.Filter };
             if (sender == TakeLinkA) linkA = point; else linkB = point;
             RenderLinks();
         }

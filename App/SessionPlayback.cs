@@ -73,6 +73,8 @@ internal partial class Session
         Sample? latest = null;
         Latency? latestUsb = null;
         double usbAt = 0;
+        string? focusKey = null;
+        long focusAt = 0;
         void Publish()
         {
             if (latest == null || pulse != null || overlay?.EditorVisible == true) stability.Reset();
@@ -84,12 +86,15 @@ internal partial class Session
             if (device.Wireless)
                 writePressure = wifiWatch.Add(link?.WriteTime.Snapshot(), link?.QueueDelay.Snapshot(),
                     trend == null ? null : latest, pc.Latest, watch.Elapsed.TotalSeconds);
+            int playerHz = MonitorRate.Read(displayWindow, out nint monitor);
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot(),
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
-                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true, phone.Display);
+                device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true, phone.Display,
+                playerHz,monitor,mode.Sharp ? sharp?.SnapshotFilter() : null,
+                Environment.TickCount64-focusAt <= 5000 ? focusKey : null);
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
@@ -331,6 +336,8 @@ internal partial class Session
                 if (focus is { IsCompleted: true })
                 {
                     var active = focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null;
+                    focusKey = active == null ? null : Profiles.Key(active);
+                    focusAt = Environment.TickCount64;
                     if (sharp != null && prefs.GameLooks.Count > 0 && active != null && active != SharpPackage)
                     {
                         SharpPackage = active;
@@ -361,7 +368,7 @@ internal partial class Session
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
                 }
-                if ((overlay?.TrackPackage == true || journal != null && visible ||
+                if ((overlay?.TrackPackage == true || journal != null && visible || visible && Environment.TickCount64 < checkGameUntil ||
                     mode.Sharp && prefs.GameLooks.Count > 0 && overlay is { HasInputFocus: true }) &&
                     focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
