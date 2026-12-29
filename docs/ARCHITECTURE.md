@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.23.0 · So mức lọc GPU và độ trễ trong cùng khoảng chơi
+
+SessionLatency dùng lại histogram riêng dưới một khóa, lưu tối đa 16.384 thời lượng. Epoch cắt đoạn khi đổi thiết lập. Between chỉ sao chép dưới khóa và sắp xếp sau khi nhả. So mức lọc yêu cầu cùng GPU, viewport và kết nối. RoomToRaise chỉ có quyền hoãn phục hồi, dùng 30 mẫu với p10 ít nhất 90% trần hiện tại và p95 chờ/ghi dưới nửa và một phần tư chu kỳ nếu đủ mẫu.
+
 ## v1.22.0 · Auto FPS và so sánh đúng điều kiện chiếu
 
 PlayPolicy so hai tích chéo với dung sai 2% cho kích thước làm tròn. Session lấy HMONITOR và Hz từ cửa sổ phát. FilterState lưu giá trị bộ lọc thực tế trong bộ nhớ. Khi thiếu thông tin game, thao tác lấy lượt cho phép luồng kiểm tra foreground sẵn có chạy trong hai phút. Chỉ giữ mã đối chiếu tạm thời, không lưu định danh vào kết quả.

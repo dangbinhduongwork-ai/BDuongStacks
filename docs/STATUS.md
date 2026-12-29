@@ -1,3 +1,7 @@
+# v1.23.0 · So mức lọc GPU và độ trễ trong cùng khoảng chơi
+
+Đạt 9.358 kiểm tra lõi, dựng Release và chạy smoke giao diện. Ca 120 lần ghi thời lượng sau khi đổi nhịp tái dùng bộ nhớ. Kiểm thử USB/Wi-Fi, hình gốc và Lite trong mô phỏng. Chưa đo p99 vật lý hoặc tải game thật, giữ nguyên nhịp mặc định. Tiếp theo xử lý xuất CFG và phục hồi cập nhật.
+
 # v1.22.0 · Auto FPS và so sánh đúng điều kiện chiếu
 
 Build Release, scripts/check-core.ps1 đạt 9.352 kiểm tra và smoke WPF đạt. Với lịch sử 1600×720, cặp 432×960 bị loại, cặp 960×432 vẫn hợp lệ. Chưa đối chiếu vật lý trên hai màn hình và GPU rời. Tiếp theo đo p10 và thời gian chờ trên từng kết nối.
