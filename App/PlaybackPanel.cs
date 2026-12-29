@@ -116,7 +116,12 @@ public partial class MainWindow
         frames[34] = frames[0];
         if (Continuous(frames)) throw new InvalidOperationException("Restart leaked into comparison");
         linkA = new("same", false, test.Plan, test.Size, test.Mode, test.Decoder, test.Renderer, 120,
-            new(60, 118, 115, 1, .1, 0), 36, null, null, null, test.Pc);
+            new(60, 118, 115, 1, .1, 0), 36, null, null, null, test.Pc)
+            { AndroidHz=120, Captured=DateTimeOffset.UtcNow };
+        linkB = linkA;
+        RenderLinks();
+        if (!LinkDiff.Text.Contains("cùng đường truyền") || LinkDiff.Text.Contains("B trừ A"))
+            throw new InvalidOperationException("Same transport in comparison panel");
         linkB = linkA with { Wireless = true };
         RenderLinks();
         if (!LinkDiff.Text.Contains("B trừ A") || !LinkSnapshots.Text.Contains("Wi-Fi"))

@@ -130,9 +130,14 @@ static class ConnectionChecks
             LinkComparison.Fresh(slow with { Count = 3 }, 1) == null, "fresh echo for comparison");
         var usbTest = new LinkComparison("comparison", false, new(120, 1600, 20, "h264", true, true), "1600x720",
             new(true, 8), "software", "SDL", 144, stats!, 35, new(31, 3, 4), MouseSetup.From(new Layout()),
-            new(100, 7, 10, 12), new(15, 20, 2), 120);
+            new(100, 7, 10, 12), new(15, 20, 2), 120) { AndroidHz=120, Captured=DateTimeOffset.UtcNow };
         var wifiTest = usbTest with { Wireless = true, Temp = 37, Echo = slow, Scoped = new(31, 8, null, 11) };
         string summary = LinkComparison.Compare(usbTest, wifiTest);
+        check(LinkComparison.Compare(wifiTest with { Captured=usbTest.Captured.AddMinutes(20) },usbTest).Contains("B trừ A"),
+            "A/B works in reverse order at twenty minutes");
+        foreach (var invalid in new[]{ usbTest, wifiTest with { AndroidHz=0 }, wifiTest with { AndroidHz=90 },
+            wifiTest with { Captured=default }, wifiTest with { Captured=usbTest.Captured.AddSeconds(-1201) } })
+            check(!LinkComparison.Compare(usbTest,invalid).Contains("B trừ A"),"No cross-link claim with incompatible evidence");
         check(summary.Contains("ADB") && summary.Contains("lia 4 ngón") && !usbTest.Summary().Contains("comparison"),
             "manual A/B contains transport and combat readings only");
         foreach (var mismatched in new[] { wifiTest with { Match = "other" }, wifiTest with { Temp = 40 },

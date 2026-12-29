@@ -604,7 +604,7 @@
                 <TextBlock Name="WifiStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
                 <Expander Header="So sánh USB và Wi-Fi" Foreground="White" Margin="0,10,0,0">
                   <StackPanel Margin="0,6,0,0">
-                    <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Lấy A khi chơi qua USB, B khi chơi qua Wi-Fi hoặc ngược lại. Giữ cùng cảnh, thiết lập và game. Mỗi lần lấy dùng 60 mẫu chiếu gần nhất và kiểm tra điện thoại, ứng dụng đang mở. Chỉ giữ trong bộ nhớ."/>
+                    <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Lấy một lượt USB và một lượt Wi-Fi cách nhau tối đa 20 phút. Giữ cùng game, cảnh chơi, tần số màn hình và thiết lập. Mỗi lượt dùng 60 mẫu chiếu gần nhất. Chỉ giữ trong bộ nhớ."/>
                     <local:WaterGroup Margin="0,8,0,5">
                       <UniformGrid Columns="3">
                         <Button Name="TakeLinkA" Content="Lấy A" Click="TakeLink" Padding="5,7"/>

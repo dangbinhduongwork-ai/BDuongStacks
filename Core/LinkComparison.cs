@@ -6,6 +6,9 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     string Decoder, string Renderer, int DisplayHz, PlaybackStats Stats, double Temp,
     Latency? Echo, MouseSetup? Setup, TailStats? Scoped, PcLoad? Host, int Rate = 0)
 {
+    public int AndroidHz { get; init; }
+    public DateTimeOffset Captured { get; init; }
+
     public static PlaybackStats? Video(IReadOnlyList<Sample> frames, double start, double end)
     {
         if (frames.Count != 60 || frames.Count(s => s.Rendered + s.Skipped >= 20) < 48) return null;
@@ -19,14 +22,20 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     {
         string rtt = Echo == null ? "" : $" · ADB p95 {Echo.P95:0.##} ms";
         string aim = Scoped is { Count: >= 30 } ? $" · lia 4 ngón cả phiên p95 {Scoped.P95:0.##} ms" : "";
-        return $"{(Wireless ? "Wi-Fi" : "USB")} · {Size} · {Plan.Codec} · {Plan.Mbps} Mbps · trần {Plan.Fps} FPS\n" +
+        string hz = AndroidHz > 0 ? $"Android {AndroidHz} Hz" : "Chưa rõ Hz Android";
+        return $"{(Wireless ? "Wi-Fi" : "USB")} · {Size} · {Plan.Codec} · {Plan.Mbps} Mbps · trần {Plan.Fps} FPS · {hz}\n" +
             $"TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
             (Temp > 0 ? $" · pin {Temp:0.#} °C" : "") + rtt + aim + (Host == null ? "" : " · " + Host.Summary());
     }
 
     public static string Compare(LinkComparison a, LinkComparison b)
     {
+        if (a.Wireless == b.Wireless) return "Hai lượt cùng đường truyền. Lấy một lượt USB và một lượt Wi-Fi.";
         if (a.Match.Length == 0 || a.Match != b.Match) return "Cần cùng điện thoại và game.";
+        if (a.AndroidHz is <24 or >360 || a.AndroidHz != b.AndroidHz)
+            return "Cần hai lượt có cùng tần số Android đã xác nhận.";
+        if (a.Captured == default || b.Captured == default || (a.Captured-b.Captured).Duration()>TimeSpan.FromMinutes(20))
+            return "Hãy lấy lại hai lượt cách nhau tối đa 20 phút.";
         if (a.Plan != b.Plan || a.Size != b.Size || a.Mode != b.Mode || a.Decoder != b.Decoder ||
             a.Renderer != b.Renderer || a.DisplayHz != b.DisplayHz)
             return "Khác cấu hình chiếu. Đặt cùng trần FPS, kích thước, bitrate, codec, âm thanh, bộ đệm, bộ giải mã và màn hình rồi đo lại.";
