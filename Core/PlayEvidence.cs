@@ -16,7 +16,7 @@ public static class PlayEvidence
         var setup=MouseSetup.From(map);
         int days = wifi ? 7 : 30;
         string route = wifi ? "Wi-Fi" : "USB";
-        var runs=(wifi ? wireless! : history).Where(r=>r.Matches(phone,display) && r.Video==plan && r.Mode==mode &&
+        var runs=(wifi ? wireless! : history).Where(r=>r.Matches(phone,display) && r.Device.CurrentHz==phone.CurrentHz && r.Video==plan && r.Mode==mode &&
             r.Texture==texture && r.Ended<=now && r.Ended>=now.AddDays(-days) &&
             MousePolicy.Valid(r.Mouse) && r.Mouse!.Setup==setup && Reliable(r.Scoped))
             .OrderByDescending(r=>r.Ended).DistinctBy(r=>r.SessionId).ToArray();
@@ -35,9 +35,9 @@ public static class PlayEvidence
         if(wifi) return text+$"\nCùng mạng · {current.Length} lượt trong 7 ngày · p10 {last.Stats.P10Fps} FPS · bỏ {last.Stats.LossPercent:0.##}%" +
             (last.EchoP95 is >=0 and <10000 ? $" · ADB p95 cao nhất {last.EchoP95:0.#} ms." : ".");
         if(current.Length<2)return text+"\nCần thêm một phiên cùng nhịp để so sánh.";
-        var decision=MousePolicy.Decide(rate,setup,phone,display,plan,mode,texture,runs,now,false);
+        var decision=MousePolicy.Decide(rate,setup,phone,display,plan,mode,texture,history,now,false);
         return text+(decision.Learned
-            ? $"\nThử {decision.Rate} Hz trong FPS Competitive. Hai phiên mỗi nhịp cho thấy p95 chung giảm, p95/p99 bốn điểm không tăng. Giữ nguyên X/Y."
+            ? $"\nThử {decision.Rate} Hz trong FPS Competitive. Hai phiên mỗi nhịp cho thấy p95 chung giảm, p95/p99 bốn điểm và tỷ lệ bỏ không tăng, p10 video được giữ. Giữ nguyên X/Y."
             : "\nChưa đủ bằng chứng để đổi nhịp lia. Giữ nguyên X/Y.");
     }
 }

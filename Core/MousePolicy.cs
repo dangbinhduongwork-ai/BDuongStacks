@@ -51,7 +51,7 @@ public static class MousePolicy
     {
         var rates = Candidates(plan.Fps);
         var alternate = setup with { Worker = !setup.Worker };
-        return history.Where(r => r.Matches(phone, display) && r.Video == plan && r.Mode == mode &&
+        return history.Where(r => r.Matches(phone, display) && r.Device.CurrentHz == phone.CurrentHz && r.Video == plan && r.Mode == mode &&
             r.Texture == texture && r.Ended <= now && r.Ended >= now.AddDays(-30) && Valid(r.Mouse) &&
             (r.Mouse!.Setup == setup || allowWorker && r.Mouse.Setup == alternate) &&
             rates.Contains(r.Mouse.Rate) && PerformanceStudy.Cool(r.PeakC))
@@ -76,6 +76,17 @@ public static class MousePolicy
             "\nĐộc lập · " + Path(true);
     }
 
+    static bool Proof(PlayRun run)
+    {
+        int cap=run.Video.Fps;
+        bool Healthy(PlaybackStats s) => s.Count>=30 && s.MeanFps>=cap*115d/120 && s.MeanFps<=cap*1.1 &&
+            s.P10Fps>=cap*112d/120 && s.P10Fps<=cap*1.1 && s.LossPercent is >=0 and <.5;
+        return run.Stable && PlayEvidence.Reliable(run.Scoped) &&
+            Math.Abs((double)run.Seconds-run.Stats.Count)<=run.Seconds*.05 && Healthy(run.Stats) &&
+            (run.Checkpoints==null || run.Checkpoints.All(p=>Healthy(p.Video))) &&
+            (run.Endurance==null || Healthy(run.Endurance.End));
+    }
+
     public static int Choose(int baseline, MouseSetup setup, Phone phone, int display, Plan plan, PlayerMode mode,
         string texture, IEnumerable<PlayRun> history, DateTimeOffset now) =>
         Decide(baseline, setup, phone, display, plan, mode, texture, history, now, false).Rate;
@@ -84,11 +95,16 @@ public static class MousePolicy
         string texture, IEnumerable<PlayRun> history, DateTimeOffset now, bool allowWorker)
     {
         var original = new MouseDecision(baseline, setup.Worker, null, null);
-        if (!PerformanceStudy.Cool(phone.BatteryC) || display <= 0) return original;
+        if (!PerformanceStudy.Cool(phone.BatteryC) || display < plan.Fps || phone.AutoHz<plan.Fps ||
+            phone.CurrentHz is <24 or >360) return original;
         var rows = Matching(setup, phone, display, plan, mode, texture, history, now, allowWorker)
             .GroupBy(r => (r.Mouse!.Rate, r.Mouse.Setup!.Worker)).Select(g => g.Take(2).ToArray()).Where(g => g.Length == 2).ToArray();
         var current = rows.FirstOrDefault(g => g[0].Mouse!.Rate == baseline && g[0].Mouse!.Setup == setup);
-        if (current == null) return original;
+        // Never discard a weak recent window in favour of an older fast one.
+        // Only compare independent four-contact sessions at the same video cadence.
+        if (current == null || !current.All(Proof)) return original;
+        int floor = current.Min(r => r.Stats.P10Fps!.Value);
+        double loss = current.Max(r => r.Stats.LossPercent!.Value);
         double best = current.Min(r => r.Mouse!.RawToWrite!.P95);
         double tail = current.Min(r => r.Mouse!.RawToWrite!.P99!.Value);
         double packets = current.Average(r => r.Mouse!.PacketHz);
@@ -97,10 +113,8 @@ public static class MousePolicy
             current.All(r => trial.P95 <= r.Combat!.P95 && trial.P99 <= r.Combat.P99);
         // The generic movement distribution can hide regressions while
         // holding both mouse buttons. Compare independent scoped samples.
-        var scoped = current.Where(r=>PlayEvidence.Reliable(r.Scoped)).ToArray();
-        bool SafeWhileScoped(PlayRun run) => scoped.Length==0 ||
-            scoped.Length==2 && PlayEvidence.Reliable(run.Scoped) &&
-            scoped.All(r=>run.Scoped!.P95<=r.Scoped!.P95 && run.Scoped.P99<=r.Scoped.P99);
+        bool SafeWhileScoped(PlayRun run) => Proof(run) && run.Stats.P10Fps>=floor && run.Stats.LossPercent<=loss &&
+            current.All(r=>run.Scoped!.P95<=r.Scoped!.P95 && run.Scoped.P99<=r.Scoped.P99);
         var better = rows.Where(g => g != current && g.All(SafeInCombat) && g.All(SafeWhileScoped) &&
             g.All(r => r.Stable && r.Mouse is { ReducedMoves: 0, ClippedSweeps: 0 } m &&
                 m.DispatchHz >= .8 * m.Rate && m.PacketHz >= m.Rate && Math.Abs(m.PacketHz - packets) <= packets * .25 &&

@@ -1368,15 +1368,28 @@ var key19 = MouseSetup.From(setup19);
 Check(Layout.Read(setup19.Export()).Fps == setup19.Fps && key19 == MouseSetup.From(setup19 with { Fps = setup19.Fps with { LookHz = 240, LearnRate = false } }), "worker and adaptive setup persist, rates share identity");
 Check(MousePolicy.Candidates(60).SequenceEqual([60, 90, 120]) && MousePolicy.Candidates(90).SequenceEqual([90, 120, 144]) && MousePolicy.Candidates(120).SequenceEqual([120, 144, 240]), "candidate ceilings");
 var plan19 = stablePlan with { Fps = 120 };
+var phone19=phone with { BatteryC=36, CurrentHz=120 };
 PlayRun Run19(int rate, double p95) => Past(plan19) with
 {
+    Device=phone19, Scoped=new(180,3,5,8), Stats=new(61,119,115,0,0,0),
     Mouse = new(new(256, .3, .6) { P99 = 1 }, new(256, .1, .2) { P99 = .8 }, new(256, 1, p95) { P99 = p95 + 2 }, rate, 10, 0, 400)
     { Setup = key19, PacketHz = 980, DispatchHz = rate }
 };
 var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240, 4) };
-int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", history, nowHistory);
+int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone19, 144, plan19, default, "1280x576", history, nowHistory);
 Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
 var candidate19 = records19[^1];
+Check(Choose19(records19.Select(r=>r with { Scoped=null }))==120 &&
+    MousePolicy.Choose(120,key19,phone19 with { CurrentHz=0 },144,plan19,default,"1280x576",
+        records19.Select(r=>r with {Device=phone19 with {CurrentHz=0}}),nowHistory)==120,
+    "Never infer usable four-contact measurements or active Hz from overall response");
+foreach (var bad in new[]{candidate19 with {Device=phone19 with {CurrentHz=60}},
+    candidate19 with {Stats=candidate19.Stats with { P10Fps=114 }},
+    candidate19 with {Stats=candidate19.Stats with { LossPercent=.1 }},
+    candidate19 with {Stats=candidate19.Stats with { Count=57 }},
+    candidate19 with {Stats=candidate19.Stats with { MeanFps=141 }},
+    candidate19 with {Checkpoints=[new(15,new(120,119,108,0,0,0),35,null,null,null,null)]}})
+    Check(Choose19(records19.Take(3).Append(bad))==120,"Reject video or refresh regressions while learning mouse timing");
 var trial351 = candidate19 with { Response = new(31, 30, 46), GlassMotion = false, Combat = new(50, 4, null, 6) };
 var rival351 = trial351 with { SessionId = Guid.NewGuid(), Response = new(35, 31, 49), Combat = new(34, 5, null, 7) };
 Check(trial351.Summary().Contains("kính tắt") && PlayPolicy.Compare(trial351, rival351).Contains("p50 đổi màu") &&
@@ -1501,7 +1514,7 @@ foreach (int rate200 in new[] { 60, 90, 120, 144, 240 })
     Check(engine200.ClippedSweeps == 800, "two bounded legs per tick at " + rate200);
 }
 var rateTrials201 = records19.Take(2).Concat(records19.Skip(2).Select(r => r with { Mouse = r.Mouse! with { Setup = key19 with { Worker = false } } })).ToArray();
-MouseDecision Study201(bool both, IEnumerable<PlayRun> rows) => MousePolicy.Decide(120, key19, phone with { BatteryC = 36 }, 144, plan19, default, "1280x576", rows, nowHistory, both);
+MouseDecision Study201(bool both, IEnumerable<PlayRun> rows) => MousePolicy.Decide(120, key19, phone19, 144, plan19, default, "1280x576", rows, nowHistory, both);
 var combatTrials = rateTrials201.Select((r, i) => r with { Combat = new(200, 3, i < 2 ? 5 : 12, 15) }).ToArray();
 Check(!Study201(true, combatTrials).Learned, "combat tail regression vetoes a faster average mouse path");
 var scopedTrials96 = rateTrials201.Select((r,i)=>r with { Scoped=new(200,3,i<2?5:8,12) }).ToArray();

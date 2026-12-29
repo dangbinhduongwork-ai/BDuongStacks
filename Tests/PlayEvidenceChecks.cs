@@ -4,7 +4,8 @@ static class PlayEvidenceChecks
 {
     internal static void Run(Action<bool,string> check,Layout map,PlayRun basis,DateTimeOffset now)
     {
-        var control=basis with { Scoped=new(200,4,6,9), Seconds=1800,
+        basis=basis with { Device=basis.Device with { CurrentHz=120 }, Stats=new(120,117,114,1,.01,0) };
+        var control=basis with { Scoped=new(200,4,6,9), Seconds=1800, Stats=basis.Stats with {Count=1800},
             Checkpoints=[new(15,basis.Stats,36,null,null,null,null),new(30,basis.Stats,38,null,null,null,null)] };
         foreach(int cap in new[]{60,90,120})
         {
@@ -58,6 +59,8 @@ static class PlayEvidenceChecks
                 basis.Mode,basis.Texture,rows,now);
         var runs=new[]{control,other,trial,retry};
         var proposal=Results(runs);
+        var moreRecent=retry with {SessionId=Guid.NewGuid(),Ended=now,Scoped=null};
+        check(!Results([moreRecent,..runs]).Contains("Thử 240 Hz"),"Recent incomplete scoped data vetoes older samples");
         string Wifi(PlayRun[] rows,bool enabled=true) =>
             PlayEvidence.Describe(true,enabled,map,basis.Device,basis.MonitorHz,basis.Video,
                 basis.Mode,basis.Texture,runs,now,rows);
