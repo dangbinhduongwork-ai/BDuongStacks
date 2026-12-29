@@ -79,6 +79,24 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
 
 public static class PlayPolicy
 {
+    static bool SameShape(string? left, string? right)
+    {
+        static (int W, int H) Parse(string? text)
+        {
+            if (text is not { Length: >2 and <32 }) return default;
+            var parts = text.Split(['x','×','X'], StringSplitOptions.TrimEntries);
+            return parts.Length == 2 && int.TryParse(parts[0], out int w) &&
+                int.TryParse(parts[1], out int h) && w is >0 and <=65535 && h is >0 and <=65535
+                ? (w,h) : default;
+        }
+        var a = Parse(left);
+        var b = Parse(right);
+        if (a.W == 0 || b.W == 0 || Math.Sign(a.W-a.H) != Math.Sign(b.W-b.H)) return false;
+        // Encoders can round the short side to a block boundary.
+        long x = (long)a.W * b.H, y = (long)a.H * b.W;
+        return Math.Abs(x-y)*100 <= 2*Math.Max(x,y);
+    }
+
     public static bool Unsteady(Latency? rtt) => rtt is { ValidProbe: true } && rtt.P95 - rtt.Median > 5;
 
     public static string Compare(PlayRun a, PlayRun b)
@@ -128,7 +146,7 @@ public static class PlayPolicy
                 r.Video.Audio == requested.Audio && PerformanceStudy.Cool(r.PeakC))
             .OrderByDescending(r => r.Ended).DistinctBy(r => (r.SessionId, r.Video)).ToArray();
         var baseline = rows.Where(r => r.Video == requested).Take(2).ToArray();
-        if (baseline.Length < 2) return (o, "");
+        if (baseline.Length < 2 || !SameShape(baseline[0].Texture,baseline[1].Texture)) return (o, "");
         // Never silently switch codecs. Require matched dimensions and comparable response probes.
         var alternative = rows.Where(r => r.Video.Codec != requested.Codec && (r.Video with { Codec = requested.Codec }) == requested &&
                 r.Texture == baseline[0].Texture)
@@ -162,7 +180,8 @@ public static class PlayPolicy
                 pair.All(r => r.Response is { Count: >= 30 } probe &&
                     probe.P95 <= baseline.Max(b => b.Response!.P95) + 3);
         }
-        var candidates = rows.Where(r => r.Video.Codec == requested.Codec && r.Video.Fps <= requested.Fps &&
+        var candidates = rows.Where(r => SameShape(r.Texture,baseline[0].Texture) &&
+                r.Video.Codec == requested.Codec && r.Video.Fps <= requested.Fps &&
                 r.Video.Size > 0 && (requested.Size == 0 || r.Video.Size <= requested.Size) &&
                 (o.Size == 0 || r.Video.Size == o.Size) && (o.Mbps == 0 || o.Mbps == r.Video.Mbps))
             .GroupBy(r => (r.Video, r.Texture)).Select(g => g.Take(2).ToArray())

@@ -1145,6 +1145,15 @@ PlayRun Past(Plan plan, double loss = 0, double? ms = null) => new(Guid.NewGuid(
     new(61, plan.Fps * (1 - loss / 100), (int)(plan.Fps * .92), 0, loss, 1), 39, 3,
     ms.HasValue ? new Latency(30, 20, ms.Value) : null);
 var smaller380 = gamePlan with { Size = 1280, Mbps = 16 };
+var narrow122 = gamePlan with { Size=960, Mbps=12 };
+var base122 = new[] {Past(gamePlan,7),Past(gamePlan,8)};
+Options Select122(string texture) => PlayPolicy.Choose(phone,gameOptions,
+    [..base122,Past(narrow122) with {Texture=texture},Past(narrow122) with {Texture=texture}],nowHistory).Settings;
+foreach (var bad122 in new[] { "432x960","960x540","0x0","invalid","999999999x1" })
+    Check(Select122(bad122)==PlayPolicy.Choose(phone,gameOptions,base122,nowHistory).Settings,
+        "Invalid or unrelated video geometry cannot teach Auto FPS");
+foreach (var ok122 in new[] { "960x432","960 × 440" })
+    Check(Plan.Pick(phone,Select122(ok122))==narrow122,"Matching geometry survives encoder rounding");
 foreach (bool sharp in new[] { false, true })
 {
     var cableDevice = new Device("usb-test", "Test", "device");
