@@ -57,6 +57,15 @@ static class PlayEvidenceChecks
         string Results(PlayRun[] rows,bool wifi=false,bool enabled=true)=>
             PlayEvidence.Describe(wifi,enabled,map,basis.Device,basis.MonitorHz,basis.Video,
                 basis.Mode,basis.Texture,rows,now);
+        string delta=PlayPolicy.Compare(trial,control);
+        check(delta.Contains("Bốn điểm") && delta.Contains("p10 0 FPS") &&
+            delta.Contains("240 so với 120 Hz") && delta.Contains("p99 -2"),
+            "A minus B uses comparable four-contact PC percentiles and video p10");
+        foreach(var mismatch in new[]{trial with {SessionId=control.SessionId},trial with {Scoped=null},
+            trial with {Scoped=new(99,1,2,3)},trial with {Device=trial.Device with {CurrentHz=60}},
+            trial with {Video=trial.Video with {Mbps=9}},trial with {Mouse=null},
+            trial with {Texture="720x480"}})
+            check(!PlayPolicy.Compare(control,mismatch).Contains("Bốn điểm"),"Do not compare incompatible scoped input");
         var runs=new[]{control,other,trial,retry};
         var proposal=Results(runs);
         var moreRecent=retry with {SessionId=Guid.NewGuid(),Ended=now,Scoped=null};

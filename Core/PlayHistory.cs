@@ -83,8 +83,10 @@ public static class PlayPolicy
 
     public static string Compare(PlayRun a, PlayRun b)
     {
-        if (a == b) return "Chọn hai lượt khác nhau.";
+        if (a == b || a.SessionId==b.SessionId) return "Chọn hai phiên khác nhau.";
         if (!a.Matches(b.Device, b.MonitorHz)) return "Màn hình hoặc phiên bản Android đã thay đổi. Không so trực tiếp.";
+        if (a.Device.CurrentHz!=b.Device.CurrentHz)
+            return "Hz Android lúc đọc khác nhau hoặc thiếu ở một phiên. Không so trực tiếp.";
         string mouse = "";
         if (a.Mouse is { Setup: { } sa, RawToWrite: { } ma } && b.Mouse is { Setup: { } sb, RawToWrite: { } mb })
             mouse = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode && sa.Key == sb.Key
@@ -94,9 +96,18 @@ public static class PlayPolicy
         if (sameStream && a.Mouse?.Setup is { } setup && b.Mouse?.Setup == setup &&
             a.Combat is { Count: >= 30 } ca && b.Combat is { Count: >= 30 } cb)
             mouse += $" · Chạy + bắn + lia p95 {ca.P95 - cb.P95:+0.00;-0.00;0} ms";
+        if (sameStream && a.Device.CurrentHz is >=24 and <=360 && MousePolicy.Valid(a.Mouse) &&
+            MousePolicy.Valid(b.Mouse) && a.Mouse!.Setup!.Key==b.Mouse!.Setup!.Key &&
+            PlayEvidence.Reliable(a.Scoped) && PlayEvidence.Reliable(b.Scoped))
+        {
+            var x=a.Scoped!;
+            var y=b.Scoped!;
+            mouse+=$"\nBốn điểm · {a.Mouse.Rate} so với {b.Mouse.Rate} Hz · chuột → ghi socket PC" +
+                $" · p95 {x.P95-y.P95:+0.00;-0.00;0} ms · p99 {x.P99-y.P99:+0.00;-0.00;0} ms";
+        }
         string response = sameStream && a.Response is { Count: >= 30 } ra && b.Response is { Count: >= 30 } rb ?
             $" · p50 đổi màu {ra.Median - rb.Median:+0.0;-0.0;0} ms · p95 đổi màu {ra.P95 - rb.P95:+0.0;-0.0;0} ms" : "";
-        return $"A trừ B · {a.Stats.MeanFps - b.Stats.MeanFps:+0.0;-0.0;0} FPS · bỏ {a.Stats.LossPercent - b.Stats.LossPercent:+0.00;-0.00;0} điểm %"
+        return $"A trừ B · {a.Stats.MeanFps - b.Stats.MeanFps:+0.0;-0.0;0} FPS · p10 {a.Stats.P10Fps-b.Stats.P10Fps:+0;-0;0} FPS · bỏ {a.Stats.LossPercent - b.Stats.LossPercent:+0.00;-0.00;0} điểm %"
             + response + mouse + (sameStream ? "" : " · Khác cấu hình video, chỉ đối chiếu FPS và bỏ khung") +
             ". Đối chiếu cùng cảnh và tải.";
     }
