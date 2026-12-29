@@ -1,3 +1,7 @@
+# v1.12.1 · Sửa gia tốc chéo và giữ lựa chọn lịch sử
+
+Dựng Release, 8.372 phép kiểm tra lõi và bài CFG đạt. Mô phỏng giữ W+D, phải bắn, trái ngắm với bản sao CFG ở 800/1600 DPI, nhịp 120/240 Hz và tăng tốc 25% cho chênh lệch chéo từ 21,95% xuống xấp xỉ 0%. Đã thử lưu, mở lại và hoàn tác sau khi tắt lịch sử. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # Đã phát hành v1.8.1 đến v1.12.0
 
 **[v1.12.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.12.0) là bản Community mới nhất khi kiểm tra.** Năm bản đều đã công khai dưới dạng Release, từng bản được kiểm tra khi là Latest. Đã đối chiếu tag với commit, tên, kích thước và SHA-256 của 175 tệp, gồm 150 bản vá. Đã tải lại Setup và ZIP từng bản qua --verify-latest và xác minh với bảng băm đã ký ECDSA. Setup chưa ký Authenticode.
