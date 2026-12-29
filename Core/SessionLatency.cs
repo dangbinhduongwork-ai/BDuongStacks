@@ -35,7 +35,9 @@ public sealed class SessionLatency
 {
     sealed class Histogram
     {
-        readonly long[] bins = new long[2802];
+        const int BinCount = 2802, BlockSize = 64;
+        readonly long[] bins = new long[BinCount];
+        readonly long[] blocks = new long[(BinCount + BlockSize - 1) / BlockSize];
         long total;
         double maximum;
         TailStats? prior;
@@ -53,6 +55,7 @@ public sealed class SessionLatency
             lock (bins)
             {
                 bins[index]++;
+                blocks[index/BlockSize]++;
                 total++;
                 maximum = Math.Max(ms, maximum);
             }
@@ -64,14 +67,25 @@ public sealed class SessionLatency
                 if (total == 0 || prior?.Count == total) return prior;
                 long rank95 = total - total / 20, rank99 = total - total / 100, count = 0;
                 double? p95 = null;
-                for (int i = 0; i < bins.Length; i++)
+                // The socket writer shares this lock. Skip whole blocks before
+                // either rank without changing the original bin edges.
+                for (int block = 0; block < blocks.Length; block++)
                 {
-                    count += bins[i];
-                    if (count < rank95) continue;
-                    double time = i switch { <= 1000 => i / 100d, <= 1900 => (i - 900) / 10d, <= 2800 => i - 1800, _ => maximum };
-                    time = Math.Min(maximum, time);
-                    p95 ??= time;
-                    if (count >= rank99) return prior = new(total, p95.Value, total >= 100 ? time : null, maximum);
+                    if (count + blocks[block] < (p95.HasValue ? rank99 : rank95))
+                    {
+                        count += blocks[block];
+                        continue;
+                    }
+                    int end = Math.Min((block+1)*BlockSize, bins.Length);
+                    for (int i = block*BlockSize; i < end; i++)
+                    {
+                        count += bins[i];
+                        if (count < rank95) continue;
+                        double time = i switch { <= 1000 => i / 100d, <= 1900 => (i - 900) / 10d, <= 2800 => i - 1800, _ => maximum };
+                        time = Math.Min(maximum, time);
+                        p95 ??= time;
+                        if (count >= rank99) return prior = new(total, p95.Value, total >= 100 ? time : null, maximum);
+                    }
                 }
                 return null;
             }

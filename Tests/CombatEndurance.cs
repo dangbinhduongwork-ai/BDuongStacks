@@ -6,6 +6,7 @@ static class CombatEndurance
     public static void Run(Action<bool, string> check)
     {
         var timing = new SessionLatency();
+        CheckSocketRanks(check);
         WirelessCombat.Run(check);
         FineAimChecks.Run(check);
         long ms = System.Diagnostics.Stopwatch.Frequency/1000;
@@ -119,6 +120,38 @@ static class CombatEndurance
             frames.Flush(engine);
             check(downs == ups && contacts.Count == 0 && engine.Count == 0 && packet == hz * 60,
                 "60 synthetic seconds, 120 reversals and clean blur " + hz + "/" + fps);
+        }
+    }
+
+    static void CheckSocketRanks(Action<bool,string> check)
+    {
+        var timer=new SessionLatency();
+        var values=new List<double>();
+        var rng=new Random(119);
+        foreach (double invalid in new[]{double.NaN,double.PositiveInfinity,-1d}) timer.Observe(InputPath.Queue,invalid);
+        check(timer.Snapshot().Samples[(int)InputPath.Queue]==null,"No invalid values in transport statistics");
+        for (int i=0;i<3600;i++)
+        {
+            double sample=i switch
+            {
+                <100 => i%3==0 ? .64 : .63,
+                <800 => rng.NextDouble()*10,
+                <1500 => 10+rng.NextDouble()*90,
+                <2800 => 100+rng.NextDouble()*900,
+                _ => 1000+rng.NextDouble()*1000
+            };
+            values.Add(sample);
+            timer.Observe(InputPath.Queue,sample);
+            if (i>100 && i%43!=0 && i!=3599) continue;
+            var sorted=values.Order().ToArray();
+            double Upper(double v) => Math.Min(sorted[^1], v switch {
+                <=10 => Math.Ceiling(v*100)/100, <=100 => Math.Ceiling(v*10)/10,
+                <=1000 => Math.Ceiling(v), _ => sorted[^1] });
+            var expected=new TailStats(sorted.Length,Upper(sorted[i-sorted.Length/20]),
+                i>=99?Upper(sorted[i-sorted.Length/100]):null,sorted[^1]);
+            var observed=timer.Snapshot().Samples[(int)InputPath.Queue];
+            check(observed==expected && ReferenceEquals(observed,timer.Snapshot().Samples[(int)InputPath.Queue]),
+                "Blocked histogram keeps exact queue p95, p99, maximum and cached result");
         }
     }
 }
