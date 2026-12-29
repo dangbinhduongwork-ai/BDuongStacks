@@ -110,7 +110,7 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
         if (o.Wireless && highRate && !o.Record && o is { Preset: VideoPreset.Auto, Size: 0, Mbps: 0, Suggestion: null })
             rate = Math.Min(rate, fps <= 90 ? 16 : 20);
         return WifiProfiles.Start(new(fps, size, o.Mbps is >= 3 and <= 150 ? o.Mbps : rate,
-            o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware),o);
+            o.Codec is "h265" or "av1" ? o.Codec : "h264", o.Audio && p.Api >= 30, o.Hardware), o, limited || p.BatteryC >= 43);
     }
 
     // Retry the software path within the active plan, including learned and manual limits.
@@ -133,6 +133,11 @@ public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool H
     Plan Reduce(Phone phone, Options o, bool heat)
     {
         if (o.Fps != 0 || o.Record) return this;
+        if (heat && o.UsesWifiProfile && WifiGuide.Eligible(o))
+        {
+            var safe = WifiProfiles.Cool(this, o);
+            if (safe != this) return safe;
+        }
         if ((o.FpsGame || VideoPolicy.FpsProfile(o.Preset)) && Fps > 60)
         {
             if (heat) return Pick(phone, o with { Fps = 60, Size = o.Size == 0 ? (Size == 960 ? 960 : 1280) : o.Size });

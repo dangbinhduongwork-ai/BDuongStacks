@@ -14,10 +14,41 @@ public static class WifiProfiles
         VideoBuffer=o.WifiMode switch { WifiMode.Quality=>8, WifiMode.Balanced=>4, _=>0 }
     };
 
-    public static Plan Start(Plan plan, Options o)
+    // Aim for a lighter stream at lower Auto caps. Only reduce the active
+    // demand on thermal fallback, even if congestion already trimmed the link.
+    static Plan LowRate(Plan plan, WifiMode mode, bool limited)
     {
-        if (!o.Wireless || !o.WifiActive || plan.Fps is not (90 or 120) ||
+        (int width, int rate) = (mode, plan.Fps) switch
+        {
+            (WifiMode.Light, 60) => (960, 7),
+            (WifiMode.Light, _) => (960, 5),
+            (WifiMode.Competitive, 60) => (1280, 9),
+            (WifiMode.Competitive, 45) => (960, 7),
+            (WifiMode.Competitive, _) => (960, 5),
+            (WifiMode.CompetitiveHd, 60) => (1600, 11),
+            (WifiMode.CompetitiveHd, 45) => (1280, 8),
+            (WifiMode.CompetitiveHd, _) => (1280, 6),
+            (WifiMode.Balanced, 60) => (1600, 13),
+            (WifiMode.Balanced, 45) => (1280, 9),
+            (WifiMode.Balanced, _) => (1280, 7),
+            (WifiMode.Quality, 60) => (1920, 18),
+            (WifiMode.Quality, 45) => (1600, 10),
+            (WifiMode.Quality, _) => (1600, 9),
+            _ => (plan.Size, plan.Mbps)
+        };
+        if (limited) { width = Math.Min(width, 1280); rate = Math.Min(rate, 9); }
+        return plan with { Size = Math.Min(plan.Size, width), Mbps = Math.Min(plan.Mbps, rate) };
+    }
+
+    internal static Plan Cool(Plan current, Options o) =>
+        LowRate(current with { Fps = Math.Min(current.Fps, 60) }, o.WifiMode, true);
+
+    public static Plan Start(Plan plan, Options o, bool limited = false)
+    {
+        if (!o.UsesWifiProfile ||
             o is not { Size:0, Mbps:0, Record:false, Suggestion:null }) return plan;
+        if (plan.Fps is 30 or 45 or 60 && o.Fps == 0) return LowRate(plan, o.WifiMode, limited);
+        if (plan.Fps is not (90 or 120)) return plan;
         bool high=plan.Fps==120;
         return o.WifiMode switch
         {
@@ -38,6 +69,12 @@ public static class WifiProfiles
             (o.Fps==0 || allowFixed)) return p with { Mbps=8 };
         if (o.Fps==120) return allowFixed && p.Mbps>12
             ? p with { Mbps=p.Mbps switch { >20=>20, >14=>14, _=>12 } } : null;
+        if (p.Fps<=60)
+        {
+            if (p.Size>1280) return p with { Size=1280, Mbps=Math.Min(p.Mbps,9) };
+            if (p.Size>960) return p with { Size=960, Mbps=Math.Min(p.Mbps,7) };
+            return null;
+        }
         if (p.Size>1600) return p with { Size=1600, Mbps=Math.Min(p.Mbps,20) };
         if (p.Size>1280) return p with { Size=1280, Mbps=Math.Min(p.Mbps,14) };
         if (p.Fps==120 && p.Mbps>12) return p with { Mbps=12 };
