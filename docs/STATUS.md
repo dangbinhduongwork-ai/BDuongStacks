@@ -1,3 +1,18 @@
+# Sau v1.16.0 · Đã sửa trên máy phát triển, chưa phát hành
+
+Các commit từ `5ebe8b2` đến `304ac9f` giữ nguyên phiên bản. Chưa thay đổi GitHub Latest. Các bản thử C++ và Rust chỉ dùng trong phòng thử. [Đánh giá chuyển ngôn ngữ](INPUT-PERFORMANCE.md) ghi số đo, giới hạn và điều kiện cân nhắc chuyển mã.
+
+- Đổi Hz Android thì gợi ý Auto từ bài đo cũ và phép thử giải mã không còn được áp dụng ngầm. Giữ hồ sơ để xem và giữ lựa chọn thủ công. Mở lại với dữ liệu thử 60 → 90/120 đã chọn lại trần 90/120. Áp dụng nhiều lần và hoàn tác FPS giữ lựa chọn Auto FPS mới nhất.
+- Khi ngừng ngắm trên Wi-Fi, p95/p99 tổng của các lượt lia mới vẫn có thể hủy nhịp 240 Hz đã duyệt. Chỉ chuyển về 120 khi khóa lại. Đầu vào giả lập p95 tăng từ 3 lên 8 ms sau khi duyệt đã trở về 120 Hz ở cả hai nhánh có và không có thêm mẫu bốn điểm.
+- Chọn lịch sử USB theo cấu hình sau khi áp dụng chế độ kết nối và Super Sharp. Ca Thi đấu xét đúng 24 Mbps và bỏ qua mốc 30 Mbps của cấu hình khác. Khi đủ bằng chứng, giữ chế độ nhanh, đệm và bitrate của mức đã chọn.
+- Tách thông tin màn hình chính và dữ liệu không có ID. Dùng ngưỡng danh định 59/89/119 cho Auto và xét nhịp chuột, vẫn ghi số thật và giữ điều kiện chặt cho tổng kết dài. Bảng A/B 60 mẫu kiểm tra khác kết nối, cùng Hz và khoảng cách tối đa 20 phút.
+
+Đã chạy `pwsh -NoProfile -File scripts/check-core.ps1` trong quá trình sửa và `pwsh -NoProfile -File scripts/check.ps1` trên bản cuối. Dựng Release, kiểm toán, 8.791 điều kiện, ký thử cấu hình, D3D11, smoke WPF, tích hợp cả hai ca bình thường và mất kết nối đều đạt. Lần đầu smoke dừng ở bảng A/B vì mẫu cũ thiếu Hz và thời điểm. Đã bổ sung dữ liệu, thử cả trường hợp cùng đường truyền và chạy lại toàn bộ thành công.
+
+`dotnet run --project Tests -c Release --no-build -- --cfg "<CFG>"` trên tệp người dùng, không sửa nguồn. Sai số tối đa 1 px mỗi trục trong 42 lượt, chênh chéo 0,0000% sau làm tròn trong 72 cặp, 100.000 chu kỳ bốn điểm không bị cắt. Phép chuyển đổi cơ bản vẫn bỏ qua 7 mục. Đã đối chiếu lại các ca đánh giá trên Core.dll mới.
+
+ADB chưa có Android được cấp quyền. Chưa đo FPS thực, thao tác tới hình ảnh hoặc tác động trên Wi-Fi/USB thật. Bước tiếp theo là [đối chứng thiết bị](DEVICE-TEST.md) và so p95/p99 ở từng đoạn chờ khi vừa chạy, bắn, ngắm và lia. Chưa đóng gói hay phát hành trong đợt này.
+
 # Sau phát hành v1.12.1 đến v1.16.0
 
 GitHub Latest là [v1.16.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.16.0). Năm bản Community Windows x64 đều phát hành công khai và đã đối chiếu tag, commit, kích thước và SHA-256 của 35 tệp mỗi bản. Đã tải lại Setup và ZIP, kiểm tra chữ ký ECDSA của danh sách SHA-256. Setup chưa có chữ ký Authenticode.

@@ -2,6 +2,13 @@
 
 Mốc biên soạn v0.42.1. Tài liệu này mô tả cách các phần phối hợp. Xem [ARCHITECTURE](ARCHITECTURE.md) để tra lịch sử, [QUALITY](QUALITY.md) để chứng minh thay đổi, [RELEASE](RELEASE.md) để đóng gói.
 
+## Thay đổi sau v1.16.0 trên nhánh phát triển
+
+- Dùng `Options.ForPlayback` cho cấu hình chạy, mốc xét lịch sử USB và thử luồng. Truyền đúng thiết bị vào `PlayPolicy.Choose`. Chỉ `Suggestion.FromFastCable` do lịch sử cùng chế độ tạo ra mới giữ USB nhanh khi có gợi ý. Cấu hình lưu và cấu hình áp dụng tạm thời cần được tách biệt.
+- `TuningProfile.NeedsRefresh` kiểm tra Hz Auto khi áp dụng, không xóa hồ sơ. Tránh mất tùy chọn tắt gợi ý theo ứng dụng hoặc vô tình dùng cấu hình mặc định của máy. Khi áp dụng FPS nhiều lần, cập nhật mốc hoàn tác cho Auto FPS nếu người dùng vừa sửa.
+- `WifiAim.Observe` cần bằng chứng bốn điểm mới để nâng nhịp. Khi đã nâng, mẫu lia thường mới vẫn có quyền hủy nhịp nếu chậm đi. Luôn đợi lần khóa tiếp theo để đổi nhịp. Xem [số đo và định hướng xử lý chuột](INPUT-PERFORMANCE.md).
+- `DisplayRate.Nominal` chỉ áp dụng cho các ngưỡng lựa chọn. Giữ Hz gốc để so hai phiên và cho báo cáo. Bảng 60 mẫu lấy thêm Hz khi người dùng bấm lấy A/B. Không gọi ADB khi lia chuột hoặc theo từng khung.
+
 ## Điều kiện giữ từ v1.12.1 đến v1.16.0
 
 - `LookFrames` tính vận tốc riêng trên cả X và Y khi Custom có ít nhất một đường cong và đã bật tách tốc độ. Trục chưa có đường cong dùng hệ số bù 1. `MouseSetup.From` phân biệt hồ sơ một trục cũ với cách tính mới. Kiểm tra trên bản sao CFG đã qua `QuickCfgFps`, cả đường gửi pixel và quãng lia chưa lượng tử hóa. Không thực thi mục script nhập.

@@ -1,5 +1,12 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Sau v1.16.0 · Hồi quy trước khi phát hành
+
+1. Đo ở 60 Hz rồi mở phiên sau khi Android báo 90/120 Hz. Thử chiều ngược lại và khi không rõ Hz. Giữ trần đặt tay. Đổi Auto FPS, áp dụng FPS hai lần, lưu, mở lại rồi hoàn tác. Kiểm tra cả bật và tắt.
+2. Dùng lịch sử USB Thi đấu 24 Mbps và đối chứng bằng các phiên 30 Mbps. Kiểm tra cả bật lẫn tắt Super Sharp. Xác minh đệm, bộ giải mã, bitrate sau khi chọn mức nhẹ hơn và khi tắt Auto FPS.
+3. Trên Wi-Fi, duyệt 240 Hz rồi nhả ngắm, tiếp tục lia thường. Thử p95 hoặc p99 xấu đi và đối chứng bằng lượt ổn định. Không hạ chỉ vì ngừng ngắm. Không đổi nhịp cho tới khi khóa lại.
+4. Kiểm tra màn hình phụ thiếu ID ở cả hai thứ tự. Thử 118/119/120 Hz cho ngưỡng và cảnh báo. Ở bảng A/B 60 mẫu, kiểm tra cùng đường truyền, Hz Android thiếu hoặc khác, đúng 20 phút và quá giới hạn, cả hai thứ tự kết nối.
+
 ## v1.16.0 · Đối chứng điều khiển và đường truyền
 
 1. Chạy `pwsh -NoProfile -File scripts/check-core.ps1` và `dotnet run --project Tests -c Release --no-build -- --cfg "<đường dẫn CFG>"`. Với bộ có đủ WASD, ngắm, lia và nút bắn tương thích, đọc kết quả `CFG Custom XY` và `CFG split X/Y`. Kiểm tra từng nhịp 120/240 Hz, 800/1600/3200 DPI và các chiều rộng 1920/2340/2400. Không dùng các số này để công bố độ trễ thật.
