@@ -424,6 +424,21 @@ try
     var reopened = privacyStore.Load("undo");
     Check(ShooterProfile.Restore(reopened) && reopened.Options is { UseHistory:false, WifiPlayHistory:false, SmartFps:false },
         "User opt-outs survive saved FPS undo and reopen");
+    foreach (bool enable in new[] { true, false })
+    foreach (int cap in new[] { 0, 90 })
+    {
+        var user = new Preferences { Options = new() { SmartFps = !enable, Size = 1920 } };
+        ShooterProfile.Apply(user);
+        user.Options = user.Options with { SmartFps = enable, WifiPlayHistory = true };
+        user.BeforeShooter = user.BeforeShooter! with { AppliedSmartFps = null };
+        ShooterProfile.Apply(user, cap: cap);
+        ShooterProfile.Apply(user);
+        privacyStore.Save("repeat", user);
+        var saved = privacyStore.Load("repeat");
+        Check(ShooterProfile.Restore(saved) && saved.Options.SmartFps == enable &&
+            saved.Options is { Size:1920, UseHistory:true, WifiPlayHistory:true },
+            "Repeated FPS presets keep the latest manual Smart FPS choice after reload");
+    }
     var store = new Profiles(folder);
     foreach (bool right in new[] { true, false })
     {

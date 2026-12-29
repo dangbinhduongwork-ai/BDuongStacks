@@ -110,8 +110,12 @@ public static class ShooterProfile
             prefs.Maps.Add(existing, map);
         }
         bool smart = cap == 0 && prefs.Options.UseHistory && prefs.Options.SmartFps;
-        prefs.BeforeShooter = (prefs.BeforeShooter ?? new ShooterBackup(prefs.Selected, prefs.Options))
-            with { AppliedSmartFps = smart };
+        var backup = prefs.BeforeShooter ?? new ShooterBackup(prefs.Selected, prefs.Options);
+        // Carry a manual edit (including the null marker from the UI) into the
+        // undo target before another preset, possibly with a fixed cap, hides it.
+        if (backup.AppliedSmartFps != prefs.Options.SmartFps)
+            backup = backup with { Options = backup.Options with { SmartFps = prefs.Options.SmartFps } };
+        prefs.BeforeShooter = backup with { AppliedSmartFps = smart };
         prefs.Selected = existing;
         prefs.Options = prefs.Options with
         {
