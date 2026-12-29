@@ -99,7 +99,12 @@ public partial class MainWindow
         UpdateLayout();
         Scroll.ScrollToVerticalOffset(HistoryCard.TranslatePoint(new Point(), Pages).Y - 65);
         UpdateLayout();
-        if (!HistoryDelta.Text.Contains("+12") || !HistoryDelta.Text.Contains("120 Hz 2/2")) throw new InvalidOperationException("Game history comparison");
+        if (!HistoryDelta.Text.StartsWith("B trừ A · -12") || !HistoryDelta.Text.Contains("120 Hz 2/2"))
+            throw new InvalidOperationException("Game history comparison");
+        PreviousA.SelectedIndex = 1;
+        PreviousB.SelectedIndex = 0;
+        if (!HistoryDelta.Text.StartsWith("B trừ A · +12"))
+            throw new InvalidOperationException("Reverse game history comparison");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(folder, "history.png"));
         ShowHistory(null);
     }
