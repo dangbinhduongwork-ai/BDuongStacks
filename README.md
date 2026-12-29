@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Khi xem độ trễ, tách **đợi ghi** và **ghi socket**. Hai số này mô tả công việc trên PC. Khứ hồi ADB, thời gian Android xử lý và thời gian xuất hình được đo theo cách khác.
+
 Khi đường gửi chậm, ứng dụng có thể bỏ bớt điểm giữa trên đoạn lia thẳng đã trễ trước lúc bắn hoặc nhả. Điểm ngắm cuối và thứ tự nút vẫn được giữ.
 
 Khi dùng luồng chuột độc lập với Thi đấu hoặc Raw, phần mềm có thể gửi ngay đợt lia đã đến hạn nếu bộ hẹn giờ còn chờ. Giữ nguyên độ nhạy để so hai chế độ ở cùng nhịp.

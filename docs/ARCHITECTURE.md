@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.19.0 · Giảm việc chờ khi gửi điều khiển qua USB và Wi-Fi
+
+TouchLink có một luồng tiêu thụ kênh, không chạy phần tiếp tục ghi trên luồng nhận chuột. Thử TryRead trước WaitToReadAsync. Xử lý tối đa số mục có sẵn khi bắt đầu lượt ghi, dừng tại biên điều khiển hoặc dung lượng bộ đệm. Dữ liệu mới được đọc ngay ở lượt sau. SessionLatency duy trì tổng theo từng khối 64 ô để bỏ qua các khối trước phân vị, giữ nguyên độ phân giải và giá trị lớn nhất.
+
 ## v1.18.0 · Giữ đúng điểm ngắm trước khi bắn và nhả
 
 TouchLink chỉ xem trước gói kế tiếp qua TryPeek. Khi cùng kích thước và nút bắn, chuột hoặc thao tác nhả đang chờ, MovePressure.BeforeQueuedButton chỉ giảm đoạn MOVE thẳng cùng ID có tuổi ít nhất một nhịp 120 Hz, hoặc 240 Hz khi nghẽn kéo dài. Giữ hai đầu và giới hạn bước mới tối đa 24 pixel. Gói có nút nằm cuối vẫn kết thúc lượt ghi. Không đọc vượt nút. Gói chứa cả lia và nút đã quá một nhịp 60 Hz cũng có thể giảm khi không còn gói sau.
