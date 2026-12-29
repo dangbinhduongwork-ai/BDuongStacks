@@ -95,7 +95,10 @@ internal partial class Session
                     Detach();
                     channelBroken = true;
                 }
-            }), device.Wireless, choice.Settings.FastCable(device));
+            }), device.Wireless, choice.Settings.FastCable(device))
+            {
+                ScopedWindow=device.Wireless && o.WifiAimAuto && o.FpsGame ? new() : null
+            };
             try
             {
                 await channel.Open(token);

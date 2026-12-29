@@ -5,6 +5,11 @@ public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrit
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public SessionStats? Session { get; init; }
+    // Private to the opt-in Wi-Fi trial. Never mix with the whole-game segment.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Latency? ScopedWindow { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public long ScopedSamples { get; init; }
     public MouseSetup? Setup { get; init; }
     public int DispatchHz { get; init; }
     public int PacketHz { get; init; }

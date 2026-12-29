@@ -110,9 +110,12 @@ internal partial class Overlay
         var ui = uiTime.Snapshot();
         var write = link.WriteTime.Snapshot();
         var path = link.RawToWrite.Snapshot();
+        long observed=0;
+        var scoped=link.ScopedWindow?.Snapshot(out observed);
         lock (surface.InputGate)
             return new(ui, write, path, frames.Rate, peakBurst, late, ticks)
             {
+                ScopedWindow=scoped, ScopedSamples=observed,
                 Session = totals, CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
                 ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced),
                 ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped),
@@ -130,7 +133,7 @@ internal partial class Overlay
         initialResets = surface.Engine.CameraResets;
         initialClipped = surface.Engine.ClippedSweeps;
         uiTime.Reset(); ticks = late = peakBurst = 0;
-        MouseTime.Reset(); link.RawToWrite.Reset();
+        MouseTime.Reset(); link.RawToWrite.Reset(); link.ScopedWindow?.Reset();
         activeTicks = rawIntervals = previousRaw = 0;
         lastDispatch = dispatchTicks = intervals = 0;
     }

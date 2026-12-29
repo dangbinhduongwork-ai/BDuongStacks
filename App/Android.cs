@@ -197,11 +197,12 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
     internal SessionStats Totals() => session.Snapshot();
     internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();
+    internal TimingWindow? ScopedWindow { get; init; }
     long reducedMoves;
     internal long ReducedMoves => Interlocked.Read(ref reducedMoves);
     internal void ResetTiming()
     {
-        QueueDelay.Reset(); WriteTime.Reset(); RawToWrite.Reset(); Interlocked.Exchange(ref reducedMoves, 0);
+        QueueDelay.Reset(); WriteTime.Reset(); RawToWrite.Reset(); ScopedWindow?.Reset(); Interlocked.Exchange(ref reducedMoves, 0);
     }
     readonly CancellationTokenSource life = new();
     TcpClient? socket;
@@ -358,7 +359,12 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     session.Observe(InputPath.Write, write);
                     if (edgeAt > 0) session.Edge(edgePath, Stopwatch.GetElapsedTime(edgeAt, end).TotalMilliseconds, edgeContext);
                     if (combatRaw > 0) session.Observe(InputPath.CombatMotion, Stopwatch.GetElapsedTime(combatRaw, end).TotalMilliseconds);
-                    if (scopedRaw > 0) session.Scoped(scopedRaw, scopedAt, begin, end);
+                    if (scopedRaw > 0)
+                    {
+                        session.Scoped(scopedRaw, scopedAt, begin, end);
+                        if (scopedRaw<=scopedAt && scopedAt<=begin)
+                            ScopedWindow?.Observe(Stopwatch.GetElapsedTime(scopedRaw,end).TotalMilliseconds);
+                    }
                     if (raw != 0)
                     {
                         double age = Stopwatch.GetElapsedTime(raw, end).TotalMilliseconds;

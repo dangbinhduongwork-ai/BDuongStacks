@@ -6,6 +6,7 @@ public sealed class TimingWindow
     readonly double[] times = new double[256];
     readonly System.Threading.Lock gate = new();
     int next, count;
+    long total;
     Latency? previous;
     bool changed;
     public void Reset()
@@ -13,6 +14,7 @@ public sealed class TimingWindow
         lock (gate)
         {
             count = next = 0;
+            total = 0;
             previous = null;
             changed = false;
         }
@@ -23,6 +25,7 @@ public sealed class TimingWindow
         if (!double.IsFinite(milliseconds) || milliseconds < 0) return;
         lock (gate)
         {
+            total++;
             times[next] = milliseconds;
             next = (next + 1) % times.Length;
             if (count < times.Length) count++;
@@ -31,11 +34,13 @@ public sealed class TimingWindow
     }
 
     // One consumer (session statistics), potentially multiple producers.
-    public Latency? Snapshot()
+    public Latency? Snapshot() => Snapshot(out _);
+    public Latency? Snapshot(out long observed)
     {
         Span<double> sample = stackalloc double[256];
         lock (gate)
         {
+            observed = total;
             if (!changed) return previous;
             sample = sample[..count];
             times.AsSpan(0, count).CopyTo(sample);

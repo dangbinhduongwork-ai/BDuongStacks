@@ -71,8 +71,15 @@ static class WirelessCombat
         var clear=new Latency(150,.15,.4){ P99=.7 };
         InputHealth Report(int hz,int block,double p95) =>
             new(clear,clear,new Latency(150,2,p95){P99=p95+1},hz,1,0,120*block)
-            { Setup=key,PacketHz=1000,DispatchHz=hz };
+            { Setup=key,PacketHz=1000,DispatchHz=hz,ScopedWindow=new(120,1,p95){P99=p95+1},ScopedSamples=120*block };
         Sample video=new(119,0);
+        var samples=new TimingWindow();
+        for(int i=0;i<400;i++) samples.Observe(i);
+        samples.Observe(double.NaN);
+        check(samples.Snapshot(out long total)?.Count==256 && total==400 &&
+            samples.Snapshot(out long repeat)!=null && repeat==400,"Bound scoped history while counting new samples");
+        samples.Reset();
+        check(samples.Snapshot(out total)==null && total==0,"Reset samples across mouse rates");
         var duplicate=new WifiAim();
         duplicate.Select(key,120,120);
         var one=Report(120,1,8);
@@ -96,6 +103,27 @@ static class WirelessCombat
                 blocked==1?new(107,9):video,blocked==2?42:35,blocked==3?null:clear,blocked==4);
             check(trial.Select(blocked==5 ? key with { Dpi=3200 } : key,120,120)==120,
                 "No 240 Hz on missing evidence, heat, low packet rate, pressure or setup change");
+        }
+        foreach(var bad in new[]{0,1,2,3,4,5,6,7})
+        {
+            trial.Reset();
+            trial.Select(key,120,120);
+            for(int n=1;n<=3;n++)
+            {
+                var report=Report(120,n,8);
+                trial.Observe(bad switch {
+                    0=>report with {ScopedWindow=null}, 1=>report with {ScopedSamples=101},
+                    2=>report with {ScopedWindow=new(105,1,7){P99=5}}, _=>report },
+                    bad==3 ? new Sample(118,1) : video,35,clear,false);
+            }
+            if(bad==4) trial.Observe(Report(120,3,8),video,35,clear,true);
+            if(bad>=5)
+            {
+                check(trial.Select(key,120,120)==240,"Start bounded Wi-Fi trial");
+                for(int n=1;n<=3;n++) trial.Observe(Report(240,n,4) with {ScopedWindow=bad switch {
+                    5=>null,6=>new(101,1,7){P99=9.1},_=>new(101,1,8.1){P99=9} }},video,35,clear,false);
+            }
+            check(trial.Select(key,120,120)==120,"No stale scoped, elevated p95/p99, dropped frames or pressure at relock");
         }
         var delays=new[]{2d,4,4.2,6,8,12,16.7,24,33,50,80,100};
         Contact[] grid=[new(1,2,.6,.5),new(1,2,.6002,.5),new(1,2,.602,.5),
