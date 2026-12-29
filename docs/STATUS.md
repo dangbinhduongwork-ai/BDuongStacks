@@ -1,3 +1,7 @@
+# v1.13.0 · Wi-Fi nhẹ hơn ở 30, 45 và 60 FPS
+
+Dựng Release, 8.467 kiểm tra lõi và thử CFG. Đã đối chiếu khởi chạy nóng và hạ nhiệt từ 120 FPS, 5 cấu hình theo Hz và trần đã học. WPF kiểm tra 60 Hz, cảnh báo tải khi pin nóng và đệm 8 ms của Chất lượng cao. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
+
 # v1.12.1 · Sửa gia tốc chéo và giữ lựa chọn lịch sử
 
 Dựng Release, 8.372 phép kiểm tra lõi và bài CFG đạt. Mô phỏng giữ W+D, phải bắn, trái ngắm với bản sao CFG ở 800/1600 DPI, nhịp 120/240 Hz và tăng tốc 25% cho chênh lệch chéo từ 21,95% xuống xấp xỉ 0%. Đã thử lưu, mở lại và hoàn tác sau khi tắt lịch sử. Chưa đo trên Android thật. Xem [kiểm thử](QUALITY.md).
