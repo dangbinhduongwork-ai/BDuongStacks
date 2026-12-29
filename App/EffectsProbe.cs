@@ -101,7 +101,9 @@ internal sealed class EffectsProbe : Window
         if (!Glass.Motion) throw new InvalidOperationException("Windows đang giảm chuyển động. Chọn Đo 15 giây để đo riêng FPS.");
         var readOnly = options with { Record = false, ScreenOff = false, Mapped = false, Uhid = false, Audio = false };
         var plan = Plan.Pick(phone, readOnly.ForTransport(device));
-        var args = plan.Arguments(device.Serial, readOnly, null).Where(a => !a.StartsWith("--window-title="));
+        var args = plan.Arguments(device.Serial, readOnly, null).Where(a => !a.StartsWith("--window-title=")).ToList();
+        int buffer=PlayerMode.Pick(options).BufferMs;
+        if(buffer>0) args.Add($"--video-buffer={buffer}");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(55));
         var token = limit.Token;
@@ -151,7 +153,7 @@ internal sealed class EffectsProbe : Window
             string model = device.Model == device.Serial ? "Android" : device.Model;
             return new(model, texture, plan.Codec, plan.Fps, (time.Elapsed - begin).TotalSeconds, periods.ToArray())
             {
-                Environment = MeasurementContext.From(phone, plan),
+                Environment = MeasurementContext.From(phone, plan, device), BufferMs = buffer,
                 Decoder = Volatile.Read(ref decoder),
                 P10On = PlaybackStats.Calculate(on, null, null)?.P10Fps,
                 P10Off = PlaybackStats.Calculate(off, null, null)?.P10Fps

@@ -28,7 +28,7 @@ static class MeasurementPlanChecks
             check(plan==(Plan.Pick(phone,play) with { Audio=false }) && plan.Fps==monitor &&
                 trial.VideoBuffer==PlayerMode.Pick(play).BufferMs && !trial.ScreenOff && !trial.Record &&
                 !trial.SuperSharp && saved.SuperSharp && saved.Audio, "Read-only test follows selected transport");
-            var ctx=MeasurementContext.From(phone,plan,device,trial.VideoBuffer);
+            var ctx=MeasurementContext.From(phone,plan,device);
             check(ctx.Detail.Contains(device.Wireless ? "Wi-Fi" : "USB") && !ctx.Detail.Contains(device.Serial),
                 "Label measured transport without address");
         }

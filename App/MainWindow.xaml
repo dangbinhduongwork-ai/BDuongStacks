@@ -497,9 +497,9 @@
                 <Polyline Name="FrameLine" StrokeThickness="1.5" Stroke="#91DCF9" StrokeLineJoin="Round"/>
               </Grid>
             </Viewbox>
-            <CheckBox Name="CompareEffects" Click="MeasureSetting" Content="So sánh chuyển động giọt nước · 4 lượt × 8 giây"/>
-            <CheckBox Name="ExtendedStudy" Click="MeasureSetting" Content="Đo chuyên sâu · thử 60 / 90 / 120 FPS tùy máy" ToolTip="Thêm 15 giây mỗi mức và một lượt đối chiếu giải mã GPU/CPU. Nếu chọn so sánh, lặp đủ 3 lần. Thử thêm H.264, H.265 hoặc AV1 nếu có. Tổng thời gian khoảng 3–4 phút. Bấm Dừng đo để hủy."/>
-            <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự mở cửa sổ đo khi cắm một điện thoại USB"/>
+            <CheckBox Name="CompareEffects" Click="MeasureSetting" Content="USB · So sánh chuyển động giọt nước · 4 lượt × 8 giây"/>
+            <CheckBox Name="ExtendedStudy" Click="MeasureSetting" Content="USB · Đo chuyên sâu · thử 60 / 90 / 120 FPS tùy máy" ToolTip="Thêm 15 giây mỗi mức và một lượt đối chiếu giải mã GPU/CPU. Nếu chọn so sánh, lặp đủ 3 lần. Thử thêm H.264, H.265 hoặc AV1 nếu có. Tổng thời gian khoảng 3–4 phút. Bấm Dừng đo để hủy."/>
+            <CheckBox Name="AutoMeasure" Click="MeasureSetting" Content="Tự đo khi cắm một điện thoại USB" ToolTip="Mỗi lần kết nối một điện thoại đã cấp quyền, khi ứng dụng đang mở. Không ghi video hay gửi thao tác. Dừng bằng nút Dừng đo."/>
             <DockPanel Name="CompareVideoPanel" Margin="0,8,0,8">
               <Button Name="CompareVideo" DockPanel.Dock="Left" Content="Thử video" Padding="14,7" Margin="0,0,12,0"
                       Click="CompareVideoClick" IsEnabled="{Binding IsEnabled, ElementName=MeasureButton}"/>

@@ -78,6 +78,8 @@ internal static class Diagnostics
         var o = options with { Record = false, ScreenOff = false, Audio = false, Mapped = false, Uhid = false };
         var plan = Plan.Pick(phone, o.ForTransport(device));
         var args = plan.Arguments(device.Serial, o, null).Where(a => !a.StartsWith("--window-title=")).ToList();
+        int buffer=trial?.Buffer ?? PlayerMode.Pick(options).BufferMs;
+        if (trial==null && buffer>0) args.Add($"--video-buffer={buffer}");
         if (trial != null)
         {
             if (trial.Buffer is not (0 or 4 or 8 or 16) || trial.Codec != plan.Codec || trial.Hardware != plan.Hardware)
@@ -155,7 +157,7 @@ internal static class Diagnostics
                 samples, await roundTrip.ConfigureAwait(false), video.ExitCode == 0 && sizes.Length > 0) with
             {
                 Pc = pc.Mean(Math.Max(0, (watch.Elapsed - started).TotalSeconds - 1)),
-                Environment = MeasurementContext.From(phone, plan),
+                Environment = MeasurementContext.From(phone, plan, device), BufferMs = buffer,
                 Decoder = lines.LastOrDefault(s => s.Contains("Video decoding:"))?.Split(':').Last().Trim()
             };
         }

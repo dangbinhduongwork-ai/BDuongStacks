@@ -135,6 +135,7 @@ public partial class MainWindow
     void Empty()
     {
         phone = null; UpdateRatio(); device = null; Start.IsEnabled = MeasureButton.IsEnabled = false;
+        MeasureButton.Content = MeasureLabel;
         RefreshQuick();
         PresentTuning(null, null);
         State.Text = "Chưa kết nối"; Dot.Fill = Brushes.Goldenrod;
@@ -194,7 +195,10 @@ public partial class MainWindow
             return;
         }
         PresentTuning(null, null);
+        bool switched = (device?.Wireless==true)!=d.Wireless;
         device = d;
+        MeasureButton.Content = MeasureLabel;
+        if (switched && !smoke) ShowLastResult();
         var profileId = d.Online ? d.Serial : "default";
         if (serial != profileId && !(d.Wireless && d.Online)) LoadProfile(profileId);
         Dot.Fill = Brushes.Goldenrod;

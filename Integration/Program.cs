@@ -1089,7 +1089,7 @@ internal static class Program
             Console.WriteLine("PASS · scoped encoder listing and Android foreground package");
             var diagnostic = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true }, default);
             if (!diagnostic.Completed || diagnostic.Pc is not { Samples: >= 3 } || diagnostic.Transport?.Count != 31 || diagnostic.MeanFps is not > 0 ||
-                diagnostic.P10Fps == null || diagnostic.Environment != MeasurementContext.From(phone, Plan.Pick(phone, prefs.Options)) ||
+                diagnostic.P10Fps == null || diagnostic.BufferMs != 0 || diagnostic.Environment != MeasurementContext.From(phone, Plan.Pick(phone, prefs.Options), device) ||
                 string.IsNullOrWhiteSpace(diagnostic.Decoder) ||
                 diagnostic.Texture != "480x240" || !File.ReadAllText(Android.Tool("bridge.log")).Contains("control=false"))
                 throw new Exception("Read-only benchmark failed · " + diagnostic.Summary());
@@ -1102,7 +1102,7 @@ internal static class Program
             var buffered = await Diagnostics.Run(device, phone, prefs.Options with { Record = true, ScreenOff = true, Uhid = true },
                 default, new(diagnostic.Codec, prefs.Options.Hardware, 4), _ => received = true);
             if (!received || !buffered.Completed || buffered.Texture != diagnostic.Texture || buffered.Cap != diagnostic.Cap ||
-                buffered.Codec != diagnostic.Codec || buffered.Environment != diagnostic.Environment)
+                buffered.Codec != diagnostic.Codec || buffered.BufferMs != 4 || buffered.Environment != diagnostic.Environment)
                 throw new Exception("Buffered diagnostic changed video plan");
             Console.WriteLine("PASS · read-only 4 ms video trial and optional Windows timestamps preserve size, bitrate, codec and cap");
             var packets = ReadPackets().Length;

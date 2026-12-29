@@ -24,17 +24,15 @@ public sealed record MeasurementContext(int Api, int DisplayHz, double StartBatt
 {
     public int CurrentHz { get; init; }
     public string? Connection { get; init; }
-    public int? BufferMs { get; init; }
-    public static MeasurementContext From(Phone phone, Plan plan, Device device, int bufferMs) =>
+    public static MeasurementContext From(Phone phone, Plan plan, Device device) =>
         From(phone,plan) with
         {
-            Connection=device.Wireless ? "Wi-Fi" : device.Emulator ? "Giả lập" : "USB",
-            BufferMs=bufferMs
+            Connection=device.Wireless ? "Wi-Fi" : device.Emulator ? "Giả lập" : "USB"
         };
     public static MeasurementContext From(Phone phone, Plan plan) =>
         new(phone.Api, phone.Hz, phone.BatteryC, plan.Mbps) { CurrentHz=phone.CurrentHz };
     public string Detail => (Connection is { } link ? $"{link} · " : "") +
-        (BufferMs is int buffer ? $"đệm {buffer} ms · " : "") + $"API {Api} · {new DisplayRate(CurrentHz,DisplayHz).Label} · yêu cầu {RequestedMbps} Mbps" +
+        $"API {Api} · {new DisplayRate(CurrentHz,DisplayHz).Label} · yêu cầu {RequestedMbps} Mbps" +
         (StartBatteryC > 0 ? $" · pin lúc đầu {StartBatteryC:0.#} °C" : "");
 }
 
@@ -42,6 +40,7 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
     int Samples, double? MeanFps, int Skipped, Latency? Transport, bool? Finished = null)
 {
     public Guid RunId { get; init; }
+    public int? BufferMs { get; init; }
     public bool PhysicalUsb { get; init; }
     public MeasurementContext? Environment { get; init; }
     public FramePacing? Pacing { get; init; }
@@ -75,6 +74,7 @@ public record Benchmark(string Model, string Texture, string Codec, int Cap, dou
         if (P10Fps != null) fps += $" · p10 {P10Fps} FPS";
         if (!string.IsNullOrEmpty(Decoder)) fps += " · " + Decoder;
         if (Environment != null) fps += "\n" + Environment.Detail;
+        if (BufferMs is int buffer) fps += $" · đệm {buffer} ms";
         if (Pc != null) fps += "\n" + Pc.Summary();
         string latency = Transport?.ToString() ?? "không có dữ liệu";
         string state = Completed ? "" : !EnoughFrames ? "Chưa đủ mẫu FPS · " : !EnoughEchoes ? "Thiếu mẫu khứ hồi ADB · " : "Đã ngắt · ";

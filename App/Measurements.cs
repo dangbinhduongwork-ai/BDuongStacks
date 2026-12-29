@@ -13,7 +13,8 @@ public partial class MainWindow
     readonly HashSet<string> measured = [];
     CancellationTokenSource? measurement;
     bool Compare => CompareEffects.IsChecked == true;
-    string MeasureLabel => Extended ? "Đo chuyên sâu" : Compare && Glass.Motion ? "Đo 4 lượt" : "Đo 15 giây";
+    string MeasureLabel => device?.Wireless==true ? "Đo Wi-Fi 15 giây" : UsbMeasureLabel;
+    string UsbMeasureLabel => Extended ? "Đo chuyên sâu" : Compare && Glass.Motion ? "Đo 4 lượt" : "Đo 15 giây";
 
     void LoadMeasurements()
     {
@@ -33,14 +34,18 @@ public partial class MainWindow
     void ShowLastResult()
     {
         MeasureButton.Content = MeasureLabel;
-        LoadStudy();
+        if (device?.Wireless==true) StudyResult.Text = "";
+        else LoadStudy();
         FrameChart.Visibility = Visibility.Collapsed;
         FrameInfo.Text = "";
         MeasureResult.Text = Compare ? "Kết nối Android qua USB để so sánh chuyển động của thanh công cụ." :
             "Kết nối Android để đo FPS hiển thị và độ trễ đường truyền.";
-        bool effectsEnabled = Compare && Glass.Motion;
+        bool wifi=device?.Wireless==true;
+        bool effectsEnabled = !wifi && Compare && Glass.Motion;
         if (Compare && !effectsEnabled) MeasureResult.Text = "Windows đã tắt chuyển động. Có thể đo FPS và khứ hồi trong 15 giây.";
-        string path = Path.Combine(DataDirectory, effectsEnabled ? "last-effects.json" : "last-measurement.json");
+        if (wifi) MeasureResult.Text = "Wi-Fi · bấm Đo Wi-Fi để đo 15 giây. Các tùy chọn chuyên sâu dành cho USB.";
+        string path = Path.Combine(DataDirectory, wifi ? "last-wifi-measurement.json" :
+            effectsEnabled ? "last-effects.json" : "last-measurement.json");
         if (!File.Exists(path)) return;
         try
         {
@@ -48,6 +53,7 @@ public partial class MainWindow
             var effects = effectsEnabled ? JsonSerializer.Deserialize<EffectsReport>(json) : null;
             var basic = effectsEnabled ? null : JsonSerializer.Deserialize<Benchmark>(json);
             string? result = effects?.Summary() ?? basic?.Summary();
+            if (basic!=null) result+="\n"+MeasurementPlan.Advice(basic);
             if ((effects?.Hwui ?? basic?.Hwui) is { } hwui) FrameInfo.Text = "Dựng giao diện Android · HWUI · " + hwui;
             if ((effects?.Pacing ?? basic?.Pacing) is { } rhythm) FrameInfo.Text += "\n" + rhythm.Summary();
             if (result != null) MeasureResult.Text = $"Lần trước · {File.GetLastWriteTime(path):dd/MM HH:mm}\n{result}";
@@ -66,7 +72,7 @@ public partial class MainWindow
             File.WriteAllText(ComparePreference, Compare ? "on" : "off");
             File.WriteAllText(StudyPreference, Extended ? "on" : "off");
             ShowLastResult();
-            Note(AutoMeasure.IsChecked == true ? "Tự đo khi kết nối một điện thoại USB · " + MeasureLabel : "Đã tắt tự đo USB.");
+            Note(AutoMeasure.IsChecked == true ? "Tự đo khi kết nối một điện thoại USB · " + UsbMeasureLabel : "Đã tắt tự đo USB.");
         }
         catch (Exception ex) { Note("Không lưu được tùy chọn đo. " + ex.Message); }
     }
@@ -74,8 +80,8 @@ public partial class MainWindow
     async Task TryAutoMeasure()
     {
         if (smoke || !CanDiscover || phone == null ||
-            AutoMeasure.IsChecked != true || device is not { Online: true } d || !Diagnostics.IsUsb(d) ||
-            list.Count(Diagnostics.IsUsb) != 1 || !measured.Add(d.Serial)) return;
+            device is not { } d || !MeasurementPlan.CanAuto(d,list,AutoMeasure.IsChecked==true) ||
+            !measured.Add(d.Serial)) return;
         await MeasureNow(true);
     }
 
@@ -113,11 +119,22 @@ public partial class MainWindow
         MeasureButton.Content = "Dừng đo";
         Nav.SelectedIndex = 4;
         State.Text = "Đang đo";
-        MeasureResult.Text = Compare ? "Đang so sánh 4 lượt. Giữ nguyên cửa sổ chiếu và cùng cảnh chuyển động trên điện thoại." :
+        var request=MeasurementPlan.For(d,Compare,Extended);
+        MeasureResult.Text = request.Effects ? "Đang so sánh 4 lượt. Giữ nguyên cửa sổ chiếu và cùng cảnh chuyển động trên điện thoại." :
             "Đang đo trong 15 giây. Giữ hình chuyển động trên điện thoại để đánh giá FPS.";
         Note("Đang chiếu chỉ đọc. Bài đo không ghi hình hay gửi phím.");
         try
         {
+            // Use live device data even if the phone has been connected for hours.
+            info = await Android.Probe(d.Serial,cts.Token);
+            cts.Token.ThrowIfCancellationRequested();
+            if (info.BatteryC>=43 && (automatic || request.Study || compareSharp || compareVideo))
+            {
+                MeasureResult.Text = $"Pin {info.BatteryC:0.#} °C · tạm dừng bài đo. Chờ máy nguội rồi bấm đo lại.";
+                Note(MeasureResult.Text);
+                return;
+            }
+            var stream=MeasurementPlan.Stream(prefs.Options,d,MonitorRate.Current(this));
             if (compareSharp)
             {
                 await CompareSharpening(d, info, cts.Token, optimize, against, playTrial);
@@ -137,18 +154,17 @@ public partial class MainWindow
                 physical = await Diagnostics.PhysicalPhone(d, cts.Token);
             }
             var runId = Guid.NewGuid();
-            if ((automatic || Compare || Extended) && !physical)
+            if ((automatic || request.Effects || request.Study) && !physical)
             { MeasureResult.Text = "Cần một điện thoại Android thật kết nối qua USB."; return; }
-            if (Extended) info = info with { BatteryC = await Battery(d, cts.Token) };
-            var package = Extended ? await GameTuning.Focus(d, cts.Token) : null;
+            var package = request.Study ? await GameTuning.Focus(d, cts.Token) : null;
             var baseline = await FrameStats.Read(d, cts.Token);
             cts.Token.ThrowIfCancellationRequested();
             EffectsReport? first = null;
             bool moving;
             bool complete;
-            if (Compare && Glass.Motion)
+            if (request.Effects && Glass.Motion)
             {
-                var report = await EffectsProbe.Run(d, info, prefs.Options, cts.Token);
+                var report = await EffectsProbe.Run(d, info, stream, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
                 report = report with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token), Pacing = lastPacing };
                 MeasureResult.Text = report.Summary();
@@ -159,19 +175,20 @@ public partial class MainWindow
             }
             else
             {
-                if (Compare) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
-                var result = await Diagnostics.Run(d, info, prefs.Options, cts.Token);
+                if (request.Effects) MeasureResult.Text = "Windows đã tắt chuyển động. Đang đo FPS và khứ hồi trong 15 giây.";
+                var result = await Diagnostics.Run(d, info, stream, cts.Token);
                 cts.Token.ThrowIfCancellationRequested();
                 result = result with { RunId = runId, PhysicalUsb = physical, Hwui = await ShowFrames(d, baseline, cts.Token), Pacing = lastPacing };
-                MeasureResult.Text = (Compare ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary();
+                MeasureResult.Text = (request.Effects ? "Windows đã tắt chuyển động. Đã chuyển sang đo 15 giây.\n" : "") + result.Summary() + "\n" + MeasurementPlan.Advice(result);
                 complete = result.Completed;
                 moving = PerformanceStudy.Moving(result);
-                StoreResult("attempt-measurement.json", result);
-                if (complete) StoreResult("last-measurement.json", result);
+                string file = d.Wireless ? "wifi-measurement.json" : "measurement.json";
+                StoreResult("attempt-"+file, result);
+                if (complete) StoreResult("last-"+file, result);
             }
-            if (Extended && moving)
+            if (request.Study && moving)
             {
-                try { await RunStudy(d, info, prefs.Options, first, package, runId, cts.Token); }
+                try { await RunStudy(d, info, stream, first, package, runId, cts.Token); }
                 catch (OperationCanceledException) { StudyResult.Text = "Đã dừng đo chuyên sâu. Giữ kết quả lượt đầu."; return; }
                 catch (Exception ex)
                 {
@@ -180,7 +197,7 @@ public partial class MainWindow
                     return;
                 }
             }
-            else if (Extended) StudyResult.Text = "Bỏ qua đo thêm. Cần đủ mẫu và giữ cùng một cảnh chuyển động.";
+            else if (request.Study) StudyResult.Text = "Bỏ qua đo thêm. Cần đủ mẫu và giữ cùng một cảnh chuyển động.";
             Note(complete ? "Đã đo xong. Xem kết quả ở đầu trang Theo dõi." : "Chưa đủ điều kiện. Xem lý do trong Theo dõi. Đã giữ kết quả hợp lệ gần nhất.");
         }
         catch (OperationCanceledException) { MeasureResult.Text = "Đã dừng hoặc hết thời gian đo."; Note(MeasureResult.Text); }
