@@ -7,5 +7,8 @@ try {
     if ($LASTEXITCODE) { throw 'Core build failed' }
     dotnet run --project Tests -c Release --no-build
     if ($LASTEXITCODE) { throw 'Core tests failed' }
-    if ($IsWindows) { & "$PSScriptRoot/test-installer-signing.ps1" }
+    if ($IsWindows) {
+        & "$PSScriptRoot/test-installer-signing.ps1"
+        & "$PSScriptRoot/test-recovery.ps1"
+    }
 } finally { Pop-Location }

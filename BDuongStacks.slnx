@@ -6,4 +6,5 @@
   <Project Path="Fixture/Fixture.csproj" />
   <Project Path="Integration/Integration.csproj" />
   <Project Path="Tests/Tests.csproj" />
+  <Project Path="WindowsTests/WindowsTests.csproj" />
 </Solution>
