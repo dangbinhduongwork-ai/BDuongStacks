@@ -294,6 +294,7 @@ internal partial class Overlay
         {
             if (!rawRegistered || source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
             foreach (var report in reports) AppendMotion(report.X, report.Y, report.At, true);
+            if (motionStart != 0 && surface.Map.Fps.DispatchOnDue()) clock?.TryDispatchPending();
         }
     }
     internal void RelativeMotion(int dx, int dy)

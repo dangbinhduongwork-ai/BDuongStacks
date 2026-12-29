@@ -33,7 +33,7 @@ internal sealed class LookClock : IDisposable
     readonly System.Threading.Lock? directGate;
     long dueAt;
     readonly Action flush;
-    bool scheduled, disposed;
+    bool scheduled, disposed, consumedByRaw;
     long posted;
     internal Action<double>? OnDispatch { get; init; }
     void Post()
@@ -42,7 +42,15 @@ internal sealed class LookClock : IDisposable
         {
             lock (directGate)
             {
-                if (!disposed && scheduled) Flush();
+                if (disposed || !scheduled) return;
+                if (consumedByRaw)
+                {
+                    // This callback belongs to a tick already delivered by the
+                    // receiver. Only re-arm if new input arrived in the meantime.
+                    consumedByRaw = scheduled = false;
+                    if (hasWork?.Invoke() == false || Schedule(true)) return;
+                }
+                Flush();
             }
             return;
         }
@@ -60,6 +68,20 @@ internal sealed class LookClock : IDisposable
         if (!timer.SafeWaitHandle.IsInvalid)
             registration = ThreadPool.RegisterWaitForSingleObject(timer, (_, _) =>
                 Post(), null, Timeout.Infinite, false);
+    }
+
+    // Called once per already buffered burst, under the same gate as Post.
+    // Leave the one-shot timer registered until its callback acknowledges us.
+    internal bool TryDispatchPending()
+    {
+        if (directGate == null || disposed || !scheduled || hasWork?.Invoke() != true) return false;
+        long now = Stopwatch.GetTimestamp();
+        if (!cadence.TryTick(now)) return false;
+        consumedByRaw = true;
+        OnDispatch?.Invoke(Stopwatch.GetElapsedTime(dueAt, now).TotalMilliseconds);
+        dueAt = now + cadence.Delay(now);
+        tick();
+        return true;
     }
 
     public bool Schedule(bool immediate = false)

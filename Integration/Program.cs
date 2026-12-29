@@ -302,6 +302,29 @@ internal static class Program
             }
         }
         Console.WriteLine("PASS · first raw tick dispatches under the input gate without a timer hop");
+        bool pending = true;
+        int delivered = 0;
+        using (var timer = new LookClock(120, Application.Current.Dispatcher,
+            () => { pending = false; delivered++; }, () => pending, rawGate))
+        {
+            lock (rawGate)
+            {
+                if (!timer.Schedule(true) || delivered!=1) throw new Exception("Missing first raw frame");
+                pending=true;
+                if (!timer.Schedule()) throw new Exception("Missing armed tick");
+                // Delay the callback behind the gate to reproduce WPF/worker contention.
+                Thread.Sleep(20);
+                if (!timer.TryDispatchPending() || delivered!=2 || timer.TryDispatchPending())
+                    throw new Exception("Overdue tick was lost or replayed");
+                pending=true;
+                if (!timer.Schedule()) throw new Exception("Next raw burst not scheduled");
+            }
+            if (!SpinWait.SpinUntil(() => Volatile.Read(ref delivered)>=3, 1500))
+                throw new Exception("Overdue handoff stranded new motion");
+            lock (rawGate)
+                if (pending || delivered!=3) throw new Exception("Duplicated overdue motion");
+        }
+        Console.WriteLine("PASS · raw receiver consumes a delayed timer once and preserves the following burst");
         if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--wifi-only"]))
         {
             await ConnectionTests.Run();

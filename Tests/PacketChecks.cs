@@ -17,6 +17,21 @@ static class PacketChecks
             packet[offset]--;
         }
         check(!RelativePackets.TryRead(packet[..47], out _, out _), "reject truncated input");
+        foreach (int rate in new[]{60,90,120,144,240})
+        {
+            var cadence = new FrameCadence(rate,720000);
+            long now = 100000;
+            check(cadence.TryTick(now),"First raw movement is immediate");
+            bool unique=true;
+            for (int i=1;i<=10000;i++)
+            {
+                long due=now+cadence.Delay(now);
+                now=due+(i%137==0 ? 3*cadence.Interval : i%4);
+                unique &= !cadence.TryTick(due-1) && cadence.TryTick(now) &&
+                    !cadence.TryTick(now) && cadence.Delay(now)>0 && cadence.Delay(now)<=cadence.Interval;
+            }
+            check(unique,"Only one dispatch per deadline despite stalls and coincident callbacks");
+        }
         var motion361 = new MotionSource();
         packet[8] = 1;
         packet[24] = 1;

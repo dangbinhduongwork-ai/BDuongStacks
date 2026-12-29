@@ -7,6 +7,15 @@ public sealed class FrameCadence(int fps, long frequency)
     long next;
     public long Delay(long now) => Math.Max(0, next - now);
 
+    // The raw receiver and timer are serialized by InputGate. Only the first
+    // arrival at a deadline may consume the current frame.
+    public bool TryTick(long now)
+    {
+        if (now < next) return false;
+        OnTick(now);
+        return true;
+    }
+
     public void OnTick(long now)
     {
         // Correct small delays gradually. Rebase after idle or a long stall.
