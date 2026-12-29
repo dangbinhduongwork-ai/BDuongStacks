@@ -6,6 +6,13 @@ Chưa có số đo game trên Android thật cho đợt v1.8.1 đến v1.12.0. C
 2. Trong phòng tập cho phép, giữ W+D, chuột phải bắn, trái ngắm, lia X rồi Y và đảo A/D. Nhả hai nút theo cả hai thứ tự, thử mất focus. So quãng rê đến cùng mốc ở 5, 20, 40 cm/s theo từng trục, cùng DPI, cùng chế độ ngắm. Mức 3% là mục tiêu riêng cho quãng rê. Muốn so thời gian từ bấm đến hình phải đo riêng, chẳng hạn bằng camera tốc độ cao.
 3. Với lịch sử đã bật, thử phiên một giờ và đọc các mốc 15, 30, 60 phút trong Theo dõi. Nếu thiếu hơn 5% số mẫu một giây, thừa hơn 5% hoặc thiếu một mốc, không kết luận đủ giờ. Khi không rõ tần số đang dùng, chỉ đánh giá luồng video. Tách p95 trên PC với độ trễ từ bấm đến hình. Không chủ động làm nóng thiết bị để thử cảnh báo.
 
+## Đối chiếu qua USB và Wi-Fi từ v1.15.0
+
+- Mở Theo dõi và dùng nút đo 15 giây. Có thể giữ nguyên tùy chọn tự đo hay đo chuyên sâu USB. Đo Wi-Fi luôn do người dùng bấm. Giữ nguyên cảnh chuyển động, chiều xoay và chế độ nguồn. Đợi hình ổn định trước mỗi lượt.
+- Để so sánh, dùng một điện thoại đã có hồ sơ USB và được nhận diện qua Wi-Fi, cùng lần mở ứng dụng. Đo mỗi đường một lần trong 20 phút. Chọn trần, bitrate, đệm, codec, giải mã và kích thước giống nhau. Phải đọc được cùng Hz, pin dưới 43 °C và chênh tối đa 3 °C. Không mặc định hai preset cùng tên có cùng thông số.
+- Công cụ tính chênh lệch theo Wi-Fi trừ USB. FPS trung bình và p10 cao hơn thường tốt hơn. Khứ hồi ADB p95 cao hơn cho thấy đường truyền chậm hơn trong bài đo. Mỗi lượt cần đủ 31 mẫu ADB, đủ mẫu video và có chuyển động. Máy không tự xác định hai cảnh chơi giống nhau. Lặp lại theo thứ tự ngược trước khi kết luận.
+- Hai kết quả nhanh được lưu riêng tại thư mục dữ liệu ứng dụng trong `last-measurement.json` và `last-wifi-measurement.json`. Cặp so sánh chỉ ở trong bộ nhớ của lần mở hiện tại. Bài thử không gửi phím, không ghi video và không thay cấu hình người dùng. Không dùng cho đánh giá tác động của bộ lọc hay để suy ra thời gian từ bấm đến hình.
+
 ## Bảng tham chiếu v1.0.0
 
 Chưa có bảng đo game trên điện thoại thật cho v1.0.0. Dùng phiên bản đã công khai trên GitHub và ghi đúng môi trường. Nếu chưa có thiết bị, để trống kết quả. Chọn Theo dõi và chỉ bật lịch sử khi cần theo dõi phiên dài. Có thể sao chép nhận xét khi đã kết thúc chơi.

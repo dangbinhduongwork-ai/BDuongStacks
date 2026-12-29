@@ -143,7 +143,11 @@ Nếu bật lịch sử, **Tối ưu chơi game** có thể ưu tiên Gốc khi 
 
 Khi dùng BDSharp, bài kiểm tra ba phút có thêm **1% thấp** tính từ trung bình 1% khoảng dựng PC dài nhất, cùng thời gian p99. Chỉ hiện khi có đủ khoảng hợp lệ. FPS trong game và thời gian từ lúc bấm chuột có thể khác.
 
-Trước khi chiếu có thể chọn **Đo 15 giây** cạnh tên điện thoại. **Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**, chơi cùng một cảnh chuyển động khoảng ba phút. Đổi luồng hoặc ngắt quãng lâu sẽ đo lại. Thống kê độ trễ gần nhất có thể gồm mẫu trước bài thử. Ứng dụng chỉ dùng các nguồn đã bật, không lưu bài thử.
+Mở **Theo dõi** rồi chọn **Tự đo khi cắm một điện thoại USB** nếu muốn ứng dụng tự thử khi đang mở. Cần một máy Android thật đã cấp quyền USB. Nếu pin từ 43 °C, đợi máy nguội rồi bấm đo lại. Bấm **Dừng đo** bất cứ lúc nào. Đo chuyên sâu thử các trần 60, 90 và 120 FPS tùy máy và cấu hình.
+
+Trước khi chiếu, chọn **Đo 15 giây** hoặc **Đo nhanh 15 giây** cho USB và **Đo Wi-Fi 15 giây** khi kết nối không dây. Lượt ngắn dùng cấu hình video của đường truyền đang chọn, tắt âm thanh, ghi hình, điều khiển và bộ lọc. Để so hai đường truyền, xem [quy trình đo cùng cảnh](docs/DEVICE-TEST.md). Số khứ hồi ADB đo đường truyền. Muốn biết độ trễ từ thao tác đến hình, cần đo riêng.
+
+**Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**, chơi cùng một cảnh chuyển động khoảng ba phút. Đổi luồng hoặc ngắt quãng lâu sẽ đo lại. Thống kê độ trễ gần nhất có thể gồm mẫu trước bài thử. Ứng dụng chỉ dùng các nguồn đã bật, không lưu bài thử.
 
 1. Mở khu luyện tập, dùng cùng một cảnh có chuyển động. Nhấn `Ctrl + Shift + P` để xem điểm chạm, FPS và độ trễ trên PC. Chạy thử khi đang giữ cả hướng chạy, bắn và ngắm.
 2. Để đo phản hồi hình ảnh, thả khóa chuột bằng `F1`, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.
