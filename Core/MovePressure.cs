@@ -8,7 +8,8 @@ public static class MovePressure
     public static int BeforeButton(Span<Contact> batch, int width, int height, int queued, double ageMs, bool burst)
     {
         if (batch.Length < 4 || width is < 1 or > 65535 || height is < 1 or > 65535 ||
-            queued < (burst ? 1 : 2) || !double.IsFinite(ageMs) || ageMs < 1000d / (burst ? 240 : 120))
+            queued < 0 || !double.IsFinite(ageMs) || ageMs < 1000d / (burst ? 240 : 120) ||
+            (queued < (burst ? 1 : 2) && ageMs < 1000d/60))
             return batch.Length;
         int n=0;
         while (n<batch.Length && batch[n].Action==2 && batch[n].Id==batch[0].Id)
@@ -18,6 +19,23 @@ public static class MovePressure
         }
         if (n<3 || n==batch.Length || batch[n].Action is not (0 or 1)) return batch.Length;
 
+        return StraightPrefix(batch,n,width,height);
+    }
+
+    // The next queue item starts with a button. It remains owned by the FIFO
+    // and is never consumed here. Reduce only a stale, single-camera prefix.
+    public static int BeforeQueuedButton(Span<Contact> moves, int width, int height, double ageMs, bool burst)
+    {
+        if (moves.Length < 3 || width is <1 or >65535 || height is <1 or >65535 ||
+            !double.IsFinite(ageMs) || ageMs < 1000d/(burst ? 240 : 120)) return moves.Length;
+        foreach (var m in moves)
+            if (m.Id!=moves[0].Id || m.Action!=2 || m.X is not (>=0 and <=1) || m.Y is not (>=0 and <=1))
+                return moves.Length;
+        return StraightPrefix(moves,moves.Length,width,height);
+    }
+
+    static int StraightPrefix(Span<Contact> batch,int n,int width,int height)
+    {
         int kept=1;
         for(int i=1;i<n-1;i++)
         {

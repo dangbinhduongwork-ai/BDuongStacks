@@ -149,7 +149,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     readonly string id = Random.Shared.Next(1, int.MaxValue).ToString("x8");
     // A snapshot of the actual contact coordinates and orientation at the input edge.
     // Binary encoding runs on the existing single socket writer, off the UI dispatcher.
-    readonly record struct Queued(byte[]? Data, int Length, long At, Contact[]? Points = null,
+    internal readonly record struct Queued(byte[]? Data, int Length, long At, Contact[]? Points = null,
         int Width = 0, int Height = 0, long Raw = 0, long Press = 0, InputPath Path = default, InputContext Context = default)
     {
         internal long CombatRaw => (Context & InputContext.MovingShot) != 0 ? Raw : 0;
@@ -169,12 +169,20 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             }
         }
         internal bool StartsWithRelease => Points != null ? Points[0].Action == 1 : Data is [2, 1, ..];
-        internal int Write(Span<byte> output, int backlog, bool wifi, bool burst)
+        internal bool ButtonNext(ChannelReader<Queued> pending) =>
+            Raw>0 && Press==0 && pending.TryPeek(out var edge) &&
+            edge.Width==Width && edge.Height==Height && edge.Points is { Length:>0 } points &&
+            (points[0].Action==1 || points[0].Action==0 && edge.Press>0 &&
+                ((edge.Context & InputContext.Fire)!=0 || edge.Path is InputPath.Left or InputPath.Right));
+        internal int Write(Span<byte> output, int backlog, bool wifi, bool burst, ChannelReader<Queued> pending)
         {
             if (Points == null) { Data.AsSpan().CopyTo(output); return Length; }
             int count = Length / 32;
-            if (Raw != 0 && Press != 0 && CombatRaw != 0 && backlog > 0 && count >= 4)
+            if (Raw != 0 && Press != 0 && (CombatRaw != 0 || (Context & InputContext.Fire)!=0) && count >= 4)
                 count = MovePressure.BeforeButton(Points.AsSpan(0,count),Width,Height,backlog,
+                    Stopwatch.GetElapsedTime(At).TotalMilliseconds,burst);
+            else if (count>=3 && backlog>0 && ButtonNext(pending))
+                count = MovePressure.BeforeQueuedButton(Points.AsSpan(0,count),Width,Height,
                     Stopwatch.GetElapsedTime(At).TotalMilliseconds,burst);
             else if (Raw != 0 && backlog >= (burst || wifi && ScopedRaw != 0 ? 1 : 2) && Press == 0 && !EndsWrite)
             {
@@ -316,7 +324,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             double age=Stopwatch.GetElapsedTime(newest,stamp).TotalMilliseconds;
                             // Only collapse exact straight interior points before the normal threshold.
                             // A queued button edge still ends this write, after every preceding turn.
-                            int used = wireless
+                            int used = first.ButtonNext(pending)
+                                ? MovePressure.BeforeQueuedButton(shortMoves.AsSpan(0,n),first.Width,first.Height,age,burst)
+                                : wireless
                                 ? MovePressure.Wifi(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0,scopedRaw!=0,burst)
                                 : MovePressure.Usb(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0,scopedRaw!=0,burst);
                             for (int i = 0; i < used; i++) shortMoves[i].Write(buffer.AsSpan(32 * i), first.Width, first.Height);
@@ -325,7 +335,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         }
                         else
                         {
-                            length = first.Write(buffer, backlog, wireless, burst);
+                            length = first.Write(buffer, backlog, wireless, burst, pending);
                             saved = first.Length - length;
                         }
                         bool boundary = first.EndsWrite;
@@ -339,7 +349,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
-                                int size = next.Write(buffer.AsSpan(length), wireless || fastUsb ? pending.Count : backlog, wireless, burst);
+                                int size = next.Write(buffer.AsSpan(length), wireless || fastUsb ? pending.Count : backlog, wireless, burst, pending);
                                 length += size;
                                 saved += next.Length - size;
                             }

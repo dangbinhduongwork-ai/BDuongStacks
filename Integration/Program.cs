@@ -325,6 +325,7 @@ internal static class Program
                 if (pending || delivered!=3) throw new Exception("Duplicated overdue motion");
         }
         Console.WriteLine("PASS · raw receiver consumes a delayed timer once and preserves the following burst");
+        QueuedEdgeChecks.Run();
         if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--wifi-only"]))
         {
             await ConnectionTests.Run();

@@ -20,6 +20,28 @@ static class ReserveChecks
         check(MovePressure.BeforeButton(distinct,256,256,6,22,true)==5,"No thinning across two fingers");
         Contact[] longJump=[M(1),M(21),M(45),new(4,1,.5,.6)];
         check(MovePressure.BeforeButton(longJump,256,256,6,22,true)==4,"No long jumps before fire");
+        foreach (bool burst in new[]{false,true})
+        {
+            double threshold=1000d/(burst?240:120);
+            var head=path[..6];
+            check(MovePressure.BeforeQueuedButton(head,256,256,threshold-.01,burst)==head.Length &&
+                head.SequenceEqual(path[..6]),"Fresh pre-shot motion stays intact");
+            int n=MovePressure.BeforeQueuedButton(head,256,256,threshold,burst);
+            check(n==4 && head[..n].SequenceEqual(new[]{path[0],path[2],path[4],path[5]}),
+                "Queued shot retains aim endpoints, elbow and reversal");
+            var split=path.ToArray();
+            check(MovePressure.BeforeButton(split,256,256,0,17,burst)==6 &&
+                split[4]==path[6] && split[5]==path[7],"An aged final packet preserves both edges without more input");
+        }
+        foreach (var extra in new[]{new Contact(1,2,.5,.5),new(4,1,.5,.5),new(4,0,.5,.5),new(4,2,double.NaN,0)})
+        {
+            Contact[] mixed=[M(1),M(2),M(3),extra];
+            var copy=mixed.ToArray();
+            check(MovePressure.BeforeQueuedButton(mixed,256,256,20,true)==4 && mixed.SequenceEqual(copy),
+                "Never thin a mixed packet, invalid sample or second finger before fire");
+        }
+        check(MovePressure.BeforeQueuedButton(longJump.AsSpan(0,3),256,256,20,true)==3,
+            "Never turn queued aim into a long jump");
         foreach (bool cached in new[]{false,true})
         foreach (bool right in new[]{false,true})
         foreach (int timing in new[]{0,1,2,3,4})
