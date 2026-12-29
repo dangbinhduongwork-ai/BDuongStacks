@@ -98,13 +98,14 @@ public static class MovePressure
     }
     // Early Wi-Fi pressure during four-contact play. Thin only exact straight
     // interior moves. Never join writes or simplify a contact boundary here.
-    public static int ScopedWifi(Span<Contact> moves, int backlog, double ageMs, bool burst = false)
+    public static int ScopedWifi(Span<Contact> moves, int backlog, double ageMs, bool burst = false,
+        int width = 0, int height = 0)
     {
         if (backlog < (burst ? 1 : 2) || backlog >= 4 || !double.IsFinite(ageMs) ||
             ageMs < 1000d/(burst ? 240 : 120) || moves.Length < 3)
             return moves.Length;
         foreach (var c in moves) if (c.Id != moves[0].Id || c.Action != 2) return moves.Length;
-        return Compact(moves,1,0,0,false);
+        return Compact(moves,1,width,height,false);
     }
     // One decision for both a single packet and multiple queued packets.
     // For the first delayed scoped shot, remove only duplicate wire pixels.
@@ -123,7 +124,7 @@ public static class MovePressure
             count = UniqueWifi(moves, width, height);
         if (backlog >= 4 && ageMs >= 8)
             return Reduce(moves[..count], backlog, ageMs, width, height, combat);
-        return scoped ? ScopedWifi(moves[..count], Math.Min(backlog, 3), ageMs, burst) : count;
+        return scoped ? ScopedWifi(moves[..count], Math.Min(backlog, 3), ageMs, burst, width, height) : count;
     }
 
     // Include single-MOVE packets in the early USB path. Preserve the
@@ -138,16 +139,16 @@ public static class MovePressure
                 return moves.Length;
         int length=UniqueWifi(moves,width,height);
         return backlog>=4 && ageMs>=8 ? Reduce(moves[..length],backlog,ageMs,width,height,combat)
-            : ScopedUsb(moves[..length],backlog,ageMs);
+            : ScopedUsb(moves[..length],backlog,ageMs,width,height);
     }
 
     // The USB fast profile has no video buffer. During sustained congestion,
     // only reduce redundant interior points older than a 240 Hz tick.
-    public static int ScopedUsb(Span<Contact> moves, int backlog, double ageMs)
+    public static int ScopedUsb(Span<Contact> moves, int backlog, double ageMs, int width = 0, int height = 0)
     {
         if (backlog < 1 || !double.IsFinite(ageMs) || ageMs < 1000d/240 || moves.Length<3) return moves.Length;
         foreach(var c in moves) if(c.Action!=2 || c.Id!=moves[0].Id) return moves.Length;
-        return Compact(moves,1,0,0,false);
+        return Compact(moves,1,width,height,false);
     }
     public static bool CanJoin(ReadOnlySpan<Contact> contacts, long raw, long press, double ageMs, bool wifiBurst=false)
     {
@@ -188,7 +189,13 @@ public static class MovePressure
             {
                 double x = b.X - a.X, y = b.Y - a.Y, u = c.X - b.X, v = c.Y - b.Y;
                 double dot = x * u + y * v;
-                if (dot > 0 && (Math.Abs(x * v - y * u) <= dot * 1e-6 ||
+                // Check the would-be gap from the last retained sample, not
+                // just the two original steps. Never split an existing step.
+                if (dot > 0 && (width == 0 && height == 0 ||
+                    width is >0 and <=65535 && height is >0 and <=65535 &&
+                    Math.Abs(Contact.Pixel(c.X,width)-Contact.Pixel(a.X,width)) <= 24 &&
+                    Math.Abs(Contact.Pixel(c.Y,height)-Contact.Pixel(a.Y,height)) <= 24) &&
+                    (Math.Abs(x * v - y * u) <= dot * 1e-6 ||
                     skipped == 0 && allowNoise && NearLine(x, y, u, v, width, height)))
                 {
                     skipped++;

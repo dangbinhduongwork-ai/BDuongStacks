@@ -1173,7 +1173,7 @@ var measured380 = new[] { Past(gamePlan, 8, 40), Past(gamePlan, 7, 41), Past(sma
 Check(PlayPolicy.Choose(phone, gameOptions, measured380, nowHistory).Settings == gameOptions, "avoid slower visible response");
 Check(PlayPolicy.Choose(phone, gameOptions, measured380.Concat([Past(lean380, 0, 37), Past(lean380, 0, 39)]),
     nowHistory).Settings.Suggestion?.Size == 960, "choose next stable rate with proven response");
-Contact[] Drift380(double d) => [new(1,2,.1,.3), new(1,2,.11,.3+d), new(1,2,.12,.3)];
+Contact[] Drift380(double d) => [new(1,2,.1,.3), new(1,2,.105,.3+d), new(1,2,.11,.3)];
 Check(MovePressure.Reduce(Drift380(.0002), 6, 13, 2400, 1080) == 2 &&
     MovePressure.Reduce(Drift380(.0003), 6, 13, 2400, 1080) == 3 &&
     MovePressure.Reduce(Drift380(.0002), 6, 11, 2400, 1080) == 3, "bound old sensor noise to a quarter pixel");

@@ -167,7 +167,19 @@ static class TrackingChecks
             check(CombatCalibration.Fit(a, b, AimState.Ads, false, 10, bad, 10, 11) == null, "reject unreliable measurements");
         check(CombatCalibration.Fit(a, b with { MatchAspect = !a.MatchAspect }, AimState.Fire, false, 9, 9, 9, 10) == null &&
             CombatCalibration.Fit(a, b, AimState.Ads, true, 10, 10, 10, .1) == null, "reject aspect changes and out-of-range scale");
-        var line = Enumerable.Range(1, 13).Select(i => new Contact(9, 2, i / 32d, .3)).ToArray();
+        foreach (int size in new[] { 720, 1080, 1920, 2400 })
+        foreach (bool vertical in new[] { false, true })
+        foreach (int depth in new[] { 2, 4, 8, 32 })
+        {
+            var sweep24 = Enumerable.Range(1,8).Select(i => new Contact(9,2,
+                vertical ? .3 : (24*i+.25)/size, vertical ? (24*i+.25)/size : .3)).ToArray();
+            var usb = sweep24.ToArray();
+            var wifi = sweep24.ToArray();
+            check(MovePressure.Usb(usb,depth,20,size,size,true,true,true)==8 && usb.SequenceEqual(sweep24) &&
+                  MovePressure.Wifi(wifi,depth,20,size,size,true,true,true)==8 && wifi.SequenceEqual(sweep24),
+                  "A delayed packet cannot amplify a 24px camera step");
+        }
+        var line = Enumerable.Range(1, 13).Select(i => new Contact(9, 2, i / 512d, .3)).ToArray();
         var old = line.ToArray();
         check(MovePressure.Reduce(old, 8, 17, 1920, 1080, true) == 3 &&
             old[0] == line[0] && old[1] == line[6] && old[2] == line[12], "deep combat queue keeps endpoints and midpoint");
