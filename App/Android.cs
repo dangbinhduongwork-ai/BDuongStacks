@@ -202,7 +202,10 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         }
     }
     internal bool TouchBacklog => frames.Reader.CanCount && frames.Reader.Count >= 2;
-    readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(256);
+    // Only WriteLoop drains the channel. Never run the socket continuation
+    // on the producer while it still holds the mouse/keyboard input gate.
+    readonly Channel<Queued> frames = Channel.CreateBounded<Queued>(new BoundedChannelOptions(256)
+        { SingleReader=true, AllowSynchronousContinuations=false });
     internal SessionStats Totals() => session.Snapshot();
     internal readonly TimingWindow QueueDelay = new(), WriteTime = new(), RawToWrite = new();
     internal TimingWindow? ScopedWindow { get; init; }
@@ -218,6 +221,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     Task? writer, reader;
     string? port;
     string PathOnPhone => "/data/local/tmp/bduong-" + id + ".jar";
+    bool uploadStarted;
     volatile bool closing;
     int failed;
     public async Task Open(CancellationToken cancel)
@@ -225,6 +229,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         using var setup = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         setup.CancelAfter(TimeSpan.FromSeconds(15));
         var token = setup.Token;
+        uploadStarted = true;
         await Android.Adb(token, "-s", serial, "push", Android.Tool("scrcpy-server"), PathOnPhone);
         port = await Android.Adb(token, "-s", serial, "forward", "tcp:0", "localabstract:scrcpy_" + id);
         if (!int.TryParse(port, out int tcp) || tcp is <= 0 or > 65535) throw new IOException("ADB không cấp được cổng điều khiển.");
@@ -272,7 +277,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         catch (Exception e) when (e is IOException or OperationCanceledException or ObjectDisposedException) { }
         Fail("Đã mất kênh cảm ứng.");
     }
-    async Task WriteLoop(NetworkStream stream)
+    internal async Task WriteLoop(Stream stream)
     {
         try
         {
@@ -281,9 +286,15 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
             var pending = frames.Reader;
             var pressure = new MovePressure.Burst();
             double previousWrite = 0;
-            while (await pending.WaitToReadAsync(life.Token).ConfigureAwait(false))
+            while (!life.IsCancellationRequested)
             {
-                if (!pending.TryRead(out var first)) continue;
+                // Drain existing work without a second readiness check. Wait
+                // only when empty, including completion without a final item.
+                if (!pending.TryRead(out var first))
+                {
+                    if (!await pending.WaitToReadAsync(life.Token).ConfigureAwait(false)) break;
+                    continue;
+                }
                 try
                 {
                     long raw = first.Raw, combatRaw = first.CombatRaw, scopedRaw = first.ScopedRaw;
@@ -296,6 +307,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
                         int backlog = pending.Count;
+                        // Bound this write to the backlog seen when it began.
+                        // A continuous stream of fresh input cannot extend it.
+                        int remaining = backlog;
                         long now = wireless || fastUsb || backlog>=4 ? Stopwatch.GetTimestamp() : 0;
                         bool burst = (wireless || fastUsb) && pressure.Update(backlog, Stopwatch.GetElapsedTime(0,now).TotalMilliseconds,
                             Stopwatch.GetElapsedTime(first.At,now).TotalMilliseconds,previousWrite);
@@ -308,10 +322,11 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             int n = first.Length / 32;
                             long newest = first.At;
                             first.Points.AsSpan(0, n).CopyTo(shortMoves);
-                            while (pending.TryPeek(out var point) && point.Width == first.Width && point.Height == first.Height &&
+                            while (remaining>0 && pending.TryPeek(out var point) && point.Width == first.Width && point.Height == first.Height &&
                                 point.Context == first.Context && point.Points?[0].Id == shortMoves[0].Id &&
                                 point.CanJoin(stamp,early) && n + point.Length / 32 <= shortMoves.Length && pending.TryRead(out var item))
                             {
+                                remaining--;
                                 newest = item.At;
                                 item.Points.AsSpan(0, item.Length / 32).CopyTo(shortMoves.AsSpan(n));
                                 if (item.CombatRaw != 0 && (combatRaw == 0 || item.CombatRaw < combatRaw)) combatRaw = item.CombatRaw;
@@ -324,7 +339,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             double age=Stopwatch.GetElapsedTime(newest,stamp).TotalMilliseconds;
                             // Only collapse exact straight interior points before the normal threshold.
                             // A queued button edge still ends this write, after every preceding turn.
-                            int used = first.ButtonNext(pending)
+                            int used = remaining>0 && first.ButtonNext(pending)
                                 ? MovePressure.BeforeQueuedButton(shortMoves.AsSpan(0,n),first.Width,first.Height,age,burst)
                                 : wireless
                                 ? MovePressure.Wifi(shortMoves.AsSpan(0,n),backlog,age,first.Width,first.Height,combatRaw!=0,scopedRaw!=0,burst)
@@ -339,8 +354,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             saved = first.Length - length;
                         }
                         bool boundary = first.EndsWrite;
-                        while (!boundary && pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
+                        while (remaining>0 && !boundary && pending.TryPeek(out var peek) && length + peek.Length <= buffer.Length && pending.TryRead(out var next))
                         {
+                            remaining--;
                             boundary = next.EndsWrite;
                             if (next.Press > 0) (edgeAt, edgePath, edgeContext) = (next.Press, next.Path, next.Context);
                             if (next.CombatRaw != 0 && (combatRaw == 0 || next.CombatRaw < combatRaw)) combatRaw = next.CombatRaw;
@@ -349,7 +365,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                             if (next.Raw != 0 && (raw == 0 || next.Raw < raw)) raw = next.Raw;
                             try
                             {
-                                int size = next.Write(buffer.AsSpan(length), wireless || fastUsb ? pending.Count : backlog, wireless, burst, pending);
+                                int size = next.Write(buffer.AsSpan(length), wireless || fastUsb ? remaining : backlog, wireless, burst, pending);
                                 length += size;
                                 saved += next.Length - size;
                             }
@@ -417,11 +433,12 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         }
         else if (frames.Reader.Count >= 240) Fail("Kênh cảm ứng bị nghẽn.");
     }
+    internal void CompleteInput() => frames.Writer.TryComplete();
     public async ValueTask DisposeAsync()
     {
         if (closing) return;
         closing = true;
-        frames.Writer.TryComplete();
+        CompleteInput();
         if (writer != null) await Task.WhenAny(writer, Task.Delay(300));
         life.Cancel();
         socket?.Dispose();
@@ -434,7 +451,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         using var end = new CancellationTokenSource(TimeSpan.FromSeconds(3));
         try { if (int.TryParse(port, out _)) await Android.Adb(end.Token, "-s", serial, "forward", "--remove", "tcp:" + port); }
         catch (Exception) { /* Device may already be gone. */ }
-        try { await Android.Adb(end.Token, "-s", serial, "shell", "rm", "-f", PathOnPhone); }
+        try { if (uploadStarted) await Android.Adb(end.Token, "-s", serial, "shell", "rm", "-f", PathOnPhone); }
         catch (Exception) { /* Only remove our unique transient server. */ }
         life.Dispose();
     }

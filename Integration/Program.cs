@@ -326,6 +326,7 @@ internal static class Program
         }
         Console.WriteLine("PASS · raw receiver consumes a delayed timer once and preserves the following burst");
         QueuedEdgeChecks.Run();
+        await QueuedEdgeChecks.DrainAsync();
         if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--wifi-only"]))
         {
             await ConnectionTests.Run();
