@@ -600,13 +600,23 @@ public partial class MainWindow : Window
             phone = priorPhone;
             RefreshQuick();
             OptimizeShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            if (!prefs.Active.Fps.FireLock || !prefs.Options.SmartFps || !prefs.Options.UseOverlay || prefs.Maps.Count != 2)
+            if (!prefs.Active.Fps.FireLock || prefs.Options.SmartFps || SmartFps.IsChecked != false || !prefs.Options.UseOverlay || prefs.Maps.Count != 2)
                 throw new InvalidOperationException("Shooter preset did not create an isolated layout");
             if (!prefs.Active.Fps.PairedMouse || !prefs.Options.MinimalHud || !prefs.Options.Competition)
                 throw new InvalidOperationException("Shooter mouse and HUD configuration");
             UndoShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (prefs.BeforeShooter != null || prefs.Options.MinimalHud || prefs.Active.Fps.PairedMouse)
                 throw new InvalidOperationException("Shooter undo");
+            SmartFps.IsChecked = true;
+            SmartFps.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            OptimizeShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (!prefs.Options.SmartFps || SmartFps.IsChecked != true || prefs.Maps.Count != 2)
+                throw new InvalidOperationException("Shooter must keep explicit opt-in");
+            RememberPlays.IsChecked = false;
+            RememberPlays.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            UndoShooter.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (prefs.Options.UseHistory || prefs.Options.SmartFps || RememberPlays.IsChecked != false)
+                throw new InvalidOperationException("Shooter undo must respect latest opt-out");
             prefs = previous;
             LoadProfile("default");
         }
