@@ -518,7 +518,7 @@
             <TextBlock Style="{StaticResource Meta}" Margin="0,6,0,0" Text="Khứ hồi ADB đo thời gian gửi dữ liệu tới điện thoại và nhận lại. Để ước tính phản hồi hình ảnh, trỏ vào một nút tĩnh trong cửa sổ chiếu, nhấn Ctrl + Shift + L, chờ Sẵn sàng rồi bấm để nút đổi màu."/>
             <Expander Name="CameraPanel" Header="Ước tính từ bấm đến hình bằng video quay chậm" Foreground="White" Margin="0,10,0,0">
               <StackPanel Margin="0,7,0,0">
-                <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Quay cùng lúc nút chuột và màn hình PC bằng camera ngoài. Dùng FPS quay gốc cố định. Nhập số khung đầu thấy nút nhấn xuống và khung đầu hình đổi. Ví dụ 40-52 90-103. Dữ liệu chỉ dùng tại đây."/>
+                <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Quay cùng lúc nút chuột và màn hình PC bằng camera ngoài. Dùng FPS quay gốc cố định. Nhập số khung đầu thấy nút nhấn xuống và khung đầu hình đổi. Ví dụ 40-52 90-103. Ngăn các video khác nhau bằng dấu |. Dữ liệu chỉ dùng tại đây."/>
                 <DockPanel Margin="0,5,0,0">
                   <Button Name="ClearCamera" DockPanel.Dock="Right" Padding="14,5" Click="ClearCameraClick" Content="Xóa hai lượt" ToolTip="Xóa số khung của cả A và B, đưa tốc độ quay về 240 FPS"/>
                   <TextBlock Foreground="#A0E7FC" FontWeight="SemiBold" VerticalAlignment="Center" Text="A · BDuongStacks"/>

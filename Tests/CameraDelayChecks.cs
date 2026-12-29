@@ -24,6 +24,10 @@ static class CameraDelayChecks
             CameraDelay.FromFrames(rate.ToString(),string.Join(" ",Enumerable.Range(0,n)
                 .Select(i=>$"{i*60}-{i*60+(i>=n-2 && last>0 ? last : frames)}")))!;
         var a=Take(30,12);
+        check(CameraDelay.FromFrames("240",string.Join(" ",Enumerable.Repeat("40-52",30)),out bool repeated)==null && repeated &&
+            CameraDelay.FromFrames("240","40-52 040-052")==null &&
+            CameraDelay.FromFrames("240","40-52 | 40-52 80-92") is { Time.Count:3 } &&
+            CameraDelay.FromFrames("240","40-52 || 40-52")==null,"Separate videos, equal delays and duplicate pairs");
         var b=Take(30,15);
         check(CameraDelay.Compare(a,b,true).Contains("BDuongStacks thấp hơn") &&
             CameraDelay.Compare(b,a,true).Contains("BlueStacks thấp hơn"),"Same-cadence camera deltas have an explicit sign");

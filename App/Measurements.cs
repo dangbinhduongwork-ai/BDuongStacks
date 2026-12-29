@@ -92,10 +92,11 @@ public partial class MainWindow
         static string Show(string pairs,CameraDelay? value,bool includeResolution=true) => string.IsNullOrWhiteSpace(pairs) ?
             "Chưa nhập số khung." : value?.Summary(includeResolution) ??
             "Kiểm tra FPS quay (30–2000) và từng cặp như 40-52. Tối đa 200 cặp, mỗi lần từ 0 đến 10 giây.";
-        var a=CameraDelay.FromFrames(CaptureRate.Text,CapturePairs.Text);
-        var b=CameraDelay.FromFrames(CameraRateB.Text,CameraPairsB.Text);
-        CaptureSummary.Text=Show(CapturePairs.Text,a);
-        CameraSummaryB.Text=Show(CameraPairsB.Text,b,a?.Rate!=b?.Rate);
+        var a=CameraDelay.FromFrames(CaptureRate.Text,CapturePairs.Text,out bool repeatA);
+        var b=CameraDelay.FromFrames(CameraRateB.Text,CameraPairsB.Text,out bool repeatB);
+        const string repeat="Trùng cặp khung trong một video. Bỏ dòng trùng hoặc ngăn các video khác nhau bằng dấu |.";
+        CaptureSummary.Text=repeatA ? repeat : Show(CapturePairs.Text,a);
+        CameraSummaryB.Text=repeatB ? repeat : Show(CameraPairsB.Text,b,a?.Rate!=b?.Rate);
         CameraMatched.IsEnabled=a!=null && b!=null && a.Rate==b.Rate && a.Time.Count>=30 && b.Time.Count>=30;
         CameraComparison.Text=string.IsNullOrWhiteSpace(CapturePairs.Text) || string.IsNullOrWhiteSpace(CameraPairsB.Text)
             ? "Nhập cả hai lượt để so sánh." : CameraDelay.Compare(a,b,CameraMatched.IsChecked==true);

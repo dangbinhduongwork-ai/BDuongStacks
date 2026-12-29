@@ -118,6 +118,9 @@ public partial class MainWindow
         CapturePairs.Clear();
         CaptureRate.Text = "240";
         CameraComparePanel.IsExpanded = true;
+        CapturePairs.Text="40-52 40-52";
+        if (!CaptureSummary.Text.Contains("Trùng") || CameraMatched.IsEnabled)
+            throw new InvalidOperationException("Duplicate frame guard");
         static string Batch(int frames,int count) => string.Join(" ",Enumerable.Range(0,count).Select(i=>$"{i*70}-{i*70+frames}"));
         CapturePairs.Text=Batch(12,30);
         CameraPairsB.Text=Batch(15,29);
