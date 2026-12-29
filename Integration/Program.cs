@@ -114,7 +114,7 @@ internal static class Program
         var start = await WifiStart.Pick(target, phone, baseline, auto, null, Console.WriteLine, default);
         if (start.Key != null || start.Plan.Fps > baseline.Fps || Before() != 2) throw new Exception("Two Wi-Fi probes and anonymous fallback");
         var adapter = GraphicsDevices.List().First();
-        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, VideoBuffer = 16, SuperSharp = true, SharpAdapter = adapter.Key } };
+        var saved = new Preferences { Options = new() { Audio = false, UseHistory = false, WifiAimAuto = true, VideoBuffer = 16, SuperSharp = true, SharpAdapter = adapter.Key } };
         saved.AppMaps["demo.example"] = saved.Selected;
         saved.GameLooks["demo.example"] = SharpLook.Presets[2].Look;
         var quick = new QuickPlay(saved, 2);
@@ -235,6 +235,15 @@ internal static class Program
             if (surface.Locked || surface.Engine.Count != 0 || saved.Maps.Count != 1)
                 throw new Exception("Quick Wi-Fi release");
             Console.WriteLine("PASS · quick Wi-Fi D3D, zero buffer, pinned FPS, walk, shoot, scope, aim, clean release");
+            for (int retry=0;retry<50 && overlay.InputStats().ScopedSamples==0;retry++) await Task.Delay(20);
+            var timing=overlay.InputStats();
+            if(timing is not { ScopedWindow.Count:>0, ScopedSamples:>0 } || timing.ScopedWindow.Count>timing.ScopedSamples ||
+                System.Text.Json.JsonSerializer.Serialize(timing).Contains("ScopedWindow"))
+                throw new Exception("Scoped Wi-Fi timings missing from the live socket or exposed in history");
+            overlay.ResetStudy();
+            if(overlay.InputStats() is not { ScopedWindow:null, ScopedSamples:0 })
+                throw new Exception("Previous scoped rate contaminated the next trial");
+            Console.WriteLine("PASS · scoped Wi-Fi measurement at socket write, opt-in only, cleared on reset");
             surface.ToggleLook();
             // Raw input is process-local. Keep the real F1 lock, but feed only the
             // fixture motion below during the idle interval, independent of desk movement.
@@ -784,7 +793,7 @@ internal static class Program
             overlay.SelectRate = (s, rate, both) => new MouseDecision(144, both, 8, 970);
             Route(Key.F1, true);
             var liveAuto = overlay.InputStats();
-            if (liveAuto is not { Rate: 144, Setup.Worker: true }) throw new Exception("Auto input was not selected");
+            if (liveAuto is not { Rate: 144, Setup.Worker: true, ScopedWindow:null, ScopedSamples:0 }) throw new Exception("Auto input was not selected");
             var trialTimer = new Latency(256, 1, 1.5) { P99 = 3 };
             var degrading = liveAuto with
             {
