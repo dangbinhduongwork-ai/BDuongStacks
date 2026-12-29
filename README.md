@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Từ v1.24.0, xuất CFG cho biết từng nút nào sẽ thiếu. Lưu JSON trước để nhập lại đầy đủ. Khi bản cập nhật khởi chạy từ v1.24.0 trở lên bị ngắt, đóng các phiên khác và mở lại ứng dụng trên cùng tài khoản Windows. Nếu không mở được, xem [hướng dẫn phục hồi](docs/RELEASE.md).
+
 Từ v1.23.0, mở Theo dõi để so hai mức lọc trên cùng đường truyền. Mở phiên có GPU Super Sharp, tắt lọc bằng thanh chiếu, lấy A sau 60 mẫu rồi bật Lite và lấy B sau 60 mẫu mới. Giữ nguyên cửa sổ. p95 cần 30 lần ghi bốn điểm mỗi bên, p99 cần 100. Độ trễ tới ghi trên PC chưa bao gồm Android hay màn hình.
 
 Từ v1.22.0, khi so USB và Wi-Fi, giữ cùng màn hình PC, game, tần số và mức lọc đủ 60 mẫu. Nếu ứng dụng cần xác nhận game, bấm lấy lượt để bắt đầu kiểm tra rồi bấm lại sau 60 mẫu. Chọn cùng cài đặt để so đường truyền. Dùng bài thử GPU riêng khi đổi mức lọc.

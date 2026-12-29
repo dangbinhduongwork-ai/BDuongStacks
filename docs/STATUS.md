@@ -1,3 +1,7 @@
+# v1.24.0 · Xem rõ phần CFG bị bỏ qua và phục hồi cập nhật
+
+Dựng Release không cảnh báo. scripts/check-core.ps1 đạt 9.459 kiểm tra và ca tiến trình Windows bị ngắt. Đã thử WindowsTests --boot trong bản sao WPF, --cfg trên bản sao gialap.cfg, 100.000 vòng bốn điểm ở ba chế độ không cắt quãng. Chưa thử cắt điện vật lý, Android thật hoặc trình nhập của BlueStacks. Sau phát hành cần xác minh trực tuyến từng gói, sau đó đối chiếu p10 và trễ tới hình trên thiết bị thật.
+
 # v1.23.0 · So mức lọc GPU và độ trễ trong cùng khoảng chơi
 
 Đạt 9.358 kiểm tra lõi, dựng Release và chạy smoke giao diện. Ca 120 lần ghi thời lượng sau khi đổi nhịp tái dùng bộ nhớ. Kiểm thử USB/Wi-Fi, hình gốc và Lite trong mô phỏng. Chưa đo p99 vật lý hoặc tải game thật, giữ nguyên nhịp mặc định. Tiếp theo xử lý xuất CFG và phục hồi cập nhật.

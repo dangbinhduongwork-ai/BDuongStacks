@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.24.0 · Xem rõ phần CFG bị bỏ qua và phục hồi cập nhật
+
+CfgPreview giữ danh sách bỏ qua theo chỉ số gốc, không đọc nội dung lệnh để trình bày. UpdateFiles lập kế hoạch bằng tên tương đối và băm cũ/mới. UpdateRecovery lưu kế hoạch và dấu kiểm tra bộ tệp worker qua DPAPI trước khi đổi tệp. Worker độc lập xác nhận cả danh sách rồi phục hồi theo thứ tự ngược. Chỉ dọn bản sao khi không còn nhật ký chờ. Xem docs/RELEASE.md.
+
 ## v1.23.0 · So mức lọc GPU và độ trễ trong cùng khoảng chơi
 
 SessionLatency dùng lại histogram riêng dưới một khóa, lưu tối đa 16.384 thời lượng. Epoch cắt đoạn khi đổi thiết lập. Between chỉ sao chép dưới khóa và sắp xếp sau khi nhả. So mức lọc yêu cầu cùng GPU, viewport và kết nối. RoomToRaise chỉ có quyền hoãn phục hồi, dùng 30 mẫu với p10 ít nhất 90% trần hiện tại và p95 chờ/ghi dưới nửa và một phần tư chu kỳ nếu đủ mẫu.
