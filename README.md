@@ -74,7 +74,7 @@ Dùng điện thoại **Android 11 trở lên** và PC trên cùng một mạng 
 | **scrcpy · điều khiển gốc** | Bấm, kéo và nhập liệu trực tiếp trong cửa sổ scrcpy. | Dùng ứng dụng Android thông thường, không cần bố trí nút game. |
 | **UHID · bàn phím và chuột ngoài** | Android nhận thiết bị nhập như bàn phím và chuột ngoài. Nhấn `Alt` để bắt hoặc thả chuột. | Điện thoại hỗ trợ UHID và game có sẵn điều khiển chuột, phím vật lý. |
 
-**Chơi FPS** và thao tác tạo bản FPS giữ cảm giác, nhịp của hai nút chuột đã ghép cùng lựa chọn lưu lịch sử. **Chơi FPS** tạo cấu hình tạm cho phiên hiện tại với bộ phím đa chạm, cửa sổ tích hợp và trần FPS tự động. Cấu hình gốc vẫn còn khi kết thúc phiên. Nếu đã chỉnh vị trí các nút trong lúc chiếu, bấm **Lưu** để giữ chúng.
+**Chơi FPS** và thao tác tạo bản FPS không tự bật Auto FPS theo game khi bạn đã tắt. Hoàn tác FPS giữ lựa chọn lưu lịch sử USB và Wi-Fi hiện tại. Cả hai cách chơi giữ cảm giác, nhịp của hai nút chuột đã ghép cùng lựa chọn lưu lịch sử. **Chơi FPS** tạo cấu hình tạm cho phiên hiện tại với bộ phím đa chạm, cửa sổ tích hợp và trần FPS tự động. Cấu hình gốc vẫn còn khi kết thúc phiên. Nếu đã chỉnh vị trí các nút trong lúc chiếu, bấm **Lưu** để giữ chúng.
 
 ### Gán phím và thử trong game
 

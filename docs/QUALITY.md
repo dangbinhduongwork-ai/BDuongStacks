@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## v1.12.1 · X/Y và quyền lưu
+
+Với Custom, tăng tốc 25%, tách trục bật, thử từng trường hợp chỉ bù X, chỉ bù Y và bù cả hai. Giữ W+D, bắn, ngắm. So tổng dịch chuyển trục chậm với khi thêm chuyển động nhanh vuông góc. Kiểm tra 120 và 240 Hz, DPI 800/1600/3200. Trục chưa nhập đường cong vẫn phải tính tăng tốc riêng. Giữ hành vi cũ khi tắt tách trục.
+
+Thử cả tám tổ hợp lịch sử USB, Wi-Fi và Auto FPS. Tối ưu FPS, tắt lịch sử, lưu, mở lại và hoàn tác. Giữ đúng lựa chọn vừa đặt.
+
 ## v1.12.0 · Kiểm tra nhanh và kiểm tra toàn bộ
 
 `pwsh -File scripts/check-core.ps1` dựng Tests cùng Core bằng .NET 10, coi cảnh báo là lỗi, chạy bộ thử và kiểm tra trường hợp cấu hình ký Setup sai trên Windows. GitHub Actions chạy cùng lệnh cho mỗi lần đẩy lên main hoặc mở và cập nhật pull request. Tệp quy trình ở `.github/workflows/core.yml`. Máy chạy CI chỉ cần quyền đọc, không cần tệp người dùng, Android hay khóa ký.
