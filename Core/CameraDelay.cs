@@ -28,12 +28,13 @@ public sealed record CameraDelay(int Rate, Latency Time)
         return new(hz,Latency.Measure(delays)!);
     }
 
-    public string Summary()
+    public string Summary(bool includeResolution=true)
     {
         string median=Time.Count==1 ? $"≈ {Time.Median:0.##} ms" : $"p50 ≈ {Time.Median:0.##} ms";
         string tail=Time.Count>=30 ? $" · p95 ≈ {Time.P95:0.##} ms" : " · cần 30 mẫu để xem p95";
         if (Time.P99 is double p99) tail+=$" · p99 ≈ {p99:0.##} ms";
-        return $"{Time.Count} mẫu · {median}{tail}\nMột khung quay ≈ {FrameMs:0.##} ms. Sai số còn phụ thuộc góc quay và cách chọn mốc.";
+        string resolution=includeResolution ? $"\nMột khung quay ≈ {FrameMs:0.##} ms. Sai số còn phụ thuộc góc quay và cách chọn mốc." : "";
+        return $"{Time.Count} mẫu · {median}{tail}{resolution}";
     }
 
     // Independent clips. Do not pair individual presses or add transport

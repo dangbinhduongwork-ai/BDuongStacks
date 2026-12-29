@@ -519,21 +519,50 @@
             <Expander Name="CameraPanel" Header="Ước tính từ bấm đến hình bằng video quay chậm" Foreground="White" Margin="0,10,0,0">
               <StackPanel Margin="0,7,0,0">
                 <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Quay cùng lúc nút chuột và màn hình PC bằng camera ngoài. Dùng FPS quay gốc cố định. Nhập số khung đầu thấy nút nhấn xuống và khung đầu hình đổi. Ví dụ 40-52 90-103. Dữ liệu chỉ dùng tại đây."/>
-                <Grid Margin="0,8,0,5">
+                <DockPanel Margin="0,5,0,0">
+                  <Button Name="ClearCamera" DockPanel.Dock="Right" Padding="14,5" Click="ClearCameraClick" Content="Xóa hai lượt" ToolTip="Xóa số khung của cả A và B, đưa tốc độ quay về 240 FPS"/>
+                  <TextBlock Foreground="#A0E7FC" FontWeight="SemiBold" VerticalAlignment="Center" Text="A · BDuongStacks"/>
+                </DockPanel>
+                <Grid Margin="0,4,0,5">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="104"/>
                     <ColumnDefinition Width="*"/>
                   </Grid.ColumnDefinitions>
                   <StackPanel Margin="0,0,10,0">
                     <TextBlock Style="{StaticResource Meta}" Text="FPS quay"/>
-                    <TextBox Name="CaptureRate" MaxLength="4" Text="240" Padding="9,6" TextChanged="UpdateCameraDelay" ToolTip="Từ 30 đến 2000 FPS. Dùng tốc độ thu thực của camera."/>
+                    <TextBox Name="CaptureRate" MaxLength="6" Text="240" Padding="9,6" TextChanged="UpdateCameraDelay" ToolTip="Từ 30 đến 2000 FPS. Dùng tốc độ thu thực của camera."/>
                   </StackPanel>
                   <StackPanel Grid.Column="1">
                     <TextBlock Style="{StaticResource Meta}" Text="Khung bấm - khung đổi hình"/>
-                    <TextBox Name="CapturePairs" MaxLength="4096" Padding="9,6" TextChanged="UpdateCameraDelay" ToolTip="Tối đa 200 cặp dạng 40-52, cách nhau bằng khoảng trắng."/>
+                    <TextBox Name="CapturePairs" MaxLength="4097" IsUndoEnabled="False" AcceptsReturn="True" TextWrapping="Wrap" MaxLines="3" VerticalScrollBarVisibility="Auto" Padding="9,6" TextChanged="UpdateCameraDelay" ToolTip="Tối đa 200 cặp dạng 40-52, cách nhau bằng khoảng trắng hoặc xuống dòng."/>
                   </StackPanel>
                 </Grid>
                 <TextBlock Name="CaptureSummary" TextWrapping="Wrap" LineHeight="21" Foreground="#B2F5E7" Text="Chưa nhập số khung."/>
+                <Expander Name="CameraComparePanel" Header="Đối chiếu với BlueStacks" Foreground="White" Margin="0,9,0,0">
+                  <StackPanel Margin="0,7,0,0">
+                    <TextBlock Style="{StaticResource Meta}" TextWrapping="Wrap" Text="Quay riêng ít nhất 30 lần bấm mỗi bên với cùng FPS quay. So sánh cả hai hệ thống, gồm điện thoại và đường truyền ở lượt A. Tách lượt USB và Wi-Fi."/>
+                    <TextBlock Foreground="#A0E7FC" FontWeight="SemiBold" Margin="0,8,0,0" Text="B · BlueStacks"/>
+                    <Grid Margin="0,4,0,5">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="104"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Margin="0,0,10,0">
+                        <TextBlock Style="{StaticResource Meta}" Text="FPS quay"/>
+                        <TextBox Name="CameraRateB" MaxLength="6" Text="240" Padding="9,6" TextChanged="UpdateCameraDelay" ToolTip="Dùng FPS quay gốc của video B."/>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1">
+                        <TextBlock Style="{StaticResource Meta}" Text="Khung bấm - khung đổi hình"/>
+                        <TextBox Name="CameraPairsB" MaxLength="4097" IsUndoEnabled="False" AcceptsReturn="True" TextWrapping="Wrap" MaxLines="3" VerticalScrollBarVisibility="Auto" Padding="9,6" TextChanged="UpdateCameraDelay" ToolTip="Tối đa 200 cặp dạng 40-52, cách nhau bằng khoảng trắng hoặc xuống dòng."/>
+                      </StackPanel>
+                    </Grid>
+                    <TextBlock Name="CameraSummaryB" TextWrapping="Wrap" LineHeight="21" Foreground="#B2F5E7" Text="Chưa nhập số khung."/>
+                    <CheckBox Name="CameraMatched" Margin="0,7,0,6" IsEnabled="False" Click="UpdateCameraDelay">
+                      <TextBlock TextWrapping="Wrap" Text="Cùng game, cảnh, thao tác, chuột, màn hình, tần số quét và giới hạn FPS"/>
+                    </CheckBox>
+                    <TextBlock Name="CameraComparison" TextWrapping="Wrap" LineHeight="21" Foreground="#A0E7FC" Text="Nhập cả hai lượt để so sánh."/>
+                  </StackPanel>
+                </Expander>
               </StackPanel>
             </Expander>
           </StackPanel>

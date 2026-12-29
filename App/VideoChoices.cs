@@ -117,6 +117,33 @@ public partial class MainWindow
         if (!CaptureSummary.Text.Contains("Kiểm tra")) throw new InvalidOperationException("Invalid frame order");
         CapturePairs.Clear();
         CaptureRate.Text = "240";
+        CameraComparePanel.IsExpanded = true;
+        static string Batch(int frames,int count) => string.Join(" ",Enumerable.Range(0,count).Select(i=>$"{i*70}-{i*70+frames}"));
+        CapturePairs.Text=Batch(12,30);
+        CameraPairsB.Text=Batch(15,29);
+        if (CameraMatched.IsEnabled || !CameraComparison.Text.Contains("30 lần"))
+            throw new InvalidOperationException("Insufficient camera coverage");
+        CameraPairsB.Text=Batch(15,30);
+        if (!CameraMatched.IsEnabled || CameraComparison.Text.Contains("B trừ A"))
+            throw new InvalidOperationException("Require explicit camera confirmation");
+        CameraMatched.IsChecked=true;
+        CameraMatched.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+        if (!CameraComparison.Text.Contains("B trừ A") || !CameraComparison.Text.Contains("BDuongStacks thấp hơn"))
+            throw new InvalidOperationException("Camera comparison sign");
+        Nav.SelectedIndex=4;
+        Status.Text="Dữ liệu mô phỏng để thử giao diện";
+        UpdateLayout();
+        Scroll.ScrollToVerticalOffset(CameraPanel.TranslatePoint(new Point(), Pages).Y - 14);
+        UpdateLayout();
+        GlassSmoke.Capture((FrameworkElement)Content, System.IO.Path.Combine(folder, "camera-comparison.png"));
+        CameraRateB.Text="120";
+        if (CameraMatched.IsChecked==true || CameraMatched.IsEnabled || !CameraComparison.Text.Contains("khác nhau"))
+            throw new InvalidOperationException("Camera comparison must expire after edit");
+        ClearCamera.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (CapturePairs.Text.Length>0 || CameraPairsB.Text.Length>0 || CameraComparison.Text.Contains("B trừ A") ||
+            CameraRateB.Text!="240" || CameraPairsB.CanUndo || CapturePairs.CanUndo)
+            throw new InvalidOperationException("Clear camera comparison");
+        CameraComparePanel.IsExpanded=false;
         CameraPanel.IsExpanded = false;
         var wasExtended = ExtendedStudy.IsChecked;
         ExtendedStudy.IsChecked = true;

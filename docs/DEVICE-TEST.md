@@ -21,6 +21,15 @@ Trong **Theo dõi → Ước tính từ bấm đến hình bằng video quay ch�
 
 Công cụ chỉ tính từ số nhập tay, tối đa 200 cặp, mỗi cặp cách nhau không quá 10 giây. Nhập riêng USB và Wi-Fi. Từ 30 mẫu có p95, từ 100 mẫu có p99. Cần thêm lượt nếu kết quả dao động. Tách các mốc này với thời gian gửi trên PC, ADB và phép thử đổi màu. Không tự động áp dụng kết quả.
 
+### Đối chiếu với BlueStacks từ v1.20.0
+
+1. Chuẩn bị hai lượt độc lập. A chạy BDuongStacks với điện thoại thật, B chạy BlueStacks trên cùng PC. Ghi phiên bản, máy, cảnh, thao tác, thiết lập game, DPI, tốc độ quét chuột và màn hình, trần FPS, kích thước hình, nhiệt độ, thời lượng. Với A ghi thêm kết nối, độ phân giải chiếu, codec, bitrate và bộ lọc. Thử USB và Wi-Fi riêng, mỗi lần dùng lại cùng quy trình.
+2. Dùng cùng FPS quay cố định, ưu tiên 240 FPS trở lên. Quay ít nhất 30 lần bấm tách biệt ở mỗi bên. Muốn xem p99 cần ít nhất 100 lần mỗi bên. Chọn cùng dấu hiệu đổi hình, loại cảnh bị che hoặc rớt khung theo cùng quy tắc. Đảo thứ tự hai lượt và đo lại để kiểm tra ảnh hưởng nhiệt, tải và thứ tự thử.
+3. Mở **Theo dõi → Ước tính từ bấm đến hình bằng video quay chậm → Đối chiếu với BlueStacks**. Nhập riêng cặp khung A và B. Xác nhận điều kiện sau khi kiểm tra. Sửa một ô sẽ hủy xác nhận. Nút **Xóa hai lượt** xóa dữ liệu đang nhập. Ứng dụng không đọc video, truy cập BlueStacks hay lưu cặp khung vào báo cáo.
+4. Mỗi cột chênh lệch lấy phân vị B trừ phân vị A. Số dương nghĩa là thời gian của A thấp hơn ở phân vị đó. Không ghép lần bấm theo thứ tự, không cộng các phân vị hay cộng thêm khứ hồi ADB. Chênh p50 dưới hai khung quay (khoảng 8,33 ms ở 240 FPS) cần đo lại. Đây là ngưỡng theo độ phân giải thời gian, không phải phép kiểm định thống kê. Nếu p95 đi theo hướng ngược lại, kiểm tra các lượt phản hồi chậm.
+
+Kết quả phản ánh toàn bộ hai hệ thống đã thử. Không suy ra tốc độ của riêng phần mềm hoặc FPS game. Nếu cần khoanh vùng phía PC, bật theo dõi đúng kết nối, đi chéo, giữ bắn và ngắm rồi lia. Xem p95 hoặc p99 của từng khâu xử lý, chờ và ghi tới socket. Dấu gạch nghĩa là chưa đủ mẫu. Không dùng các số này thay cho thời gian từ phím vật lý đến hình.
+
 ## Bảng tham chiếu v1.0.0
 
 Chưa có bảng đo game trên điện thoại thật cho v1.0.0. Dùng phiên bản đã công khai trên GitHub và ghi đúng môi trường. Nếu chưa có thiết bị, để trống kết quả. Chọn Theo dõi và chỉ bật lịch sử khi cần theo dõi phiên dài. Có thể sao chép nhận xét khi đã kết thúc chơi.
