@@ -35,4 +35,28 @@ public sealed record CameraDelay(int Rate, Latency Time)
         if (Time.P99 is double p99) tail+=$" · p99 ≈ {p99:0.##} ms";
         return $"{Time.Count} mẫu · {median}{tail}\nMột khung quay ≈ {FrameMs:0.##} ms. Sai số còn phụ thuộc góc quay và cách chọn mốc.";
     }
+
+    // Independent clips. Do not pair individual presses or add transport
+    // timings to a measurement that already includes the displayed frame.
+    public static string Compare(CameraDelay? a, CameraDelay? b, bool sameConditions)
+    {
+        if (a==null || b==null) return "Cần hai lượt hợp lệ. Kiểm tra FPS quay và các cặp khung của A và B.";
+        if (a.Rate!=b.Rate) return "FPS quay khác nhau. Dùng cùng tốc độ quay gốc cố định cho cả hai lượt.";
+        if (a.Time.Count<30 || b.Time.Count<30)
+            return $"Cần ít nhất 30 lần bấm mỗi bên để so sánh · A {a.Time.Count} · B {b.Time.Count}.";
+        if (!sameConditions) return "Xác nhận cùng cảnh, thao tác và thiết lập trước khi so sánh.";
+        double middle=b.Time.Median-a.Time.Median, tail=b.Time.P95-a.Time.P95;
+        double band=2*a.FrameMs;
+        // Each clip can quantize the two endpoints by up to one frame in total.
+        // This is a resolution guard, not statistical significance.
+        bool small=Math.Abs(middle)<band-1e-9;
+        string result=small ? "Chênh lệch p50 dưới hai khung quay. Hãy đo lại trước khi kết luận." :
+            $"Trong hai lượt này, p50 của {(middle>0?"BDuongStacks":"BlueStacks")} thấp hơn {Math.Abs(middle):0.##} ms.";
+        if (!small && Math.Sign(middle)!=Math.Sign(tail) && Math.Abs(tail)>=band-1e-9)
+            result+=" p95 nghiêng về phía còn lại.";
+        static string Delta(double value)=>value.ToString("+0.##;-0.##;0",CultureInfo.CurrentCulture);
+        string p99=a.Time.Count>=100 && b.Time.Count>=100 && a.Time.P99 is double x && b.Time.P99 is double y
+            ? $" · p99 {Delta(y-x)} ms" : " · cần 100 mẫu mỗi bên cho p99";
+        return $"{result}\nB trừ A · p50 {Delta(middle)} ms · p95 {Delta(tail)} ms{p99}";
+    }
 }

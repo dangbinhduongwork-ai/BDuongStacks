@@ -20,5 +20,25 @@ static class CameraDelayChecks
             check(batch.Summary().Contains("p95 ≈")== (count>=30) && batch.Summary().Contains("p99 ≈")== (count>=100) &&
                 batch.Time.P95==Math.Ceiling(.95*count) && batch.Time.Count==count,"Camera percentile coverage");
         }
+        static CameraDelay Take(int n,int frames,int last=0,int rate=240) =>
+            CameraDelay.FromFrames(rate.ToString(),string.Join(" ",Enumerable.Range(0,n)
+                .Select(i=>$"{i*60}-{i*60+(i>=n-2 && last>0 ? last : frames)}")))!;
+        var a=Take(30,12);
+        var b=Take(30,15);
+        check(CameraDelay.Compare(a,b,true).Contains("BDuongStacks thấp hơn") &&
+            CameraDelay.Compare(b,a,true).Contains("BlueStacks thấp hơn"),"Same-cadence camera deltas have an explicit sign");
+        check(!CameraDelay.Compare(a,b,false).Contains("B trừ A") &&
+            !CameraDelay.Compare(null,b,true).Contains("B trừ A") &&
+            !CameraDelay.Compare(Take(29,10),b,true).Contains("B trừ A") &&
+            !CameraDelay.Compare(a,Take(30,12,rate:120),true).Contains("B trừ A"),
+            "Separate clips need valid clocks, enough samples and confirmation");
+        check(CameraDelay.Compare(a,Take(30,13),true).Contains("dưới hai khung") &&
+            CameraDelay.Compare(a,a,true).Contains("dưới hai khung") &&
+            CameraDelay.Compare(a,Take(30,14),true).Contains("BDuongStacks thấp hơn"),
+            "Avoid a winner for differences inside capture resolution");
+        check(CameraDelay.Compare(Take(30,12,24),b,true).Contains("phía còn lại") &&
+            CameraDelay.Compare(Take(100,12),Take(99,16),true).Contains("100 mẫu") &&
+            CameraDelay.Compare(Take(100,12),Take(100,16),true).Contains("p99 +"),
+            "Disagreeing tails and p99 coverage");
     }
 }
