@@ -1,3 +1,21 @@
+# Phát hành Community v1.28.1 đến v1.32.0 · 30/12/2026
+
+GitHub Latest đã xác minh là v1.32.0. Đối chiếu lại tag, commit, GitHub Actions, trạng thái công khai, tên, kích thước và SHA-256 của 175 tệp trên 5 Release. Mỗi bản có 35 tệp, gồm 30 gói vá. Đã tải lại Setup và ZIP, kiểm chữ ký ECDSA trên danh sách băm và băm từng gói. Setup chưa ký Authenticode.
+
+| GitHub Release | Commit | Kiểm tra lõi | GitHub Actions | Bản vá liền trước (byte) |
+| --- | --- | ---: | --- | ---: |
+| [v1.28.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.28.1) | `54a3360` | 10.695 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52714960993) | 841.527 |
+| [v1.29.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.29.0) | `a285a8e` | 11.535 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52726883766) | 832.539 |
+| [v1.30.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.30.0) | `02d6ce5` | 11.618 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52728808858) | 833.265 |
+| [v1.31.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.31.0) | `182ef44` | 11.635 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52730659713) | 834.145 |
+| [v1.32.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.32.0) | `129bd6d` | 11.641 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52732799829) | 888.534 |
+
+- Từng bản chạy scripts/package.ps1 gồm scripts/check.ps1, thử WPF, D3D11, khôi phục Windows, Setup cách ly, USB và Wi-Fi mô phỏng. Chạy scripts/smoke.ps1 trên ZIP, Tests --cfg, scripts/sign.ps1, scripts/release.ps1 kiểm tra và -Publish, Tests --verify-latest. Sau khi Windows Shell giữ focus ở lần đóng gói đầu, chương trình tích hợp chỉ yêu cầu chuyển tới chính cửa sổ mô phỏng rồi kiểm tra lại foreground. Đã chạy lại đầy đủ. Từ v1.32.0, CI dựng thêm engine và ứng dụng WPF.
+- Tests --replay-update đạt 10 đường nâng cấp, mỗi đường chạy cả ngoại tuyến và trực tuyến. Bốn bước liền kề từ v1.28.0 đến v1.31.0, sau đó nâng lên v1.32.0 từ v0.42.1, v1.28.0, v1.28.1, v1.29.0, v1.30.0 và v1.31.0. Cả sáu đường cuối khớp 652 tệp, khởi động được. Gói vá từ v1.28.0 là 901.066 byte cộng siêu dữ liệu. Mỗi ca ngoại tuyến đều phục hồi được bản nguồn khi giả lập lỗi mở. Khi thử riêng gói vá có chữ ký từ v1.28.0 bằng bộ xử lý v1.28.1 với xác nhận sau WPF probe, khóa xóa pending.bin gây mã 32. Nhả khóa và gọi phục hồi vẫn giữ v1.28.1, mở lại được.
+- Đối chứng Core.dll trong ZIP v1.28.0, v1.29.0 và v1.32.0 với bản sao gialap.cfg đã ghép điểm và FPS nhanh. Mô phỏng W+D, phải bắn, trái ngắm và lia từng trục, 1920×1080, 800 DPI, X 1,30 Y 1,14, nhịp gửi 120 Hz. So 32 báo cáo đơn vị giao đều với cụm 8, khoảng đọc 1, 49, 50, 51 µs. Bảy mức từ 125 đến 8.000 Hz, bốn chế độ Thi đấu, Thích ứng, Chính xác, Tùy chỉnh. Số cặp X/Y lệch quá 1 px trên 112 cặp lần lượt là 48, 0, 0. Đây là quãng dịch chuyển trong lệnh chạm.
+- Kiểm tra trực tiếp trên DLL phát hành. USB Auto quay về mức ban đầu 1600 px, 30 Mbps, trần 120 sau 2–6 lần hạ trong mô phỏng. Wi-Fi cùng tỷ lệ mất khung và một lượt RTT xấu, ghi chậm cũ rồi ghi nhanh giữ 20 Mbps, nghẽn mới liên tiếp dẫn tới đề nghị 15 Mbps. So GPU từ chối khoảng mẫu 0,01 và 1,95 giây. WPF từ ZIP v1.32.0 nhập CFG, ghép điểm, mở FPS Competitive, tạo hai bản JSON cùng tên gốc, giữ nguyên băm CFG nguồn. JSON lưu đủ 32 nút, CFG ghi 20, báo 12 nút bỏ qua và 10 lưu ý.
+- Chưa có điện thoại được ADB cấp quyền khi kiểm tra. Chưa đo FPS game, độ trễ tới hình, nhiệt và góc quay so với BlueStacks, chưa thử CFG trong trình đọc bên thứ ba hay cắt điện thật. Bước tiếp theo đo đối chứng USB, Wi-Fi và GPU trên Android thật theo [QUALITY](QUALITY.md), giữ quyền tắt tự đo.
+
 # v1.32.0 · Xem thay đổi khi xuất CFG và lưu kèm JSON
 
 Đã dựng Release không cảnh báo, chạy Tests và --cfg trên bản thử. Sau ghép và FPS nhanh, mẫu thử có 32 nút lưu JSON, CFG ghi 20, báo 12 mục bỏ qua và 10 lưu ý. Chưa kiểm tra trình đọc bên thứ ba. Tiếp theo đối chứng trên điện thoại theo QUALITY.md.
