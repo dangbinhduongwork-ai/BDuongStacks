@@ -381,6 +381,7 @@ public partial class MainWindow : Window
             "Để đo từ nút vật lý cần camera tốc độ cao.";
         InputSummary.Text = TimingText(l);
         AndroidRate.Text = l.Display.Label + $" · trần video {l.Plan.Fps} FPS · FPS hiển thị đo trên PC";
+        if (l.VideoRun>1) AndroidRate.Text+=$" · đã mở lại video {l.VideoRun-1} lần";
         M0.Text = l.Stats?.Rendered.ToString() ?? "—"; M1.Text = l.Stats?.Skipped.ToString() ?? "—";
         M2.Text = l.Temp > 0 ? $"{l.Temp:0.#} °C" : "—"; M3.Text = l.Size.Length > 0 ? l.Size : "—";
         M4.Text = l.Decoder.Length > 0 ? l.Decoder : "—"; M5.Text = l.Plan.Fps.ToString();

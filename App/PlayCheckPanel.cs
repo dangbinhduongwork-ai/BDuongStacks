@@ -33,7 +33,7 @@ public partial class MainWindow
     {
         if (playCheck is not { } check) return;
         var gpu=session?.CurrentSharp;
-        string key=$"{v.Transport}|{v.Plan}|{v.Size}|{v.Mode}|{v.Decoder}|{v.Renderer}|{v.Filter?.Effective()}|{v.FocusKey}|{v.Monitor}|{v.PlayerHz}|{v.Display}";
+        string key=$"{v.VideoRun}|{v.Transport}|{v.Plan}|{v.Size}|{v.Mode}|{v.Decoder}|{v.Renderer}|{v.Filter?.Effective()}|{v.FocusKey}|{v.Monitor}|{v.PlayerHz}|{v.Display}";
         bool invalid=v.StartTicks<checkSince || v.Probing || v.Editing || v.Filter is { Ready:false, Status:not -1 } ||
             now<v.EndTicks || System.Diagnostics.Stopwatch.GetElapsedTime(v.EndTicks,now).TotalSeconds>.5;
         check.AddReport(v.StartTicks,v.EndTicks,key,invalid ? null : v.Stats,v.Temp);
@@ -55,9 +55,12 @@ public partial class MainWindow
             return;
         }
         string filter=v.Filter is {Status:1 or 2} f ? f.Lite ? "Lite" : "Super Sharp" : "Gốc";
-        string summary=$"{v.Transport.ToUpperInvariant()} · {check.Duration:0.#} giây · {v.Size} · {v.Plan.Codec} · {v.Plan.Mbps} Mbps · {filter}"+
+        string model=session?.CurrentDevice is { } device && device.Model!=device.Serial ? device.Model+" · " : "";
+        string summary=$"{model}{v.Transport.ToUpperInvariant()} · {check.Duration:0.#} giây · {v.Size} · {v.Plan.Codec} · {v.Plan.Mbps} Mbps · {filter}"+
             $"\nChiếu · trần {v.Plan.Fps} FPS · TB {r.MeanFps:0.#} FPS · p10 {r.P10Fps} · bỏ {r.LossPercent:0.##}%";
         if (check.Peak>0) summary+=$" · pin cao nhất {check.Peak:0.#} °C";
+        if (v.VideoRun>0) summary+=$"\nCả phiên · mở lại video {v.VideoRun-1} lần";
+        if (v.PlayerHz>0) summary+=$" · màn hình PC {v.PlayerHz} Hz";
         if (gpu?.ReadTrial(check.Duration) is { } frames)
             summary+=$"\nDựng PC · 1% thấp {frames.Low:0.#} FPS · p99 {frames.P99:0.##} ms · {frames.Count} khoảng";
         else summary+="\nChưa đủ khoảng dựng hình để tính p99 và 1% thấp.";
@@ -81,21 +84,25 @@ public partial class MainWindow
         TogglePlayCheck(this,new RoutedEventArgs());
         long second=System.Diagnostics.Stopwatch.Frequency;
         long tick=checkSince;
+        int run=1;
         var plan=new Plan(120,1600,20,"h264",true,true);
         void Frame(bool wifi,bool late=false)
         {
             var row=new Live(plan,new(119,1),"1600 × 720",36,"d3d11va",
-                Transport:wifi?"wifi":"usb",StartTicks:tick,EndTicks:tick+second);
+                Transport:wifi?"wifi":"usb",StartTicks:tick,EndTicks:tick+second,VideoRun:run);
             tick+=second;
             ObservePlayCheck(row,late ? tick+second : tick);
         }
         Frame(false); Frame(false); Frame(true);
         if (playCheck?.Count!=1) throw new InvalidOperationException("Mixed transport in manual check");
+        Frame(true); run++; Frame(true);
+        if (playCheck.Count!=1) throw new InvalidOperationException("Mixed player runs in manual check");
         Frame(true,true);
         if (playCheck.Count!=0) throw new InvalidOperationException("Stale report in manual check");
         for(int i=0;i<PlayCheck.Target;i++) Frame(true);
         if (playCheck!=null || !PlayCheckInfo.Text.Contains("180 giây") || !PlayCheckInfo.Text.Contains("WIFI") ||
-            !PlayCheckInfo.Text.Contains("119 FPS") || !PlayCheckInfo.Text.Contains("Chưa đủ khoảng dựng hình"))
+            !PlayCheckInfo.Text.Contains("119 FPS") || !PlayCheckInfo.Text.Contains("Chưa đủ khoảng dựng hình") ||
+            !PlayCheckInfo.Text.Contains("mở lại video 1 lần"))
             throw new InvalidOperationException("Incomplete manual check summary");
         PlayCheckInfo.Text="Bật trong lúc chiếu để thử 3 phút. Dữ liệu chỉ ở RAM.";
     }

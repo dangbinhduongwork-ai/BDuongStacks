@@ -80,7 +80,7 @@ internal partial class Session
         int studyHz=0;
         var previousSample = inputSession.Mark();
         long previousTicks = Stopwatch.GetTimestamp();
-        bool roomToRaise = false;
+        bool roomToRaise = false, renderedInRun = false;
         void Publish(long received=0, SessionLatency.Cursor cursor=default)
         {
             if (latest == null || pulse != null || overlay?.EditorVisible == true) stability.Reset();
@@ -129,7 +129,7 @@ internal partial class Session
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
                 device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true, phone.Display,
                 playerHz,monitor,mode.Sharp ? sharp?.SnapshotFilter() : null,
-                Environment.TickCount64-focusAt <= 5000 ? focusKey : null, previousSample, sampleEnd,previousTicks,endTicks);
+                Environment.TickCount64-focusAt <= 5000 ? focusKey : null, previousSample, sampleEnd,previousTicks,endTicks,videoRuns);
             previousSample = sampleEnd;
             previousTicks = endTicks;
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
@@ -177,6 +177,9 @@ internal partial class Session
                 if (fps is not { } sample) return;
                 if (sample.Rendered > 0)
                 {
+                    // Count a new player once it actually displays video.
+                    // A resize or pause in this same player is not a restart.
+                    if (!renderedInRun) { videoRuns++; renderedInRun=true; }
                     if (silent) note("Đã nhận lại khung hình.");
                     silent = false;
                     lastFrameAt = watch.Elapsed.TotalSeconds;

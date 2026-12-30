@@ -14,7 +14,7 @@ internal record Live(Plan Plan, Sample? Stats, string Size, double Temp, string 
     Latency? Wifi = null, double? WifiAge = null, bool WifiPressure = false, string Transport = "", bool WritePressure = false,
     bool Editing = false, DisplayRate Display = default, int PlayerHz = 0, nint Monitor = 0,
     FilterState? Filter = null, string? FocusKey = null, SessionLatency.Cursor Start = default,
-    SessionLatency.Cursor End = default, long StartTicks=0, long EndTicks=0);
+    SessionLatency.Cursor End = default, long StartTicks=0, long EndTicks=0, int VideoRun=0);
 
 internal sealed partial class Session(Device device, Phone phone, Preferences prefs, Action save, Action<string> note, Action<Live> report,
     Func<bool>? measureUsb = null, Func<bool>? measureWifi = null, bool warmWifi = false, string? wifiPhone = null)
@@ -76,7 +76,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
     }
     readonly Guid sessionId = Guid.NewGuid();
     GameTuning.Choice? choice;
-    int generation;
+    int generation, videoRuns;
     public async Task Run()
     {
         var token = lifetime.Token;
