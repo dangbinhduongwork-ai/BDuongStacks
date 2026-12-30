@@ -1482,7 +1482,8 @@ foreach(var incompatible in new Layout[] {
 Check(Choose19(records19.Select(r=>r with { Build=new Version(1,20,0) }))==120 &&
       Choose19(records19.Select(r=>r with { Build=null }))==120 &&
       Choose19(records19.Select(r=>r with { Build=new Version(1,28,1) }))==120 &&
-      Choose19(records19.Select(r=>r with { Build=new Version(1,29,1) }))==240,
+      Choose19(records19.Select(r=>r with { Build=new Version(1,32,1) }))==120 &&
+      Choose19(records19.Select(r=>r with { Build=new Version(1,33,0) }))==240,
       "Only learn from compatible motion estimators");
 var candidate19 = records19[^1];
 foreach (int hz in new[]{118,119,120})
