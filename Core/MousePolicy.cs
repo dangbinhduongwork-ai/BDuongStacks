@@ -4,13 +4,20 @@ namespace BDuong;
 
 public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker)
 {
+    // Bump when the physical meaning of timing or input changes. Old runs
+    // stay readable, but cannot train a different pipeline.
+    internal static readonly Version FirstCompatibleBuild = new(1,26,0);
+
     public static MouseSetup From(Layout map)
     {
         var signature = new
         {
-            Pipeline = !map.Aim.SeparateSpeed ? 16 :
-                (map.Aim.ResponseX == null) != (map.Aim.ResponseY == null) ? 18 : 17,
-            Pad = map.Nodes.FirstOrDefault(n => n.Key == "WASD" && !n.Disabled),
+            Pipeline = FirstCompatibleBuild.ToString(),
+            Stick = map.Nodes.FirstOrDefault(n => n.Key == "WASD" && !n.Disabled),
+            map.Pad,
+            map.KeepPadCenter,
+            map.Deadzone,
+            map.SwitchKey,
             map.Radius,
             Buttons = map.Nodes.Where(n => !n.Disabled && (n.Fire || n.Key is "Mouse1" or "Mouse2")),
             map.LeftWhileUnlocked,
@@ -51,7 +58,8 @@ public static class MousePolicy
     {
         var rates = Candidates(plan.Fps);
         var alternate = setup with { Worker = !setup.Worker };
-        return history.Where(r => r.Matches(phone, display) && r.Device.CurrentHz == phone.CurrentHz && r.Video == plan && r.Mode == mode &&
+        return history.Where(r => r.Build >= MouseSetup.FirstCompatibleBuild &&
+            r.Matches(phone, display) && r.Device.CurrentHz == phone.CurrentHz && r.Video == plan && r.Mode == mode &&
             r.Texture == texture && r.Ended <= now && r.Ended >= now.AddDays(-30) && Valid(r.Mouse) &&
             (r.Mouse!.Setup == setup || allowWorker && r.Mouse.Setup == alternate) &&
             rates.Contains(r.Mouse.Rate) && PerformanceStudy.Cool(r.PeakC))

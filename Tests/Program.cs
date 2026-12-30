@@ -1443,6 +1443,7 @@ var plan19 = stablePlan with { Fps = 120 };
 var phone19=phone with { BatteryC=36, CurrentHz=120 };
 PlayRun Run19(int rate, double p95) => Past(plan19) with
 {
+    Build=new Version(1,26,0),
     Device=phone19, Scoped=new(180,3,5,8), Stats=new(61,119,115,0,0,0),
     Mouse = new(new(256, .3, .6) { P99 = 1 }, new(256, .1, .2) { P99 = .8 }, new(256, 1, p95) { P99 = p95 + 2 }, rate, 10, 0, 400)
     { Setup = key19, PacketHz = 980, DispatchHz = rate }
@@ -1450,6 +1451,18 @@ PlayRun Run19(int rate, double p95) => Past(plan19) with
 var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240, 4) };
 int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone19, 144, plan19, default, "1280x576", history, nowHistory);
 Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
+foreach(var incompatible in new Layout[] {
+    setup19 with { KeepPadCenter=false }, setup19 with { Deadzone=.4 },
+    setup19 with { Pad=["I","J","K","L"] }, setup19 with { SwitchKey="F9" } })
+{
+    var changedKey = MouseSetup.From(incompatible);
+    Check(changedKey!=key19 && Choose19(records19.Select(r=>r.Mouse!.Rate==240 ?
+        r with { Mouse=r.Mouse with {Setup=changedKey} } : r))==120, "Exclude dissimilar movement controls from Auto");
+}
+Check(Choose19(records19.Select(r=>r with { Build=new Version(1,20,0) }))==120 &&
+      Choose19(records19.Select(r=>r with { Build=null }))==120 &&
+      Choose19(records19.Select(r=>r with { Build=new Version(1,26,1) }))==240,
+      "Only learn from compatible motion estimators");
 var candidate19 = records19[^1];
 foreach (int hz in new[]{118,119,120})
 {
