@@ -1,5 +1,9 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v1.28.0, so sánh A/B dùng 61 mốc để bao đủ 60 khoảng báo cáo. Thời lượng toàn lượt phải từ 57 đến 63 giây. Mỗi khoảng từ 0,5 đến 1,5 giây. Đánh dấu bộ đếm ghi bốn điểm ở lúc nhận dòng FPS, trước khi WPF xử lý. Kiểm tra nhóm dồn, ngắt luồng, thay đổi cấu hình và mẫu đã ra khỏi bộ đệm. Chi tiết vẫn ghi tách biệt độ trễ trên PC và thời gian tới hình do camera ngoài đo.
+
+Giữ cùng GPU, bộ giải mã và kích thước khung hiển thị trong một cặp so sánh bộ lọc. Tắt chia đôi. Nếu trạng thái dựng hình vẫn ở kích thước gốc, chỉ thay công tắc ép kích thước gốc sẽ không tạo ra hai hiệu ứng khác nhau. Trong cùng clip camera, thử hai phản hồi khác nhau cho cùng một khung bấm, sau đó thử lặp khung phản hồi. Cả hai phải bị từ chối. Cho phép trùng số khung ở hai clip độc lập ngăn bằng dấu |.
+
 Phục hồi video từ v1.27.0. Kiểm tra mốc 30, 31, 90 và 180 giây. Một lần ghi mới không kéo dài tuổi của mẫu cũ. Thử quá tải ở USB Auto, chờ đủ 90 giây ổn định và nghỉ điều khiển. Thử từng bước 960 → 1280 → 1600 nếu đúng là các mức vừa bị giảm. Kiểm tra giới hạn thủ công, lỗi mở mức mới và không tăng lại sau khi quay về mức an toàn. Wi-Fi dùng điều kiện riêng về RTT.
 
 Từ v1.25.0, BurstAimChecks thử thêm sáu lịch nhóm chuột không đều, 2.000 lần dịch một đơn vị theo từng trục, trong lúc đi chéo, bắn và ngắm. Kiểm tra sai lệch dưới hoặc bằng 1% trên tọa độ liên tục. Chạy thêm Tests --cfg để xem quãng sau làm tròn trên lưới 1920×1080. Số liệu mô phỏng không đo độ trễ tới hình.
