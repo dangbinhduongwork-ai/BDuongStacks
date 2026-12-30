@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.26.0 · Auto học đúng bộ phím và cảnh báo khi xuất CFG
+
+MouseSetup nhận diện phiên bản xử lý, phím D-pad theo thứ tự, vùng chết, giữ tâm và phím chuyển. Chỉ Auto từ 1.26.0 dùng chung bằng chứng tương thích. CfgPreview tách SettingNotes khỏi Omissions. D-pad nhận BDuongStacksKeepPadCenter khi giá trị JSON đúng kiểu boolean.
+
 ## v1.25.0 · Ổn định độ nhạy X và Y khi chuột dồn gói
 
 LookFrames dùng thời gian từ đầu nhóm trước tới đầu nhóm đã hoàn thành, chia theo tổng số báo cáo có trọng số. Không trì hoãn chuyển động hoặc thay dấu thời gian của hàng đợi. Raw và Thi đấu giữ đường xử lý cũ.

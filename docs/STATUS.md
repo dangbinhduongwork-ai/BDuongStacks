@@ -1,3 +1,7 @@
+# v1.26.0 · Auto học đúng bộ phím và cảnh báo khi xuất CFG
+
+Đạt 10.668 kiểm tra lõi, dựng Release không cảnh báo. Đã thử tiến lùi lịch sử Auto và cả hai trạng thái giữ tâm trong BDuongStacks. Chưa thử trình nhập CFG bên ngoài. Tiếp theo xử lý tuổi mẫu và phục hồi chất lượng.
+
 # v1.25.0 · Ổn định độ nhạy X và Y khi chuột dồn gói
 
 Đã chạy dotnet run --project Tests -c Release, đạt 10.659 kiểm tra và thử thêm --cfg. Mô phỏng 1.000 Hz, nhịp 120 Hz, 1920×1080, 2.000 báo cáo, xen kẽ nhóm 1 và 7, gửi theo đồng hồ. Trục Y Thích ứng lệch −0,16% so với lịch đều, trước đây −13,35%. Chưa đo p99 trên điện thoại. Tiếp theo tách lịch sử Auto.

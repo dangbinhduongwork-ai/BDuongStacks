@@ -346,6 +346,8 @@ Mở **Hạn chế viền** nếu hình nén lộ viền ở mảng sáng. Nút 
 
 ## Cập nhật
 
+Từ v1.26.0, khi xuất CFG hãy xem cả thay đổi thiết lập và danh sách nút bị bỏ qua. Trường giữ tâm riêng chỉ được kiểm chứng khi nhập lại trong BDuongStacks. Lịch sử trước v1.26.0 vẫn đọc được nhưng Auto cần mẫu mới để học nhịp chuột.
+
 Từ v1.24.1, nếu phục hồi báo xung đột, bạn có thể giữ riêng tài liệu đã sửa trong thư mục BDuongStacks-saved cạnh ứng dụng trước khi trở lại bản cũ. Xem [cách phục hồi](docs/RELEASE.md).
 
 Khi đã dừng chiếu và đo, bấm biểu tượng tải xuống ở góc trên bên phải rồi chọn **Cập nhật và mở lại**. Ứng dụng chỉ tải các tệp thay đổi khi có bản vá phù hợp và đề xuất gói đầy đủ nếu cần. Trước khi cài, ứng dụng xác minh chữ ký của danh sách SHA-256 và đối chiếu từng tệp.
