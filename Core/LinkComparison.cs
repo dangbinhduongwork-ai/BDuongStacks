@@ -21,6 +21,9 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
 {
     public int AndroidHz { get; init; }
     public nint Monitor { get; init; }
+    public double? LowestTemp { get; init; }
+    public double? HighestTemp { get; init; }
+    PlayConditions Conditions => new(Match,AndroidHz,DisplayHz,Monitor,Temp);
     public FilterState? Filter { get; init; }
     public DateTimeOffset Captured { get; init; }
     public string? InputNote { get; init; }
@@ -65,9 +68,7 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
             first.Effective() == second.Effective() || first.Adapter == null ||
             first.Adapter != second.Adapter || first.Decoder != second.Decoder || first.Viewport != second.Viewport))
             return "Hai lượt cùng đường truyền cần hai mức lọc khác nhau trên cùng GPU và cùng kích thước cửa sổ.";
-        if (a.Match.Length == 0 || a.Match != b.Match) return "Cần cùng điện thoại và game.";
-        if (a.AndroidHz is <24 or >360 || a.AndroidHz != b.AndroidHz)
-            return "Cần hai lượt có cùng tần số Android đã xác nhận.";
+        if (a.Conditions.Problem(b.Conditions) is string why) return why;
         if (a.Captured == default || b.Captured == default || (a.Captured-b.Captured).Duration()>TimeSpan.FromMinutes(20))
             return "Hãy lấy lại hai lượt cách nhau tối đa 20 phút.";
         if (a.Monitor != b.Monitor || !gpu && a.Filter?.Effective() != b.Filter?.Effective() ||
@@ -76,8 +77,8 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
         if (a.Plan != b.Plan || a.Size != b.Size || a.Mode != b.Mode || a.Decoder != b.Decoder ||
             a.Renderer != b.Renderer || a.DisplayHz != b.DisplayHz)
             return "Khác cấu hình chiếu. Đặt cùng trần FPS, kích thước, bitrate, codec, âm thanh, bộ đệm, bộ giải mã và màn hình rồi đo lại.";
-        if (a.Temp >= 43 || b.Temp >= 43 || a.Temp > 0 && b.Temp > 0 && Math.Abs(a.Temp - b.Temp) > 3)
-            return "Nhiệt độ pin cao hoặc chênh quá 3 °C. Hãy để máy nguội và đo lại.";
+        if (PlayConditions.TemperatureProblem(Math.Min(a.LowestTemp??a.Temp,b.LowestTemp??b.Temp),
+            Math.Max(a.HighestTemp??a.Temp,b.HighestTemp??b.Temp)) is string heat) return heat;
         string echo = a.Echo != null && b.Echo != null ? $" · ADB p95 {b.Echo.P95 - a.Echo.P95:+0.00;-0.00;0} ms" : "";
         string aim = a.Setup != null && a.Setup == b.Setup && a.Rate > 0 && a.Rate == b.Rate &&
             a.Scoped is { Count: >= 30 } x && b.Scoped is { Count: >= 30 } y
@@ -85,7 +86,6 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
               (x.P99 is double p && y.P99 is double q && x.Count>=100 && y.Count>=100
                   ? $" · p99 {q-p:+0.00;-0.00;0} ms" : "") : "";
         return (gpu ? "Bộ lọc GPU · " : "") + $"B trừ A · TB {b.Stats.MeanFps - a.Stats.MeanFps:+0.0;-0.0;0} FPS · p10 {b.Stats.P10Fps - a.Stats.P10Fps:+0;-0;0}" +
-            $" · bỏ {b.Stats.LossPercent - a.Stats.LossPercent:+0.00;-0.00;0} điểm %" + echo + aim +
-            (a.Temp <= 0 || b.Temp <= 0 ? " · thiếu nhiệt độ pin" : "");
+            $" · bỏ {b.Stats.LossPercent - a.Stats.LossPercent:+0.00;-0.00;0} điểm %" + echo + aim;
     }
 }

@@ -73,7 +73,8 @@ public partial class MainWindow
             var point = new LinkComparison(Profiles.Key(id + "/" + package), d.Wireless, last.Plan, last.Size, last.Mode,
                 last.Decoder, last.Renderer, monitorHz, stats, last.Temp, echo,
                 last.Input?.Setup, scoped, PcLoad.Mean(rows.Select(r => r.Pc).OfType<PcLoad>()), last.Input?.Rate ?? 0)
-                { AndroidHz = display.Current, Captured = captured, Monitor=last.Monitor, Filter=last.Filter, InputNote=reason };
+                { AndroidHz = display.Current, Captured = captured, Monitor=last.Monitor, Filter=last.Filter, InputNote=reason,
+                  LowestTemp=rows.Min(r=>r.Temp), HighestTemp=rows.Max(r=>r.Temp) };
             if (sender == TakeLinkA) linkA = point; else linkB = point;
             RenderLinks();
         }

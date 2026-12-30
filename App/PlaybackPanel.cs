@@ -150,7 +150,7 @@ public partial class MainWindow
         if (Continuous(frames)) throw new InvalidOperationException("Restart leaked into comparison");
         linkA = new("same", false, test.Plan, test.Size, test.Mode, test.Decoder, test.Renderer, 120,
             new(60, 118, 115, 1, .1, 0), 36, null, null, null, test.Pc)
-            { AndroidHz=120, Captured=DateTimeOffset.UtcNow };
+            { AndroidHz=120, Monitor=1, Captured=DateTimeOffset.UtcNow };
         linkB = linkA;
         RenderLinks();
         if (!LinkDiff.Text.Contains("cùng đường truyền") || LinkDiff.Text.Contains("B trừ A"))
