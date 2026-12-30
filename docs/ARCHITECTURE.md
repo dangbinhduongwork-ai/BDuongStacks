@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.31.0 · Kiểm tra thời lượng từng lượt so GPU Super Sharp
+
+SharpPlayComparison dùng mốc nhận log thay cho thời điểm WPF xử lý. Lưu 121 mốc cho 120 mẫu, mỗi khoảng 0,5–1,5 giây. Theo dõi trạng thái bộ lọc đã chuẩn hóa và không trộn thời gian tăng lại độ nét. Phép so 60 mẫu ở Theo dõi vẫn tách riêng.
+
 ## v1.30.0 · Phục hồi chất lượng USB và kiểm tra nghẽn Wi-Fi
 
 UsbRecovery lưu tối đa bảy lần hạ liên tiếp, theo đúng cấu hình phát trong phiên. Bitrate sai khác chỉ được chấp nhận với chính cấu hình vừa thử. Nhiệt cao xóa lịch sử này. TimingWindow chốt các khoảng không chồng lấn cho WifiWatch. Cửa sổ phục hồi 30 giây tách biệt.

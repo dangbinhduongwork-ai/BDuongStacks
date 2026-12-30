@@ -1,3 +1,7 @@
+# v1.31.0 · Kiểm tra thời lượng từng lượt so GPU Super Sharp
+
+Đã dựng Release, chạy Tests và --cfg trên bản thử. Kiểm tra 9 nhịp báo cáo, cả biên 114–126 giây và thay đổi mức lọc, Lite, màu, chia đôi hoặc bộ giải mã. Số FPS tạo cho bài thử chỉ kiểm tra logic. Tiếp theo hoàn thiện cảnh báo CFG.
+
 # v1.30.0 · Phục hồi chất lượng USB và kiểm tra nghẽn Wi-Fi
 
 Đã chạy dotnet build, Tests và --cfg trên bản thử. RecoveryChecks thử từ 3 đến 6 lần hạ USB, lỗi mở mức mới, nhiệt, trần thủ công và 1–300 mẫu ghi mỗi khoảng Wi-Fi. Chưa đo trên điện thoại thật. Tiếp theo kiểm tra thời lượng khi so GPU.

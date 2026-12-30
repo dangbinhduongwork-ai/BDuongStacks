@@ -344,6 +344,8 @@ Trong bài thử này, **Thích ứng** và **Ultra Sharp** cùng phóng ảnh 1
 
 ### So FPS khi chơi với Super Sharp 3.0
 
+Từ v1.31.0, mỗi lượt cần 120 mẫu trong 114–126 giây. Kết quả hiển thị thời lượng thực của cả hai lượt. Nếu nhận mẫu quá sát nhau, bị gián đoạn hoặc đổi cấu hình giữa lượt, ứng dụng báo lý do và đo lại.
+
 Mở **Hạn chế viền** nếu hình nén lộ viền ở mảng sáng. Nút **Thử độ nét** đo được cả bộ màu tùy chỉnh. Nếu đổi màu hoặc mức nét, hãy đo lại để cập nhật chi phí GPU.
 
 1. Bật Super Sharp trước khi chiếu. Vào trang **GPU Super Sharp** và chọn **So FPS khi chơi · 120 mẫu mỗi mức** dưới ảnh xem trước. Phép đo tắt mặc định.
