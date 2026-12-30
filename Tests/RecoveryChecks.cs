@@ -42,6 +42,64 @@ static class RecoveryChecks
             shared.ForgetPerformance(false) is {Learned:0,WifiHistory.Length:1},
             "Reset each transport independently");
         check(Plan.Pick(phone with { BatteryC=44 },wireless).Fps<=60,"Wi-Fi still observes thermal ceiling");
+        foreach(var mode in Enum.GetValues<WifiMode>())
+        {
+            var config=(o with {WifiMode=mode}).ForPlayback(air);
+            var ceiling=Plan.Pick(phone,config);
+            var recovery=new WifiRecovery();
+            var current=ceiling;
+            for(int i=0;i<10 && current.Fps>60;i++)
+            {
+                var pacing=new WifiPacing();
+                pacing.Record(new(31,20,39),6);
+                pacing.Record(new(31,20,39),38);
+                bool loss=false;
+                for (int t=39;t<=43;t++)
+                    loss=pacing.Observe(new(current.Fps*9/10,current.Fps/10),current.Fps,new(20,20,1),t);
+                var lighter=loss ? pacing.Relief(current,config) : null;
+                check(lighter!=null,"Reproduce persistent loss "+mode);
+                recovery.Begin(current,lighter!,false);
+                current=lighter!;
+            }
+            check(current.Fps==60 && ceiling.Fps==120,"Deep cut "+mode);
+            foreach (var cap in new[]{90,120})
+            {
+                var pacing=new WifiPacing();
+                var guard=new MonitorPolicy();
+                for(int t=1;t<=95;t++)
+                {
+                    if(t is 31 or 64) pacing.Record(new(31,3,4),t);
+                    var frame=new Sample(current.Fps,0);
+                    var pc=new PcLoad(20,20,1);
+                    guard.Observe(frame,36,TimeSpan.FromSeconds(t),current.Fps,false,true,pc);
+                    pacing.Observe(frame,current.Fps,pc,t);
+                    if(t==89) check(recovery.Higher(current,ceiling,config,guard.CanRecover,true,false,true,false)==null,
+                        "Require a fresh stable window on every restart");
+                }
+                check(recovery.Higher(current,ceiling,config,true,true,false,false,false)==null &&
+                    recovery.Higher(current,ceiling,config,true,true,true,true,false)==null,
+                    "Block while fighting and under pressure");
+                var raised=recovery.Higher(current,ceiling,config,guard.CanRecover,
+                    pacing.ReadyToRecover(95)&&pacing.CleanRecovery(current.Fps),false,true,false);
+                check(raised==current with {Fps=cap},"Restore one rate step "+mode);
+                recovery.Begin(current,raised!,true);
+                current=raised!;
+            }
+            var image=recovery.Higher(current,ceiling,config,true,true,false,true,false);
+            check(image!=null && image.Fps==120 && image.Mbps<=ceiling.Mbps && image.Size<=ceiling.Size,
+                "Leave separate budget for image quality");
+            check(recovery.RejectUnstable(current,40)==current with { Fps=90 } &&
+                recovery.Higher(current,ceiling,config,true,true,false,true,false)==null,"Rollback once then stop "+mode);
+            var ladder=new WifiRecovery();
+            current=current with { Fps=30, Mbps=5 };
+            foreach(int cap in new[]{45,60,90,120})
+            {
+                var next=ladder.Higher(current,ceiling,config,true,true,false,true,false);
+                check(next==current with { Fps=cap },"No skipped Wi-Fi tier "+mode);
+                ladder.Begin(current,next!,true);
+                current=next!;
+            }
+        }
         var mid=full.UnderLoad(phone,o,false);
         var low=mid.UnderLoad(phone,o,false);
         check(full.Size==1600 && mid.Size==1280 && low.Size==960 && low.Fps==120,"USB resolution pressure fixture");

@@ -89,9 +89,13 @@ public static class WifiGuide
     // One recovery attempt, one axis. Do not raise the cap while recovering image quality.
     public static Plan? StepUp(Plan p, Plan ceiling, Options o)
     {
-        if (!Eligible(o) || p.Size > ceiling.Size || p.Fps > ceiling.Fps) return null;
+        if (!Eligible(o) || p.Size<=0 || p.Size > ceiling.Size || p.Fps > ceiling.Fps ||
+            p.Mbps>ceiling.Mbps || p.Fps is not (30 or 45 or 60 or 90 or 120)) return null;
         if (o.Fps == 0 && p.Fps < ceiling.Fps)
-            return p with { Fps = Math.Min(ceiling.Fps, p.Fps < 90 ? 90 : 120) };
+        {
+            int next=p.Fps switch { 30=>45,45=>60,60=>90,_=>120 };
+            return next>p.Fps ? p with { Fps = Math.Min(ceiling.Fps,next) } : null;
+        }
         if (p.Mbps < ceiling.Mbps)
             return p with { Mbps = Math.Min(ceiling.Mbps, p.Mbps + 4) };
         if (o.Fps == 0 && p.Size < ceiling.Size)
