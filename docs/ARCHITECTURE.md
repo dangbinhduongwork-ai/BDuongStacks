@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.36.1 · Bảo vệ bản nháp bộ phím
+
+ProfileDrafts giữ đối tượng Preferences của từng thiết bị khi lưu lỗi. Surface chỉ dời mốc hoàn nguyên sau khi WriteCheckpoint thành công. Lưu trực tiếp trong phiên ghi cả nhóm bộ phím. Khi cập nhật phải ghi xong mọi hồ sơ.
+
 ## v1.36.0 · Đo nhịp chiếu và độ trễ bốn điểm trong ba phút
 
 Live mang số thứ tự luồng đã có hình đầu tiên và biên nhận báo cáo trước khi qua Dispatcher. PlayCheck kiểm 180 khoảng liên tục, thời lượng 171–189 giây. FrameTrial giữ kết quả khi thời lượng dựng phủ trong ±5%. SessionLatency lưu tối đa 65.536 thời lượng trong RAM. Window dùng hai con trỏ cùng lượt, tách p95/p99 của lia bốn điểm khỏi thống kê gần nhất. Không tăng tần suất ADB cho bài thử này.

@@ -1,3 +1,7 @@
+# v1.36.1 · Bảo vệ bản nháp bộ phím
+
+Đã build Release, chạy Tests (12.687 kiểm tra), CFG riêng 4 nhóm và smoke WPF khóa tệp, chuyển thiết bị, hoàn nguyên và ghi lại. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # Phát hành Community v1.32.1 đến v1.36.0 · 30/12/2026
 
 Đã phát hành công khai và xác minh cả năm bản. GitHub Latest là v1.36.0. Bảng này cập nhật kết quả cho các mục chuẩn bị bên dưới. Mỗi bản có Setup, ZIP, ba tệp xác minh và 30 bản vá. Cả 175 tệp khớp tên, kích thước và SHA-256. Từng tag trỏ đúng commit phát hành. Đã kiểm tra chữ ký ECDSA trên danh sách băm và tải lại Setup, ZIP. Setup chưa ký Authenticode.

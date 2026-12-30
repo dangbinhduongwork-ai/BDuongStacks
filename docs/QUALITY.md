@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Khi thử lỗi lưu, mở tệp JSON của hồ sơ thử ở chế độ chỉ chia sẻ đọc. Lưu và Ctrl+S phải giữ mốc hoàn nguyên, không làm lẫn hai máy. Mở khóa, bấm Lưu và đọc lại từ đĩa. Nếu vẫn lỗi, xuất JSON trước khi thoát. Bản nháp trong RAM mất khi tiến trình dừng đột ngột.
+
 ## Hồi quy v1.32.1 đến v1.36.0
 
 - Chạy scripts/check.ps1. Với scripts/test-recovery.ps1, giữ khóa xóa qua hai lần xác nhận, thử nối sai, hỏng bằng chứng và có tệp người dùng. Xác nhận tệp riêng được giữ. Phục hồi USB 960, 1280, 2400 px sau khi giảm đồng thời FPS và cạnh dài.
