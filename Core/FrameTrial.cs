@@ -5,16 +5,20 @@ public sealed class FrameTrial
 {
     readonly int[] gaps = new int[65536];
     int count;
+    long totalUs;
     bool lost;
     public void Invalidate() => lost=true;
     public void Add(int microseconds)
     {
         if (microseconds is <=0 or >500000 || count>=gaps.Length) { lost=true; return; }
         gaps[count++]=microseconds;
+        totalUs+=microseconds;
     }
-    public (double Low, double P99, int Count)? Finish()
+    public (double Low, double P99, int Count)? Finish(double? seconds=null)
     {
         if (lost || count<100) return null;
+        if (seconds is double expected && (!double.IsFinite(expected) || expected<=0 ||
+            Math.Abs(totalUs/1_000_000d-expected)>expected*.05)) return null;
         var sorted=gaps.AsSpan(0,count);
         sorted.Sort();
         int tail=(count+99)/100;

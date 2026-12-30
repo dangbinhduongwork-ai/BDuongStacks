@@ -32,5 +32,24 @@ static class PlayCheckTests
         check(trial.Result is { P10Fps:119, MeanFps:<119, Skipped:180 } && trial.Advice(120).Contains("bỏ"),"Keep transient stalls");
         trial.Add(200,"other",new(0,0),90);
         check(trial.Count==180 && trial.Peak==37,"Freeze complete check");
+        long second=System.Diagnostics.Stopwatch.Frequency;
+        foreach(int period in new[]{450,500,949,950,1000,1050,1051,1500,1600})
+        {
+            long step=period*second/1000;
+            var trace=new PlayCheck();
+            for(int i=0;i<180;i++)
+                trace.AddReport(second+i*step,second+(i+1)*step,"usb",new(120,0),36);
+            check((trace.Result!=null)==(period is >=950 and <=1050),"Accept 171–189 seconds "+period);
+        }
+        var interrupted=new PlayCheck();
+        interrupted.AddReport(second,2*second,"wifi",new(119,1),42);
+        interrupted.AddReport(3*second,4*second,"wifi",new(120,0),35);
+        check(interrupted.Count==1 && interrupted.Peak==35,"Skipped receipt boundary restarts trial");
+        interrupted.AddReport(4*second,5*second,"wifi",null,38);
+        check(interrupted.Count==0,"Editing or probing invalidates trial");
+        var covered=new FrameTrial();
+        for (int i=0;i<18000;i++) covered.Add(10000);
+        check(covered.Finish(180) is {P99:10,Low:100} && covered.Finish(160)==null &&
+            covered.Finish(double.NaN)==null,"Frame timings must span the requested measurement");
     }
 }
