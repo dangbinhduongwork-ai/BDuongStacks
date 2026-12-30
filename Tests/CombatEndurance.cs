@@ -15,9 +15,9 @@ static class CombatEndurance
         check(session.Between(original,end,out var expired)==null && expired!.Contains("bộ đệm") &&
             session.Between(end,end,out var none)==null && none!.Contains("Chưa có"),"Explain expired and missing measurements");
         var busy=session.Mark();
-        for (int i=0;i<275*60;i++) session.Scoped(ms,ms,ms,3*ms);
-        check(session.Between(busy,session.Mark(),out var why) is { Count:16500, P99:2 } && why==null,
-            "Retain a minute at 275 writes per second");
+        for (int i=0;i<275*180;i++) session.Scoped(ms,ms,ms,3*ms);
+        check(session.Between(busy,session.Mark(),out var why) is { Count:49500, P95:2, P99:2 } && why==null,
+            "Retain three minutes of scoped input at 275 writes per second");
         check(session.Between(start,end) is { Count:100, P95:95, P99:99, Max:100 } &&
               session.Between(original,start)==null && session.Between(end,start)==null,
               "Count both sides of ring wrap, discard expired windows and ignore later writes");

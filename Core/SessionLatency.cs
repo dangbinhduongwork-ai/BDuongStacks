@@ -128,7 +128,8 @@ public sealed class SessionLatency
     readonly System.Threading.Lock scopeGate = new();
     long since;
     readonly Histogram[] stages = [new(),new(),new(),new()];
-    internal const int Capacity = 32768;
+    // Covers a 180 s check even at 240 Hz with separate button-edge writes.
+    internal const int Capacity = 65536;
     readonly double[] durations = new double[Capacity];
     long epoch, observed;
 
