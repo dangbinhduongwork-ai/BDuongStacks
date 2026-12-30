@@ -8,6 +8,7 @@ static class BurstAimChecks
             Aim=new Aim(Boost:.25) {Camera=CameraMode.Adaptive} };
         map.PairMouse(true);
         CheckShort(map,check);
+        CheckEdges(map,check);
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
         foreach (int hz in new[] { 125, 500, 1000, 4000, 8000 })
@@ -39,7 +40,7 @@ static class BurstAimChecks
         copy.GroupCfgTaps();
         copy.QuickCfgFps(pan.Id,true);
         CheckShort(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
-        Console.WriteLine("PASS · CFG 32 reports, grouped and ungrouped 125-8000 Hz, X/Y within 1 px");
+        Console.WriteLine("PASS · CFG 32 constant and varying reports, grouped and ungrouped 125-8000 Hz, X/Y within 1 px");
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
         foreach (bool y in new[] {false,true})
@@ -55,25 +56,59 @@ static class BurstAimChecks
         }
     }
 
+    static void CheckEdges(Layout map,Action<bool,string> check)
+    {
+        // Prime the estimator with a burst for which no interval is known.
+        // Reversing an axis, changing DPI, a button edge or an idle interval
+        // must not carry a correction from that burst into the next swipe.
+        double After(bool prime,int edge)
+        {
+            var m=Layout.Read(map.Export());
+            m.Fps=m.Fps with {Feel=MouseFeel.Precision};
+            Contact last=default;
+            var engine=new TouchEngine(m,c=>last=c);
+            engine.PreparePlayback();
+            foreach(string key in new[]{m.Pad[0],m.Pad[3],"Mouse2","Mouse1"}) engine.Key(key,true);
+            var f=new LookFrames(120,1000000);
+            for (int i=0;i<(prime?8:1);i++)
+                f.AddTimed(1+i%2,0,m.Aim,10000,800,m.Fps.Feel,i==0 ? 8 : -1);
+            f.Flush(engine);
+            if (edge==0) f.EndGainAdjustment();
+            double start=last.X;
+            for(int i=0;i<8;i++)
+                f.AddTimed(edge==1?-1:1,0,m.Aim,edge==2?220000:11000,edge==3?1600:800,m.Fps.Feel,i==0?8:-1);
+            f.Flush(engine);
+            double result=last.X-start;
+            engine.Release();
+            return result;
+        }
+        foreach(int edge in new[]{0,1,2,3})
+        {
+            double basis=After(false,edge);
+            check(Math.Abs(basis)>0 && Math.Abs(After(true,edge)-basis)<1e-9,"No deferred aim across edge "+edge);
+        }
+    }
+
     static void CheckShort(Layout map,Action<bool,string> check)
     {
         foreach(var feel in new[]{MouseFeel.Precision,MouseFeel.Adaptive,MouseFeel.Custom,MouseFeel.Raw,MouseFeel.Competitive})
         foreach(int hz in new[]{125,250,500,1000,2000,4000,8000})
         foreach(bool vertical in new[]{false,true})
+        foreach(bool mixed in new[]{false,true})
         {
-            double even=Travel(feel,hz,120,vertical,0,map,[1],32);
+            double even=Travel(feel,hz,120,vertical,0,map,[1],32,mixed:mixed);
             foreach(int gap in new[]{0,1,49,50,51,80})
             foreach(bool known in new[]{false,true})
             {
-                double burst=Travel(feel,hz,120,vertical,gap,map,[8],32,known);
+                double burst=Travel(feel,hz,120,vertical,gap,map,[8],32,known,mixed);
                 check(even>0 && Math.Abs(burst-even)<=1,
-                    $"Short {feel} {hz} Hz Y={vertical} gap={gap} explicit={known} {even} vs {burst}");
+                    $"Short {feel} {hz} Hz Y={vertical} gap={gap} explicit={known} mixed={mixed} {even} vs {burst}");
             }
         }
     }
 
     static double Travel(MouseFeel feel, int hz, int rate, bool vertical, int gap, Layout? source=null, int[]? groups=null,
-        int count=2000,bool known=false)
+        int count=2000,bool known=false,bool mixed=false)
     {
         var map = source==null ? new Layout() : Layout.Read(source.Export());
         if (source==null)
@@ -112,7 +147,8 @@ static class BurstAimChecks
             }
             long t = 10000L+(end-1)*(1000000/hz)+(count==32 ? i-start : i-end+1)*gap;
             int batch=known ? i==start ? end-start : -1 : 0;
-            frames.AddTimed(vertical?0:1,vertical?1:0,map.Aim,t,map.Aim.MouseDpi,feel,batch);
+            int delta=mixed ? 1+i%2 : 1;
+            frames.AddTimed(vertical?0:delta,vertical?delta:0,map.Aim,t,map.Aim.MouseDpi,feel,batch);
             if (count!=32 && i*rate/hz != (i+1)*rate/hz) frames.Flush(engine,map.Fps.Filter());
         }
         frames.Flush(engine);

@@ -184,6 +184,8 @@ internal partial class Overlay
             bool fire = engine.HoldingFire(key);
             int before = batchLength;
             engine.Key(key, down);
+            if (!direction && (key is "Mouse1" or "Mouse2" || modified!=engine.ModifiedLook || key==surface.Map.Fps.DpiKey))
+                frames.EndGainAdjustment();
             exercise?.Observe();
             sentEdge = batchLength > before;
             if (fire || engine.HoldingFire(key)) context |= InputContext.Fire;

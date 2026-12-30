@@ -13,6 +13,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     int reports, recentBurst;
     double cadence, groupElapsed, span, samples;
     int coldX,coldY,coldCount,remaining,coldDpi;
+    readonly (sbyte X,sbyte Y)[] cold=new (sbyte,sbyte)[16];
+    MouseFeel coldFeel;
     double missingX,missingY;
     double path, pathY, distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
@@ -112,81 +114,36 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         return interval>1 ? interval : cadence;
     }
 
-    // The first group has no predecessor. Reconcile only an uninterrupted
-    // run of identical small deltas when a measured interval becomes available.
-    // Corrections scale current movement, never enqueue extra motion or cross
-    // a reversal, pause or change of speed. Preserve the first report's gain.
-    void Reconcile(int dx,int dy,int dpi,bool first,bool measured,ref double gx,ref double gy)
+    // Replay only the gain estimator. The original reports were already sent.
+    // Keep the first report's gain, and account for distance on each axis,
+    // rather than assuming that all reports have identical magnitudes.
+    (double X,double Y) Estimate(int dx,int dy,Aim aim,int dpi,MouseFeel feel,bool calibrate,double dt)
     {
-        if (first || dx!=coldX || dy!=coldY || dpi!=coldDpi)
+        double gain=1;
+        // Estimate counts per 1/120 s, with about one reference frame of memory.
+        // Ignore an unknown first interval and cap the effect of a burst of queued events.
+        if (dt > 0)
         {
-            missingX=missingY=0;
-            coldCount=remaining=0;
-            coldDpi=dpi;
-            coldX=dx; coldY=dy;
-            return;
-        }
-        if (!measured)
-        {
-            if (coldCount<16 && dx is >=-3 and <=3 && dy is >=-3 and <=3)
+            double keep = 1 / (1 + dt);
+            distance = distance * keep + Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
+            if (calibrate)
             {
-                missingX-=gx; missingY-=gy;
-                coldCount++;
+                path = path * keep + (aim.SeparateSpeed ? Math.Abs((double)dx) : Math.Sqrt((double)dx*dx+(double)dy*dy));
+                if (aim.SeparateSpeed) pathY = pathY * keep + Math.Abs((double)dy);
             }
-            return;
+            duration = duration * keep + dt;
         }
-        if (coldCount>0)
+        double speed = duration > 0 ? distance / Math.Max(duration, .015) : Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
+        if (duration > 0 || feel is MouseFeel.Precision or MouseFeel.Adaptive)
         {
-            missingX+=gx*coldCount; missingY+=gy*coldCount;
-            remaining=Math.Max(8,coldCount);
-            coldCount=0;
-        }
-        if (remaining==0) return;
-        double ax=Math.Clamp(missingX/remaining,-.35*gx,.4*gx), ay=Math.Clamp(missingY/remaining,-.35*gy,.4*gy);
-        remaining--;
-        gx+=ax; gy+=ay;
-        missingX-=ax; missingY-=ay;
-    }
-
-    public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom,int batch=0)
-    {
-        if (dx == 0 && dy == 0) return;
-        timed = true;
-        smoothAxes = feel == MouseFeel.Smooth;
-        double gain = feel==MouseFeel.Fine ? FineGain(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,ticks) : 1;
-        bool calibrate = feel == MouseFeel.Custom && (aim.ResponseX != null || aim.ResponseY != null);
-        bool variable=calibrate || (aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive;
-        bool first=previous==null;
-        if (variable)
-        {
-            double dt = MotionInterval(ticks,batch);
-            if (dt < 0 || dt > 4) { path = pathY = distance = duration = 0; dt = 0; first=true; }
-            // Estimate counts per 1/120 s, with about one reference frame of memory.
-            // Ignore an unknown first interval and cap the effect of a burst of queued events.
-            if (dt > 0)
-            {
-                double keep = 1 / (1 + dt);
-                distance = distance * keep + Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
-                if (calibrate)
-                {
-                    path = path * keep + (aim.SeparateSpeed ? Math.Abs((double)dx) : Math.Sqrt((double)dx*dx+(double)dy*dy));
-                    if (aim.SeparateSpeed) pathY = pathY * keep + Math.Abs((double)dy);
-                }
-                duration = duration * keep + dt;
-            }
-            double speed = duration > 0 ? distance / Math.Max(duration, .015) : Math.Max(Math.Abs((double)dx), Math.Abs((double)dy));
-            if (duration > 0 || feel is MouseFeel.Precision or MouseFeel.Adaptive)
-            {
-                double reference = speed * aim.ReferenceDpi / (effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi);
-                adaptive = feel == MouseFeel.Adaptive;
-                if (adaptive) peakSpeed = Math.Max(peakSpeed, reference);
-                gain = FpsControls.Factor(feel, aim, reference);
-            }
+            double reference = speed * aim.ReferenceDpi / dpi;
+            adaptive = feel == MouseFeel.Adaptive;
+            if (adaptive) peakSpeed = Math.Max(peakSpeed, reference);
+            gain = FpsControls.Factor(feel, aim, reference);
         }
         double gainX = gain, gainY = gain;
         if (calibrate)
         {
-            int dpi = effectiveDpi > 0 ? effectiveDpi : aim.MouseDpi;
             double factor = duration>0 ? (120 * 2.54)/(duration*dpi) : 0;
             // Split the base boost on both axes, even when only one curve is fitted.
             // A missing curve contributes a neutral multiplier, not radial acceleration.
@@ -198,7 +155,92 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             if (aim.ResponseX is { } rx) gainX *= rx.At(path*factor);
             if (aim.ResponseY is { } ry) gainY *= ry.At((aim.SeparateSpeed?pathY:path)*factor);
         }
-        if (variable) Reconcile(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,first,duration>0,ref gainX,ref gainY);
+        return (gainX,gainY);
+    }
+
+    void ResetCorrection()
+    {
+        coldCount=remaining=0;
+        missingX=missingY=0;
+    }
+
+    // A button can change the in-game scale between reports. Never apply a
+    // correction from before the click at the new sensitivity.
+    public void EndGainAdjustment()
+    {
+        ResetCorrection();
+        coldX=coldY=0;
+    }
+
+    (double X,double Y) VariableGain(int dx,int dy,Aim aim,int dpi,MouseFeel feel,bool calibrate,long ticks,int batch)
+    {
+        bool first=previous==null || dpi!=coldDpi || feel!=coldFeel;
+        double dt=MotionInterval(ticks,batch);
+        if (!first && dt is >=0 and <=4 && duration>0 && remaining==0)
+            return Estimate(dx,dy,aim,dpi,feel,calibrate,dt);
+        if (first || dt<0 || dt>4)
+        {
+            first=true;
+            dt=path=pathY=distance=duration=0;
+            coldDpi=dpi;
+            coldFeel=feel;
+        }
+        bool small=dx is >=-3 and <=3 && dy is >=-3 and <=3;
+        bool continuous=!first && small && Math.Sign(dx)==coldX && Math.Sign(dy)==coldY;
+        if (!continuous)
+        {
+            ResetCorrection();
+            coldX=Math.Sign(dx);
+            coldY=Math.Sign(dy);
+        }
+        if (dt>0 && coldCount!=0)
+        {
+            for (int i=0;i<coldCount;i++)
+            {
+                var point=cold[i];
+                var factor=Estimate(point.X,point.Y,aim,dpi,feel,calibrate,dt);
+                missingX+=point.X*factor.X;
+                missingY+=point.Y*factor.Y;
+            }
+            remaining=16;
+            coldCount=0;
+        }
+        var (gx,gy)=Estimate(dx,dy,aim,dpi,feel,calibrate,dt);
+        if (continuous && duration==0 && coldCount<cold.Length)
+        {
+            cold[coldCount++]=((sbyte)dx,(sbyte)dy);
+            missingX-=dx*gx;
+            missingY-=dy*gy;
+        }
+        if (remaining!=0)
+        {
+            // Bound each adjustment. Never generate a touch on a stationary axis.
+            // Spread over eight reports, with at most eight more if clamped.
+            int share=Math.Max(1,remaining-8);
+            double ax=dx==0 ? 0 : Math.Clamp(missingX/(share*dx),-.35*gx,.4*gx);
+            double ay=dy==0 ? 0 : Math.Clamp(missingY/(share*dy),-.35*gy,.4*gy);
+            remaining--;
+            gx+=ax; gy+=ay;
+            missingX-=dx*ax;
+            missingY-=dy*ay;
+            if (Math.Abs(missingX)+Math.Abs(missingY)<1e-9) ResetCorrection();
+        }
+        return (gx,gy);
+    }
+
+    public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom,int batch=0)
+    {
+        if (dx == 0 && dy == 0) return;
+        timed = true;
+        smoothAxes = feel == MouseFeel.Smooth;
+        int dpi=effectiveDpi>0 ? effectiveDpi : aim.MouseDpi;
+        bool calibrate = feel == MouseFeel.Custom && (aim.ResponseX != null || aim.ResponseY != null);
+        bool variable=calibrate || (aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive;
+        double gainX=1,gainY=1;
+        if (variable)
+            (gainX,gainY)=VariableGain(dx,dy,aim,dpi,feel,calibrate,ticks,batch);
+        else if (feel==MouseFeel.Fine)
+            gainX=gainY=FineGain(dx,dy,dpi,ticks);
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
         if (turnCount < turns.Length && (feel != MouseFeel.Custom || aim.Camera != CameraMode.Existing))
@@ -319,7 +361,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         reports = recentBurst = 0;
         groupStart = 0;
         cadence = groupElapsed = span = samples = 0;
-        missingX=missingY=coldCount=remaining=0;
+        ResetCorrection();
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
         path = pathY = distance = duration = x = y = tailX = tailY = peakSpeed = 0;
