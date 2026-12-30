@@ -147,7 +147,9 @@ Từ v1.22.0, khi so USB và Wi-Fi, giữ cùng màn hình PC, game, tần số 
 
 Từ v1.21.0, khi Windows đọc nhiều gói chuột sát nhau, chế độ Chính xác, Thích ứng và đường cong tùy chỉnh ước lượng lại nhịp. Giữ nguyên độ nhạy X/Y trước khi thử. Khi chậm gửi, ứng dụng giữ các điểm cần thiết để tránh nhảy xa lúc ngắm.
 
-Bảng bốn điểm hiển thị riêng cấu hình đang chơi. CSV vẫn giữ tổng phiên. Các bảng so sánh dùng B trừ A. Nếu nhập nhiều video, ngăn các clip bằng dấu | và chỉ nhập một lần cho mỗi cặp khung trong cùng clip.
+Bảng bốn điểm hiển thị riêng cấu hình đang chơi. CSV vẫn giữ tổng phiên. Các bảng so sánh dùng B trừ A. Nếu nhập nhiều video, ngăn các clip bằng dấu |. Trong cùng clip, mỗi khung bấm và mỗi khung phản hồi chỉ được sử dụng một lần.
+
+**Theo dõi từ v1.28.0** hiển thị nhanh độ mượt hình, thời gian chuột đến ghi trên PC và trạng thái tải. Mở Chi tiết để xem p10, tải CPU/GPU và lý do chờ phục hồi. So sánh USB, Wi-Fi và GPU cần 60 mẫu liên tục trong 57–63 giây. Mốc nhận log trên PC khác thời điểm khung hình hiển thị trên điện thoại. Đổi tùy chọn kích thước nhưng vẫn dùng cùng hiệu ứng GPU sẽ không tạo thành hai mức lọc để so sánh.
 
 Từ v1.20.0, để [so sánh phản hồi với BlueStacks](docs/DEVICE-TEST.md), mở **Theo dõi → Ước tính từ bấm đến hình bằng video quay chậm → Đối chiếu với BlueStacks**. Dùng camera ngoài quay chuột và màn hình PC, nhập từng cặp số khung của cả hai lượt. Cần cùng tốc độ quay, ít nhất 30 lần bấm mỗi bên và 100 lần cho p99. Chênh lệch dương ở dòng **B trừ A** nghĩa là BDuongStacks phản hồi sớm hơn ở phân vị đó trong hai lượt thử.
 

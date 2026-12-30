@@ -88,7 +88,9 @@ public partial class MainWindow
         LiveData(test);
         if (pendingLive != test) throw new InvalidOperationException("Rendered hidden monitor");
         Nav.SelectedIndex = 4;
-        if (pendingLive != null || !TrendStats.Text.Contains("p10 112")) throw new InvalidOperationException("Latest sample not rendered");
+        if (pendingLive != null || !TrendStats.Text.Contains("p10 112") || LiveDetails.IsExpanded ||
+            !Smoothness.Text.Contains("FPS") || !AimFeedback.Text.Contains("Chuột") || !LoadFeedback.Text.Contains("Tải"))
+            throw new InvalidOperationException("Latest sample not rendered");
         if (!VideoStats.Text.Contains("direct3d11") || VideoCsv(test) != "integrated,8,direct3d11,1290")
             throw new InvalidOperationException("Video mode CSV");
         Status.Text = "Kiểm tra giao diện với dữ liệu mô phỏng";
@@ -163,13 +165,26 @@ public partial class MainWindow
 
     void ShowPerformance(Live value)
     {
+        AimFeedback.Text = value.Input?.RawToWrite is { Count:>=30 } mouse
+            ? $"Chuột → ghi trên PC · trung vị {mouse.Median:0.##} ms · p95 {mouse.P95:0.##} ms"
+            : "Chuột → ghi trên PC · cần 30 mẫu lia";
+        LoadFeedback.Text = "Tải máy và kết nối · " + (value.Stats==null ? "đang chờ hình" :
+            value.Temp>=43 ? "nhiệt độ pin cao" :
+            value.Pc is { Cpu:>=80 } or { Gpu:>=90 } ? "PC đang tải cao" :
+            value.WritePressure ? "đường gửi điều khiển đang chậm" :
+            value.WifiPressure ? "Wi-Fi đang dao động" :
+            value.Health is { Loss:>=1 } ? "đang bỏ khung, xem chi tiết" :
+            value.Health?.RecoveryHint ?? "chưa có cảnh báo");
         if (value.Stats == null)
         {
+            Smoothness.Text = "Độ mượt hình · Chờ dữ liệu hiển thị";
             WindowStats.Text = "Đang chờ mẫu mới…";
         }
         else
         {
             var window = PlaybackStats.Calculate(performance.Select(v => v.Stats!), performance.Peek().Temp, value.Temp)!;
+            Smoothness.Text = $"Độ mượt hình · trung bình {window.MeanFps:0.#} FPS" +
+                (window.LossPercent is double pct ? $" · bỏ {pct:0.##}% khung" : "");
             string p10 = window.P10Fps is int f ? $" · p10 {f}" : "";
             string loss = window.LossPercent is double drop ? $" ({drop:0.00}%)" : "";
             string heat = window.Count >= 10 && window.DeltaC is double delta ? $" · Δ nhiệt pin {delta:+0.0;-0.0;0.0} °C" : "";
