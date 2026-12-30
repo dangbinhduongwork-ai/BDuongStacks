@@ -23,10 +23,22 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     public nint Monitor { get; init; }
     public FilterState? Filter { get; init; }
     public DateTimeOffset Captured { get; init; }
+    public string? InputNote { get; init; }
 
-    public static PlaybackStats? Video(IReadOnlyList<Sample> frames, double start, double end)
+    // One boundary before the first sample and one for each report. These
+    // are receipt times, not Android presentation timestamps.
+    public static bool TimedWindow(ReadOnlySpan<long> boundaries)
     {
-        if (frames.Count != 60 || frames.Any(s => s.Rendered < 0 || s.Skipped < 0) ||
+        if (boundaries.Length!=61 || boundaries[0]<=0) return false;
+        for (int i=1;i<boundaries.Length;i++)
+            if (System.Diagnostics.Stopwatch.GetElapsedTime(boundaries[i-1],boundaries[i]).TotalSeconds is <.5 or >1.5)
+                return false;
+        return System.Diagnostics.Stopwatch.GetElapsedTime(boundaries[0],boundaries[^1]).TotalSeconds is >=57 and <=63;
+    }
+
+    public static PlaybackStats? Video(IReadOnlyList<Sample> frames, double start, double end, ReadOnlySpan<long> boundaries)
+    {
+        if (!TimedWindow(boundaries) || frames.Count != 60 || frames.Any(s => s.Rendered < 0 || s.Skipped < 0) ||
             frames.Count(s => s.Rendered >= 20) < 48) return null;
         return PlaybackStats.Calculate(frames, start, end);
     }
@@ -38,6 +50,7 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     {
         string rtt = Echo == null ? "" : $" · ADB p95 {Echo.P95:0.##} ms";
         string aim = Scoped is { Count: >= 30 } ? $" · lia 4 ngón đến ghi PC {Scoped}" : "";
+        if (InputNote!=null) aim+=" · "+InputNote;
         string gpu = Filter is { Strength:>0 } f ? $" · {(f.Lite ? "Lite" : "Sharp")} {f.Strength}" : " · gốc";
         string hz = AndroidHz > 0 ? $"Android {AndroidHz} Hz" : "Chưa rõ Hz Android";
         return $"{(Wireless ? "Wi-Fi" : "USB")} · {Size} · {Plan.Codec} · {Plan.Mbps} Mbps · trần {Plan.Fps} FPS · {hz}\n" +

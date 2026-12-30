@@ -7,11 +7,17 @@ static class CombatEndurance
         var session = new SessionLatency();
         long ms = System.Diagnostics.Stopwatch.Frequency / 1000;
         var original = session.Mark();
-        for (int i=0;i<16360;i++) session.Scoped(ms,ms,ms,50*ms);
+        for (int i=0;i<SessionLatency.Capacity-24;i++) session.Scoped(ms,ms,ms,50*ms);
         var start = session.Mark();
         for (int i=1;i<=100;i++) session.Scoped(ms,ms,ms,(i+1)*ms);
         var end = session.Mark();
         session.Scoped(ms,ms,ms,999*ms);
+        check(session.Between(original,end,out var expired)==null && expired!.Contains("bộ đệm") &&
+            session.Between(end,end,out var none)==null && none!.Contains("Chưa có"),"Explain expired and missing measurements");
+        var busy=session.Mark();
+        for (int i=0;i<275*60;i++) session.Scoped(ms,ms,ms,3*ms);
+        check(session.Between(busy,session.Mark(),out var why) is { Count:16500, P99:2 } && why==null,
+            "Retain a minute at 275 writes per second");
         check(session.Between(start,end) is { Count:100, P95:95, P99:99, Max:100 } &&
               session.Between(original,start)==null && session.Between(end,start)==null,
               "Count both sides of ring wrap, discard expired windows and ignore later writes");

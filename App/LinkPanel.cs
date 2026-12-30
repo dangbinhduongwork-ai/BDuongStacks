@@ -8,13 +8,16 @@ public partial class MainWindow
 {
     LinkComparison? linkA, linkB;
 
+    static long[] Boundaries(Live[] rows) => [rows[0].StartTicks,..rows.Select(r=>r.EndTicks)];
+
     static bool Continuous(Live[] rows)
     {
-        if (rows.Length != 60 || rows[0].Trend == null) return false;
+        if (rows.Length != 60 || rows[0].Trend == null || !LinkComparison.TimedWindow(Boundaries(rows))) return false;
         Live last = rows[^1];
         for (int i = 0; i < rows.Length; i++)
         {
             var row = rows[i];
+            if (i>0 && rows[i-1].EndTicks!=row.StartTicks) return false;
             if (row.Stats == null || row.Probing || row.Trend == null || row.Trend.Count != rows[0].Trend!.Count + i ||
                 row.Transport != last.Transport || row.Size != last.Size || row.Plan != last.Plan ||
                 row.Renderer != last.Renderer || row.Decoder != last.Decoder || row.Mode != last.Mode ||
@@ -38,16 +41,18 @@ public partial class MainWindow
             return;
         }
         if (!Continuous(rows) || rows[^1].Transport is not ("usb" or "wifi") ||
+            System.Diagnostics.Stopwatch.GetElapsedTime(rows[^1].EndTicks).TotalSeconds is <0 or >5 ||
             samples.Count == 0 || DateTime.UtcNow - samples.Last().Time > TimeSpan.FromSeconds(5))
-        { LinkDiff.Text = "Cần 60 mẫu mới liên tục, cùng cấu hình chiếu. Đóng trình sửa và dừng đo nhịp cửa sổ trước khi lấy."; return; }
+        { LinkDiff.Text = "Cần 60 mẫu liên tục trong 57–63 giây, cùng cấu hình. Đợi hết đoạn log dồn, đóng trình sửa và dừng đo nhịp cửa sổ."; return; }
         var last = rows[^1];
         var captured = new DateTimeOffset(samples.Last().Time);
         int monitorHz = last.PlayerHz;
         if (d.Wireless != (last.Transport == "wifi")) { LinkDiff.Text = "Đường truyền vừa đổi. Hãy lấy lại lượt đo."; return; }
         bool consistent = last.Input?.Setup != null && rows.All(v => v.Input?.Setup == last.Input.Setup &&
             v.Input?.Rate == last.Input.Rate);
-        var scoped = consistent ? current.Window(rows[0],last) : null;
-        var stats = LinkComparison.Video(rows.Select(v => v.Stats!).ToArray(), rows[0].Temp, last.Temp);
+        string? reason = "Thiếu hoặc đã đổi cấu hình chuột";
+        var scoped = consistent ? current.Window(rows[0],last,out reason) : null;
+        var stats = LinkComparison.Video(rows.Select(v => v.Stats!).ToArray(), rows[0].Temp, last.Temp,Boundaries(rows));
         if (stats == null) { LinkDiff.Text = "Cần ít nhất 48 trong 60 mẫu đạt 20 khung/giây. Hãy chơi trong cảnh chuyển động."; return; }
         TakeLinkA.IsEnabled = TakeLinkB.IsEnabled = ClearLinks.IsEnabled = false;
         try
@@ -68,7 +73,7 @@ public partial class MainWindow
             var point = new LinkComparison(Profiles.Key(id + "/" + package), d.Wireless, last.Plan, last.Size, last.Mode,
                 last.Decoder, last.Renderer, monitorHz, stats, last.Temp, echo,
                 last.Input?.Setup, scoped, PcLoad.Mean(rows.Select(r => r.Pc).OfType<PcLoad>()), last.Input?.Rate ?? 0)
-                { AndroidHz = display.Current, Captured = captured, Monitor=last.Monitor, Filter=last.Filter };
+                { AndroidHz = display.Current, Captured = captured, Monitor=last.Monitor, Filter=last.Filter, InputNote=reason };
             if (sender == TakeLinkA) linkA = point; else linkB = point;
             RenderLinks();
         }

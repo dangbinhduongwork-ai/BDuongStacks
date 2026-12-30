@@ -128,7 +128,7 @@ public sealed class SessionLatency
     readonly System.Threading.Lock scopeGate = new();
     long since;
     readonly Histogram[] stages = [new(),new(),new(),new()];
-    const int Capacity = 16384;
+    internal const int Capacity = 32768;
     readonly double[] durations = new double[Capacity];
     long epoch, observed;
 
@@ -137,14 +137,19 @@ public sealed class SessionLatency
         lock (scopeGate) return new(epoch,observed);
     }
 
-    public TailStats? Between(Cursor first, Cursor last)
+    public TailStats? Between(Cursor first, Cursor last) => Between(first,last,out _);
+    public TailStats? Between(Cursor first, Cursor last,out string? reason)
     {
-        if (first.Count < 0 || last.Count <= first.Count || last.Count-first.Count > Capacity) return null;
+        reason="Đã đổi cấu hình hoặc bắt đầu lại lượt đo";
+        if (first.Epoch!=last.Epoch || first.Count<0 || last.Count<first.Count) return null;
+        if (first.Count==last.Count) { reason="Chưa có mẫu lia bốn điểm"; return null; }
+        const string expired="Mẫu lia đầu lượt đã ra khỏi bộ đệm, không tính p95/p99";
+        if (last.Count-first.Count > Capacity) { reason=expired; return null; }
         var values = new double[(int)(last.Count-first.Count)];
         lock (scopeGate)
         {
-            if (first.Epoch != epoch || last.Epoch != epoch || last.Count > observed ||
-                observed-first.Count > Capacity) return null;
+            if (first.Epoch != epoch || last.Count > observed) return null;
+            if (observed-first.Count > Capacity) { reason=expired; return null; }
             int start = (int)(first.Count % Capacity);
             int n = Math.Min(values.Length,Capacity-start);
             Array.Copy(durations,start,values,0,n);
@@ -152,6 +157,8 @@ public sealed class SessionLatency
         }
         Array.Sort(values);
         int count = values.Length;
+        reason=count<30 ? $"Lia bốn điểm {count}/30 mẫu cho p95" :
+            count<100 ? $"Lia bốn điểm {count}/100 mẫu cho p99" : null;
         return new(count, values[count-count/20-1], count>=100 ? values[count-count/100-1] : null, values[^1]);
     }
     public void BeginScope(long timestamp)

@@ -123,9 +123,16 @@ public partial class MainWindow
         ShowPerformance(test);
         var frames = Enumerable.Range(1, 60).Select(n => test with
         {
-            Trend = new StabilitySnapshot(n - 1, n, 118, 1, 36, 0, 0)
+            Trend = new StabilitySnapshot(n - 1, n, 118, 1, 36, 0, 0),
+            StartTicks=n*System.Diagnostics.Stopwatch.Frequency,
+            EndTicks=(n+1)*System.Diagnostics.Stopwatch.Frequency
         }).ToArray();
         if (!Continuous(frames)) throw new InvalidOperationException("Continuous A/B window");
+        foreach(double scale in new[]{.1,2.0})
+        {
+            var bad=frames.Select(r=>r with { StartTicks=(long)(r.StartTicks*scale),EndTicks=(long)(r.EndTicks*scale) }).ToArray();
+            if (Continuous(bad)) throw new InvalidOperationException("Invalid duration accepted for A/B");
+        }
         var unchanged = frames[34];
         foreach (var changed in new[] { unchanged with { PlayerHz=165 }, unchanged with { Monitor=2 },
                      unchanged with { FocusKey="changed" }, unchanged with { Editing=true },

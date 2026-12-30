@@ -76,8 +76,9 @@ internal partial class Session
         string? focusKey = null;
         long focusAt = 0;
         var previousSample = inputSession.Mark();
+        long previousTicks = Stopwatch.GetTimestamp();
         bool roomToRaise = false;
-        void Publish()
+        void Publish(long received=0, SessionLatency.Cursor cursor=default)
         {
             if (latest == null || pulse != null || overlay?.EditorVisible == true) stability.Reset();
             if (latest == null || pulse != null || overlay?.EditorVisible == true) streamWindow.Reset();
@@ -103,7 +104,8 @@ internal partial class Session
                     freshWrite is not { Count:>=30 } ? "chưa đủ 30 lần ghi mới" : "hình và điều khiển ổn định";
                 health=health with { RecoveryHint=$"{age} · {why}" };
             }
-            var sampleEnd = inputSession.Mark();
+            var sampleEnd = received==0 ? inputSession.Mark() : cursor;
+            long endTicks = received==0 ? Stopwatch.GetTimestamp() : received;
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
@@ -111,8 +113,9 @@ internal partial class Session
                 wifiPacing.Last, wifiPacing.Age(watch.Elapsed.TotalSeconds), wifiPacing.Persistent(watch.Elapsed.TotalSeconds),
                 device.Wireless ? "wifi" : Diagnostics.IsUsb(device) ? "usb" : "other", writePressure, overlay?.EditorVisible==true, phone.Display,
                 playerHz,monitor,mode.Sharp ? sharp?.SnapshotFilter() : null,
-                Environment.TickCount64-focusAt <= 5000 ? focusKey : null, previousSample, sampleEnd);
+                Environment.TickCount64-focusAt <= 5000 ? focusKey : null, previousSample, sampleEnd,previousTicks,endTicks);
             previousSample = sampleEnd;
+            previousTicks = endTicks;
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
@@ -128,6 +131,8 @@ internal partial class Session
             if (e.Data is not { } s ||
                 !(s.Contains(" fps") || s.Contains("Texture") || s.Contains("Renderer:") || s.Contains("Video decoding:") || s.StartsWith("BDSharp: ") || s.Contains("ERROR:"))) return;
             var fps = s.Contains(" fps") ? Sample.Parse(s) : null;
+            long received = fps==null ? 0 : Stopwatch.GetTimestamp();
+            var cursor = fps==null ? default : inputSession.Mark();
             // Stream statistics must not jump ahead of input or the pending mouse timer.
             var priority = fps == null ? DispatcherPriority.Normal : DispatcherPriority.Background;
             ui.BeginInvoke(priority, () =>
@@ -163,7 +168,7 @@ internal partial class Session
                 latest = sample;
                 sharp?.ObservePlay(sample,watch.Elapsed.TotalSeconds,plan.Fps,size,
                     pulse!=null || overlay?.EditorVisible==true);
-                Publish();
+                Publish(received,cursor);
                 if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); cableFrames.ResetWindow(); return; }

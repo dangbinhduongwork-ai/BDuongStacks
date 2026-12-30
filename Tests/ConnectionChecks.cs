@@ -125,13 +125,21 @@ static class ConnectionChecks
             check(!bursts.Recurring,"No stale bursts across rotations");
         }
         var full = Enumerable.Repeat(new Sample(115, 1), 60).ToArray();
-        var stats = LinkComparison.Video(full, 34, 36);
-        check(LinkComparison.Video(Enumerable.Repeat(new Sample(0,120),60).ToArray(),34,36)==null &&
-            LinkComparison.Video([..full[..47],..Enumerable.Repeat(new Sample(19,101),13)],34,36)==null &&
-            LinkComparison.Video([..full[..48],..Enumerable.Repeat(new Sample(19,101),12)],34,36)!=null,
+        static long[] Marks(double seconds) => Enumerable.Range(0,61)
+            .Select(i=>1+(long)(i*seconds*System.Diagnostics.Stopwatch.Frequency)).ToArray();
+        var marks = Marks(1);
+        var stats = LinkComparison.Video(full, 34, 36,marks);
+        foreach (double gap in new[] { .1, .8, 1.2, 2, 6 })
+            check(LinkComparison.Video(full,34,36,Marks(gap))==null,"Reject wrong duration "+gap);
+        var distorted=Marks(1);
+        distorted[25]=distorted[24];
+        check(!LinkComparison.TimedWindow(distorted),"Reject bunched logs even if total length matches");
+        check(LinkComparison.Video(Enumerable.Repeat(new Sample(0,120),60).ToArray(),34,36,marks)==null &&
+            LinkComparison.Video([..full[..47],..Enumerable.Repeat(new Sample(19,101),13)],34,36,marks)==null &&
+            LinkComparison.Video([..full[..48],..Enumerable.Repeat(new Sample(19,101),12)],34,36,marks)!=null,
             "Only rendered frames count towards the 48 moving seconds");
-        check(stats is { P10Fps: 115, DeltaC: 2 } && LinkComparison.Video(full[..59], 35, 36) == null &&
-            LinkComparison.Video(Enumerable.Repeat(new Sample(1, 0), 60).ToArray(), 35, 36) == null, "60 moving samples only");
+        check(stats is { P10Fps: 115, DeltaC: 2 } && LinkComparison.Video(full[..59], 35, 36,marks) == null &&
+            LinkComparison.Video(Enumerable.Repeat(new Sample(1, 0), 60).ToArray(), 35, 36,marks) == null, "60 moving samples only");
         check(LinkComparison.Fresh(slow, 45) == slow && LinkComparison.Fresh(slow, 46) == null &&
             LinkComparison.Fresh(slow with { Count = 3 }, 1) == null, "fresh echo for comparison");
         var usbTest = new LinkComparison("comparison", false, new(120, 1600, 20, "h264", true, true), "1600x720",
