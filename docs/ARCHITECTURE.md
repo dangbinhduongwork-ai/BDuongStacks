@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.39.0 · Phục hồi hình ảnh khi nghỉ chơi
+
+USB lưu các bước giảm hợp lệ của phiên kể cả Auto FPS không học lịch sử. Mỗi lần tăng cần ít nhất 90 mẫu ổn định, đã nhả phím và mở khóa chuột. Tuổi mẫu pin tính từ khi bắt đầu đọc, tối đa 20 giây cho quyết định tăng tải. Wi-Fi chỉ kéo dài khoảng cách giữa hai RTT tốt, không kéo dài hiệu lực bằng chứng mạng xấu và vẫn giới hạn hai lần thử chất lượng.
+
 ## v1.38.0 · Đo đúng khoảng chơi và thời gian lia
 
 PlayCheck tách khoảng video và mốc bắt đầu khóa chuột, chỉ nhận thế hệ mới bắt đầu trong mẫu đầu có cấu hình. Không gộp cấu hình thay đổi. PlayJournal dùng thời gian nhận báo cáo và cửa sổ 120 khoảng liên tiếp, 0,5–1,5 giây mỗi khoảng, tổng 114–126 giây. Phiên dài thiếu mốc không huấn luyện Auto.

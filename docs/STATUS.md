@@ -1,3 +1,7 @@
+# v1.39.0 · Phục hồi hình ảnh khi nghỉ chơi
+
+Đã build, 13.632 kiểm tra và CFG. Kịch bản giả lập USB Auto trở về 1600 px ở trần 120. Wi-Fi 60 giây có 9 lần đủ điều kiện trên 10 lượt giả lập. Mẫu pin cũ không cho tăng tải. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.38.0 · Đo đúng khoảng chơi và thời gian lia
 
 Đã build, 13.597 kiểm tra, CFG và thử WPF riêng. F1 sau 5 giây thu 5.250 mẫu giả lập trong 175 giây. Lịch sử 120 mẫu kéo dài 143 hoặc 179 giây đều bị loại tại mốc lỗi. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Với USB Auto, tắt Smart FPS và lịch sử rồi thử hạ ba bước. Phục hồi từng nấc trần, sau đó mới tăng kích thước. Mẫu pin lỗi hoặc cũ hơn 20 giây phải ngăn tăng tải. Khi RTT tốt cách nhau 56–75 giây chỉ cho xác nhận trong 10 giây. Mất phép đo, thiếu tiêu điểm, đang khóa chuột hoặc giao tranh đều phải chặn tăng chất lượng.
+
 Kiểm tra thủ công ba phút có thể khởi động trước khi khóa chuột. Nếu thay DPI, nhịp, cấu hình hoặc thế hệ đo sau lần khóa đầu, kiểm tra chỉ giữ kết quả video. Mỗi mốc lịch sử dài xác nhận riêng thời gian nhận 120 báo cáo liên tục. Chú ý phiên cũ thiếu thời gian từng mốc vẫn đọc được nhưng không dùng để kết luận đủ giờ.
 
 Kiểm tra chuột v1.37.0 bằng bản sao CFG cá nhân, X 1,30 Y 1,14, 800 DPI, W+D và hai nút chuột. So vị trí cuối từ gói chạm 1920×1080 ở nhịp giả lập 120 Hz. Có 15 kiểu lia, 7 chế độ, 125–8.000 Hz, 8–64 mẫu, có và không đánh dấu nhóm. So với v1.36.0, số cặp lệch trên 1 px giảm từ 6.978 xuống 3.120 trong 41.160 cặp. Precision vẫn có trường hợp lệch 62 px ở đợt ngắn thiếu thời gian. Chọn Raw hoặc Competitive để tránh phụ thuộc ước lượng tốc độ. Đây là thử nghiệm phần mềm, chưa đo cảm giác tay, độ trễ Android hay FPS game.
