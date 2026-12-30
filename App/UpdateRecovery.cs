@@ -13,6 +13,7 @@ internal sealed class UpdateRecovery(string folder) : IUpdateJournal
     internal string Stage => Path.Combine(folder,"stage");
     string Marker => Path.Combine(Stage,"pending.bin");
     string Receipt => Path.Combine(Stage,"confirmed.bin");
+    string Successor => Path.Combine(Stage,"successor.bin");
     internal bool Pending => File.Exists(Marker);
     byte[] Context => Encoding.UTF8.GetBytes("BDuongStacks/rollback/v1/"+Path.GetFullPath(folder).ToUpperInvariant());
     sealed record Record(byte[] Plan, string Runtime);
@@ -83,10 +84,48 @@ internal sealed class UpdateRecovery(string folder) : IUpdateJournal
         }
     }
 
-    public void Confirm()
+    public void Confirm() => ConfirmPlan();
+
+    internal byte[] ConfirmPlan()
     {
-        if (!Confirmed)
-            WriteSealed(Receipt,ProtectedData.Protect(SHA256.HashData(Read()),ReceiptContext,DataProtectionScope.CurrentUser));
+        bool confirmed=Confirmed;
+        var plan=Read();
+        if (!confirmed)
+            WriteSealed(Receipt,ProtectedData.Protect(SHA256.HashData(plan),ReceiptContext,DataProtectionScope.CurrentUser));
+        return plan;
+    }
+
+    byte[] SuccessorContext(byte[] plan) => Encoding.UTF8.GetBytes(
+        "BDuongStacks/successor/v1/"+Path.GetFullPath(folder).ToUpperInvariant()+"/"+Convert.ToHexString(SHA256.HashData(plan)));
+
+    public byte[] ExpectedAfterConfirmation()
+    {
+        var plan=Read();
+        try { CheckPath(Successor); }
+        catch (FileNotFoundException) { return plan; }
+        using var input=File.OpenRead(Successor);
+        if (input.Length is <=0 or >8*1024*1024) throw new InvalidDataException();
+        byte[] bytes=new byte[input.Length];
+        input.ReadExactly(bytes);
+        return ProtectedData.Unprotect(bytes,SuccessorContext(plan),DataProtectionScope.CurrentUser);
+    }
+
+    internal bool Advance(string root, byte[] acknowledgedPlan)
+    {
+        if (UpdateFiles.FollowConfirmed(root,this,acknowledgedPlan) is not { } expected) return false;
+        var data=ProtectedData.Protect(expected,SuccessorContext(Read()),DataProtectionScope.CurrentUser);
+        string temporary=Successor+"."+Guid.NewGuid().ToString("N");
+        try
+        {
+            using (var stream=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            {
+                stream.Write(data);
+                stream.Flush(true);
+            }
+            File.Move(temporary,Successor,true);
+        }
+        finally { File.Delete(temporary); }
+        return true;
     }
 
     public byte[] Read()
@@ -109,7 +148,7 @@ internal sealed class UpdateRecovery(string folder) : IUpdateJournal
     {
         for (int i=0;;i++)
         {
-            try { File.Delete(Marker); File.Delete(Receipt); return; }
+            try { File.Delete(Marker); File.Delete(Receipt); File.Delete(Successor); return; }
             catch (IOException) when (i<5) { Thread.Sleep(50 << i); }
         }
     }

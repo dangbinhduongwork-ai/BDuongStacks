@@ -10,6 +10,7 @@ public interface IUpdateJournal
 {
     void Prepare(byte[] plan);
     byte[] Read();
+    byte[] ExpectedAfterConfirmation() => Read();
     void Confirm();
     bool Confirmed { get; }
     void Complete();
@@ -73,14 +74,46 @@ public static class UpdateFiles
     public static bool MatchesConfirmed(string root, IUpdateJournal journal)
     {
         if (!journal.Confirmed) return false;
-        var entries = JsonSerializer.Deserialize<Entry[]>(journal.Read()) ?? throw Bad();
+        return Matches(root,Entries(journal.ExpectedAfterConfirmation()));
+    }
+
+    static Entry[] Entries(byte[] plan)
+    {
+        var entries = JsonSerializer.Deserialize<Entry[]>(plan) ?? throw Bad();
         if (entries.Length > 8192) throw Bad();
+        return entries;
+    }
+
+    static bool Matches(string root, Entry[] entries)
+    {
         foreach (var e in entries)
         {
             string file = Resolve(root,e.File);
             if (Directory.Exists(file) || (File.Exists(file) ? Hash(file) : null) != e.New) return false;
         }
         return true;
+    }
+
+    // Never rewrite the rollback plan. Only advance expectations for files
+    // in the older receipt when the new transaction started at those hashes.
+    public static byte[]? FollowConfirmed(string root, IUpdateJournal older, byte[] confirmedSuccessor)
+    {
+        if (!older.Confirmed) return null;
+        var prior = Entries(older.ExpectedAfterConfirmation());
+        var next = Entries(confirmedSuccessor);
+        var changes = new Dictionary<string,Entry>(Names);
+        foreach (var entry in next)
+            if (!changes.TryAdd(entry.File,entry)) throw Bad();
+        bool overlap = false;
+        for (int i=0;i<prior.Length;i++)
+        {
+            if (!changes.TryGetValue(prior[i].File,out var step)) continue;
+            if (prior[i].New!=step.Old) return null;
+            prior[i]=prior[i] with { New=step.New };
+            overlap=true;
+        }
+        return overlap && Matches(root,next) && Matches(root,prior)
+            ? JsonSerializer.SerializeToUtf8Bytes(prior) : null;
     }
 
     static List<Change> Plan(string root, string work, IUpdateJournal journal, List<Conflict> conflicts)

@@ -93,10 +93,32 @@ static void Interrupt(string id, bool real, bool lockOnSuccess = false)
         try { UpdateFiles.Recover(root,journal.Stage,reopened); throw new Exception("Changed file accepted"); }
         catch (InvalidDataException) { }
         Require(File.ReadAllText(module)=="edited" && reopened.Pending);
-        File.WriteAllText(module,"next");
+        byte[] Next(string from,string to) => System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new[]{
+            new { File="Core.dll", Old=Digest(from), New=Digest(to) }
+        });
+        Require(!reopened.Advance(root,Next("next","third")));
+        File.WriteAllText(module,"third");
+        Require(!reopened.Advance(root,Next("changed","third")));
+        using (File.Open(marker,FileMode.Open,FileAccess.Read,FileShare.Read))
+        {
+            Require(reopened.Advance(root,Next("next","third")));
+            Require(UpdateFiles.MatchesConfirmed(root,new UpdateRecovery(helper)));
+            File.WriteAllText(module,"fourth");
+            Require(reopened.Advance(root,Next("third","fourth")));
+        }
+        File.WriteAllText(Path.Combine(root,"obsolete"),"personal");
+        Require(!UpdateFiles.MatchesConfirmed(root,reopened));
+        File.Delete(Path.Combine(root,"obsolete"));
+        var successor=Path.Combine(journal.Stage,"successor.bin");
+        var evidence=File.ReadAllBytes(successor);
+        File.WriteAllText(successor,"broken");
+        try { UpdateFiles.Recover(root,journal.Stage,reopened); throw new Exception("Damaged successor accepted"); }
+        catch (CryptographicException) { }
+        File.WriteAllBytes(successor,evidence);
         UpdateFiles.Recover(root,journal.Stage,reopened);
-        Require(!reopened.Pending && !File.Exists(receipt) && File.ReadAllText(module)=="next" &&
+        Require(!reopened.Pending && !File.Exists(receipt) && !File.Exists(successor) && File.ReadAllText(module)=="fourth" &&
             File.ReadAllText(Path.Combine(root,"BDuongStacks.exe"))=="updated" && !File.Exists(Path.Combine(root,"obsolete")));
+        Console.WriteLine("PASS · two confirmed successors while delete-locked, broken chain and user edit retained");
         Console.WriteLine("PASS · locked pending.bin after WPF confirmation, corrupt receipt and later edits never roll back");
         return;
     }

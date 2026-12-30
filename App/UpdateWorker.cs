@@ -216,14 +216,49 @@ internal static class UpdateWorker
         return false;
     }
 
-    internal static void Confirm(Guid id)
+    internal static byte[]? Confirm(Guid id)
     {
         using var ready = EventWaitHandle.OpenExisting(Confirmed(id));
         // The source worker may predate receipts. Record success from the
         // new WPF window before signalling it. Older workers had no journal.
         var journal = new UpdateRecovery(Folder(AppContext.BaseDirectory,id));
-        if (journal.Pending) journal.Confirm();
+        var plan=journal.Pending ? journal.ConfirmPlan() : null;
         ready.Set();
+        return plan;
+    }
+
+    internal static void FinishConfirmed(string root, Guid ticket, byte[]? plan)
+    {
+        Cleanup(root,ticket);
+        if (plan==null) return;
+        // A slow source worker may still be clearing its own journal.
+        FileStream WaitForWorker()
+        {
+            for(int i=0;;i++)
+            {
+                try { return Guard(root); }
+                catch(IOException) when (i<20) { Thread.Sleep(250); }
+            }
+        }
+        try
+        {
+            using var guard=WaitForWorker();
+            foreach (var folder in Directory.EnumerateDirectories(root,Prefix+"*"))
+            {
+                if (!Helper(folder,out var id) || id==ticket) continue;
+                var older=new UpdateRecovery(folder);
+                try
+                {
+                    if (!older.Pending || !older.Advance(root,plan)) continue;
+                    older.Complete();
+                    Cleanup(root,id);
+                }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException
+                    or System.Security.Cryptography.CryptographicException or System.Text.Json.JsonException)
+                { /* Leave backups for normal recovery on next launch. */ }
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 
     internal static int Run(string[] args)
@@ -319,7 +354,7 @@ internal static class UpdateWorker
             {
                 if (File.GetAttributes(stage).HasFlag(FileAttributes.ReparsePoint)) return;
                 foreach (var file in Directory.EnumerateFiles(stage))
-                    if (Path.GetFileName(file) is "confirmed.bin" or "confirmed.bin.writing" ||
+                    if (Path.GetFileName(file) is "confirmed.bin" or "confirmed.bin.writing" or "successor.bin" ||
                         int.TryParse(Path.GetFileNameWithoutExtension(file), out _) && Path.GetExtension(file) is ".bak" or ".new") File.Delete(file);
                 Directory.Delete(stage);
             }

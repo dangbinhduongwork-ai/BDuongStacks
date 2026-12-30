@@ -38,11 +38,11 @@ public partial class App : Application
                     window.Show();
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     if (!window.IsLoaded || !window.IsVisible || window.ActualWidth <= 0) { Shutdown(1); return; }
-                    UpdateWorker.Confirm(ticket);
+                    var plan=UpdateWorker.Confirm(ticket);
                     window.IsEnabled = true;
                     window.UpdateResult("ok");
                     await Task.Delay(2000);
-                    await Task.Run(() => UpdateWorker.Cleanup(AppContext.BaseDirectory, ticket));
+                    await Task.Run(() => UpdateWorker.FinishConfirmed(AppContext.BaseDirectory, ticket,plan));
                     return;
                 }
                 window.Show();
