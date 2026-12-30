@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.34.0 · Khôi phục Wi-Fi từng nấc và tách dữ liệu USB
+
+Options.ForTransport xóa Learned trên bản sao Wi-Fi trước khi áp các giới hạn phiên. WifiGuide.StepUp đi từng nấc. WifiRecovery tách tối đa bốn lần tăng FPS khỏi hai lần thử chất lượng. Session.Play tạo mới MonitorPolicy, StreamWindow và WifiPacing sau mỗi lần mở lại.
+
 ## v1.33.0 · Lia tâm ngắn ổn định khi tốc độ chuột thay đổi
 
 LookFrames phát chuyển động ngay và tính lại tốc độ của tối đa 16 bước nhỏ mỗi khi nhận được khoảng thời gian đầu tiên. Phần bù theo quãng X/Y được giới hạn trên từng bước, tối đa 16 báo cáo. OverlayInput kết thúc bù ở biên chuột. MouseSetup lấy mốc 1.33.0.

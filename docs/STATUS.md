@@ -1,3 +1,7 @@
+# v1.34.0 · Khôi phục Wi-Fi từng nấc và tách dữ liệu USB
+
+Đã dựng Release, chạy Tests. Mô phỏng sáu chế độ giảm còn 60 rồi lên 90 và 120, chặn khi bận, thử lại từ 30 và quay lui. Kiểm tra riêng lựa chọn tay, nhiệt và đặt lại từng phần. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.33.0 · Lia tâm ngắn ổn định khi tốc độ chuột thay đổi
 
 Đã dựng Release, chạy Tests và --cfg. Qua 12.546 kiểm tra lõi, hai lượt mô phỏng 7.200 giây, lia 32 bước đều và xen kẽ ở 125–8.000 Hz trong ngưỡng 1 px. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

@@ -251,6 +251,10 @@ Khi đánh giá nghẽn cùng lúc với bỏ khung, từng khoảng cần ít n
 
 Ở 60 FPS, các mức Wi-Fi riêng không ép kích thước và bitrate trong bảng. Khi bật **Đo Wi-Fi và giảm tải khi rảnh tay**, ứng dụng có thể hạ bitrate nếu nhiều lượt cho thấy khứ hồi xấu kèm bỏ khung. Video chỉ mở lại lúc nghỉ. Nếu muốn kiểm soát hoàn toàn, tắt tùy chọn này.
 
+Với Wi-Fi Auto và tùy chọn đo khi rảnh tay, khi mạng tốt trở lại, mỗi đợt ổn định mới có thể phục hồi một nấc theo thứ tự 30 → 45 → 60 → 90 → 120 FPS, tối đa bằng trần ban đầu. Mỗi bước cần nghỉ tay, đủ mẫu khung hình và hai lần đo mạng tốt. Ứng dụng có thể thử tăng chất lượng hình thêm tối đa hai lần sau đó.
+
+Khi dùng chung hồ sơ, USB và Wi-Fi vẫn chia sẻ bộ phím và các mức bạn đặt tay. Trần FPS tự học từ USB chỉ áp dụng cho USB. Trong **Hình và tiếng**, chọn **Đặt lại trần USB** hoặc **Đặt lại mức Wi-Fi** để xóa riêng dữ liệu tương ứng.
+
 Ở trần 120 FPS, nếu thường xuyên mất hai khung mỗi giây, phần mềm kiểm tra hai khoảng 10 mẫu, kết quả khứ hồi ADB và tải CPU/GPU trước khi thử giảm 1 Mbps. Bước này giữ nguyên kích thước và trần FPS. Việc mở lại luồng khi nghỉ có thể ngắt hình ngắn.
 
 Ở **Thi đấu** và **Thi đấu HD** với trần tự động, nếu đã hạ về 1280 px / 12 Mbps mà mạng vẫn dao động và liên tục bỏ từ 5% khung, ứng dụng có thể thử **960 px / 10 Mbps** trước khi hạ trần 120 FPS. Cần bật đo Wi-Fi. Khi ổn định trở lại, ứng dụng có thể khôi phục kích thước trước rồi mới tăng bitrate. Chọn trần 120 thủ công sẽ bỏ qua bước đổi kích thước này.
