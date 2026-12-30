@@ -185,6 +185,12 @@ Trước khi chiếu, chọn **Đo 15 giây** hoặc **Đo nhanh 15 giây** cho 
 
 **Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**. Chơi cùng một cảnh chuyển động khoảng ba phút. Ứng dụng chỉ dùng các nguồn đã bật và giữ bài thử trong RAM.
 
+Từ v1.40.0, muốn so nhiều phiên GPU, vào **Hình và tiếng**, bật lịch sử cho đúng kết nối rồi bật **Lưu riêng phiên GPU Super Sharp**. Tùy chọn GPU mặc định tắt. Mở **Theo dõi → Lịch sử chơi** để xem hoặc xóa các lượt của game trên kết nối hiện tại. Mỗi game giữ tối đa 24 đoạn BDSharp và 24 lượt scrcpy trên PC. Wi-Fi yêu cầu nhận diện đúng điện thoại và mạng. Tắt ghi hình khi thử.
+
+- Giữ cùng cảnh chuyển động ít nhất 30 mẫu. Đổi giữa Gốc trong BDSharp, Lite và Super Sharp hoặc chỉnh màu sẽ tách đoạn. Lúc so chia đôi không ghi đoạn. Bản ghi GPU chỉ dùng đối chiếu, Auto không học từ các đoạn này.
+- Mốc 15, 30 và 60 phút cần 120 báo cáo cuối liên tục trong 114–126 giây. Các bản cũ thiếu thời gian từng mốc vẫn xem được. Để so tác động bộ lọc khi giữ nguyên cảnh, dùng bài thử GPU riêng.
+- Có thể khóa chuột sau khi bắt đầu đo. Xem thời gian ở dòng lia riêng với thời lượng video. Khi kết nối hồi phục, mở khóa chuột và nhả phím lúc nghỉ để Auto có thể thử tăng từng mức. Xem lý do đang chờ ở **Theo dõi**.
+
 - Từ v1.36.0, một lượt cần 180 báo cáo liên tiếp trong 171–189 giây. Mở lại video, đổi cấu hình hình ảnh hoặc gián đoạn sẽ bắt đầu đếm lại. Số lần mở lại tính cho cả phiên, kể cả trước khi bấm đo.
 - Giữ W+D, chuột phải bắn và trái ngắm theo bộ phím đã ghép, rồi lia X/Y. Dòng **Lia bốn điểm → ghi PC** chỉ tính lệnh trong lượt, cần 30 mẫu cho p95 và 100 cho p99. Đổi bộ phím hoặc nhịp gửi có thể khiến kết quả này bị loại. Độ trễ đến khi game phản hồi cần đo riêng.
 - **1% thấp** và **p99** cần đủ dữ liệu dựng hình từ trình phát. Nếu thiếu, vẫn xem được FPS hiển thị và tỷ lệ bỏ khung. Dòng **Gần nhất trong phiên** có thể gồm mẫu trước khi bấm đo.
