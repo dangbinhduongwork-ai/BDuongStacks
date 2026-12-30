@@ -230,7 +230,11 @@ Khi chơi qua USB ở trần tự động 120 FPS, nếu PC tải cao và bỏ 2
 
 Tùy chọn này cần kết nối cáp, **Tự thích ứng**, **Ưu tiên game FPS**, bộ phím BDuongStacks, tắt ghi MKV và không dùng cấu hình cố định từ bài đo. Khi tắt, phiên kế tiếp dùng lại thiết lập chung.
 
+Với **USB Auto ưu tiên FPS**, nếu từng phải hạ cả độ phân giải và trần FPS, ứng dụng có thể phục hồi từng mức sau mỗi đợt ổn định ít nhất 90 mẫu trong khoảng 90 giây. Video mở lại lúc nghỉ. Nếu thử thất bại, ứng dụng trở về mức trước và ngừng thử tăng trong phiên.
+
 ### Wi-Fi
+
+Khi đánh giá nghẽn cùng lúc với bỏ khung, từng khoảng cần ít nhất 30 mẫu ghi hoặc hàng đợi mới. Ứng dụng vẫn dùng cửa sổ 30 giây để xem đã đủ ổn định cho việc phục hồi hay chưa. Không cần bật tự đo để dùng bộ phím.
 
 Để chọn cấu hình Wi-Fi riêng, dùng **Tự thích ứng**, ưu tiên game FPS, bộ phím BDuongStacks, tắt ghi MKV, để cạnh dài và bitrate tự động, chọn trần Auto hoặc 120. Bảng là mục tiêu ban đầu khi phiên đạt mức 90 hoặc 120 FPS, trước khi điều chỉnh theo mạng.
 

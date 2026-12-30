@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.30.0 · Phục hồi chất lượng USB và kiểm tra nghẽn Wi-Fi
+
+UsbRecovery lưu tối đa bảy lần hạ liên tiếp, theo đúng cấu hình phát trong phiên. Bitrate sai khác chỉ được chấp nhận với chính cấu hình vừa thử. Nhiệt cao xóa lịch sử này. TimingWindow chốt các khoảng không chồng lấn cho WifiWatch. Cửa sổ phục hồi 30 giây tách biệt.
+
 ## v1.29.0 · Ổn định cú lia ngắn khi giữ bắn và ngắm
 
 RawMousePump chuyển số báo cáo của cụm đã có sẵn vào MotionWorker và LookFrames. Chia mỗi lượt giữ khóa thành tối đa 8 báo cáo. Bù có giới hạn trên các bước nhỏ cùng hướng và độ lớn, xóa khi đổi DPI, nghỉ hoặc đảo hướng. Hồ sơ Auto dùng mốc 1.29.0.

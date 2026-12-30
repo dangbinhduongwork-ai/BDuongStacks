@@ -1,3 +1,7 @@
+# v1.30.0 · Phục hồi chất lượng USB và kiểm tra nghẽn Wi-Fi
+
+Đã chạy dotnet build, Tests và --cfg trên bản thử. RecoveryChecks thử từ 3 đến 6 lần hạ USB, lỗi mở mức mới, nhiệt, trần thủ công và 1–300 mẫu ghi mỗi khoảng Wi-Fi. Chưa đo trên điện thoại thật. Tiếp theo kiểm tra thời lượng khi so GPU.
+
 # v1.29.0 · Ổn định cú lia ngắn khi giữ bắn và ngắm
 
 Đã dựng Release, chạy Tests và --cfg trên bản thử với 11.535 kiểm tra. Thử 32 báo cáo, 125–8.000 Hz, từng trục, 5 chế độ, 6 khoảng đọc, có và không có ranh giới cụm. Độ lệch tối đa cho phép 1 px trong ca này. Chưa đo độ trễ thật. Tiếp theo kiểm tra phục hồi USB và Wi-Fi.
