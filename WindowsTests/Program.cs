@@ -14,7 +14,7 @@ static void Require(bool ok)
 }
 static string Digest(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 static string Scratch(string id) => Path.Combine(Path.GetTempPath(),"BD-check-"+Guid.ParseExact(id,"N").ToString("N"));
-static void Interrupt(string id, bool real)
+static void Interrupt(string id, bool real, bool lockOnSuccess = false)
 {
     string folder = Scratch(id);
     if (Directory.Exists(folder)) throw new IOException();
@@ -62,6 +62,44 @@ static void Interrupt(string id, bool real)
     var bundle = new UpdateBundle(target,from,target.Patch(from),SHA256.HashData(File.ReadAllBytes(archive)),
         SHA256.HashData(File.ReadAllBytes(inventory)),[],[]);
     var journal = new UpdateRecovery(helper);
+    if (lockOnSuccess)
+    {
+        string marker = Path.Combine(journal.Stage,"pending.bin");
+        string receipt = Path.Combine(journal.Stage,"confirmed.bin");
+        FileStream? hold = null;
+        try
+        {
+            UpdateFiles.Apply(bundle,folder,root,journal.Stage,() =>
+            {
+                hold=File.Open(marker,FileMode.Open,FileAccess.Read,FileShare.Read);
+                // Simulate WPF acknowledgement, including a pre-receipt source worker.
+                new UpdateRecovery(helper).Confirm();
+                return true;
+            },journal);
+            throw new Exception("Expected sharing violation");
+        }
+        catch (IOException e) when ((e.HResult & 65535)==32) { }
+        finally { hold?.Dispose(); }
+        var reopened=new UpdateRecovery(helper);
+        Require(reopened.Pending && UpdateFiles.MatchesConfirmed(root,reopened));
+        var saved=File.ReadAllBytes(receipt);
+        File.WriteAllText(receipt,"broken");
+        try { UpdateFiles.Recover(root,journal.Stage,reopened); throw new Exception("Damaged receipt accepted"); }
+        catch (CryptographicException) { }
+        File.WriteAllBytes(receipt,saved);
+        var module=Path.Combine(root,"Core.dll");
+        File.WriteAllText(module,"edited");
+        Require(!UpdateFiles.MatchesConfirmed(root,reopened));
+        try { UpdateFiles.Recover(root,journal.Stage,reopened); throw new Exception("Changed file accepted"); }
+        catch (InvalidDataException) { }
+        Require(File.ReadAllText(module)=="edited" && reopened.Pending);
+        File.WriteAllText(module,"next");
+        UpdateFiles.Recover(root,journal.Stage,reopened);
+        Require(!reopened.Pending && !File.Exists(receipt) && File.ReadAllText(module)=="next" &&
+            File.ReadAllText(Path.Combine(root,"BDuongStacks.exe"))=="updated" && !File.Exists(Path.Combine(root,"obsolete")));
+        Console.WriteLine("PASS · locked pending.bin after WPF confirmation, corrupt receipt and later edits never roll back");
+        return;
+    }
     UpdateFiles.Apply(bundle,folder,root,journal.Stage,() =>
     {
         Environment.Exit(93); // no catch/finally, before startup is confirmed
@@ -71,6 +109,12 @@ static void Interrupt(string id, bool real)
 if (args is ["--fixture",var child,var mode]) { Interrupt(child,mode=="app"); return; }
 bool realApp = args is ["--boot"];
 if (!realApp && args.Length!=0) throw new ArgumentException();
+if (!realApp)
+{
+    var id=Guid.NewGuid().ToString("N");
+    try { Interrupt(id,false,true); }
+    finally { if (Directory.Exists(Scratch(id))) Directory.Delete(Scratch(id),true); }
+}
 string nonce = Guid.NewGuid().ToString("N");
 string area = Scratch(nonce);
 try
