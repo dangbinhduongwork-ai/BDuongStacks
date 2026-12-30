@@ -1,3 +1,27 @@
+# Phát hành Community v1.36.1 đến v1.40.0 · 31/12/2026
+
+Đã phát hành công khai năm bản. Latest là v1.40.0. Kết quả này thay cho các ghi chú chuẩn bị ở dưới. Mỗi bản có Setup, ZIP, ba tệp xác minh và 30 bản vá. Đã đối chiếu tag, commit, trạng thái GitHub Actions, tên, kích thước và SHA-256 của cả 175 tệp. Đã tải lại Setup và ZIP, xác minh bằng danh sách SHA-256 ký ECDSA. Bộ cài Windows chưa có chữ ký Authenticode.
+
+| GitHub Release | Commit | Kiểm tra lõi | GitHub Actions | Bản vá liền trước (byte) |
+| --- | --- | ---: | --- | ---: |
+| [v1.36.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.36.1) | `0ef8258` | 12.687 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52776511431) | 851.922 |
+| [v1.37.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.37.0) | `9b07077` | 13.583 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52779076892) | 852.883 |
+| [v1.38.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.38.0) | `a8564aa` | 13.597 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52781671303) | 855.089 |
+| [v1.39.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.39.0) | `0e29d5b` | 13.632 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52784230379) | 856.590 |
+| [v1.40.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.40.0) | `96a9c86` | 13.652 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52800220071) | 867.911 |
+
+## Kiểm tra phát hành và phục hồi
+
+- Chạy `scripts/package.ps1` gồm `scripts/check.ps1`, WPF, D3D11, bộ cài cách ly, kiểm tra tệp bị khóa và phiên Android mô phỏng qua USB, Wi-Fi. Lần đầu v1.36.1 bị hộp thoại chọn ứng dụng của Windows giữ tiêu điểm. Đã đóng hộp thoại đó và chạy lại toàn bộ, giữ kiểm tra tiêu điểm.
+- Chạy `scripts/audit-package.ps1`, `scripts/smoke.ps1` trên ZIP, `Tests --cfg` với CFG riêng, `scripts/sign.ps1`, `scripts/release.ps1` rồi `-Publish` sau khi CI thành công. Kiểm tra từng bản bằng `Tests --verify-latest` và `Tests --replay-update`. Tổng 20 lượt ngoại tuyến và trực tuyến. Mỗi bản thử từ bản liền trước. v1.40.0 thử thêm từ v0.42.1, v1.36.0, v1.36.1, v1.37.0 và v1.38.0. Đã khôi phục bản cũ sau lỗi khởi động mô phỏng và khởi động lại thành công khi áp dụng bản vá thật.
+- Thử khóa tệp hồ sơ, đổi máy, hoàn nguyên, lưu lại. Thử khóa chuột sau 5 giây trên cửa sổ 180 giây và trễ giao diện 510 ms. Video đủ 180 mẫu, khoảng lia đúng 175 giây và 5.250 mẫu giả lập. Mốc có 120 báo cáo kéo dài 143 hoặc 179 giây bị loại riêng. Thử lưu GPU riêng theo chế độ, đổi màu, chia đôi và xóa lịch sử.
+
+## Đối chứng đầu vào và giới hạn
+
+- Dùng bản sao trong RAM của `gialap.cfg`, 4 nhóm, X 1,30 Y 1,14, 800 DPI. Không chạy script nhập. Bộ thử mở rộng cục bộ chạy 82.320 đường trên mỗi ZIP từ v1.36.0 đến v1.40.0, ghép 41.160 cặp với W+D, phải bắn, trái ngắm, lia ở nhịp mô phỏng 120 Hz, 1920×1080. Từ v1.37.0 đến v1.40.0 cho cùng kết quả. Số cặp sai trên 1 px giảm từ 6.978 còn 3.120. Raw, Competitive, Smooth và Fine đều trong 1 px. Còn 1.257 cặp Precision, 1.150 Adaptive và 713 Custom. Đợt ngắn chưa biết thời gian có thể lệch tới 62 px. Bộ thử hồi quy trong kho nằm ở `Tests/BurstAimChecks.cs`, xem thêm [QUALITY](QUALITY.md).
+- Đường TCP nội bộ qua TouchLink, v1.40.0 Adaptive, 180 giây sau làm nóng, 21.600 mẫu từ đầu vào mô phỏng đến ghi socket PC. p95 0,11 ms, p99 0,12 ms, cực đại 2,1727 ms. Không kẹt khi nhả xen kẽ. Không bao gồm thời gian đợi chuột thật, USB, Wi-Fi, Android hoặc hiển thị.
+- Chưa có điện thoại được cấp quyền ADB khi kiểm tra. Bước tiếp theo là [đối chứng trên máy thật](DEVICE-TEST.md) và kiểm tra các cú lia rất ngắn. Chưa kết luận FPS game, độ trễ bấm đến hình, mức giảm do GPU hay tương đương BlueStacks. Giữ lịch sử GPU mặc định tắt và tôn trọng lựa chọn đo riêng từng kết nối.
+
 # v1.40.0 · Lịch sử GPU theo từng chế độ hình ảnh
 
 Đã build, 13.652 kiểm tra, CFG bốn nhóm và smoke WPF gồm xem lịch sử GPU độc lập. Chưa có thiết bị Android được cấp quyền. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
