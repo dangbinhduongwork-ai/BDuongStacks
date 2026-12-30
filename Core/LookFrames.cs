@@ -10,8 +10,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     readonly double units = 120d / (frequency > 0 ? frequency : Stopwatch.Frequency);
     long? previous;
     long groupStart;
-    int reports;
-    double cadence;
+    int reports, recentBurst;
+    double cadence, groupElapsed, span, samples;
     double path, pathY, distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive, smoothAxes;
@@ -51,10 +51,10 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     }
     public void Add(int dx, int dy) { x += dx; y += dy; }
 
-    // Raw Input timestamps are read times. A backlog can arrive at intervals
-    // shorter than a mouse report. Use the last credible interval within a
-    // burst, then estimate it from successive group starts. Never delay input
-    // or rewrite the timestamps used to measure dispatch and socket latency.
+    // A group becomes readable once its LAST report arrives. The time
+    // since the preceding group therefore belongs to this group, whose
+    // length we only know at the next boundary. Use completed groups for
+    // gain, without buffering movement or changing dispatch timestamps.
     double MotionInterval(long ticks)
     {
         double gap = previous.HasValue ? (ticks - previous.Value) * units : 0;
@@ -65,12 +65,33 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             return cadence;
         }
         double elapsed = (ticks - groupStart) * units;
-        double interval = reports > 1 && gap >= .006 && elapsed <= 10 && elapsed / reports <= 1
-            ? elapsed / reports : gap;
+        int completed = reports;
+        double interval = reports==0 ? 0 : groupElapsed / reports;
+        bool warming = reports>0 && groupElapsed==0;
+        if (reports>1) recentBurst = 4;
+        else if (recentBurst>0) recentBurst--;
+        if (reports==0 || gap < 0 || elapsed > 16 || gap>4 && recentBurst==0)
+        {
+            recentBurst = 0;
+            groupElapsed = cadence = span = samples = 0;
+            groupStart = ticks;
+            reports = 1;
+            return gap;
+        }
+        groupElapsed = elapsed;
         groupStart = ticks;
         reports = 1;
-        cadence = interval is >= .006 and <= 1 ? interval : 0;
-        return interval;
+        // Weight whole intervals by the number of reports. A one-report
+        // group must not outweigh a long burst at high polling rates.
+        if (interval is >= .006 and <= 1.05)
+        {
+            double keep = recentBurst>0 ? .875 : 0;
+            span = span * keep + interval * completed;
+            samples = samples * keep + completed;
+            cadence = span / samples;
+        }
+        else if (interval>1) cadence = span = samples = 0;
+        return warming ? gap : interval>1 ? interval : cadence;
     }
 
     public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
@@ -238,9 +259,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     {
         corner = default;
         previous = null;
-        reports = 0;
+        reports = recentBurst = 0;
         groupStart = 0;
-        cadence = 0;
+        cadence = groupElapsed = span = samples = 0;
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
         path = pathY = distance = duration = x = y = tailX = tailY = peakSpeed = 0;

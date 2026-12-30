@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Từ v1.25.0, BurstAimChecks thử thêm sáu lịch nhóm chuột không đều, 2.000 lần dịch một đơn vị theo từng trục, trong lúc đi chéo, bắn và ngắm. Kiểm tra sai lệch dưới hoặc bằng 1% trên tọa độ liên tục. Chạy thêm Tests --cfg để xem quãng sau làm tròn trên lưới 1920×1080. Số liệu mô phỏng không đo độ trễ tới hình.
+
 ## Hồi quy v1.20.1 đến v1.24.0
 
 - Chạy `pwsh -NoProfile -File scripts/check-core.ps1`. Trên Windows, lệnh gọi riêng `scripts/test-recovery.ps1` để chạy WindowsTests với DPAPI của tài khoản hiện tại. Không dùng khóa phát hành, GPU hoặc điện thoại. `scripts/check.ps1` kiểm tra thêm dừng tiến trình, khôi phục tệp ứng dụng và mở WPF trong thư mục cách ly. Chạy trên desktop tương tác có GPU. Nếu báo lỗi focus, kiểm tra xem hộp thoại hệ thống có chiếm tiêu điểm hay không, rồi chạy lại đầy đủ. Không bỏ điều kiện foreground.
