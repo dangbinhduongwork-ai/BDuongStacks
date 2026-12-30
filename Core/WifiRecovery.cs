@@ -9,6 +9,8 @@ public sealed class WifiRecovery
     bool blocked;
     bool raising;
     public Plan? FailedPlan { get; private set; }
+    public string? TrialLimit => blocked ? "giữ mức an toàn sau lần thử không ổn định" :
+        imageSteps>=2 ? "đã thử hai mức chất lượng, giữ đến hết phiên" : null;
 
     public Plan? Higher(Plan current, Plan ceiling, Options o, bool stable,
         bool healthyRtt, bool congested, bool idle, bool slowFilter)

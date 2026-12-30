@@ -5,6 +5,7 @@ namespace BDuong;
 public sealed class WifiPacing
 {
     double measured, lastFrame;
+    bool extended;
     int stressed, loss, good, fullLoss;
     int recentLoss, observed;
     int lightLoss, mildHistory, mildCount;
@@ -14,7 +15,10 @@ public sealed class WifiPacing
     public bool Intermittent { get; private set; }
     public bool Sustained { get; private set; }
     public bool Recurring { get; private set; }
-    public bool ReadyToRecover(double now) => good >= 2 && Age(now) is >= 0 and <= 40;
+    public bool ReadyToRecover(double now) => good>=2 && now>=measured && now-measured<=(extended ? 10 : 40);
+    public string? RecoveryWait(double now,int cap) =>
+        !ReadyToRecover(now) ? good==0 ? "chờ hai lượt RTT Wi-Fi tốt lúc nghỉ" : "chờ xác nhận RTT Wi-Fi mới" :
+        !CleanRecovery(cap) ? $"chờ hình ổn định {cleanFrames}/12 mẫu" : null;
     public Latency? Last { get; private set; }
     public double? Age(double now) => Last == null ? null : Math.Max(0, now - measured);
     public bool Persistent(double now) => stressed >= 2 && Age(now) <= 45;
@@ -26,6 +30,7 @@ public sealed class WifiPacing
     public void Reset()
     {
         Last = null;
+        extended=false;
         stressed = loss = good = fullLoss = 0;
         recentLoss=observed=lightLoss=mildHistory=mildCount=0;
         Intermittent=false;
@@ -38,8 +43,14 @@ public sealed class WifiPacing
     {
         if (probe is not { ValidProbe: true }) { Reset(); return; }
         if (!double.IsFinite(now)) { Reset(); return; }
-        if (Last == null || now - measured is < 30 or > 55) { Reset(); }
-        good = WifiGuide.Level(probe) is <= 1 ? good + 1 : 0;
+        double gap=now-measured;
+        bool clean=WifiGuide.Level(probe) is <=1;
+        // A short fight can delay the second idle probe. Accept the pair
+        // briefly after a clean confirmation. Never extend loss evidence.
+        bool delayed=Last!=null && clean && good>0 && gap is >55 and <=75;
+        if (Last==null || gap<30 || gap>55 && !delayed) Reset();
+        extended=delayed;
+        good=clean ? Math.Min(good+1,2) : 0;
         Last = probe;
         measured = now;
         stressed = probe.P95 >= 35 || probe.P95 - probe.Median >= 12 ? stressed + 1 : 0;

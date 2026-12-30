@@ -63,6 +63,22 @@ static class RecoveryChecks
         for(int i=186;i<=200;i++)
             delayed.Observe(new(119,0),45,TimeSpan.FromSeconds(i),120,temperatureAt:1);
         check(delayed.ThermalLimit && !delayed.CanRecover,"Expiry cannot hide the last heat warning");
+        foreach(int gap in new[]{29,30,55,56,60,75,76,120})
+        {
+            var pair=new WifiPacing();
+            pair.Record(new(31,3,4),1);
+            for(int i=1;i<=gap;i++) pair.Observe(new(120,0),120,new(15,20,30),i);
+            pair.Record(new(31,3,4),1+gap);
+            bool timely=gap is >=30 and <=75;
+            check(pair.ReadyToRecover(1+gap)==timely && !pair.ReadyToRecover(gap) &&
+                pair.ReadyToRecover(11+gap)==timely && pair.ReadyToRecover(12+gap)==(gap is >=30 and <=55) &&
+                (pair.RecoveryWait(1+gap,120)==null)==timely,"Idle Wi-Fi confirmation "+gap);
+            pair.Record(null,32+gap);
+            check(!pair.ReadyToRecover(32+gap),"Failed RTT clears recovery evidence");
+            pair.Record(new(31,20,40),90);
+            pair.Record(new(31,20,40),90+gap);
+            check(pair.Persistent(90+gap)==(gap is >=30 and <=55),"Never extend negative Wi-Fi evidence");
+        }
         var air=new Device("fixture:5555","test","device");
         var shared=o with { Learned=60, WifiMode=WifiMode.Competitive,
             WifiHistory=[new("route",DateTimeOffset.UtcNow,1,120,1280,14)] };
@@ -146,7 +162,7 @@ static class RecoveryChecks
             retry.TryRaise(usb,o,low,low,true,true)==null, "Require idle stable USB and original ceiling");
         check(retry.TryRaise(usb,o,low,full,true,true)==mid && retry.TryRaise(usb,o,mid,full,true,true)==full,
             "Restore one USB resolution tier at a time without a cap jump");
-        check(retry.Reject(full)==mid && retry.Reject(full)==null && retry.TryRaise(usb,o,mid,full,true,true)==null,
+        check(retry.Reject(full)==mid && retry.TrialStopped && retry.Reject(full)==null && retry.TryRaise(usb,o,mid,full,true,true)==null,
             "Revert an unstable trial once and stop retrying");
         foreach(int cuts in new[]{3,4,5,6})
         {

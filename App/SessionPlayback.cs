@@ -117,7 +117,19 @@ internal partial class Session
             if (health!=null && o.Fps==0 && !o.Record && !fallback)
             {
                 string age = writeAge.HasValue ? $"lần ghi gần nhất cách {writeAge:0.#} s" : "chưa có mẫu ghi";
-                string why = !health.RoomToRaise(plan.Fps,null,null) ? "chờ hình ổn định" :
+                bool wifiTrial=CheckWifi() && wifiCeiling is { } ceiling && plan!=ceiling;
+                bool usbTrial=!device.Wireless && usbRecovery.HasPath;
+                string? wait=wifiTrial ? wifiRecovery.TrialLimit :
+                    usbTrial && usbRecovery.TrialStopped ? "giữ mức USB an toàn đến hết phiên" : null;
+                if ((wifiTrial || usbTrial) && wait==null)
+                {
+                    wait=FreshTemperature() is not (>0 and <40) ? "chờ nhiệt độ pin mới dưới 40 °C" :
+                        !policy.CanRecover ? "chờ 90 giây ổn định" :
+                        overlay?.Busy==true ? "mở khóa chuột và nhả phím để thử tăng khi nghỉ" :
+                        overlay is not { InputIdle:true,HasInputFocus:true } ? "chờ nghỉ trong cửa sổ chiếu" :
+                        wifiTrial ? wifiPacing.RecoveryWait(watch.Elapsed.TotalSeconds,plan.Fps) : null;
+                }
+                string why = wait!=null ? wait : !health.RoomToRaise(plan.Fps,null,null) ? "chờ hình ổn định" :
                     !roomToRaise ? "chờ giảm trễ điều khiển" :
                     queueAge>30 || writeAge>30 ? "bỏ qua số liệu quá 30 s" :
                     freshWrite is not { Count:>=30 } ? "chưa đủ 30 lần ghi mới" : "hình và điều khiển ổn định";
@@ -385,7 +397,7 @@ internal partial class Session
                             overlay.SmartRate = journal != null && !device.Wireless && o.SmartFps && o.FpsGame;
                             if (device.Wireless && o.WifiAimAuto && o.FpsGame) overlay.WirelessAim=new();
                             if (journal != null && !device.Wireless)
-                                overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = temp },
+                                overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = FreshTemperature() },
                                     rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);
                             overlay.RequestStop += Stop;
                             overlay.ResponseMeasured += (ms, gap) =>

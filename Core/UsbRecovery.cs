@@ -7,6 +7,7 @@ public sealed class UsbRecovery
     const int MaxTrials=7; // three size cuts and 120 → 90 → 60 → 45 → 30
     readonly Stack<(Plan From, Plan To)> reductions = new(MaxTrials);
     public bool HasPath => blocked || reductions.Count>0;
+    public bool TrialStopped => blocked || attempted>=MaxTrials;
     Plan? rollback, trial;
     int attempted;
     bool blocked;
