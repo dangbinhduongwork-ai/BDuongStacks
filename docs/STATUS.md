@@ -1,3 +1,20 @@
+# Phát hành Community v1.24.1 đến v1.28.0 · 30/12/2026
+
+Đã xác minh GitHub Latest v1.28.0. Mỗi bản có 35 tài sản. Kiểm tra lại API GitHub khớp commit, tên, kích thước và SHA-256 cho 175 tệp. Đã xác minh chữ ký ECDSA của danh sách băm và tải lại Setup, ZIP cho từng bản. Setup chưa ký Authenticode.
+
+| GitHub Release | Commit | Kiểm tra lõi | GitHub Actions | Bản vá từ phiên bản liền trước (byte) |
+| --- | --- | ---: | --- | ---: |
+| [v1.24.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.24.1) | `684c440` | 9.459 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52669701705) | 835.006 |
+| [v1.25.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.25.0) | `5b64632` | 10.659 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52671356851) | 827.459 |
+| [v1.26.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.26.0) | `956f517` | 10.668 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52672956405) | 826.452 |
+| [v1.27.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.27.0) | `219374b` | 10.685 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52706957601) | 830.231 |
+| [v1.28.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.28.0) | `c206823` | 10.695 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52708986062) | 847.629 |
+
+- Đã chạy `scripts/package.ps1` bao gồm `scripts/check.ps1`, kiểm thử phục hồi Windows, smoke WPF, D3D11, USB và Wi-Fi mô phỏng, thử cài đặt cách ly và kiểm tra từng ZIP. Ký bằng `scripts/sign.ps1`. Kiểm tra `scripts/release.ps1`, công khai bằng `scripts/release.ps1 -Publish`, sau đó `Tests --verify-latest`. Đã chạy thêm `Tests --cfg` và thử giao diện nhập CFG trên ZIP v1.26.0, v1.28.0. Bài thử lịch sử đã được cập nhật để khai báo phiên bản của mẫu thử.
+- `Tests --replay-update` đạt 10 đường nâng cấp cả offline và online. Bốn bước liên tiếp từ v1.24.0 đến v1.27.0. Nâng lên v1.28.0 từ v0.42.1, v1.24.0, v1.24.1, v1.25.0, v1.26.0 và v1.27.0 đều khớp 647 tệp và khởi động được. Đường trực tiếp từ v1.24.0 dùng gói vá 860.279 byte cùng siêu dữ liệu. Lỗi khởi động giả lập đều khôi phục được bản nguồn trong thử nghiệm ngoại tuyến.
+- Đối chứng cục bộ bằng Core.dll trong ZIP v1.24.0 và v1.28.0 với bản sao gialap.cfg. Mô phỏng 1920×1080, 2 giây, 800 DPI, X 1,30 Y 1,14, 1.000 báo cáo/giây, gửi theo đồng hồ 120 Hz, giữ bốn điểm. Đọc xen kẽ 1 và 7 gói, trong nhóm cách nhau 1 µs. Thích ứng Y giảm sai lệch từ −13,35% xuống −0,16%. Mười lịch ngẫu nhiên 1–8 gói với hạt giống 100–109, độ lệch X trung bình của Chính xác từ −7,08% xuống −0,04%, Thích ứng từ −6,73% xuống −0,10%. Không suy ra độ trễ, tốc độ quay trong game hay FPS thực từ tọa độ mô phỏng.
+- Chưa đo trên Android thật, so với BlueStacks, kiểm tra nhiệt khi chơi lâu, cắt điện vật lý hoặc xác nhận trường CFG riêng trong phần mềm khác. Tiếp theo đối chứng USB và Wi-Fi ở cùng game, màn hình, độ phân giải và codec theo [QUALITY](QUALITY.md), ghi riêng p99 tới ghi trên PC và độ trễ đến hình từ camera ngoài. Giữ quyền tắt đo.
+
 # v1.28.0 · So sánh FPS, độ trễ và bộ lọc GPU sát hơn
 
 Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và Tests với 10.695 kiểm tra. Thử đúng 16.500 mẫu trong 60 giây mô phỏng, từ chối thời lượng sai, trùng khung bấm và thay đổi GPU không làm đổi hình. Chưa có đo độ trễ tới hình trên điện thoại thật. Tiếp theo kiểm chứng các cặp thiết bị theo QUALITY.md.
