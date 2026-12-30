@@ -180,12 +180,18 @@ internal partial class Session
                 }
                 if (previousCable != null)
                 {
+                    usbRecovery.InvalidatePath();
                     plan = previousCable;
                     note($"Không mở được mức USB nhẹ hơn. Quay về {plan.Size} px · trần {plan.Fps} FPS.");
                     continue;
                 }
                 if (!started && code==1 && !device.Wireless && usbRecovery.Reject(plan) is { } safeUsb)
                 {
+                    if (plan.Fps>safeUsb.Fps && !mode.Sharp && !o.Record && o.Suggestion==null && choice is { Track:false })
+                    {
+                        prefs.Options=prefs.Options with { Learned=safeUsb.Fps };
+                        save();
+                    }
                     plan=safeUsb;
                     note($"Không mở được mức USB mới. Quay về {plan.Size} px · {plan.Mbps} Mbps.");
                     continue;
