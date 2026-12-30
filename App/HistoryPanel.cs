@@ -94,7 +94,7 @@ public partial class MainWindow
         var t = new Latency(160, 1, 4) { P99 = 7 };
         var input = new InputHealth(t, t, t, 120, 10, 2, 430)
         { Setup = MouseSetup.From(new Layout()), PacketHz = 995, DispatchHz = 118 };
-        test = test with { Mouse = input };
+        test = test with { Mouse = input, Build=typeof(App).Assembly.GetName().Version };
         ShowHistory("Dữ liệu thử", [test, test with { SessionId = Guid.NewGuid(), Ended = now.AddDays(-1), Stats = new(61, 103, 95, 10, .3, 1) }]);
         UpdateLayout();
         Scroll.ScrollToVerticalOffset(HistoryCard.TranslatePoint(new Point(), Pages).Y - 65);
