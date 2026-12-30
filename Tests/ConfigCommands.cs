@@ -98,6 +98,21 @@ static class ConfigCommands
                     Console.WriteLine("PASS · paired CFG, 120 sweeps, release and restore");
                     CameraChecks.Replay(importedCfg);
                     BurstAimChecks.Replay(importedCfg);
+                    var exportCopy=Layout.Read(importedCfg.Export());
+                    var panForExport=exportCopy.Items.FirstOrDefault(i=>exportCopy.CanPairCfgMouse(i.Id));
+                    if (panForExport!=null && exportCopy.Has("WASD"))
+                    {
+                        exportCopy.GroupCfgTaps();
+                        exportCopy.QuickCfgFps(panForExport.Id,true);
+                        string json=exportCopy.Export();
+                        var cfg=LayoutImport.ExportCfg(exportCopy,"Review");
+                        var readBack=LayoutImport.Parse(cfg.Text).Map;
+                        if (Layout.Read(json).Export()!=json || exportCopy.Export()!=json ||
+                            exportCopy.Aim.Boost!=readBack.Aim.Boost && !cfg.SettingNotes.Any(n=>n.StartsWith("Tăng tốc chuột")) ||
+                            exportCopy.Aim.Camera!=readBack.Aim.Camera && !cfg.SettingNotes.Any(n=>n.StartsWith("Camera")))
+                            throw new Exception("Missing quick FPS CFG warnings");
+                        Console.WriteLine($"PASS · quick FPS JSON {exportCopy.Nodes.Count} nodes · CFG {cfg.Written} written, {cfg.Skipped} omitted · {cfg.SettingNotes.Count} setting notes");
+                    }
                     FireChecks.Replay(importedCfg, (ok, label) => { if (!ok) throw new Exception(label); });
                     Console.WriteLine("PASS · CFG linked shot on RMB, held WASD and 60 camera sweeps on a copy");
                 }

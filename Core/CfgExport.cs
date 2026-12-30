@@ -116,17 +116,19 @@ public static partial class LayoutImport
         var notes = new List<string>();
         if (check.Has("WASD") && !layout.KeepPadCenter)
             notes.Add("Giữ tâm khi ngược hướng đang tắt. Chỉ BDuongStacks đọc lại tùy chọn riêng này.");
-        if (check.Has("WASD") && (Math.Abs(layout.Deadzone-check.Deadzone)>1e-8 ||
-            Math.Abs(layout.Radius-check.Radius)>1e-8)) notes.Add("Vùng chết hoặc bán kính D-pad sẽ thay đổi.");
-        if (layout.Fps.LastDirection!=check.Fps.LastDirection) notes.Add("Đổi cách ưu tiên phím hướng nhấn sau.");
-        if (layout.Fps.Feel!=check.Fps.Feel) notes.Add($"Chế độ chuột {layout.Fps.Feel} sẽ về mặc định.");
-        if (layout.Aim.MouseDpi!=check.Aim.MouseDpi) notes.Add($"DPI chuột {layout.Aim.MouseDpi} → {check.Aim.MouseDpi}.");
-        if (layout.Aim.ResponseX!=check.Aim.ResponseX || layout.Aim.ResponseY!=check.Aim.ResponseY)
-            notes.Add("Mất đường cong tốc độ riêng của trục X hoặc Y.");
-        if (layout.Fps!=check.Fps) notes.Add("Một số thiết lập FPS và vai trò chuột cần áp dụng lại.");
-        if (layout.SwitchKey!=check.SwitchKey) notes.Add("Phím bật tắt bộ điều khiển sẽ thay đổi.");
+        CfgDifferences.Compare(layout,check,notes);
+        for (int i=0;i<expected.Count;i++)
+        {
+            var before=expected[i];
+            var after=check.Nodes[i];
+            if (before.StartDelay!=after.StartDelay)
+                notes.Add($"{before.Key} · chờ trước khi nhấn {before.StartDelay} → {after.StartDelay} ms.");
+            if (before.Tool=="Repeat" && (before.Duration!=after.Duration || before.Count!=after.Count || before.UntilUp!=after.UntilUp))
+                notes.Add($"{before.Key} · chạm lặp {Repeat(before)} → {Repeat(after)}.");
+        }
+        static string Repeat(Binding b) => $"{(b.UntilUp ? "đến khi nhả" : b.Count+" lần")} mỗi {b.Duration} ms";
         int skipped = layout.Nodes.Count - controls.Count;
-        return new(output, controls.Count, skipped, $"Giữ {controls.Count}/{layout.Nodes.Count} nút · bỏ qua {skipped}. CFG chỉ chuyển chạm, chạm lặp, D-pad và lia cơ bản. DPI và vùng lia riêng có thể mất. Chưa thử trên BlueStacks. Chọn JSON để giữ nguyên bộ.")
+        return new(output, controls.Count, skipped, $"Giữ {controls.Count}/{layout.Nodes.Count} nút · bỏ qua {skipped}. Có {notes.Count} lưu ý khi nhập lại trong BDuongStacks. CFG chỉ hỗ trợ điều khiển cơ bản. Chưa thử trên BlueStacks. JSON giữ nguyên bộ phím.")
             { Omissions=omissions.AsReadOnly(), SettingNotes=notes.AsReadOnly() };
     }
 }

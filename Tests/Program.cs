@@ -892,6 +892,14 @@ foreach (bool keep in new[] { false, true })
           .Map.KeepPadCenter, "Do not interpret a string in the optional CFG field");
 }
 var simpleBack = LayoutImport.Parse(cfgSimple.Text).Map;
+var customCfg=new Layout { Nodes=[new("Look",.75,.45),new("WASD",.2,.8)],
+    Aim=new Aim(Boost:.7){ Camera=CameraMode.Competitive,SeparateSpeed=true },ShowKeys=false,Visibility=.35 };
+var changedCfg=LayoutImport.ExportCfg(customCfg,"Custom");
+Check(changedCfg is { Written:2,Skipped:0 } && Layout.Read(customCfg.Export()).Export()==customCfg.Export(),
+    "Complete JSON even when CFG preserves every key");
+foreach(var label in new[]{ "70% → 0%","Competitive → Existing","Tách tốc độ X/Y · bật → tắt",
+    "Hiện phím · tắt → bật","Độ rõ phím · 35% → 75%" })
+    Check(changedCfg.SettingNotes.Any(n=>n.Contains(label)),"CFG preview includes "+label);
 Check(cfgSimple.Skipped == 1 && simpleBack.Pad.SequenceEqual(cfgBase.Pad) && Math.Abs(simpleBack.SensitivityY - .84) < 1e-7,
     "D-pad and axis settings roundtrip while unsupported custom swipes are omitted");
 var groupedCfg = new Layout { Nodes = [new("Mouse1", .1, .1), new("E", .2, .2)] };
