@@ -96,7 +96,7 @@ internal sealed class SharpControl : IDisposable
         view.Write(4092,enabled ? 1 : 0);
         if (enabled && !Enabled) { lastFrame=view.ReadInt32(52); fresh=0; }
     }
-    internal (double Low, double P99, int Count)? ReadTrial() => playFrames?.Finish();
+    internal (double Low, double P99, int Count)? ReadTrial(double duration) => playFrames?.Finish(duration);
     void CollectFrames(bool monitorCadence = false)
     {
         if (!monitorCadence) cadence.Reset();
