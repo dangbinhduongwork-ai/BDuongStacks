@@ -139,6 +139,8 @@ Nhịp lia 120 Hz tương ứng khoảng 8,33 ms mỗi nhịp, 240 Hz là 4,17 m
 
 ### Chọn nhịp chuột khi vừa chạy, bắn và ngắm
 
+Từ v1.29.0, cú lia ngắn có tăng tốc dùng nhịp của cụm chuột. Nếu thích độ nhạy tuyến tính, chọn **FPS Competitive → Thi đấu**. Auto chỉ dùng dữ liệu nhịp thu từ v1.29.0 trở đi.
+
 Từ v1.28.1, nếu Windows khóa nhật ký sau khi bản mới mở thành công, mở lại ứng dụng để thử dọn tiếp. Giữ nguyên thư mục phục hồi nếu có cảnh báo tệp đã đổi.
 
 Từ v1.24.0, xuất CFG cho biết từng nút nào sẽ thiếu. Lưu JSON trước để nhập lại đầy đủ. Khi bản cập nhật khởi chạy từ v1.24.0 trở lên bị ngắt, đóng các phiên khác và mở lại ứng dụng trên cùng tài khoản Windows. Nếu không mở được, xem [hướng dẫn phục hồi](docs/RELEASE.md).

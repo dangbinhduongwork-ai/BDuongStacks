@@ -1,3 +1,7 @@
+# v1.29.0 · Ổn định cú lia ngắn khi giữ bắn và ngắm
+
+Đã dựng Release, chạy Tests và --cfg trên bản thử với 11.535 kiểm tra. Thử 32 báo cáo, 125–8.000 Hz, từng trục, 5 chế độ, 6 khoảng đọc, có và không có ranh giới cụm. Độ lệch tối đa cho phép 1 px trong ca này. Chưa đo độ trễ thật. Tiếp theo kiểm tra phục hồi USB và Wi-Fi.
+
 # v1.28.1 · Giữ bản cập nhật đã mở thành công
 
 Đã dựng Release không cảnh báo và chạy scripts/test-recovery.ps1 với lỗi chia sẻ 32, xác nhận hỏng, tệp bị sửa và ngắt trước khởi động. Chưa thử mất điện thật. Tiếp theo kiểm tra gói ký và độ nhạy khi lia ngắn.

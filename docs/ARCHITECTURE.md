@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.29.0 · Ổn định cú lia ngắn khi giữ bắn và ngắm
+
+RawMousePump chuyển số báo cáo của cụm đã có sẵn vào MotionWorker và LookFrames. Chia mỗi lượt giữ khóa thành tối đa 8 báo cáo. Bù có giới hạn trên các bước nhỏ cùng hướng và độ lớn, xóa khi đổi DPI, nghỉ hoặc đảo hướng. Hồ sơ Auto dùng mốc 1.29.0.
+
 ## v1.28.1 · Giữ bản cập nhật đã mở thành công
 
 UpdateRecovery ghi xác nhận DPAPI riêng theo giao dịch trước khi WPF báo sẵn sàng, kể cả khi worker cũ có pending.bin. Đường phục hồi từ chối hoàn tác sau xác nhận và đối chiếu cả tệp đã xóa. Xem RELEASE.md.
