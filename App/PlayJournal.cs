@@ -10,6 +10,12 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history"));
     internal static readonly PlayHistory Wireless = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history-wifi"));
+    internal static readonly PlayHistory GpuUsb = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history-gpu-usb"));
+    internal static readonly PlayHistory GpuWifi = new(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BDuongStacks", "history-gpu-wifi"));
+    internal static PlayHistory For(bool wifi,bool sharp) => wifi ? sharp ? GpuWifi : Wireless : sharp ? GpuUsb : Store;
+    FilterState? filter;
     readonly bool initialMotion = Glass.Motion;
     bool mixedMotion;
     string? package = initial;
@@ -43,6 +49,18 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
 
     internal void Add(Live value, double seconds)
     {
+        if (mode.Sharp)
+        {
+            if (value.Mode!=mode || value.Filter is not {Ready:true} state || state.Strength is <0 or >100)
+            {
+                if (samples.Count>0) Interrupt();
+                filter=null;
+                return;
+            }
+            var effective=state.Effective();
+            if (samples.Count>0 && effective!=filter) Interrupt();
+            filter=effective;
+        }
         if (value.Size != texture)
         {
             if (samples.Count > 0) { CloseSegment(); mixed = true; }
@@ -111,6 +129,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
             {
                 Build = typeof(App).Assembly.GetName().Version,
+                Gpu=GpuPlayback.From(filter),
                 Checkpoints = checkpoints.Count > 0 ? checkpoints.ToArray() : null,
                 GlassMotion = mixedMotion ? null : initialMotion,
                 Mouse = !changedMouse && MousePolicy.Valid(mouse) ? mouse : null,
@@ -137,7 +156,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         {
             await Task.Run(() =>
             {
-                foreach (var item in ready) (store ?? Store).Append(serial, item.App, item.Run);
+                foreach (var item in ready) (store ?? For(false,mode.Sharp)).Append(serial, item.App, item.Run);
             });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

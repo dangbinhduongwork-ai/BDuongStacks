@@ -39,10 +39,23 @@ public sealed record PlayCheckpoint(int Minute, PlaybackStats Video, double Batt
         (Resets is long count ? $" · đặt lại camera {count}" : "");
 }
 
+// Never persist the adapter identity, decoder identity, viewport or grade
+// words. Effective filter changes split a stream before summarizing it.
+public sealed record GpuPlayback(int Status,int Strength,bool Lite,bool Clean)
+{
+    public static GpuPlayback? From(FilterState? value) =>
+        value is { Ready:true } state && state.Strength is >=0 and <=100
+            ? new(state.Status,state.Strength,state.Status!=3 && state.Lite,state.Status!=3 && state.Clean) : null;
+    public string Label() => Status==3 ? "BDSharp · Gốc" :
+        $"{(Lite ? "Lite" : "Super Sharp")} {Strength}% · {(Status==1 ? "gốc" : "phóng lớn")}" +
+        (Clean ? " · sạch viền" : "");
+}
+
 public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int MonitorHz, Plan Video,
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
     public Version? Build { get; init; }
+    public GpuPlayback? Gpu { get; init; }
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
     public TailStats? Scoped { get; init; }
@@ -74,8 +87,9 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         (Endurance == null || Endurance is { End: not null } && Endurance.StableEnd(Video.Fps));
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
-    public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
-    public string Summary() => (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
+    public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Gpu?.Label() ?? "scrcpy"} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
+    public string Summary() => (Gpu is { } gpu ? gpu.Label()+" · " : "") +
+        (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
         (Seconds < 900 ? "" : !CompleteWindows || Endurance==null ? "Thiếu mốc đo liên tục · " :
             Seconds >= 3600 ? "Đủ 60 phút · " : Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") +
         $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
@@ -120,10 +134,10 @@ public static class PlayPolicy
             return "Hz Android lúc đọc khác nhau hoặc thiếu ở một phiên. Không so trực tiếp.";
         string mouse = "";
         if (a.Mouse is { Setup: { } sa, RawToWrite: { } ma } && b.Mouse is { Setup: { } sb, RawToWrite: { } mb })
-            mouse = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode && sa.Key == sb.Key
+            mouse = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode && !a.Mode.Sharp && sa.Key == sb.Key
                 ? $" · Raw → ghi p95 {mb.P95 - ma.P95:+0.00;-0.00;0} ms · p99 {mb.P99 - ma.P99:+0.00;-0.00;0} ms"
                 : " · Cấu hình khác nhau, bỏ so sánh chuột";
-        bool sameStream = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode;
+        bool sameStream = a.Texture == b.Texture && a.Video == b.Video && a.Mode == b.Mode && !a.Mode.Sharp;
         if (sameStream && a.Mouse?.Setup is { } setup && b.Mouse?.Setup == setup &&
             a.Combat is { Count: >= 30 } ca && b.Combat is { Count: >= 30 } cb)
             mouse += $" · Chạy + bắn + lia p95 {cb.P95 - ca.P95:+0.00;-0.00;0} ms";
@@ -153,7 +167,7 @@ public static class PlayPolicy
         var playback = o.ForPlayback(usb);
         var requested = Plan.Pick(phone, playback);
         var mode = PlayerMode.Pick(playback);
-        var rows = history.Where(r => r.Mode == mode && r.CompleteWindows && r.Matches(phone, o.MonitorHz) &&
+        var rows = history.Where(r => r.Gpu==null && r.Mode == mode && r.CompleteWindows && r.Matches(phone, o.MonitorHz) &&
                 r.Device.CurrentHz==phone.CurrentHz && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
                 (measured == null || r.Ended > measured) && r.Video.Hardware == requested.Hardware &&
                 r.Video.Audio == requested.Audio && PerformanceStudy.Cool(r.PeakC))

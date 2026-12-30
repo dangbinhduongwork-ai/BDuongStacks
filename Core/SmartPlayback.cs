@@ -34,7 +34,7 @@ public sealed record PlaybackTrial(Options Settings, Plan? Restore, string Hint)
         var changed = decoder ? settings with { Hardware = !original.Hardware } : settings with { Codec = codec!.Codec };
         var candidate = Plan.Pick(phone, changed);
         var mode = PlayerMode.Pick(changed);
-        var recent = history.Where(r => r.Matches(phone, settings.MonitorHz) && r.Mode == mode && r.Video == candidate &&
+        var recent = history.Where(r => r.Gpu==null && r.Matches(phone, settings.MonitorHz) && r.Mode == mode && r.Video == candidate &&
             r.Ended > report.Captured && r.Ended <= now && PerformanceStudy.Cool(r.PeakC) && r.Texture == stable.Texture)
             .OrderByDescending(r => r.Ended).DistinctBy(r => r.SessionId).Take(2).ToArray();
         if (recent.Length == 2 && recent.All(r => r.Stats.LossPercent > 2 ||

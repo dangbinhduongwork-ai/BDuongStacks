@@ -386,17 +386,17 @@ internal partial class Session
                         }
                         visible = true;
                         displayWindow = player?.Handle ?? hwnd;
-                        if (choice is { Track: true } && !fallback && !mode.Sharp)
+                        if (choice is { Track: true } && !device.Wireless && !fallback && o.AllowJournal(false,mode.Sharp))
                             journal = new PlayJournal(sessionId, phone, plan, choice.Package, o.MonitorHz, mode, inputSession);
-                        else if (linkKey != null && !fallback && !mode.Sharp && mode.Integrated)
+                        else if (linkKey != null && !fallback && o.AllowJournal(true,mode.Sharp) && mode.Integrated)
                             journal = new PlayJournal(sessionId, phone, plan, null, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {
                             overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player, mode.Sharp ? sharp : null)
                                 { SaveLive=SaveLive };
-                            overlay.SmartRate = journal != null && !device.Wireless && o.SmartFps && o.FpsGame;
+                            overlay.SmartRate = journal != null && !mode.Sharp && !device.Wireless && o.SmartFps && o.FpsGame;
                             if (device.Wireless && o.WifiAimAuto && o.FpsGame) overlay.WirelessAim=new();
-                            if (journal != null && !device.Wireless)
+                            if (journal != null && !mode.Sharp && !device.Wireless)
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = FreshTemperature() },
                                     rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);
                             overlay.RequestStop += Stop;
@@ -474,7 +474,7 @@ internal partial class Session
                         {
                             ratePackage = active;
                             rateHistory = [];
-                            if (active != null && !device.Wireless) rateHistory = await Task.Run(() => PlayJournal.Store.Read(device.Serial, active));
+                            if (active != null && !mode.Sharp && !device.Wireless) rateHistory = await Task.Run(() => PlayJournal.Store.Read(device.Serial, active));
                         }
                     }
                     _ = focus.Exception;
@@ -586,10 +586,11 @@ internal partial class Session
             await p.WaitForExitAsync();
             await Dispatcher.Yield(DispatcherPriority.Background);
             video = null;
-            if (journal != null && !device.Wireless) await journal.Save(device.Serial, note);
-            else if (journal != null && linkKey != null && prefs.Options.WifiPlayHistory &&
+            if (journal != null && !device.Wireless && prefs.Options.AllowJournal(false,mode.Sharp))
+                await journal.Save(device.Serial, note, PlayJournal.For(false,mode.Sharp));
+            else if (journal != null && linkKey != null && prefs.Options.AllowJournal(true,mode.Sharp) &&
                 linkKey == await Task.Run(() => WifiStart.LinkKey(wifiPhone)))
-                await journal.Save(linkKey, note, PlayJournal.Wireless);
+                await journal.Save(linkKey, note, PlayJournal.For(true,mode.Sharp));
         }
         return (p.ExitCode, visible);
     }

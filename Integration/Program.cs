@@ -443,6 +443,34 @@ internal static class Program
             journalStore.Clear(device.Serial,"sparse.example");
         }
         Console.WriteLine("PASS · gaps reject only the affected checkpoint and prevent a false hour of coverage");
+        var gpuMode=new PlayerMode(true,0){Sharp=true};
+        var gpuHistory=new PlayHistory(Android.Tool("history-test-gpu"));
+        var gpuJournal=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"long.example",144,gpuMode);
+        var gpuState=new FilterState("fixture-adapter","fixture-decoder",2,1600,40,true,true,false,1,2,3,0);
+        int gpuSeconds=0;
+        void SendFilter(FilterState? state,int count)
+        {
+            for(int i=0;i<count;i++)
+                gpuJournal.Add(observed with {Mode=gpuMode,Filter=state},++gpuSeconds);
+        }
+        SendFilter(gpuState,35);
+        SendFilter(gpuState with {Grade1=10},20);
+        SendFilter(gpuState with {Split=1},35);
+        SendFilter(gpuState,20);
+        SendFilter(null,35);
+        SendFilter(gpuState with {Status=3,Strength=0},38);
+        SendFilter(gpuState with {Lite=false},42);
+        await gpuJournal.Save(device.Serial,Console.WriteLine,gpuHistory);
+        var gpuRows=gpuHistory.Read(device.Serial,"long.example").OrderBy(r=>r.Seconds).ToArray();
+        if (gpuRows is not [{Seconds:35,Gpu.Lite:true},{Seconds:38,Gpu.Status:3},{Seconds:42,Gpu.Lite:false}] ||
+            System.Text.Json.JsonSerializer.Serialize(gpuRows).Contains("fixture-adapter") ||
+            new[]{PlayJournal.For(false,false),PlayJournal.For(true,false),PlayJournal.For(true,true),PlayJournal.For(false,true)}.Distinct().Count()!=4)
+            throw new Exception("GPU filters, adapter privacy or stores mixed");
+        gpuHistory.Clear(device.Serial,"long.example");
+        if (gpuHistory.Read(device.Serial,"long.example").Length!=0 ||
+            journalStore.Read(device.Serial,"long.example").Single().SessionId!=savedCombat.SessionId)
+            throw new Exception("GPU cleanup affected original history");
+        Console.WriteLine("PASS · GPU opt-in history separates Lite, bypass and full filter, excludes split and short segments");
         bool integrated = Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1";
         var prefs = new Preferences { Options = new() { Audio = false, Integrated = integrated, VideoBuffer = 8 } };
         var done = new TaskCompletionSource<bool>();

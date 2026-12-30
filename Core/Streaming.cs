@@ -34,6 +34,9 @@ public record Options
         : this with { Wireless=false };
     public bool UseHistory { get; init; } = true;
     public bool WifiPlayHistory { get; init; }
+    public bool GpuPlayHistory { get; init; }
+    public bool AllowJournal(bool wifi,bool sharp) => !Record && (wifi ? WifiPlayHistory : UseHistory) &&
+        (!sharp || GpuPlayHistory);
     public bool SmartFps { get; init; }
     public bool LimitDisplay { get; init; }
     public VideoPreset Preset { get; init; }

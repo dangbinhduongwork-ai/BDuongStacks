@@ -1191,6 +1191,9 @@ foreach (bool sharp in new[] { false, true })
         Past(video with { Size=1280, Mbps=18 }), Past(video with { Size=1280, Mbps=18 }) }
         .Select(r=>r with { Mode=mode }).ToArray();
     var learned = PlayPolicy.Choose(phone, selected, Evidence(24), nowHistory, usb:cableDevice).Settings;
+    var gpuOnly=Evidence(24).Select(r=>r with { Gpu=new(2,50,true,false) }).ToArray();
+    Check(PlayPolicy.Choose(phone,selected,gpuOnly,nowHistory,usb:cableDevice).Settings==selected,
+        "GPU comparison samples must never teach Auto");
     Check(learned.FastCable(cableDevice) && PlayerMode.Pick(learned.ForPlayback(cableDevice))==mode &&
         Plan.Pick(phone,learned.ForPlayback(cableDevice))==video with { Size=1280, Mbps=18 },
         "Apply matched USB history without losing FastCable, GPU or the learned bitrate");

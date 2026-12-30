@@ -5,6 +5,18 @@ static class PlayCheckTests
     internal static void Run(Action<bool,string> check)
     {
         var scope=new SessionLatency();
+        foreach(bool usb in new[]{false,true})
+        foreach(bool wifi in new[]{false,true})
+        foreach(bool gpu in new[]{false,true})
+        foreach(bool record in new[]{false,true})
+        {
+            var settings=new Options{UseHistory=usb,WifiPlayHistory=wifi,GpuPlayHistory=gpu,Record=record};
+            check(settings.AllowJournal(false,false)==(!record && usb) &&
+                settings.AllowJournal(true,false)==(!record && wifi) &&
+                settings.AllowJournal(false,true)==(!record && usb && gpu) &&
+                settings.AllowJournal(true,true)==(!record && wifi && gpu),"Per-route opt-in for GPU sessions");
+        }
+        check(!new Options().AllowJournal(false,true),"GPU logging defaults to off");
         scope.BeginScope(5000);
         var locked=scope.Mark();
         check(scope.StartsWithin(locked,5000,6000) && !scope.StartsWithin(locked,5001,6000) &&
@@ -55,6 +67,9 @@ static class PlayCheckTests
         interrupted.AddReport(4*second,5*second,"wifi",null,38);
         check(interrupted.Count==0,"Editing or probing invalidates trial");
         var covered=new FrameTrial();
+        var partial=new FrameTrial();
+        for(int i=0;i<171*120;i++) partial.Add(8334);
+        check(partial.Finish(180)==null && partial.Finish(172)!=null,"Reject missing GPU seconds beyond the reporting boundaries");
         for (int i=0;i<18000;i++) covered.Add(10000);
         check(covered.Finish(180) is {P99:10,Low:100} && covered.Finish(160)==null &&
             covered.Finish(double.NaN)==null,"Frame timings must span the requested measurement");

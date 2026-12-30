@@ -13,7 +13,7 @@ public readonly record struct LongPlayAdvice(bool KeepOriginal, string Message)
         var rate=layout.Fps.ResolveHz(plan.Fps);
         var cutoff=now.AddDays(wifi ? -7 : -30);
         var runs=(wifi ? wireless! : usb)
-            .Where(r=>r is not null && r.Matches(phone,display) && r.Ended>=cutoff && r.Ended<=now &&
+            .Where(r=>r is not null && r.Gpu==null && r.Matches(phone,display) && r.Ended>=cutoff && r.Ended<=now &&
                 r.Video==plan && r.Mode==mode && r.Texture==texture && r.Seconds>=900 &&
                 MousePolicy.Valid(r.Mouse) && r.Mouse!.Setup==setup && r.Mouse.Rate==rate &&
                 PlayEvidence.Reliable(r.Scoped) && r.CompleteWindows && r.Checkpoints is {Length:>0 and <=3})

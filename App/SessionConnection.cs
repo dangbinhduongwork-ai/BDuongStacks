@@ -34,7 +34,7 @@ internal partial class Session
         choice = await GameTuning.Resolve(device, phone, prefs.Options with { MonitorHz = display }, token);
         var o = choice.Settings.ForPlayback(device);
         wirelessHistoryKey = null;
-        if (device.Wireless && o.WifiPlayHistory && !o.Record && !o.SuperSharp && o.UseOverlay && o.Integrated)
+        if (device.Wireless && o.AllowJournal(true,o.SuperSharp) && o.UseOverlay && o.Integrated)
         {
             string? key = WifiExperiment.Known(wifiPhone) ? await Task.Run(() => WifiStart.LinkKey(wifiPhone), token) : null;
             try
