@@ -19,11 +19,12 @@ internal sealed class SharpControl : IDisposable
     internal void ObservePlay(BDuong.Sample sample,double seconds,int cap,string size,bool paused)
     {
         if (Comparison == null || Comparison.Complete) return;
-        int status=Status;
-        if (paused || Comparing || StudyLimited)
-        { Comparison.Clear(); return; }
+        var state=SnapshotFilter();
+        int status=state.Status;
+        if (paused || Comparing || StudyLimited || retryAt.HasValue)
+        { Comparison.Clear("Đo tạm dừng hoặc mẫu đến muộn. Chờ mức lọc ổn định để đo lại."); return; }
         if (Enabled ? status==3 : status!=3) return; // wait for the toolbar switch
-        Comparison.Add(sample,seconds,cap,size,Viewport,AdapterLuid,status);
+        Comparison.Add(sample,seconds,cap,size,state.Viewport,state.Adapter,status,state);
     }
     void SetMode()
     {

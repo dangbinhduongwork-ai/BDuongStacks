@@ -166,8 +166,8 @@ internal partial class Session
                     lastFrameAt = watch.Elapsed.TotalSeconds;
                 }
                 latest = sample;
-                sharp?.ObservePlay(sample,watch.Elapsed.TotalSeconds,plan.Fps,size,
-                    pulse!=null || overlay?.EditorVisible==true);
+                sharp?.ObservePlay(sample,received/(double)Stopwatch.Frequency,plan.Fps,size,
+                    pulse!=null || overlay?.EditorVisible==true || Stopwatch.GetElapsedTime(received).TotalSeconds>.5);
                 Publish(received,cursor);
                 if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
