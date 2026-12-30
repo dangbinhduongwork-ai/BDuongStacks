@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Phục hồi video từ v1.27.0. Kiểm tra mốc 30, 31, 90 và 180 giây. Một lần ghi mới không kéo dài tuổi của mẫu cũ. Thử quá tải ở USB Auto, chờ đủ 90 giây ổn định và nghỉ điều khiển. Thử từng bước 960 → 1280 → 1600 nếu đúng là các mức vừa bị giảm. Kiểm tra giới hạn thủ công, lỗi mở mức mới và không tăng lại sau khi quay về mức an toàn. Wi-Fi dùng điều kiện riêng về RTT.
+
 Từ v1.25.0, BurstAimChecks thử thêm sáu lịch nhóm chuột không đều, 2.000 lần dịch một đơn vị theo từng trục, trong lúc đi chéo, bắn và ngắm. Kiểm tra sai lệch dưới hoặc bằng 1% trên tọa độ liên tục. Chạy thêm Tests --cfg để xem quãng sau làm tròn trên lưới 1920×1080. Số liệu mô phỏng không đo độ trễ tới hình.
 
 ## Hồi quy v1.20.1 đến v1.24.0

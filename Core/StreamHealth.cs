@@ -10,9 +10,11 @@ public sealed record StreamHealth(int Samples, int P10, int Worst, int LongestBu
         cap is >=30 and <=240 && Samples>=30 && P10>=.9*cap && LongestBurst<2 && Loss is >=0 and <1 &&
         BusySamples==0 && (queue is not {Count:>=30} || queue.P95<500d/cap) &&
         (writer is not {Count:>=30} || writer.P95<250d/cap);
+    public string? RecoveryHint { get; init; }
     public string Summary() => $"{Samples} mẫu scrcpy gần nhất · p10 {P10} FPS · thấp nhất {Worst} · bỏ {Loss:0.##}%" +
         $" · chuỗi bỏ ≥5% dài nhất {LongestBurst} mẫu" +
-        (BusySamples > 0 ? $" · tải PC cao trùng {BusySamples} mẫu sụt" : "");
+        (BusySamples > 0 ? $" · tải PC cao trùng {BusySamples} mẫu sụt" : "") +
+        (RecoveryHint == null ? "" : $" · {RecoveryHint}");
     public string Csv() => FormattableString.Invariant($"{Samples},{P10},{Worst},{LongestBurst},{Loss:F3},{BusySamples}");
 }
 

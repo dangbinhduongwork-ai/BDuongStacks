@@ -85,10 +85,24 @@ internal partial class Session
                 streamWindow.Add(watch.Elapsed.TotalSeconds, latest, pc.Latest) : null;
             var trend = latest != null && pulse == null && overlay?.EditorVisible != true ?
                 stability.Add(watch.Elapsed.TotalSeconds, latest, temp) : null;
-            if (device.Wireless)
-                writePressure = wifiWatch.Add(link?.WriteTime.Snapshot(), link?.QueueDelay.Snapshot(),
-                    trend == null ? null : latest, pc.Latest, watch.Elapsed.TotalSeconds);
             int playerHz = MonitorRate.Read(displayWindow, out nint monitor);
+            double? queueAge=null, writeAge=null;
+            bool queued=false,written=false;
+            var freshQueue=link?.QueueDelay.Recent(out queueAge,out queued);
+            var freshWrite=link?.WriteTime.Recent(out writeAge,out written);
+            if (device.Wireless)
+                writePressure = wifiWatch.Add(written ? freshWrite : null,queued ? freshQueue : null,
+                    trend == null ? null : latest, pc.Latest, watch.Elapsed.TotalSeconds);
+            roomToRaise = health?.RoomToRaise(plan.Fps,freshQueue,freshWrite) == true;
+            if (health!=null && o.Fps==0 && !o.Record && !fallback)
+            {
+                string age = writeAge.HasValue ? $"lần ghi gần nhất cách {writeAge:0.#} s" : "chưa có mẫu ghi";
+                string why = !health.RoomToRaise(plan.Fps,null,null) ? "chờ hình ổn định" :
+                    !roomToRaise ? "chờ giảm trễ điều khiển" :
+                    queueAge>30 || writeAge>30 ? "bỏ qua số liệu quá 30 s" :
+                    freshWrite is not { Count:>=30 } ? "chưa đủ 30 lần ghi mới" : "hình và điều khiển ổn định";
+                health=health with { RecoveryHint=$"{age} · {why}" };
+            }
             var sampleEnd = inputSession.Mark();
             var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
@@ -99,7 +113,6 @@ internal partial class Session
                 playerHz,monitor,mode.Sharp ? sharp?.SnapshotFilter() : null,
                 Environment.TickCount64-focusAt <= 5000 ? focusKey : null, previousSample, sampleEnd);
             previousSample = sampleEnd;
-            roomToRaise = health?.RoomToRaise(plan.Fps,value.QueueTime,value.Input?.Write) == true;
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
@@ -176,6 +189,7 @@ internal partial class Session
                         sharp?.Enabled==true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps),
                     !defer && reason==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true }) is { } gentle)
                 {
+                    usbRecovery.Reduced(device,o,plan,gentle);
                     next = gentle;
                     note($"USB · PC tải cao kèm bỏ khung lặp lại. Mở lại lúc nghỉ ở {gentle.Size} px · giữ trần 120 FPS.");
                     return;
@@ -222,12 +236,12 @@ internal partial class Session
                 if (o.Fps != 0) return;
                 if (reason == null)
                 {
-                    if (!device.Wireless && !recovered && restore == null && policy.CanRecover && roomToRaise &&
+                    if (!device.Wireless && restore == null && policy.CanRecover && roomToRaise &&
                         (overlay == null || overlay is { Busy:false, InputIdle:true, HasInputFocus:true }) &&
                         !(sharp?.Enabled == true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps)))
                     {
                         var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
-                        if (upper.Fps > plan.Fps)
+                        if (!recovered && upper.Fps > plan.Fps)
                         {
                             recovered = true;
                             next = plan.Recover(phone with { BatteryC = temp }, o);
@@ -237,6 +251,12 @@ internal partial class Session
                                 save();
                             }
                             note($"Thiết bị ổn định. Thử lại {next.Fps} FPS, video sẽ mở lại.");
+                        }
+                        else if (usbRecovery.TryRaise(device,o,plan,upper,policy.CanRecover && roomToRaise,
+                            pulse==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true }) is { } sharper)
+                        {
+                            next = sharper;
+                            note($"USB ổn định lúc nghỉ. Thử lại {sharper.Size} px · {sharper.Mbps} Mbps · giữ trần {plan.Fps} FPS.");
                         }
                     }
                     return;
@@ -250,7 +270,14 @@ internal partial class Session
                     note($"{reason}. Auto FPS trở về cấu hình gốc · trần {next.Fps} FPS.");
                     return;
                 }
+                if (!device.Wireless && !thermal && usbRecovery.Reject(plan) is { } previousUsb)
+                {
+                    next=previousUsb;
+                    note($"USB chưa ổn định. Trở về {next.Size} px · {next.Mbps} Mbps và ngừng thử tăng độ phân giải.");
+                    return;
+                }
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);
+                if (!thermal) usbRecovery.Reduced(device,o,plan,next);
                 if (!mode.Sharp && !device.Wireless && o.Suggestion == null && journal == null && !thermal && next.Fps < plan.Fps)
                 {
                     prefs.Options = prefs.Options with { Learned = next.Fps };

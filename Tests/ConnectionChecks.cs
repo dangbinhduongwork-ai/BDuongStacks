@@ -154,6 +154,7 @@ static class ConnectionChecks
                 "Same transport accepts a controlled filter change and rejects a device or viewport change");
         }
         var headroom = new StreamHealth(30,108,100,1,.8,0);
+        RecoveryChecks.Run(check);
         check(headroom.RoomToRaise(120,null,null) && !headroom.RoomToRaise(120,new(30,1,5),null) &&
             !headroom.RoomToRaise(120,null,new(30,1,3)) && !(headroom with { P10=107 }).RoomToRaise(120,null,null) &&
             !(headroom with { LongestBurst=2 }).RoomToRaise(120,null,null) &&

@@ -184,6 +184,12 @@ internal partial class Session
                     note($"Không mở được mức USB nhẹ hơn. Quay về {plan.Size} px · trần {plan.Fps} FPS.");
                     continue;
                 }
+                if (!started && code==1 && !device.Wireless && usbRecovery.Reject(plan) is { } safeUsb)
+                {
+                    plan=safeUsb;
+                    note($"Không mở được mức USB mới. Quay về {plan.Size} px · {plan.Mbps} Mbps.");
+                    continue;
+                }
                 if (!started && code == 1 && device.Wireless && wifiRecovery.FailedStart(plan) is { } known)
                 {
                     plan = known;

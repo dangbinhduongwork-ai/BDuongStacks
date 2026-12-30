@@ -54,6 +54,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
     string? learnedLink;
     Plan? wifiCeiling;
     readonly WifiRecovery wifiRecovery = new();
+    readonly UsbRecovery usbRecovery = new();
     bool stopping, recovered, channelBroken;
     double temp = phone.BatteryC;
     readonly ThermalNotice heatWarning = new();
