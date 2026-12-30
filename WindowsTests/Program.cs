@@ -119,11 +119,31 @@ try
     File.WriteAllText(backup,"damaged");
     Rejected();
     File.WriteAllText(backup,"previous");
+    var added = FileAt("docs/new.md");
+    File.WriteAllText(added,"my notes");
+    var edits = UpdateFiles.Inspect(root,journal.Stage,journal);
+    Require(edits.Single().File=="docs/new.md");
+    for (int i=0;i<3;i++)
+    {
+        Require(UpdateFiles.Inspect(root,journal.Stage,journal).SequenceEqual(edits));
+        Rejected();
+    }
+    using (File.Open(added,FileMode.Open,FileAccess.ReadWrite,FileShare.None))
+    {
+        try { UpdateFiles.Inspect(root,journal.Stage,journal); throw new Exception("Locked file accepted"); }
+        catch (IOException) { Require(journal.Pending); }
+    }
     File.WriteAllText(FileAt("Core.dll"),"user edit");
     Rejected();
+    try { UpdateFiles.PreserveEdits(root,journal.Stage,journal,edits); throw new Exception("Stale consent"); }
+    catch (InvalidDataException) { Require(File.ReadAllText(added)=="my notes"); }
     Require(File.ReadAllText(FileAt("Core.dll"))=="user edit");
+    edits = UpdateFiles.Inspect(root,journal.Stage,journal);
+    var saved = UpdateFiles.PreserveEdits(root,journal.Stage,journal,edits);
+    Require(File.ReadAllText(Path.Combine(saved,"Core.dll"))=="user edit" &&
+        File.ReadAllText(Path.Combine(saved,"docs/new.md"))=="my notes");
+    Require(journal.Pending && UpdateFiles.Inspect(root,journal.Stage,journal).Count==0);
     // A second stop may leave some entries already restored.
-    File.WriteAllText(FileAt("Core.dll"),"previous");
     Restore();
     Require(!journal.Pending && File.ReadAllText(FileAt("Core.dll"))=="previous" &&
         File.ReadAllText(FileAt("BDuongStacks.exe"))=="old" && File.ReadAllText(FileAt("personal.txt"))=="keep" &&

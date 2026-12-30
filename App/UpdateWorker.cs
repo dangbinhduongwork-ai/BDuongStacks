@@ -32,6 +32,34 @@ internal static class UpdateWorker
     static FileStream Guard(string root) => new(Path.Combine(root,".bd-update.lock"),FileMode.OpenOrCreate,
         FileAccess.ReadWrite,FileShare.None,1,FileOptions.DeleteOnClose);
 
+    static bool ReadyToRecover(string root, UpdateRecovery journal)
+    {
+        while (true)
+        {
+            try
+            {
+                var edits = UpdateFiles.Inspect(root,journal.Stage,journal);
+                if (edits.Count == 0) return true;
+                var files = string.Join("\n",edits.Take(5).Select(e=>e.File));
+                if (MessageBox.Show($"Có {edits.Count} tệp đã đổi hoặc bị thiếu sau khi cập nhật gián đoạn.\n{files}\n\n"+
+                    "Lưu riêng các tệp đã sửa trong thư mục BDuongStacks-saved bên cạnh ứng dụng rồi khôi phục bản cũ? "+
+                    "Chọn Không để dừng và giữ nguyên dữ liệu.",
+                    "Cần sửa bản cài",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)
+                    return false;
+                string saved = UpdateFiles.PreserveEdits(root,journal.Stage,journal,edits);
+                MessageBox.Show($"Đã xử lý xung đột. Thư mục lưu tệp riêng\n{saved}","BDuongStacks");
+                return UpdateFiles.Inspect(root,journal.Stage,journal).Count==0;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                if (MessageBox.Show("Chưa thể khôi phục. Đóng ứng dụng đang dùng tệp rồi nhấn OK để thử lại. "+
+                    "Nếu vẫn lỗi, nhấn Hủy và dùng gói ZIP đã xác minh trong thư mục mới. "+
+                    "Các bản sao được giữ lại.\n"+e.Message,"Cần sửa bản cài",MessageBoxButton.OKCancel,
+                    MessageBoxImage.Warning,MessageBoxResult.Cancel)!=MessageBoxResult.OK) return false;
+            }
+        }
+    }
+
     // Invoked on a normal launch only. The worker must run outside the live
     // folder so that Windows releases the old DLLs before restoration.
     internal static int? Resume()
@@ -45,6 +73,7 @@ internal static class UpdateWorker
                 if (!journal.Pending) return 2;
                 string root = Directory.GetParent(current)!.FullName;
                 using var guard = Guard(root);
+                if (!ReadyToRecover(root,journal)) return 4;
                 UpdateFiles.Recover(root,journal.Stage,journal);
                 using var app = Start(root,"--after-update",id.ToString("N"),"recovered");
                 return 0;
@@ -66,6 +95,7 @@ internal static class UpdateWorker
                             "BDuongStacks",MessageBoxButton.OK,MessageBoxImage.Warning);
                         continue;
                     }
+                    if (!ReadyToRecover(current,journal)) return 4;
                 }
                 using var worker = Start(folder,"--recover-update",Environment.ProcessId.ToString());
                 return 0;

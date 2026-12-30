@@ -64,7 +64,9 @@ public static class UpdateFiles
     // Preflight the entire authenticated plan before changing a single file.
     // Repeating a rollback after another interruption is safe. Never replace
     // an unrelated user edit or recover from a different work directory.
-    public static void Recover(string root, string work, IUpdateJournal journal)
+    public sealed record Conflict(string File, string? Current);
+
+    static List<Change> Plan(string root, string work, IUpdateJournal journal, List<Conflict> conflicts)
     {
         var entries = JsonSerializer.Deserialize<Entry[]>(journal.Read()) ?? throw Bad();
         if (entries.Length > 8192) throw Bad();
@@ -79,9 +81,62 @@ public static class UpdateFiles
             if (Directory.Exists(live)) throw Bad();
             string? current = File.Exists(live) ? Hash(live) : null;
             if (current == e.Old) continue;
-            if (current != e.New || e.Old != null && Hash(backup) != e.Old) throw Bad();
+            if (e.Old != null && Hash(backup) != e.Old) throw Bad();
+            if (current != e.New) conflicts.Add(new(e.File,current));
             todo.Add(new(live,null,e.Old,e.New,backup));
         }
+        return todo;
+    }
+
+    public static IReadOnlyList<Conflict> Inspect(string root, string work, IUpdateJournal journal)
+    {
+        var conflicts = new List<Conflict>();
+        Plan(root,work,journal,conflicts);
+        return conflicts;
+    }
+
+    // Only after explicit confirmation. Re-read the sealed plan and never
+    // take a path from the UI. Keep edits outside the disposable helper.
+    public static string PreserveEdits(string root, string work, IUpdateJournal journal, IReadOnlyList<Conflict> approved)
+    {
+        var conflicts = new List<Conflict>();
+        var todo = Plan(root,work,journal,conflicts);
+        if (conflicts.Count == 0 || !conflicts.SequenceEqual(approved)) throw Bad();
+        var byPath = todo.ToDictionary(c=>c.Live,Names);
+        string saved = Path.Combine(root,"BDuongStacks-saved-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(saved);
+        foreach (var conflict in conflicts)
+        {
+            string live = Resolve(root,conflict.File);
+            var change = byPath[live];
+            string copy = Resolve(saved,conflict.File);
+            Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
+            if (conflict.Current != null && Hash(live) != conflict.Current) throw Bad();
+            if (change.Old == null)
+            {
+                File.Move(live,copy);
+                continue;
+            }
+            // Replace atomically, leaving either a conflict or an already
+            // restored entry if interrupted. Never overwrite a later edit.
+            string temp = change.Backup+"."+Guid.NewGuid().ToString("N")+".restore";
+            File.Copy(change.Backup,temp);
+            try
+            {
+                if (Hash(temp)!=change.Old) throw Bad();
+                if (conflict.Current==null) File.Move(temp,live);
+                else File.Replace(temp,live,copy);
+            }
+            finally { File.Delete(temp); }
+        }
+        return saved;
+    }
+
+    public static void Recover(string root, string work, IUpdateJournal journal)
+    {
+        var conflicts = new List<Conflict>();
+        var todo = Plan(root,work,journal,conflicts);
+        if (conflicts.Count > 0) throw Bad();
         foreach (var change in Enumerable.Reverse(todo))
         {
             var current = File.Exists(change.Live) ? Hash(change.Live) : null;
@@ -127,7 +182,13 @@ public static class UpdateFiles
                     File.Delete(change.Live);
                     return true;
                 }
-                if (File.Exists(change.Live) && Hash(change.Live) == change.Old) return true;
+                if (File.Exists(change.Live))
+                {
+                    string current = Hash(change.Live);
+                    if (current == change.Old) return true;
+                    if (current != change.New) return false;
+                }
+                else if (change.New != null) return false;
                 if (Hash(change.Backup) != change.Old) return false;
                 string temp = change.Backup + "." + Guid.NewGuid().ToString("N") + ".restore";
                 File.Copy(change.Backup, temp);

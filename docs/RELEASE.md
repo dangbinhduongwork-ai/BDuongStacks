@@ -1,5 +1,7 @@
 # Phát hành BDuongStacks Windows x64
 
+Từ v1.24.1, khi có nhật ký hợp lệ, ứng dụng kiểm tra toàn bộ kế hoạch trước khi chạy worker. Nếu thấy tệp đổi, chọn Không để giữ nguyên hoặc xác nhận để lưu riêng trong `BDuongStacks-saved-<GUID>` cạnh ứng dụng và phục hồi. Tệp đang bị khóa hoặc bản sao hỏng sẽ chặn chuyển quyền. Đóng ứng dụng đang giữ tệp rồi thử lại. Nếu cần, dùng ZIP đã xác minh trong thư mục mới. Không xóa bản sao để bỏ qua lỗi. Thư mục lưu riêng có thể chứa tệp thực thi đã bị thay đổi, chỉ lấy lại tài liệu cần thiết.
+
 ## Phục hồi cập nhật trực tiếp từ máy đang chạy v1.24.0 trở lên
 
 Trình cập nhật trên máy nguồn quyết định khả năng phục hồi. Khi nâng từ một bản cũ hơn lên v1.24.0, máy vẫn chạy trình cập nhật cũ cho lần đó. Không có thay đổi đối với Setup, khóa xác minh hay định dạng gói vá.
