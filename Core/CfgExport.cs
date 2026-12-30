@@ -6,6 +6,7 @@ public record CfgOmission(int Position, string Key, string Reason);
 public record CfgPreview(string Text, int Written, int Skipped, string Message)
 {
     public IReadOnlyList<CfgOmission> Omissions { get; init; } = [];
+    public IReadOnlyList<string> SettingNotes { get; init; } = [];
 }
 
 public static partial class LayoutImport
@@ -76,6 +77,7 @@ public static partial class LayoutImport
                 c["Speed"]=fps.SteeringMs>0 ? Math.Round(1000d/fps.SteeringMs) : 0;
                 c["ActivationSpeed"]=fps.StartSwipeMs>0 ? Math.Round(1000d/fps.StartSwipeMs) : 0;
                 c["XRadius"] = layout.Radius * 100; c["DeadzoneRadius"] = layout.Radius * 100 * layout.Deadzone;
+                if (!layout.KeepPadCenter) c["BDuongStacksKeepPadCenter"] = false;
             }
             else if (type == "Pan")
             {
@@ -109,10 +111,22 @@ public static partial class LayoutImport
         var check = Parse(output).Map;
         if (check.Nodes.Count != controls.Count || check.Nodes.Where((m, i) => m.Disabled ||
             m.Tool != expected[i].Tool || m.Key != expected[i].Key || Math.Abs(m.X - expected[i].X) > 1e-8 || Math.Abs(m.Y - expected[i].Y) > 1e-8).Any() ||
-            check.Has("WASD") && !check.Pad.SequenceEqual(layout.Pad))
+            check.Has("WASD") && (!check.Pad.SequenceEqual(layout.Pad) || check.KeepPadCenter!=layout.KeepPadCenter))
             throw new InvalidDataException("Không thể kiểm tra lại ánh xạ CFG. Dùng JSON để tránh sai nút.");
+        var notes = new List<string>();
+        if (check.Has("WASD") && !layout.KeepPadCenter)
+            notes.Add("Giữ tâm khi ngược hướng đang tắt. Chỉ BDuongStacks đọc lại tùy chọn riêng này.");
+        if (check.Has("WASD") && (Math.Abs(layout.Deadzone-check.Deadzone)>1e-8 ||
+            Math.Abs(layout.Radius-check.Radius)>1e-8)) notes.Add("Vùng chết hoặc bán kính D-pad sẽ thay đổi.");
+        if (layout.Fps.LastDirection!=check.Fps.LastDirection) notes.Add("Đổi cách ưu tiên phím hướng nhấn sau.");
+        if (layout.Fps.Feel!=check.Fps.Feel) notes.Add($"Chế độ chuột {layout.Fps.Feel} sẽ về mặc định.");
+        if (layout.Aim.MouseDpi!=check.Aim.MouseDpi) notes.Add($"DPI chuột {layout.Aim.MouseDpi} → {check.Aim.MouseDpi}.");
+        if (layout.Aim.ResponseX!=check.Aim.ResponseX || layout.Aim.ResponseY!=check.Aim.ResponseY)
+            notes.Add("Mất đường cong tốc độ riêng của trục X hoặc Y.");
+        if (layout.Fps!=check.Fps) notes.Add("Một số thiết lập FPS và vai trò chuột cần áp dụng lại.");
+        if (layout.SwitchKey!=check.SwitchKey) notes.Add("Phím bật tắt bộ điều khiển sẽ thay đổi.");
         int skipped = layout.Nodes.Count - controls.Count;
         return new(output, controls.Count, skipped, $"Giữ {controls.Count}/{layout.Nodes.Count} nút · bỏ qua {skipped}. CFG chỉ chuyển chạm, chạm lặp, D-pad và lia cơ bản. DPI và vùng lia riêng có thể mất. Chưa thử trên BlueStacks. Chọn JSON để giữ nguyên bộ.")
-            { Omissions=omissions.AsReadOnly() };
+            { Omissions=omissions.AsReadOnly(), SettingNotes=notes.AsReadOnly() };
     }
 }

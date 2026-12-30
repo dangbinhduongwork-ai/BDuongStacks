@@ -567,14 +567,15 @@ public partial class MainWindow : Window
             if (cfg)
             {
                 var preview = LayoutImport.ExportCfg(prefs.Active, prefs.Selected);
-                var details = preview.Skipped == 0 ? null : new ScrollViewer
+                var details = preview.Skipped == 0 && preview.SettingNotes.Count == 0 ? null : new ScrollViewer
                 {
                     MaxHeight = Math.Min(155, SystemParameters.WorkArea.Height*.23),
                     VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                     Margin = new Thickness(0,10,0,0),
                     Content = new TextBlock
                     {
-                        Text = string.Join("\n",preview.Omissions.Select(o=>$"#{o.Position}  ·  {o.Key}  ·  {o.Reason}")),
+                        Text = string.Join("\n",preview.SettingNotes.Select(s=>"• "+s)
+                            .Concat(preview.Omissions.Select(o=>$"#{o.Position}  ·  {o.Key}  ·  {o.Reason}"))),
                         TextWrapping = TextWrapping.Wrap, Foreground = Glass.Brush("Dim"), LineHeight = 21
                     }
                 };

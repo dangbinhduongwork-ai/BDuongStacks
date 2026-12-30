@@ -66,6 +66,9 @@ public static partial class LayoutImport
                         if (map.Has("WASD")) { note = "Chỉ hỗ trợ một cần di chuyển."; break; }
                         Add(new("WASD", x.Value, y.Value));
                         map.ImportedStick = ReadStick(c);
+                        // Optional local round-trip hint. Only a literal JSON
+                        // false overrides the default on third-party schemes.
+                        map.KeepPadCenter = c.Child("BDuongStacksKeepPadCenter").ValueKind != JsonValueKind.False;
                         map.Radius = Math.Clamp(c.Number("XRadius", 10) / 100, .03, .30);
                         map.Deadzone = Math.Clamp(c.Number("DeadzoneRadius", map.Radius * 10) / (100 * map.Radius), 0, .50);
                         if (!directions.SequenceEqual(map.Pad)) note = "Dùng hướng WASD mặc định.";

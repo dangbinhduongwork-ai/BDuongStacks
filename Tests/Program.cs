@@ -879,6 +879,18 @@ Check(LayoutImport.Parse(cfgRepeat.Text).Map.Nodes.Single() is { Key: "Mouse5", 
 var cfgBase = new Layout { Pad = ["I", "J", "K", "L"], SensitivityX = 1.2, SensitivityY = .84 };
 cfgBase.Nodes.Add(new("B", .4, .6, "Swipe"));
 var cfgSimple = LayoutImport.ExportCfg(cfgBase, "Demo");
+foreach (bool keep in new[] { false, true })
+{
+    var local = new Layout { KeepPadCenter=keep, Deadzone=.35, Aim=new Aim { MouseDpi=2400 } };
+    var preview = LayoutImport.ExportCfg(local,"Demo");
+    var roundTrip = LayoutImport.Parse(preview.Text).Map;
+    Check(preview.Skipped==0 && roundTrip.KeepPadCenter==keep && Math.Abs(roundTrip.Deadzone-.35)<1e-8 &&
+          preview.SettingNotes.Any(n=>n.Contains("Giữ tâm"))==!keep &&
+          preview.SettingNotes.Any(n=>n.Contains("2400")) && Layout.Read(local.Export()).KeepPadCenter==keep,
+          "CFG and JSON retain center and report changed settings even when all buttons were written");
+    Check(LayoutImport.Parse(preview.Text.Replace("\"BDuongStacksKeepPadCenter\": false","\"BDuongStacksKeepPadCenter\": \"false\""))
+          .Map.KeepPadCenter, "Do not interpret a string in the optional CFG field");
+}
 var simpleBack = LayoutImport.Parse(cfgSimple.Text).Map;
 Check(cfgSimple.Skipped == 1 && simpleBack.Pad.SequenceEqual(cfgBase.Pad) && Math.Abs(simpleBack.SensitivityY - .84) < 1e-7,
     "D-pad and axis settings roundtrip while unsupported custom swipes are omitted");
