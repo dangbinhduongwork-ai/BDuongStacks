@@ -1,5 +1,7 @@
 # Phát hành BDuongStacks Windows x64
 
+Từ v1.32.1, nếu giao dịch đã xác nhận còn bị khóa qua lần nâng kế tiếp, kiểm tra cả băm trước, sau và tệp đã xóa. Khi khớp, stage/successor.bin ghi lại kết quả đã bảo vệ để dọn tiếp lúc mở sau. Không xóa tệp này bằng tay. Trường hợp không đủ bằng chứng vẫn giữ bản sao và cảnh báo. Kiểm tra bằng scripts/test-recovery.ps1.
+
 Từ v1.28.1, sau khi cửa sổ mới hiển thị và trước tín hiệu xác nhận, ứng dụng ghi bền vững `stage/confirmed.bin` nếu có nhật ký. Tệp DPAPI này gắn với đường dẫn giao dịch và băm kế hoạch. Khi `pending.bin` còn do lỗi chia sẻ, mở lại bình thường chỉ dọn nếu xác nhận và toàn bộ tệp thay đổi còn khớp. Nếu thấy cảnh báo tệp đổi, giữ bản sao, kiểm tra tệp riêng và dùng Setup hoặc ZIP tin cậy để sửa. Không xóa thủ công tệp xác nhận. Chạy `scripts/test-recovery.ps1` để thử cả nhánh có và chưa có xác nhận.
 
 Từ v1.24.1, khi có nhật ký hợp lệ, ứng dụng kiểm tra toàn bộ kế hoạch trước khi chạy worker. Nếu thấy tệp đổi, chọn Không để giữ nguyên hoặc xác nhận để lưu riêng trong `BDuongStacks-saved-<GUID>` cạnh ứng dụng và phục hồi. Tệp đang bị khóa hoặc bản sao hỏng sẽ chặn chuyển quyền. Đóng ứng dụng đang giữ tệp rồi thử lại. Nếu cần, dùng ZIP đã xác minh trong thư mục mới. Không xóa bản sao để bỏ qua lỗi. Thư mục lưu riêng có thể chứa tệp thực thi đã bị thay đổi, chỉ lấy lại tài liệu cần thiết.

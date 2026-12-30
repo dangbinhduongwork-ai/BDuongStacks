@@ -1,3 +1,7 @@
+# v1.32.1 · Phục hồi USB và dọn bản cập nhật nối tiếp
+
+Đã chạy Tests, dựng Release và scripts/test-recovery.ps1. Qua ca 960/1280 px sau 2–4 lần hạ, hai lần cập nhật nối tiếp với khóa xóa, sai băm và sửa tệp riêng. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # Phát hành Community v1.28.1 đến v1.32.0 · 30/12/2026
 
 GitHub Latest đã xác minh là v1.32.0. Đối chiếu lại tag, commit, GitHub Actions, trạng thái công khai, tên, kích thước và SHA-256 của 175 tệp trên 5 Release. Mỗi bản có 35 tệp, gồm 30 gói vá. Đã tải lại Setup và ZIP, kiểm chữ ký ECDSA trên danh sách băm và băm từng gói. Setup chưa ký Authenticode.

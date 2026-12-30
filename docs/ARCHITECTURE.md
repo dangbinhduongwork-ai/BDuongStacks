@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.32.1 · Phục hồi USB và dọn bản cập nhật nối tiếp
+
+UsbRecovery tách bước giảm hỗn hợp thành hai mức và vẫn giới hạn bitrate. Khi WPF xác nhận, UpdateWorker giữ kế hoạch trong bộ nhớ để kiểm tra giao dịch cũ ngoài luồng giao diện. UpdateRecovery bảo vệ băm đích nối tiếp bằng DPAPI, giữ nguyên kế hoạch hoàn tác ban đầu.
+
 ## v1.32.0 · Xem thay đổi khi xuất CFG và lưu kèm JSON
 
 CfgDifferences so sánh giá trị hiệu lực sau khi nhập lại, chỉ hiển thị các trường được chọn. JSON được kiểm tra đọc lại trước khi tạo tệp mới bằng CreateNew. CI dựng solution với engine ghim sau kiểm thử lõi. Kiểm thử WPF có màn hình và GPU vẫn chạy ở máy phát hành.
