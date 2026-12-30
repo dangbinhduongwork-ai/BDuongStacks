@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.35.0 · So GPU Super Sharp trong cùng điều kiện chơi
+
+PlayConditions kiểm tra điều kiện chung cho LinkComparison và SharpPlayComparison. Tách đủ mẫu (Complete) và đủ điều kiện (Comparable). Dùng đúng hai cửa sổ 120 mẫu. Session.Play dùng lại mốc focus, nhiệt và monitor, đọc Hz có hạn thời gian khi người dùng bắt đầu đo. Từng lần chuyển phiên tạo bộ đo mới.
+
 ## v1.34.0 · Khôi phục Wi-Fi từng nấc và tách dữ liệu USB
 
 Options.ForTransport xóa Learned trên bản sao Wi-Fi trước khi áp các giới hạn phiên. WifiGuide.StepUp đi từng nấc. WifiRecovery tách tối đa bốn lần tăng FPS khỏi hai lần thử chất lượng. Session.Play tạo mới MonitorPolicy, StreamWindow và WifiPacing sau mỗi lần mở lại.

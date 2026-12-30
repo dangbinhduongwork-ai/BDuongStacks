@@ -1,3 +1,7 @@
+# v1.35.0 · So GPU Super Sharp trong cùng điều kiện chơi
+
+Đã dựng Release không cảnh báo và chạy 12.675 kiểm tra lõi. Thử sai game, Hz, màn hình, nhiệt độ đã thiếu, vượt ngưỡng và thay đổi trong một mẫu. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.34.0 · Khôi phục Wi-Fi từng nấc và tách dữ liệu USB
 
 Đã dựng Release, chạy Tests. Mô phỏng sáu chế độ giảm còn 60 rồi lên 90 và 120, chặn khi bận, thử lại từ 30 và quay lui. Kiểm tra riêng lựa chọn tay, nhiệt và đặt lại từng phần. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

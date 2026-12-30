@@ -1,5 +1,7 @@
 # GPU Super Sharp
 
+Từ v1.35.0, phép so FPS khi chơi kiểm tra game, màn hình Windows, Hz Android và khoảng nhiệt của toàn bộ hai lượt. Game đang mở được đối chiếu bằng mã băm trong phiên. Phần đo chỉ đọc thêm tần số Android khoảng 20 giây một lần khi đang lấy mẫu. Nếu thiếu thông tin, chỉ hiện số liệu riêng. Đổi cảnh trong cùng game vẫn có thể làm lệch kết quả.
+
 **So FPS khi chơi từ v1.31.0** yêu cầu mỗi mức đủ 120 mẫu trong 114–126 giây. Giữ nguyên cửa sổ, GPU và cấu hình lọc, dùng nút GPU trên thanh chiếu để bật hoặc tắt. Nếu log dồn, cửa sổ đo bị ngắt hoặc thay mức lọc giữa lượt, ứng dụng bắt đầu đo lại. Xem thời lượng thực cạnh FPS và p10. Mục Theo dõi có phép so riêng dùng 60 mẫu.
 
 ## Super Sharp 3.0 từ v0.103.0

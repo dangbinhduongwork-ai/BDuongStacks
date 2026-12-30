@@ -358,6 +358,8 @@ Mở **Hạn chế viền** nếu hình nén lộ viền ở mảng sáng. Nút 
 2. Chạy lại cùng một tuyến đường trong khu tập. Khi đủ 120 mẫu, dùng **nút GPU trên thanh chiếu** để đổi giữa hình gốc và bật lọc. Chơi thêm 120 mẫu. Mỗi mẫu lấy từ một báo cáo FPS, thường khoảng một giây.
 3. Xem FPS trung bình, p10 và tỷ lệ bỏ khung bên dưới nút đo. Ưu tiên hình Gốc hoặc Lite khi p10 giảm rõ hay tỷ lệ bỏ khung tăng. Giữ cùng cảnh, kích thước cửa sổ và chất lượng mạng để so công bằng. Kết quả chỉ ở RAM cho tới khi bỏ chọn hoặc đóng phiên.
 
+Từ v1.35.0, khi bạn bật phép đo, ứng dụng kiểm tra game đang mở và Hz Android trong hai lượt. Cần cùng game, cùng màn hình và tần số, nhiệt độ pin dưới 43 °C và chênh không quá 3 °C trong cả hai lượt. Nếu thiếu dữ liệu hoặc điều kiện thay đổi, chỉ xem số liệu từng lượt. Không quy phần FPS chênh lệch cho bộ lọc trong trường hợp này.
+
 **Thử độ nét** trước khi chơi vẫn có thể so ba lượt 15 giây. Với cấu hình chọn nhanh, xem phần trăm thời gian khung bộ lọc sử dụng và chênh lệch so với trung bình hai lượt Gốc. Khoảng khung p99 cao hơn nghĩa là các khung chậm cách nhau lâu hơn.
 
 [Xem cách chọn GPU, bảo vệ FPS và lưu cấu hình theo game](docs/GPU.md)
