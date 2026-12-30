@@ -78,6 +78,8 @@ internal partial class Session
         long focusAt = 0;
         SharpPlayComparison? study=null;
         double studyStart=0,displayAt=double.NegativeInfinity,temperatureAt=double.NegativeInfinity;
+        double FreshTemperature() => MonitorPolicy.CurrentTemperature(temp,temperatureAt,watch.Elapsed.TotalSeconds);
+        double batteryRequested=double.NegativeInfinity;
         int studyHz=0;
         var previousSample = inputSession.Mark();
         long previousTicks = Stopwatch.GetTimestamp();
@@ -89,14 +91,14 @@ internal partial class Session
             var health = latest != null && pulse == null && overlay?.EditorVisible != true ?
                 streamWindow.Add(watch.Elapsed.TotalSeconds, latest, pc.Latest) : null;
             var trend = latest != null && pulse == null && overlay?.EditorVisible != true ?
-                stability.Add(watch.Elapsed.TotalSeconds, latest, temp) : null;
+                stability.Add(watch.Elapsed.TotalSeconds, latest, FreshTemperature()) : null;
             int playerHz = MonitorRate.Read(displayWindow, out nint monitor);
             if (received!=0 && latest!=null && study is {Complete:false} && sharp?.Comparison==study)
             {
                 var now=watch.Elapsed.TotalSeconds;
                 string? game=Environment.TickCount64-focusAt<=5000 ? focusKey : null;
                 int hz=now-displayAt<=30 ? studyHz : 0;
-                double temperature=now-temperatureAt<=20 ? temp : 0;
+                double temperature=FreshTemperature();
                 // Allow initial reads to finish. Missing evidence after that
                 // still permits raw statistics, never a qualified comparison.
                 if (now-studyStart>=5 || game!=null && hz>0 && temperature>0)
@@ -123,7 +125,7 @@ internal partial class Session
             }
             var sampleEnd = received==0 ? inputSession.Mark() : cursor;
             long endTicks = received==0 ? Stopwatch.GetTimestamp() : received;
-            var value = new Live(plan, latest, size, temp, decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
+            var value = new Live(plan, latest, size, FreshTemperature(), decoder, overlay?.KeyTime.Snapshot(), overlay?.MouseTime.Snapshot(),
                 link?.QueueDelay.Snapshot(), responseTimes.Snapshot(), pc.Latest, latestUsb,
                 latestUsb == null ? null : Math.Max(0, watch.Elapsed.TotalSeconds - usbAt),
                 player == null ? default : mode, renderer, readyMs, overlay?.InputStats(), trend, pulse != null, health, responseGaps.Snapshot(),
@@ -191,7 +193,8 @@ internal partial class Session
                 // A restart would dispose the editor and discard unsaved layouts.
                 if (overlay?.EditorVisible == true) { policy.Reset(); wifiPacing.Reset(); cableFrames.ResetWindow(); return; }
                 if (!CheckWifi() || pulse!=null) wifiPacing.Reset();
-                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame, pc.Latest);
+                var reason = policy.Observe(sample, temp, watch.Elapsed, plan.Fps, pulse != null, Glass.QuietSession || o.SmartFps && o.FpsGame,
+                    pc.Latest,temperatureAt);
                 if (!mode.Sharp && !savedWifi && !writePressure && learnedLink != null && policy.CanRecover && !wifiPacing.Persistent(watch.Elapsed.TotalSeconds))
                 {
                     savedWifi = true;
@@ -316,7 +319,7 @@ internal partial class Session
         async Task RememberLinkAsync(string key)
         {
             if (await Task.Run(() => WifiStart.LinkKey(wifiPhone)) != key || video != p || stopping ||
-                token.IsCancellationRequested || next != null || !policy.CanRecover) return;
+                token.IsCancellationRequested || next != null || !policy.CanRecover || FreshTemperature() is not (>0 and <40)) return;
             prefs.Options = prefs.Options with
             {
                 WifiHistory = WifiGuide.Remember(prefs.Options.WifiHistory, key, plan, DateTimeOffset.UtcNow)
@@ -476,7 +479,7 @@ internal partial class Session
                     sharp.Protect(watch.Elapsed.TotalSeconds, plan.Fps,
                         latest is { Skipped: > 0 } && lastFrameAt is { } recent && watch.Elapsed.TotalSeconds - recent < 1.5,
                         prefs.Options.ProtectSharp,
-                        latest != null && latest.Rendered>=plan.Fps*.95 && temp is >0 and <40 && !writePressure &&
+                        latest != null && latest.Rendered>=plan.Fps*.95 && FreshTemperature() is >0 and <40 && !writePressure &&
                             lastFrameAt is { } atFrame && watch.Elapsed.TotalSeconds-atFrame<1.5,
                         overlay is { Busy:false, RecentInput:false, EditorVisible:false } && pulse==null))
                 {
@@ -538,18 +541,20 @@ internal partial class Session
                 }
                 if (battery is { IsCompleted: true })
                 {
-                    if (battery.IsCompletedSuccessfully)
+                    double reading=battery.IsCompletedSuccessfully ? Phone.Temperature(battery.Result) : 0;
+                    if (reading is >0 and <100)
                     {
-                        temp=Phone.Temperature(battery.Result);
-                        temperatureAt=watch.Elapsed.TotalSeconds;
+                        temp=reading;
+                        temperatureAt=batteryRequested;
                         if (visible) CheckTemperature(o);
                     }
-                    else _ = battery.Exception;
+                    else { temperatureAt=double.NegativeInfinity; _ = battery.Exception; }
                     battery = null;
                 }
                 if (watch.Elapsed > readTemp && battery == null)
                 {
                     readTemp = watch.Elapsed + TimeSpan.FromSeconds(10);
+                    batteryRequested=watch.Elapsed.TotalSeconds;
                     battery = Android.Adb(token, "-s", device.Serial, "shell", "dumpsys", "battery");
                 }
                 await Task.Delay(120);

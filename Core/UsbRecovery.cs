@@ -22,7 +22,7 @@ public sealed class UsbRecovery
     static bool Eligible(Device d, Options o) =>
         d is { Online:true, UsbCandidate:true, Wireless:false } &&
         o is { Wireless:false, Fps:0, Size:0, Mbps:0, Record:false, Suggestion:null, UseOverlay:true }
-        && (o.FpsGame && o.SmartFps || VideoPolicy.LowDelay(o.Preset));
+        && (o.FpsGame && (o.SmartFps || o.Preset==VideoPreset.Auto) || VideoPolicy.LowDelay(o.Preset));
 
     public void Reduced(Device d, Options o, Plan from, Plan to)
     {

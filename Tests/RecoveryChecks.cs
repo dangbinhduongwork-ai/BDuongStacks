@@ -31,6 +31,38 @@ static class RecoveryChecks
         var phone=new Phone(34,2400,1080,120,8000,36){CurrentHz=120};
         var o=new Options {SmartFps=true,FpsGame=true,MonitorHz=144,Integrated=true,Fps=0,Mapped=true};
         var full=Plan.Pick(phone,o);
+        var noHistory=(o with {SmartFps=false,UseHistory=false,Preset=VideoPreset.Auto}).ForPlayback(usb);
+        var start=Plan.Pick(phone,noHistory);
+        var tracked=new UsbRecovery();
+        var reduced=start;
+        for (int step=0;step<3;step++)
+        {
+            var cut=reduced.UnderLoad(phone,noHistory,false);
+            tracked.Reduced(usb,noHistory,reduced,cut);
+            reduced=cut;
+        }
+        check(start.Fps==120 && reduced.Fps==60,"USB Auto without history reaches 60 under sustained pressure");
+        foreach (int expected in new[]{90,120,120})
+        {
+            check(tracked.TryRaise(usb,noHistory,reduced,start,true,false)==null,"Never raise during play");
+            var raised=tracked.TryRaise(usb,noHistory,reduced,start,true,true);
+            check(raised!=null && raised.Fps==expected && (raised.Fps==reduced.Fps || raised.Size==reduced.Size),
+                "Recover USB without tracking preferences or changing two axes");
+            reduced=raised!;
+        }
+        check(reduced==start && !tracked.HasPath,"USB default recovers the original starting plan");
+        var delayed=new MonitorPolicy();
+        for (int i=1;i<=95;i++)
+            delayed.Observe(new(119,0),36,TimeSpan.FromSeconds(i),120,temperatureAt:1);
+        check(!delayed.CanRecover && MonitorPolicy.CurrentTemperature(36,1,21)==36 &&
+            MonitorPolicy.CurrentTemperature(36,1,21.001)==0 && MonitorPolicy.CurrentTemperature(36,2,1)==0,
+            "A stale or future battery reading cannot permit recovery");
+        for(int i=96;i<=185;i++)
+            delayed.Observe(new(119,0),36,TimeSpan.FromSeconds(i),120,temperatureAt:i-2);
+        check(delayed.CanRecover,"Fresh cool readings permit a new full stability window");
+        for(int i=186;i<=200;i++)
+            delayed.Observe(new(119,0),45,TimeSpan.FromSeconds(i),120,temperatureAt:1);
+        check(delayed.ThermalLimit && !delayed.CanRecover,"Expiry cannot hide the last heat warning");
         var air=new Device("fixture:5555","test","device");
         var shared=o with { Learned=60, WifiMode=WifiMode.Competitive,
             WifiHistory=[new("route",DateTimeOffset.UtcNow,1,120,1280,14)] };

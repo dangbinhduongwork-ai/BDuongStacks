@@ -232,6 +232,10 @@ public record Sample(int Rendered, int Skipped)
 
 public class MonitorPolicy
 {
+    // A missed reading must not silently keep an old cool battery eligible
+    // for upgrades. Never let expiry mask a previously observed heat risk.
+    public static double CurrentTemperature(double last,double at,double now) =>
+        last is >0 and <100 && now-at is >=0 and <=20 ? last : 0;
     int bad, hot, stable, strained;
     readonly StreamWindow pressure = new();
     TimeSpan lastSample;
@@ -258,7 +262,8 @@ public class MonitorPolicy
         bad = stable = strained = 0;
         pressure.Reset();
     }
-    public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false, bool lowDelay = false, PcLoad? load = null)
+    public string? Observe(Sample sample, double temp, TimeSpan elapsed, int cap, bool probing = false, bool lowDelay = false, PcLoad? load = null,
+        double? temperatureAt = null)
     {
         // Static content produces few frames. Low FPS by itself is never evidence of overload.
         // Silence between reports breaks a streak, even if the last visible frame was overloaded.
@@ -278,8 +283,9 @@ public class MonitorPolicy
         if (probing || !lowDelay || total < Math.Max(20, cap * .6)) pressure.Reset();
         var recent = !probing && lowDelay && total >= Math.Max(20, cap * .6)
             ? pressure.Add(elapsed.TotalSeconds, sample, load) : null;
-        // Retry at most once per session and only with sustained motion and thermal headroom.
+        // Require a new stretch of stable motion for each recovery step.
         if (stable == 0) stableSince = elapsed;
+        if (temperatureAt.HasValue) temp=CurrentTemperature(temp,temperatureAt.Value,elapsed.TotalSeconds);
         stable = !probing && load is not ({ Cpu: >= 80 } or { Gpu: >= 90 }) &&
             sample.Rendered >= cap * .85 && sample.Skipped <= total * .02 && temp is > 0 and < 40 ? stable + 1 : 0;
         if (elapsed.TotalSeconds < 30 || cap <= 30) return null;
