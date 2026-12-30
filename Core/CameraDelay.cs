@@ -17,10 +17,12 @@ public sealed record CameraDelay(int Rate, Latency Time)
             !int.TryParse(rate.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int hz) ||
             hz is <30 or >2000) return null;
         List<double> delays=[];
-        HashSet<(int,int)> seen=[];
+        HashSet<int> presses=[];
+        HashSet<int> responses=[];
         foreach (string clip in pairs.Split('|'))
         {
-            seen.Clear();
+            presses.Clear();
+            responses.Clear();
             string[] rows=clip.Split([' ', '\n', '\r', '\t', ',', ';'],StringSplitOptions.RemoveEmptyEntries);
             if(rows.Length<1 || delays.Count+rows.Length>200) return null;
             foreach(string row in rows)
@@ -30,7 +32,7 @@ public sealed record CameraDelay(int Rate, Latency Time)
                     !int.TryParse(fields[0],NumberStyles.None,CultureInfo.InvariantCulture,out int press) ||
                     !int.TryParse(fields[1],NumberStyles.None,CultureInfo.InvariantCulture,out int response) ||
                     response<press || response-press>hz*10) return null;
-                if (!seen.Add((press,response))) { duplicate=true; return null; }
+                if (!presses.Add(press) || !responses.Add(response)) { duplicate=true; return null; }
                 delays.Add((response-press)*1000d/hz);
             }
         }

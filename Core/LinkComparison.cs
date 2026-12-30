@@ -6,6 +6,11 @@ public readonly record struct FilterState(string? Adapter, string? Decoder, int 
     int Strength, bool Lite, bool Clean, bool NativeSize, long Grade1, long Grade2, long Grade3, int Split)
 {
     public bool Ready => Split == 0 && (Strength == 0 ? Status == 3 : Status is 1 or 2);
+    // Renderer status 1 = native, 2 = scaled, 3 = bypass. The requested
+    // size switch alone does not mean the renderer changed the image.
+    public FilterState Effective() => Status==3
+        ? new(Adapter,Decoder,3,Viewport,0,false,false,false,0,0,0,Split)
+        : this with { NativeSize=Status==1 };
 }
 
 // One user-selected snapshot per link. Match is an in-memory device + app key.
@@ -44,7 +49,7 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
     {
         bool gpu = a.Wireless == b.Wireless;
         if (gpu && (!a.Mode.Sharp || a.Filter is not { Ready:true } first || b.Filter is not { Ready:true } second ||
-            first == second || first.Strength == 0 && second.Strength == 0 || first.Adapter == null ||
+            first.Effective() == second.Effective() || first.Adapter == null ||
             first.Adapter != second.Adapter || first.Decoder != second.Decoder || first.Viewport != second.Viewport))
             return "Hai lượt cùng đường truyền cần hai mức lọc khác nhau trên cùng GPU và cùng kích thước cửa sổ.";
         if (a.Match.Length == 0 || a.Match != b.Match) return "Cần cùng điện thoại và game.";
@@ -52,7 +57,7 @@ public sealed record LinkComparison(string Match, bool Wireless, Plan Plan, stri
             return "Cần hai lượt có cùng tần số Android đã xác nhận.";
         if (a.Captured == default || b.Captured == default || (a.Captured-b.Captured).Duration()>TimeSpan.FromMinutes(20))
             return "Hãy lấy lại hai lượt cách nhau tối đa 20 phút.";
-        if (a.Monitor != b.Monitor || !gpu && a.Filter != b.Filter ||
+        if (a.Monitor != b.Monitor || !gpu && a.Filter?.Effective() != b.Filter?.Effective() ||
             a.Mode.Sharp && a.Filter is not { Ready:true })
             return "Khác màn hình, GPU hoặc mức lọc. Tắt chia đôi và giữ cùng thiết lập khi đo.";
         if (a.Plan != b.Plan || a.Size != b.Size || a.Mode != b.Mode || a.Decoder != b.Decoder ||

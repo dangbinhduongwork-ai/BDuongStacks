@@ -143,6 +143,11 @@ static class ConnectionChecks
         var withGpu = usbTest with { Monitor=1, Filter=filter, Mode=usbTest.Mode with { Sharp=true } };
         var other = withGpu with { Wireless=true };
         check(LinkComparison.Compare(withGpu,other).Contains("B trừ A"), "Same monitor and filter");
+        var sameOutput = withGpu with { Filter=filter with {NativeSize=false} };
+        check(!LinkComparison.Compare(withGpu,sameOutput).Contains("B trừ A") &&
+            LinkComparison.Compare(withGpu,sameOutput with { Wireless=true }).Contains("B trừ A") &&
+            LinkComparison.Compare(withGpu,withGpu with { Filter=filter with {NativeSize=false,Status=2} }).Contains("B trừ A"),
+            "Distinguish actual scaling from a no-op native-size preference");
         foreach (bool wireless in new[] { true,false })
         {
             var native = withGpu with { Wireless=wireless, Filter=filter with { Strength=0,Status=3 } };

@@ -16,7 +16,7 @@ static class CameraDelayChecks
             check(CameraDelay.FromFrames(bad,"1-2")==null,"Unsupported camera cadence");
         foreach(int count in new[]{29,30,99,100,200})
         {
-            var batch=CameraDelay.FromFrames("1000",string.Join(" ",Enumerable.Range(1,count).Select(i=>$"0-{i}")))!;
+            var batch=CameraDelay.FromFrames("1000",string.Join(" ",Enumerable.Range(1,count).Select(i=>$"{i*250}-{i*251}")))!;
             check(batch.Summary().Contains("p95 ≈")== (count>=30) && batch.Summary().Contains("p99 ≈")== (count>=100) &&
                 batch.Time.P95==Math.Ceiling(.95*count) && batch.Time.Count==count,"Camera percentile coverage");
         }
@@ -24,6 +24,10 @@ static class CameraDelayChecks
             CameraDelay.FromFrames(rate.ToString(),string.Join(" ",Enumerable.Range(0,n)
                 .Select(i=>$"{i*60}-{i*60+(i>=n-2 && last>0 ? last : frames)}")))!;
         var a=Take(30,12);
+        check(CameraDelay.FromFrames("240",string.Join(" ",Enumerable.Range(101,30).Select(i=>$"100-{i}")),out bool reused)==null &&
+            reused && CameraDelay.FromFrames("240","100-104 101-104")==null &&
+            CameraDelay.FromFrames("240","100-104 | 100-105") is {Time.Count:2},
+            "Require a distinct press and response in each clip");
         check(CameraDelay.FromFrames("240",string.Join(" ",Enumerable.Repeat("40-52",30)),out bool repeated)==null && repeated &&
             CameraDelay.FromFrames("240","40-52 040-052")==null &&
             CameraDelay.FromFrames("240","40-52 | 40-52 80-92") is { Time.Count:3 } &&

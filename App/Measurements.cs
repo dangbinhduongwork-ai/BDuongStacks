@@ -94,7 +94,7 @@ public partial class MainWindow
             "Kiểm tra FPS quay (30–2000) và từng cặp như 40-52. Tối đa 200 cặp, mỗi lần từ 0 đến 10 giây.";
         var a=CameraDelay.FromFrames(CaptureRate.Text,CapturePairs.Text,out bool repeatA);
         var b=CameraDelay.FromFrames(CameraRateB.Text,CameraPairsB.Text,out bool repeatB);
-        const string repeat="Trùng cặp khung trong một video. Bỏ dòng trùng hoặc ngăn các video khác nhau bằng dấu |.";
+        const string repeat="Trùng khung bấm hoặc phản hồi. Mỗi lần bấm cần một phản hồi riêng. Ngăn các video khác nhau bằng dấu |.";
         CaptureSummary.Text=repeatA ? repeat : Show(CapturePairs.Text,a);
         CameraSummaryB.Text=repeatB ? repeat : Show(CameraPairsB.Text,b,a?.Rate!=b?.Rate);
         CameraMatched.IsEnabled=a!=null && b!=null && a.Rate==b.Rate && a.Time.Count>=30 && b.Time.Count>=30;
