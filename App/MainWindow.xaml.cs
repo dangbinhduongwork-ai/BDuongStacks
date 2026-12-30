@@ -50,7 +50,7 @@ public partial class MainWindow : Window
         SampleRatio.ItemsSource = new[] { "16 ∶ 9", "20 ∶ 9", "Máy thật" };
         SampleRatio.SelectedIndex = 1;
         Palette.Attach(Editor);
-        Palette.Saved += () => { Save(); MapTip.Text = "Đã lưu bộ phím."; };
+        Editor.WriteCheckpoint = Save;
         Palette.Cancelled += () => MapTip.Text = "Đã hoàn nguyên về lần lưu gần nhất.";
         PreviewKeyDown += MainShortcut;
         StateChanged += (_, _) => RenderLatest();
@@ -77,7 +77,9 @@ public partial class MainWindow : Window
         timer.Tick += async (_, _) => await RefreshList(false);
         Closing += (_, e) =>
         {
-            if (saveTimer.IsEnabled) Save();
+            if (!closing && !FlushProfiles() && !GlassDialog.Confirm(this, "Bộ phím chưa được lưu",
+                "Vẫn còn hồ sơ chưa ghi được. Bấm Hủy để giữ bản nháp và thử lưu lại hoặc xuất JSON. Thoát bây giờ sẽ mất thay đổi chưa ghi.", "Thoát không lưu", true))
+            { e.Cancel = true; return; }
             updateFeedback.Stop();
             updateTimer.Stop();
             backgroundUpdate?.Cancel();
@@ -138,12 +140,27 @@ public partial class MainWindow : Window
         if (loading || smoke) return;
         saveTimer.Stop(); saveTimer.Start();
     }
-    void Save()
+    readonly ProfileDrafts drafts = new();
+    const string DraftHint = "Chưa lưu được. Bản nháp còn trong ứng dụng. Nhả khóa tệp rồi bấm Lưu lại hoặc xuất JSON.";
+    bool Save()
     {
         saveTimer.Stop();
-        if (loading || smoke) return;
-        try { store.Save(serial, prefs); }
-        catch (Exception e) { Note("Không thể lưu cấu hình. " + e.Message); }
+        if (smoke) return true;
+        if (loading) return false;
+        if (drafts.Write(store,serial,prefs,out var error))
+        {
+            if (MapTip.Text == DraftHint) MapTip.Text = "Đã lưu lại hồ sơ.";
+            return true;
+        }
+        MapTip.Text = DraftHint;
+        Note("Không thể lưu cấu hình. " + error);
+        return false;
+    }
+    bool FlushProfiles()
+    {
+        if (smoke) return true;
+        if (saveTimer.IsEnabled) Save();
+        return drafts.Retry(store);
     }
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
     void LoadProfile(string id, string? fallback = null)
@@ -155,13 +172,15 @@ public partial class MainWindow : Window
         serial = id;
         try
         {
-            prefs = smoke ? new() : store.Load(id);
-            if (id != "default" && !smoke && !store.Exists(id))
+            prefs = smoke ? new() : drafts.Pending(id) ?? store.Load(id);
+            if (id != "default" && !smoke && drafts.Pending(id)==null && !store.Exists(id))
                 prefs = store.Load(fallback != null && store.Exists(fallback) ? fallback : "default");
         }
         catch (Exception e) { Note(e.Message); prefs = new(); }
         SyncOptions();
-        if (!smoke && store.Warning is string warning) { MapTip.Text = warning; Note(warning); }
+        if (drafts.Pending(id)!=null) { MapTip.Text=DraftHint; Note(DraftHint); }
+        else if (!smoke && store.Warning is string warning) { MapTip.Text = warning; Note(warning); }
+        else if (MapTip.Text==DraftHint) MapTip.Text="";
         Summary();
     }
     void SyncOptions()
@@ -450,8 +469,9 @@ public partial class MainWindow : Window
         Note("Đang mở phiên chiếu · " + settings.Selected);
         if (quick != null) Note("Chơi FPS · chỉ dùng cấu hình tạm. Ctrl + Shift + A để chỉnh và lưu bộ phím.");
         void Persist() { quick?.Persist(); QueueSave(); }
+        bool SaveLive() { quick?.Persist(); return Save(); }
         session = new(device, phone, settings, Persist, Note, LiveData, () => LiveUsb.IsChecked == true,
-            () => LiveWifi.IsChecked == true, WifiWarmup.IsChecked == true, wifiKey);
+            () => LiveWifi.IsChecked == true, WifiWarmup.IsChecked == true, wifiKey) { SaveLive=SaveLive };
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
         catch (Exception ex) { Note(ex.Message); }
@@ -516,6 +536,7 @@ public partial class MainWindow : Window
                 || owner != serial || measurement != null || session != null) return;
             previous.Options = prefs.Options;
             store.Save(serial, previous);
+            drafts.Discard(serial);
             saveTimer.Stop();
             prefs = previous;
             LoadMap();
@@ -549,7 +570,7 @@ public partial class MainWindow : Window
                 skipped += imported.Ignored;
             }
             SchemeFile.AddCopies(prefs, chosen);
-            LoadMap(); Save();
+            LoadMap(); if (!Save()) return;
             MapTip.Text = $"Đã nhập {chosen.Count} bộ · {skipped} mục chưa chuyển. Dùng Thử phím để kiểm tra.";
         }
         catch (Exception ex) { MapTip.Text = "Không nhập được. " + ex.Message; }
@@ -641,8 +662,39 @@ public partial class MainWindow : Window
         MapTip.Text = Editor.Editing ? "Chọn vị trí để gán phím." : "Thử ngay trong khung phía trên. Không gửi thao tác đến điện thoại.";
         Editor.Focus();
     }
+    static void CheckLockedDraft(string target)
+    {
+        var folder=Path.Combine(target,"locked-profile");
+        var disk=new Profiles(folder);
+        var pending=new ProfileDrafts();
+        var profile=new Preferences();
+        var editor=new Surface();
+        disk.Save("a",profile);
+        editor.Load(profile.Active,true);
+        editor.WriteCheckpoint=()=>pending.Write(disk,"a",profile,out _);
+        string before=profile.Active.Export();
+        using (File.Open(Path.Combine(folder,Profiles.Key("a")+".json"),FileMode.Open,FileAccess.Read,FileShare.Read))
+        {
+            editor.Place("Tap",.54,.40);
+            if (profile.Active.Export()==before || editor.SavePoint() || pending.Retry(disk))
+                throw new InvalidOperationException("Locked profile reported success");
+            editor.Load(new Layout(),true);
+            if (pending.Pending("b")!=null || pending.Pending("a")!=profile)
+                throw new InvalidOperationException("Wrong device draft");
+            editor.Load(profile.Active,true);
+            editor.Revert();
+            if (profile.Active.Export()!=before) throw new InvalidOperationException("Failed save advanced undo boundary");
+            editor.Place("Tap",.45,.26);
+            if (editor.SavePoint()) throw new InvalidOperationException("Locked retry");
+        }
+        string edited=profile.Active.Export();
+        if (edited==before || !editor.SavePoint() || pending.Pending("a")!=null || disk.Load("a").Active.Export()!=edited)
+            throw new InvalidOperationException("Unlocked retry failed");
+    }
+
     internal async Task Exercise(string target)
     {
+        CheckLockedDraft(target);
         string samplePath=Path.Combine(target,"backup-test.cfg");
         var fixtureMap=new Layout { ShowKeys=false, Visibility=.35, Aim=new Aim(Boost:.7) { Camera=CameraMode.Competitive } };
         string saved=WriteJsonCopy(samplePath,fixtureMap);

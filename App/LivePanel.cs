@@ -12,6 +12,7 @@ internal partial class Overlay
 {
     readonly Preferences profiles;
     readonly Action persist;
+    internal Func<bool>? SaveLive { get; init; }
     readonly PlaybackToolbar rail;
     Window? panel;
     ToolsPanel? tools;
@@ -194,13 +195,15 @@ internal partial class Overlay
             catch (System.IO.InvalidDataException e) { Notify(e.Message); return; }
         }
         closingPanel = true;
+        bool stored=true;
         tools?.Detach();
         if (apply && draftName != null)
         {
             foreach (var pair in drafts) profiles.Maps[pair.Key] = pair.Value;
             profiles.Selected = draftName;
             if (pendingLinks != null) profiles.AppMaps = pendingLinks;
-            persist();
+            if (SaveLive!=null) stored=SaveLive();
+            else persist();
         }
         draftName = null;
         drafts.Clear();
@@ -210,7 +213,12 @@ internal partial class Overlay
         panel.Close();
         panel = null; tools = null; schemes = null; closingPanel = false;
         wasActive = false; // Allow Follow to reclaim focus if Windows activates the video owner on close.
-        if (!ending) { Activate(); surface.Focus(); Notify(apply ? "Đã áp dụng bộ phím." : "Đã hủy thay đổi của cả phiên sửa."); }
+        if (!ending)
+        {
+            Activate(); surface.Focus();
+            Notify(!stored ? "Đang dùng bản nháp. Chưa ghi được, mở trình sửa và bấm Lưu lại." :
+                apply ? "Đã áp dụng bộ phím." : "Đã hủy thay đổi của cả phiên sửa.");
+        }
     }
 
     static bool EditorChord(KeyEventArgs e) => e.Key == Key.A && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift);

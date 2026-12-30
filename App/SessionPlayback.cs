@@ -376,7 +376,8 @@ internal partial class Session
                             journal = new PlayJournal(sessionId, phone, plan, null, o.MonitorHz, mode, inputSession);
                         if (link != null && !channelBroken)
                         {
-                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player, mode.Sharp ? sharp : null);
+                            overlay = new(hwnd, phone, prefs, link, o.Stretch, save, plan.Fps, player, mode.Sharp ? sharp : null)
+                                { SaveLive=SaveLive };
                             overlay.SmartRate = journal != null && !device.Wireless && o.SmartFps && o.FpsGame;
                             if (device.Wireless && o.WifiAimAuto && o.FpsGame) overlay.WirelessAim=new();
                             if (journal != null && !device.Wireless)

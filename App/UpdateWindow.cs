@@ -136,10 +136,14 @@ public partial class MainWindow
             token.ThrowIfCancellationRequested();
             if (session != null || measurement != null || closing) return;
             UpdateButton.IsEnabled = false;
+            if (!Save() || !FlushProfiles())
+            {
+                Note("Tạm dừng cập nhật vì còn hồ sơ chưa lưu. Thử lưu lại trước khi mở lại ứng dụng.");
+                return;
+            }
             Note("Đã xác minh. Đang chuẩn bị mở lại ứng dụng…");
             await UpdateWorker.Begin(release, !bundle.IsPatch, token);
             committed = true;
-            Save();
             Close();
         }
         catch (OperationCanceledException) { if (!closing) Note("Đã dừng cập nhật. Bấm lại để tải tiếp nếu có dữ liệu dở."); }

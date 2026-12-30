@@ -70,7 +70,7 @@ public partial class MainWindow
                 (remove ? "Bỏ liên kết với " : "Tự chọn bộ “" + name + "” khi mở ") + package + "?", remove ? "Bỏ liên kết" : "Gắn bộ phím")) return;
             if (device != current || profile != prefs || prefs.Selected != name || session != null || measurement != null) return;
             if (remove) prefs.AppMaps.Remove(package); else prefs.AppMaps[package] = name;
-            Save();
+            if (!Save()) return;
             MapTip.Text = remove ? "Đã bỏ liên kết." : "Đã gắn bộ phím cho ứng dụng trên điện thoại này.";
         }
         catch (Exception) { if (!closing) MapTip.Text = "Không đọc được ứng dụng đang mở. Kiểm tra lại kết nối."; }

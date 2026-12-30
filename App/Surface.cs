@@ -184,11 +184,21 @@ internal sealed partial class Surface : Canvas
         if (editing) Engine.BeginEdit(); else Engine.PreparePlayback();
         SelectionChanged?.Invoke(); Redraw();
     }
+    internal Func<bool>? WriteCheckpoint { get; set; }
     internal bool SavePoint()
     {
         try { Map.CheckBindings(); }
         catch (System.IO.InvalidDataException ex) { Note?.Invoke(ex.Message); return false; }
-        Change(); baseline = checkpoint; Note?.Invoke("Đã lưu bộ phím."); return true;
+        Change();
+        // The live editor applies its whole set of drafts in ClosePanel.
+        // The main editor may advance its undo boundary only after a real write.
+        if (WriteCheckpoint is { } write)
+        {
+            if (!write()) return false;
+            Note?.Invoke("Đã lưu bộ phím.");
+        }
+        baseline = checkpoint;
+        return true;
     }
     internal void Revert() { Release(); Map.CopyFrom(Layout.Read(baseline)); Edit(true); Change(); }
     internal void ShowInspector() { if (Selected != null) Inspect?.Invoke(); }

@@ -21,6 +21,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
 {
     readonly Dispatcher ui = Application.Current.Dispatcher;
     internal Device CurrentDevice => device;
+    internal Func<bool>? SaveLive { get; init; }
     long checkGameUntil;
     internal void RequestComparison() => checkGameUntil = Environment.TickCount64 + 120000;
     internal int PlayerHz(out nint monitor) => MonitorRate.Read(pulseWindow, out monitor);
