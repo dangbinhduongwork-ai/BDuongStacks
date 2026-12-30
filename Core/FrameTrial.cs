@@ -17,8 +17,10 @@ public sealed class FrameTrial
     public (double Low, double P99, int Count)? Finish(double? seconds=null)
     {
         if (lost || count<100) return null;
+        // Sampling begins after the first video report. Allow one interval
+        // at each boundary, never a nine-second hole in a three-minute run.
         if (seconds is double expected && (!double.IsFinite(expected) || expected<=0 ||
-            Math.Abs(totalUs/1_000_000d-expected)>expected*.05)) return null;
+            Math.Abs(totalUs/1_000_000d-expected)>Math.Min(2,expected*.05))) return null;
         var sorted=gaps.AsSpan(0,count);
         sorted.Sort();
         int tail=(count+99)/100;
