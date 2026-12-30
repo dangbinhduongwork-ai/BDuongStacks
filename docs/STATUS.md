@@ -1,3 +1,31 @@
+# Phát hành Community v1.32.1 đến v1.36.0 · 30/12/2026
+
+Đã phát hành công khai và xác minh cả năm bản. GitHub Latest là v1.36.0. Bảng này cập nhật kết quả cho các mục chuẩn bị bên dưới. Mỗi bản có Setup, ZIP, ba tệp xác minh và 30 bản vá. Cả 175 tệp khớp tên, kích thước và SHA-256. Từng tag trỏ đúng commit phát hành. Đã kiểm tra chữ ký ECDSA trên danh sách băm và tải lại Setup, ZIP. Setup chưa ký Authenticode.
+
+| GitHub Release | Commit | Kiểm tra lõi | GitHub Actions | Bản vá liền trước (byte) |
+| --- | --- | ---: | --- | ---: |
+| [v1.32.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.32.1) | `7ca64a4` | 11.702 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52747679809) | 833.547 |
+| [v1.33.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.33.0) | `79fae00` | 12.546 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52751641222) | 837.426 |
+| [v1.34.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.34.0) | `9779327` | 12.657 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52754003760) | 840.239 |
+| [v1.35.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.35.0) | `d65404a` | 12.675 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52756204272) | 853.593 |
+| [v1.36.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.36.0) | `315b6a0` | 12.687 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52758959673) | 885.399 |
+
+## Kiểm tra bản phát hành
+
+- Chạy scripts/package.ps1 gồm scripts/check.ps1, D3D11, WPF, bộ cài cách ly, mô phỏng USB và Wi-Fi. Đã kiểm tra khôi phục khi bị khóa tệp và gặp lỗi khởi động. v1.33.0 có lượt kiểm thử không giành được focus do hộp thoại chọn ứng dụng của Windows. Đã đóng hộp thoại và chạy lại đầy đủ, giữ nguyên kiểm tra focus.
+- Chạy scripts/audit-package.ps1, scripts/smoke.ps1 trên ZIP, Tests --cfg, scripts/sign.ps1, scripts/release.ps1 kiểm tra rồi -Publish sau khi CI đạt. Đối chiếu tag, commit, trạng thái công khai, GitHub Actions, danh sách tài sản và Tests --verify-latest cho mỗi bản.
+- Tests --replay-update đã qua 20 lượt, gồm 10 cặp ngoại tuyến và trực tuyến. Thử từng bước từ v1.32.0 đến v1.36.0 và nâng thẳng lên v1.36.0 từ v0.42.1, v1.32.0, v1.32.1, v1.33.0, v1.34.0. Sáu đường tới bản cuối đều khởi động và khớp 657 tệp. Lượt ngoại tuyến thử cả lỗi khởi động để kiểm tra quay lui.
+- Mô phỏng khóa xóa pending.bin khi nâng v1.31.0 → v1.32.0 → v1.32.1 bằng gói đã ký. Mã 32 được tái hiện, kiểm tra lại hai lần sau nhả khóa vẫn nhận đúng bản đã xác nhận và dọn được giao dịch cũ. Nếu người dùng sửa tệp hoặc giao dịch cũ thiếu chuỗi xác nhận hợp lệ, phần mềm vẫn giữ bản sao và có thể cảnh báo.
+
+## Đối chứng trên Windows
+
+- Thử trực tiếp các DLL trong gói. USB Auto với chiều rộng đầu vào 960, 1280, 2400 px và 2, 3, 4, 6 lần hạ tải. Số ca trở lại đúng trần và kích thước tăng từ 4/12 ở v1.32.0 lên 12/12 từ v1.32.1. Bitrate có thể thấp hơn mức ban đầu.
+- Dùng CFG của người dùng, X 1,30, Y 1,14 và 800 DPI. Giữ W+D, phải bắn, trái ngắm và lia 32 báo cáo xen kẽ bước 1 và 2. So gửi đều với cụm 8 tại 125, 250, 500, 1.000, 2.000, 4.000, 8.000 Hz, khoảng 1, 49, 50, 51 µs, bốn chế độ chuột, đầu ra 1920 × 1080, xả ở 120 Hz. Số cặp X/Y lệch quá 1 px giảm từ 52/112 khi không đánh dấu cụm và 44/112 khi đánh dấu ở v1.32.0 xuống 0/112 trong cả hai nhóm từ v1.33.0. Đây là tọa độ lệnh chạm mô phỏng.
+- Dùng LookFrames, TouchEngine và TouchLink.WriteLoop từ ZIP để gửi qua TCP nội bộ, thử hai thứ tự nhả. Tám lượt 9 giây ở 120 lượt/giây, mỗi lượt 1.080 mẫu, chế độ Thích ứng và Thi đấu. p99 của v1.32.0 từ 0,10 đến 0,12 ms, v1.33.0 từ 0,10 đến 0,11 ms. Chênh lệch này chưa đủ kết luận tăng tốc. Ở v1.36.0, thử liên tục 180 giây tại 120 lượt/giây, chế độ Thích ứng. Ghi đủ 21.600 mẫu, p95 0,09 ms, p99 0,10 ms, đỉnh 0,187 ms. Không có điểm chạm bị giữ sau khi nhả. Bài thử này chỉ đo từ cụm tín hiệu mô phỏng đến khi PC ghi xong, chưa tính thời gian chờ khung, USB, Wi-Fi hay xử lý trên Android.
+- Mô phỏng Wi-Fi đủ sáu chế độ. Từ v1.34.0, mỗi lần đủ điều kiện sau giảm trần 60 đều thử 90 rồi 120 ở lượt ổn định kế tiếp. Từ 30 thử 45 trước. Hồ sơ chung đã học USB 60 vẫn chọn được Wi-Fi trần 120. Đã thử trần tay, thao tác đang bận và quay lui.
+- Trên DLL v1.35.0 và v1.36.0 thử 2.880 tổ hợp của đường truyền, mức Lite, nhiệt độ, màn hình PC, Hz Windows, Hz Android và game. Cả hai trang cùng cho đối chiếu 24 trường hợp, loại 2.856 trường hợp. WPF kiểm tra đổi luồng, báo cáo trễ, thiếu thời gian dựng, đủ 180 báo cáo và đếm lần mở lại video.
+- Chưa có Android được ADB cấp quyền trong đợt kiểm tra. Chưa đo FPS game, độ trễ bấm đến hình, góc quay so với BlueStacks, nhiệt thực hoặc độ ổn định dài hạn. Việc tiếp theo là [đối chứng trên điện thoại](DEVICE-TEST.md) qua USB và Wi-Fi, tách Gốc, Lite, Super Sharp và các mốc 15, 30, 60 phút. Giữ nguyên tùy chọn tắt tự đo và lưu lịch sử.
+
 # v1.36.0 · Đo nhịp chiếu và độ trễ bốn điểm trong ba phút
 
 Đã dựng Release không cảnh báo, qua 12.687 kiểm tra lõi, nhập CFG và chạy scripts/smoke.ps1. Đã thử biên thời gian, đổi luồng, trễ hiển thị, 49.500 mẫu lia và thiếu dữ liệu dựng hình. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
