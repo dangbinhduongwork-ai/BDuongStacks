@@ -1,5 +1,11 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## Đối chứng sau v1.40.0
+
+Với từng đường USB và Wi-Fi, chạy riêng scrcpy gốc, BDSharp tắt lọc, Lite và Super Sharp. Giữ cảnh, codec, kích thước, bitrate, đệm, nguồn điện và màn hình nhất quán. Ghi lại card thực tế, mức nhiệt đầu và cuối cùng trần FPS. Nếu cần lịch sử, bật đúng đường truyền và chọn lưu riêng GPU. Kiểm tra mốc 15, 30, 60 phút. Thử tắt lưu và kiểm tra không phát sinh bản ghi mới.
+
+Bắt đầu lượt ba phút, khóa F1 ở giây thứ năm, giữ W+D, bắn phải và ngắm trái, lia X/Y rồi nhả hai nút theo hai thứ tự. Lặp lại khi Windows gom nhiều sự kiện. Phân biệt p95/p99 tới lúc ghi trên PC với bấm đến hình từ camera tốc độ cao. Thử mất tiêu điểm, đổi màu và đổi chế độ giữa phiên để kiểm tra tách đoạn. Tải lại lịch sử và thử xóa với hồ sơ thử.
+
 ## Ghi đối chứng từ v1.36.0
 
 Dùng cùng cảnh tập có chuyển động. Chạy từng cấu hình riêng, ghi model (bỏ serial), phiên bản Android, game, cảnh, mức FPS trong game, nguồn điện, Hz điện thoại và màn hình PC. Ghi codec, kích thước, bitrate yêu cầu, đệm, GPU và trần video. Giữ máy nguội giữa các lượt. Dừng nếu có cảnh báo nhiệt. Một ô trống nghĩa là chưa đo.

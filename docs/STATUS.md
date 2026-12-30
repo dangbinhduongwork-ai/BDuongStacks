@@ -1,3 +1,7 @@
+# v1.40.0 · Lịch sử GPU theo từng chế độ hình ảnh
+
+Đã build, 13.652 kiểm tra, CFG bốn nhóm và smoke WPF gồm xem lịch sử GPU độc lập. Chưa có thiết bị Android được cấp quyền. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.39.0 · Phục hồi hình ảnh khi nghỉ chơi
 
 Đã build, 13.632 kiểm tra và CFG. Kịch bản giả lập USB Auto trở về 1600 px ở trần 120. Wi-Fi 60 giây có 9 lần đủ điều kiện trên 10 lượt giả lập. Mẫu pin cũ không cho tăng tải. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

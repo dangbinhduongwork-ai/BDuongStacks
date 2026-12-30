@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.40.0 · Lịch sử GPU theo từng chế độ hình ảnh
+
+Options.AllowJournal cần cả quyền lịch sử của kết nối và tùy chọn GPU cho BDSharp. PlayJournal tách thư mục USB và Wi-Fi riêng cho GPU. So trạng thái lọc hiệu lực trong RAM để chia đoạn, chỉ lưu chế độ, cường độ và tùy chọn sạch viền cùng thống kê. Không lưu LUID hoặc thông số màu vào lịch sử này. Không nạp các đoạn GPU vào Auto. Bài kiểm tra khung hình giới hạn sai số thời lượng ở mức nhỏ hơn giữa 5% và hai giây.
+
 ## v1.39.0 · Phục hồi hình ảnh khi nghỉ chơi
 
 USB lưu các bước giảm hợp lệ của phiên kể cả Auto FPS không học lịch sử. Mỗi lần tăng cần ít nhất 90 mẫu ổn định, đã nhả phím và mở khóa chuột. Tuổi mẫu pin tính từ khi bắt đầu đọc, tối đa 20 giây cho quyết định tăng tải. Wi-Fi chỉ kéo dài khoảng cách giữa hai RTT tốt, không kéo dài hiệu lực bằng chứng mạng xấu và vẫn giới hạn hai lần thử chất lượng.
