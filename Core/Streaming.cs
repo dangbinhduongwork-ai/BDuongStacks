@@ -27,7 +27,11 @@ public record Options
     }
     internal bool Wireless { get; init; }
     public WifiMemory[]? WifiHistory { get; init; }
-    public Options ForTransport(Device? device) => this with { Wireless = device?.Wireless == true };
+    // Learned in saved profiles is a USB ceiling. Clear it only on the
+    // throwaway wireless copy, before the session applies its own caps.
+    public Options ForTransport(Device? device) => device?.Wireless==true
+        ? this with { Wireless=true, Learned=0 }
+        : this with { Wireless=false };
     public bool UseHistory { get; init; } = true;
     public bool WifiPlayHistory { get; init; }
     public bool SmartFps { get; init; }
@@ -74,6 +78,8 @@ public record Options
     [System.Text.Json.Serialization.JsonIgnore]
     public Suggestion? Suggestion { get; init; }
     public int Learned { get; init; }
+    public Options ForgetPerformance(bool wifi) =>
+        wifi ? this with { WifiHistory=null } : this with { Learned=0 };
 }
 
 public record Plan(int Fps, int Size, int Mbps, string Codec, bool Audio, bool Hardware)

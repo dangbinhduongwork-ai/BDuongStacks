@@ -50,7 +50,7 @@ public partial class MainWindow
             else File.WriteAllText(ShareFile, "on");
             sharedProfile = !sharedProfile;
             LoadWirelessProfile(d);
-            WifiHint.Text = sharedProfile ? "Đang dùng chung bộ phím và thiết lập USB. Các thay đổi sẽ lưu vào hồ sơ USB."
+            WifiHint.Text = sharedProfile ? "Dùng chung bộ phím và thiết lập thủ công. Trần tự học USB không áp dụng cho Wi-Fi."
                 : "Đã trở lại hồ sơ Wi-Fi riêng.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

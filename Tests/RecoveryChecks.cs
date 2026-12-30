@@ -31,6 +31,17 @@ static class RecoveryChecks
         var phone=new Phone(34,2400,1080,120,8000,36){CurrentHz=120};
         var o=new Options {SmartFps=true,FpsGame=true,MonitorHz=144,Integrated=true,Fps=0,Mapped=true};
         var full=Plan.Pick(phone,o);
+        var air=new Device("fixture:5555","test","device");
+        var shared=o with { Learned=60, WifiMode=WifiMode.Competitive,
+            WifiHistory=[new("route",DateTimeOffset.UtcNow,1,120,1280,14)] };
+        var wireless=shared.ForPlayback(air);
+        check(Plan.Pick(phone,wireless) is {Fps:120,Size:1280,Mbps:14} &&
+            Plan.Pick(phone,shared.ForPlayback(usb)).Fps==60 && shared.Learned==60 && wireless.Learned==0 &&
+            Plan.Pick(phone,wireless with { Fps=90 }).Fps==90,"Shared profile preserves USB learning, manual Wi-Fi and automatic Wi-Fi separately");
+        check(shared.ForgetPerformance(true) is {Learned:60,WifiHistory:null} &&
+            shared.ForgetPerformance(false) is {Learned:0,WifiHistory.Length:1},
+            "Reset each transport independently");
+        check(Plan.Pick(phone with { BatteryC=44 },wireless).Fps<=60,"Wi-Fi still observes thermal ceiling");
         var mid=full.UnderLoad(phone,o,false);
         var low=mid.UnderLoad(phone,o,false);
         check(full.Size==1600 && mid.Size==1280 && low.Size==960 && low.Fps==120,"USB resolution pressure fixture");

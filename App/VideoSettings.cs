@@ -91,7 +91,7 @@ public partial class MainWindow
         string mode = o.Preset != VideoPreset.Auto ? "Cấu hình áp dụng cho các trường Auto. " : o.FpsGame && o.Size == 0 ? "Từ 90 FPS, Auto ưu tiên cạnh dài 1600 px. " : "";
         if (o.FpsGame && o.UseOverlay) mode += "F1 ẩn nhãn phím khi khóa chuột. ";
         string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Mức cố định không tự giảm khi pin nóng." :
-            o.Learned > 0 ? $"Auto đã lưu trần {o.Learned} FPS. Đánh giá lại để thử mức cao hơn." :
+            playback.Learned > 0 ? $"Auto đã lưu trần USB {playback.Learned} FPS. Đặt lại trần USB để thử mức cao hơn." :
             o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :
             "Auto ưu tiên 120 FPS. Khi quá tải kéo dài, video có thể mở lại ở mức thấp hơn.";
         if (o.SmartFps)
@@ -158,7 +158,8 @@ public partial class MainWindow
     }
     void Forget(object sender, RoutedEventArgs e)
     {
-        prefs.Options = prefs.Options with { Learned = 0, WifiHistory = null }; Save(); Summary();
+        prefs.Options = prefs.Options.ForgetPerformance(sender==ForgetWifi);
+        Save(); Summary();
         if (device != null) _ = Choose(device);
     }
 }

@@ -49,7 +49,6 @@ internal partial class Session
             if (wirelessHistoryKey == null) note("Chưa xác nhận được máy và mạng duy nhất. Bỏ qua lưu lịch sử Wi-Fi.");
         }
         if (choice.Settings.FastCable(device)) note("USB Ultra Low Latency · đệm 0 ms, ưu tiên GPU.");
-        if (device.Wireless && warmWifi && WifiGuide.Eligible(o)) o = o with { Learned = 0 };
         restore = choice.Restore;
         Glass.QuietSession = o.Competition || VideoPolicy.LowDelay(o.Preset) || VideoPolicy.FpsProfile(o.Preset);
         if (choice.Hint.Length > 0) note(choice.Hint);
