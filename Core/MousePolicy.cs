@@ -58,7 +58,7 @@ public static class MousePolicy
     {
         var rates = Candidates(plan.Fps);
         var alternate = setup with { Worker = !setup.Worker };
-        return history.Where(r => r.Build >= MouseSetup.FirstCompatibleBuild &&
+        return history.Where(r => r.Build >= MouseSetup.FirstCompatibleBuild && r.CompleteWindows &&
             r.Matches(phone, display) && r.Device.CurrentHz == phone.CurrentHz && r.Video == plan && r.Mode == mode &&
             r.Texture == texture && r.Ended <= now && r.Ended >= now.AddDays(-30) && Valid(r.Mouse) &&
             (r.Mouse!.Setup == setup || allowWorker && r.Mouse.Setup == alternate) &&

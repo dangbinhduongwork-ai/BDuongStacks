@@ -1212,7 +1212,7 @@ Check(MovePressure.Reduce(Drift380(.0002), 6, 13, 2400, 1080) == 2 &&
 Check(MovePressure.CanJoin(Drift380(0), 1, 0, 10) &&
     !MovePressure.CanJoin([new(1,2,.1,.2),new(2,2,.1,.2)], 1, 0, 10), "preserve distinct finger packets");
 var sustained411 = Past(smaller380) with { Seconds = 900 };
-var point411 = new PlayCheckpoint(15, sustained411.Stats, 39, new PcLoad(40, 70, 90), 2, 1, 0);
+var point411 = new PlayCheckpoint(15, sustained411.Stats with {Count=120}, 39, new PcLoad(40, 70, 90), 2, 1, 0){WindowSeconds=120};
 bool Stable411(PlayCheckpoint point) => (sustained411 with { Checkpoints = [point] }).Stable;
 Check(Stable411(point411) && !Stable411(point411 with { BatteryC = 44 }) &&
     !Stable411(point411 with { QueueP95 = 15 }) && !Stable411(point411 with { Load = new(35, 99, 90) }) &&

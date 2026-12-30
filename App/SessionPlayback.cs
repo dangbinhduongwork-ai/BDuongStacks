@@ -18,6 +18,7 @@ internal partial class Session
             Directory.CreateDirectory(folder);
             path = Path.Combine(folder, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".mkv");
         }
+        long clockOrigin=Stopwatch.GetTimestamp();
         var watch = Stopwatch.StartNew();
         long? readyMs = null;
         var args = mode.Launch(plan, device.Serial, o, path);
@@ -135,7 +136,7 @@ internal partial class Session
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
             if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
-            else if (!mode.Integrated || player != null) journal?.Add(value, watch.Elapsed.TotalSeconds);
+            else if (!mode.Integrated || player != null) journal?.Add(value, Stopwatch.GetElapsedTime(clockOrigin,endTicks).TotalSeconds);
             if (value.Input != null && !value.Probing && overlay?.EditorVisible != true && value.Stats != null)
                 overlay?.MonitorRate(value.Input, value.Stats.Rendered, value.Temp, value.Stats.Skipped,
                     value.QueueTime, value.WritePressure || value.WifiPressure || value.Pc is { Cpu:>=80 } or { Gpu:>=90 });

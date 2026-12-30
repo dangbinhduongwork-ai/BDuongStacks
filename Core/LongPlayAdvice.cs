@@ -16,7 +16,7 @@ public readonly record struct LongPlayAdvice(bool KeepOriginal, string Message)
             .Where(r=>r is not null && r.Matches(phone,display) && r.Ended>=cutoff && r.Ended<=now &&
                 r.Video==plan && r.Mode==mode && r.Texture==texture && r.Seconds>=900 &&
                 MousePolicy.Valid(r.Mouse) && r.Mouse!.Setup==setup && r.Mouse.Rate==rate &&
-                PlayEvidence.Reliable(r.Scoped) && r.Checkpoints is {Length:>0 and <=3})
+                PlayEvidence.Reliable(r.Scoped) && r.CompleteWindows && r.Checkpoints is {Length:>0 and <=3})
             .OrderByDescending(r=>r.Ended).DistinctBy(r=>r.SessionId).Take(2).ToArray();
         if (runs.Length<2) return new(false,"");
         var points=runs.Select(r=>r.Checkpoints!.LastOrDefault(p=>p is { Minute:15 or 30 or 60 } &&

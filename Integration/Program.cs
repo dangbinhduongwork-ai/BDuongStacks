@@ -425,6 +425,24 @@ internal static class Program
         if (journalStore.Read(device.Serial, "gap.example").Any(r => r.Checkpoints != null))
             throw new Exception("A reporting gap must split endurance");
         Console.WriteLine("PASS · simulated 15/30/60 minute checkpoints, persistence and gap handling");
+        foreach(bool early in new[]{false,true})
+        {
+            var sparse=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"sparse.example",144);
+            long unit=System.Diagnostics.Stopwatch.Frequency;
+            for(int k=1;k<=3600;k++)
+            {
+                if (early ? k<=890 && k%15==0 : k>3480 && k<=3598 && k%2==1) continue;
+                sparse.Add(observed with { StartTicks=(k-1)*unit,EndTicks=k*unit },k);
+            }
+            await sparse.Save(device.Serial,Console.WriteLine,journalStore);
+            var saved=journalStore.Read(device.Serial,"sparse.example").Single();
+            if (saved.Stable || saved.Summary().Contains("Đủ 60 phút") ||
+                SessionReview.Describe(saved).Contains("3/3") || saved.Checkpoints?.Length!=2 ||
+                saved.Checkpoints.Any(p=>!p.Verified || p.Minute==(early?15:60)))
+                throw new Exception("Incomplete two-minute window counted as verified");
+            journalStore.Clear(device.Serial,"sparse.example");
+        }
+        Console.WriteLine("PASS · gaps reject only the affected checkpoint and prevent a false hour of coverage");
         bool integrated = Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1";
         var prefs = new Preferences { Options = new() { Audio = false, Integrated = integrated, VideoBuffer = 8 } };
         var done = new TaskCompletionSource<bool>();

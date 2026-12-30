@@ -26,8 +26,12 @@ public sealed record SustainedPlay(PlaybackStats Start, PlaybackStats End, doubl
 public sealed record PlayCheckpoint(int Minute, PlaybackStats Video, double BatteryC, PcLoad? Load,
     double? QueueP95, double? RawP95, long? Resets)
 {
+    public double? WindowSeconds { get; init; }
+    [JsonIgnore]
+    public bool Verified => Video is { Count:120 } && WindowSeconds is >=114 and <=126;
     public string Summary() =>
-        $"\n{Minute} phút · 120 mẫu cuối · TB {Video.MeanFps:0.#} FPS · p10 {Video.P10Fps} · bỏ {Video.LossPercent:0.##}%" +
+        $"\n{Minute} phút · {Video.Count} mẫu · " + (Verified ? $"{WindowSeconds:0.#} giây" : "chưa rõ khoảng đo") +
+        $" · TB {Video.MeanFps:0.#} FPS · p10 {Video.P10Fps} · bỏ {Video.LossPercent:0.##}%" +
         (BatteryC > 0 ? $" · pin {BatteryC:0.#} °C" : "") +
         (Load == null ? "" : " · " + Load.Summary()) +
         (QueueP95 is double q ? $" · hàng đợi p95 {q:0.##} ms" : "") +
@@ -52,7 +56,15 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         Video.Mbps is >= 3 and <= 150 && Seconds >= 30 && Stats.Count >= 30 && Stats.P10Fps >= 0 &&
         Stats.MeanFps >= Video.Fps * .35 && Stats.LossPercent is >= 0 and <= 100;
     [JsonIgnore]
-    public bool Stable => Useful && PerformanceStudy.Cool(PeakC) && Stats.MeanFps >= .9 * Video.Fps &&
+    public bool CompleteWindows => Seconds switch
+    {
+        >=3600 => Checkpoints is [{Minute:15,Verified:true},{Minute:30,Verified:true},{Minute:60,Verified:true}],
+        >=1800 => Checkpoints is [{Minute:15,Verified:true},{Minute:30,Verified:true}],
+        >=900 => Checkpoints is [{Minute:15,Verified:true}],
+        _ => true
+    };
+    [JsonIgnore]
+    public bool Stable => Useful && CompleteWindows && PerformanceStudy.Cool(PeakC) && Stats.MeanFps >= .9 * Video.Fps &&
         Stats.P10Fps >= .8 * Video.Fps && Stats.LossPercent <= 2 &&
         (Checkpoints == null || Checkpoints.All(c => c is { Video: { Count: >= 30, LossPercent: <= 2 } } &&
             c.Video.MeanFps >= .9 * Video.Fps && c.Video.P10Fps >= .8 * Video.Fps &&
@@ -64,7 +76,8 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
     public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
     public string Summary() => (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
-        (Endurance != null && Seconds >= 900 ? (Seconds >= 3600 ? "Đủ 60 phút · " : Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") : "") +
+        (Seconds < 900 ? "" : !CompleteWindows || Endurance==null ? "Thiếu mốc đo liên tục · " :
+            Seconds >= 3600 ? "Đủ 60 phút · " : Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") +
         $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
         (Response is { Count: >= 30 } r ? $" · chạm → đổi màu ({r.Count} mẫu) p50 {r.Median:0.#} · p95 {r.P95:0.#} ms" : "") +
@@ -140,7 +153,7 @@ public static class PlayPolicy
         var playback = o.ForPlayback(usb);
         var requested = Plan.Pick(phone, playback);
         var mode = PlayerMode.Pick(playback);
-        var rows = history.Where(r => r.Mode == mode && r.Matches(phone, o.MonitorHz) &&
+        var rows = history.Where(r => r.Mode == mode && r.CompleteWindows && r.Matches(phone, o.MonitorHz) &&
                 r.Device.CurrentHz==phone.CurrentHz && r.Ended <= now && r.Ended >= now.AddDays(-30) &&
                 (measured == null || r.Ended > measured) && r.Video.Hardware == requested.Hardware &&
                 r.Video.Audio == requested.Audio && PerformanceStudy.Cool(r.PeakC))

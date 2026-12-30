@@ -28,7 +28,7 @@ public static class SessionReview
         var windows=run.Checkpoints;
         if (run.Seconds<3600 || Math.Abs((double)run.Seconds-run.Stats.Count)>run.Seconds*.05 ||
             run.Stats.MeanFps>cap*1.1 || run.Stats.P10Fps>cap*1.1 ||
-            run.Endurance==null || windows is not {Length:3} ||
+            run.Endurance==null || !run.CompleteWindows || windows is not {Length:3} ||
             windows[0]?.Minute!=15 || windows[1]?.Minute!=30 || windows[2]?.Minute!=60 ||
             windows.Any(p=>p.Video is not { Count:120, MeanFps:>0, P10Fps:>=0, LossPercent:>=0 and <=100 } ||
                 p.Video.MeanFps>cap*1.1 || p.Video.P10Fps>cap*1.1))

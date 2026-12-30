@@ -6,17 +6,24 @@ static class PlayEvidenceChecks
     {
         basis=basis with { Build=MouseSetup.FirstCompatibleBuild, Device=basis.Device with { CurrentHz=120 }, Stats=new(120,117,114,1,.01,0) };
         var control=basis with { Scoped=new(200,4,6,9), Seconds=1800, Stats=basis.Stats with {Count=1800},
-            Checkpoints=[new(15,basis.Stats,36,null,null,null,null),new(30,basis.Stats,38,null,null,null,null)] };
+            Checkpoints=[new(15,basis.Stats,36,null,null,null,null){WindowSeconds=120},
+                new(30,basis.Stats,38,null,null,null,null){WindowSeconds=120}] };
         foreach(int cap in new[]{60,90,120})
         {
             Sample[] reports=Enumerable.Repeat(new Sample(cap,0),3600).ToArray();
             var video=PlaybackStats.Calculate(reports,null,null)!;
             var tests=new[]{15,30,60}.Select(m=>new PlayCheckpoint(m,
-                PlaybackStats.Calculate(reports.Take(m*60).TakeLast(120),null,null)!,36,null,null,null,null)).ToArray();
+                PlaybackStats.Calculate(reports.Take(m*60).TakeLast(120),null,null)!,36,null,null,null,null){WindowSeconds=120}).ToArray();
             var hour=control with { Seconds=3600, MonitorHz=cap, Device=control.Device with { Hz=cap },
                 Video=control.Video with {Fps=cap}, Stats=video, Checkpoints=tests,
                 Endurance=SustainedPlay.Measure(reports,3600,35,36), Build=new Version(1,0,0,0) };
             string text=SessionReview.Describe(hour);
+            foreach (double? duration in new double?[]{null,113,127,179})
+            {
+                var sparse=hour with { Checkpoints=[tests[0],tests[1],tests[2] with {WindowSeconds=duration}] };
+                check(!sparse.Stable && !SessionReview.Describe(sparse).Contains("3/3") &&
+                    !sparse.Summary().Contains("Đủ 60 phút"),"Reject gaps and legacy windows without timing evidence");
+            }
             check(text.Contains("3/3") && text.Contains("v1.0.0") && text.Contains("trên 3 ms"),"One-hour simulated FPS coverage "+cap);
             check(!SessionReview.Describe(hour with {Seconds=3599}).Contains("3/3") &&
                 !SessionReview.Describe(hour with {MonitorHz=cap-1}).Contains("3/3") &&
@@ -37,7 +44,8 @@ static class PlayEvidenceChecks
         }
         var other=control with { SessionId=Guid.NewGuid() };
         PlayRun LongSession(PlayRun seed,int fps,double heat,double? gpu=null) => seed with {
-            Checkpoints=[new(15,new(120,111,fps,0,0,0),heat,new(30,gpu,120),null,null,null)] };
+            Seconds=900, Stats=seed.Stats with {Count=900},
+            Checkpoints=[new(15,new(120,111,fps,0,0,0),heat,new(30,gpu,120),null,null,null){WindowSeconds=120}] };
         var hot=LongSession(control,98,43);
         var loaded=LongSession(other,102,37,96);
         LongPlayAdvice Advice(PlayRun[] rows,bool wifi=false,bool enabled=true) =>
