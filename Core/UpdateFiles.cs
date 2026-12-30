@@ -10,6 +10,8 @@ public interface IUpdateJournal
 {
     void Prepare(byte[] plan);
     byte[] Read();
+    void Confirm();
+    bool Confirmed { get; }
     void Complete();
 }
 
@@ -66,8 +68,24 @@ public static class UpdateFiles
     // an unrelated user edit or recover from a different work directory.
     public sealed record Conflict(string File, string? Current);
 
+    // A confirmed transaction may only discard its backups when every
+    // changed file (including removals) still matches the new installation.
+    public static bool MatchesConfirmed(string root, IUpdateJournal journal)
+    {
+        if (!journal.Confirmed) return false;
+        var entries = JsonSerializer.Deserialize<Entry[]>(journal.Read()) ?? throw Bad();
+        if (entries.Length > 8192) throw Bad();
+        foreach (var e in entries)
+        {
+            string file = Resolve(root,e.File);
+            if (Directory.Exists(file) || (File.Exists(file) ? Hash(file) : null) != e.New) return false;
+        }
+        return true;
+    }
+
     static List<Change> Plan(string root, string work, IUpdateJournal journal, List<Conflict> conflicts)
     {
+        if (journal.Confirmed) throw Bad();
         var entries = JsonSerializer.Deserialize<Entry[]>(journal.Read()) ?? throw Bad();
         if (entries.Length > 8192) throw Bad();
         var seen = new HashSet<string>(Names);
@@ -134,6 +152,12 @@ public static class UpdateFiles
 
     public static void Recover(string root, string work, IUpdateJournal journal)
     {
+        if (journal.Confirmed)
+        {
+            if (!MatchesConfirmed(root,journal)) throw Bad();
+            journal.Complete();
+            return;
+        }
         var conflicts = new List<Conflict>();
         var todo = Plan(root,work,journal,conflicts);
         if (conflicts.Count > 0) throw Bad();
@@ -295,6 +319,7 @@ public static class UpdateFiles
             journal?.Complete();
             throw;
         }
+        journal?.Confirm();
         journal?.Complete();
         return written;
     }

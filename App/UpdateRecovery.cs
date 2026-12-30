@@ -12,6 +12,7 @@ internal sealed class UpdateRecovery(string folder) : IUpdateJournal
 {
     internal string Stage => Path.Combine(folder,"stage");
     string Marker => Path.Combine(Stage,"pending.bin");
+    string Receipt => Path.Combine(Stage,"confirmed.bin");
     internal bool Pending => File.Exists(Marker);
     byte[] Context => Encoding.UTF8.GetBytes("BDuongStacks/rollback/v1/"+Path.GetFullPath(folder).ToUpperInvariant());
     sealed record Record(byte[] Plan, string Runtime);
@@ -46,13 +47,46 @@ internal sealed class UpdateRecovery(string folder) : IUpdateJournal
         var plain = JsonSerializer.SerializeToUtf8Bytes(new Record(plan,Fingerprint()));
         var sealedData = ProtectedData.Protect(plain,Context,DataProtectionScope.CurrentUser);
         if (sealedData.Length > 8*1024*1024) throw new InvalidDataException("Kế hoạch phục hồi quá lớn.");
-        string temp = Marker+".writing";
+        WriteSealed(Marker,sealedData);
+    }
+
+    static void WriteSealed(string file, byte[] sealedData)
+    {
+        string temp = file+".writing";
         using (var output = new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
         {
             output.Write(sealedData);
             output.Flush(true);
         }
-        File.Move(temp,Marker);
+        File.Move(temp,file);
+    }
+
+    // Separate from pending.bin so a Windows sharing violation on delete
+    // cannot turn a successful startup into a rollback on the next launch.
+    byte[] ReceiptContext => Encoding.UTF8.GetBytes("BDuongStacks/confirmed/v1/"+Path.GetFullPath(folder).ToUpperInvariant());
+
+    public bool Confirmed
+    {
+        get
+        {
+            try { CheckPath(Receipt); }
+            catch (FileNotFoundException) { return false; }
+            catch (DirectoryNotFoundException) { return false; }
+            using var file = File.OpenRead(Receipt);
+            if (file.Length is <=0 or >16384) throw new InvalidDataException();
+            byte[] data = new byte[file.Length];
+            file.ReadExactly(data);
+            byte[] digest = ProtectedData.Unprotect(data,ReceiptContext,DataProtectionScope.CurrentUser);
+            if (!CryptographicOperations.FixedTimeEquals(digest,SHA256.HashData(Read())))
+                throw new InvalidDataException("Xác nhận không khớp giao dịch.");
+            return true;
+        }
+    }
+
+    public void Confirm()
+    {
+        if (!Confirmed)
+            WriteSealed(Receipt,ProtectedData.Protect(SHA256.HashData(Read()),ReceiptContext,DataProtectionScope.CurrentUser));
     }
 
     public byte[] Read()
@@ -75,7 +109,7 @@ internal sealed class UpdateRecovery(string folder) : IUpdateJournal
     {
         for (int i=0;;i++)
         {
-            try { File.Delete(Marker); return; }
+            try { File.Delete(Marker); File.Delete(Receipt); return; }
             catch (IOException) when (i<5) { Thread.Sleep(50 << i); }
         }
     }

@@ -73,6 +73,11 @@ internal static class UpdateWorker
                 if (!journal.Pending) return 2;
                 string root = Directory.GetParent(current)!.FullName;
                 using var guard = Guard(root);
+                if (journal.Confirmed)
+                {
+                    UpdateFiles.Recover(root,journal.Stage,journal);
+                    return 0;
+                }
                 if (!ReadyToRecover(root,journal)) return 4;
                 UpdateFiles.Recover(root,journal.Stage,journal);
                 using var app = Start(root,"--after-update",id.ToString("N"),"recovered");
@@ -80,12 +85,27 @@ internal static class UpdateWorker
             }
             foreach (var folder in Directory.EnumerateDirectories(current,Prefix+"*"))
             {
-                if (!Helper(folder,out _)) continue;
+                if (!Helper(folder,out var ticket)) continue;
                 var journal = new UpdateRecovery(folder);
                 if (!journal.Pending) continue;
                 using (Guard(current))
                 {
-                    try { _ = journal.Read(); }
+                    try
+                    {
+                        if (journal.Confirmed)
+                        {
+                            if (!UpdateFiles.MatchesConfirmed(current,journal))
+                            {
+                                MessageBox.Show("Bản cập nhật đã chạy nhưng một số tệp đã thay đổi. Đã giữ bản sao và không tự hoàn tác. Nếu thiếu tệp, dùng Setup để sửa.",
+                                    "BDuongStacks",MessageBoxButton.OK,MessageBoxImage.Warning);
+                                continue;
+                            }
+                            try { journal.Complete(); Cleanup(current,ticket); }
+                            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* retry cleanup next launch */ }
+                            continue;
+                        }
+                        _ = journal.Read();
+                    }
                     catch (Exception error) when (error is InvalidDataException or System.Security.Cryptography.CryptographicException
                         or System.Text.Json.JsonException)
                     {
@@ -199,6 +219,10 @@ internal static class UpdateWorker
     internal static void Confirm(Guid id)
     {
         using var ready = EventWaitHandle.OpenExisting(Confirmed(id));
+        // The source worker may predate receipts. Record success from the
+        // new WPF window before signalling it. Older workers had no journal.
+        var journal = new UpdateRecovery(Folder(AppContext.BaseDirectory,id));
+        if (journal.Pending) journal.Confirm();
         ready.Set();
     }
 
@@ -243,7 +267,7 @@ internal static class UpdateWorker
             {
                 if (confirmed)
                 {
-                    MessageBox.Show("Bản mới đã chạy nhưng chưa dọn được bản sao phục hồi. Hãy kiểm tra quyền ghi và dùng Setup để sửa nếu cần.",
+                    MessageBox.Show("Bản mới đã chạy. Ứng dụng sẽ thử dọn bản sao phục hồi khi mở lại.",
                         "BDuongStacks",MessageBoxButton.OK,MessageBoxImage.Warning);
                     return 4;
                 }
@@ -295,7 +319,8 @@ internal static class UpdateWorker
             {
                 if (File.GetAttributes(stage).HasFlag(FileAttributes.ReparsePoint)) return;
                 foreach (var file in Directory.EnumerateFiles(stage))
-                    if (int.TryParse(Path.GetFileNameWithoutExtension(file), out _) && Path.GetExtension(file) is ".bak" or ".new") File.Delete(file);
+                    if (Path.GetFileName(file) is "confirmed.bin" or "confirmed.bin.writing" ||
+                        int.TryParse(Path.GetFileNameWithoutExtension(file), out _) && Path.GetExtension(file) is ".bak" or ".new") File.Delete(file);
                 Directory.Delete(stage);
             }
             foreach (var file in Directory.EnumerateFiles(path).Where(RuntimeFile)) File.Delete(file);
