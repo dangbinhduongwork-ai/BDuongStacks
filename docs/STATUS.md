@@ -1,3 +1,7 @@
+# v1.37.0 · Lia tâm theo từng trục khi Windows gom tín hiệu
+
+Build, 13.583 kiểm tra và CFG đạt. Phát lại 82.320 đường chuột mô phỏng, xem QUALITY để biết giới hạn. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.36.1 · Bảo vệ bản nháp bộ phím
 
 Đã build Release, chạy Tests (12.687 kiểm tra), CFG riêng 4 nhóm và smoke WPF khóa tệp, chuyển thiết bị, hoàn nguyên và ghi lại. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

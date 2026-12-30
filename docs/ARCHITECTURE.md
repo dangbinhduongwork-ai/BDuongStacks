@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.37.0 · Lia tâm theo từng trục khi Windows gom tín hiệu
+
+LookFrames ước lượng lại nhịp khi nhận trọn nhóm, chỉ bù trên trục còn di chuyển cùng chiều. Giới hạn 32 mẫu đầu và tối đa 16 mẫu điều chỉnh, bỏ phần bù khi bấm, ngắt hoặc đảo hướng. Fine theo quãng đường, dùng độ dài nhóm để phân biệt khoảng nghỉ. MouseSetup khóa mốc tương thích v1.37.0.
+
 ## v1.36.1 · Bảo vệ bản nháp bộ phím
 
 ProfileDrafts giữ đối tượng Preferences của từng thiết bị khi lưu lỗi. Surface chỉ dời mốc hoàn nguyên sau khi WriteCheckpoint thành công. Lưu trực tiếp trong phiên ghi cả nhóm bộ phím. Khi cập nhật phải ghi xong mọi hồ sơ.
