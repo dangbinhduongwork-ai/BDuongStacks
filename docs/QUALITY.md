@@ -1,5 +1,14 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Hồi quy v1.28.1 đến v1.32.0
+
+- Trên Windows, chạy `scripts/test-recovery.ps1`. Sau xác nhận WPF, khóa xóa pending.bin phải gây lỗi chia sẻ 32 và lần dọn tiếp chỉ giữ bản mới. Nhật ký sai, tệp sửa và cập nhật ngắt trước xác nhận là các ca riêng.
+- Chạy `dotnet run --project Tests -c Release` và thêm `-- --cfg <đường-dẫn>` với bản sao CFG được phép dùng. Với W+D, phải bắn, trái ngắm, lia riêng mỗi trục 32 báo cáo. Thử 125–8.000 Hz với các khoảng đọc 0, 1, 49, 50, 51, 80 µs trong cụm 8. So với giao đều ở cùng tần số, mục tiêu chênh tối đa 1 px trong bài thử này. Xác minh không kẹt ngón. Không coi tọa độ lệnh là góc quay đo trong game.
+- USB Auto phải thử lại được từng mức đã hạ kể cả khi lần thử tăng FPS có bitrate khác. Chặn khi còn thao tác, nóng, cấu hình thủ công hoặc sau khi đã thử lỗi. Với Wi-Fi, xen một đợt ghi chậm rồi năm lần ghi nhanh. Chỉ tính khoảng mới đủ 30 mẫu. Thử nghẽn liên tục và vòng đệm đầy.
+- Khi so GPU 120 mẫu, thử khoảng 0,01 và 1,95 giây, đổi màu, mức lọc, bộ giải mã hoặc chia đôi. Từ chối các lượt đó. Cả hai biên 114 giây và 126 giây đều hợp lệ khi từng báo cáo cách nhau 0,5–1,5 giây.
+- Xuất CFG với hai nút, camera và tăng tốc riêng. Kiểm tra cảnh báo dù giữ đủ hai nút. Xuất kèm JSON hai lần cùng tên, xác minh cả hai file và cấu hình gốc. Khởi động WPF thử trong thư mục cách ly.
+- GitHub Actions dựng thêm engine và WPF từ v1.32.0. Chạy đầy đủ `scripts/check.ps1` trên desktop tương tác để kiểm tra thêm D3D11, focus, trình phát và đường truyền mô phỏng.
+
 Từ v1.28.0, so sánh A/B dùng 61 mốc để bao đủ 60 khoảng báo cáo. Thời lượng toàn lượt phải từ 57 đến 63 giây. Mỗi khoảng từ 0,5 đến 1,5 giây. Đánh dấu bộ đếm ghi bốn điểm ở lúc nhận dòng FPS, trước khi WPF xử lý. Kiểm tra nhóm dồn, ngắt luồng, thay đổi cấu hình và mẫu đã ra khỏi bộ đệm. Chi tiết vẫn ghi tách biệt độ trễ trên PC và thời gian tới hình do camera ngoài đo.
 
 Giữ cùng GPU, bộ giải mã và kích thước khung hiển thị trong một cặp so sánh bộ lọc. Tắt chia đôi. Nếu trạng thái dựng hình vẫn ở kích thước gốc, chỉ thay công tắc ép kích thước gốc sẽ không tạo ra hai hiệu ứng khác nhau. Trong cùng clip camera, thử hai phản hồi khác nhau cho cùng một khung bấm, sau đó thử lặp khung phản hồi. Cả hai phải bị từ chối. Cho phép trùng số khung ở hai clip độc lập ngăn bằng dấu |.

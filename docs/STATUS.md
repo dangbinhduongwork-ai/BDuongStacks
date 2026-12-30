@@ -1,3 +1,7 @@
+# v1.32.0 · Xem thay đổi khi xuất CFG và lưu kèm JSON
+
+Đã dựng Release không cảnh báo, chạy Tests và --cfg trên bản thử. Sau ghép và FPS nhanh, mẫu thử có 32 nút lưu JSON, CFG ghi 20, báo 12 mục bỏ qua và 10 lưu ý. Chưa kiểm tra trình đọc bên thứ ba. Tiếp theo đối chứng trên điện thoại theo QUALITY.md.
+
 # v1.31.0 · Kiểm tra thời lượng từng lượt so GPU Super Sharp
 
 Đã dựng Release, chạy Tests và --cfg trên bản thử. Kiểm tra 9 nhịp báo cáo, cả biên 114–126 giây và thay đổi mức lọc, Lite, màu, chia đôi hoặc bộ giải mã. Số FPS tạo cho bài thử chỉ kiểm tra logic. Tiếp theo hoàn thiện cảnh báo CFG.

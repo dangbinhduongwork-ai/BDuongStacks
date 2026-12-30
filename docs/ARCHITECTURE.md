@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.32.0 · Xem thay đổi khi xuất CFG và lưu kèm JSON
+
+CfgDifferences so sánh giá trị hiệu lực sau khi nhập lại, chỉ hiển thị các trường được chọn. JSON được kiểm tra đọc lại trước khi tạo tệp mới bằng CreateNew. CI dựng solution với engine ghim sau kiểm thử lõi. Kiểm thử WPF có màn hình và GPU vẫn chạy ở máy phát hành.
+
 ## v1.31.0 · Kiểm tra thời lượng từng lượt so GPU Super Sharp
 
 SharpPlayComparison dùng mốc nhận log thay cho thời điểm WPF xử lý. Lưu 121 mốc cho 120 mẫu, mỗi khoảng 0,5–1,5 giây. Theo dõi trạng thái bộ lọc đã chuẩn hóa và không trộn thời gian tăng lại độ nét. Phép so 60 mẫu ở Theo dõi vẫn tách riêng.

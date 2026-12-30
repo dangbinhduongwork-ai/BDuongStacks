@@ -1,5 +1,7 @@
 # Thiết lập cho game FPS trên điện thoại
 
+Từ v1.29.0, ứng dụng tính nhịp theo cụm Raw Input đã nhận và bù có giới hạn khi bắt đầu lia bằng các bước nhỏ đều. Dùng Thi đấu hoặc Raw nếu cần tuyến tính. Khi chuyển phiên bản, lịch sử cũ vẫn xem được, Auto học nhịp lại từ các phiên tương thích. Khi xuất CFG, kiểm tra mức tăng tốc và chế độ camera. Chọn lưu kèm JSON để phục hồi đầy đủ.
+
 ## Chơi bốn điểm từ v1.16.0
 
 1. Nhập CFG của bạn, xem lại các nút rồi thử trên bản sao. Xác nhận vị trí joystick, vai trò hai nút chuột và cảm giác X/Y trước khi đổi nhịp. Khi dùng đường cong riêng và tách tốc độ, trục chưa có đường cong vẫn dùng gia tốc theo tốc độ riêng của nó. Hồ sơ cũ có thể giữ cách tính chung.

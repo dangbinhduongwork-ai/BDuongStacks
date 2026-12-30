@@ -1,5 +1,15 @@
 # Bản đồ kỹ thuật BDuongStacks
 
+## Luồng thay đổi v1.28.1 đến v1.32.0
+
+| Phần | Đường xử lý và giới hạn |
+|---|---|
+| Cập nhật | UpdateWorker.Confirm → UpdateRecovery.Confirm → UpdateFiles.MatchesConfirmed. Tách xác nhận khỏi dọn tệp. Kiểm tra cả tệp đã xóa trước khi bỏ bản sao. |
+| Chuột | RawMousePump → OverlayInput → MotionWorker hoặc LookFrames. Mốc nhận để đo trễ, số lượng trong cụm để ước tính tốc độ. Không giữ lại gói chờ đủ cụm. Lịch sử tự học từ v1.29.0. |
+| Kết nối | SessionPlayback dùng UsbRecovery cho các mức hạ trong phiên. WifiWatch chỉ nhận các nhóm mẫu mới từ TimingWindow. Các chỉ số phiên vẫn giữ lịch sử. |
+| So GPU | SharpPlayComparison kiểm 120 mẫu mỗi lượt. LinkComparison ở Theo dõi vẫn kiểm 60 mẫu. Cả hai đo bằng đồng hồ đơn điệu trên PC. |
+| Xuất | LayoutImport.ExportCfg đọc lại kết quả rồi CfgDifferences so giá trị. MainWindow.WriteJsonCopy chỉ chạy khi người dùng chọn lưu thêm. |
+
 Mốc biên soạn v0.42.1. Tài liệu này mô tả cách các phần phối hợp. Xem [ARCHITECTURE](ARCHITECTURE.md) để tra lịch sử, [QUALITY](QUALITY.md) để chứng minh thay đổi, [RELEASE](RELEASE.md) để đóng gói.
 
 ## Thay đổi sau v1.16.0 trên nhánh phát triển

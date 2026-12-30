@@ -66,6 +66,8 @@ Dùng điện thoại **Android 11 trở lên** và PC trên cùng một mạng 
 
 ## Bộ phím
 
+**Xuất CFG từ v1.32.0.** Xem giá trị trước và sau khi đọc lại trong BDuongStacks. Chọn **Lưu thêm bản JSON đầy đủ bên cạnh CFG** để giữ thông số riêng. Khi trùng tên, bản JSON mới có hậu tố số. Dùng JSON nếu cần khôi phục chính xác bộ phím đã chỉnh.
+
 ### Chọn cách điều khiển
 
 | Chế độ | Tác dụng | Khi nên chọn |

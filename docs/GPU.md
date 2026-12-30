@@ -1,5 +1,7 @@
 # GPU Super Sharp
 
+**So FPS khi chơi từ v1.31.0** yêu cầu mỗi mức đủ 120 mẫu trong 114–126 giây. Giữ nguyên cửa sổ, GPU và cấu hình lọc, dùng nút GPU trên thanh chiếu để bật hoặc tắt. Nếu log dồn, cửa sổ đo bị ngắt hoặc thay mức lọc giữa lượt, ứng dụng bắt đầu đo lại. Xem thời lượng thực cạnh FPS và p10. Mục Theo dõi có phép so riêng dùng 60 mẫu.
+
 ## Super Sharp 3.0 từ v0.103.0
 
 Hạn chế viền sử dụng khoảng sáng của bốn điểm lân cận để giảm viền ở vùng sáng ít chi tiết, ví dụ bầu trời trong video nén. Không thêm ảnh lịch sử hay lượt đọc texture. Giữ mặc định nhanh cho Thi đấu, dùng Thích ứng hoặc chọn Balanced trong danh sách bộ màu khi muốn cân bằng. Gốc tắt bộ lọc. Không thay đổi nguồn hình trên Android.
