@@ -1,3 +1,7 @@
+# v1.24.1 · Giữ tệp đã sửa khi phục hồi cập nhật
+
+Đã chạy scripts/check-core.ps1 với 9.459 kiểm tra, gồm bài chạy Windows riêng thử xung đột ba lần, khóa tệp, thay đổi sau xác nhận và phục hồi. Chưa thử cắt điện vật lý. Tiếp theo kiểm tra chuột khi nhóm báo cáo không đều.
+
 # Phát hành Community v1.20.1 đến v1.24.0 · 30/12/2026
 
 Đã xác minh v1.24.0 là GitHub Latest. Mỗi Release công khai có 35 tệp. Kiểm tra lại trên API GitHub khớp commit, tên, kích thước và SHA-256 của cả 175 tệp. Đã tải lại Setup và ZIP để đối chiếu với danh sách băm có chữ ký ECDSA. Setup chưa có chữ ký Authenticode.

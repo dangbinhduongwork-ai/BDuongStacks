@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.24.1 · Giữ tệp đã sửa khi phục hồi cập nhật
+
+Kiểm tra cùng kế hoạch được bảo vệ ở cả tiến trình chính và phụ. Chỉ sau khi đồng ý mới chuyển xung đột ra ngoài thư mục dọn tự động. Đọc lại băm ngay trước khi thực hiện. Xem RELEASE.md.
+
 ## v1.24.0 · Xem rõ phần CFG bị bỏ qua và phục hồi cập nhật
 
 CfgPreview giữ danh sách bỏ qua theo chỉ số gốc, không đọc nội dung lệnh để trình bày. UpdateFiles lập kế hoạch bằng tên tương đối và băm cũ/mới. UpdateRecovery lưu kế hoạch và dấu kiểm tra bộ tệp worker qua DPAPI trước khi đổi tệp. Worker độc lập xác nhận cả danh sách rồi phục hồi theo thứ tự ngược. Chỉ dọn bản sao khi không còn nhật ký chờ. Xem docs/RELEASE.md.
