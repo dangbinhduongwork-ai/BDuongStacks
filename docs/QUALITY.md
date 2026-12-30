@@ -1,5 +1,7 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+Kiểm tra thủ công ba phút có thể khởi động trước khi khóa chuột. Nếu thay DPI, nhịp, cấu hình hoặc thế hệ đo sau lần khóa đầu, kiểm tra chỉ giữ kết quả video. Mỗi mốc lịch sử dài xác nhận riêng thời gian nhận 120 báo cáo liên tục. Chú ý phiên cũ thiếu thời gian từng mốc vẫn đọc được nhưng không dùng để kết luận đủ giờ.
+
 Kiểm tra chuột v1.37.0 bằng bản sao CFG cá nhân, X 1,30 Y 1,14, 800 DPI, W+D và hai nút chuột. So vị trí cuối từ gói chạm 1920×1080 ở nhịp giả lập 120 Hz. Có 15 kiểu lia, 7 chế độ, 125–8.000 Hz, 8–64 mẫu, có và không đánh dấu nhóm. So với v1.36.0, số cặp lệch trên 1 px giảm từ 6.978 xuống 3.120 trong 41.160 cặp. Precision vẫn có trường hợp lệch 62 px ở đợt ngắn thiếu thời gian. Chọn Raw hoặc Competitive để tránh phụ thuộc ước lượng tốc độ. Đây là thử nghiệm phần mềm, chưa đo cảm giác tay, độ trễ Android hay FPS game.
 
 Khi thử lỗi lưu, mở tệp JSON của hồ sơ thử ở chế độ chỉ chia sẻ đọc. Lưu và Ctrl+S phải giữ mốc hoàn nguyên, không làm lẫn hai máy. Mở khóa, bấm Lưu và đọc lại từ đĩa. Nếu vẫn lỗi, xuất JSON trước khi thoát. Bản nháp trong RAM mất khi tiến trình dừng đột ngột.

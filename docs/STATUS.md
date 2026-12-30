@@ -1,3 +1,7 @@
+# v1.38.0 · Đo đúng khoảng chơi và thời gian lia
+
+Đã build, 13.597 kiểm tra, CFG và thử WPF riêng. F1 sau 5 giây thu 5.250 mẫu giả lập trong 175 giây. Lịch sử 120 mẫu kéo dài 143 hoặc 179 giây đều bị loại tại mốc lỗi. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.37.0 · Lia tâm theo từng trục khi Windows gom tín hiệu
 
 Build, 13.583 kiểm tra và CFG đạt. Phát lại 82.320 đường chuột mô phỏng, xem QUALITY để biết giới hạn. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.38.0 · Đo đúng khoảng chơi và thời gian lia
+
+PlayCheck tách khoảng video và mốc bắt đầu khóa chuột, chỉ nhận thế hệ mới bắt đầu trong mẫu đầu có cấu hình. Không gộp cấu hình thay đổi. PlayJournal dùng thời gian nhận báo cáo và cửa sổ 120 khoảng liên tiếp, 0,5–1,5 giây mỗi khoảng, tổng 114–126 giây. Phiên dài thiếu mốc không huấn luyện Auto.
+
 ## v1.37.0 · Lia tâm theo từng trục khi Windows gom tín hiệu
 
 LookFrames ước lượng lại nhịp khi nhận trọn nhóm, chỉ bù trên trục còn di chuyển cùng chiều. Giới hạn 32 mẫu đầu và tối đa 16 mẫu điều chỉnh, bỏ phần bù khi bấm, ngắt hoặc đảo hướng. Fine theo quãng đường, dùng độ dài nhóm để phân biệt khoảng nghỉ. MouseSetup khóa mốc tương thích v1.37.0.
