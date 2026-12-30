@@ -1,3 +1,7 @@
+# v1.28.1 · Giữ bản cập nhật đã mở thành công
+
+Đã dựng Release không cảnh báo và chạy scripts/test-recovery.ps1 với lỗi chia sẻ 32, xác nhận hỏng, tệp bị sửa và ngắt trước khởi động. Chưa thử mất điện thật. Tiếp theo kiểm tra gói ký và độ nhạy khi lia ngắn.
+
 # Phát hành Community v1.24.1 đến v1.28.0 · 30/12/2026
 
 Đã xác minh GitHub Latest v1.28.0. Mỗi bản có 35 tài sản. Kiểm tra lại API GitHub khớp commit, tên, kích thước và SHA-256 cho 175 tệp. Đã xác minh chữ ký ECDSA của danh sách băm và tải lại Setup, ZIP cho từng bản. Setup chưa ký Authenticode.

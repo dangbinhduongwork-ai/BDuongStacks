@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.28.1 · Giữ bản cập nhật đã mở thành công
+
+UpdateRecovery ghi xác nhận DPAPI riêng theo giao dịch trước khi WPF báo sẵn sàng, kể cả khi worker cũ có pending.bin. Đường phục hồi từ chối hoàn tác sau xác nhận và đối chiếu cả tệp đã xóa. Xem RELEASE.md.
+
 ## v1.28.0 · So sánh FPS, độ trễ và bộ lọc GPU sát hơn
 
 LinkComparison xác nhận 61 mốc đồng hồ đơn điệu cho 60 mẫu. Session đánh dấu số lần ghi ngay khi nhận log. SessionLatency giữ 32.768 thời lượng, không ghi phím hay tọa độ. FilterState.Effective so chiếu trạng thái thực của bộ lọc. CameraDelay tách mốc bấm và phản hồi cho từng clip.
