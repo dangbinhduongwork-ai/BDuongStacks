@@ -1,6 +1,23 @@
+# Phát hành Community v1.20.1 đến v1.24.0 · 30/12/2026
+
+Đã xác minh v1.24.0 là GitHub Latest. Mỗi Release công khai có 35 tệp. Kiểm tra lại trên API GitHub khớp commit, tên, kích thước và SHA-256 của cả 175 tệp. Đã tải lại Setup và ZIP để đối chiếu với danh sách băm có chữ ký ECDSA. Setup chưa có chữ ký Authenticode.
+
+| GitHub Release | Commit | Kiểm tra lõi | GitHub Actions |
+| --- | --- | ---: | --- |
+| [v1.20.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.20.1) | `09d5b01` | 9.004 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52575041695) |
+| [v1.21.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.21.0) | `3c582d5` | 9.336 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52578106653) |
+| [v1.22.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.22.0) | `96eb8cb` | 9.352 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52580511274) |
+| [v1.23.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.23.0) | `d1e5f1a` | 9.358 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52582706456) |
+| [v1.24.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.24.0) | `5b8f8d2` | 9.459 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52585236859) |
+
+- Đã chạy `scripts/package.ps1` gồm `scripts/check.ps1`, smoke WPF trên bản dựng và gói, kiểm tra D3D11, hai ca tích hợp với thiết bị giả lập, khóa DLL và phục hồi. Sau khi kiểm tra `scripts/release.ps1`, phát hành từng bản bằng `scripts/release.ps1 -Publish` rồi chạy `Tests --verify-latest` và `Tests --replay-update`. Đã sửa kiểm tra dấu A/B trước khi phát hành. Lượt kiểm tra tiêu điểm bị hộp thoại Windows can thiệp đã được chạy lại đầy đủ.
+- Đạt 10 đường nâng cấp cả ngoại tuyến lẫn trực tuyến. Bốn đường đầu theo từng bước từ v1.20.0 tới v1.23.0. Sáu đường lên thẳng v1.24.0 từ v0.42.1, v1.20.0, v1.20.1, v1.21.0, v1.22.0 và v1.23.0 đều khớp 642 tệp và khởi động thành công. Từ v1.23.0 chỉ tải bản vá 849.519 byte cùng siêu dữ liệu. Ca ngoại tuyến đều phục hồi được bản cũ khi giả lập lỗi khởi động. Đã thử riêng `WindowsTests --boot` sau dừng tiến trình. Nhật ký phục hồi mới áp dụng khi **bản nguồn** từ v1.24.0 trở đi.
+- `Tests --cfg` và phát lại trên Core.dll trong ZIP v1.24.0 với bản sao gialap.cfg. Mô phỏng 1920×1080, 1 giây, 1.000 báo cáo/giây, lia 120 Hz, từng nhóm 8 báo cáo cách nhau 1 µs. Sai lệch lớn nhất giữa lịch đều và dồn giảm từ 3,82% ở v1.20.0 xuống 0,13% trên năm chế độ và hai trục. Raw và Thi đấu giữ nguyên quãng. Ca 8 điểm chậm 20 ms ở độ sâu 8 giữ bước tối đa 24 px trên cả USB và Wi-Fi mô phỏng, trước đây là 144 px. Giữ thêm điểm có thể tăng số byte phải gửi.
+- Chưa có Android được ADB cấp quyền. Chưa xác nhận FPS game, p99 hàng đợi trên đường truyền thật, độ trễ tới hình, hai màn hình, hai GPU, nhập CFG trong BlueStacks hoặc cắt điện vật lý. Bước tiếp theo là đo các cặp USB và Wi-Fi, hình gốc và Lite theo [QUALITY](QUALITY.md) trên cùng điện thoại và cảnh chơi. Không tự bật phép đo.
+
 # v1.24.0 · Xem rõ phần CFG bị bỏ qua và phục hồi cập nhật
 
-Dựng Release không cảnh báo. scripts/check-core.ps1 đạt 9.459 kiểm tra và ca tiến trình Windows bị ngắt. Đã thử WindowsTests --boot trong bản sao WPF, --cfg trên bản sao gialap.cfg, 100.000 vòng bốn điểm ở ba chế độ không cắt quãng. Chưa thử cắt điện vật lý, Android thật hoặc trình nhập của BlueStacks. Sau phát hành cần xác minh trực tuyến từng gói, sau đó đối chiếu p10 và trễ tới hình trên thiết bị thật.
+Dựng Release không cảnh báo. scripts/check-core.ps1 đạt 9.459 kiểm tra và ca tiến trình Windows bị ngắt. Đã thử WindowsTests --boot trong bản sao WPF, --cfg trên bản sao gialap.cfg, 100.000 vòng bốn điểm ở ba chế độ không cắt quãng. Chưa thử cắt điện vật lý, Android thật hoặc trình nhập của BlueStacks.
 
 # v1.23.0 · So mức lọc GPU và độ trễ trong cùng khoảng chơi
 
