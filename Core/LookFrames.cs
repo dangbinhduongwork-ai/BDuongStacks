@@ -12,6 +12,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     long groupStart;
     int reports, recentBurst;
     double cadence, groupElapsed, span, samples;
+    int coldX,coldY,coldCount,remaining,coldDpi;
+    double missingX,missingY;
     double path, pathY, distance, duration, x, y, tailX, tailY;
     public bool HasTail => tailX != 0 || tailY != 0;
     bool timed, adaptive, smoothAxes;
@@ -55,11 +57,26 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     // since the preceding group therefore belongs to this group, whose
     // length we only know at the next boundary. Use completed groups for
     // gain, without buffering movement or changing dispatch timestamps.
-    double MotionInterval(long ticks)
+    double MotionInterval(long ticks,int batch)
     {
+        // Positive marks the first report in a known OS batch, -1 a
+        // continuation. Never use the drain loop's CPU time as mouse speed.
+        if (batch<0 && previous.HasValue) return cadence;
         double gap = previous.HasValue ? (ticks - previous.Value) * units : 0;
         previous = ticks;
-        if (reports > 0 && gap is >= 0 and < .006 && reports < 64)
+        if (batch>0)
+        {
+            reports=0;
+            if (gap<0 || gap>16 || gap/batch>4)
+            {
+                cadence=0;
+                return -1;
+            }
+            return cadence=gap/batch;
+        }
+        // Fallback for foreground WM_INPUT without OS batch boundaries.
+        // Separate 8 kHz reports (125 us) from a fast queue drain.
+        if (reports > 0 && gap is >= 0 and < .012 && reports < 64)
         {
             reports++;
             return cadence;
@@ -83,7 +100,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         reports = 1;
         // Weight whole intervals by the number of reports. A one-report
         // group must not outweigh a long burst at high polling rates.
-        if (interval is >= .006 and <= 1.05)
+        if (interval is >= .012 and <= 1.05)
         {
             double keep = recentBurst>0 ? .875 : 0;
             span = span * keep + interval * completed;
@@ -91,20 +108,59 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             cadence = span / samples;
         }
         else if (interval>1) cadence = span = samples = 0;
-        return warming ? gap : interval>1 ? interval : cadence;
+        if (warming) return completed>1 ? 0 : gap;
+        return interval>1 ? interval : cadence;
     }
 
-    public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom)
+    // The first group has no predecessor. Reconcile only an uninterrupted
+    // run of identical small deltas when a measured interval becomes available.
+    // Corrections scale current movement, never enqueue extra motion or cross
+    // a reversal, pause or change of speed. Preserve the first report's gain.
+    void Reconcile(int dx,int dy,int dpi,bool first,bool measured,ref double gx,ref double gy)
+    {
+        if (first || dx!=coldX || dy!=coldY || dpi!=coldDpi)
+        {
+            missingX=missingY=0;
+            coldCount=remaining=0;
+            coldDpi=dpi;
+            coldX=dx; coldY=dy;
+            return;
+        }
+        if (!measured)
+        {
+            if (coldCount<16 && dx is >=-3 and <=3 && dy is >=-3 and <=3)
+            {
+                missingX-=gx; missingY-=gy;
+                coldCount++;
+            }
+            return;
+        }
+        if (coldCount>0)
+        {
+            missingX+=gx*coldCount; missingY+=gy*coldCount;
+            remaining=Math.Max(8,coldCount);
+            coldCount=0;
+        }
+        if (remaining==0) return;
+        double ax=Math.Clamp(missingX/remaining,-.35*gx,.4*gx), ay=Math.Clamp(missingY/remaining,-.35*gy,.4*gy);
+        remaining--;
+        gx+=ax; gy+=ay;
+        missingX-=ax; missingY-=ay;
+    }
+
+    public void AddTimed(int dx, int dy, Aim aim, long ticks, int effectiveDpi = 0, MouseFeel feel = MouseFeel.Custom,int batch=0)
     {
         if (dx == 0 && dy == 0) return;
         timed = true;
         smoothAxes = feel == MouseFeel.Smooth;
         double gain = feel==MouseFeel.Fine ? FineGain(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,ticks) : 1;
         bool calibrate = feel == MouseFeel.Custom && (aim.ResponseX != null || aim.ResponseY != null);
-        if (calibrate || (aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive)
+        bool variable=calibrate || (aim.Boost > 0 && feel == MouseFeel.Custom) || feel is MouseFeel.Precision or MouseFeel.Adaptive;
+        bool first=previous==null;
+        if (variable)
         {
-            double dt = MotionInterval(ticks);
-            if (dt < 0 || dt > 4) { path = pathY = distance = duration = 0; dt = 0; }
+            double dt = MotionInterval(ticks,batch);
+            if (dt < 0 || dt > 4) { path = pathY = distance = duration = 0; dt = 0; first=true; }
             // Estimate counts per 1/120 s, with about one reference frame of memory.
             // Ignore an unknown first interval and cap the effect of a burst of queued events.
             if (dt > 0)
@@ -142,6 +198,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             if (aim.ResponseX is { } rx) gainX *= rx.At(path*factor);
             if (aim.ResponseY is { } ry) gainY *= ry.At((aim.SeparateSpeed?pathY:path)*factor);
         }
+        if (variable) Reconcile(dx,dy,effectiveDpi>0?effectiveDpi:aim.MouseDpi,first,duration>0,ref gainX,ref gainY);
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
         if (turnCount < turns.Length && (feel != MouseFeel.Custom || aim.Camera != CameraMode.Existing))
@@ -262,6 +319,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         reports = recentBurst = 0;
         groupStart = 0;
         cadence = groupElapsed = span = samples = 0;
+        missingX=missingY=coldCount=remaining=0;
         travel=priorDx=priorDy=priorDpi=0;
         peakX = peakY = default;
         path = pathY = distance = duration = x = y = tailX = tailY = peakSpeed = 0;

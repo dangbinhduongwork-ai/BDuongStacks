@@ -294,7 +294,7 @@ internal partial class Overlay
         lock (surface.InputGate)
         {
             if (!rawRegistered || source != rawPump || ending || !surface.Locked || GetForegroundWindow() != handle) return;
-            foreach (var report in reports) AppendMotion(report.X, report.Y, report.At, true);
+            foreach (var report in reports) AppendMotion(report.X, report.Y, report.At, true,report.Batch);
             if (motionStart != 0 && surface.Map.Fps.DispatchOnDue()) clock?.TryDispatchPending();
         }
     }
@@ -308,7 +308,7 @@ internal partial class Overlay
         long now = Stopwatch.GetTimestamp();
         lock (surface.InputGate) AppendMotion(dx, dy, now);
     }
-    void AppendMotion(int dx, int dy, long now, bool independent = false)
+    void AppendMotion(int dx, int dy, long now, bool independent = false,int batch = 0)
     {
         lastInput = now;
         burst++;
@@ -319,8 +319,8 @@ internal partial class Overlay
             activeTicks += now - previousRaw;
         }
         previousRaw = now;
-        if (worker != null) worker.Add(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
-        else frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel);
+        if (worker != null) worker.Add(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel,batch);
+        else frames.AddTimed(dx, dy, surface.Map.Aim, now, surface.Engine.EffectiveDpi, surface.Map.Fps.Feel,batch);
         if (motionStart != 0) return;
         motionStart = now;
         if (clock?.Schedule(independent && surface.Map.Fps.DispatchOnDue()) != true)

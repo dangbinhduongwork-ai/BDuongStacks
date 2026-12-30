@@ -21,7 +21,7 @@ internal sealed class RawMousePump : IDisposable
     [DllImport("user32")] static extern uint GetRawInputBuffer([Out] byte[] data, ref uint size, uint header);
 
     readonly TaskCompletionSource<nint> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    internal readonly record struct Delta(int X, int Y, long At);
+    internal readonly record struct Delta(int X, int Y, long At, int Batch = 0);
     internal delegate void Receiver(RawMousePump source, ReadOnlySpan<Delta> reports);
     readonly Receiver receive;
     volatile bool closing, single;
@@ -46,14 +46,14 @@ internal sealed class RawMousePump : IDisposable
         try
         {
             byte[] first = new byte[64], buffer = new byte[48 * 64];
-            Span<Delta> reports = stackalloc Delta[8];
+            Span<Delta> reports = stackalloc Delta[65];
             while (!closing && GetMessageW(out var msg, 0, 0, 0) > 0)
             {
                 if (!closing && msg.Window == hwnd && msg.Id == 0xff && msg.Param == 0)
                 {
                     uint size = (uint)first.Length;
                     uint bytes = GetRawInputData(msg.Data, 0x10000003, first, ref size, 24);
-                    if (bytes == 48 && Read(first, out reports[0])) receive(this, reports[..1]);
+                    int count = bytes == 48 && Read(first, out reports[0]) ? 1 : 0;
                     // The current message was removed by GetMessage. Drain at most one
                     // additional batch so shutdown cannot be starved by high polling.
                     size = (uint)buffer.Length;
@@ -62,20 +62,20 @@ internal sealed class RawMousePump : IDisposable
                     {
                         // Use one input gate per small burst already in the OS
                         // queue. Never wait for a batch or merge X/Y samples.
-                        int offset = 0, count = 0;
+                        int offset = 0;
                         for (int i = 0; i < records && !closing && offset <= buffer.Length - 24; i++)
                         {
                             uint length = BitConverter.ToUInt32(buffer, offset + 4);
                             if (length < 24 || length > buffer.Length - offset) break;
-                            if (Read(buffer.AsSpan(offset, (int)length), out reports[count]) && ++count == reports.Length)
-                            {
-                                receive(this, reports);
-                                count = 0;
-                            }
+                            if (Read(buffer.AsSpan(offset, (int)length), out reports[count])) count++;
                             offset += ((int)length + 7) & ~7;
                         }
-                        if (!closing && count > 0) receive(this, reports[..count]);
                     }
+                    // This is one already available OS batch. Preserve each
+                    // receipt time for latency and keep input-gate slices small.
+                    for (int i=0;i<count;i++) reports[i]=reports[i] with { Batch=i==0 ? count : -1 };
+                    for (int i=0;!closing && i<count;i+=8)
+                        receive(this, reports.Slice(i,Math.Min(8,count-i)));
                 }
                 DispatchMessageW(in msg);
             }
