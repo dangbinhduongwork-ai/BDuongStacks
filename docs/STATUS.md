@@ -1,3 +1,7 @@
+# v1.36.0 · Đo nhịp chiếu và độ trễ bốn điểm trong ba phút
+
+Đã dựng Release không cảnh báo, qua 12.687 kiểm tra lõi, nhập CFG và chạy scripts/smoke.ps1. Đã thử biên thời gian, đổi luồng, trễ hiển thị, 49.500 mẫu lia và thiếu dữ liệu dựng hình. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.35.0 · So GPU Super Sharp trong cùng điều kiện chơi
 
 Đã dựng Release không cảnh báo và chạy 12.675 kiểm tra lõi. Thử sai game, Hz, màn hình, nhiệt độ đã thiếu, vượt ngưỡng và thay đổi trong một mẫu. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

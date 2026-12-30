@@ -183,7 +183,11 @@ Mở **Theo dõi** rồi chọn **Tự đo khi cắm một điện thoại USB**
 
 Trước khi chiếu, chọn **Đo 15 giây** hoặc **Đo nhanh 15 giây** cho USB và **Đo Wi-Fi 15 giây** khi kết nối không dây. Lượt ngắn dùng cấu hình video của đường truyền đang chọn, tắt âm thanh, ghi hình, điều khiển và bộ lọc. Để so hai đường truyền, xem [quy trình đo cùng cảnh](docs/DEVICE-TEST.md). Số khứ hồi ADB đo đường truyền. Muốn biết độ trễ từ thao tác đến hình, cần đo riêng.
 
-**Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**, chơi cùng một cảnh chuyển động khoảng ba phút. Đổi luồng hoặc ngắt quãng lâu sẽ đo lại. Thống kê độ trễ gần nhất có thể gồm mẫu trước bài thử. Ứng dụng chỉ dùng các nguồn đã bật, không lưu bài thử.
+**Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**. Chơi cùng một cảnh chuyển động khoảng ba phút. Ứng dụng chỉ dùng các nguồn đã bật và giữ bài thử trong RAM.
+
+- Từ v1.36.0, một lượt cần 180 báo cáo liên tiếp trong 171–189 giây. Mở lại video, đổi cấu hình hình ảnh hoặc gián đoạn sẽ bắt đầu đếm lại. Số lần mở lại tính cho cả phiên, kể cả trước khi bấm đo.
+- Giữ W+D, chuột phải bắn và trái ngắm theo bộ phím đã ghép, rồi lia X/Y. Dòng **Lia bốn điểm → ghi PC** chỉ tính lệnh trong lượt, cần 30 mẫu cho p95 và 100 cho p99. Đổi bộ phím hoặc nhịp gửi có thể khiến kết quả này bị loại. Độ trễ đến khi game phản hồi cần đo riêng.
+- **1% thấp** và **p99** cần đủ dữ liệu dựng hình từ trình phát. Nếu thiếu, vẫn xem được FPS hiển thị và tỷ lệ bỏ khung. Dòng **Gần nhất trong phiên** có thể gồm mẫu trước khi bấm đo.
 
 1. Mở khu luyện tập, dùng cùng một cảnh có chuyển động. Nhấn `Ctrl + Shift + P` để xem điểm chạm, FPS và độ trễ trên PC. Chạy thử khi đang giữ cả hướng chạy, bắn và ngắm.
 2. Để đo phản hồi hình ảnh, thả khóa chuột bằng `F1`, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.

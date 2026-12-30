@@ -1,5 +1,15 @@
 # Bản đồ kỹ thuật BDuongStacks
 
+## Luồng thay đổi v1.32.1 đến v1.36.0
+
+| Phần | Đường xử lý và giới hạn |
+| --- | --- |
+| Cập nhật | UpdateWorker → UpdateRecovery.Advance → UpdateFiles.FollowConfirmed. Chỉ nối kế hoạch đã xác nhận, giữ bản gốc để xét khôi phục, kiểm tra các tệp và cả đường dẫn đã xóa. |
+| USB và Wi-Fi | UsbRecovery tách bước tăng cạnh dài và FPS. Options.ForTransport bỏ mức học USB trên bản sao Wi-Fi. WifiRecovery xét từng nấc, dành lượt riêng cho tăng chất lượng hình. |
+| Chuột | LookFrames lưu tối đa 16 bước nhỏ để tính lại vận tốc khi Windows gom tín hiệu. Không chờ gom bổ sung. Tách dữ liệu học chuột cũ bằng MouseSetup.FirstCompatibleBuild. |
+| GPU | PlayConditions kiểm cùng game, Hz, màn hình, nhiệt. SharpPlayComparison tách Complete (đủ mẫu) khỏi Comparable (đủ điều kiện). |
+| Lượt đo | SessionPlayback đóng dấu lúc nhận báo cáo và đếm luồng thực sự có hình. PlayCheckPanel ghép PlayCheck, FrameTrial và Session.Window. Hủy hoặc kết thúc phải ngừng thu khoảng dựng và bỏ tham chiếu tới mẫu đầu. |
+
 ## Luồng thay đổi v1.28.1 đến v1.32.0
 
 | Phần | Đường xử lý và giới hạn |

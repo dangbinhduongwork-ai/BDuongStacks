@@ -1,5 +1,13 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Hồi quy v1.32.1 đến v1.36.0
+
+- Chạy scripts/check.ps1. Với scripts/test-recovery.ps1, giữ khóa xóa qua hai lần xác nhận, thử nối sai, hỏng bằng chứng và có tệp người dùng. Xác nhận tệp riêng được giữ. Phục hồi USB 960, 1280, 2400 px sau khi giảm đồng thời FPS và cạnh dài.
+- Dùng Tests với --cfg. So bước 1 và 2 xen kẽ, hai trục, có hoặc thiếu dấu cụm, bốn chế độ chuột ở 125–8.000 Hz, giữ bốn điểm. Thử đảo chiều và hai thứ tự nhả. Ghi rõ nếu chỉ dùng kênh ghi trên PC.
+- Wi-Fi đủ sáu chế độ. Trở về 60 → 90 → 120 sau các cửa sổ mới. Từ 30 thử 45 trước. Giữ trần đặt tay, không tăng giữa giao tranh. Đặt lại từng đường truyền khi dùng chung bộ phím.
+- So Gốc và Super Sharp khi cùng hoặc đổi game, Hz Android và PC, màn hình, nhiệt độ, kích thước. Mất điều kiện giữa lượt phải ngừng kết luận. Tắt phép đo thì ngừng kiểm tra bổ sung.
+- Kiểm tra hiệu năng cần đủ 180 khoảng báo cáo, kể cả lúc giao diện bận. Kiểm tra biên 171 và 189 giây, đổi luồng, đổi màn hình, thiếu khoảng dựng, mất nhịp và cửa sổ 49.500 lần ghi. Đối chứng thật theo [DEVICE-TEST](DEVICE-TEST.md), ghi riêng số lần mở lại, p99 khung PC và p99 ghi lệnh.
+
 ## Hồi quy v1.28.1 đến v1.32.0
 
 - Trên Windows, chạy `scripts/test-recovery.ps1`. Sau xác nhận WPF, khóa xóa pending.bin phải gây lỗi chia sẻ 32 và lần dọn tiếp chỉ giữ bản mới. Nhật ký sai, tệp sửa và cập nhật ngắt trước xác nhận là các ca riêng.

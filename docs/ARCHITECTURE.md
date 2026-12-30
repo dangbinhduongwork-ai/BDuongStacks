@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.36.0 · Đo nhịp chiếu và độ trễ bốn điểm trong ba phút
+
+Live mang số thứ tự luồng đã có hình đầu tiên và biên nhận báo cáo trước khi qua Dispatcher. PlayCheck kiểm 180 khoảng liên tục, thời lượng 171–189 giây. FrameTrial giữ kết quả khi thời lượng dựng phủ trong ±5%. SessionLatency lưu tối đa 65.536 thời lượng trong RAM. Window dùng hai con trỏ cùng lượt, tách p95/p99 của lia bốn điểm khỏi thống kê gần nhất. Không tăng tần suất ADB cho bài thử này.
+
 ## v1.35.0 · So GPU Super Sharp trong cùng điều kiện chơi
 
 PlayConditions kiểm tra điều kiện chung cho LinkComparison và SharpPlayComparison. Tách đủ mẫu (Complete) và đủ điều kiện (Comparable). Dùng đúng hai cửa sổ 120 mẫu. Session.Play dùng lại mốc focus, nhiệt và monitor, đọc Hz có hạn thời gian khi người dùng bắt đầu đo. Từng lần chuyển phiên tạo bộ đo mới.

@@ -1,5 +1,22 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## Ghi đối chứng từ v1.36.0
+
+Dùng cùng cảnh tập có chuyển động. Chạy từng cấu hình riêng, ghi model (bỏ serial), phiên bản Android, game, cảnh, mức FPS trong game, nguồn điện, Hz điện thoại và màn hình PC. Ghi codec, kích thước, bitrate yêu cầu, đệm, GPU và trần video. Giữ máy nguội giữa các lượt. Dừng nếu có cảnh báo nhiệt. Một ô trống nghĩa là chưa đo.
+
+| Đường truyền | Bộ lọc | Thời lượng · TB / p10 FPS · % bỏ | 1% thấp · p99 khung PC | p95 / p99 lia bốn điểm · số mẫu | Mở lại · nhiệt đỉnh | Mốc 15 / 30 / 60 phút |
+| --- | --- | --- | --- | --- | --- | --- |
+| USB | Gốc | | | | | |
+| USB | Lite | | | | | |
+| USB | Super Sharp | | | | | |
+| Wi-Fi | Gốc | | | | | |
+| Wi-Fi | Lite | | | | | |
+| Wi-Fi | Super Sharp | | | | | |
+
+Dùng **Kiểm tra hiệu năng** cho từng lượt ngắn. Khi đo dài, dùng các mốc lịch sử nếu đã cho phép, hoặc ghi tay tại các mốc. Đếm số lần mở lại trong cả phiên và ghi riêng thời điểm thử. Nếu Auto đổi luồng, không gộp số liệu hai luồng. Lặp lại với thứ tự đảo ngược. Dùng camera tốc độ cao để đo riêng từ nút vật lý tới thay đổi hình ảnh.
+
+## Quy trình cơ bản
+
 Chưa có số đo game trên Android thật cho đợt v1.8.1 đến v1.12.0. Chạy riêng USB và Wi-Fi trên máy 60, 90 và 120 Hz. Ghi model, Android, phiên bản, màn hình PC, loại kết nối, thời lượng, game và cảnh thử. Lưu codec, chiều ảnh, bitrate, đệm, trạng thái GPU, nhiệt độ, Hz lúc đọc và trần đầu phiên. Thử Auto và trần cố định riêng. Giữ tùy chọn đo, lịch sử theo người dùng. Chỉ dùng dữ liệu đã đồng ý lưu.
 
 1. Dùng Bắt đầu chiếu, so cùng một cảnh và lần lượt chọn Thi đấu, Cân bằng, Chất lượng cao. Kiểm tra lại khi màn hình Android đang ở 60 Hz trên máy báo hỗ trợ 120 Hz. Ghi tách biệt nhịp video và FPS trong game.
