@@ -23,3 +23,8 @@ jobs:
       - name: Kiểm tra Core và cấu hình ký Setup
         shell: pwsh
         run: ./scripts/check-core.ps1
+      - name: Dựng engine đã ghim và toàn bộ ứng dụng WPF
+        shell: pwsh
+        run: |
+          ./scripts/setup.ps1
+          dotnet build BDuongStacks.slnx -c Release --warnaserror
