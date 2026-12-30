@@ -18,6 +18,24 @@ static class VideoComparisonChecks
         for (int i=1;i<=12;i++)
             motionStudy.Add(new(i>9?0:60,0),i,120,"1280x720",1,"gpu",3);
         check(motionStudy.Progress.Contains("Chờ"),"Three quiet samples invalidate the windows");
+        foreach(double interval in new[]{.01,.49,.8,.95,1.0,1.05,1.1,1.51,1.95})
+        {
+            var pair=new SharpPlayComparison();
+            for(int i=0;i<=120;i++) pair.Add(new(120,0),i,120,"1600x720",1,"gpu",3);
+            for(int i=0;i<=120;i++) pair.Add(new(110,0),121+i*interval,120,"1600x720",1,"gpu",1);
+            check(pair.Complete==(interval is >=.95 and <=1.05), $"Timed live GPU pair {interval}");
+            if (pair.Complete) check(pair.Describe().Contains("giây"),"Show duration of both live GPU trials");
+        }
+        var grade=new FilterState("gpu","decoder",1,1,40,false,false,true,0,0,0,0);
+        foreach(var changed in new[]{grade with { Strength=45 }, grade with { Lite=true },
+            grade with { Grade1=1 },grade with { Decoder="other" },grade with { Split=50 }})
+        {
+            var pair=new SharpPlayComparison();
+            for(int i=0;i<=120;i++) pair.Add(new(118,0),i,120,"1600x720",1,"gpu",3,
+                grade with {Strength=0,Status=3});
+            for(int i=121;i<=241;i++) pair.Add(new(115,0),i,120,"1600x720",1,"gpu",1,i<240 ? grade : changed);
+            check(!pair.Complete && pair.Describe().Contains("Gốc 0/120"),"Reject mixed live filter or decoder");
+        }
         foreach(int start in new[]{1,2,3})
         {
             int end = start==3 ? 2 : 3;
