@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.25.0 · Ổn định độ nhạy X và Y khi chuột dồn gói
+
+LookFrames dùng thời gian từ đầu nhóm trước tới đầu nhóm đã hoàn thành, chia theo tổng số báo cáo có trọng số. Không trì hoãn chuyển động hoặc thay dấu thời gian của hàng đợi. Raw và Thi đấu giữ đường xử lý cũ.
+
 ## v1.24.1 · Giữ tệp đã sửa khi phục hồi cập nhật
 
 Kiểm tra cùng kế hoạch được bảo vệ ở cả tiến trình chính và phụ. Chỉ sau khi đồng ý mới chuyển xung đột ra ngoài thư mục dọn tự động. Đọc lại băm ngay trước khi thực hiện. Xem RELEASE.md.
