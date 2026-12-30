@@ -35,14 +35,20 @@ public partial class MainWindow
         var gpu=session?.CurrentSharp;
         string key=$"{v.VideoRun}|{v.Transport}|{v.Plan}|{v.Size}|{v.Mode}|{v.Decoder}|{v.Renderer}|{v.Filter?.Effective()}|{v.FocusKey}|{v.Monitor}|{v.PlayerHz}|{v.Display}";
         bool invalid=v.StartTicks<checkSince || v.Probing || v.Editing || v.Filter is { Ready:false, Status:not -1 } ||
-            now<v.EndTicks || System.Diagnostics.Stopwatch.GetElapsedTime(v.EndTicks,now).TotalSeconds>.5;
+            now<v.EndTicks || System.Diagnostics.Stopwatch.GetElapsedTime(v.EndTicks,now).TotalSeconds>=1;
+        int previous=check.Count;
         check.AddReport(v.StartTicks,v.EndTicks,key,invalid ? null : v.Stats,v.Temp);
         if (check.Count<=1)
         {
-            checkStart=check.Count==1 ? v : null;
-            consistentInput=v.Input?.Setup!=null && v.Input.Rate>0;
+            checkStart=null;
+            consistentInput=true;
         }
-        else if (v.Input?.Setup!=checkStart?.Input?.Setup || v.Input?.Rate!=checkStart?.Input?.Rate)
+        // Starting the video trial before F1 is valid. Never combine two
+        // input setups or reset the video trial just for the first lock.
+        if (check.Count>0 && checkStart==null && v.Input is {Setup:not null,Rate:>0})
+            checkStart=session?.FirstInputInterval(v) ?? v;
+        if (checkStart!=null && (v.Input?.Setup!=checkStart.Input?.Setup || v.Input?.Rate!=checkStart.Input?.Rate ||
+            v.End.Epoch!=checkStart.Start.Epoch))
             consistentInput=false;
         if (check.Count<=1 && gpu!=null)
         {
@@ -51,7 +57,12 @@ public partial class MainWindow
         }
         if (check.Result is not { } r)
         {
-            PlayCheckInfo.Text=$"{check.Count}/{PlayCheck.Target} mẫu · {check.Duration:0} giây · Giữ cùng cảnh chuyển động. Đổi cấu hình hoặc gián đoạn sẽ đo lại.";
+            string reset=previous>0 && check.Count<=1
+                ? invalid ? "Mẫu trễ hoặc phiên đang chỉnh. Đo lại. " : "Đổi cảnh, cấu hình hoặc gián đoạn. Đo lại. "
+                : "";
+            string hint=checkStart==null ? "Khóa chuột để đo thêm độ trễ lia." :
+                consistentInput ? "Giữ cùng cảnh chuyển động." : "Đã đổi cấu hình chuột. Chỉ đo video.";
+            PlayCheckInfo.Text=$"{reset}{check.Count}/{PlayCheck.Target} mẫu · {check.Duration:0} giây · {hint}";
             return;
         }
         string filter=v.Filter is {Status:1 or 2} f ? f.Lite ? "Lite" : "Super Sharp" : "Gốc";
@@ -64,10 +75,11 @@ public partial class MainWindow
         if (gpu?.ReadTrial(check.Duration) is { } frames)
             summary+=$"\nDựng PC · 1% thấp {frames.Low:0.#} FPS · p99 {frames.P99:0.##} ms · {frames.Count} khoảng";
         else summary+="\nChưa đủ khoảng dựng hình để tính p99 và 1% thấp.";
-        string? reason="Thiếu hoặc đã đổi cấu hình chuột";
+        string? reason=checkStart==null ? "Chưa khóa chuột" : "Đã đổi cấu hình hoặc lượt đo chuột";
         var scoped=consistentInput && checkStart!=null && session!=null ? session.Window(checkStart,v,out reason) : null;
+        double mouseSeconds=checkStart==null ? 0 : System.Diagnostics.Stopwatch.GetElapsedTime(checkStart.StartTicks,v.EndTicks).TotalSeconds;
         summary+=scoped is { Count:>=30 }
-            ? $"\nLia bốn điểm → ghi PC · {scoped}"+(scoped.Count<100 ? " · cần 100 mẫu cho p99" : "")
+            ? $"\nLia bốn điểm → ghi PC · cửa sổ {mouseSeconds:0.#} giây · {scoped}"+(scoped.Count<100 ? " · cần 100 mẫu cho p99" : "")
             : $"\n{reason}. Thử giữ W+D, bắn, ngắm và lia.";
         var metrics=new List<string>();
         if (v.Input?.RawToWrite is {Count:>=30} raw) metrics.Add($"Chuột → ghi PC p95 {raw.P95:0.##} ms");
@@ -99,6 +111,18 @@ public partial class MainWindow
         if (playCheck.Count!=1) throw new InvalidOperationException("Mixed player runs in manual check");
         Frame(true,true);
         if (playCheck.Count!=0) throw new InvalidOperationException("Stale report in manual check");
+        Frame(true);
+        var input=new InputHealth(null,null,null,120,1,0,0){Setup=MouseSetup.From(new Layout())};
+        var first=new Live(plan,new(119,1),"1600 × 720",36,"d3d11va",Transport:"wifi",
+            StartTicks:tick,EndTicks:tick+second,VideoRun:run,Input:input);
+        ObservePlayCheck(first,tick+second+second*51/100);
+        if (playCheck.Count!=2 || checkStart!=first || !consistentInput)
+            throw new InvalidOperationException("Late first mouse lock or delayed UI discarded a valid report");
+        tick+=second;
+        ObservePlayCheck(first with {StartTicks=tick,EndTicks=tick+second,Input=input with {Rate=240}},tick+second);
+        if (consistentInput || playCheck.Count!=3) throw new InvalidOperationException("Mixed mouse rates in trial");
+        tick+=second;
+        Frame(true,true);
         for(int i=0;i<PlayCheck.Target;i++) Frame(true);
         if (playCheck!=null || !PlayCheckInfo.Text.Contains("180 giây") || !PlayCheckInfo.Text.Contains("WIFI") ||
             !PlayCheckInfo.Text.Contains("119 FPS") || !PlayCheckInfo.Text.Contains("Chưa đủ khoảng dựng hình") ||

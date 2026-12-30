@@ -43,6 +43,9 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
     readonly TimingWindow responseTimes = new(), responseGaps = new();
     void ClearResponses() { responseTimes.Reset(); responseGaps.Reset(); }
     readonly SessionLatency inputSession = new();
+    internal Live FirstInputInterval(Live v) =>
+        v.End.Epoch==v.Start.Epoch+1 && inputSession.StartsWithin(v.End,v.StartTicks,v.EndTicks)
+            ? v with { Start=new(v.End.Epoch,0) } : v;
     internal TailStats? Window(Live first, Live last,out string? reason) =>
         inputSession.Between(first.Start,last.End,out reason);
     internal WifiProbeSchedule WifiSchedule { get; } = new();

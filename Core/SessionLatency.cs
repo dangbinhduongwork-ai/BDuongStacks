@@ -162,6 +162,14 @@ public sealed class SessionLatency
             count<100 ? $"Lia bốn điểm {count}/100 mẫu cho p99" : null;
         return new(count, values[count-count/20-1], count>=100 ? values[count-count/100-1] : null, values[^1]);
     }
+    // The first F1 lock may fall inside a video report. Only the scope
+    // created within this interval can legitimately start at sample zero.
+    public bool StartsWithin(Cursor end,long startTicks,long endTicks)
+    {
+        lock (scopeGate)
+            return epoch==end.Epoch && since>=startTicks && since<=endTicks;
+    }
+
     public void BeginScope(long timestamp)
     {
         lock (scopeGate)

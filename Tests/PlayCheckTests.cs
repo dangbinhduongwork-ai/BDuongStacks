@@ -4,6 +4,13 @@ static class PlayCheckTests
 {
     internal static void Run(Action<bool,string> check)
     {
+        var scope=new SessionLatency();
+        scope.BeginScope(5000);
+        var locked=scope.Mark();
+        check(scope.StartsWithin(locked,5000,6000) && !scope.StartsWithin(locked,5001,6000) &&
+            !scope.StartsWithin(locked,3000,4999),"First mouse scope must start within its own report");
+        scope.BeginScope(7000);
+        check(!scope.StartsWithin(locked,0,8000),"A newer scope must not admit stale motion");
         var rail=new ToolbarIdle();
         check(rail.Show(true,false,false,100) && rail.Show(true,false,false,2599) && !rail.Show(true,false,false,2600),
             "Auto-hide fullscreen tools only after 2.5 seconds");
