@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.27.0 · Phục hồi chất lượng lúc nghỉ và loại mẫu trễ đã cũ
+
+TimingWindow dùng đồng hồ đơn điệu, tách mẫu mới khỏi lịch sử. WifiWatch cần hoạt động mới. UsbRecovery lưu tối đa hai mức đã hạ trong phiên, giám sát thử lại và dừng khi lỗi. Không đưa trạng thái USB qua Wi-Fi.
+
 ## v1.26.0 · Auto học đúng bộ phím và cảnh báo khi xuất CFG
 
 MouseSetup nhận diện phiên bản xử lý, phím D-pad theo thứ tự, vùng chết, giữ tâm và phím chuyển. Chỉ Auto từ 1.26.0 dùng chung bằng chứng tương thích. CfgPreview tách SettingNotes khỏi Omissions. D-pad nhận BDuongStacksKeepPadCenter khi giá trị JSON đúng kiểu boolean.

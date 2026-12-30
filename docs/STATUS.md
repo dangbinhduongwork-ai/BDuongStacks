@@ -1,3 +1,7 @@
+# v1.27.0 · Phục hồi chất lượng lúc nghỉ và loại mẫu trễ đã cũ
+
+Dựng Release không cảnh báo. Tests đạt 10.685 kiểm tra, gồm các mốc 30, 31, 90 và 180 giây, USB 1600 → 1280 → 960 rồi phục hồi khi nghỉ, giữ giới hạn thủ công và thử lỗi. Chưa đo nhiệt khi chơi lâu. Tiếp theo đối chiếu thời lượng A/B.
+
 # v1.26.0 · Auto học đúng bộ phím và cảnh báo khi xuất CFG
 
 Đạt 10.668 kiểm tra lõi, dựng Release không cảnh báo. Đã thử tiến lùi lịch sử Auto và cả hai trạng thái giữ tâm trong BDuongStacks. Chưa thử trình nhập CFG bên ngoài. Tiếp theo xử lý tuổi mẫu và phục hồi chất lượng.
