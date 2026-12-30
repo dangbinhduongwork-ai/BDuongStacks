@@ -1455,7 +1455,7 @@ var plan19 = stablePlan with { Fps = 120 };
 var phone19=phone with { BatteryC=36, CurrentHz=120 };
 PlayRun Run19(int rate, double p95) => Past(plan19) with
 {
-    Build=new Version(1,26,0),
+    Build=MouseSetup.FirstCompatibleBuild,
     Device=phone19, Scoped=new(180,3,5,8), Stats=new(61,119,115,0,0,0),
     Mouse = new(new(256, .3, .6) { P99 = 1 }, new(256, .1, .2) { P99 = .8 }, new(256, 1, p95) { P99 = p95 + 2 }, rate, 10, 0, 400)
     { Setup = key19, PacketHz = 980, DispatchHz = rate }
@@ -1473,7 +1473,8 @@ foreach(var incompatible in new Layout[] {
 }
 Check(Choose19(records19.Select(r=>r with { Build=new Version(1,20,0) }))==120 &&
       Choose19(records19.Select(r=>r with { Build=null }))==120 &&
-      Choose19(records19.Select(r=>r with { Build=new Version(1,26,1) }))==240,
+      Choose19(records19.Select(r=>r with { Build=new Version(1,28,1) }))==120 &&
+      Choose19(records19.Select(r=>r with { Build=new Version(1,29,1) }))==240,
       "Only learn from compatible motion estimators");
 var candidate19 = records19[^1];
 foreach (int hz in new[]{118,119,120})

@@ -4,7 +4,7 @@ static class PlayEvidenceChecks
 {
     internal static void Run(Action<bool,string> check,Layout map,PlayRun basis,DateTimeOffset now)
     {
-        basis=basis with { Build=new Version(1,26,0), Device=basis.Device with { CurrentHz=120 }, Stats=new(120,117,114,1,.01,0) };
+        basis=basis with { Build=MouseSetup.FirstCompatibleBuild, Device=basis.Device with { CurrentHz=120 }, Stats=new(120,117,114,1,.01,0) };
         var control=basis with { Scoped=new(200,4,6,9), Seconds=1800, Stats=basis.Stats with {Count=1800},
             Checkpoints=[new(15,basis.Stats,36,null,null,null,null),new(30,basis.Stats,38,null,null,null,null)] };
         foreach(int cap in new[]{60,90,120})

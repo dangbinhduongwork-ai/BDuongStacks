@@ -4,6 +4,10 @@ static class BurstAimChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        var map=new Layout { SensitivityX=1.30,SensitivityY=1.14,
+            Aim=new Aim(Boost:.25) {Camera=CameraMode.Adaptive} };
+        map.PairMouse(true);
+        CheckShort(map,check);
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
         foreach (int hz in new[] { 125, 500, 1000, 4000, 8000 })
@@ -34,6 +38,8 @@ static class BurstAimChecks
         if (pan==null) return;
         copy.GroupCfgTaps();
         copy.QuickCfgFps(pan.Id,true);
+        CheckShort(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
+        Console.WriteLine("PASS · CFG 32 reports, grouped and ungrouped 125-8000 Hz, X/Y within 1 px");
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
         foreach (bool y in new[] {false,true})
@@ -49,7 +55,25 @@ static class BurstAimChecks
         }
     }
 
-    static double Travel(MouseFeel feel, int hz, int rate, bool vertical, int gap, Layout? source=null, int[]? groups=null)
+    static void CheckShort(Layout map,Action<bool,string> check)
+    {
+        foreach(var feel in new[]{MouseFeel.Precision,MouseFeel.Adaptive,MouseFeel.Custom,MouseFeel.Raw,MouseFeel.Competitive})
+        foreach(int hz in new[]{125,250,500,1000,2000,4000,8000})
+        foreach(bool vertical in new[]{false,true})
+        {
+            double even=Travel(feel,hz,120,vertical,0,map,[1],32);
+            foreach(int gap in new[]{0,1,49,50,51,80})
+            foreach(bool known in new[]{false,true})
+            {
+                double burst=Travel(feel,hz,120,vertical,gap,map,[8],32,known);
+                check(even>0 && Math.Abs(burst-even)<=1,
+                    $"Short {feel} {hz} Hz Y={vertical} gap={gap} explicit={known} {even} vs {burst}");
+            }
+        }
+    }
+
+    static double Travel(MouseFeel feel, int hz, int rate, bool vertical, int gap, Layout? source=null, int[]? groups=null,
+        int count=2000,bool known=false)
     {
         var map = source==null ? new Layout() : Layout.Read(source.Export());
         if (source==null)
@@ -77,17 +101,24 @@ static class BurstAimChecks
         foreach (string key in new[] {map.Pad[0],map.Pad[3],"Mouse2","Mouse1"}) engine.Key(key,true);
         moving = true;
         var frames = new LookFrames(rate,1000000);
-        int end=0, group=0;
-        for (int i=0;i<2000;i++)
+        int end=0, group=0, start=0, nextTick=1;
+        for (int i=0;i<count;i++)
         {
-            if(i==end) end=Math.Min(2000,i+(groups==null ? 8 : groups[group++%groups.Length]));
-            long t = 10000L+(end-1)*(1000000/hz)-(end-1-i)*gap;
-            frames.AddTimed(vertical?0:1,vertical?1:0,map.Aim,t,map.Aim.MouseDpi,feel);
-            if (i*rate/hz != (i+1)*rate/hz) frames.Flush(engine,map.Fps.Filter());
+            if(i==end)
+            {
+                start=i;
+                end=Math.Min(count,i+(groups==null ? 8 : groups[group++%groups.Length]));
+                if (count==32) while ((end-1)*rate>=nextTick*hz) { frames.Flush(engine,map.Fps.Filter()); nextTick++; }
+            }
+            long t = 10000L+(end-1)*(1000000/hz)+(count==32 ? i-start : i-end+1)*gap;
+            int batch=known ? i==start ? end-start : -1 : 0;
+            frames.AddTimed(vertical?0:1,vertical?1:0,map.Aim,t,map.Aim.MouseDpi,feel,batch);
+            if (count!=32 && i*rate/hz != (i+1)*rate/hz) frames.Flush(engine,map.Fps.Filter());
         }
         frames.Flush(engine);
         if (!engine.ScopedCombat || engine.Count!=4) throw new InvalidOperationException("Lost scoped combat");
         engine.Release();
+        if (engine.Count!=0 || engine.ClippedSweeps!=0) throw new InvalidOperationException("Burst release or clipping");
         return distance;
     }
 }
