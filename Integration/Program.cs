@@ -11,6 +11,7 @@ internal static class Program
 {
     [StructLayout(LayoutKind.Sequential)] struct Pixel { public int X, Y; }
     [DllImport("user32")] static extern nint WindowFromPoint(Pixel point);
+    [DllImport("user32")] static extern void SwitchToThisWindow(nint window, bool altTab);
     [DllImport("user32")] static extern nint GetDC(nint window);
     [DllImport("user32")] static extern int ReleaseDC(nint window, nint dc);
     [DllImport("gdi32")] static extern uint GetPixel(nint dc, int x, int y);
@@ -91,6 +92,11 @@ internal static class Program
             await Task.Delay(120);
             if (!overlay.HasInputFocus)
             {
+                // Windows can report an active WPF window while shell UI
+                // still owns the foreground. Switch only to our own fixture.
+                // The native focus check below must still pass before input.
+                if (attempt==10 && overlay.IsVisible && File.Exists(Android.Tool("fixture-only")))
+                    SwitchToThisWindow(new WindowInteropHelper(overlay).Handle,true);
                 bool activated = overlay.Activate();
                 bool focused = surface.Focus();
                 Console.WriteLine($"Playback focus · activated {activated} · active {overlay.IsActive} · focused {focused} · visible {overlay.IsVisible} · owner {overlay.FocusOwner}");
