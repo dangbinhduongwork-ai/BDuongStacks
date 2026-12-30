@@ -26,13 +26,26 @@ public sealed class UsbRecovery
 
     public void Reduced(Device d, Options o, Plan from, Plan to)
     {
-        bool sizeCut=from.Size>to.Size && from.Fps==to.Fps;
-        bool rateCut=from.Size==to.Size && from.Fps>to.Fps;
-        if (!Eligible(d,o) || blocked || !(sizeCut || rateCut) || to.Size<=0 || to.Fps<=0 ||
-            from.Mbps<to.Mbps || from.Codec!=to.Codec || from.Hardware!=to.Hardware || from.Audio!=to.Audio) return;
+        if (!Eligible(d,o) || blocked || from==to) return;
+        // Lower can cap the long edge at 1280 on the same step as 90 → 60.
+        // Split this into two reversible steps so a raise never changes both.
+        if (from.Size<to.Size || from.Fps<to.Fps || to.Size<=0 || to.Fps<=0 ||
+            from.Mbps<to.Mbps || from.Codec!=to.Codec || from.Hardware!=to.Hardware || from.Audio!=to.Audio ||
+            from.Size==to.Size && from.Fps==to.Fps)
+        {
+            InvalidatePath();
+            return;
+        }
         if (attempted>0) { blocked=true; return; }
         if (reductions.TryPeek(out var last) && last.To!=from) reductions.Clear();
-        if (reductions.Count==MaxTrials) { blocked=true; return; }
+        bool mixed=from.Size!=to.Size && from.Fps!=to.Fps;
+        if (reductions.Count+(mixed?2:1)>MaxTrials) { blocked=true; return; }
+        if (mixed)
+        {
+            var intermediate=@from with { Size=to.Size };
+            reductions.Push((from,intermediate));
+            from=intermediate;
+        }
         reductions.Push((from,to));
     }
 

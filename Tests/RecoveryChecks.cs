@@ -72,6 +72,34 @@ static class RecoveryChecks
             check(p==full && !steps.HasPath && steps.TryRaise(usb,o,p,full,true,true)==null,
                 "Mixed reductions return exactly to the original USB plan");
         }
+        foreach(int width in new[]{960,1280})
+        foreach(int cuts in new[]{2,3,4})
+        {
+            var small=new Phone(34,width,720,120,8000,36){CurrentHz=120};
+            var path=new UsbRecovery();
+            var initial=Plan.Pick(small,o);
+            var current=initial;
+            for(int i=0;i<cuts;i++)
+            {
+                var lower=current.UnderLoad(small,o,false);
+                path.Reduced(usb,o,current,lower);
+                current=lower;
+            }
+            check(current.Size==1280 && current.Fps<=60,"Small source simultaneous size and FPS reduction");
+            for(int i=0;i<=cuts;i++)
+            {
+                check(path.TryRaise(usb,o,current,initial,true,false)==null,"Wait until idle after a mixed reduction");
+                var raised=path.TryRaise(usb,o,current,initial,true,true);
+                check(raised!=null && (raised.Fps>current.Fps ^ raised.Size>current.Size),"Reverse a single axis at a time");
+                current=raised!;
+            }
+            check((current with { Mbps=initial.Mbps })==initial && current.Mbps<=initial.Mbps && !path.HasPath,
+                $"Recover {width} px after {cuts} reductions within the bitrate budget");
+        }
+        var stale=new UsbRecovery();
+        stale.Reduced(usb,o,full,mid);
+        stale.Reduced(usb,o,mid,mid with { Hardware=!mid.Hardware });
+        check(!stale.HasPath,"An untracked decoder change must not prevent conservative recovery");
         var cool=new UsbRecovery();
         cool.Reduced(usb,o,full,mid);
         cool.InvalidatePath();
