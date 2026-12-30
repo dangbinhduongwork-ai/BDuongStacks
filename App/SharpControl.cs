@@ -16,7 +16,7 @@ internal sealed class SharpControl : IDisposable
     internal bool Lite => manualLite || autoLite;
     internal bool StudyLimited => Paused || Reduced || autoLite || gameBypass;
     internal BDuong.SharpPlayComparison? Comparison { get; set; }
-    internal void ObservePlay(BDuong.Sample sample,double seconds,int cap,string size,bool paused)
+    internal void ObservePlay(BDuong.Sample sample,double seconds,int cap,string size,bool paused,BDuong.PlayConditions context)
     {
         if (Comparison == null || Comparison.Complete) return;
         var state=SnapshotFilter();
@@ -24,7 +24,7 @@ internal sealed class SharpControl : IDisposable
         if (paused || Comparing || StudyLimited || retryAt.HasValue)
         { Comparison.Clear("Đo tạm dừng hoặc mẫu đến muộn. Chờ mức lọc ổn định để đo lại."); return; }
         if (Enabled ? status==3 : status!=3) return; // wait for the toolbar switch
-        Comparison.Add(sample,seconds,cap,size,state.Viewport,state.Adapter,status,state);
+        Comparison.Add(sample,seconds,cap,size,state.Viewport,state.Adapter,status,state,context);
     }
     void SetMode()
     {

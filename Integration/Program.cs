@@ -165,10 +165,11 @@ internal static class Program
                 // the requested power state, viewport and adapter.
                 sharp.Comparison = playComparison;
                 for (int i=0; i<=120; i++)
-                    sharp.ObservePlay(new(enabledNow ? 116 : 119,0),++simulatedSecond,120,"480x240",false);
+                    sharp.ObservePlay(new(enabledNow ? 116 : 119,0),++simulatedSecond,120,"480x240",false,
+                        new("fixture",120,144,1,36));
                 sharp.Comparison = null;
             }
-            if (!playComparison.Complete || !playComparison.Describe().Contains("119 → 116"))
+            if (!playComparison.Comparable || !playComparison.Describe().Contains("119 → 116"))
                 throw new Exception("Missing comparison from the two player states");
             Console.WriteLine("PASS · real GPU toolbar states and two simulated 120-sample gameplay windows");
             Console.WriteLine("PASS · live GPU comparison on the same stream and toolbar");

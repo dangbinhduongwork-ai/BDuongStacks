@@ -7,11 +7,12 @@ static class VideoComparisonChecks
         Plan plan = new(120, 1600, 20, "h264", false, true);
         var trials = VideoTrial.Sequence(plan, ["h264", "h265"]);
         var motionStudy = new SharpPlayComparison();
+        var environment=new PlayConditions("fixture",120,144,1,36);
         for (int i=0;i<=120;i++)
-            motionStudy.Add(new(i==80?0:60,0),i,120,"1280x720",1,"gpu",3);
+            motionStudy.Add(new(i==80?0:60,0),i,120,"1280x720",1,"gpu",3,context:environment);
         check(motionStudy.Progress.Contains("Đủ mẫu"),"Keep one stall and allow 60 FPS on a 120 Hz cap");
         for (int i=121;i<=241;i++)
-            motionStudy.Add(new(60,0),i,120,"1280x720",1,"gpu",1);
+            motionStudy.Add(new(60,0),i,120,"1280x720",1,"gpu",1,context:environment);
         check(motionStudy.Complete && motionStudy.Describe().Contains("59") &&
             motionStudy.Progress.Contains("Đã so"),"Isolated stall counts toward the mean");
         motionStudy.Clear();
@@ -27,6 +28,25 @@ static class VideoComparisonChecks
             if (pair.Complete) check(pair.Describe().Contains("giây"),"Show duration of both live GPU trials");
         }
         var grade=new FilterState("gpu","decoder",1,1,40,false,false,true,0,0,0,0);
+        foreach (var other in new[]{environment with { Match="another" },environment with { Match=null },
+            environment with { Monitor=2 },environment with { DisplayHz=60 },environment with { AndroidHz=0 },
+            environment with { AndroidHz=90 },environment with { Temp=0 },environment with { Temp=40 },
+            environment with { Temp=double.NaN },environment with { Temp=43 },default})
+        {
+            var invalid=new SharpPlayComparison();
+            for(int i=0;i<242;i++)
+                invalid.Add(new(120,0),i,120,"1600x720",1,"gpu",i<=120?3:1,context:i==170?other:environment);
+            check(invalid.Complete && !invalid.Comparable && invalid.Describe().Contains("Chỉ xem") &&
+                  !invalid.Describe().Contains("→"),"Unmatched or missing context keeps only individual readings");
+        }
+        foreach (int high in new[]{37,38})
+        {
+            var range=new SharpPlayComparison();
+            for(int i=0;i<242;i++)
+                range.Add(new(119,0),i,120,"1600x720",1,"gpu",i<=120?3:1,
+                    context:environment with { Temp=i==35 ? 34 : i==205 ? high : 36 });
+            check(range.Comparable==(high==37),"Compare temperature range of both entire windows");
+        }
         foreach(var changed in new[]{grade with { Strength=45 }, grade with { Lite=true },
             grade with { Grade1=1 },grade with { Decoder="other" },grade with { Split=50 }})
         {
@@ -41,7 +61,7 @@ static class VideoComparisonChecks
             int end = start==3 ? 2 : 3;
             var study = new SharpPlayComparison();
             void Capture(int i,int mode,string gpu="gpu-a") =>
-                study.Add(new(mode==3?119:116,mode==3?0:1),i,120,"1280x720",123,gpu,mode);
+                study.Add(new(mode==3?119:116,mode==3?0:1),i,120,"1280x720",123,gpu,mode,context:environment);
             for(int i=1;i<=121;i++)Capture(i,start);
             for(int i=122;i<=241;i++)Capture(i,end);
             check(!study.Complete,"Mixed first second does not count");

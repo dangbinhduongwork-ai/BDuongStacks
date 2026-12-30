@@ -1,10 +1,10 @@
 namespace BDuong;
 
 // Explicit, in-memory comparison. The user switches the toolbar button.
-// Two bounded windows, no frame capture, command injection or extra probes.
+// Two bounded windows. No frame capture or raw device/app identifiers.
 public sealed class SharpPlayComparison
 {
-    readonly Queue<Sample> original = new(120), filtered = new(120);
+    readonly Queue<(Sample Frame, PlayConditions Context)> original = new(120), filtered = new(120);
     readonly Queue<double> boundaries = new(121);
     FilterState? filter;
     string? decoder,reason;
@@ -13,9 +13,10 @@ public sealed class SharpPlayComparison
     string? texture, adapter;
     double last;
     public bool Complete => original.Count==120 && filtered.Count==120;
+    public bool Comparable => Complete && reason==null;
     bool? active;
     string? report;
-    public string Progress => Complete ? "Đã so FPS · xem ở GPU" :
+    public string Progress => Complete ? Comparable ? "Đã so FPS · xem ở GPU" : "Chỉ có số liệu · xem ở GPU" :
         active is not bool on ? "Chờ cảnh chuyển động" :
         (on ? filtered : original).Count==120 ? "Đủ mẫu · đổi bằng nút GPU" :
         $"{(on ? "Lọc" : "Gốc")} {(on ? filtered : original).Count}/120";
@@ -36,7 +37,7 @@ public sealed class SharpPlayComparison
     }
 
     public void Add(Sample frame, double seconds, int cap, string size, int view, string? gpu, int status,
-        FilterState? state=null)
+        FilterState? state=null, PlayConditions context=default)
     {
         if (Complete) return;
         if (view==0 || string.IsNullOrEmpty(gpu) || string.IsNullOrEmpty(size) || cap<=0 ||
@@ -70,7 +71,7 @@ public sealed class SharpPlayComparison
         if (quiet>=3) { Clear("Cảnh tĩnh quá lâu. Hãy thử lại khi đang chuyển động."); return; }
         if (window.Count==120) { window.Dequeue(); boundaries.Dequeue(); }
         boundaries.Enqueue(seconds);
-        window.Enqueue(frame);
+        window.Enqueue((frame,context));
         if (window.Count>=5) reason=null;
         if (window.Count!=120) return;
         double elapsed=seconds-boundaries.Peek();
@@ -80,6 +81,18 @@ public sealed class SharpPlayComparison
             return;
         }
         if (on) filteredSeconds=elapsed; else originalSeconds=elapsed;
+        if (Complete)
+        {
+            var reference=original.Peek().Context;
+            double low=reference.Temp, high=low;
+            foreach (var row in original.Concat(filtered))
+            {
+                if (reference.Problem(row.Context) is string issue) { reason=issue; return; }
+                low=Math.Min(low,row.Context.Temp);
+                high=Math.Max(high,row.Context.Temp);
+            }
+            reason=PlayConditions.TemperatureProblem(low,high);
+        }
     }
 
     public string Describe()
@@ -87,8 +100,13 @@ public sealed class SharpPlayComparison
         if (report!=null) return report;
         if (original.Count<120 || filtered.Count<120)
             return $"{(reason==null ? "" : reason+" ")}Gốc {original.Count}/120 · bật lọc {filtered.Count}/120. Giữ cùng cảnh chuyển động. Đủ 120 mẫu thì đổi bằng nút GPU trên thanh chiếu.";
-        var a=PlaybackStats.Calculate(original,null,null)!;
-        var b=PlaybackStats.Calculate(filtered,null,null)!;
+        var a=PlaybackStats.Calculate(original.Select(x=>x.Frame),null,null)!;
+        var b=PlaybackStats.Calculate(filtered.Select(x=>x.Frame),null,null)!;
+        if (!Comparable)
+            return report=$"Chỉ xem số liệu từng lượt. {reason}\n"+
+                $"Gốc · {originalSeconds:0.#} giây · TB {a.MeanFps:0.#} FPS · p10 {a.P10Fps} · bỏ {a.LossPercent:0.##}%\n"+
+                $"Lọc · {filteredSeconds:0.#} giây · TB {b.MeanFps:0.#} FPS · p10 {b.P10Fps} · bỏ {b.LossPercent:0.##}%\n"+
+                "Bỏ chọn rồi bật lại để đo cùng cảnh.";
         return report=$"120 mẫu mỗi mức · Gốc → bật · {originalSeconds:0.#} → {filteredSeconds:0.#} giây · TB {a.MeanFps:0.#} → {b.MeanFps:0.#} FPS · p10 {a.P10Fps} → {b.P10Fps} · bỏ {a.LossPercent:0.##}% → {b.LossPercent:0.##}%. Hai đoạn chơi có thể khác cảnh.";
     }
 }

@@ -379,7 +379,7 @@
                           ToolTip="Chỉ khi đang chiếu với bộ lọc. Tự tắt khi rời trang GPU."/>
                 <TextBlock Style="{StaticResource Meta}" Text="Ảnh mẫu minh họa · kéo thanh để dời đường chia." TextWrapping="Wrap" Margin="3,2,0,9"/>
                 <CheckBox Name="WatchFilter" Content="So FPS khi chơi · 120 mẫu mỗi mức" IsEnabled="False" Click="ToggleFilterStudy"
-                          ToolTip="Mỗi mức cần 120 mẫu trong 114–126 giây. Dùng nút GPU trên thanh chiếu để đổi mức. Dữ liệu chỉ ở RAM, xóa khi bỏ chọn hoặc kết thúc phiên."/>
+                          ToolTip="Mỗi mức cần 120 mẫu trong 114–126 giây. Dùng nút GPU để đổi mức. Khi chọn, ứng dụng kiểm tra game, Hz và nhiệt độ pin. Thiếu điều kiện sẽ chỉ hiện số liệu từng lượt. Dữ liệu ở RAM, xóa khi bỏ chọn hoặc kết thúc phiên."/>
                 <TextBlock Name="FilterStudy" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="3,4"/>
                 <CheckBox Name="UseLite" Click="Edited" Content="Lite · làm nét nhẹ ở cỡ nguồn" Margin="0,0,0,6" ToolTip="Lọc 5 điểm trên độ sáng, không phóng nét. Nên thử trên GPU yếu."/>
                 <CheckBox Name="Denoise" Click="Edited" Content="Hạn chế viền sáng và nhiễu nén" Margin="0,0,0,6" ToolTip="Giới hạn theo vùng sáng tối lân cận. Có thể tăng tải GPU và làm mềm chi tiết nhỏ."/>

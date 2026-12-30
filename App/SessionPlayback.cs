@@ -75,6 +75,9 @@ internal partial class Session
         double usbAt = 0;
         string? focusKey = null;
         long focusAt = 0;
+        SharpPlayComparison? study=null;
+        double studyStart=0,displayAt=double.NegativeInfinity,temperatureAt=double.NegativeInfinity;
+        int studyHz=0;
         var previousSample = inputSession.Mark();
         long previousTicks = Stopwatch.GetTimestamp();
         bool roomToRaise = false;
@@ -87,6 +90,19 @@ internal partial class Session
             var trend = latest != null && pulse == null && overlay?.EditorVisible != true ?
                 stability.Add(watch.Elapsed.TotalSeconds, latest, temp) : null;
             int playerHz = MonitorRate.Read(displayWindow, out nint monitor);
+            if (received!=0 && latest!=null && study is {Complete:false} && sharp?.Comparison==study)
+            {
+                var now=watch.Elapsed.TotalSeconds;
+                string? game=Environment.TickCount64-focusAt<=5000 ? focusKey : null;
+                int hz=now-displayAt<=30 ? studyHz : 0;
+                double temperature=now-temperatureAt<=20 ? temp : 0;
+                // Allow initial reads to finish. Missing evidence after that
+                // still permits raw statistics, never a qualified comparison.
+                if (now-studyStart>=5 || game!=null && hz>0 && temperature>0)
+                    sharp.ObservePlay(latest,received/(double)Stopwatch.Frequency,plan.Fps,size,
+                        pulse!=null || overlay?.EditorVisible==true || Stopwatch.GetElapsedTime(received).TotalSeconds>.5,
+                        new(game,hz,playerHz,monitor,temperature));
+            }
             double? queueAge=null, writeAge=null;
             Latency? queueInterval=null,writeInterval=null;
             var freshQueue=link?.QueueDelay.Recent(out queueAge,out _,out queueInterval,device.Wireless);
@@ -166,8 +182,6 @@ internal partial class Session
                     lastFrameAt = watch.Elapsed.TotalSeconds;
                 }
                 latest = sample;
-                sharp?.ObservePlay(sample,received/(double)Stopwatch.Frequency,plan.Fps,size,
-                    pulse!=null || overlay?.EditorVisible==true || Stopwatch.GetElapsedTime(received).TotalSeconds>.5);
                 Publish(received,cursor);
                 if (o.Record || fallback || o.Fps != 0 && !(o.Fps == 120 && (CheckWifi() || learnedLink != null))) return;
                 // A restart would dispose the editor and discard unsaved layouts.
@@ -320,6 +334,20 @@ internal partial class Session
         long usbStart = 0, wifiStart = 0;
         var nextUsbProbe = TimeSpan.FromSeconds(3);
         using var poll = CancellationTokenSource.CreateLinkedTokenSource(token);
+        Task<int>? displayRead=null;
+        SharpPlayComparison? readingFor=null;
+        async Task<int> ReadDisplay()
+        {
+            using var timeout=CancellationTokenSource.CreateLinkedTokenSource(poll.Token);
+            timeout.CancelAfter(1500);
+            try
+            {
+                var output=await Android.Adb(timeout.Token,"-s",device.Serial,"shell","dumpsys","display").ConfigureAwait(false);
+                return DisplayRate.Parse(output).Current;
+            }
+            catch (Exception ex) when (ex is IOException or OperationCanceledException or TimeoutException or System.ComponentModel.Win32Exception)
+            { return 0; }
+        }
         try
         {
             while (!p.HasExited && !token.IsCancellationRequested && next == null)
@@ -374,6 +402,30 @@ internal partial class Session
                     }
                 }
                 else player?.ArrangeVideo();
+                var requested=visible && sharp?.Comparison is {Complete:false} pending ? pending : null;
+                if (study!=requested)
+                {
+                    study=requested;
+                    studyStart=watch.Elapsed.TotalSeconds;
+                    studyHz=0;
+                    displayAt=double.NegativeInfinity;
+                }
+                if (displayRead is { IsCompleted:true })
+                {
+                    if (study!=null && study==readingFor)
+                    {
+                        studyHz=displayRead.IsCompletedSuccessfully ? displayRead.Result : 0;
+                        displayAt=watch.Elapsed.TotalSeconds;
+                    }
+                    _=displayRead.Exception;
+                    displayRead=null;
+                    readingFor=null;
+                }
+                if (study!=null && displayRead==null && watch.Elapsed.TotalSeconds-displayAt>=20)
+                {
+                    readingFor=study;
+                    displayRead=ReadDisplay();
+                }
                 if (focus is { IsCompleted: true })
                 {
                     var active = focus.IsCompletedSuccessfully ? ForegroundApp.Parse(focus.Result) : null;
@@ -409,7 +461,7 @@ internal partial class Session
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
                 }
-                if ((overlay?.TrackPackage == true || journal != null && visible || visible && Environment.TickCount64 < checkGameUntil ||
+                if ((study!=null || overlay?.TrackPackage == true || journal != null && visible || visible && Environment.TickCount64 < checkGameUntil ||
                     mode.Sharp && prefs.GameLooks.Count > 0 && overlay is { HasInputFocus: true }) &&
                     focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
@@ -481,7 +533,12 @@ internal partial class Session
                 }
                 if (battery is { IsCompleted: true })
                 {
-                    if (battery.IsCompletedSuccessfully) { temp = Phone.Temperature(battery.Result); if (visible) CheckTemperature(o); }
+                    if (battery.IsCompletedSuccessfully)
+                    {
+                        temp=Phone.Temperature(battery.Result);
+                        temperatureAt=watch.Elapsed.TotalSeconds;
+                        if (visible) CheckTemperature(o);
+                    }
                     else _ = battery.Exception;
                     battery = null;
                 }
@@ -496,6 +553,7 @@ internal partial class Session
         finally
         {
             poll.Cancel();
+            if (displayRead!=null) await ((Task)displayRead).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             Detach();
             if (echo != null) await ((Task)echo).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             WifiSchedule.Finish(Environment.TickCount64, true);
