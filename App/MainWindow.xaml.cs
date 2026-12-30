@@ -579,8 +579,29 @@ public partial class MainWindow : Window
                         TextWrapping = TextWrapping.Wrap, Foreground = Glass.Brush("Dim"), LineHeight = 21
                     }
                 };
-                var dialog = new GlassDialog("Xuất CFG cơ bản",preview.Message,"Xuất CFG",extra:details) { Owner=this };
+                var backup=new CheckBox
+                {
+                    Content="Lưu thêm bản JSON đầy đủ bên cạnh CFG",
+                    ToolTip="Tạo tệp JSON mới cùng tên. Tệp có sẵn được giữ nguyên.",
+                    Margin=new Thickness(0,12,0,0), Foreground=Brushes.White
+                };
+                var panel=new StackPanel();
+                if (details!=null) panel.Children.Add(details);
+                panel.Children.Add(backup);
+                var dialog = new GlassDialog("Xuất CFG cơ bản",preview.Message,"Xuất CFG",extra:panel) { Owner=this };
                 if (dialog.ShowDialog()!=true) return;
+                if (backup.IsChecked==true)
+                {
+                    string path=WriteJsonCopy(d.FileName,prefs.Active);
+                    try { File.WriteAllText(d.FileName,preview.Text); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        MapTip.Text=$"Đã lưu {Path.GetFileName(path)}. Chưa ghi được CFG. {ex.Message}";
+                        return;
+                    }
+                    MapTip.Text=$"Đã xuất CFG và bản đầy đủ {Path.GetFileName(path)}.";
+                    return;
+                }
                 output = preview.Text;
             }
             else output = prefs.Active.Export();
@@ -588,6 +609,25 @@ public partial class MainWindow : Window
             MapTip.Text = cfg ? "Đã xuất CFG và kiểm tra nhập lại trong BDuongStacks." : "Đã xuất bộ phím.";
         }
         catch (Exception ex) { MapTip.Text = ex.Message; }
+    }
+    internal static string WriteJsonCopy(string cfgPath, Layout layout)
+    {
+        var json=layout.Export();
+        if (Layout.Read(json).Export()!=json) throw new InvalidDataException("Không kiểm tra được bản JSON.");
+        string stem=Path.Combine(Path.GetDirectoryName(cfgPath)!,Path.GetFileNameWithoutExtension(cfgPath));
+        for (int index=0;index<100;index++)
+        {
+            string path=stem+(index==0 ? "" : $"-{index}")+".json";
+            try
+            {
+                using var stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None);
+                stream.Write(System.Text.Encoding.UTF8.GetBytes(json));
+                stream.Flush(true);
+                return path;
+            }
+            catch (IOException error) when ((error.HResult & 65535) is 80 or 183) { }
+        }
+        throw new IOException("Đã có nhiều bản JSON trùng tên. Hãy chọn tên CFG khác.");
     }
     void ResetMap(object sender, RoutedEventArgs e)
     {
@@ -602,6 +642,12 @@ public partial class MainWindow : Window
     }
     internal async Task Exercise(string target)
     {
+        string samplePath=Path.Combine(target,"backup-test.cfg");
+        var fixtureMap=new Layout { ShowKeys=false, Visibility=.35, Aim=new Aim(Boost:.7) { Camera=CameraMode.Competitive } };
+        string saved=WriteJsonCopy(samplePath,fixtureMap);
+        string second=WriteJsonCopy(samplePath,new Layout());
+        if (saved==second || File.ReadAllText(saved)!=fixtureMap.Export() || File.ReadAllText(second)!=new Layout().Export())
+            throw new InvalidOperationException("JSON sidecar overwrote a layout");
         var expectedTitle = $"BDuongStacks {typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
         if (Title != expectedTitle || HelpVersion.Text != $"{expectedTitle}  ·  Windows x64")
             throw new InvalidOperationException("Window and help must show the running version");
