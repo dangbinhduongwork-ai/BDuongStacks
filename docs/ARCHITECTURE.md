@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.28.0 · So sánh FPS, độ trễ và bộ lọc GPU sát hơn
+
+LinkComparison xác nhận 61 mốc đồng hồ đơn điệu cho 60 mẫu. Session đánh dấu số lần ghi ngay khi nhận log. SessionLatency giữ 32.768 thời lượng, không ghi phím hay tọa độ. FilterState.Effective so chiếu trạng thái thực của bộ lọc. CameraDelay tách mốc bấm và phản hồi cho từng clip.
+
 ## v1.27.0 · Phục hồi chất lượng lúc nghỉ và loại mẫu trễ đã cũ
 
 TimingWindow dùng đồng hồ đơn điệu, tách mẫu mới khỏi lịch sử. WifiWatch cần hoạt động mới. UsbRecovery lưu tối đa hai mức đã hạ trong phiên, giám sát thử lại và dừng khi lỗi. Không đưa trạng thái USB qua Wi-Fi.

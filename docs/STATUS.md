@@ -1,3 +1,7 @@
+# v1.28.0 · So sánh FPS, độ trễ và bộ lọc GPU sát hơn
+
+Đã chạy dotnet build BDuongStacks.slnx -c Release --warnaserror và Tests với 10.695 kiểm tra. Thử đúng 16.500 mẫu trong 60 giây mô phỏng, từ chối thời lượng sai, trùng khung bấm và thay đổi GPU không làm đổi hình. Chưa có đo độ trễ tới hình trên điện thoại thật. Tiếp theo kiểm chứng các cặp thiết bị theo QUALITY.md.
+
 # v1.27.0 · Phục hồi chất lượng lúc nghỉ và loại mẫu trễ đã cũ
 
 Dựng Release không cảnh báo. Tests đạt 10.685 kiểm tra, gồm các mốc 30, 31, 90 và 180 giây, USB 1600 → 1280 → 960 rồi phục hồi khi nghỉ, giữ giới hạn thủ công và thử lỗi. Chưa đo nhiệt khi chơi lâu. Tiếp theo đối chiếu thời lượng A/B.
