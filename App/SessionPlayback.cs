@@ -88,11 +88,11 @@ internal partial class Session
                 stability.Add(watch.Elapsed.TotalSeconds, latest, temp) : null;
             int playerHz = MonitorRate.Read(displayWindow, out nint monitor);
             double? queueAge=null, writeAge=null;
-            bool queued=false,written=false;
-            var freshQueue=link?.QueueDelay.Recent(out queueAge,out queued);
-            var freshWrite=link?.WriteTime.Recent(out writeAge,out written);
+            Latency? queueInterval=null,writeInterval=null;
+            var freshQueue=link?.QueueDelay.Recent(out queueAge,out _,out queueInterval,device.Wireless);
+            var freshWrite=link?.WriteTime.Recent(out writeAge,out _,out writeInterval,device.Wireless);
             if (device.Wireless)
-                writePressure = wifiWatch.Add(written ? freshWrite : null,queued ? freshQueue : null,
+                writePressure = wifiWatch.Add(writeInterval,queueInterval,
                     trend == null ? null : latest, pc.Latest, watch.Elapsed.TotalSeconds);
             roomToRaise = health?.RoomToRaise(plan.Fps,freshQueue,freshWrite) == true;
             if (health!=null && o.Fps==0 && !o.Record && !fallback)
@@ -246,27 +246,24 @@ internal partial class Session
                         !(sharp?.Enabled == true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps)))
                     {
                         var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
-                        if (!recovered && upper.Fps > plan.Fps)
+                        var higherUsb = usbRecovery.TryRaise(device,o,plan,upper,policy.CanRecover && roomToRaise,
+                            pulse==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true });
+                        if (higherUsb!=null || !usbRecovery.HasPath && !recovered && upper.Fps > plan.Fps)
                         {
-                            recovered = true;
-                            next = plan.Recover(phone with { BatteryC = temp }, o);
-                            if (!mode.Sharp && o.Suggestion == null && journal == null)
+                            next = higherUsb ?? plan.Recover(phone with { BatteryC = temp }, o);
+                            recovered |= next.Fps>plan.Fps;
+                            if (next.Fps>plan.Fps && !mode.Sharp && o.Suggestion == null && journal == null)
                             {
                                 prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
                                 save();
                             }
-                            note($"Thiết bị ổn định. Thử lại {next.Fps} FPS, video sẽ mở lại.");
-                        }
-                        else if (usbRecovery.TryRaise(device,o,plan,upper,policy.CanRecover && roomToRaise,
-                            pulse==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true }) is { } sharper)
-                        {
-                            next = sharper;
-                            note($"USB ổn định lúc nghỉ. Thử lại {sharper.Size} px · {sharper.Mbps} Mbps · giữ trần {plan.Fps} FPS.");
+                            note($"Thiết bị ổn định. Thử lại {next.Size} px · {next.Mbps} Mbps · trần {next.Fps} FPS, video sẽ mở lại.");
                         }
                     }
                     return;
                 }
                 bool thermal = policy.ThermalLimit && plan.Fps > 60;
+                if (thermal && !device.Wireless) usbRecovery.InvalidatePath();
                 if (restore is { } original)
                 {
                     restore = null;
@@ -278,7 +275,12 @@ internal partial class Session
                 if (!device.Wireless && !thermal && usbRecovery.Reject(plan) is { } previousUsb)
                 {
                     next=previousUsb;
-                    note($"USB chưa ổn định. Trở về {next.Size} px · {next.Mbps} Mbps và ngừng thử tăng độ phân giải.");
+                    if (next.Fps<plan.Fps && !mode.Sharp && journal==null)
+                    {
+                        prefs.Options=prefs.Options with { Learned=next.Fps };
+                        save();
+                    }
+                    note($"USB chưa ổn định. Trở về {next.Size} px · {next.Mbps} Mbps · trần {next.Fps} FPS và ngừng thử tăng.");
                     return;
                 }
                 next = plan.UnderLoad(phone with { BatteryC = temp }, o, thermal);

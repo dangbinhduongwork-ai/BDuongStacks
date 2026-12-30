@@ -47,5 +47,64 @@ static class RecoveryChecks
             "Restore one USB resolution tier at a time without a cap jump");
         check(retry.Reject(full)==mid && retry.Reject(full)==null && retry.TryRaise(usb,o,mid,full,true,true)==null,
             "Revert an unstable trial once and stop retrying");
+        foreach(int cuts in new[]{3,4,5,6})
+        {
+            var steps=new UsbRecovery();
+            var p=full;
+            for(int i=0;i<cuts;i++)
+            {
+                var q=p.UnderLoad(phone,o,false);
+                steps.Reduced(usb,o,p,q);
+                p=q;
+            }
+            for(int i=0;i<cuts;i++)
+            {
+                check(steps.HasPath && steps.TryRaise(usb,o,p,full,false,true)==null &&
+                      steps.TryRaise(usb,o,p,full,true,false)==null &&
+                      steps.TryRaise(usb,o,p with {Mbps=p.Mbps-1},full,true,true)==null,
+                      "Only a stable, idle, tracked USB plan can rise");
+                var q=steps.TryRaise(usb,o,p,full,true,true);
+                check(q!=null && (q.Fps>p.Fps && q.Size==p.Size || q.Fps==p.Fps && q.Size>p.Size),
+                      $"One USB tier after {cuts} cuts, step {i}");
+                if (cuts==3 && i==0) check(q is { Size:960, Fps:120, Mbps:14 },"Respect rate recovery budget");
+                p=q!;
+            }
+            check(p==full && !steps.HasPath && steps.TryRaise(usb,o,p,full,true,true)==null,
+                "Mixed reductions return exactly to the original USB plan");
+        }
+        var cool=new UsbRecovery();
+        cool.Reduced(usb,o,full,mid);
+        cool.InvalidatePath();
+        check(!cool.HasPath && cool.TryRaise(usb,o,mid,full,true,true)==null,"Never reuse USB history after a thermal cut");
+        var down=low.UnderLoad(phone,o,false);
+        cool.Reduced(usb,o,low,down);
+        var pending=cool.TryRaise(usb,o,down,full,true,true)!;
+        check(cool.Reject(pending)==down && cool.TryRaise(usb,o,down,full,true,true)==null,
+            "Rate trial rollback is final even if video could not start");
+        foreach(int perSecond in new[]{1,29,30,256,300})
+        {
+            var wifi=new WifiWatch();
+            var window=new TimingWindow(()=>tick);
+            for(int i=0;i<30;i++) window.Observe(i<2 ? 8 : .2);
+            var pacing=new WifiPacing();
+            pacing.Record(new(31,20,39),12);
+            for(int t=13;t<=17;t++)
+            {
+                tick+=1000;
+                for(int i=0;i<perSecond;i++) window.Observe(.2);
+                var rolling=window.Recent(out _,out _,out var interval);
+                bool busy=wifi.Add(interval,null,new(113,7),new(20,20,1),t);
+                check(!busy && !pacing.Observe(new(113,7),120,new(20,20,1),t,busy) &&
+                        (perSecond!=1 || rolling?.P95==8),"Earlier slow writes cannot trigger early Wi-Fi relief");
+            }
+            for(int t=18;t<=20;t++)
+            {
+                tick+=1000;
+                for(int i=0;i<perSecond;i++) window.Observe(8);
+                window.Recent(out _,out _,out var interval);
+                check(wifi.Add(interval,null,new(113,7),null,t)==(perSecond>=30 && t==20),
+                    "Three independent Wi-Fi intervals, including after wrap");
+            }
+        }
     }
 }
