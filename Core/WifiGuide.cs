@@ -2,8 +2,8 @@ namespace BDuong;
 
 public sealed record WifiMemory(string Key, DateTimeOffset At, int Level, int Fps, int Size, int Mbps);
 
-// TimingWindow reuses its snapshot until a write arrives. Never count a stale
-// percentile again during a quiet scene. This path sends no network traffic.
+// Only take non-overlapping intervals from TimingWindow. Leave the rolling
+// 30 s percentiles to recovery. This path sends no network traffic.
 public sealed class WifiWatch
 {
     Latency? previous, previousQueue;

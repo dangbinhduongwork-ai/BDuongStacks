@@ -1,6 +1,6 @@
 namespace BDuong;
 
-// Monotonic age is only used for recovery. Session statistics retain the
+// Monotonic age bounds recovery and Wi-Fi pressure. Session statistics retain the
 // original 256-sample window, including activity before an idle period.
 public sealed class TimingWindow
 {
@@ -41,23 +41,42 @@ public sealed class TimingWindow
     }
 
     public Latency? Recent(out double? ageSeconds) => Recent(out ageSeconds,out _);
-    public Latency? Recent(out double? ageSeconds,out bool advanced)
+    public Latency? Recent(out double? ageSeconds,out bool advanced) =>
+        Recent(out ageSeconds,out advanced,out _,false);
+
+    // Only the video report consumer advances the cursor. Keep the 30 s
+    // recovery window, but never count the same write in two Wi-Fi intervals.
+    public Latency? Recent(out double? ageSeconds,out bool advanced,out Latency? interval,bool capture=true)
     {
         Span<double> sample = stackalloc double[256];
-        int fresh=0;
+        int fresh=0, added=0;
         lock (gate)
         {
             long now=clock();
             advanced=total!=recentTotal;
+            int incoming=(int)Math.Min(total-recentTotal,count);
             recentTotal=total;
             ageSeconds = count==0 ? null : (now-at[(next+255)%256])/1000d;
-            for (int i=0;i<count;i++)
-                if (now-at[i] is >=0 and <=30000) sample[fresh++]=times[i];
+            for (int offset=0;offset<count;offset++)
+            {
+                int i=(next+255-offset)%256;
+                if (now-at[i] is <0 or >30000) continue;
+                sample[fresh++]=times[i];
+                if (offset<incoming) added++;
+            }
         }
+        interval=null;
         if (fresh==0) return null;
+        if (capture && added>=30 && added<fresh)
+        {
+            sample[..added].Sort();
+            interval=Latency.FromSorted(sample[..added]);
+        }
         sample=sample[..fresh];
         sample.Sort();
-        return Latency.FromSorted(sample);
+        var recent=Latency.FromSorted(sample);
+        if (capture && added==fresh && added>=30) interval=recent;
+        return recent;
     }
 
     // One consumer (session statistics), potentially multiple producers.
