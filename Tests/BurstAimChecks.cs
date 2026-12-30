@@ -8,6 +8,7 @@ static class BurstAimChecks
             Aim=new Aim(Boost:.25) {Camera=CameraMode.Adaptive} };
         map.PairMouse(true);
         CheckShort(map,check);
+        CheckCrossAxis(map,check);
         CheckEdges(map,check);
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
@@ -40,6 +41,8 @@ static class BurstAimChecks
         copy.GroupCfgTaps();
         copy.QuickCfgFps(pan.Id,true);
         CheckShort(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
+        CheckCrossAxis(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
+        Console.WriteLine("PASS · CFG 32 reports with ±1 drift or 4-count steps, 125-8000 Hz, held WASD/fire/ADS");
         Console.WriteLine("PASS · CFG 32 constant and varying reports, grouped and ungrouped 125-8000 Hz, X/Y within 1 px");
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
@@ -52,6 +55,24 @@ static class BurstAimChecks
                 if (even<=0 || burst<=0 || (feel is MouseFeel.Raw or MouseFeel.Competitive) && even!=burst)
                     throw new Exception("Invalid CFG burst replay");
                 Console.WriteLine($"CFG 1920x1080 · 1000 Hz · 120 Hz · {feel} {(y?"Y":"X")} [{string.Join(',',pattern)}] {even} → {burst} px · {(burst/even-1)*100:F2}%");
+            }
+        }
+    }
+
+    static void CheckCrossAxis(Layout map,Action<bool,string> check)
+    {
+        foreach (var feel in new[]{MouseFeel.Precision,MouseFeel.Adaptive,MouseFeel.Custom,MouseFeel.Fine})
+        foreach (int hz in new[]{125,250,500,1000,2000,4000,8000})
+        foreach (bool y in new[]{false,true})
+        foreach (int pattern in new[]{1,2,3,4})
+        {
+            double even=Travel(feel,hz,120,y,0,map,[1],32,pattern:pattern);
+            foreach (bool known in new[]{false,true})
+            foreach (int[] groups in new int[][]{ [8],[1,7,2,6] })
+            {
+                double burst=Travel(feel,hz,120,y,1,map,groups,32,known,pattern:pattern);
+                check(even>0 && Math.Abs(burst-even)<=1,
+                    $"Burst axes {feel} {hz} Hz Y={y} pattern={pattern} marked={known} group={groups[0]} {even} vs {burst}");
             }
         }
     }
@@ -108,7 +129,7 @@ static class BurstAimChecks
     }
 
     static double Travel(MouseFeel feel, int hz, int rate, bool vertical, int gap, Layout? source=null, int[]? groups=null,
-        int count=2000,bool known=false,bool mixed=false)
+        int count=2000,bool known=false,bool mixed=false,int pattern=0)
     {
         var map = source==null ? new Layout() : Layout.Read(source.Export());
         if (source==null)
@@ -147,8 +168,9 @@ static class BurstAimChecks
             }
             long t = 10000L+(end-1)*(1000000/hz)+(count==32 ? i-start : i-end+1)*gap;
             int batch=known ? i==start ? end-start : -1 : 0;
-            int delta=mixed ? 1+i%2 : 1;
-            frames.AddTimed(vertical?0:delta,vertical?delta:0,map.Aim,t,map.Aim.MouseDpi,feel,batch);
+            int delta=pattern switch { 1=>4, 2=>1+i%4, _=>mixed || pattern>0 ? 1+i%2 : 1 };
+            int drift=pattern switch { 3=>i%3==0?1:0, 4=>i%2==0?-1:1, _=>0 };
+            frames.AddTimed(vertical?drift:delta,vertical?delta:drift,map.Aim,t,map.Aim.MouseDpi,feel,batch);
             if (count!=32 && i*rate/hz != (i+1)*rate/hz) frames.Flush(engine,map.Fps.Filter());
         }
         frames.Flush(engine);

@@ -13,7 +13,9 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     int reports, recentBurst;
     double cadence, groupElapsed, span, samples;
     int coldX,coldY,coldCount,remaining,coldDpi;
-    readonly (sbyte X,sbyte Y)[] cold=new (sbyte,sbyte)[16];
+    readonly (sbyte X,sbyte Y)[] cold=new (sbyte,sbyte)[32];
+    int startX,startY;
+    bool provisional, reversedCold;
     MouseFeel coldFeel;
     double missingX,missingY;
     double path, pathY, distance, duration, x, y, tailX, tailY;
@@ -25,8 +27,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     (double X, double Y) corner;
     int turnCount;
     bool xLast;
-    double travel, priorDx, priorDy;
-    int priorDpi;
+    double travel, priorDx, priorDy, possibleDrain;
+    int priorDpi, fineGroup, lastDrain;
 
     // Integral of a continuous gain curve in physical mm. Subtracting
     // endpoints preserves displacement across packet splits and button edges.
@@ -38,12 +40,27 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         return .7*mm+.25*ramp*ramp;
     }
 
-    double FineGain(int dx,int dy,int dpi,long ticks)
+    double FineGain(int dx,int dy,int dpi,long ticks,int batch)
     {
         double length2=(double)dx*dx+(double)dy*dy;
         double dot=priorDx*dx+priorDy*dy;
-        if(priorDpi!=dpi || previous==null || ticks<previous.Value || (ticks-previous.Value)*units>=4.8 ||
-           (dot<0 && dot*dot>=.5*length2*(priorDx*priorDx+priorDy*priorDy))) travel=0;
+        double gap=previous.HasValue ? (ticks-previous.Value)*units : 0;
+        // WM_INPUT may arrive without a batch marker. A short drain followed
+        // by a similar batch gap is not a fresh stroke at low polling rates.
+        if (gap>16 || gap<0 || batch!=0 || priorDpi!=dpi) lastDrain=0;
+        int count=batch>0 ? batch : batch==0 ? Math.Max(1,Math.Max(lastDrain,fineGroup)) : 1;
+        // One standalone WM_INPUT between two drains must not erase the
+        // most recent burst size. Forget it after the next boundary.
+        if (batch==0 && gap is >=.012 and <=16 && priorDpi==dpi) lastDrain=fineGroup;
+        fineGroup=batch==0 ? (gap is >=0 and <.012 ? Math.Min(64,fineGroup+1) : 1) : 0;
+        bool reset=priorDpi!=dpi || previous==null || gap<0 || gap>16 ||
+           (dot<0 && dot*dot>=.5*length2*(priorDx*priorDx+priorDy*priorDy));
+        // Delay only the decision about stroke length. The first packet is
+        // sent at once, even if this is the first unmarked drain of a stroke.
+        double carry=possibleDrain;
+        possibleDrain=!reset && batch==0 && gap/count>=4.8 ? travel : 0;
+        if (reset || gap/count>=4.8) travel=0;
+        else if (batch==0 && gap<.012) travel+=carry;
         previous=ticks;
         priorDpi=dpi;
         priorDx=dx; priorDy=dy;
@@ -89,7 +106,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         bool warming = reports>0 && groupElapsed==0;
         if (reports>1) recentBurst = 4;
         else if (recentBurst>0) recentBurst--;
-        if (reports==0 || gap < 0 || elapsed > 16 || gap>4 && recentBurst==0)
+        if (reports==0 || gap < 0 || elapsed > 16 || gap>4 && recentBurst==0 && !warming)
         {
             recentBurst = 0;
             groupElapsed = cadence = span = samples = 0;
@@ -110,7 +127,12 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             cadence = span / samples;
         }
         else if (interval>1) cadence = span = samples = 0;
-        if (warming) return completed>1 ? 0 : gap;
+        if (warming)
+        {
+            if (completed!=1 || gap>4) return 0;
+            provisional=true;
+            return gap;
+        }
         return interval>1 ? interval : cadence;
     }
 
@@ -160,7 +182,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
 
     void ResetCorrection()
     {
-        coldCount=remaining=0;
+        coldCount=remaining=startX=startY=0;
+        reversedCold=provisional=false;
         missingX=missingY=0;
     }
 
@@ -169,14 +192,30 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     public void EndGainAdjustment()
     {
         ResetCorrection();
+        possibleDrain=0;
+        fineGroup=lastDrain=0;
         coldX=coldY=0;
     }
 
     (double X,double Y) VariableGain(int dx,int dy,Aim aim,int dpi,MouseFeel feel,bool calibrate,long ticks,int batch)
     {
         bool first=previous==null || dpi!=coldDpi || feel!=coldFeel;
+        bool pending=provisional, grouped=reports>1;
+        provisional=false;
         double dt=MotionInterval(ticks,batch);
-        if (!first && dt is >=0 and <=4 && duration>0 && remaining==0)
+        // A single first report can be followed by a whole OS drain. Only
+        // refine its speed once a complete adjacent group is available.
+        // If motion stops here, the provisional movement stands as sent.
+        if (pending)
+        {
+            if (!first && batch==0 && reports>1 && dt==0)
+                provisional=true;
+            else if (!first && batch==0 && grouped && dt is >0 and <=4 &&
+                     (Math.Sign(dx)*coldX>0 || Math.Sign(dy)*coldY>0))
+                path=pathY=distance=duration=0;
+            else { coldCount=0; missingX=missingY=0; }
+        }
+        if (!first && !provisional && dt is >=0 and <=4 && duration>0 && remaining==0)
             return Estimate(dx,dy,aim,dpi,feel,calibrate,dt);
         if (first || dt<0 || dt>4)
         {
@@ -185,13 +224,25 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             coldDpi=dpi;
             coldFeel=feel;
         }
-        bool small=dx is >=-3 and <=3 && dy is >=-3 and <=3;
-        bool continuous=!first && small && Math.Sign(dx)==coldX && Math.Sign(dy)==coldY;
+        // A near-horizontal sweep often contains zeros and alternating ±1 on
+        // Y. Only the reversing axis loses its pending displacement. A full
+        // turn, click, DPI change or long gap still cancels both axes.
+        bool small=dx is >=-8 and <=8 && dy is >=-8 and <=8;
+        bool continuous=!first && small && (dx*coldX>0 || dy*coldY>0);
         if (!continuous)
         {
+            bool reversed=!first && (dx*coldX<0 || dy*coldY<0);
             ResetCorrection();
+            reversedCold=reversed;
             coldX=Math.Sign(dx);
             coldY=Math.Sign(dy);
+        }
+        else
+        {
+            if (dx*coldX<0) { missingX=0; startX=coldCount; }
+            if (dy*coldY<0) { missingY=0; startY=coldCount; }
+            if (dx!=0) coldX=Math.Sign(dx);
+            if (dy!=0) coldY=Math.Sign(dy);
         }
         if (dt>0 && coldCount!=0)
         {
@@ -199,14 +250,14 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             {
                 var point=cold[i];
                 var factor=Estimate(point.X,point.Y,aim,dpi,feel,calibrate,dt);
-                missingX+=point.X*factor.X;
-                missingY+=point.Y*factor.Y;
+                if (i>=startX) missingX+=point.X*factor.X;
+                if (i>=startY) missingY+=point.Y*factor.Y;
             }
             remaining=16;
             coldCount=0;
         }
         var (gx,gy)=Estimate(dx,dy,aim,dpi,feel,calibrate,dt);
-        if (continuous && duration==0 && coldCount<cold.Length)
+        if (continuous && (duration==0 || provisional) && coldCount<cold.Length)
         {
             cold[coldCount++]=((sbyte)dx,(sbyte)dy);
             missingX-=dx*gx;
@@ -215,8 +266,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         if (remaining!=0)
         {
             // Bound each adjustment. Never generate a touch on a stationary axis.
-            // Spread over eight reports, with at most eight more if clamped.
-            int share=Math.Max(1,remaining-8);
+            // Spread over four reports, or eight just after a reversal.
+            int share=Math.Max(1,remaining-(reversedCold ? 8 : 12));
             double ax=dx==0 ? 0 : Math.Clamp(missingX/(share*dx),-.35*gx,.4*gx);
             double ay=dy==0 ? 0 : Math.Clamp(missingY/(share*dy),-.35*gy,.4*gy);
             remaining--;
@@ -240,7 +291,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         if (variable)
             (gainX,gainY)=VariableGain(dx,dy,aim,dpi,feel,calibrate,ticks,batch);
         else if (feel==MouseFeel.Fine)
-            gainX=gainY=FineGain(dx,dy,dpi,ticks);
+            gainX=gainY=FineGain(dx,dy,dpi,ticks,batch);
         // Preserve consecutive reversals and hard turns inside a tick. Ignore
         // sub-pixel noise and avoid an unbounded list of mouse samples.
         if (turnCount < turns.Length && (feel != MouseFeel.Custom || aim.Camera != CameraMode.Existing))
@@ -362,7 +413,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         groupStart = 0;
         cadence = groupElapsed = span = samples = 0;
         ResetCorrection();
-        travel=priorDx=priorDy=priorDpi=0;
+        travel=priorDx=priorDy=possibleDrain=priorDpi=fineGroup=lastDrain=0;
         peakX = peakY = default;
         path = pathY = distance = duration = x = y = tailX = tailY = peakSpeed = 0;
         adaptive = smoothAxes = false;
