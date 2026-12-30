@@ -1,5 +1,7 @@
 # Thiết lập cho game FPS trên điện thoại
 
+Từ v1.33.0, bài thử lia 32 bước kiểm tra cả các bước xen kẽ 1 và 2 đơn vị trên từng trục. Báo cáo quãng lia trong lệnh chạm. So góc quay thực tế trong cùng game, cùng DPI, chế độ ngắm và HUD theo DEVICE-TEST.md.
+
 Từ v1.29.0, ứng dụng tính nhịp theo cụm Raw Input đã nhận và bù có giới hạn khi bắt đầu lia bằng các bước nhỏ đều. Dùng Thi đấu hoặc Raw nếu cần tuyến tính. Khi chuyển phiên bản, lịch sử cũ vẫn xem được, Auto học nhịp lại từ các phiên tương thích. Khi xuất CFG, kiểm tra mức tăng tốc và chế độ camera. Chọn lưu kèm JSON để phục hồi đầy đủ.
 
 ## Chơi bốn điểm từ v1.16.0

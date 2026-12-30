@@ -1,3 +1,7 @@
+# v1.33.0 · Lia tâm ngắn ổn định khi tốc độ chuột thay đổi
+
+Đã dựng Release, chạy Tests và --cfg. Qua 12.546 kiểm tra lõi, hai lượt mô phỏng 7.200 giây, lia 32 bước đều và xen kẽ ở 125–8.000 Hz trong ngưỡng 1 px. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.
+
 # v1.32.1 · Phục hồi USB và dọn bản cập nhật nối tiếp
 
 Đã chạy Tests, dựng Release và scripts/test-recovery.ps1. Qua ca 960/1280 px sau 2–4 lần hạ, hai lần cập nhật nối tiếp với khóa xóa, sai băm và sửa tệp riêng. Cần kiểm tra gói, nâng cấp và GitHub trước khi xác nhận phát hành. Chưa đo Android thật.

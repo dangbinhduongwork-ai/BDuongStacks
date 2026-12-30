@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.33.0 · Lia tâm ngắn ổn định khi tốc độ chuột thay đổi
+
+LookFrames phát chuyển động ngay và tính lại tốc độ của tối đa 16 bước nhỏ mỗi khi nhận được khoảng thời gian đầu tiên. Phần bù theo quãng X/Y được giới hạn trên từng bước, tối đa 16 báo cáo. OverlayInput kết thúc bù ở biên chuột. MouseSetup lấy mốc 1.33.0.
+
 ## v1.32.1 · Phục hồi USB và dọn bản cập nhật nối tiếp
 
 UsbRecovery tách bước giảm hỗn hợp thành hai mức và vẫn giới hạn bitrate. Khi WPF xác nhận, UpdateWorker giữ kế hoạch trong bộ nhớ để kiểm tra giao dịch cũ ngoài luồng giao diện. UpdateRecovery bảo vệ băm đích nối tiếp bằng DPAPI, giữ nguyên kế hoạch hoàn tác ban đầu.
