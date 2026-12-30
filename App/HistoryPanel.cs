@@ -13,25 +13,31 @@ public partial class MainWindow
     {
         bool wifi = device?.Wireless == true && preview == null;
         shownNetwork = wifi && package != null && !smoke ? WifiStart.LinkKey(wifiKey) : null;
-        var items = preview ?? (package == null || smoke || phone == null ? [] :
-            !wifi ? PlayJournal.Store.Read(device?.Serial ?? serial, package) :
-            shownNetwork == null ? [] : PlayJournal.Wireless.Read(shownNetwork, package));
+        string? owner=wifi ? shownNetwork : device?.Serial ?? serial;
+        var items = preview ?? (package == null || smoke || phone == null || owner==null ? [] :
+            PlayJournal.For(wifi,false).Read(owner,package).Concat(PlayJournal.For(wifi,true).Read(owner,package))
+                .OrderByDescending(r=>r.Ended).ToArray());
+        int gpu=items.Count(r=>r.Mode.Sharp);
+        string counts=$"{items.Length-gpu}/24 scrcpy · {gpu}/24 BDSharp";
         HistoryRows.Visibility = items.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ClearPlays.Visibility = HistoryRows.Visibility;
-        ClearPlays.Content = "Xóa lịch sử game";
+        ClearPlays.Content = gpu>0 ? "Xóa lịch sử game và GPU" : "Xóa lịch sử game";
         HistoryStatus.Text = items.Length == 0
             ? prefs.Options.UseHistory ? "Chơi qua USB ít nhất 30 mẫu có chuyển động. Chơi 15, 30 hoặc 60 phút cùng cảnh để đối chiếu đầu và cuối lượt. Mỗi game giữ tối đa 24 lượt." : "Đã tắt lưu và tối ưu theo lịch sử."
-            : $"{package} · {items.Length}/24 lượt" + (!prefs.Options.UseHistory ? " · Đã tắt tự học." : "");
+            : $"{package} · {counts}" + (!prefs.Options.UseHistory ? " · Đã tắt tự học." : "");
         plays = items;
         if (wifi) HistoryStatus.Text = items.Length > 0
-            ? $"Wi-Fi · {package} · {items.Length}/24 lượt trên mạng này" + (prefs.Options.WifiPlayHistory ? "" : " · Đã tắt lưu.")
-            : prefs.Options.WifiPlayHistory ? "Cần xác định máy và mạng. Chơi với hình gốc ít nhất 30 mẫu rồi tải lại lịch sử."
+            ? $"Wi-Fi · {package} · {counts} trên mạng này" + (prefs.Options.WifiPlayHistory ? "" : " · Đã tắt lưu.")
+            : prefs.Options.WifiPlayHistory ? "Cần xác định máy và mạng. Chơi ít nhất 30 mẫu cùng cấu hình rồi tải lại lịch sử."
             : "Đã tắt lưu phiên Wi-Fi. Có thể bật riêng trong phần cài đặt.";
+        if (gpu>0 || prefs.Options.SuperSharp)
+            HistoryStatus.Text+=prefs.Options.AllowJournal(wifi,true) ? " · Lưu GPU riêng." : " · Đã tắt lưu GPU.";
         if (items.Length == 0) return;
         PreviousA.ItemsSource = items.Select(r => "A · " + r.Label()).ToArray();
         PreviousB.ItemsSource = items.Select(r => "B · " + r.Label()).ToArray();
         PreviousA.SelectedIndex = 0;
-        PreviousB.SelectedIndex = items.Length > 1 ? 1 : -1;
+        int other=Array.FindIndex(items,r=>r.SessionId!=items[0].SessionId);
+        PreviousB.SelectedIndex = other>=0 ? other : items.Length > 1 ? 1 : -1;
         PreviousB.IsEnabled = items.Length > 1;
     }
 
@@ -43,7 +49,8 @@ public partial class MainWindow
         string Describe(PlayRun run) => SessionReview.Describe(run)+"\n"+run.Summary();
         HistoryDetail.Text = "A · " + Describe(a) + (b == null ? "" : "\nB · " + Describe(b));
         HistoryDelta.Text = (b == null ? "Chơi thêm một phiên để so sánh." : PlayPolicy.Compare(a, b)) +
-            "\n" + (shownNetwork==null ? MousePolicy.Coverage(a, plays, DateTimeOffset.UtcNow) :
+            "\n" + (a.Mode.Sharp || b?.Mode.Sharp==true ? "Phiên BDSharp chỉ để đối chiếu. Dùng bài thử GPU cùng cảnh để đo tác động của bộ lọc." :
+                shownNetwork==null ? MousePolicy.Coverage(a, plays.Where(p=>!p.Mode.Sharp).ToArray(), DateTimeOffset.UtcNow) :
                 "Chỉ so trên cùng mạng Wi-Fi. Không dùng các lượt này để chọn nhịp chuột USB.");
     }
 
@@ -76,8 +83,13 @@ public partial class MainWindow
                 if (shownNetwork == null || WifiStart.LinkKey(wifiKey) != shownNetwork)
                 { Note("Mạng đã thay đổi. Hãy tải lại lịch sử."); return; }
                 PlayJournal.Wireless.Clear(shownNetwork, tuningPackage);
+                PlayJournal.GpuWifi.Clear(shownNetwork, tuningPackage);
             }
-            else if (shownNetwork == null) PlayJournal.Store.Clear(device?.Serial ?? serial, tuningPackage);
+            else if (shownNetwork == null)
+            {
+                PlayJournal.Store.Clear(device?.Serial ?? serial, tuningPackage);
+                PlayJournal.GpuUsb.Clear(device?.Serial ?? serial, tuningPackage);
+            }
             else return;
             ShowHistory(tuningPackage);
             Note("Đã xóa lịch sử game trên thiết bị này. Bộ phím và bài đo USB vẫn được giữ.");
@@ -106,6 +118,11 @@ public partial class MainWindow
         if (!HistoryDelta.Text.StartsWith("B trừ A · +12"))
             throw new InvalidOperationException("Reverse game history comparison");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(folder, "history.png"));
+        var filtered=test with { Mode=new(true,0){Sharp=true}, Gpu=new(2,40,true,false),SessionId=Guid.NewGuid() };
+        ShowHistory("Dữ liệu thử",[filtered,test]);
+        if (!HistoryStatus.Text.Contains("1/24 BDSharp") || !HistoryDetail.Text.Contains("Lite 40%") ||
+            !HistoryDelta.Text.Contains("chỉ để đối chiếu") || HistoryDelta.Text.Contains("120 Hz 2/2"))
+            throw new InvalidOperationException("Separate GPU evidence and USB learning");
         ShowHistory(null);
     }
 }

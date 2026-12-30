@@ -206,6 +206,7 @@ public partial class MainWindow : Window
         BufferChoice.SelectedIndex = Index(Buffers, o.VideoBuffer);
         RememberPlays.IsChecked = o.UseHistory;
         RememberWifiPlays.IsChecked = o.WifiPlayHistory;
+        RememberGpuPlays.IsChecked = o.GpuPlayHistory;
         SmartFps.IsChecked = o.SmartFps;
         CapDisplay.IsChecked = o.LimitDisplay;
         QuietPlay.IsChecked = o.Competition;

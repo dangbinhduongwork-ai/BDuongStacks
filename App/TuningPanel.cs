@@ -40,8 +40,9 @@ public partial class MainWindow
         int stamp = ++tuningRequest;
         string? key = !smoke && d.Wireless ? await Task.Run(() => WifiStart.LinkKey(wifiKey),token) : null;
         if (stamp != tuningRequest || d != device || phone != info || closing) return;
+        string? owner=d.Wireless ? key : d.Serial;
         if (smoke || !GameTuning.Store.HasDevice(d.Serial) &&
-            !(d.Wireless ? key != null && PlayJournal.Wireless.Exists(key) : PlayJournal.Store.Exists(d.Serial)))
+            !(owner!=null && (PlayJournal.For(d.Wireless,false).Exists(owner) || PlayJournal.For(d.Wireless,true).Exists(owner))))
         { PresentTuning(null, null); return; }
         string? package = await GameTuning.Focus(d, token);
         if (stamp != tuningRequest || token.IsCancellationRequested || d != device || phone != info ||

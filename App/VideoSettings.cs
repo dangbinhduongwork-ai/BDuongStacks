@@ -31,6 +31,7 @@ public partial class MainWindow
                 ? prefs.Options.VideoBuffer : Buffers[Math.Max(0, BufferChoice.SelectedIndex)],
             UseHistory = RememberPlays.IsChecked == true,
             WifiPlayHistory = RememberWifiPlays.IsChecked == true,
+            GpuPlayHistory = RememberGpuPlays.IsChecked == true,
             SmartFps = SmartFps.IsChecked == true,
             LimitDisplay = CapDisplay.IsChecked == true,
             Competition = QuietPlay.IsChecked == true, MinimalHud = StartMinimal.IsChecked == true,
@@ -60,6 +61,7 @@ public partial class MainWindow
         var playback = o.ForPlay(device);
         bool competitive = VideoPolicy.LowDelay(playback.Preset);
         SmartFps.IsEnabled = o.UseHistory && o.FpsGame && !o.Record;
+        RememberGpuPlays.IsEnabled = (o.UseHistory || o.WifiPlayHistory) && !o.Record;
         BufferChoice.IsEnabled = PlayerMode.Pick(playback).Integrated && !competitive && !playback.UsesWifiProfile;
         bool savedLoading = loading;
         loading = true;
