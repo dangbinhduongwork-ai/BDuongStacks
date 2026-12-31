@@ -11,7 +11,7 @@ public sealed class TimingWindow
     internal TimingWindow(Func<long> clock) => this.clock=clock;
     readonly System.Threading.Lock gate = new();
     int next, count;
-    long total;
+    long total, retired;
     long recentTotal;
     Latency? previous;
     bool changed;
@@ -20,6 +20,7 @@ public sealed class TimingWindow
         lock (gate)
         {
             count = next = 0;
+            retired+=total;
             total = recentTotal = 0;
             previous = null;
             changed = false;
@@ -77,6 +78,27 @@ public sealed class TimingWindow
         var recent=Latency.FromSorted(sample);
         if (capture && added==fresh && added>=30) interval=recent;
         return recent;
+    }
+
+    // Independent reader for a history segment. A reset can retire samples
+    // but must never rewind a cursor or advance the Wi-Fi consumer.
+    public long Mark() { lock(gate) return retired+total; }
+    public Latency? Since(long mark,int minimum=100)
+    {
+        Span<double> fresh=stackalloc double[256];
+        lock (gate)
+        {
+            if (mark<0 || mark>retired+total) return null;
+            int length=(int)Math.Min(count,retired+total-mark);
+            if (length<Math.Max(1,minimum)) return null;
+            fresh=fresh[..length];
+            int start=(next+times.Length-length)%times.Length;
+            int first=Math.Min(length,times.Length-start);
+            times.AsSpan(start,first).CopyTo(fresh);
+            times.AsSpan(0,length-first).CopyTo(fresh[first..]);
+        }
+        fresh.Sort();
+        return Latency.FromSorted(fresh);
     }
 
     // One consumer (session statistics), potentially multiple producers.

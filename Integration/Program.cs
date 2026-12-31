@@ -476,6 +476,24 @@ internal static class Program
             System.Text.Json.JsonSerializer.Serialize(gpuRows).Contains("fixture-adapter") ||
             new[]{PlayJournal.For(false,false),PlayJournal.For(true,false),PlayJournal.For(true,true),PlayJournal.For(false,true)}.Distinct().Count()!=4)
             throw new Exception("GPU filters, adapter privacy or stores mixed");
+        var timedJournal=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"fresh.example",144,gpuMode);
+        var clockSamples=new TimingWindow();
+        var timings=new JournalTimings(clockSamples,clockSamples,clockSamples);
+        for(int k=0;k<256;k++) clockSamples.Observe(7);
+        for(int s=0;s<90;s++)
+        {
+            if(s==1 || s==61)
+                for(int k=0;k<100;k++) clockSamples.Observe(s==1?4:2);
+            timedJournal.Add(observed with { Mode=gpuMode, Input=trialMouse,
+                Filter=gpuState with {Grade2=s/30},VideoRun=1 },s,timings);
+        }
+        await timedJournal.Save(device.Serial,Console.WriteLine,gpuHistory);
+        var parts=gpuHistory.Read(device.Serial,"fresh.example").OrderBy(r=>r.Segment).ToArray();
+        if(parts is not [{Segment:1,Mouse.RawToWrite.P95:4},{Segment:2,Mouse:null},{Segment:3,Mouse.RawToWrite.P95:2}] ||
+            parts.Select(r=>r.Label()).Distinct().Count()!=3 || parts.Select(r=>r.SessionId).Distinct().Count()!=1)
+            throw new Exception("Stale GPU input carried across colour changes");
+        gpuHistory.Clear(device.Serial,"fresh.example");
+        Console.WriteLine("PASS · GPU segment reads only new writes after a colour change, including zero motion");
         gpuHistory.Clear(device.Serial,"long.example");
         if (gpuHistory.Read(device.Serial,"long.example").Length!=0 ||
             journalStore.Read(device.Serial,"long.example").Single().SessionId!=savedCombat.SessionId)

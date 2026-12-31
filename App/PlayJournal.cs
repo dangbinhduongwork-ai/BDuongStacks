@@ -3,6 +3,16 @@ using System.IO;
 
 namespace BDuongStacks;
 
+internal readonly record struct JournalTimings(TimingWindow Ui,TimingWindow Write,TimingWindow Raw)
+{
+    public (long Ui,long Write,long Raw) Mark() => (Ui.Mark(),Write.Mark(),Raw.Mark());
+    public InputHealth? Fresh(InputHealth sample,(long Ui,long Write,long Raw) start)
+    {
+        if (Raw.Since(start.Raw) is not { } raw) return null;
+        return sample with {RawToWrite=raw, Ui=Ui.Since(start.Ui), Write=Write.Since(start.Write)};
+    }
+}
+
 // One collector per video stream. Never attribute a whole stream to the app that happens to be open at exit.
 internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? initial, int display, PlayerMode mode = default, SessionLatency? latency = null)
 {
@@ -27,8 +37,10 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     Latency? response;
     double? echo;
     bool mixed;
-    InputHealth? mouse;
+    InputHealth? mouse, lastInput;
     bool changedMouse;
+    int segment,videoRun;
+    (long Ui,long Write,long Raw)? mark;
     readonly List<PlayCheckpoint> checkpoints = new(3);
     readonly Queue<double> intervals=new(120);
     long previousEnd;
@@ -49,7 +61,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         mixed = true;
     }
 
-    internal void Add(Live value, double seconds)
+    internal void Add(Live value, double seconds,JournalTimings? clocks=null)
     {
         if (mode.Sharp)
         {
@@ -72,6 +84,9 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         if (samples.Count > 0 && (seconds < ended || seconds - ended > 5)) Interrupt();
         if (samples.Count == 0)
         {
+            segment++;
+            videoRun=value.VideoRun;
+            mark=clocks?.Mark();
             started = seconds;
             first = value.Temp;
             latency?.RotateCombatSegment(true);
@@ -110,11 +125,17 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             value.WifiAge >= 0 && value.WifiAge <= seconds - started)
             echo = Math.Max(echo ?? 0, wlan.P95);
         if (!mixed) response = value.ResponseTime;
+        var input=value.Input;
+        // Never reuse a rolling snapshot on a filter, app or size boundary.
+        // The first report establishes a cursor, excluding the transition.
+        if (mode.Sharp || mixed || segment>1)
+            input=input is { Setup:not null } fresh && mark is { } start ? clocks?.Fresh(fresh,start) : null;
         if (value.Input is { Setup: not null, Frames: > 0 } current)
         {
-            if (mouse != null && (mouse.Rate != current.Rate || mouse.Setup != current.Setup || current.Frames < mouse.Frames))
+            if (lastInput != null && (lastInput.Rate != current.Rate || lastInput.Setup != current.Setup || current.Frames < lastInput.Frames))
                 changedMouse = true;
-            mouse = current;
+            lastInput=current;
+            mouse=input;
         }
         int minute = SessionReview.Due(ended - started + 1, samples.Count, checkpoints.LastOrDefault()?.Minute ?? 0);
         if (minute != 0 && intervals.Count==120 && windowDuration is >=114 and <=126)
@@ -122,7 +143,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             // Frame statistics describe only the last 120 samples. Input values are
             // snapshots of the active measurement windows, never differences of percentiles.
             var window = PlaybackStats.Calculate(samples.TakeLast(120), null, null)!;
-            var input = changedMouse ? null : value.Input;
+            if (changedMouse) input=null;
             checkpoints.Add(new(minute, window, last, value.Pc,
                 !mixed && value.QueueTime is { Count: >= 30 } q ? q.P95 : null,
                 input?.RawToWrite is { Count: >= 100 } raw ? raw.P95 : null, input?.CameraResets)
@@ -140,6 +161,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
             {
+                Segment=segment, Stream=videoRun,
                 Continuous = continuous,
                 Build = typeof(App).Assembly.GetName().Version,
                 Gpu=GpuPlayback.From(filter),
@@ -156,7 +178,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
                 ready.Add((package, run));
             }
         }
-        mouse = null; changedMouse = false;
+        lastInput = mouse = null; changedMouse = false;
         intervals.Clear(); previousEnd=0; continuous=true; windowDuration=0;
         checkpoints.Clear(); samples.Clear(); response = null; echo = null; peak = 0;
     }

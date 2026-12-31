@@ -58,6 +58,8 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
     // A legacy summary has no evidence of individual report spacing.
     // Keep it visible, but never give it a vote in Auto.
     public bool Continuous { get; init; }
+    public int Segment { get; init; }
+    public int Stream { get; init; }
     public GpuPlayback? Gpu { get; init; }
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
@@ -91,7 +93,9 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         (Endurance == null || Endurance is { End: not null } && Endurance.StableEnd(Video.Fps));
     public bool Matches(Phone p, int hz) => Useful && p.Api == Device.Api && p.Width == Device.Width &&
         p.Height == Device.Height && p.Hz == Device.Hz && hz == MonitorHz;
-    public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Gpu?.Label() ?? "scrcpy"} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
+    public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm:ss}" +
+        (Segment>0 ? $" · đoạn {(Stream>0 ? Stream+"." : "")}{Segment}" : "") +
+        $" · {Gpu?.Label() ?? "scrcpy"} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
     public string Summary() => (Gpu is { } gpu ? gpu.Label()+" · " : "") +
         (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
         (Seconds < 900 ? CompleteWindows ? "" : "Thiếu dữ liệu liên tục · chỉ để xem · " : !CompleteWindows || Endurance==null ? "Thiếu mốc đo liên tục · " :
