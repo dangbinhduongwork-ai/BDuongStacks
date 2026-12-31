@@ -37,19 +37,22 @@ public sealed class Profiles(string folder)
     }
 
     // Keep a broken entry isolated. A damaged layout must never discard its siblings.
-    static Preferences Parse(string text, List<string> issues, Preferences? previous = null)
+    static Preferences Parse(string text, List<string> issues, Func<Preferences?>? recover = null)
     {
         using var doc = JsonDocument.Parse(text);
         var root = doc.RootElement;
         if (!root.TryGetProperty("Maps", out var maps) || maps.ValueKind != JsonValueKind.Object)
             throw new JsonException();
         var data = new Preferences { Maps = [] };
+        if (root.TryGetProperty(nameof(Preferences.SaveOrder),out var order) &&
+            order.ValueKind==JsonValueKind.Number && order.TryGetInt64(out long n) && n>0 && n<=DateTime.MaxValue.Ticks)
+            data.SaveOrder=n;
         foreach (var entry in maps.EnumerateObject())
         {
             try { data.Maps[entry.Name] = Layout.Read(entry.Value.GetRawText()); }
             catch (Exception e) when (BadData(e))
             {
-                if (previous?.Maps.TryGetValue(entry.Name, out var old) == true)
+                if (recover?.Invoke()?.Maps.TryGetValue(entry.Name, out var old) == true)
                 {
                     data.Maps[entry.Name] = old;
                     issues.Add("Đã phục hồi “" + entry.Name + "” từ bản trước.");
@@ -110,25 +113,52 @@ public sealed class Profiles(string folder)
     static Preferences? Backup(string path)
     {
         if (!Present(path)) return null;
-        try { return Parse(File.ReadAllText(path), []); }
+        try
+        {
+            var issues=new List<string>();
+            var copy=Parse(File.ReadAllText(path),issues);
+            return issues.Count==0 ? copy : null;
+        }
         catch (Exception e) when (BadData(e)) { return null; }
+    }
+
+    // Undo always uses .previous. Automatic repair needs the newest intact
+    // snapshot, including its maps, even if the next edit only changed video.
+    static Preferences? Latest(string path)
+    {
+        Preferences? best=null;
+        DateTime bestTime=default;
+        Exception? blocked=null;
+        foreach (string file in new[] { path+".settings", path+".previous" })
+        {
+            try
+            {
+                if (Backup(file) is not { } candidate) continue;
+                var time=File.GetLastWriteTimeUtc(file);
+                if (best==null || candidate.SaveOrder>best.SaveOrder ||
+                    candidate.SaveOrder==best.SaveOrder && time>bestTime)
+                {
+                    best=candidate;
+                    bestTime=time;
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { blocked=e; }
+        }
+        if (best==null && blocked!=null)
+            throw new IOException("Chưa đọc được bản dự phòng. Hãy thử lại.",blocked);
+        return best;
     }
 
     public Preferences Load(string serial)
     {
         Warning = null;
         var path = PathFor(serial);
-        var previous = Previous(serial);
-        var settings = Backup(path + ".settings");
-        // A separate checkpoint keeps an options-only change from evicting map undo.
-        if (settings != null && (previous == null || File.GetLastWriteTimeUtc(path + ".settings") >= File.GetLastWriteTimeUtc(path + ".previous")))
-        {
-            if (previous == null) previous = settings;
-            else previous.Options = settings.Options;
-        }
+        var checkpoint = new Lazy<Preferences?>(() => Latest(path));
         if (!Present(path))
         {
-            if (previous == null) return new();
+            var previous=checkpoint.Value;
+            if (previous==null && !Present(path+".settings") && !Present(path+".previous")) return new();
+            previous ??= new();
             var missing = new List<string> { "Thiếu hồ sơ chính. Đã dùng bản dự phòng." };
             SuspendHistory(previous, missing);
             Warning = string.Join(" ", missing);
@@ -137,9 +167,10 @@ public sealed class Profiles(string folder)
         var text = File.ReadAllText(path);
         var issues = new List<string>();
         Preferences data;
-        try { data = Parse(text, issues, previous); }
+        try { data = Parse(text, issues, () => checkpoint.Value); }
         catch (Exception e) when (BadData(e))
         {
+            var previous=checkpoint.Value;
             issues.Add(previous == null ? "Hồ sơ hỏng. Đang dùng mặc định." : "Hồ sơ hỏng. Đã dùng bản trước.");
             data = previous ?? new();
             SuspendHistory(data, issues);
@@ -160,7 +191,7 @@ public sealed class Profiles(string folder)
         if (data.Maps.Count == 0 || !data.Maps.ContainsKey(data.Selected))
             throw new InvalidDataException("Chọn một bộ phím hợp lệ.");
         foreach (var layout in data.Maps.Values) Layout.Validate(layout);
-        string text = JsonSerializer.Serialize(data);
+        long prior=data.SaveOrder;
         Directory.CreateDirectory(folder);
         string target = PathFor(serial);
         bool rotate = false;
@@ -168,11 +199,12 @@ public sealed class Profiles(string folder)
         if (Present(target))
         {
             var old = File.ReadAllText(target);
-            if (old == text) return;
+            if (old == JsonSerializer.Serialize(data)) return;
             var issues = new List<string>();
             try
             {
                 var saved = Parse(old, issues);
+                prior=Math.Max(prior,saved.SaveOrder);
                 rotate = issues.Count == 0 && (saved.Maps.Count != data.Maps.Count ||
                     saved.Maps.Any(p => !data.Maps.TryGetValue(p.Key, out var map) || map.Export() != p.Value.Export()) ||
                     saved.AppMaps.Count != data.AppMaps.Count || saved.AppMaps.Any(p => data.AppMaps.GetValueOrDefault(p.Key) != p.Value));
@@ -184,7 +216,8 @@ public sealed class Profiles(string folder)
         string tmp = target + "." + Guid.NewGuid() + ".tmp";
         try
         {
-            File.WriteAllText(tmp, text);
+            data.SaveOrder=Math.Max(DateTime.UtcNow.Ticks,Math.Min(DateTime.MaxValue.Ticks,prior+1));
+            File.WriteAllText(tmp, JsonSerializer.Serialize(data));
             if (rotate) File.Replace(tmp, target, target + ".previous");
             else if (optionsChanged) File.Replace(tmp, target, target + ".settings");
             else File.Move(tmp, target, true);
@@ -195,6 +228,7 @@ public sealed class Profiles(string folder)
 
 public sealed class Preferences
 {
+    public long SaveOrder { get; internal set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Pinned { get; init; }
     public ShooterBackup? BeforeShooter { get; set; }

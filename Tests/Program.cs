@@ -543,6 +543,31 @@ try
         Check(store.Open("privacy-recovery").Options==safe.Options,"safe after reopen "+damage);
     }
     Check(store.Load("brand-new").Options.UseHistory && store.Warning==null,"new profile remains independent");
+    var seq=new Preferences { Options=new(){ Fps=90, UseHistory=false } };
+    seq.Active.SensitivityX=1.72;
+    store.Save("orders",seq);
+    seq.Active.SensitivityX=1.90;
+    store.Save("orders",seq);
+    seq.Options=seq.Options with{Fps=120};
+    store.Save("orders",seq);
+    string mainPath=Path.Combine(folder,Profiles.Key("orders")+".json");
+    File.SetLastWriteTimeUtc(mainPath+".previous",DateTime.UtcNow.AddDays(1));
+    foreach(string suffix in new[]{".previous",".settings"})
+    {
+        using var locked=File.Open(mainPath+suffix,FileMode.Open,FileAccess.Read,FileShare.None);
+        Check(store.Open("orders").Options.Fps==120 && store.Warning==null,"primary independent of "+suffix);
+    }
+    File.WriteAllText(mainPath,"{");
+    var latestMap=store.Open("orders");
+    Check(latestMap.Active.SensitivityX==1.9 && latestMap.Options.Fps==90 && !latestMap.Options.UseHistory &&
+        store.Previous("orders")!.Active.SensitivityX==1.72,"save order beats reversed file timestamps");
+    using (File.Open(mainPath+".settings",FileMode.Open,FileAccess.Read,FileShare.None))
+        Check(store.Open("orders").Active.SensitivityX==1.72,"one blocked checkpoint does not hide another");
+    File.WriteAllText(mainPath+".settings","{");
+    Check(store.Open("orders").Active.SensitivityX==1.72,"skip corrupt checkpoint");
+    File.Delete(mainPath);
+    File.WriteAllText(mainPath+".previous","{");
+    Check(!store.Open("orders").Options.UseHistory && store.Warning!=null,"missing primary and damaged copies suspend history");
     var healthy = new Preferences();
     healthy.Maps.Add("Good", new Layout { SensitivityY = 2 });
     healthy.AppMaps.Add("demo.example", "Good");
@@ -564,9 +589,10 @@ try
     good.Maps["Good"] = badMap; good.Maps["Extra"] = new();
     File.WriteAllText(savedPath, System.Text.Json.JsonSerializer.Serialize(good));
     var repaired = store.Load("sample");
-    Check(repaired.Active.SensitivityY == 2 && repaired.Maps.ContainsKey("Extra"), "restore one damaged map without undoing a new map");
+    Check(repaired.Active.SensitivityY == 3 && repaired.Maps.ContainsKey("Extra"), "repair one map from the newest complete snapshot without undoing a new map");
     File.WriteAllText(savedPath, "{");
-    Check(store.Load("sample").Active.SensitivityY == 2 && store.Warning != null, "whole file fallback");
+    Check(store.Load("sample").Active.SensitivityY == 3 && store.Warning != null, "whole file fallback keeps latest intact maps");
+    Check(store.Previous("sample")!.Active.SensitivityY==2,"user undo remains independent of automatic recovery");
     int backups = Directory.GetFiles(folder, "*.bak").Length;
     store.Load("sample");
     Check(Directory.GetFiles(folder, "*.bak").Length == backups, "do not multiply same backup");
