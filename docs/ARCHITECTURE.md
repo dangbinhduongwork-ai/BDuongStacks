@@ -1,3 +1,7 @@
+# v1.49.0 · Giữ quãng lia khi chuột gửi không đều
+
+Fine cho phép dao động của mẫu đơn 125 Hz và làm mượt chu kỳ. Với chế độ phụ thuộc tốc độ, sau một giây chỉ dùng một lần nhịp cũ nếu bốn khoảng liền kề đủ nhất quán. Không ghi ngược giá trị ước lượng vào thời gian đo. Đổi DPI, đổi chế độ hoặc Clear loại bỏ nhịp cũ.
+
 # v1.48.1 · Hoàn tác bộ phím giữ nguyên GPU theo game
 
 WithMapsFrom thay Maps, Selected và AppMaps trên bản sao hồ sơ hiện hành. Mốc FPS chỉ còn hiệu lực nếu bộ phím vẫn tồn tại. GameLooks thay đổi độc lập sẽ xoay .settings, không thay .previous. Không tự nối lại game từ liên kết cũ khi mục GPU bị hỏng.

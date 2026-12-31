@@ -1,3 +1,9 @@
+# v1.49.0 · Giữ quãng lia khi chuột gửi không đều
+
+Tests Release đạt 16.326 kiểm tra. Với bản sao CFG 800 DPI X 1,30 Y 1,14 ở 1920×1080, nhịp gửi 120 Hz, Fine 125 Hz giữ 623 px khi dao động tới ±2 ms. Lệch trên 1 px sau nghỉ dài giảm từ 1.245 xuống 0 trong 23.520 cặp. Tập nghỉ ngắn giữ 0/38.220. Tập khác chưa biết nhịp vẫn còn 2.600/41.160, tối đa 35 px. Đây là thử nghiệm tọa độ, chưa đo góc quay thật.
+
+Chuẩn bị phát hành Community. Chạy scripts/package.ps1, thử CFG, chữ ký, khởi động và nâng cấp từ v1.48.1. Ghi xác nhận GitHub sau đợt phát hành. Chưa có số đo trên Android thật.
+
 # v1.48.1 · Hoàn tác bộ phím giữ nguyên GPU theo game
 
 Tests Release đạt 15.230 kiểm tra. Đã thử gỡ liên kết cũ, tạo liên kết mới, hoàn tác, mở lại và làm hỏng mục GameLooks trong hồ sơ cách ly.

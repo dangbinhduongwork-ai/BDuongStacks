@@ -1,3 +1,7 @@
+# v1.49.0 · Giữ quãng lia khi chuột gửi không đều
+
+Thử khi chuột 125 Hz, 500 Hz và 1.000 Hz. Giữ đi chéo, bắn và ngắm, nghỉ lia 0,88 giây, 1 giây rồi 5 giây. So cùng quãng X/Y, đảo hướng, đổi DPI, mất focus, khóa lại. Thử riêng cú đầu ngay sau khi mở ứng dụng.
+
 # v1.48.1 · Hoàn tác bộ phím giữ nguyên GPU theo game
 
 Lưu bộ phím rồi chỉnh độ nhạy. Bỏ liên kết GPU game A và chỉnh độ nét game B. Hoàn tác bộ phím và khởi động lại. Chỉ độ nhạy và liên kết phím được quay lại. Kiểm tra cả USB và Wi-Fi.
