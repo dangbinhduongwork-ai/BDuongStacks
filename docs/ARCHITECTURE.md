@@ -1,3 +1,13 @@
+# v1.56.0 · Hai chế độ sau F1
+
+Surface.GameMode tách **dùng chuột** (mặc định) và **chơi bằng phím**. Surface.KeysLive (GameMode hoặc Preview) là cổng duy nhất cho phím, nút chuột khác nút trái và con lăn đã gán. Phím tắt của ứng dụng nằm ngoài cổng này, gồm Esc gửi Quay lại của Android. Khi cổng đóng, chuột trái luôn tạo ngón "direct" dưới con trỏ, bỏ qua LeftWhileUnlocked, con lăn dùng Engine.Wheel tại con trỏ. Mẫu xem trước trong trình sửa không có chế độ dùng chuột.
+
+- EnterGame nhấc ngón trực tiếp, bật GameMode rồi mới khóa chuột nếu bộ phím có vùng lia dùng được. Thiếu Look hoặc vùng lia bị che thì phím vẫn chạy và con trỏ vẫn hiện. LeaveGame gọi TouchEngine.ReleaseForCursor, nhấc cả WASD, giữ lựa chọn DPI phụ.
+- Surface.resting chỉ nhớ phím hướng và phím tốc độ trên bàn phím đang giữ khi không ở chế độ chơi, để EnterGame nhấn lại. Không nhớ phím hành động nên F1 không thể tự bắn. Không nhớ nút chuột vì có thể nhả ngoài cửa sổ mà ứng dụng không thấy.
+- Surface.Release đưa về dùng chuột. Mất tiêu điểm, đổi kích thước, mở trình sửa, đổi ứng dụng và mất kênh đều đi qua đây. Overlay.ToggleTyping và SelectScheme tự vào lại chế độ chơi nếu trước đó đang chơi.
+- Nhãn vẽ khi KeysLive và LabelsOn. Surface.Labels là lựa chọn tạm của F3 hoặc nút con mắt, null thì theo ShowKeys của bộ phím. MinimalHud không còn tắt nhãn. Khi ưu tiên game FPS và đang lia, nhãn không đổi theo từng phím, chỉ vẽ lại khi đổi lớp, để không vẽ lại lớp phủ trên video.
+- Khóa tạm khi bắn của v0.25.0 và ReleaseForLookToggle của v0.10.1 đã bỏ. Trường Fps.FireLock vẫn đọc và ghi trong JSON vì cách neo lại ngón lia khi bắn còn dùng. BeginFireDrag chỉ còn phục vụ mẫu xem trước.
+
 # v1.55.1 · Hủy cử chỉ còn kẹt khi nối lại
 
 Thay cách nhả từng ngón của v1.54.0. Android giữ ngón của máy chủ đã chết, còn máy chủ mới đánh số mọi ngón lạ là 0, nên chỉ nhả được một ngón. Core/LostContacts.cs nay chỉ nhớ kênh đã gửi chạm và trả một cặp ACTION_CANCEL, ACTION_UP. Session.Remember giữ cặp này theo điện thoại trong bộ nhớ, Session.Settle gửi trên kênh kế tiếp trước mọi thao tác, kể cả ở phiên khác trong cùng tiến trình.

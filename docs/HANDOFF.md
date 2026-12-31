@@ -80,7 +80,7 @@ dotnet --version
 |---|---|---|
 | Windows thấy điện thoại, app chưa nhận | `App/ConnectionScan.cs`, `App/UsbInventory.cs`, `Core/Connection.cs` | Giao diện USB, trạng thái ADB, quyền, chọn máy, đọc được Android |
 | Kết nối được nhưng đen, trễ hoặc rớt FPS | `App/Session.cs`, `App/SessionConnection.cs`, `App/SessionPlayback.cs`, `Core/Streaming.cs`, `Core/StreamHealth.cs` | Cấu hình yêu cầu và thực tế, codec, decoder, texture, khung bỏ, nhiệt |
-| WASD loạn, lia nhảy, bắn/ngắm dính | `App/OverlayInput.cs`, `App/Overlay.cs`, `App/Surface.cs`, `Core/Mapping.cs`, `Core/LookArea.cs` | Thứ tự nhấn/nhả, số điểm, nguồn chuột, khóa F1, focus |
+| WASD loạn, lia nhảy, bắn/ngắm dính | `App/OverlayInput.cs`, `App/Overlay.cs`, `App/Surface.cs`, `Core/Mapping.cs`, `Core/LookArea.cs` | Thứ tự nhấn/nhả, số điểm, nguồn chuột, chế độ F1, focus |
 | Một phím nhiều điểm hoặc CFG bị lệch | `Core/MultiTouch.cs`, `Core/BlueStacks.cs`, `App/ImportReview.xaml.cs` | So tọa độ chuẩn hóa, lớp, điểm tắt, JSON trước và sau |
 | Chỉnh bộ phím, toolbar, giọt nước | `App/LivePanel.cs`, `App/PlaybackChrome.cs`, `App/PlayerWindow.xaml`, `App/GlassTheme.xaml` | Ảnh smoke, vùng bấm, cửa sổ hẹp, DPI, F11, gõ chữ |
 | Lịch sử chọn sai cấu hình | `App/PlayJournal.cs`, `Core/PlayHistory.cs`, `Core/MousePolicy.cs` | Cùng máy, game, chế độ, tuổi mẫu, đủ lần đo, quyền ghi lịch sử |

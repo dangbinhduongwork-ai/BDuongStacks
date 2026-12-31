@@ -47,13 +47,13 @@ Chọn **Ngắm & lia → Cân bằng → Adaptive**. Khi rê qua lại trong v�
 
 ## Trình sửa từ v1.4.0
 
-**Thiết lập nhanh cho game bắn súng**. Khi nhập CFG có D-pad, mục Pan gắn nút bắn và một điểm chuột phải riêng, chọn **Pan → FPS nhanh**. Nếu chưa lấy thông số gốc, thao tác này cũng áp dụng **Theo CFG**. Ứng dụng ghép phải bắn, trái ngắm hoặc giữ lựa chọn đã ghép, bật khóa khi bắn, dùng camera Adaptive trong vùng cân bằng, ưu tiên hướng mới khi giữ hai hướng ngược nhau và đặt thời gian chờ, kéo ban đầu, đổi hướng về 0 ms. Các con số này chỉ mô tả thời gian chờ do bộ phím thêm vào. Cảm giác thực còn phụ thuộc game, chuột và đường truyền.
+**Thiết lập nhanh cho game bắn súng**. Khi nhập CFG có D-pad, mục Pan gắn nút bắn và một điểm chuột phải riêng, chọn **Pan → FPS nhanh**. Nếu chưa lấy thông số gốc, thao tác này cũng áp dụng **Theo CFG**. Ứng dụng ghép phải bắn, trái ngắm hoặc giữ lựa chọn đã ghép, dùng camera Adaptive trong vùng cân bằng, ưu tiên hướng mới khi giữ hai hướng ngược nhau và đặt thời gian chờ, kéo ban đầu, đổi hướng về 0 ms. Các con số này chỉ mô tả thời gian chờ do bộ phím thêm vào. Cảm giác thực còn phụ thuộc game, chuột và đường truyền.
 
 Tổng số lần nhấc ngón trên màn hình so sánh điểm gốc Classic với vùng cân bằng Adaptive bằng bốn cú lia mô phỏng, cùng hai nút chuột. Chọn **Ghép phím trùng** riêng nếu muốn chạm các nút cùng lúc. Chọn **Lưu thành bộ mới** rồi thử F1, W+D, giữ chuột phải và trái, lia theo hai trục rồi đổi sang W+A. Xem lại các điểm đè lên HUD. Có thể hủy nhập mà vẫn giữ nguyên tệp nguồn.
 
 1. Vào **Bộ phím → Nhập**, chọn CFG rồi xem danh sách. **Theo CFG** khôi phục tọa độ Pan gốc nếu nằm trong vùng an toàn. Với CFG bật tăng tốc, ứng dụng dùng đường cong tùy chỉnh tăng tối đa 25%. Có thể đổi thông số hoặc dùng Raw tuyến tính. Hệ số Y là tích của độ nhạy cơ sở với tỉ lệ Y, giới hạn từng trục từ 0,1 đến 5. Không có ánh xạ chính xác của Tweaks và thời gian kích hoạt Pan. Số liệu này chỉ dùng đối chiếu.
 2. Dùng **Ghép phím trùng** cho các nhóm Tap 2–10 điểm riêng cùng phím và lớp. Những phím kích hoạt theo ngữ cảnh có thể cần chọn từng điểm và chuyển lớp thủ công. Không tự chạy lệnh từ file. Lưu JSON để giữ tất cả lựa chọn. Bản xuất CFG chỉ hỗ trợ một số trường, chưa kiểm chứng trên trình giả lập.
-3. Khi xem trước CFG, chọn mục **Pan** rồi **Phải bắn, trái ngắm** để đổi vai trò và bật khóa khi bắn. Nút này chỉ xuất hiện khi có hai điểm chuột riêng, một điểm bắn từ Pan và một Tap, không chồng tọa độ hoặc có phím trùng ở lớp chính. Dùng **Đổi sang trái bắn** để đổi chiều. Sau khi nhập, chọn **Ngắm & lia** và ghép hai nút chuột theo hướng mong muốn. Khi cần bắn phải, ngắm trái, chọn **Phải bắn** rồi kiểm tra cả hai tọa độ. **Bấm để bật/tắt ngắm** dùng với khóa thủ công, một điểm ngắm đơn và không có gán khác trên lớp phụ cho nút đó. Mất tiêu điểm luôn nhả. Giữ phím **Nhìn tự do** để điều khiển ngón riêng, đặt điểm ở biểu tượng con mắt trong game. F1 luôn khóa hoặc mở lia, có thể chọn thêm phím khác. Ctrl mặc định tạm thả nếu còn trống.
+3. Khi xem trước CFG, chọn mục **Pan** rồi **Phải bắn, trái ngắm** để đổi vai trò. Nút này chỉ xuất hiện khi có hai điểm chuột riêng, một điểm bắn từ Pan và một Tap, không chồng tọa độ hoặc có phím trùng ở lớp chính. Dùng **Đổi sang trái bắn** để đổi chiều. Sau khi nhập, chọn **Ngắm & lia** và ghép hai nút chuột theo hướng mong muốn. Khi cần bắn phải, ngắm trái, chọn **Phải bắn** rồi kiểm tra cả hai tọa độ. **Bấm để bật/tắt ngắm** cần một điểm ngắm đơn và không có gán khác trên lớp phụ cho nút đó. Mất tiêu điểm luôn nhả. Giữ phím **Nhìn tự do** để điều khiển ngón riêng, đặt điểm ở biểu tượng con mắt trong game. F1 luôn đổi giữa dùng chuột và chơi bằng phím, có thể chọn thêm phím khác. Ctrl mặc định tạm hiện con trỏ nếu còn trống.
 4. Nếu nhấc camera quá thường xuyên, dùng **Thử lia 4 hướng**. Classic ưu tiên điểm gốc, Competitive chừa khoảng dài cho cú vẩy và Adaptive chừa thêm chỗ đảo hướng lúc rê chậm. Thử vùng cân bằng nếu điểm gốc sát mép. Ngón lia luôn phải tránh vùng cần và nút bắn. Dùng Hiệu chỉnh chuột với DPI thực để đối chiếu góc quay trong game.
 5. Trong D-pad, thử chờ kích hoạt, kéo ban đầu và đổi hướng đều bằng 0 ms trước. Nếu chọn Theo CFG, thời gian chờ tối đa 250 ms. Tốc độ kéo được ước lượng bằng 1000 chia cho tốc độ gốc khi dương, tối đa 120 ms cho lần đầu và 80 ms cho đổi hướng. Đó là quy ước của BDuongStacks. Phím tốc độ 1 và 2 điều chỉnh bán kính theo tỉ lệ, giới hạn 30% chiều cao. Giữ cả hai ưu tiên phím 1.
 6. Rê lên nhãn để thấy tọa độ, bánh răng và dấu ×. Shift + bấm chọn nhóm. Dùng **Cùng X** hoặc **Cùng Y** để căn theo nút chọn cuối. Khi đang chọn, mũi tên dịch một đơn vị giao diện và Shift + mũi tên dịch mười đơn vị, bỏ qua căn lưới. Muốn gán phím mũi tên cho điểm chạm, dùng **Gán lại**. Ctrl+C/V sao chép và dán, Ctrl+Z/Y hoàn tác và làm lại.
@@ -68,7 +68,7 @@ Mở Thử đường lia để thay đổi cự ly chuẩn và so nét liền v�
 
 ## Bài giữ bốn điểm chạm từ v0.92.1
 
-Khi dùng hai nút chuột ghép đôi, nhả phím và tắt khóa F1 rồi bấm Ctrl + Shift + G trong khu luyện tập. Giữ chéo tiến phải, bắn, giữ thêm ngắm, lia và đổi sang tiến trái khi vẫn lia. Nhả ngắm, nhả bắn, rồi nhả hết. Theo lời nhắc trên màn hình nếu đã đổi nút bắn hoặc phím di chuyển. Chế độ này quan sát thao tác trên PC. Bộ phím không ghép đôi giữ bài 6 bước cũ.
+Khi dùng hai nút chuột ghép đôi, nhả hết phím rồi bấm Ctrl + Shift + G trong khu luyện tập. Bài tập tự chuyển sang chơi bằng phím. Giữ chéo tiến phải, bắn, giữ thêm ngắm, lia và đổi sang tiến trái khi vẫn lia. Nhả ngắm, nhả bắn, rồi nhả hết. Theo lời nhắc trên màn hình nếu đã đổi nút bắn hoặc phím di chuyển. Chế độ này quan sát thao tác trên PC. Bộ phím không ghép đôi giữ bài 6 bước cũ.
 
 ## Xem trước đề xuất từ v0.88.0
 
@@ -166,7 +166,7 @@ Vào **Hình và tiếng → FPS Competitive**. Chọn **Phải bắn · Trái n
 2. Trong **Hình và tiếng**, bật **Ưu tiên game FPS** và lưu lịch sử qua USB. Chọn **Auto FPS theo game** để cho phép thử một thay đổi video có số đo và học nhịp chuột theo game. Tuỳ chọn này mặc định tắt. Để FPS, cạnh dài và bitrate ở Auto khi cần tự chọn video.
 3. Dùng **Esports** nếu muốn ưu tiên 1280 px hoặc **Ultra Low Latency** nếu chấp nhận ảnh nhỏ hơn. Nếu chỉ muốn đánh giá Auto, giữ Tự thích ứng. Không đổi nhiều thông số khi đang so sánh.
 4. Trong **Theo dõi**, chọn tự đo USB, đo chuyên sâu và so hiệu ứng nếu muốn so sánh thanh công cụ. Mở game trước khi cắm. Nếu đã cắm, bấm đo thủ công. Giữ cùng cảnh chuyển động, không che cửa sổ. Giai đoạn này chỉ đọc, không điều khiển nhân vật.
-5. Đợi kết quả, bấm **Bắt đầu chiếu**. Mở F2, gắn bộ phím cho game và lưu. F1 khóa hoặc nhả chuột. F4 chuyển sang gõ chữ nếu chưa gán phím này cho chức năng khác.
+5. Đợi kết quả, bấm **Bắt đầu chiếu**. Mở F2, gắn bộ phím cho game và lưu. Phiên bắt đầu ở chế độ dùng chuột, nhấn F1 để chơi bằng phím. F4 chuyển sang gõ chữ nếu chưa gán phím này cho chức năng khác.
 
 ## Thiết lập nhanh và bài tập sáu bước
 
@@ -174,7 +174,7 @@ Trong **Hình và tiếng**, chọn **Tối ưu FPS + hai nút chuột** để �
 
 Nếu CFG có vị trí bắn liên kết Pan và một điểm chạm phải riêng, bản FPS giữ điểm chuột phải cũ ở trạng thái tắt để có thể gán lại. Cử chỉ riêng hoặc nhóm xung đột cần xử lý trong trình sửa. Bấm **Gán lại** trước khi dùng con lăn để đổi phím của một điểm có sẵn.
 
-Thử trong khu luyện tập của game, không cần khóa F1 trước. Bấm chuột phải vào biểu tượng nhịp trên thanh công cụ hoặc nhấn **Ctrl + Shift + G** để tập hoặc dừng. Nếu Ctrl hoặc Shift có gán thao tác trong game, dùng biểu tượng nhịp. Các thao tác vẫn đi vào game. Ứng dụng chỉ quan sát trạng thái trong cửa sổ chiếu và không tự thực hiện động tác.
+Thử trong khu luyện tập của game, không cần nhấn F1 trước. Bấm chuột phải vào biểu tượng nhịp trên thanh công cụ hoặc nhấn **Ctrl + Shift + G** để tập hoặc dừng. Nếu Ctrl hoặc Shift có gán thao tác trong game, dùng biểu tượng nhịp. Các thao tác vẫn đi vào game. Ứng dụng chỉ quan sát trạng thái trong cửa sổ chiếu và không tự thực hiện động tác.
 
 1. Giữ W + D.
 2. Giữ thêm chuột phải.
@@ -189,8 +189,8 @@ Thử trong khu luyện tập của game, không cần khóa F1 trước. Bấm 
 
 1. Chọn chế độ điều khiển bằng bộ phím BDuongStacks. Mở **Bộ phím** hoặc nhấn **Ctrl + Shift + A** trong lúc chiếu. Muốn giữ bố cục cũ, dùng **••• → Nhân bản** ở trang Bộ phím trước.
 2. Kéo **Nút bắn** vào đúng nút bắn trong game. Nếu CFG có điểm bắn liên kết với Pan, bấm thẻ một lần để lấy tọa độ đó. Thao tác này dùng lại điểm giữ chuột phải ở lớp gốc. Ctrl + Z hoàn tác. Nếu đang có một nhóm RMB, mở chi tiết điểm cần giữ trong nhóm rồi bật **Nút bắn · giữ và lia**. Chỉ dùng điểm giữ ngay, không hẹn giờ. Kiểm tra các lớp phím nếu dùng phím bổ trợ.
-3. **Lưu**. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Bật **Khóa chuột khi giữ bắn** để dùng chuột tương đối khi giữ chuột phải. Nếu tắt tùy chọn và chưa khóa F1, khoảng rê tùy hành trình con trỏ. Nhả sẽ nhấc cả điểm bắn và điểm vuốt tạm thời. Khi đã khóa F1, rê chuột liên tục để xoay, kể cả sau khi thả nút bắn. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải.
-4. Có thể giữ W + D để đi chéo trong lúc bắn và lia. Ba thao tác cần ba tiếp điểm đồng thời. Game phải cho phép phối hợp nhiều ngón. Nếu game có cần nổi, đặt F1 và cần ở hai nửa màn hình khác nhau. Trong **Ngắm & lia**, kiểm tra khung xanh và dùng **Vẽ vùng lia** để tránh các nút khác. Khi vùng bị che hết, hãy vẽ lại. Khi thả chuột bằng Ctrl, bấm lại F1 hoặc thả Ctrl để tiếp tục theo chế độ đang dùng.
+3. **Lưu**, quay lại game rồi nhấn F1 để chơi bằng phím. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Điểm bắn đứng yên, ngón lia tiếp tục cả sau khi thả nút bắn. Chuột trái làm nút bắn cũng hoạt động như vậy. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải. Từ v1.56.0 không còn tùy chọn **Khóa chuột khi giữ bắn** vì phím và nút bắn chỉ hoạt động sau F1.
+4. Có thể giữ W + D để đi chéo trong lúc bắn và lia. Ba thao tác cần ba tiếp điểm đồng thời. Game phải cho phép phối hợp nhiều ngón. Nếu game có cần nổi, đặt vùng lia và cần ở hai nửa màn hình khác nhau. Trong **Ngắm & lia**, kiểm tra khung xanh và dùng **Vẽ vùng lia** để tránh các nút khác. Khi vùng bị che hết, hãy vẽ lại. Giữ Ctrl để tạm hiện con trỏ, thả Ctrl để lia tiếp.
 
 Xuất JSON để giữ tùy chọn Nút bắn. Định dạng CFG cơ bản bỏ qua điểm này. Nếu điểm giữ chuột trái trùng chính xác điểm bắn phải, hai nút chia sẻ một tiếp điểm đến khi nhả nút cuối. Các điểm hẹn giờ và cử chỉ vẫn độc lập.
 
@@ -205,7 +205,7 @@ Xuất JSON để giữ tùy chọn Nút bắn. Định dạng CFG cơ bản b�
 
 **Theo dõi → Phản hồi khi chơi** nêu tín hiệu cần xem xét. Raw Input đến ghi xong kết thúc trên PC. Khứ hồi ADB đo đường truyền. FPS scrcpy là số khung được dựng, p10 dựa trên mẫu theo giây. Chỉ xem 1% Low khi có khoảng thời gian của từng khung và xác định đúng nguồn đo.
 
-Mở khóa chuột, trỏ vào nút tĩnh, nhấn Ctrl + Shift + L và đợi báo sẵn sàng trước khi bấm. Lặp lại 30 lần mỗi cấu hình. Đây là phép ước lượng từ tạo chạm đến khi thấy đổi màu trên màn hình PC. Cần camera tốc độ cao để tính từ nút vật lý.
+Nhấn F1 để hiện chuột, trỏ vào nút tĩnh, nhấn Ctrl + Shift + L và đợi báo sẵn sàng trước khi bấm. Lặp lại 30 lần mỗi cấu hình. Đây là phép ước lượng từ tạo chạm đến khi thấy đổi màu trên màn hình PC. Cần camera tốc độ cao để tính từ nút vật lý.
 
 Bài đo chuyên sâu có thể kéo dài vài phút. Nếu thiếu mẫu, đổi game, máy nóng hoặc cấu hình không khớp, ứng dụng có thể giữ thiết lập hiện tại. Auto không kết hợp hai thay đổi codec và bộ giải mã chưa được đo cùng nhau. Khi không mở được cấu hình thử hoặc khi phát hiện áp lực kéo dài, ứng dụng thử lại cấu hình gốc. Nhiệt độ cao vẫn được ưu tiên xử lý.
 

@@ -141,7 +141,7 @@ Ghi model và phiên bản Android, không ghi định danh cá nhân. Tách USB
 | --- | --- |
 | Kết nối | Kiểm tra chưa cấp quyền, offline, cấp quyền, rút và cắm lại. Chọn đúng thiết bị khi có hai máy. |
 | Điều khiển | Dùng phần mềm vẽ đa điểm, thử WASD + Space + chuột, Alt Tab, thả chuột, xoay máy, toàn màn hình và nhiều mức DPI Windows. Không còn điểm giữ. |
-| Khóa chuột | Thử chuột 125 và 1000 Hz, khóa F1, lia chậm rồi nhanh, Alt + Tab khi đang giữ, mở F2 và ngắt kết nối. Kiểm tra con trỏ được tự do, điểm chạm cũ đã nhả. |
+| Chơi bằng phím | Thử chuột 125 và 1000 Hz, nhấn F1, lia chậm rồi nhanh, Alt + Tab khi đang giữ, mở F2 và ngắt kết nối. Kiểm tra con trỏ được tự do, điểm chạm cũ đã nhả, phím im cho đến khi nhấn F1. |
 | Chế độ | Kiểm tra F4 và Ctrl + Shift + T, nhập văn bản thường, tiếng Việt, Backspace. Thử UHID riêng với ứng dụng hỗ trợ chuột và phím ngoài. Ghi rõ giới hạn từng ROM. |
 | Theo ứng dụng | Gắn hai bộ với hai ứng dụng, đổi qua lại, thử đổi thủ công và hủy liên kết. Kiểm tra khi sửa, khi gõ chữ và khi không nhận dạng được gói. |
 | Cử chỉ | Dùng ứng dụng kiểm tra chạm để quan sát chuỗi 3 điểm, độ trễ, kéo giữ, nhả sớm, cuộn nhanh, hướng chéo và vùng chết. Kiểm tra kết thúc khi mất focus. |
@@ -172,7 +172,7 @@ Khi so đối thủ phải giữ nguyên điện thoại, game, cảnh, cáp, m�
 ## Từ v0.10.1
 
 1. Dùng cùng điện thoại, cảnh chuyển động, cáp, màn hình, codec và nhiệt độ khởi đầu. Đo Auto với Ưu tiên game FPS bật rồi tắt. So sánh chi tiết nhỏ, khung bỏ, phản hồi và các lần mở lại video. Không nhầm với phép tắt bật hiệu ứng thanh công cụ. Khi so các trần, kiểm tra cả ba lượt có cùng kích thước và bitrate yêu cầu.
-2. Giữ W rồi D, nhấn F1, thả W khi vẫn giữ D và nhấn F1 lần nữa. Cần ảo duy trì cùng điểm chạm. Thử lại với cụm hướng tùy chỉnh, nhãn ẩn sẵn và tâm ngắm. Lia, nhấn và nhả chuột nhanh trong một nhịp rồi mở khóa. Thử cả các nút trên bàn phím, X1 và X2.
+2. Giữ W rồi D, nhấn F1. Nhân vật phải chạy ngay. Nhấn F1 lần nữa, cần ảo phải nhả dù phím còn giữ (từ v1.56.0). Thử lại với cụm hướng tùy chỉnh, nhãn ẩn sẵn và tâm ngắm. Lia, nhấn và nhả chuột nhanh trong một nhịp rồi nhấn F1. Thử cả các nút trên bàn phím, X1 và X2.
 3. Khi đang giữ hướng và nhiều nút, Alt + Tab hoặc ngắt cáp. Xác nhận tất cả điểm được nhả, không có delta cũ khi quay lại. Thử Auto khi khóa chuột và khi mở F2. Kiểm tra quyết định sau khi nhả dựa trên mẫu mới. Không làm nóng máy để ép thử nhiệt.
 
 ## Từ v0.10.2
@@ -301,3 +301,12 @@ Cắm một điện thoại USB, mở ứng dụng Máy tính, không chạm và
 
 1. `artifacts/bin/Integration/release/Integration.exe --device-touch com.miui.calculator`. `after cancel` và `released` phải bằng 0 ở mọi ca.
 2. Dừng phiên chiếu đang mở, rồi chạy `--device-cable com.miui.calculator`. Rút cáp khi thấy PULL, cắm lại trong 20 giây, làm hai lần. Không thay bằng `adb reconnect`, trên Windows điện thoại có thể không trở lại cho đến khi cắm lại cáp. `held just before` phải bằng 1, `still held` phải bằng 0.
+
+## v1.56.0 · Hai chế độ sau F1
+
+Trong khu luyện tập, qua USB rồi Wi-Fi.
+
+1. Mở phiên chiếu, không nhấn F1. Con trỏ hiện, không có nhãn phím. Gõ W, Space và bấm chuột phải, game không được phản ứng. Bấm và kéo chuột trái phải chạm và vuốt đúng chỗ con trỏ.
+2. Nhấn F1. Nhãn phím hiện, con trỏ ẩn. Giữ chuột trái bắn rồi rê chuột chậm và nhanh theo cả hai trục, hình phải xoay liên tục và súng không ngừng bắn. Lặp lại khi chạy chéo W + D và giữ chuột phải.
+3. Đang giữ W và chuột trái thì nhấn F1. Nhân vật phải dừng chạy, ngừng bắn, con trỏ hiện lại. Nhả phím rồi bấm chuột trái vào một nút trong menu của game.
+4. Đang chơi, bật gõ chữ rồi Esc. Phím chơi phải hoạt động lại. Alt + Tab rồi quay lại, phím phải im cho đến khi nhấn F1.

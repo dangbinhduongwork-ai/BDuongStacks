@@ -201,7 +201,7 @@ Từ v0.55.0 cần chạy lại scripts/setup.ps1 khi lấy mã mới hoặc s�
 
 1. Chạy `pwsh -File scripts/integration.ps1 -WifiOnly` và kiểm tra đủ bốn điểm khi đi chéo, bắn phải, ngắm trái và lia, nhả hết khi kết thúc. Kiểm tra cấu hình ứng dụng cũ không thay thế bộ phím ghim trong phiên Chơi FPS. Bộ thử dài còn giữ đồng thời Space và C. Ca CFG đọc bản sao, không thực thi kịch bản nhập.
 2. Trên Android thật, thử Bắt đầu chiếu và Chơi FPS với cùng bộ phím. Kiểm tra vị trí nút trên HUD của game, đổi hướng A/D khi giữ W, nhả lần lượt hai nút chuột theo cả hai thứ tự, thử Alt+Tab và ngắt kết nối. Xác nhận cài đặt video, liên kết cũ và tùy chọn lưu lịch sử sau khi dừng. Thử lại với vai trò đảo và hệ số X/Y riêng. Chỉ bấm Lưu nếu cần giữ bản đã chỉnh.
-3. Đo Wi-Fi trước phiên và đo trong phiên là hai tùy chọn độc lập. Khi bật đo trong phiên, nghỉ tay ít nhất ba giây. F1 có thể giữ khóa nếu chỉ còn điểm lia đứng yên. Đợi hết thời gian nghỉ giữa hai lần lấy mẫu. Không được mở lại luồng để đổi mức khi còn khóa hay đang giữ nút. Tắt đo để thử lại.
+3. Đo Wi-Fi trước phiên và đo trong phiên là hai tùy chọn độc lập. Khi bật đo trong phiên, nghỉ tay ít nhất ba giây. Có thể vẫn ở chế độ chơi nếu chỉ còn điểm lia đứng yên. Đợi hết thời gian nghỉ giữa hai lần lấy mẫu. Không được mở lại luồng để đổi mức khi còn lia hay đang giữ nút. Tắt đo để thử lại.
 4. Trong Theo dõi chọn Thử video, giữ máy mát và cùng một cảnh động qua 6–7 lượt. Kiểm tra nút Dừng đo. Đối chiếu hai lượt 0 ms trước và sau, p10 FPS theo giây, số khung bị bỏ, RTT p95 và nhịp Windows nếu có. Cửa sổ thử dùng Direct3D 11, tắt âm thanh và điều khiển. Thử lại gợi ý khi chơi thật trước khi chọn lâu dài.
 5. Ghi model, độ phân giải thực, phiên bản hệ điều hành, game, tần số màn hình, nhiệt độ, thời lượng, codec, giải mã thực, trần FPS, bitrate và loại kết nối. Đo phản hồi bằng Ctrl + Shift + L hoặc camera ngoài. Thời gian đến socket, khứ hồi ADB và nhịp lấy mẫu Windows không cho biết toàn bộ độ trễ từ chuột đến hình.
 
@@ -210,8 +210,8 @@ Từ v0.55.0 cần chạy lại scripts/setup.ps1 khi lấy mã mới hoặc s�
 Chạy `pwsh -File scripts/integration.ps1 -WifiOnly` để kiểm tra nhanh mDNS, xác nhận đúng máy sau đổi địa chỉ, ghép đôi và bật/tắt khứ hồi ADB trên bộ giả lập thiết bị thử. Kiểm tra đầy đủ bằng `pwsh -File scripts/check.ps1`. Bộ thử dài gồm 40 tổ hợp 125/500/1.000/4.000/8.000 Hz đầu vào, 60/90/120/240 Hz xử lý và hai cách gán nút bắn. Mỗi tổ hợp dùng dấu thời gian mô phỏng 60 giây. Không dùng tốc độ chạy bộ thử để công bố FPS hoặc độ trễ.
 
 1. Với điện thoại đã cấp quyền, chọn cùng một game, màn chơi, trần FPS, codec, bitrate cố định, kích thước, âm thanh, bộ đệm và màn hình. Giữ máy mát. Thử USB và Wi-Fi theo cả hai thứ tự. Tắt ghi hình. Ghi lại model, bản Android, thời lượng, đường kết nối và điều kiện mạng.
-2. Trong Theo dõi, tự chọn đo khứ hồi cho từng đường nếu cần. Dùng bộ phím khi đo Wi-Fi, nhả khóa F1, ngừng thao tác để lấy 31 mẫu một đợt. Đo lại sau ít nhất 30 giây. Khứ hồi ADB có cả thời gian lập lịch trên PC và điện thoại. Đây là tín hiệu tham khảo cho mạng.
-3. Kiểm tra W+D, giữ chuột phải bắn, trái ngắm, lia ngang và dọc, thay D bằng A, nhảy, nhả hai nút theo cả hai thứ tự. Thử Alt+Tab, khóa F1, gõ chữ, xoay máy và ngắt kết nối. Kiểm tra không còn ngón khi mất focus. Thử lại khi đảo hai vai chuột.
+2. Trong Theo dõi, tự chọn đo khứ hồi cho từng đường nếu cần. Dùng bộ phím khi đo Wi-Fi, nhấn F1 để hiện chuột, ngừng thao tác để lấy 31 mẫu một đợt. Đo lại sau ít nhất 30 giây. Khứ hồi ADB có cả thời gian lập lịch trên PC và điện thoại. Đây là tín hiệu tham khảo cho mạng.
+3. Kiểm tra W+D, giữ chuột phải bắn, trái ngắm, lia ngang và dọc, thay D bằng A, nhảy, nhả hai nút theo cả hai thứ tự. Thử Alt+Tab, F1, gõ chữ, xoay máy và ngắt kết nối. Kiểm tra không còn ngón khi mất focus. Thử lại khi đảo hai vai chuột.
 4. Khi phiên chiếu vẫn chạy, vào Theo dõi → So sánh USB và Wi-Fi → Lấy A. Chuyển kết nối, chờ đủ mẫu rồi Lấy B. Cần 60 mẫu liên tục, ít nhất 48 mẫu đạt tổng 20 khung/giây. So sánh nhận diện điện thoại và ứng dụng tại thời điểm bấm. Người đo giữ cùng cảnh chơi trong cả khoảng. A/B chỉ ở RAM. Xóa A/B hoặc đóng ứng dụng để bỏ.
 5. FPS/p10 là số liệu scrcpy. Đối chiếu FPS thật của game riêng trên Android. Thời gian lia bốn ngón là p95 từ chuột đến ghi socket trên PC trong phiên, cần ít nhất 30 mẫu và cùng thiết lập, nhịp lia. Đo từ nút bấm vật lý tới màn hình cần camera tốc độ cao. Thử kéo dài 15, 30, 60 phút để đánh giá nhiệt, chuỗi bỏ khung và ổn định.
 6. Nếu tự chọn xuất CSV, chạy `pwsh -File scripts/session-summary.ps1 -Path <tệp.csv>`. Các cột mới tách Wi-Fi, USB và phiên lia khi giữ cả hai nút. Số đo khứ hồi có thể lặp theo khung, không lấy trung bình nhiều p95. Tóm tắt đọc được cả CSV cũ thiếu cột mới. Tệp riêng tư luôn nằm ngoài Git.
@@ -258,7 +258,7 @@ Từ v0.46.0, `check.ps1` gọi build, kiểm kê, kiểm tra tóm tắt CSV, Te
 | Phần sửa | Tệp thử nên mở | Dấu hiệu cần thấy |
 |---|---|---|
 | Kết nối | `ConnectionChecks.cs`, Integration | Không máy, nhiều máy, unauthorized, offline, rút/cắm và không phát lại thao tác |
-| Chạm, F1, bắn và ngắm | `FireChecks.cs`, `CombatMatrix.cs`, `FocusChecks.cs`, `TransitionChecks.cs` | Đúng số ngón, cả hai thứ tự nhả, đổi cửa sổ, không kẹt |
+| Chạm, F1, bắn và ngắm | `FireChecks.cs`, `CombatMatrix.cs`, `FocusChecks.cs`, `TransitionChecks.cs`, `Integration/ModeTests.cs` | Đúng số ngón, cả hai thứ tự nhả, đổi cửa sổ, không kẹt, phím im khi dùng chuột, giữ chuột trái bắn vẫn lia |
 | X/Y, polling, chia bước | `PacketChecks.cs`, `LookAreaChecks.cs`, `FireChecks.cs` | Không nhảy cần, giữ hướng và quãng, tách chuột, bỏ gói cũ |
 | FPS và Auto | `FpsVideoChecks.cs`, `AutoPlaybackChecks.cs`, `AdviceChecks.cs`, `Program.cs` | Không hồi quy cấu hình thủ công, không so nhầm trường hợp, thiếu dữ liệu phải an toàn |
 | Header, bộ phím, kính | `App/GlassSmoke.cs`, `App/TitleBarSmoke.cs`, Integration | Xem ảnh và kiểm tra vùng click thật, F11, thu/mở, ẩn/hiện, lưu/hủy |
@@ -284,7 +284,7 @@ if ($LASTEXITCODE) { throw 'Lookup failed' }
 
 **Hồi quy chơi FPS.** Đầu tiên dùng **Hình và tiếng → FPS Competitive → Thử giữ phím / Thử đường lia**. Mô phỏng ở PC không phát thao tác Android. Sau đó dùng ứng dụng vẽ đa chạm hoặc phòng tập được phép trên máy thật. Bài Ctrl+Shift+G trong phiên chơi nhận thao tác thật.
 
-1. Ghi preset, vai trò chuột, DPI, polling, nhịp lia, hệ số từng trục, vùng lia, trạng thái F1 và tỷ lệ màn hình. Thử khi thả chuột tự do, khi khóa bằng F1 và khi chỉ khóa tạm lúc giữ bắn.
+1. Ghi preset, vai trò chuột, DPI, polling, nhịp lia, hệ số từng trục, vùng lia, trạng thái F1 và tỷ lệ màn hình. Thử ở chế độ dùng chuột (phím phải im, chuột trái chạm dưới con trỏ) và sau F1.
 2. Giữ W+D, giữ phải, thêm trái rồi lia chậm và nhanh tới biên. Dùng bản đồ có điểm bắn và ngắm riêng. Xem Ctrl+Shift+P và quan sát Android. Kỳ vọng một ngón cần, một bắn, một ngắm, một lia.
 3. Vẫn giữ W, đổi D sang A, lia ngược, nhảy nếu có phím riêng. Nhả phải trước, sau đó nhả trái. Lặp với thứ tự nhấn/nhả ngược. Thử cả bản đồ đảo vai trò chuột. Không được ngắt ngón còn lại.
 4. Mở gõ chữ, sửa phím, Alt+Tab, F11, xoay, rút cáp và kết nối lại trong từng lượt riêng. Xác minh không còn giữ ngón, không bắn lại và chuột PC thoát giới hạn. Thử thêm chuột thứ hai, cả X1/X2, một phím ba điểm và trường hợp không đủ chỗ cho cả nhóm.

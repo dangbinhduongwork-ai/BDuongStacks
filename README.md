@@ -84,15 +84,25 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 
 | Phím tắt mặc định khi chiếu | Thao tác |
 | --- | --- |
-| `F1` | Khóa chuột để lia góc nhìn. Nhấn lại để thả chuột. |
+| `F1` | Đổi giữa **dùng chuột** và **chơi bằng phím**. Xem hai chế độ bên dưới. |
 | `F2` hoặc `Ctrl + Shift + A` | Mở trình chỉnh phím ngay trên hình chiếu. |
-| `Ctrl + Shift + G` | Mở bài tập chạy, bắn, ngắm và lia khi đã tắt khóa chuột. |
-| `Ctrl + Shift + T` | Chuyển sang gõ chữ. Nhấn `Esc` để quay lại bộ phím. |
+| `Ctrl + Shift + G` | Mở bài tập chạy, bắn, ngắm và lia. Tự chuyển sang chơi bằng phím. |
+| `Ctrl + Shift + T` | Chuyển sang gõ chữ. Nhấn `Esc` để quay lại chế độ đang dùng trước đó. |
 | `Ctrl + Shift + Q` | Chuyển bộ phím. |
 | `Ctrl + Shift + L` | Đo từ lúc tạo chạm đến lúc điểm ảnh đổi màu. |
 | `Ctrl + Shift + P` | Xem điểm chạm, đường lia, FPS và độ trễ trên PC. |
-| `F3` hoặc `Ctrl + Shift + H` | Ẩn hoặc hiện nhãn phím. |
-| `F11` | Bật hoặc tắt toàn màn hình. Công cụ tự ẩn sau 2,5 giây. Thả khóa chuột bằng F1 và đưa con trỏ lên mép trên để hiện lại nếu chưa ẩn thủ công. |
+| `F3` hoặc `Ctrl + Shift + H` | Khi chơi bằng phím, ẩn hoặc hiện nhãn phím cùng thanh công cụ. Khi dùng chuột, chỉ ẩn hoặc hiện thanh công cụ. |
+| `F11` | Bật hoặc tắt toàn màn hình. Công cụ tự ẩn sau 2,5 giây. Nhấn F1 để hiện chuột và đưa con trỏ lên mép trên để hiện lại nếu chưa ẩn thủ công. |
+
+| Chế độ khi chiếu | Con trỏ | Nhãn phím | Bàn phím | Chuột |
+| --- | --- | --- | --- | --- |
+| **Dùng chuột** (mặc định) | Hiện | Ẩn | Bộ phím không gửi gì vào điện thoại, chỉ còn phím tắt của ứng dụng | Bấm và kéo chuột trái là một ngón ngay dưới con trỏ. Con lăn cuộn tại chỗ. Các nút khác không có tác dụng. |
+| **Chơi bằng phím** (sau `F1`) | Ẩn | Hiện | Theo bộ phím | Rê chuột để lia. Giữ nút bắn, kể cả chuột trái, vẫn lia bình thường. |
+
+- Phiên mới, mở trình chỉnh phím, chuyển sang cửa sổ khác, mất kết nối hoặc nhấn `Esc` khi đang chơi đều đưa về **Dùng chuột** và nhả hết ngón. Phím hướng đang giữ khi nhấn `F1` được nhận ngay, không cần nhấn lại.
+- Nếu nhấn `F1` mà không thấy nhãn, bộ phím đang tắt **Hiện phím**. Bật lại trong trang Bộ phím, hoặc nhấn `Ctrl + Shift + H` để hiện trong phiên đang chiếu.
+- Bộ phím không có vùng lia vẫn giữ con trỏ khi chơi bằng phím để bấm vào màn hình.
+- `Esc` khi đang dùng chuột vẫn thoát toàn màn hình hoặc gửi nút Quay lại của Android như các bản trước.
 
 - **Một phím, nhiều điểm chạm.** Chọn một điểm đã gán, bấm **+ Điểm cùng phím** rồi đặt thêm điểm. Nhả phím để nhả cả nhóm.
 - **Bộ phím riêng cho từng game.** Mở game, nhấn `F2`, chọn **Gắn với** rồi **Lưu**. Dùng **Xuất** để sao lưu JSON. Khi nhập BlueStacks CFG hoặc QtScrcpy JSON, kiểm tra lại các nút và độ nhạy vì chỉ một phần định dạng được hỗ trợ.
@@ -103,7 +113,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 - **So với BlueStacks.** Trong **FPS Competitive**, chọn **Tùy chỉnh → Đường cong riêng** rồi mở **Hiệu chỉnh chuột → Đối chiếu X/Y với BlueStacks**. Nhập quãng rê đến cùng một mốc ở ba tốc độ trên hai ứng dụng, tính vào bản B rồi thử lại. Phần mềm giữ X và Y độc lập và không tự điền số đo.
 - **Độ nhạy X/Y.** Vào **FPS Competitive → Thử đường lia** để so hai nhịp 120 và 240 Hz ở cùng DPI. Đây là nhịp xử lý chuột. [Cách hiệu chỉnh chuột](docs/FPS.md).
 - **D-pad 2.0.** Chọn D-pad để đặt hai phím giữ cho đi bộ và chạy nhanh. Giữ cả hai sẽ ưu tiên đi bộ. Bán kính tối đa bằng 30% chiều cao. Đặt thời gian chờ và kéo ban đầu về 0 ms để phản hồi ngay. Nếu chọn Theo CFG, thời gian đổi hướng và kéo ban đầu được ước lượng từ tốc độ. Chỉnh lại theo cảm giác thực tế trong game.
-- **Ngắm, lia và bắn.** Chọn điểm lia trong Bộ phím để ghép **Phải bắn** hoặc **Trái bắn** và chọn thêm phím khóa. F1 luôn có hiệu lực. Có thể thay Ctrl bằng phím giữ tạm thả chuột. Khi đã khóa lia và ghép hai nút, bật **Bấm để bật/tắt ngắm** để bấm lần hai mới nhả. Khi chưa khóa hoặc chỉ khóa tạm do bắn, vẫn giữ nút để ngắm. Thêm **Nhìn tự do** tại nút con mắt của game rồi giữ phím đã gán và rê chuột.
+- **Ngắm, lia và bắn.** Chọn điểm lia trong Bộ phím để ghép **Phải bắn** hoặc **Trái bắn** và chọn thêm phím bật chơi. F1 luôn có hiệu lực. Khi chơi, giữ nút bắn và rê chuột để vừa bắn vừa lia. Có thể thay Ctrl bằng phím giữ tạm hiện con trỏ. Khi đã ghép hai nút, bật **Bấm để bật/tắt ngắm** để bấm lần hai mới nhả. Thêm **Nhìn tự do** tại nút con mắt của game rồi giữ phím đã gán và rê chuột.
 - **Điều khiển chuột 6.0.** Trong **Ngắm & lia** chọn cách đặt lại camera. **Classic** ưu tiên gốc, **Competitive** ưu tiên khoảng trống cho cú vẩy, **Adaptive** thay đổi khoảng trống theo tốc độ. Thử lia 4 hướng để so số lần nhấc ngón mô phỏng. Các bộ cũ giữ thuật toán cũ tới khi bạn đổi. Chọn Thi đấu, Mượt hoặc Tùy chỉnh để mở các kiểu khác. Khi bạn lia ngang rồi kéo gần dọc, nhiều bước nhỏ cùng nhịp có thể tạo thành một góc. Ứng dụng giữ góc này ở các kiểu lia có sẵn kể cả Đường cong riêng khi chọn một trong ba cách đặt lại mới. Luồng chuột độc lập xử lý tối đa tám mẫu đã đến mỗi lần giữ khóa xử lý. Mẫu đầu được chuyển ngay. Giữ nguyên vai trò bắn, ngắm và DPI đã đặt.
 
 Hãy kiểm tra quy định của từng game trước khi dùng công cụ gán phím hoặc macro.
@@ -168,7 +178,7 @@ Khi dùng luồng chuột độc lập với Thi đấu hoặc Raw, phần mềm
 Giữ W+D, chuột phải bắn và chuột trái ngắm rồi lia X/Y. Đảo A/D vài lần trước khi nhả chuột. Từ v1.16.0, **Theo dõi** hiển thị thêm chênh lệch p10 video và p95/p99 từ chuột đến lúc ghi xong vào socket trên PC giữa hai phiên đủ mẫu. Dùng cùng cảnh và cùng thiết lập để so.
 
 - **USB** · Lưu lịch sử cho phép xem lại các phiên. Muốn tự áp dụng mức video từ lịch sử, bật thêm **Auto FPS theo game** và dùng trần Auto. Để tự chọn nhịp chuột cần đặt nhịp Auto và có hai phiên cho mỗi mức, với đủ mẫu bốn điểm và video ổn định.
-- **Wi-Fi** · Tùy chọn **thử nhịp lia 120 / 240 Hz** dùng mẫu trong phiên hiện tại. Giữ nhịp 120 Hz nếu chưa đủ dữ liệu. Nếu thử 240 Hz làm tăng trễ hoặc gây nghẽn, ứng dụng trở về 120 Hz lúc khóa chuột lần sau. Xem [điều kiện chi tiết](docs/FPS.md).
+- **Wi-Fi** · Tùy chọn **thử nhịp lia 120 / 240 Hz** dùng mẫu trong phiên hiện tại. Giữ nhịp 120 Hz nếu chưa đủ dữ liệu. Nếu thử 240 Hz làm tăng trễ hoặc gây nghẽn, ứng dụng trở về 120 Hz khi nhấn F1 lần sau. Xem [điều kiện chi tiết](docs/FPS.md).
 - **Độ trễ từ bấm đến hình** · Trong **Theo dõi**, mở công cụ tính từ video quay chậm. Nếu camera quay 240 FPS, nhập `40-52` cho một lần bấm ở khung 40 và thấy thay đổi đầu tiên ở khung 52. Chênh 12 khung tương ứng khoảng 50 ms. Đây là ví dụ tính toán. Xem [cách đo trên điện thoại](docs/DEVICE-TEST.md).
 
 ### Tự đo trên máy của bạn
@@ -191,14 +201,14 @@ Từ v1.40.0, muốn so nhiều phiên GPU, vào **Hình và tiếng**, bật l�
 
 - Giữ cùng cảnh chuyển động ít nhất 30 mẫu. Đổi giữa Gốc trong BDSharp, Lite và Super Sharp hoặc chỉnh màu sẽ tách đoạn. Lúc so chia đôi không ghi đoạn. Bản ghi GPU chỉ dùng đối chiếu, Auto không học từ các đoạn này.
 - Mốc 15, 30 và 60 phút cần 120 báo cáo cuối liên tục trong 114–126 giây. Các bản cũ thiếu thời gian từng mốc vẫn xem được. Để so tác động bộ lọc khi giữ nguyên cảnh, dùng bài thử GPU riêng.
-- Có thể khóa chuột sau khi bắt đầu đo. Xem thời gian ở dòng lia riêng với thời lượng video. Khi kết nối hồi phục, mở khóa chuột và nhả phím lúc nghỉ để Auto có thể thử tăng từng mức. Xem lý do đang chờ ở **Theo dõi**.
+- Có thể nhấn F1 để chơi sau khi bắt đầu đo. Xem thời gian ở dòng lia riêng với thời lượng video. Khi kết nối hồi phục, nhấn F1 để hiện chuột lúc nghỉ, Auto có thể thử tăng từng mức. Xem lý do đang chờ ở **Theo dõi**.
 
 - Từ v1.36.0, một lượt cần 180 báo cáo liên tiếp trong 171–189 giây. Mở lại video, đổi cấu hình hình ảnh hoặc gián đoạn sẽ bắt đầu đếm lại. Số lần mở lại tính cho cả phiên, kể cả trước khi bấm đo.
 - Giữ W+D, chuột phải bắn và trái ngắm theo bộ phím đã ghép, rồi lia X/Y. Dòng **Lia bốn điểm → ghi PC** chỉ tính lệnh trong lượt, cần 30 mẫu cho p95 và 100 cho p99. Đổi bộ phím hoặc nhịp gửi có thể khiến kết quả này bị loại. Độ trễ đến khi game phản hồi cần đo riêng.
 - **1% thấp** và **p99** cần đủ dữ liệu dựng hình từ trình phát. Nếu thiếu, vẫn xem được FPS hiển thị và tỷ lệ bỏ khung. Dòng **Gần nhất trong phiên** có thể gồm mẫu trước khi bấm đo.
 
 1. Mở khu luyện tập, dùng cùng một cảnh có chuyển động. Nhấn `Ctrl + Shift + P` để xem điểm chạm, FPS và độ trễ trên PC. Chạy thử khi đang giữ cả hướng chạy, bắn và ngắm.
-2. Để đo phản hồi hình ảnh, thả khóa chuột bằng `F1`, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.
+2. Để đo phản hồi hình ảnh, nhấn `F1` để hiện chuột, trỏ vào một nút tĩnh có đổi màu khi bấm, cách xa thanh trên. Nhấn `Ctrl + Shift + L`, đợi **Sẵn sàng** rồi bấm. Lặp lại từ bước nhấn phím tắt, cố gắng lấy ít nhất 30 mẫu.
 3. So USB và Wi-Fi trên cùng điện thoại, cùng cảnh, codec, kích thước và bitrate. Khi dùng **Tối ưu chơi game**, thực hiện hai lượt trong vòng 20 phút. Ứng dụng chỉ hiện chênh lệch khi các điều kiện đo khớp. Xem đề xuất trước khi bấm **Áp dụng**.
 
 | Chỉ số | Cách hiểu |
@@ -271,7 +281,7 @@ Khi dùng chung hồ sơ, USB và Wi-Fi vẫn chia sẻ bộ phím và các mứ
 
 Ở **Thi đấu** và **Thi đấu HD** với trần tự động, nếu đã hạ về 1280 px / 12 Mbps mà mạng vẫn dao động và liên tục bỏ từ 5% khung, ứng dụng có thể thử **960 px / 10 Mbps** trước khi hạ trần 120 FPS. Cần bật đo Wi-Fi. Khi ổn định trở lại, ứng dụng có thể khôi phục kích thước trước rồi mới tăng bitrate. Chọn trần 120 thủ công sẽ bỏ qua bước đổi kích thước này.
 
-**Phục hồi khi máy nguội.** Nếu Wi-Fi Auto mở ở 60 FPS do pin từ 43 °C, ứng dụng có thể thử 90 rồi 120 FPS tùy thiết bị. Cần bật đo Wi-Fi trực tiếp, có nhiệt độ pin mới dưới 40 °C, ít nhất 90 giây hình ổn định và xác nhận RTT tốt. Giữ cửa sổ chiếu có tiêu điểm, mở khóa chuột và nghỉ thao tác ít nhất 3 giây. Mỗi bước mở lại video. Giới hạn người dùng và cấu hình đã đo cho game vẫn có hiệu lực. Mức thử không ổn định có thể quay về mức trước.
+**Phục hồi khi máy nguội.** Nếu Wi-Fi Auto mở ở 60 FPS do pin từ 43 °C, ứng dụng có thể thử 90 rồi 120 FPS tùy thiết bị. Cần bật đo Wi-Fi trực tiếp, có nhiệt độ pin mới dưới 40 °C, ít nhất 90 giây hình ổn định và xác nhận RTT tốt. Giữ cửa sổ chiếu có tiêu điểm, nhấn F1 để hiện chuột và nghỉ thao tác ít nhất 3 giây. Mỗi bước mở lại video. Giới hạn người dùng và cấu hình đã đo cho game vẫn có hiệu lực. Mức thử không ổn định có thể quay về mức trước.
 
 **Lưu lịch sử Wi-Fi** là tùy chọn riêng, mặc định tắt. Trong **Hình và tiếng**, bật **Wi-Fi · lưu thống kê chơi riêng theo mạng và game**. Chơi ở cửa sổ tích hợp với bộ phím BDuongStacks, hình Gốc và tắt ghi MKV. Khi bật, ứng dụng đọc tên ứng dụng đang mở trên Android để chia phiên. Đổi mạng hoặc không nhận diện được máy và mạng thì bỏ qua lưu. Mỗi game trên mỗi mạng giữ tối đa 24 lượt trên PC, không lưu tên mạng, địa chỉ IP hay thao tác. Xem và xóa ở **Theo dõi → Đọc lại ứng dụng**. Tối ưu trải nghiệm chỉ đối chiếu các phiên Wi-Fi cùng cấu hình trong 7 ngày và đủ 100 mẫu bốn điểm. Lưu lịch sử không tự bật đo khứ hồi.
 

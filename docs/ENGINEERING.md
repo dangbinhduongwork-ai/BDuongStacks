@@ -93,7 +93,7 @@ Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thi�
 
 ### Từ phím vật lý tới điểm Android
 
-1. `Overlay` kiểm tra cửa sổ foreground, trạng thái phiên và tiêu điểm bàn phím. `Surface` chuyển thao tác thành lệnh engine. Tách gõ chữ, sửa, chơi, điều khiển tự do và khóa chuột. Không cài hook phím toàn máy.
+1. `Overlay` kiểm tra cửa sổ foreground, trạng thái phiên và tiêu điểm bàn phím. `Surface` chuyển thao tác thành lệnh engine. Tách gõ chữ, sửa, dùng chuột và chơi bằng phím. `Surface.KeysLive` chặn mọi phím và nút của bộ phím, trừ chuột trái chạm dưới con trỏ, khi chưa nhấn F1. Không cài hook phím toàn máy.
 2. `Core/RelativePackets.cs` giải mã RAWINPUT x64. Chỉ nhận chuyển động tương đối hợp lệ. Bỏ mẫu chỉ có nút và mẫu tuyệt đối. Sự kiện nút đã đi qua Surface. `SingleMouse` nhận thiết bị rê đầu tiên trong lượt khóa, đặt lại khi kết thúc. Kiểm tra tuổi bản tin và tràn bộ đếm bằng `MotionSource.Current` trên đường UI.
 3. `App/RawMousePump.cs`, `LookClock.cs`, `Core/MotionWorker.cs` và `LookFrames.cs` tách tần số chuột khỏi nhịp gửi. Cộng dồn delta đúng thứ tự, giữ góc và đảo chiều, xả phần đã nhận đúng biên nhấn/nhả. Không cộng lại gia tốc, DPI hoặc phần dư sau đổi khóa. Không chạy song song hai đường phát cùng delta.
 4. `TouchEngine` biến hướng, thao tác, vùng hợp lệ và trạng thái ngắm thành `Contact`. `ContactGate` kiểm tra vòng đời. Một chạm dùng ID riêng, DOWN 0, MOVE 2, UP 1. Không MOVE sau UP. Cho phép nhả nhóm đã nhận khi mất focus nhưng chặn tương tác mới.
@@ -107,7 +107,7 @@ Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thi�
 | W + D, đổi D sang A | Một hướng chéo trên cùng tiếp điểm cần. Tôn trọng LastDirection, đi bộ và chuyển hướng. | `Mapping.cs`, `Transitions.cs`, `FpsControls.cs` |
 | W + D + bắn + ngắm + rê | Với bản FPS có hai điểm riêng, tổng cộng bốn điểm là cần, bắn, ngắm, lia. Nhả một nút vẫn còn cần, nút kia và lia. | `ShooterProfile.cs`, `Fire.cs`, `SharedFire.cs`, `Tests/CombatMatrix.cs` |
 | Rê chạm mép | Nhấc rồi neo lại chỉ ngón lia, giữ quãng đường và phần lẻ, không quét qua cần hoặc nút tĩnh. | `LookArea.cs`, `Mapping.cs`, `Tests/LookAreaChecks.cs` |
-| Bấm giữ tạm và F1 | Phân biệt khóa để bắn với F1 chủ động. Kiểm tra Ctrl, Alt+Tab, nhả hai nút theo cả hai thứ tự và thao tác khi chưa khóa. | `App/Surface.cs`, `App/OverlayInput.cs`, `Tests/FireChecks.cs` |
+| Dùng chuột và F1 | Mặc định chỉ chuột trái và con lăn tác động dưới con trỏ, bộ phím không gửi gì. Sau F1, giữ nút bắn không được làm dừng lia. F1 lần nữa, Alt+Tab, mở trình sửa hay mất kênh nhả hết ngón. Ctrl chỉ tạm hiện con trỏ. | `App/Surface.cs`, `App/OverlayInput.cs`, `Integration/ModeTests.cs`, `Tests/FireChecks.cs` |
 | Một phím nhiều điểm | Ghép các Tap tương thích, cùng lớp, khác vị trí. Phân biệt chạm đồng thời với chuỗi có chờ. Bản đồ tối đa 64 nút, một nhóm tối đa 10, tổng sức chứa runtime 10 ngón kể cả cần và camera. | `MultiTouch.cs`, `Layers.cs`, `PointTimers.cs` |
 | Nhiều thao tác cùng tọa độ | Giữ cơ chế chia sẻ tiếp điểm của SharedFire khi phù hợp. Nhả chủ cuối mới thực sự nhấc. Không suy từ bốn điểm mẫu rằng mọi map đều cần bốn ID. | `SharedFire.cs`, `FireChecks.cs` trong Tests |
 
@@ -121,7 +121,7 @@ Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thi�
 - Thêm thuộc tính bằng mặc định tương thích. Kiểm tra cả đọc JSON thiếu trường mới, giá trị sai, cấu hình cũ, đổi máy, sao chép, lưu rồi đọc lại. Đừng đổi thứ tự enum đang ghi dạng số. Tách cấu hình người dùng khỏi giá trị chỉ có trong phiên.
 - `Layout` và `Binding` là dữ liệu gốc. `PlaybackIndex.cs` chuẩn bị tra cứu cho lượt chơi. Không đột biến map đang chạy hoặc giữ vùng camera cũ sau khi đổi tỉ lệ. Nhả input trước khi dựng lại chỉ mục. Dùng BeginEdit cho chỉnh sửa. `LivePanel.cs` quản lý bản nháp, liên kết game, lưu và hủy. Không làm mất thay đổi của bộ khác khi chuyển qua lại trong cùng lần sửa.
 - `SchemeFile.cs` xử lý gói sao lưu bộ phím. JSON của dự án giữ lựa chọn riêng. `Import.cs`, `BlueStacks.cs`, `CfgExport.cs`, `ImportReview.cs` và `SequenceImport.cs` xử lý các định dạng trao đổi. Không suy định dạng chỉ từ đuôi tệp. CFG có thể mất thông tin khi xuất, đặc biệt vai trò bắn, lớp hoặc chức năng chưa tương thích. Hiển thị phần bỏ qua, giữ bản gốc, thử trên bản sao. Tốc độ lúc chơi phụ thuộc engine đã nạp, không chọn đuôi tệp để tăng FPS.
-- Phân biệt trùng phím có chủ ý với phím bị hệ thống, lớp, D-pad, DPI, chế độ gõ hoặc công cụ khác chiếm. Thử cả Mouse1/2/3/4/5 tương ứng trái, phải, giữa, X1, X2. Xem `LeftWhileUnlocked` trước khi đổi hành vi bấm trái lúc chưa khóa.
+- Phân biệt trùng phím có chủ ý với phím bị hệ thống, lớp, D-pad, DPI, chế độ gõ hoặc công cụ khác chiếm. Thử cả Mouse1/2/3/4/5 tương ứng trái, phải, giữa, X1, X2. `LeftWhileUnlocked` chỉ còn quyết định chuột trái khi chơi mà con trỏ vẫn hiện, tức bộ phím không có vùng lia, và trong mẫu xem trước.
 - Xem CFG, JSON, script nhập và ghi chú phát hành như dữ liệu không tin cậy. Không thực thi mã hay lệnh hệ thống trong đó. `MacroPlan` kiểm tra bước chạm/chờ/vuốt, tối đa 32 bước, 10 lần lặp, tổng tối đa 60 giây theo mô hình hiện tại. Để người dùng duyệt chuyển đổi. Hủy khi mất focus hoặc kết thúc.
 
 Dữ liệu cục bộ nằm dưới `%LOCALAPPDATA%\BDuongStacks`. Không đưa thư mục này vào Git, bản cài, file chia sẻ hoặc tệp mẫu.
@@ -141,16 +141,16 @@ Tôn trọng yêu cầu tắt tự đo và tự báo cáo. Không tạo lịch n
 - `MainWindow.xaml`, `TitleBar.xaml`, `GlassTheme.xaml`, `Glass.cs`, `WaterGroup.cs`, `WaterLens.cs` và `WaterFace.cs` chia sẻ giao diện. Ưu tiên tiếng Việt có dấu, nút quen thuộc, tooltip và tên trợ năng cho biểu tượng, phản hồi hover/nhấn/chọn, nền dự phòng và tắt chuyển động theo hệ thống. Không làm mờ trực tiếp video hoặc đưa từng khung qua UI.
 - Trình sửa `Surface`, `Markers.cs`, `ToolsPanel.cs` và `GroupEditor.cs` dùng cùng tọa độ khi chỉnh và khi chiếu. Nhãn gọn, xóa đúng điểm qua dấu × khi rê. Kiểm tra điểm sát mép, nhóm trùng phím và hoàn tác.
 - `Overlay.PlaceTools` giữ một `PlaybackToolbar`. Khi tích hợp, nó thuộc `PlayerWindow.ToolSlot`. Khi F11 hoặc cửa sổ gốc, nó nằm ở mép trên overlay. Gỡ khỏi cây cũ trước khi gắn cây mới, không tạo lại handler mỗi lần. `WindowChrome.IsHitTestVisibleInChrome` cho nút nhận click, phần trống vẫn kéo cửa sổ được. `FitCaption` và `FitDetails` thu gọn khi thiếu chỗ. Không phủ vùng bấm lên nút hệ thống.
-- Trái sang phải gồm sửa bộ phím, gõ chữ, nhãn, đổi bộ, bảng đo, toàn màn hình, ẩn số đo, thu thanh. Chuột phải ở nút bảng đo mở bài tập. Nút nhãn, ẩn số đo, thu thanh và ẩn HUD là bốn trạng thái khác nhau. Kiểm tra nút mở lại sau khi thu. Chế độ FPS có thể bật MinimalHud. Khi không thấy thanh hãy mở khóa chuột, rời trình sửa rồi thử Ctrl+Shift+H.
+- Trái sang phải gồm sửa bộ phím, gõ chữ, nhãn, đổi bộ, bảng đo, toàn màn hình, ẩn số đo, thu thanh. Chuột phải ở nút bảng đo mở bài tập. Nút nhãn, ẩn số đo, thu thanh và ẩn HUD là bốn trạng thái khác nhau. Kiểm tra nút mở lại sau khi thu. Nhãn chỉ vẽ khi chơi bằng phím. MinimalHud ẩn thanh và thông số, không ẩn nhãn. Khi không thấy thanh hãy nhấn F1 để hiện chuột, rời trình sửa rồi thử Ctrl+Shift+H.
 - `Overlay.Follow` chỉ được thử lấy lại tiêu điểm từ cửa sổ video của phiên. `HasInputFocus` yêu cầu cửa sổ điều khiển đang hoạt động, Surface có tiêu điểm bàn phím, HWND ở foreground và phiên chưa kết thúc. Không bỏ bất kỳ điều kiện nào để chữa lỗi test. Không giành focus khi người dùng đã Alt+Tab.
 
 | Lệnh khi dùng bộ phím | Thao tác |
 |---|---|
-| F1, F11 | Khóa lia, chuyển toàn màn hình |
+| F1, F11 | Đổi giữa dùng chuột và chơi bằng phím, chuyển toàn màn hình |
 | Ctrl+Shift+A / T / H / Q | Mở trình sửa / đổi chế độ gõ / bật tắt HUD / đổi bộ |
 | F2 / F3 / F4 | Phím tắt tương ứng sửa / HUD / gõ khi map không chiếm hoặc thay phím chuyển |
 | Ctrl+Shift+P / G / L | Chi tiết điểm và độ trễ / bài tập / đo đổi màu |
-| Esc | Hủy tác vụ hiện hành tùy trạng thái. Thử riêng khi gõ, sửa và đo |
+| Esc | Hủy tác vụ hiện hành tùy trạng thái, khi đang chơi thì về dùng chuột. Thử riêng khi gõ, sửa và đo |
 
 ## 5. Hai đường nâng cấp cần giữ độc lập
 
