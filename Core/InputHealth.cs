@@ -1,8 +1,39 @@
 namespace BDuong;
 
+// Raw and dispatch intervals exclude idle time. Never subtract rounded rates.
+// Epoch changes on a study reset, even if counters catch up before the next report.
+public readonly record struct InputActivity(long Epoch,long Packets,long PacketTicks,long Dispatches,long DispatchTicks)
+{
+    static int Rate(long n,long time) => n<100 || time<=0 ? 0 :
+        (int)Math.Min(100000,Math.Round(n*(double)System.Diagnostics.Stopwatch.Frequency/time));
+    public int PacketHz => Rate(Packets,PacketTicks);
+    public int DispatchHz => Rate(Dispatches,DispatchTicks);
+    public InputActivity? Since(InputActivity start) =>
+        Epoch!=start.Epoch || Packets<start.Packets || Dispatches<start.Dispatches ||
+        PacketTicks<start.PacketTicks || DispatchTicks<start.DispatchTicks ? null :
+        new(Epoch,Packets-start.Packets,PacketTicks-start.PacketTicks,Dispatches-start.Dispatches,DispatchTicks-start.DispatchTicks);
+}
+
 // One sample per completed socket write. Merged moves share the oldest raw timestamp.
 public sealed record InputHealth(Latency? Ui, Latency? Write, Latency? RawToWrite, int Rate, int PeakBurst, long LateFrames, long Frames)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
+    public InputActivity? Activity { get; init; }
+
+    public InputHealth? SegmentSince(InputHealth start)
+    {
+        if (Activity is not { } current || start.Activity is not { } origin || current.Since(origin) is not { } delta ||
+            Rate!=start.Rate || Setup!=start.Setup || Frames<start.Frames || LateFrames<start.LateFrames ||
+            LateFrames-start.LateFrames>Frames-start.Frames || CameraResets<start.CameraResets ||
+            ReducedMoves<start.ReducedMoves || ClippedSweeps<start.ClippedSweeps) return null;
+        return this with
+        {
+            Frames=Frames-start.Frames, LateFrames=LateFrames-start.LateFrames,
+            PacketHz=delta.PacketHz, DispatchHz=delta.DispatchHz, Activity=null,
+            CameraResets=CameraResets-start.CameraResets, ReducedMoves=ReducedMoves-start.ReducedMoves,
+            ClippedSweeps=ClippedSweeps-start.ClippedSweeps
+        };
+    }
     [System.Text.Json.Serialization.JsonIgnore]
     public SessionStats? Session { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]

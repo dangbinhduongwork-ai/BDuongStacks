@@ -1610,6 +1610,19 @@ PlayRun Run19(int rate, double p95) => Past(plan19) with
 };
 var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240, 4) };
 int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone19, 144, plan19, default, "1280x576", history, nowHistory);
+{
+    long second=System.Diagnostics.Stopwatch.Frequency;
+    var start=records19[2].Mouse! with {Frames=3000,Activity=new(1,3000,5*second,600,5*second)};
+    var end=start with {Frames=4000,LateFrames=30,Activity=new(1,7900,10*second,1800,10*second)};
+    var segment=end.SegmentSince(start);
+    Check(segment is {Frames:1000,LateFrames:30,PacketHz:980,DispatchHz:240,Activity:null},"fresh packet and dispatch denominators");
+    Check(Choose19(records19.Select(r=>r.Mouse!.Rate==240 ? r with { Mouse=segment } : r))==120,"never dilute 3 percent late by 3000 old frames");
+    Check((end with {Activity=null}).SegmentSince(start)==null &&
+        (end with {Activity=end.Activity!.Value with {Epoch=2}}).SegmentSince(start)==null &&
+        start.SegmentSince(end)==null && !MousePolicy.Valid(start.SegmentSince(start)),"reset or missing study cannot train");
+    Check((end with {LateFrames=1001}).SegmentSince(start)==null,"reject discontinuous late count");
+    Check(!System.Text.Json.JsonSerializer.Serialize(end).Contains("Activity"),"no transient counters saved");
+}
 Check(Choose19(records19) == 240 && Choose19(records19.Take(3)) == 120 && Choose19(records19.Take(3).Append(records19[2])) == 120, "require measured improvement on two separate runs per rate");
 foreach(var incompatible in new Layout[] {
     setup19 with { KeepPadCenter=false }, setup19 with { Deadzone=.4 },

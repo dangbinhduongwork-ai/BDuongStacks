@@ -492,7 +492,8 @@ internal static class Program
         {
             if(s==1 || s==61)
                 for(int k=0;k<100;k++) clockSamples.Observe(s==1?4:2);
-            timedJournal.Add(observed with { FocusKey=Profiles.Key("fresh.example"),Mode=gpuMode, Input=trialMouse,
+            timedJournal.Add(observed with { FocusKey=Profiles.Key("fresh.example"),Mode=gpuMode, Input=trialMouse with
+                { Frames=s*120, Activity=new(0,s*500,s*System.Diagnostics.Stopwatch.Frequency,s*120,s*System.Diagnostics.Stopwatch.Frequency) },
                 Filter=gpuState with {Grade2=s/30},VideoRun=1 },s,timings);
         }
         await timedJournal.Save(device.Serial,Console.WriteLine,gpuHistory);

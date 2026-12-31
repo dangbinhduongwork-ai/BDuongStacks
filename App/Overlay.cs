@@ -134,10 +134,7 @@ internal partial class Overlay : Window
     }
     long previousRaw, activeTicks, rawIntervals;
     long lastDispatch, dispatchTicks, intervals;
-    int DispatchHz => intervals < 100 || dispatchTicks <= 0 ? 0 :
-        (int)Math.Min(100000, Math.Round(intervals * (double)Stopwatch.Frequency / dispatchTicks));
-    int PacketHz => rawIntervals < 100 || activeTicks <= 0 ? 0 :
-        (int)Math.Min(100000, Math.Round(rawIntervals * (double)Stopwatch.Frequency / activeTicks));
+    long studyEpoch;
     readonly int videoRate;
     LookClock? clock;
     readonly Contact[] batch = new Contact[96 + 10]; // up to 32 re-anchors followed by a linked button group

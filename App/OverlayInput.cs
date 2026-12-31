@@ -114,14 +114,17 @@ internal partial class Overlay
         long observed=0;
         var scoped=link.ScopedWindow?.Snapshot(out observed);
         lock (surface.InputGate)
+        {
+            var activity=new InputActivity(studyEpoch,rawIntervals,activeTicks,intervals,dispatchTicks);
             return new(ui, write, path, frames.Rate, peakBurst, late, ticks)
             {
                 ScopedWindow=scoped, ScopedSamples=observed,
                 Session = totals, CurrentScope = link.CurrentScope(), CameraResets = Math.Max(0, surface.Engine.CameraResets - initialResets),
                 ReducedMoves = Math.Max(0, link.ReducedMoves - initialReduced),
                 ClippedSweeps = Math.Max(0, surface.Engine.ClippedSweeps - initialClipped),
-                Setup = setup, PacketHz = PacketHz, DispatchHz = DispatchHz
+                Setup = setup, Activity=activity, PacketHz=activity.PacketHz, DispatchHz=activity.DispatchHz
             };
+        }
     }
     internal void ResetStudy()
     {
@@ -129,6 +132,7 @@ internal partial class Overlay
     }
     void ResetStudyLocked()
     {
+        studyEpoch++;
         link.BeginScope();
         rateWatch.Reset();
         initialReduced = link.ReducedMoves;

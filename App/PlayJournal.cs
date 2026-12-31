@@ -157,22 +157,17 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         // Never reuse a rolling snapshot on a filter, app or size boundary.
         // The first report establishes a cursor, excluding the transition.
         if (mode.Sharp || mixed || segment>1)
-            input=input is { Setup:not null } fresh && mark is { } start ? clocks?.Fresh(fresh,start) : null;
+            input=input is { Setup:not null } fresh && mark is { } start && counters is { } origin
+                ? clocks?.Fresh(fresh,start)?.SegmentSince(origin) : null;
         if (value.Input is { Setup: not null, Frames: > 0 } current)
         {
             if (lastInput != null && (lastInput.Rate != current.Rate || lastInput.Setup != current.Setup ||
                 current.Frames < lastInput.Frames || current.CameraResets<lastInput.CameraResets))
                 changedMouse = true;
             lastInput=current;
-            if (input!=null && counters is { } origin && (mode.Sharp || mixed || segment>1))
-                input=input with
-                {
-                    CameraResets=Math.Max(0,current.CameraResets-origin.CameraResets),
-                    ReducedMoves=Math.Max(0,current.ReducedMoves-origin.ReducedMoves),
-                    ClippedSweeps=Math.Max(0,current.ClippedSweeps-origin.ClippedSweeps)
-                };
             mouse=input;
         }
+        else if (mode.Sharp || mixed || segment>1) mouse=null;
         int minute = SessionReview.Due(ended - started + 1, samples.Count, checkpoints.LastOrDefault()?.Minute ?? 0);
         if (minute != 0 && intervals.Count==120 && windowDuration is >=114 and <=126)
         {

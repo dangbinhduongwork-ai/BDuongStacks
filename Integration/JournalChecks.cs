@@ -29,7 +29,8 @@ internal static class JournalChecks
             journal.Add(row with
             {
                 Filter=i<=0 ? initial : initial with { Grade2=66 },
-                Input=health with { CameraResets=i<=900 ? 77 : i<=1800 ? 78 : 80 },
+                Input=health with { CameraResets=i<=900 ? 77 : i<=1800 ? 78 : 80, Frames=500+(i+30)*120L,
+                    Activity=new(0,(i+30)*500L,(i+30)*Stopwatch.Frequency,(i+30)*120L,(i+30)*Stopwatch.Frequency) },
                 QueueTime=queue.Snapshot()
             },i+30,clocks);
         }
@@ -103,6 +104,26 @@ internal static class JournalChecks
             throw new Exception("Unknown focus joined distinct app intervals");
         store.Clear(serial,game);
         store.Clear(serial,second);
+        var rates=new PlayJournal(Guid.NewGuid(),phone,high,game,144,mode);
+        var clock=new TimingWindow();
+        var clocks=new JournalTimings(clock,clock,clock);
+        var setup=MouseSetup.From(new Layout());
+        for(int i=0;i<=81;i++)
+        {
+            int j=Math.Max(0,i-31);
+            if(j>0) for(int n=0;n<20;n++) clock.Observe(.2);
+            var input=new InputHealth(null,null,null,144,4,30*j/50,3000+20*j)
+            {
+                Setup=setup,PacketHz=600,DispatchHz=120,
+                Activity=new(1,3000+1000L*j,(5+j)*u,600+144L*j,(5+j)*u)
+            };
+            rates.Add(At(i,row with {FocusKey=i==30 ? null : row.FocusKey,Input=input}),i,clocks);
+        }
+        await rates.Save(serial,Console.WriteLine,store);
+        if(store.Read(serial,game).Single(r=>r.Segment==2).Mouse is not
+            {Frames:1000,LateFrames:30,PacketHz:1000,DispatchHz:144})
+            throw new Exception("Fresh input statistics mixed with the old game segment");
+        store.Clear(serial,game);
         Console.WriteLine("PASS · unknown or mismatched focus splits history, verified losses alone train Auto");
     }
 }
