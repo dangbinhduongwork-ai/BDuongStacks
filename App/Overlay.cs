@@ -25,9 +25,6 @@ internal partial class Overlay : Window
     [DllImport("user32")] static extern bool RegisterRawInputDevices(RawDevice[] devices, uint count, int size);
     [DllImport("user32")] static extern uint GetRawInputData(nint raw, uint command, byte[] data, ref uint size, uint header);
     [DllImport("user32")] static extern bool ClipCursor(ref RectI bounds);
-    [DllImport("user32")] static extern bool GetCursorPos(out XY point);
-    [DllImport("user32")] static extern bool SetCursorPos(int x, int y);
-    XY? fireCursor;
     [DllImport("user32", EntryPoint = "ClipCursor")] static extern bool Unclip(nint empty);
     [DllImport("user32")] static extern int GetWindowLongW(nint hwnd, int index);
     [DllImport("user32")] static extern int SetWindowLongW(nint hwnd, int index, int value);
@@ -71,7 +68,7 @@ internal partial class Overlay : Window
             ResetStudyLocked();
         }
         waiting = false;
-        Notify("Đã mở lại kênh cảm ứng · Nhấn lại phím để tiếp tục.");
+        Notify("Đã mở lại kênh cảm ứng · Nhấn F1 để chơi tiếp.");
     }
     readonly bool stretch;
     readonly byte[] rawData = new byte[64];
@@ -105,19 +102,17 @@ internal partial class Overlay : Window
     readonly HashSet<MouseSetup> rejected = [];
     MouseDecision? decision;
     MouseSetup? requested;
-    TouchEngine? setupOwner;
-    MouseSetup? cachedSetup;
     internal WifiAim? WirelessAim;
     internal void MonitorRate(InputHealth sample, int rendered, double temperature, int skipped=0,
         Latency? queue=null, bool pressure=false)
     {
         if (surface.Locked && WirelessAim?.Observe(sample,new(rendered,skipped),temperature,queue,pressure)==true)
-            Notify("Wi-Fi · 240 Hz chưa có lợi thế. Trở lại 120 Hz khi khóa chuột lần sau.");
+            Notify("Wi-Fi · 240 Hz chưa có lợi thế. Trở lại 120 Hz khi nhấn F1 lần sau.");
         if (surface.Locked && requested != null && decision is { Learned: true } learned &&
             !rejected.Contains(requested) && rateWatch.Observe(learned, sample, videoRate, rendered, temperature))
         {
             rejected.Add(requested);
-            Notify("Nhịp Auto không còn ổn định. Trở về mức gốc khi khóa F1 lần sau.");
+            Notify("Nhịp Auto không còn ổn định. Trở về mức gốc khi nhấn F1 lần sau.");
         }
     }
     internal void ResetGame()
@@ -132,13 +127,17 @@ internal partial class Overlay : Window
     bool modified;
     long clippedAtLock;
     internal void ClearTurn() { turn = null; surface.LastTurn = null; }
-    void ToggleMeasuredLook()
+    bool labelHint;
+    void ToggleGame()
     {
         lock (surface.InputGate) ToggleFocused();
+        if (!surface.GameMode || surface.LabelsOn || labelHint) return;
+        labelHint = true;
+        Notify("Đã bật phím nhưng nhãn đang ẩn · Ctrl + Shift + H để hiện.");
     }
     void ToggleFocused()
     {
-        if (surface.Locked && !surface.FireLocked && !surface.Suspended && HasInputFocus && turn != null && setup != null)
+        if (surface.Locked && !surface.Suspended && HasInputFocus && turn != null && setup != null)
         {
             // On manual unlock only, account for unapplied movement before lifting.
             if (motionStart != 0 || frames.HasTail)
@@ -152,7 +151,7 @@ internal partial class Overlay : Window
             surface.LastTurn = surface.Engine.ClippedSweeps == clippedAtLock ?
                 turn.Finish(setup, InputStats()) : null;
         }
-        surface.ToggleLook();
+        surface.ToggleGame();
     }
     long previousRaw, activeTicks, rawIntervals;
     long lastDispatch, dispatchTicks, intervals;
@@ -196,12 +195,7 @@ internal partial class Overlay : Window
         handle = interop.EnsureHandle();
         HwndSource.FromHwnd(handle)?.AddHook(Raw);
         surface.Load(prefs.Active, false);
-        if (prefs.Options.MinimalHud)
-        {
-            hidden = true;
-            surface.Labels = false;
-            surface.Redraw();
-        }
+        hidden = prefs.Options.MinimalHud;
         surface.CommitRequested += () => ClosePanel(true);
         surface.Note += Notify;
         surface.LockChanged += Lock;
@@ -246,7 +240,7 @@ internal partial class Overlay : Window
             surface.Release();
             if (player?.ToolSlot.Child == rail) player.ToolSlot.Child = null;
         };
-        Notify("F1 khóa chuột  ·  Ctrl + Shift + A sửa phím  ·  Ctrl + Shift + H ẩn HUD  ·  Ctrl + Shift + T gõ chữ");
+        Notify("Đang dùng chuột  ·  Nhấn F1 để chơi bằng phím  ·  Ctrl + Shift + A sửa phím  ·  Ctrl + Shift + T gõ chữ");
     }
 
     public void Display(int w, int h)
@@ -291,7 +285,7 @@ internal partial class Overlay : Window
         bool showDetails = detailed && !metricsHidden && !hidden && !surface.Editing && !surface.Typing && fg == handle && response == null;
         if (showDetails || hud.Count > 0) hud.Refresh(surface, showDetails);
         player?.SetMetricsHidden(metricsHidden);
-        rail.Indicate(surface.Typing, !surface.Labels, fullscreen, detailed && !metricsHidden && !hidden);
+        rail.Indicate(surface.Typing, !surface.LabelsOn, fullscreen, detailed && !metricsHidden && !hidden);
         bool atTop=fullscreen && fg==handle && !surface.Locked && host.IsMouseOver &&
             Mouse.GetPosition(host).Y is >=0 and <=16;
         bool reveal=toolbarIdle.Show(fullscreen,hidden || rail.IsMouseOver || rail.IsKeyboardFocusWithin ||
@@ -301,7 +295,7 @@ internal partial class Overlay : Window
         var text = waiting ? "Mất kênh cảm ứng · Đang mở lại…" : DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
-            hidden || metricsHidden ? "" : showDetails && detail != "" ? hud.Display(detail) : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? $"   •   Thả {(surface.Map.Shortcuts?.Suspend is { Length: > 0 } k ? k : "Ctrl")} để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));
+            hidden || metricsHidden ? "" : showDetails && detail != "" ? hud.Display(detail) : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? $"   •   Thả {(surface.Map.Shortcuts?.Suspend is { Length: > 0 } k ? k : "Ctrl")} để lia" : surface.GameMode ? "   •   F1 hiện chuột" : "   •   F1 chơi bằng phím   Ctrl + Shift + A sửa"));
         if (badge.Text != text) badge.Text = text;
         badge.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -324,7 +318,7 @@ internal partial class Overlay : Window
     }
     internal bool InputIdle => WifiRest is { Free: true } rest &&
         (rest.Input == 0 || Stopwatch.GetElapsedTime(rest.Input).TotalSeconds >= 3);
-    internal void Deferred() => Notify("Đang bỏ khung · Auto kiểm tra lại sau khi nhả điều khiển và mở khóa chuột 3 giây.");
+    internal void Deferred() => Notify("Đang bỏ khung · Nhấn F1 để hiện chuột và nghỉ tay 3 giây, Auto sẽ kiểm tra lại.");
     public void Stats(Live value)
     {
         if (Sharp != null && !ending) rail.SetSharp(Sharp);
@@ -349,12 +343,26 @@ internal partial class Overlay : Window
         "" => surface.Engine.Uses("F4") ? "Ctrl + Shift + T" : "F4",
         var key => key
     };
+    bool resumeGame;
     void ToggleTyping()
     {
+        bool playing = surface.GameMode;
         surface.ToggleTyping();
         surface.Focus();
         until = DateTime.MinValue;
-        if (!surface.Typing) Notify("Đã bật lại bộ phím.");
+        if (surface.Typing) { resumeGame = playing; return; }
+        // A chat message opened while playing ends back in the game.
+        if (resumeGame && HasInputFocus) ToggleGame();
+        else Notify("Đã tắt gõ chữ · Nhấn F1 để chơi.");
+        resumeGame = false;
+    }
+    void ToggleHud()
+    {
+        // The cursor shows no labels, so there it only toggles the toolbar and numbers.
+        bool show = surface.GameMode ? !surface.LabelsOn : hidden;
+        hidden = !show;
+        if (surface.GameMode) { surface.Labels = show; surface.Redraw(); }
+        until = DateTime.MinValue;
     }
     void Shortcut(object sender, KeyEventArgs e)
     {
@@ -386,7 +394,7 @@ internal partial class Overlay : Window
         if (!surface.Editing && !surface.Typing && HasInputFocus && surface.Map.Shortcuts?.Toggle is { Length: > 0 } hotkey
             && e.Key.ToString()==hotkey && (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) == 0)
         {
-            if (!e.IsRepeat) { EndResponse(); ToggleMeasuredLook(); }
+            if (!e.IsRepeat) { EndResponse(); ToggleGame(); }
             e.Handled = true;
             return;
         }
@@ -395,16 +403,16 @@ internal partial class Overlay : Window
         if (e.Key == Key.Q && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) { NextProfile(); e.Handled = true; return; }
         switch (e.Key)
         {
-            case Key.F1: ToggleMeasuredLook(); break;
+            case Key.F1: ToggleGame(); break;
             case Key.F2: TogglePanel(); break;
             case Key.H when Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift):
-            case Key.F3: hidden = !hidden; surface.Labels = !hidden; surface.Redraw(); until = DateTime.MinValue; break;
+            case Key.F3: ToggleHud(); break;
             case Key.F11: Full(); break;
             case Key.Escape:
                 if (surface.Editing) { if (!surface.CancelPlacement()) ClosePanel(false); }
                 else if (surface.CancelMacros()) Notify("Đã dừng macro.");
                 else if (surface.Typing) ToggleTyping();
-                else if (surface.Locked || surface.Suspended) surface.Release();
+                else if (surface.GameMode) surface.Release();
                 else if (fullscreen) Full();
                 else if (HasInputFocus) link.Queue(ControlMessages.Press(4));
                 break;

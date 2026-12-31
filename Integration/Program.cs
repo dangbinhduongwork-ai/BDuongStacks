@@ -251,11 +251,21 @@ internal static class Program
             // Changes to the native video owner can briefly take focus while
             // testing GPU modes. Wait for the real input gate before the shot.
             await WaitForFixtureFocus(overlay,surface);
+            // Raw input is process-local. Keep the real F1 lock, but feed only
+            // the fixture motion below, independent of desk movement.
+            void Play()
+            {
+                lock (surface.InputGate)
+                {
+                    surface.ToggleGame();
+                    if (!surface.Locked || !overlay.UnregisterMouse()) throw new Exception("F1 did not start an isolated game mode");
+                }
+            }
+            Play();
             MoveKey(Key.W, true); MoveKey(Key.D, true);
             lock (surface.InputGate)
             {
                 Button(MouseButton.Right, true);
-                if (!overlay.UnregisterMouse()) throw new Exception("Isolate quick Wi-Fi motion");
                 Button(MouseButton.Left, true);
                 overlay.RelativeMotion(27, -4);
             }
@@ -267,7 +277,10 @@ internal static class Program
             }
             Button(MouseButton.Left, false); Button(MouseButton.Right, false);
             MoveKey(Key.D, false); MoveKey(Key.W, false);
-            if (surface.Locked || surface.Engine.Count != 0 || saved.Maps.Count != 1)
+            if (!surface.Locked || !surface.Engine.Looking || surface.Engine.Count != 1)
+                throw new Exception("Quick Wi-Fi release must keep only the camera");
+            surface.ToggleGame();
+            if (surface.Locked || surface.GameMode || surface.Engine.Count != 0 || saved.Maps.Count != 1)
                 throw new Exception("Quick Wi-Fi release");
             Console.WriteLine("PASS · quick Wi-Fi D3D, zero buffer, pinned FPS, walk, shoot, scope, aim, clean release");
             for (int retry=0;retry<50 && overlay.InputStats().ScopedSamples==0;retry++) await Task.Delay(20);
@@ -279,10 +292,7 @@ internal static class Program
             if(overlay.InputStats() is not { ScopedWindow:null, ScopedSamples:0 })
                 throw new Exception("Previous scoped rate contaminated the next trial");
             Console.WriteLine("PASS · scoped Wi-Fi measurement at socket write, opt-in only, cleared on reset");
-            surface.ToggleLook();
-            // Raw input is process-local. Keep the real F1 lock, but feed only the
-            // fixture motion below during the idle interval, independent of desk movement.
-            if (!overlay.UnregisterMouse()) throw new Exception("Could not isolate synthetic idle motion");
+            Play();
             overlay.RelativeMotion(4, -2);
             if (!surface.Locked || overlay.InputIdle) throw new Exception("Wi-Fi probe during active look");
             enabled = true;
@@ -303,9 +313,9 @@ internal static class Program
             if (last.Wifi != null || EchoCount() != 1) throw new Exception("Wi-Fi echo remained after disabling");
             Console.WriteLine("PASS · opt-in Wi-Fi echo on synthetic scrcpy, separate USB, cancellation and stale result reset");
             await WaitForFixtureFocus(overlay, surface);
+            Play();
             MoveKey(Key.W, true); MoveKey(Key.A, true);
             Button(MouseButton.Right, true);
-            if (!overlay.UnregisterMouse()) throw new Exception("Isolate focus-loss motion");
             Button(MouseButton.Left, true);
             overlay.RelativeMotion(-35, 12);
             await Task.Delay(140);
@@ -313,8 +323,8 @@ internal static class Program
             overlay.RelativeMotion(10, -3);
             Keyboard.ClearFocus();
             await Task.Delay(80);
-            if (surface.Playing || surface.Engine.Count != 0 || surface.Locked)
-                throw new Exception("Contacts or lock survived keyboard focus loss");
+            if (surface.Playing || surface.Engine.Count != 0 || surface.Locked || surface.GameMode)
+                throw new Exception("Contacts, lock or live keys survived keyboard focus loss");
             Console.WriteLine("PASS · lost keyboard focus while running, firing, aiming and panning clears all four contacts");
         }
         finally
@@ -661,8 +671,9 @@ internal static class Program
             if (prefs.Selected != "Alt") throw new Exception("Auto package switch, active=" + overlay.IsActive);
             Console.WriteLine("PASS · app links, rollback, manual override and focused app poll");
             await FocusPlayback();
-            surface.ToggleLook();
-            if (!surface.Locked) throw new Exception("Pointer lock");
+            if (surface.GameMode || surface.Locked || surface.ShowLabels) throw new Exception("A mirror must open with the cursor and no labels");
+            surface.ToggleGame();
+            if (!surface.Locked || !surface.ShowLabels) throw new Exception("Pointer lock");
             try
             {
                 for (int i = 0; i < 80; i++) overlay.RelativeMotion(1, 0);
@@ -722,6 +733,12 @@ internal static class Program
                 args.RoutedEvent = down ? Keyboard.KeyDownEvent : Keyboard.KeyUpEvent;
                 surface.RaiseEvent(args);
             }
+            // The keyboard and the buttons belong to the game mode behind F1.
+            void Play()
+            {
+                if (!surface.GameMode) { Route(Key.F1, true); Route(Key.F1, false); }
+                if (!surface.GameMode) throw new Exception("F1 did not start the game mode");
+            }
             if (player != null)
             {
                 void Aligned()
@@ -753,13 +770,19 @@ internal static class Program
                 await FocusPlayback();
                 Console.WriteLine("PASS · integrated child, resize and F11 alignment");
             }
+            Route(Key.F2, true); Route(Key.Oem3, true);
+            if (surface.Engine.Moving || surface.Engine.Count != 0 || surface.Playing || surface.ShowLabels || overlay.EditorVisible)
+                throw new Exception("The cursor mode accepted mapped keys");
+            Route(Key.F2, false); Route(Key.Oem3, false);
+            Play();
+            if (surface.Locked || !surface.ShowLabels) throw new Exception("Without a camera the game mode keeps the cursor and shows the keys");
             Route(Key.F2, true);
             if (!surface.Engine.Moving || overlay.EditorVisible) throw new Exception("Mapped F2 lost to editor");
             await Task.Delay(120);
             Route(Key.F2, false);
             if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Held repeat survived key release");
             Route(Key.Oem3, true); Route(Key.F3, true);
-            if (surface.Engine.Count != 2 || !surface.Labels) throw new Exception("Mapped F3 or OEM key not routed");
+            if (surface.Engine.Count != 2 || !surface.ShowLabels) throw new Exception("Mapped F3 or OEM key not routed");
             Route(Key.Oem3, false); Route(Key.F3, false);
             if (surface.Engine.Count != 0) throw new Exception("Mapped key stuck");
             Console.WriteLine("PASS · routed function keys, OEM key and held repeat cutoff");
@@ -772,6 +795,7 @@ internal static class Program
             surface.Load(combined, false);
             await FocusPlayback();
             await Task.Delay(140); // drain the preceding F3 and OEM releases before counting B
+            Play();
             int countBefore = ReadPackets().Length;
             Route(Key.B, true);
             if (surface.Engine.Count != 3) throw new Exception("Linked press");
@@ -781,6 +805,7 @@ internal static class Program
             if (sent.Length != 6 || sent.Take(3).Any(s => !s.StartsWith("0200")) || sent.Skip(3).Any(s => !s.StartsWith("0201")))
                 throw new Exception("Linked transport order");
             await FocusPlayback();
+            Play();
             Route(Key.V, true); Route(Key.V, false);
             // The first touch is created on a dispatcher tick. Sample it while the
             // 500 ms gesture is active, including under CPU contention.
@@ -825,18 +850,21 @@ internal static class Program
             surface.Load(custom, false);
             await FocusPlayback();
             var focusGate = surface.InputActive;
+            Play();
             Route(Key.LeftCtrl, true); Route(Key.Q, true);
             surface.InputActive = () => false;
             try { Route(Key.Q, false); }
             finally { surface.InputActive = focusGate; }
             if (surface.Engine.Moving || surface.Playing || surface.Engine.Layer != 0)
                 throw new Exception("Stale release started a delayed tap");
+            Play();
             Route(Key.LeftCtrl, true); Route(Key.Q, true);
             surface.ToggleTyping();
             Route(Key.Q, false); Route(Key.LeftCtrl, false);
             surface.ToggleTyping();
             if (surface.Playing || surface.Engine.Layer != 0) throw new Exception("Typing retained input");
             Console.WriteLine("PASS · stale key-up and typing cancel paired release actions");
+            Play();
             Route(Key.LeftCtrl, true); Route(Key.Q, true);
             if (surface.Engine.Count != 1 || surface.Engine.Layer != 1) throw new Exception("Ctrl layer");
             Route(Key.LeftCtrl, false); Route(Key.Q, false);
@@ -845,7 +873,8 @@ internal static class Program
             if (surface.Engine.Moving || surface.Engine.Count != 0) throw new Exception("Timed lift");
             Route(Key.F8, true); Route(Key.F8, false);
             if (!surface.Engine.Alternate) throw new Exception("DPI shortcut");
-            Route(Key.F1, true);
+            Route(Key.F1, true); Route(Key.F1, true);
+            if (!surface.Locked || !surface.Engine.Alternate) throw new Exception("F1 reset the DPI choice");
             overlay.RelativeMotion(12, 0);
             await Task.Delay(90);
             surface.Release();
@@ -858,9 +887,11 @@ internal static class Program
             await Task.Delay(120);
             int beforeAim = ReadPackets().Length;
             Route(Key.W, true);
+            if (surface.Engine.Count != 0 || overlay.Busy) throw new Exception("W moved the player in cursor mode");
             Route(Key.F1, true);
             if (overlay.InputStats().Rate != 240) throw new Exception("Look rate still follows video");
-            if (!surface.Locked || surface.Engine.Count != 1 || surface.ShowLabels || !overlay.Busy) throw new Exception("F1 lost movement or HUD mode");
+            if (!surface.Locked || !surface.Engine.Steering || surface.Engine.Count != 1 || !surface.ShowLabels || !overlay.Busy)
+                throw new Exception("F1 lost a held direction or the labels");
             lock (surface.InputGate)
             {
                 for (int packet = 0; packet < 6; packet++) overlay.RelativeMotion(1, 0);
@@ -869,16 +900,16 @@ internal static class Program
                 MouseEdge(MouseButton.Left, false);
             }
             Route(Key.F1, true);
-            if (surface.Locked || surface.Engine.Count != 1 || !surface.ShowLabels || !overlay.Busy) throw new Exception("Unlock lost movement or labels");
+            if (surface.Locked || surface.Engine.Count != 0 || surface.ShowLabels || overlay.Busy) throw new Exception("F1 kept a finger or the labels under the cursor");
             if (surface.LastTurn is not { Counts: 12, Usable: false }) throw new Exception("Manual F1 totals");
             Route(Key.W, false);
             await Task.Delay(180);
             var aimPackets = ReadPackets().Skip(beforeAim).ToArray();
             if (!aimPackets.Select(p => p[..4]).SequenceEqual(["0200", "0202", "0200", "0202", "0200", "0202", "0201", "0201", "0201"]) ||
-                aimPackets[0][4..20] != aimPackets[8][4..20] || aimPackets[2][4..20] != aimPackets[5][4..20] ||
-                aimPackets[2][4..20] != aimPackets[7][4..20] || aimPackets[4][4..20] != aimPackets[6][4..20] ||
+                aimPackets[2][4..20] != aimPackets[5][4..20] || aimPackets[4][4..20] != aimPackets[6][4..20] ||
+                !aimPackets.TakeLast(2).Select(p => p[4..20]).Order().SequenceEqual(new[] { aimPackets[0][4..20], aimPackets[2][4..20] }.Order()) ||
                 surface.Engine.Count != 0 || overlay.Busy) throw new Exception("Out of order look/button packets " + aimPackets.Length);
-            Console.WriteLine("PASS · held D-pad survives F1, both relative movements precede their button edges");
+            Console.WriteLine("PASS · F1 picks up a held W, both relative movements precede their button edges, F1 again lifts every finger");
             int startBlur = ReadPackets().Length;
             Route(Key.F1, true);
             Route(Key.W, true); Route(Key.D, true); Route(Key.W, false);
@@ -891,7 +922,7 @@ internal static class Program
                 overlay.RelativeMotion(80, -10);
                 Keyboard.ClearFocus();
             }
-            if (overlay.HasInputFocus || surface.Locked || surface.Engine.Count != 0 || overlay.Busy)
+            if (overlay.HasInputFocus || surface.GameMode || surface.Locked || surface.Engine.Count != 0 || overlay.Busy)
                 throw new Exception("Blur left controls active");
             if (surface.LastTurn != null) throw new Exception("Focus loss saved a partial turn");
             overlay.RelativeMotion(1, 0);
@@ -968,17 +999,11 @@ internal static class Program
             await FocusPlayback();
             Route(Key.W, true); Route(Key.D, true);
             MouseEdge(MouseButton.Right, true);
-            if (surface.Engine.Count != 2 || !surface.IsMouseCaptured || !surface.Engine.NeedsPointer)
-                throw new Exception("Unlocked shot did not capture");
-            Point pos = Mouse.GetPosition(surface);
-            surface.QueuePointer(pos.X / surface.ActualWidth - .02, pos.Y / surface.ActualHeight + .04);
-            surface.DispatchFrame!();
-            if (surface.Engine.Count != 3) throw new Exception("Free drag lost camera, shot or pad");
+            if (surface.Engine.Count != 0 || surface.IsMouseCaptured || surface.Playing)
+                throw new Exception("The cursor mode ran or fired");
             MouseEdge(MouseButton.Right, false);
-            if (surface.Engine.Count != 1 || surface.Engine.NeedsPointer || surface.IsMouseCaptured)
-                throw new Exception("Free fire release affected WASD or retained swipe");
             Route(Key.F1, true);
-            if (!surface.Locked) throw new Exception("Fire lost F1");
+            if (!surface.Locked || !surface.Engine.Steering || surface.Engine.Count != 1) throw new Exception("F1 lost a held diagonal");
             lock (surface.InputGate)
             {
                 overlay.RelativeMotion(-850, 330);
@@ -992,13 +1017,21 @@ internal static class Program
             }
             if (!surface.Typing || surface.Engine.Count != 0 || surface.Locked) throw new Exception("Typing retained shot");
             MouseEdge(MouseButton.Right, false);
-            Route(Key.F4, true);
+            IsolateMotion(() => Route(Key.F4, true));
+            if (surface.Typing || !surface.Locked || surface.Engine.Count != 0) throw new Exception("Typing did not return to the game empty-handed");
             Route(Key.W, false); Route(Key.D, false);
-            if (surface.Playing) throw new Exception("Stale fire after typing");
+            if (surface.Engine.Count != 0) throw new Exception("Stale fire after typing");
+            Route(Key.F1, true);
+            Route(Key.F4, true); Route(Key.F4, true);
+            if (surface.Typing || surface.GameMode || surface.Playing) throw new Exception("Typing from the cursor must return to the cursor");
+            surface.Load(new Layout { Nodes = [new("Mouse2", .85, .84)] }, false);
+            await FocusPlayback();
+            Play();
             MouseEdge(MouseButton.Right, true);
+            if (surface.Locked || !surface.IsMouseCaptured || surface.Engine.Count != 1) throw new Exception("A button without a camera did not capture");
             surface.ReleaseMouseCapture();
-            if (surface.Playing || surface.Engine.NeedsPointer) throw new Exception("Fire retained after capture loss");
-            Console.WriteLine("PASS · RMB fire with diagonal WASD, free and F1 camera, typing and capture loss");
+            if (surface.Playing || surface.GameMode || surface.Engine.NeedsPointer) throw new Exception("Fire retained after capture loss");
+            Console.WriteLine("PASS · RMB fire with diagonal WASD needs F1, survives camera turns, typing returns to its mode and capture loss lifts");
             var hud = children.OfType<CombatHud>().Single();
             if (hud.IsHitTestVisible || hud.Count != 0) throw new Exception("HUD captured input or retained fingers");
             rail.Actions[5].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -1006,10 +1039,12 @@ internal static class Program
             shots.PlaceTouch("Mouse1", .85, .84);
             surface.Load(Layout.Read(shots.Export()), false);
             await FocusPlayback();
+            for (int i = 0; i < 100 && !overlay.StandbyReady; i++) await Task.Delay(10);
+            Play();
             Route(Key.W, true); Route(Key.D, true);
             MouseEdge(MouseButton.Right, true);
-            if (!surface.FireLocked || !surface.Locked || !overlay.DedicatedReceiver || surface.Engine.NeedsPointer)
-                throw new Exception("Temporary lock did not enter raw mode");
+            if (!surface.Locked || !overlay.DedicatedReceiver || surface.Engine.NeedsPointer)
+                throw new Exception("Firing left raw mode");
             lock (surface.InputGate)
             {
                 overlay.RelativeMotion(-180, 20);
@@ -1026,22 +1061,30 @@ internal static class Program
                 if (surface.Engine.Count != 3) throw new Exception("Left up interrupted fire");
                 MouseEdge(MouseButton.Right, false);
             }
-            if (surface.Engine.Count != 1 || surface.Locked || overlay.DedicatedReceiver) throw new Exception("RMB left temporary lock active");
-            MouseEdge(MouseButton.Right, true); Route(Key.F1, true); MouseEdge(MouseButton.Right, false);
-            if (!surface.Locked || surface.FireLocked) throw new Exception("F1 promotion failed");
+            if (surface.Engine.Count != 2 || !surface.Engine.Looking || !surface.Locked || !overlay.DedicatedReceiver)
+                throw new Exception("RMB up dropped the camera or the stick");
+            MouseEdge(MouseButton.Right, true); Route(Key.LeftCtrl, true);
+            if (surface.Locked || !surface.Suspended || !surface.GameMode || !surface.ShowLabels || surface.Engine.Looking || surface.Engine.Count != 2)
+                throw new Exception("Ctrl must only free the cursor");
+            IsolateMotion(() => Route(Key.LeftCtrl, false));
+            if (!surface.Locked || surface.Suspended || surface.Engine.Count != 2) throw new Exception("Ctrl did not return to the camera");
             Route(Key.F1, true);
-            MouseEdge(MouseButton.Right, true); Route(Key.LeftCtrl, true); Route(Key.LeftCtrl, false);
-            if (surface.Locked || surface.Suspended || surface.Engine.Count != 2) throw new Exception("Ctrl recaptured temporary lock");
+            if (surface.Playing || surface.GameMode || surface.Engine.Count != 0 || overlay.DedicatedReceiver) throw new Exception("F1 while firing kept a finger");
             MouseEdge(MouseButton.Right, false); Route(Key.W, false); Route(Key.D, false);
-            MouseEdge(MouseButton.Right, true); surface.ReleaseMouseCapture();
-            if (surface.Playing || surface.FireLocked || overlay.DedicatedReceiver) throw new Exception("Temporary lock survived capture loss");
+            if (surface.Playing) throw new Exception("Late releases after F1 acted");
             var drillLayout = ShooterProfile.Prepare(new Layout());
             drillLayout.PairMouse(true);
             surface.Load(drillLayout, false);
             await FocusPlayback();
+            void Drill() => IsolateMotion(() => rail.Actions[5].RaiseEvent(
+                new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
+                { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent }));
+            Drill();
+            if (overlay.CurrentStep != DrillStep.Diagonal || !surface.Locked) throw new Exception("The drill did not start the game mode");
+            Drill();
+            if (overlay.CurrentStep != null || !surface.Locked) throw new Exception("Stopping the drill left the game");
             surface.Engine.Move("LeftShift", .3, .7);
-            rail.Actions[5].RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Right)
-                { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
+            Drill();
             surface.Engine.Up("LeftShift");
             if (overlay.CurrentStep != DrillStep.Diagonal) throw new Exception("Shift mapping blocked drill start");
             Route(Key.W, true); Route(Key.D, true); MouseEdge(MouseButton.Right, true);
@@ -1057,15 +1100,17 @@ internal static class Program
                 if (overlay.CurrentStep != DrillStep.LiftFire) throw new Exception("Expected ADS lift after reversal");
                 MouseEdge(MouseButton.Right, false);
                 Route(Key.W, false); Route(Key.A, false);
-                if (overlay.CurrentStep != DrillStep.Complete || surface.Engine.Count != 0)
+                if (overlay.CurrentStep != DrillStep.Complete || !surface.Engine.Looking || surface.Engine.Count != 1)
                     throw new Exception("Incomplete live exercise " + overlay.CurrentStep);
             }
+            Route(Key.F1, true);
+            if (surface.Engine.Count != 0) throw new Exception("The camera survived the drill");
             overlay.ToggleDrill();
             Console.WriteLine("PASS · eight-step diagonal, right fire, held ADS, turn, reversal and ordered release");
             rail.Actions[5].RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             if (hud.Count != 0) throw new Exception("HUD retained contacts after disabling");
             Console.WriteLine("PASS · non-interactive combat HUD, four contacts and clean dismissal");
-            Console.WriteLine("PASS · temporary RMB lock, shared shot, F1 promotion, Ctrl and capture loss");
+            Console.WriteLine("PASS · shared shot, Ctrl frees the cursor mid-fight, F1 lifts a held shot");
             foreach (bool rightFire in new[] { true, false })
             foreach (var firstButton in new[] { MouseButton.Left, MouseButton.Right })
             foreach (var liftButton in new[] { MouseButton.Left, MouseButton.Right })
@@ -1074,20 +1119,24 @@ internal static class Program
                 paired.PairMouse(rightFire);
                 surface.Load(paired, false);
                 await FocusPlayback();
+                Play();
                 Route(Key.W, true); Route(Key.D, true);
                 MouseEdge(firstButton, true);
                 MouseEdge(firstButton == MouseButton.Left ? MouseButton.Right : MouseButton.Left, true);
                 overlay.RelativeMotion(150, -8);
                 Route(Key.Space, true);
-                if (!surface.FireLocked || !surface.Engine.ScopedCombat || surface.Engine.Count != 5)
+                if (!surface.Locked || !surface.Engine.ScopedCombat || surface.Engine.Count != 5)
                     throw new Exception("Jump and paired camera must hold five contacts");
                 Route(Key.Space, false); Route(Key.A, true); Route(Key.D, false);
                 MouseEdge(liftButton, false);
-                if (!surface.FireLocked || surface.Engine.ScopedCombat || surface.Engine.Count != 3) throw new Exception("Premature paired release");
+                if (!surface.Locked || surface.Engine.ScopedCombat || surface.Engine.Count != 3) throw new Exception("Premature paired release");
                 overlay.RelativeMotion(-400, 10);
                 MouseEdge(liftButton == MouseButton.Left ? MouseButton.Right : MouseButton.Left, false);
-                if (surface.Locked || surface.Engine.Count != 1) throw new Exception("Lost steering after paired release");
+                if (!surface.Locked || !surface.Engine.Steering || !surface.Engine.Looking || surface.Engine.Count != 2)
+                    throw new Exception("Lost steering or camera after paired release");
                 Route(Key.W, false); Route(Key.A, false);
+                Route(Key.F1, true);
+                if (surface.Playing) throw new Exception("F1 kept a paired contact");
             }
             Console.WriteLine("PASS · paired ADS, shoot, jump, diagonal reversal and both release orders");
             // Use the live editor and the window's routed input handlers, not TouchEngine.Key directly.
@@ -1116,13 +1165,14 @@ internal static class Program
             overlay.ClosePanel(true);
             surface.Load(saved, false);
             await FocusPlayback();
+            Play();
             int startMouse = ReadPackets().Length;
             foreach (var button in buttons)
             {
                 MouseEdge(button, true);
-                if (surface.Engine.Count != 3) throw new Exception("Unlocked live press " + button + " · " + surface.Engine.Count);
+                if (surface.Engine.Count != 3) throw new Exception("Live press " + button + " · " + surface.Engine.Count);
                 MouseEdge(button, false);
-                if (surface.Engine.Count != 0) throw new Exception("Unlocked live release " + button);
+                if (surface.Engine.Count != 0) throw new Exception("Live release " + button);
             }
             Route(Key.Q, true);
             if (surface.Engine.Count != 3) throw new Exception("Three points on the same keyboard key");
@@ -1152,13 +1202,22 @@ internal static class Program
                 {
                     surface.Preview = preview;
                     surface.Load(saved with { LeftWhileUnlocked = mapped }, false);
-                    MouseEdge(MouseButton.Left, true);
-                    if (surface.Engine.Count != (mapped ? 3 : 1))
-                        throw new Exception($"Free pointer mismatch · mapped {mapped}, preview {preview}, count {surface.Engine.Count}, focused {overlay.HasInputFocus}, capture {surface.IsMouseCaptured}");
-                    MouseEdge(MouseButton.Left, false);
-                    if (surface.Engine.Count != 0) throw new Exception("Free pointer stuck");
+                    foreach (bool playing in preview ? new[] { false } : new[] { false, true })
+                    {
+                        if (playing) Play();
+                        // The cursor never presses a mapped point. The preview has no cursor mode.
+                        int expected = mapped && (preview || playing) ? 3 : 1;
+                        MouseEdge(MouseButton.Left, true);
+                        if (surface.Engine.Count != expected)
+                            throw new Exception($"Free pointer mismatch · mapped {mapped}, preview {preview}, playing {playing}, count {surface.Engine.Count}, focused {overlay.HasInputFocus}, capture {surface.IsMouseCaptured}");
+                        MouseEdge(MouseButton.Left, false);
+                        if (surface.Engine.Count != 0) throw new Exception("Free pointer stuck");
+                    }
                 }
-            Console.WriteLine("PASS · unlocked left button follows the same choice in test and live modes");
+            surface.Preview = false;
+            Console.WriteLine("PASS · the cursor always touches directly, the mapped left button follows the layout in the game and in the preview");
+            await FocusPlayback();
+            await ModeTests.Run(overlay, surface, rail);
             if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "1")
             {
                 surface.Preview = false;
@@ -1180,6 +1239,7 @@ internal static class Program
                 if (surface.Locked || surface.Engine.Count != 0) throw new Exception("Rotation retained input");
                 overlay.Display(480, 240);
                 await FocusPlayback();
+                Play();
                 Route(Key.W, true);
                 if (surface.Engine.Count != 1) throw new Exception("missing held key before drop");
                 File.WriteAllText(Android.Tool("drop-stream"), "1");

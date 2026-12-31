@@ -80,7 +80,7 @@ internal partial class Overlay
             if (!ending) surface.Focus();
         };
         return new(WithFocus(TogglePanel), WithFocus(ToggleTyping),
-            WithFocus(() => { surface.Labels = !surface.Labels; surface.Redraw(); }),
+            WithFocus(ToggleLabels),
             WithFocus(NextProfile), WithFocus(Full), WithFocus(ToggleDetails),
             WithFocus(() => { metricsHidden = !metricsHidden; rail.SetMetricsHidden(metricsHidden); until = DateTime.MinValue; }),
             WithFocus(() => { railCollapsed = !railCollapsed; rail.SetCollapsed(railCollapsed); }), WithFocus(ToggleDrill),
@@ -90,6 +90,14 @@ internal partial class Overlay
                 rail.SetSharp(Sharp);
                 Notify(Sharp.Label);
             }));
+    }
+
+    void ToggleLabels()
+    {
+        surface.Labels = !surface.LabelsOn;
+        surface.Redraw();
+        // The cursor hides the labels, so say what the next F1 will do.
+        if (!surface.GameMode) Notify(surface.LabelsOn ? "Nhãn phím sẽ hiện khi nhấn F1." : "Nhãn phím sẽ ẩn khi chơi.");
     }
 
     internal void NextProfile()
@@ -110,9 +118,14 @@ internal partial class Overlay
         }
         else
         {
+            bool playing = surface.GameMode;
             profiles.Selected = key;
             surface.Load(profiles.Active, false);
             persist();
+            // Changing keys while playing keeps playing.
+            if (playing && HasInputFocus) ToggleGame();
+            // A camera without room has just explained itself.
+            if (surface.GameMode && !surface.Locked && surface.Map.Has("Look")) return;
         }
         Notify("Bộ phím · " + key);
     }
@@ -217,7 +230,7 @@ internal partial class Overlay
         {
             Activate(); surface.Focus();
             Notify(!stored ? "Đang dùng bản nháp. Chưa ghi được, mở trình sửa và bấm Lưu lại." :
-                apply ? "Đã áp dụng bộ phím." : "Đã hủy thay đổi của cả phiên sửa.");
+                (apply ? "Đã áp dụng bộ phím" : "Đã hủy thay đổi của cả phiên sửa") + " · Nhấn F1 để chơi.");
         }
     }
 

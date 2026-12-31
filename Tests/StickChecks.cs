@@ -32,9 +32,13 @@ static class StickChecks
         e.Key("F8",false);e.Key("A",true);e.Key("D",false);e.Advance(20);
         check(Math.Abs(Distance()-m.Radius*1.6)<1e-7 && packets.Count(p=>p.Id==center.Id && p.Action!=2)==1,
             "Reverse while sprinting without lifting");
-        e.ReleaseForLookToggle();
+        e.ReleaseForCursor();
+        check(e.Count==0 && !e.Moving && packets.Last(p=>p.Id==center.Id).Action==1,"F1 lifts a sprinting D-pad");
         e.Key("A",false);e.Advance(20);
-        check(e.Count==1 && Math.Abs(Distance()-m.Radius*1.6)<1e-7,"Camera lock retains speed key");
+        check(e.Count==0,"Late key-up after F1 stays silent");
+        packets.Clear();
+        e.Key("W",true);e.Key("LeftShift",true);center=packets.Single();e.Advance(50);e.Advance(25);
+        check(e.Count==1 && Math.Abs(Distance()-m.Radius*1.6)<1e-7,"Sprint works again after F1");
         e.Release();packets.Clear();
         e.Key("W",true);e.Advance(10);e.Key("W",false);e.Advance(1000);
         check(!e.Moving && e.Count==0 && packets.Count==2 && packets.Last().Action==1,"Cancel initial D-pad before swipe");

@@ -47,8 +47,9 @@ static class FireChecks
         check(engine.Count == 2 && records[^1] == new Contact(shot, 1, b.X, b.Y) &&
             records.Last(c => c.Id == camera).Action == 2, "F1 camera and stick survive button up");
         engine.Key("Mouse2", true);
-        engine.ReleaseForLookToggle();
-        check(engine.Count == 1 && records.Last(c => c.Id == stick).Action != 1, "only movement survives F1 toggle");
+        engine.ReleaseForCursor();
+        check(engine.Count == 0 && records.Last(c => c.Id == stick).Action == 1 && !engine.Steering,
+            "F1 lifts the shot, the camera and the stick for the cursor");
         engine.Release();
         check(records.GroupBy(p => p.Id).All(g => g.First().Action == 0 && g.Last().Action == 1 &&
             g.Count(p => p.Action == 0) == 1 && g.Count(p => p.Action == 1) == 1), "one down/up pair for every contact");

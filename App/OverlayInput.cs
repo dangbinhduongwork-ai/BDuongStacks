@@ -36,24 +36,12 @@ internal partial class Overlay
         lastDispatch = previousRaw = 0;
         frames.Clear(); motionStart = tailStart = 0; burst = 0;
         if (clipped) { Unclip(0); clipped = false; }
-        if (!on)
-        {
-            UnregisterMouse();
-            if (fireCursor is { } saved && surface.FireLocked && HasInputFocus)
-                SetCursorPos(saved.X, saved.Y);
-            fireCursor = null;
-        }
+        if (!on) UnregisterMouse();
         if (on)
         {
-            fireCursor = surface.FireLocked && GetCursorPos(out var origin) ? origin : null;
             var config = surface.Map.Fps;
             int rate = config.ResolveHz(videoRate);
-            if (setupOwner != surface.Engine || cachedSetup == null || !surface.FireLocked)
-            {
-                setupOwner = surface.Engine;
-                cachedSetup = MouseSetup.From(surface.Map);
-            }
-            var current = cachedSetup;
+            var current = MouseSetup.From(surface.Map);
             requested = current;
             decision = config.LookHz == 0 && (config.LearnRate || SmartRate) && SelectRate != null && !rejected.Contains(current)
                 ? SelectRate(current, rate, config.LearnWorker || SmartRate) : new(rate, config.Worker, null, null);
@@ -81,7 +69,7 @@ internal partial class Overlay
             }
             if ((rawPump != null || RegisterMouse(handle)) && Confine())
             {
-                if (!surface.FireLocked) { surface.LastTurn = null; turn = new(); }
+                surface.LastTurn = null; turn = new();
                 modified = surface.Engine.ModifiedLook;
                 clippedAtLock = surface.Engine.ClippedSweeps;
                 if (current.Worker && rawPump == null) worker = new(frames);
@@ -91,7 +79,7 @@ internal partial class Overlay
                 if (decision.Learned) Notify("Auto theo lịch sử game · " + decision.Label);
                 else if (WirelessAim!=null && config.LookHz==0 && rate==240) Notify("Wi-Fi · đang so độ trễ PC ở 240 Hz.");
             }
-            else { surface.Release(); Notify("Không khóa được chuột. Bấm vào khung hình rồi thử lại."); }
+            else { surface.Release(); Notify("Chưa vào được chế độ chơi. Bấm vào khung hình rồi nhấn F1 lại."); }
         }
         surface.Redraw();
     }

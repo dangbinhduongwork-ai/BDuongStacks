@@ -19,14 +19,18 @@ internal partial class Overlay
             if (exercise != null) { exercise = null; Notify("Đã dừng bài tập."); return; }
             if (!HasInputFocus || surface.Editing || surface.Typing || response != null) return;
             var map = surface.Map;
-            // Ctrl or Shift may itself be mapped. Let the player release the
-            // shortcut normally without mistaking that contact for a drill step.
-            if (surface.Locked || surface.Suspended || surface.Engine.Steering ||
-                surface.Engine.Looking || surface.Engine.HoldingFire(map.FireButton))
-            { Notify("Nhả điều khiển và mở khóa F1 trước khi tập."); return; }
-            if (!map.Fps.FireLock || !map.Has("WASD") || !surface.Engine.CameraArea.Usable ||
+            if (!map.Has("WASD") || !map.Has("Look") || !surface.Engine.CameraArea.Usable ||
                 !map.Nodes.Exists(b => b.Key == map.FireButton && b is { Fire: true, Layer: 0, Disabled: false }))
             { Notify("Chọn Tối ưu FPS + hai nút chuột ở Hình và tiếng trước khi tập."); return; }
+            if (!surface.GameMode)
+            {
+                ToggleGame();
+                if (!surface.Locked) return;
+            }
+            // Ctrl or Shift may itself be mapped. Let the player release the
+            // shortcut normally without mistaking that contact for a drill step.
+            if (surface.Engine.Steering || surface.Engine.HoldingFire(map.FireButton))
+            { Notify("Nhả hết phím và nút chuột trước khi tập."); return; }
             var pad = map.Pad;
             string trigger = map.FireButton == "Mouse1" ? "chuột trái" : "chuột phải";
             bool scoped = map.Fps.PairedMouse;
@@ -66,7 +70,7 @@ internal partial class Overlay
         if (exercise == null) return null;
         lock (surface.InputGate)
         {
-            if (!visible || !exercise.Matches(surface.Engine)) { exercise = null; return null; }
+            if (!visible || !surface.GameMode || !exercise.Matches(surface.Engine)) { exercise = null; return null; }
             if (exercise.Finished || Environment.TickCount64 - drillStarted > 120000)
             {
                 Notify((exercise.Step switch

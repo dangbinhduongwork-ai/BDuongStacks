@@ -112,6 +112,7 @@ internal sealed partial class Surface
         }
         if (!Editing && (Typing || !ShowLabels)) return;
         g.PushOpacity(Editing ? Math.Max(.46, Map.Visibility + .2) : Map.Visibility);
+        bool Down(string key) => !StillLabels && held.Contains(key);
         void Text(string label, Point at, double size, Brush brush)
         {
             var ft = new FormattedText(label, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, Face, size, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
@@ -120,7 +121,7 @@ internal sealed partial class Surface
         for (int i = 0; i < Map.Nodes.Count; i++)
         {
             Node n = Map.Nodes[i]; var p = Center(n); double x = p.X, y = p.Y, r = Radius(n);
-            if (!Editing && !Engine.Visible(n)) continue;
+            if (!Editing && !Engine.Visible(n, !StillLabels)) continue;
             bool picked = Editing && (selected == i || selection.Contains(i) || Highlight > 0 && n.SourceId == Highlight);
             g.PushOpacity(picked ? 1 : Highlight > 0 ? .34 : n.Disabled ? .5 : 1);
             if (picked && n.Tool is "Swipe" or "Scroll")
@@ -145,7 +146,7 @@ internal sealed partial class Surface
                     last = next;
                 }
             }
-            bool hot = picked || held.Contains(n.Key);
+            bool hot = picked || Down(n.Key);
             var rim = hot ? SelectedRim : Editing ? KeyOutline : EditorOutline;
             var face = Editing ? hot ? Mint : KeyFace : EditorFill;
             var ink = Editing ? KeyInk : Brushes.White;
@@ -160,10 +161,10 @@ internal sealed partial class Surface
                     var pt=directions[j];
                     string key=Caption(Map.Pad[j]);
                     double width=Math.Max(size,key.Length*6+6);
-                    if(Editing || held.Contains(Map.Pad[j]))
-                        g.DrawRoundedRectangle(held.Contains(Map.Pad[j]) ? Mint : KeyFace,KeyOutline,
+                    if(Editing || Down(Map.Pad[j]))
+                        g.DrawRoundedRectangle(Down(Map.Pad[j]) ? Mint : KeyFace,KeyOutline,
                             new Rect(pt.X-width*.5,pt.Y-size*.5,width,size),size*.3,size*.3);
-                    Text(key,pt,11,Editing || held.Contains(Map.Pad[j]) ? KeyInk : Brushes.White);
+                    Text(key,pt,11,Editing || Down(Map.Pad[j]) ? KeyInk : Brushes.White);
                 }
             }
             else

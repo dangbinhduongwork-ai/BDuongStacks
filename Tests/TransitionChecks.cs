@@ -74,8 +74,11 @@ static class TransitionChecks
         check(e.Moving && output[^1].Id == start.Id && Math.Abs(output[^1].X - map.Nodes[0].X) < 1e-7, "steer halfway");
         e.Key("D", false); e.Advance(40);
         check(!e.Moving && Math.Abs(output[^1].X - start.X) < 1e-7, "retarget while moving");
-        e.Key("W", true); e.ReleaseForLookToggle();
-        check(!e.Moving && e.Count == 1 && output[^1].Y < start.Y, "F1 completes direction");
+        e.Key("W", true); e.ReleaseForCursor();
+        check(!e.Moving && e.Count == 0 && output[^1] is { Action: 1 } lifted && lifted.Id == start.Id, "F1 cancels a half-way turn and lifts the stick");
+        e.Key("W", false); e.Key("A", false);
+        e.Key("A", true); e.Key("W", true); e.Advance(10);
+        check(e.Moving && e.Count == 1, "stick turns again after F1");
         e.Key("W", false); e.Key("A", false);
         e.Advance(80);
         check(!e.Moving && e.Count == 0 && output[^1].Action == 1, "immediate brake");

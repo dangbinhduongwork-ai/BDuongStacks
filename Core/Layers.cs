@@ -44,5 +44,7 @@ public sealed partial class TouchEngine
     readonly Dictionary<string, Binding> latched = [];
     public int Layer => layout.Layers[1] != "" && pressed.Contains(layout.Layers[1]) ? 2 : layout.Layers[0] != "" && pressed.Contains(layout.Layers[0]) ? 1 : 0;
     Binding? BindingFor(string key) => latched.GetValueOrDefault(key) ?? Match(key, Layer) ?? Match(key, 0);
-    public bool Visible(Binding n) => !n.Disabled && (n.Tool is "Look" or "WASD" || BindingFor(n.Key)?.Layer == n.Layer);
+    // Labels painted once per layer must not depend on a key still held from another layer.
+    public bool Visible(Binding n, bool latch = true) => !n.Disabled && (n.Tool is "Look" or "WASD" ||
+        (latch ? BindingFor(n.Key) : Match(n.Key, Layer) ?? Match(n.Key, 0))?.Layer == n.Layer);
 }

@@ -92,7 +92,7 @@ internal partial class Session
                 channelEpoch++;
                 overlay?.Resume(fresh);
                 CrashGuard.Log?.Event("touch-channel", "reopened", channelBudget.Used);
-                note("Đã mở lại kênh cảm ứng. Nhấn lại phím để tiếp tục.");
+                note("Đã mở lại kênh cảm ứng. Nhấn F1 để chơi tiếp.");
                 return;
             }
             AbandonChannel(message);

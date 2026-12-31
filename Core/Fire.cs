@@ -81,7 +81,7 @@ public sealed partial class TouchEngine
         return false;
     }
 
-    // Unlocked: take deltas from the captured pointer, never its absolute position.
+    // Layout preview: take deltas from the captured pointer, never its absolute position.
     // F1 uses the normal raw stream exclusively and leaves Look down after firing.
     public bool HoldingFire(string key) => latched.ContainsKey(key) && IsFire(key) &&
         (sharedOwners.ContainsKey(key) || groups.ContainsKey(key));

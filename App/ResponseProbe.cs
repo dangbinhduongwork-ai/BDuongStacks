@@ -18,7 +18,7 @@ internal partial class Overlay
     RectI initialBounds;
     LookClock? responseClock;
     VisualResponse? response;
-    bool labelsBeforeProbe;
+    bool? labelsBeforeProbe;
     long responsePressedAt;
     public event Action<double, double, long>? ResponseMeasured;
 
@@ -28,7 +28,7 @@ internal partial class Overlay
         var point = Mouse.GetPosition(surface);
         if (!HasInputFocus || surface.Locked || surface.Editing || surface.Typing || !surface.IsMouseOver ||
             point.Y < 64 || point.X < 1 || point.X >= surface.ActualWidth - 1 || point.Y >= surface.ActualHeight - 1)
-        { Notify("Mở khóa chuột và trỏ vào một nút tĩnh, cách xa thanh trên."); return; }
+        { Notify("Nhấn F1 để hiện chuột rồi trỏ vào một nút tĩnh, cách xa thanh trên."); return; }
         surface.Release();
         labelsBeforeProbe = surface.Labels;
         surface.Labels = false;
@@ -62,7 +62,7 @@ internal partial class Overlay
             switch (response.Sample(responseWatch.Elapsed.TotalMilliseconds, color))
             {
                 case ProbeState.Ready when before == ProbeState.Settling:
-                    Notify("Sẵn sàng · Bấm nút hoặc phím để điểm đã chọn đổi màu."); break;
+                    Notify("Sẵn sàng · Bấm chuột trái vào điểm đã chọn."); break;
                 case ProbeState.Changed:
                     double ms = response.Milliseconds!.Value, gap = response.SamplingGapMs!.Value;
                     EndResponse($"Tạo chạm → đổi màu khoảng {ms:0.#} ms · khoảng lấy mẫu {gap:0.#} ms");

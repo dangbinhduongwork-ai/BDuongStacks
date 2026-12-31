@@ -115,13 +115,12 @@ public sealed partial class TouchEngine
         Move("WASD", stickStart.X + (stickX - stickStart.X) * t, stickStart.Y + (stickY - stickStart.Y) * t);
     }
 
-    void ResetTransitions(bool keepPad)
+    void ResetTransitions()
     {
         priorBlend=null;
         adsButtons = 0;
         adsFrom = adsTo = 0;
         fireFrom = fireTo = 0;
-        if (keepPad && steering) AdvanceSteering(370);
         steering = false;
     }
 }

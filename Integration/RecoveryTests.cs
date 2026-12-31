@@ -106,6 +106,15 @@ internal static class RecoveryTests
             nint child = player.Child;
             void Route(Key key, bool down) => surface.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,
                 PresentationSource.FromVisual(surface), 0, key) { RoutedEvent = down ? Keyboard.KeyDownEvent : Keyboard.KeyUpEvent });
+            // Keep the real F1 lock without desk movement in the recorded stream.
+            void Play()
+            {
+                lock (surface.InputGate)
+                {
+                    surface.ToggleGame();
+                    if (!surface.Locked || !overlay.UnregisterMouse()) throw new Exception("F1 did not start an isolated game mode");
+                }
+            }
             int Reopened() => notes.Count(n => n.StartsWith("Đã mở lại kênh"));
             async Task Drop()
             {
@@ -115,6 +124,7 @@ internal static class RecoveryTests
             }
 
             await Program.WaitForFixtureFocus(overlay, surface);
+            Play();
             Route(Key.B, true); Route(Key.V, true);
             if (surface.Engine.Count != 2) throw new Exception("Two held contacts before the drop");
             await Task.Delay(150);
@@ -124,13 +134,14 @@ internal static class RecoveryTests
             await Task.Delay(250);
             var after = Program.ReadPackets().Skip(count).ToArray();
             if (!Cancelled(after, held)) throw new Exception("Expected one cancelled gesture, got " + string.Join(" ", after));
-            if (surface.Engine.Count != 0 || !overlay.IsVisible || !player.Attached || player.Child != child || last?.VideoRun != 1)
-                throw new Exception("Touch recovery disturbed the picture or kept a contact");
+            if (surface.Engine.Count != 0 || surface.GameMode || !overlay.IsVisible || !player.Attached || player.Child != child || last?.VideoRun != 1)
+                throw new Exception("Touch recovery disturbed the picture, kept a contact or live keys");
             Console.WriteLine("PASS · dead touch channel reopens under the same video, cancels two held fingers and replays nothing");
 
             await Program.WaitForFixtureFocus(overlay, surface);
             count = Program.ReadPackets().Length;
             Route(Key.B, false); Route(Key.V, false);
+            Play();
             Route(Key.B, true); Route(Key.B, false);
             await Task.Delay(200);
             after = Program.ReadPackets().Skip(count).ToArray();
@@ -150,8 +161,9 @@ internal static class RecoveryTests
             File.WriteAllText(Android.Tool("refuse-control"), "1");
             File.WriteAllText(Android.Tool("drop-control"), "1");
             await Until(() => surface.InputActive?.Invoke() == false, 5, "input block", run);
+            surface.ToggleGame();
             Route(Key.B, true);
-            if (surface.Engine.Count != 0) throw new Exception("Input accepted without a channel");
+            if (surface.GameMode || surface.Engine.Count != 0) throw new Exception("Input accepted without a channel");
             await Until(() => notes.Any(n => n.Contains("điều khiển mặc định")), 25, "bounded give-up", run);
             int rendered = reports;
             await Until(() => reports >= rendered + 2, 6, "video after give-up", run);

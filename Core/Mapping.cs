@@ -189,24 +189,25 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         }
         if (active.Remove(name, out var point)) emit(point with { Action = 1 });
     }
-    public void Release() => Release(false);
-
-    // F1 changes how the mouse is routed. A held D-pad must keep its contact ID.
-    // All focus, session and layout transitions still use the full Release().
-    public void ReleaseForLookToggle() => Release(Match("WASD", 0) != null);
-    void Release(bool keepPad)
+    public void Release()
     {
-        ResetTransitions(keepPad);
+        Alternate = false;
+        ReleaseForCursor();
+    }
+
+    // F1 hands the screen back to the cursor, so every finger lifts, the D-pad
+    // included. Only the chosen DPI compensation lasts until the next Release().
+    public void ReleaseForCursor()
+    {
+        ResetTransitions();
         dragFire = null;
         freeLook = null;
         sharedOwners.Clear();
         motions.Clear(); pointTimers.Clear(); groups.Clear(); latched.Clear();
-        if (!keepPad) { Alternate = false; lastHorizontal = lastVertical = 0; }
-        if (keepPad) pressed.RemoveWhere(key => !layout.Pad.Contains(key) && !layout.Fps.SpeedKey(key));
-        else pressed.Clear();
+        lastHorizontal = lastVertical = 0;
+        pressed.Clear();
         // Removing the current entry is supported by Dictionary on .NET 10.
-        foreach (var key in active.Keys)
-            if (!keepPad || key != "WASD") Up(key);
+        foreach (var key in active.Keys) Up(key);
     }
     int lastHorizontal, lastVertical;
     public void Key(string name, bool down)

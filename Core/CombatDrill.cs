@@ -76,7 +76,9 @@ public sealed partial class TouchEngine
             if (Step == DrillStep.LiftPad)
             {
                 if (shooting != 0 || steering != 0 && steering != stick) Interrupt();
-                else if (engine.Count == 0 && !Held(0) && !Held(1) && !Held(2) && !Held(3)) Step = DrillStep.Complete;
+                // F1 keeps the camera finger down after the last sweep.
+                else if (engine.Count == (engine.Looking ? 1 : 0) &&
+                    !Held(0) && !Held(1) && !Held(2) && !Held(3)) Step = DrillStep.Complete;
                 return;
             }
             if (steering != stick || !forward) { Interrupt("Mất điểm cần hoặc nhả tiến"); return; }

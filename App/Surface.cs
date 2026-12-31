@@ -24,13 +24,23 @@ internal sealed partial class Surface : Canvas
     internal bool CancelMacros() { lock (InputGate) return Engine.StopMacros(); }
     void LiftDirect() { lock (InputGate) Engine.Up("direct"); }
     internal TurnSummary? LastTurn { get; set; }
+    // A mirror starts in cursor mode: no labels, an idle keyboard, and a mouse that
+    // only touches or scrolls what it points at. F1 hands every input to the layout.
+    internal bool GameMode { get; private set; }
+    // The layout preview has no cursor mode.
+    bool KeysLive => GameMode || Preview;
+    // The cursor is hidden and relative motion drives the camera finger.
     internal bool Locked { get; private set; }
-    internal bool FireLocked { get; private set; }
-    internal bool Labels = true;
+    // Null follows the layout. The eye button and F3 override it for this session.
+    internal bool? Labels { get; set; }
+    internal bool LabelsOn => (Labels ?? Map.ShowKeys) && Map.Visibility > 0;
+    internal bool ShowLabels => KeysLive && LabelsOn;
     internal bool FpsGame { get; set; }
-    internal bool ShowLabels => Labels && Map.ShowKeys && Map.Visibility > 0 && !(FpsGame && Locked);
+    // Repainting this transparent window over the video costs latency. While the
+    // camera follows the mouse, FPS labels stay still and change only with the layer.
+    bool StillLabels => FpsGame && Locked;
     internal bool Playing => Locked || Suspended || Typing || held.Count != 0 || direct || Engine.Count > 0 || Engine.Moving;
-    internal bool ProbeBlocked => Editing || FireLocked || Suspended || Typing || held.Count != 0 || direct ||
+    internal bool ProbeBlocked => Editing || Suspended || Typing || held.Count != 0 || direct ||
         Engine.Moving || Engine.Count > (Locked && Engine.Looking ? 1 : 0);
     internal bool Preview { get; set; }
     readonly Dictionary<long, Contact> indicators = [];
@@ -52,6 +62,9 @@ internal sealed partial class Surface : Canvas
     internal event Action? SelectionChanged;
     internal const string Format = "BDuongStacks.Control.v2";
     readonly HashSet<string> held = [];
+    // Movement keys that are physically down while the keyboard is idle.
+    readonly HashSet<string> resting = [];
+    bool hinted;
     sealed record EditHistory(string Checkpoint, string Baseline, string[] Undo, string[] Redo);
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<Layout, EditHistory> histories = new();
     readonly List<string> undo = [], redo = [];
@@ -159,7 +172,7 @@ internal sealed partial class Surface : Canvas
             pointer = null;
             LiftDirect();
             // Capture can be lost without a real mouse-up. Never trigger a release action.
-            if (!Editing && (!Locked || FireLocked) && held.Any(k => k.StartsWith("Mouse", StringComparison.Ordinal)))
+            if (!Editing && !Locked && held.Any(k => k.StartsWith("Mouse", StringComparison.Ordinal)))
                 Release();
         };
     }
@@ -221,38 +234,77 @@ internal sealed partial class Surface : Canvas
         Release(); to.Add(checkpoint); checkpoint = from[^1]; from.RemoveAt(from.Count - 1);
         Map.CopyFrom(Layout.Read(checkpoint)); Edit(true); Changed?.Invoke(); Focus();
     }
+    // Focus, session, layout and size changes all end here, back in cursor mode.
     public void Release()
     {
-        held.Clear();
+        held.Clear(); resting.Clear();
         suspending.Clear(); choosingZone = false; zoneStart = null; zoneDraft = null;
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation();
         lock (InputGate)
         {
-            FireLocked = false;
+            GameMode = false;
             if (Locked) { Locked = false; LockChanged?.Invoke(); }
             Engine.Release();
         }
         Redraw();
     }
-    public void ToggleLook()
+    public void ToggleGame()
     {
-        lock (InputGate) ToggleLocked();
+        lock (InputGate)
+        {
+            if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi nhấn F1."); return; }
+            if (Editing) { Note?.Invoke("Lưu hoặc hủy sửa phím trước khi nhấn F1."); return; }
+            if (GameMode) LeaveGame(); else EnterGame();
+        }
     }
-    void ToggleLocked()
+    void EnterGame()
     {
-        if (FireLocked) { FireLocked = false; Note?.Invoke("F1 giữ chế độ lia sau khi thả chuột."); return; }
-        if (Typing) { Note?.Invoke("Tắt gõ chữ trước khi khóa chuột."); return; }
-        if (Editing || !Map.Has("Look")) { Note?.Invoke("Thêm điều khiển ngắm trước khi khóa chuột."); return; }
-        if (!Locked && !Engine.CameraArea.Usable) { Note?.Invoke("Vùng lia trùng cần hoặc nút bắn. Vẽ lại ở khoảng trống trong Ngắm & lia."); return; }
-        if (Suspended) { suspending.Clear(); Redraw(); return; }
-        held.RemoveWhere(static k => k.StartsWith("Mouse", StringComparison.Ordinal));
+        if (InputActive?.Invoke() == false) { Note?.Invoke("Bấm vào khung hình rồi nhấn F1."); return; }
+        // The finger under the cursor belongs to cursor mode.
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation();
-        Engine.ReleaseForLookToggle();
-        if (Map.Has("WASD")) held.RemoveWhere(key => !Map.Pad.Contains(key) && !Map.Fps.SpeedKey(key));
-        else held.Clear();
-        Locked = !Locked; LockChanged?.Invoke(); Redraw();
+        Engine.ReleaseForCursor();
+        GameMode = true; hinted = false;
+        if (!Map.Has("Look")) Note?.Invoke("Đã bật phím · Nhấn F1 để chỉ dùng chuột.");
+        else if (!Engine.CameraArea.Usable) Note?.Invoke("Đã bật phím nhưng chưa lia được. Vùng lia trùng cần hoặc nút bắn, vẽ lại ở khoảng trống trong Ngắm & lia.");
+        else
+        {
+            Locked = true; LockChanged?.Invoke();
+            // Windows may refuse the lock. The listener then released everything.
+            if (!GameMode) return;
+        }
+        string[] moving = [.. resting];
+        resting.Clear();
+        foreach (string key in moving) Handle(key, true);
+        Redraw();
+    }
+    void LeaveGame()
+    {
+        resting.UnionWith(held.Where(Moves));
+        held.Clear(); suspending.Clear();
+        if (IsMouseCaptured) ReleaseMouseCapture();
+        StopAnimation();
+        Engine.ReleaseForCursor();
+        GameMode = false;
+        if (Locked) { Locked = false; LockChanged?.Invoke(); }
+        // Without a camera the cursor was visible all along.
+        if (!Map.Has("Look")) Note?.Invoke("Đã tắt phím, chỉ dùng chuột · Nhấn F1 để chơi.");
+        Redraw();
+    }
+    // The cursor may leave the window, where a released mouse button goes unseen.
+    bool Moves(string key) => !key.StartsWith("Mouse", StringComparison.Ordinal) &&
+        Map.Has("WASD") && (Map.Pad.Contains(key) || Map.Fps.SpeedKey(key));
+    // Cursor mode sends nothing for mapped keys and buttons. Remember only held
+    // movement keys, so F1 resumes a run without a second press.
+    void Rest(string key, bool down)
+    {
+        if (!down) { resting.Remove(key); return; }
+        if (!Engine.Uses(key)) return;
+        if (Moves(key)) resting.Add(key);
+        if (hinted) return;
+        hinted = true;
+        Note?.Invoke("Phím đang tắt · Nhấn F1 để chơi · Ctrl + Shift + T để gõ chữ.");
     }
     internal (int Width, int Height) TouchPixels { get; set; }
     internal void Redraw()
@@ -408,8 +460,14 @@ internal sealed partial class Surface : Canvas
     {
         Focus(); var pos = e.GetPosition(this); e.Handled = true;
         if (Editing) { EditAt(pos, e.ChangedButton); return; }
-        if (!IsKeyboardFocused || InputActive?.Invoke() == false || (Typing && e.ChangedButton != MouseButton.Left)) return;
-        bool freeLeft = e.ChangedButton == MouseButton.Left && !Locked && !Typing && !Suspended &&
+        if (!IsKeyboardFocused || InputActive?.Invoke() == false) return;
+        // Outside the game, only the left button acts: one finger under the cursor.
+        if ((Typing || !KeysLive) && e.ChangedButton != MouseButton.Left)
+        {
+            if (!Typing) Rest(MouseName(e.ChangedButton), true);
+            return;
+        }
+        bool freeLeft = e.ChangedButton == MouseButton.Left && KeysLive && !Locked && !Typing && !Suspended &&
             Engine.Uses("Mouse1") && Engine.MapsFreeLeft &&
             !(Keyboard.Modifiers.HasFlag(ModifierKeys.Control) && !Engine.Uses("LeftCtrl") && !Engine.Uses("RightCtrl"));
         if (Locked || freeLeft || e.ChangedButton != MouseButton.Left)
@@ -420,28 +478,15 @@ internal sealed partial class Surface : Canvas
                 if (!CaptureMouse()) return;
                 FlushPointer();
             }
-            // Toggle ADS only with a deliberately locked pointer. Temporary fire
-            // capture, typing and direct touchscreen gestures remain hold-to-use.
-            if (Locked && !FireLocked && Map.ToggleAdsFor(key))
+            // Toggle ADS only with a locked pointer. The preview stays hold-to-use.
+            if (Locked && Map.ToggleAdsFor(key))
             {
                 Handle(key, !held.Contains(key));
                 return;
             }
             Handle(key, true);
             if (!Locked && !Suspended && held.Contains(key) && ActualWidth > 0 && ActualHeight > 0)
-            {
-                if (key is "Mouse1" or "Mouse2" && !Preview && !direct && Map.Fps.FireLock && LockChanged != null &&
-                    Engine.LocksAim(key) && Engine.CameraArea.Usable)
-                {
-                    lock (InputGate)
-                    {
-                        pointer = null;
-                        FireLocked = Locked = true;
-                        LockChanged.Invoke();
-                    }
-                }
-                else Engine.BeginFireDrag(key, pos.X / ActualWidth, pos.Y / ActualHeight);
-            }
+                Engine.BeginFireDrag(key, pos.X / ActualWidth, pos.Y / ActualHeight);
         }
         else if (CaptureMouse())
         {
@@ -480,26 +525,11 @@ internal sealed partial class Surface : Canvas
         {
             if (InputActive?.Invoke() == false) { Release(); return; }
             FlushPointer();
-            if (FireLocked && e.ChangedButton is MouseButton.Right or MouseButton.Left)
-            {
-                lock (InputGate)
-                {
-                    // CommitKey drains the last pending deltas before releasing the shot.
-                    Handle(MouseName(e.ChangedButton), false);
-                    if (FireLocked && !Engine.LocksAim("Mouse1") && !Engine.LocksAim("Mouse2"))
-                    {
-                        Engine.Up("Look");
-                        Locked = false;
-                        LockChanged?.Invoke();
-                        FireLocked = false;
-                    }
-                }
-            }
-            else if (!Locked || !Map.ToggleAdsFor(MouseName(e.ChangedButton)))
+            if (!Locked || !Map.ToggleAdsFor(MouseName(e.ChangedButton)))
                 Handle(MouseName(e.ChangedButton), false);
             if (e.ChangedButton == MouseButton.Left) { direct = false; LiftDirect(); }
         }
-        if (IsMouseCaptured && !FireLocked && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
+        if (IsMouseCaptured && e.LeftButton == MouseButtonState.Released && e.RightButton == MouseButtonState.Released && e.MiddleButton == MouseButtonState.Released && e.XButton1 == MouseButtonState.Released && e.XButton2 == MouseButtonState.Released) ReleaseMouseCapture();
     }
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
@@ -512,7 +542,7 @@ internal sealed partial class Surface : Canvas
         // Scrolling the editor page must not silently turn a held fire into
         // a wheel pulse. Existing points require explicit rebind mode.
         else if (Editing && (listening || pending != null)) Assign(name);
-        else if (!Editing && !Typing && Engine.Uses(name)) { Handle(name, true); Handle(name, false); }
+        else if (!Editing && !Typing && KeysLive && Engine.Uses(name)) { Handle(name, true); Handle(name, false); }
         else if (!Editing && !Locked)
         {
             var p = e.GetPosition(this);
@@ -563,15 +593,18 @@ internal sealed partial class Surface : Canvas
     }
     void Handle(string key, bool down)
     {
-        if (Typing || !Engine.Uses(key) || held.Contains(key) == down) return;
+        if (Typing) return;
+        if (!KeysLive) { Rest(key, down); return; }
+        if (!Engine.Uses(key) || held.Contains(key) == down) return;
         if (InputActive?.Invoke() == false) { Release(); return; }
         if (!down) FlushPointer();
+        int layer = Engine.Layer;
         if (DispatchKey == null) Engine.Key(key, down);
         else if (!DispatchKey(key, down)) return;
         StartAnimation();
         if (down ? held.Add(key) : held.Remove(key))
         {
-            if (ShowLabels) Redraw();
+            if (ShowLabels && (!StillLabels || Engine.Layer != layer)) Redraw();
         }
     }
     void AssignmentNote(string key)

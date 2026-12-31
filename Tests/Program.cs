@@ -907,18 +907,29 @@ foreach (var padKeys in new[] { new[] { "W", "A", "S", "D" }, new[] { "I", "J", 
     stickEngine.Key(padKeys[0], true); stickEngine.Key(padKeys[3], true);
     long stickId = stickEvents[0].Id;
     stickEngine.Look(.01, 0); stickEngine.Key("Mouse1", true);
-    stickEngine.ReleaseForLookToggle();
-    Check(stickEngine.Count == 1 && stickEvents.Count(c => c.Action == 1) == 2 &&
-        stickEvents.All(c => c.Id != stickId || c.Action != 1), "toggle only lifts camera and non-pad inputs");
     stickEngine.Key(padKeys[3], false);
     Check(stickEvents[^1] is { Action: 2 } move && move.Id == stickId && move.Y < .74, "diagonal becomes forward on the same contact");
-    stickEngine.ReleaseForLookToggle();
+    stickEngine.ReleaseForCursor();
+    Check(stickEngine.Count == 0 && !stickEngine.Moving && stickEvents.Count(c => c.Action == 0) == 3 &&
+        stickEvents.Where(c => c.Action == 1).Select(c => c.Id).Distinct().Count() == 3 &&
+        stickEvents.Any(c => c.Id == stickId && c.Action == 1), "F1 lifts movement, camera and buttons exactly once");
+    int quiet = stickEvents.Count;
+    stickEngine.Key(padKeys[0], false); stickEngine.Key("Mouse1", false); stickEngine.Advance(500);
+    Check(stickEvents.Count == quiet, "late key-ups after F1 send nothing");
+    stickEngine.Key(padKeys[0], true);
+    Check(stickEngine.Count == 1 && stickEvents[^1].Id != stickId, "movement restarts on a fresh finger");
     stickEngine.Release();
-    Check(stickEngine.Count == 0 && stickEvents[^1] is { Action: 1 } up && up.Id == stickId, "focus loss ends held direction after F1");
+    Check(stickEngine.Count == 0, "focus loss ends held direction after F1");
 }
 var noStick = new TouchEngine(new Layout { Nodes = [new("W", .2, .3), new("Look", .6, .5)] }, _ => { });
-noStick.Key("W", true); noStick.ReleaseForLookToggle(); noStick.Key("W", true);
-Check(noStick.Count == 1, "standalone W is never retained as a stick");
+noStick.Key("W", true); noStick.ReleaseForCursor(); noStick.Key("W", true);
+Check(noStick.Count == 1, "standalone W presses again after F1");
+var dpiKept = new TouchEngine(new Layout { Fps = new(DpiKey: "F8") }, _ => { });
+dpiKept.Key("F8", true); dpiKept.Key("F8", false);
+dpiKept.ReleaseForCursor();
+Check(dpiKept.Alternate, "F1 keeps the chosen DPI compensation");
+dpiKept.Release();
+Check(!dpiKept.Alternate, "a full release resets the DPI compensation");
 var inGame = new MonitorPolicy();
 for (int i = 0; i < 8; i++) inGame.Observe(new(80, 40), 35, TimeSpan.FromSeconds(52 + i), 120);
 Check(inGame.DeferRestart(true, true, 120) && !inGame.DeferRestart(true, false, 120) && !inGame.DeferRestart(false, true, 120),
