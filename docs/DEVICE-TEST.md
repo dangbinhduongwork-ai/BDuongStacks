@@ -289,3 +289,8 @@ Bật Vị trí con trỏ và Hiển thị thao tác chạm trong Tùy chọn nh
 
 1. Giữ W, D, chuột phải và chuột trái. Tìm tiến trình máy chủ điều khiển bằng `adb -s <serial> shell ps -A -o PID,ARGS`, chọn dòng scrcpy có `video=false`, rồi dừng đúng PID đó bằng `adb -s <serial> shell kill <PID>`. Video phải tiếp tục, thanh trạng thái báo đang mở lại. Ghi lại màn hình điện thoại còn ngón nào giữ hay không.
 2. Nhấn lại từng phím. Kiểm tra đi chéo, bắn, ngắm và lia X/Y hoạt động đúng.
+
+## v1.55.0 · Nối lại phiên chiếu nhiều lần
+
+1. Rút cáp, cắm lại trong 20 giây, lặp lại hai lần liên tiếp. Với Wi-Fi, tắt rồi bật mạng. Bộ phím phải trở lại, không có phím hoặc macro cũ chạy tiếp.
+2. Bật ghi hình rồi rút cáp. Phiên phải dừng ngay, không tự nối lại.

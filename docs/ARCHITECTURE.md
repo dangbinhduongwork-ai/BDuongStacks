@@ -1,3 +1,7 @@
+# v1.55.0 · Nối lại phiên chiếu nhiều lần
+
+Session.Run lặp Connected và FindAgain, dùng RecoveryBudget riêng với kênh chạm. WifiResume.At giữ định danh TLS ban đầu và cấp lượt thử mới cho mỗi lần đứt. Khi đang phục hồi, mã thoát 2 trước khung hình đầu tiên cũng được tính là một lần đứt.
+
 # v1.54.0 · Tự mở lại kênh chạm khi video còn chạy
 
 App/SessionChannel.cs sở hữu việc thay TouchLink. Overlay.Suspend nhả phím và chặn HasInputFocus, Overlay.Resume đổi kênh dưới InputGate. Play không tạo lại lớp phủ và không coi mất kênh là hết phiên khi Reopening. Trước khi bỏ link, Connected hủy và đợi tác vụ mở lại. PlayJournal ngắt đoạn khi channelEpoch đổi vì kênh mới có TimingWindow riêng.

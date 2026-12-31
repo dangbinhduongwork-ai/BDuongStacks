@@ -1,3 +1,9 @@
+# v1.55.0 · Nối lại phiên chiếu nhiều lần
+
+- Nối lại tối đa năm lần đứt liên tiếp thay cho một lần. Mỗi lần đợi đúng thiết bị trong 20 giây. Sau khi chạy ổn định 2 phút, số lần đứt được tính lại từ đầu.
+- Phiên ghi MKV vẫn dừng ngay lần đứt đầu tiên. Wi-Fi vẫn phải khớp định danh TLS của điện thoại đã chọn.
+- Mô phỏng đạt năm lần đứt liên tiếp, dừng ở lần thứ sáu, có lượt mất video khi kênh chạm đang mở lại. Chưa thử rút cáp hoặc mất mạng trên điện thoại thật.
+
 # v1.54.0 · Tự mở lại kênh chạm khi video còn chạy
 
 - Khi mất riêng kênh chạm, giữ video, cửa sổ và bản nháp bộ phím. Nhả phím, chặn thao tác rồi thử mở lại tối đa bốn lần, mỗi lần chờ tối đa 8 giây. Khi hết lượt, chuyển về điều khiển gốc như trước. Không thử lại khi Android từ chối quyền điều khiển.
