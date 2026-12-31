@@ -87,26 +87,15 @@ internal partial class Session
             note($"Cấu hình từ bài đo · trần {plan.Fps} FPS · {plan.Codec.ToUpperInvariant()} · {plan.Mbps} Mbps.");
         if (o.UseOverlay && phone.Width > 0)
         {
-            var channel = new TouchLink(device.Serial, inputSession, msg => ui.BeginInvoke(() =>
-            {
-                if (!stopping && current == generation)
-                {
-                    note(msg + " Đang dùng điều khiển mặc định.");
-                    Detach();
-                    channelBroken = true;
-                }
-            }), device.Wireless, choice.Settings.FastCable(device))
-            {
-                ScopedWindow=device.Wireless && o.WifiAimAuto && o.FpsGame ? new() : null
-            };
+            channelLife = CancellationTokenSource.CreateLinkedTokenSource(token);
             try
             {
-                await channel.Open(token);
-                link = channel;
+                link = await OpenChannel(o, token);
+                // A failure notice that ran before this assignment had no owner.
+                if (link.Failed) ChannelLost(link, "Đã mất kênh cảm ứng.", o);
             }
             catch (Exception e)
             {
-                await channel.DisposeAsync();
                 if (!token.IsCancellationRequested) note("Chuyển sang điều khiển gốc. " + e.Message);
             }
         }
@@ -257,8 +246,11 @@ internal partial class Session
         }
         finally
         {
-            generation++;
             Detach();
+            channelLife?.Cancel();
+            if (reopening != null) await reopening.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            reopening = null;
+            channelLife?.Dispose(); channelLife = null;
             if (link != null) await link.DisposeAsync();
             link = null;
         }

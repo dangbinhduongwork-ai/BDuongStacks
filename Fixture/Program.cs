@@ -123,6 +123,14 @@ try
 {
     if (command.Contains("video=false"))
     {
+        if (File.Exists(file("refuse-control"))) return 1;
+        // Kill only this control server. The video process keeps running.
+        _ = Task.Run(async () =>
+        {
+            while (!File.Exists(file("drop-control"))) await Task.Delay(20);
+            File.Delete(file("drop-control"));
+            Environment.Exit(0);
+        });
         var listener = new TcpListener(IPAddress.Loopback, int.Parse(File.ReadAllText(file("control-port"))));
         listener.Start();
         using var channel = await listener.AcceptTcpClientAsync(life.Token);

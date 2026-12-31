@@ -227,6 +227,20 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     bool uploadStarted;
     volatile bool closing;
     int failed;
+    long failedAt;
+    readonly LostContacts contacts = new();
+    internal bool Failed => Volatile.Read(ref failed) != 0;
+    // Android refused injection. Opening another channel cannot help.
+    internal bool Blocked { get; private set; }
+    internal void LiftOn(TouchLink next)
+    {
+        if (contacts.Lifts(Volatile.Read(ref failedAt)) is { Length: > 0 and <= 128 } lifts)
+            next.QueueContacts(lifts, contacts.Width, contacts.Height);
+    }
+    void Track(in Queued item)
+    {
+        if (item.Points != null) contacts.Track(item.Points.AsSpan(0, item.Length / 32), item.Width, item.Height, Environment.TickCount64);
+    }
     public async Task Open(CancellationToken cancel)
     {
         using var setup = CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -242,7 +256,10 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
         void Check(object s, DataReceivedEventArgs e)
         {
             if (e.Data?.Contains("INJECT_EVENTS") == true || e.Data?.Contains("SecurityException") == true)
+            {
+                Blocked = true;
                 Fail("Android chặn điều khiển. Kiểm tra quyền gỡ lỗi USB (Cài đặt bảo mật) trên điện thoại.");
+            }
         }
         server.OutputDataReceived += Check;
         server.ErrorDataReceived += Check;
@@ -271,7 +288,9 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     }
     void Fail(string message)
     {
-        if (!closing && Interlocked.Exchange(ref failed, 1) == 0) error(message);
+        if (closing || Interlocked.Exchange(ref failed, 1) != 0) return;
+        Volatile.Write(ref failedAt, Environment.TickCount64);
+        error(message);
     }
     async Task ReadLoop(NetworkStream stream)
     {
@@ -307,6 +326,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     InputPath edgePath = first.Path;
                     InputContext edgeContext = first.Context;
                     ReadOnlyMemory<byte> output = first.Data;
+                    if (first.EndsWrite) Track(first);
                     if (first.Points != null || (pending.TryPeek(out _) && first.Length <= buffer.Length))
                     {
                         int backlog = pending.Count;
@@ -361,6 +381,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                         {
                             remaining--;
                             boundary = next.EndsWrite;
+                            if (boundary) Track(next);
                             if (next.Press > 0) (edgeAt, edgePath, edgeContext) = (next.Press, next.Path, next.Context);
                             if (next.CombatRaw != 0 && (combatRaw == 0 || next.CombatRaw < combatRaw)) combatRaw = next.CombatRaw;
                             if (next.ScopedRaw != 0 && (scopedRaw == 0 || next.ScopedRaw < scopedRaw))

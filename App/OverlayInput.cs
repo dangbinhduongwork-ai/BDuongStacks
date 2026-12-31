@@ -13,7 +13,7 @@ namespace BDuongStacks;
 internal partial class Overlay
 {
     internal string FocusOwner => GetForegroundWindow() switch { 0 => "none", var fg when fg == owner => "video", var fg when fg == handle => "controls", _ => "other" };
-    internal bool HasInputFocus => !ending && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
+    internal bool HasInputFocus => !ending && !waiting && IsActive && surface.IsKeyboardFocused && GetForegroundWindow() == handle;
 
     bool Confine()
     {
@@ -252,7 +252,7 @@ internal partial class Overlay
     // socket queue are used here. The UI closes this gate on keyboard focus loss.
     void FlushIndependent()
     {
-        if (!surface.Locked || ending || GetForegroundWindow() != handle)
+        if (!surface.Locked || ending || waiting || GetForegroundWindow() != handle)
         {
             worker?.Synchronize();
             frames.Clear(); burst = 0; motionStart = tailStart = 0;

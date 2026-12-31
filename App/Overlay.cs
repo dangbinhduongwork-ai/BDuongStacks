@@ -50,7 +50,29 @@ internal partial class Overlay : Window
     }
     readonly Grid host = new();
     readonly Phone phone;
-    readonly TouchLink link;
+    TouchLink link;
+    volatile bool waiting;
+    // Keep the player, the layout and any unsaved draft while the session
+    // replaces a dead control socket. Every finger lifts and nothing is replayed.
+    internal void Suspend()
+    {
+        if (ending || waiting) return;
+        waiting = true;
+        CancelDrill(); EndResponse(); surface.Release();
+        hud.Refresh(surface, false);
+        until = DateTime.MinValue;
+    }
+    internal void Resume(TouchLink next)
+    {
+        if (ending) return;
+        lock (surface.InputGate)
+        {
+            link = next;
+            ResetStudyLocked();
+        }
+        waiting = false;
+        Notify("Đã mở lại kênh cảm ứng · Nhấn lại phím để tiếp tục.");
+    }
     readonly bool stretch;
     readonly byte[] rawData = new byte[64];
     LookFrames frames;
@@ -276,7 +298,7 @@ internal partial class Overlay : Window
             surface.Editing || surface.Locked || detailed || surface.Typing,atTop,Environment.TickCount64);
         var visibility = hidden || surface.Locked || surface.Editing || !reveal ? Visibility.Collapsed : Visibility.Visible;
         if (rail.Visibility!=visibility) rail.Visibility=visibility;
-        var text = DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
+        var text = waiting ? "Mất kênh cảm ứng · Đang mở lại…" : DrillPrompt(showDetails) ?? (DateTime.UtcNow < until ? message : surface.Editing ?
             "Sửa · Bấm vị trí rồi gán phím hoặc nút chuột · Gán trùng để ghép điểm" :
             surface.Typing ? "Đang gõ chữ    •    " + TypingShortcut + " để chơi" :
             hidden || metricsHidden ? "" : showDetails && detail != "" ? hud.Display(detail) : surface.FpsGame && surface.Locked ? metrics : metrics + (surface.Suspended ? $"   •   Thả {(surface.Map.Shortcuts?.Suspend is { Length: > 0 } k ? k : "Ctrl")} để lia" : surface.Locked ? "   •   F1 mở chuột" : "   •   F1 khóa chuột   Ctrl + Shift + A sửa"));

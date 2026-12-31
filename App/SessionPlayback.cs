@@ -84,6 +84,7 @@ internal partial class Session
         var previousSample = inputSession.Mark();
         long previousTicks = Stopwatch.GetTimestamp();
         bool roomToRaise = false, renderedInRun = false;
+        int journalChannel = channelEpoch;
         void Publish(long received=0, SessionLatency.Cursor cursor=default)
         {
             if (latest == null || pulse != null || overlay?.EditorVisible == true) stability.Reset();
@@ -154,7 +155,9 @@ internal partial class Session
             previousTicks = endTicks;
             player?.UpdateStats(latest?.Rendered, size, renderer.Length == 0 ? "SDL" : renderer, mode.BufferMs,
                 device.Wireless ? WifiSignals.Header(value.Wifi,value.WifiAge,sharp?.Enabled==true ? sharp.RecentCost : null) : null, plan.Fps, phone.Display);
-            if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
+            // The next channel has its own timing windows. Never mix their marks.
+            if (Reopening || journalChannel != channelEpoch) { journalChannel = channelEpoch; journal?.Interrupt(); }
+            else if (pulse != null || overlay?.EditorVisible == true) { journal?.Interrupt(); overlay?.ResetStudy(); }
             else if (!mode.Integrated || player != null) journal?.Add(value, Stopwatch.GetElapsedTime(clockOrigin,endTicks).TotalSeconds,overlay?.JournalTimes);
             if (value.Input != null && !value.Probing && overlay?.EditorVisible != true && value.Stats != null)
                 overlay?.MonitorRate(value.Input, value.Stats.Rendered, value.Temp, value.Stats.Skipped,
@@ -385,7 +388,7 @@ internal partial class Session
                 {
                     p.Refresh();
                     var hwnd = p.MainWindowHandle;
-                    if (hwnd != 0 && tw > 0)
+                    if (hwnd != 0 && tw > 0 && !Reopening)
                     {
                         if (mode.Integrated)
                         {
