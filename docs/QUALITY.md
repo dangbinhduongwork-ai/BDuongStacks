@@ -1,3 +1,9 @@
+# Kiểm tra lia sau khoảng nghỉ từ v1.45.0
+
+Chạy Tests và Tests --cfg với bản sao dữ liệu riêng. BurstAimChecks.CheckResume phát 24 mẫu đều, nghỉ rồi so 16 mẫu X hoặc Y khi giữ di chuyển chéo, bắn và ngắm. Đối chiếu nhóm 8 và 16 có hoặc thiếu dấu nhóm với mẫu đều, bao gồm hai phía ngưỡng 16/120 giây. Không cộng khoảng nghỉ vào tốc độ chuột. Bài này khác với cú lia khi chưa có nhịp đo trước.
+
+Trên bản sao CFG 800 DPI, X 1,30 và Y 1,14, đợt phát triển v1.45.0 thử mở rộng 7 chế độ, 13 khoảng nghỉ 20–501 ms, 5 tần số 125–8.000 Hz, 3 cỡ nhóm, 2 trục, 7 biên độ, có và không dấu nhóm. Nhịp gửi 120 Hz, tọa độ 1920×1080. Còn 0/38.220 cặp lệch trên 1 px sau khi nghỉ so với 7.357 ở v1.44.0. Tập riêng 41.160 cặp chưa có lịch sử nhịp vẫn còn 2.600 cặp lệch trên 1 px, tối đa 35 px. Không suy ra tần suất lỗi, độ trễ hay góc quay trong game.
+
 # Dựng, sửa lỗi và đo hiệu năng
 
 ## Lia tâm từ v1.41.0
