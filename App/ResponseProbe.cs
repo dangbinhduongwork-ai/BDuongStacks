@@ -19,7 +19,8 @@ internal partial class Overlay
     LookClock? responseClock;
     VisualResponse? response;
     bool labelsBeforeProbe;
-    public event Action<double, double>? ResponseMeasured;
+    long responsePressedAt;
+    public event Action<double, double, long>? ResponseMeasured;
 
     void ToggleResponse()
     {
@@ -65,7 +66,7 @@ internal partial class Overlay
                 case ProbeState.Changed:
                     double ms = response.Milliseconds!.Value, gap = response.SamplingGapMs!.Value;
                     EndResponse($"Tạo chạm → đổi màu khoảng {ms:0.#} ms · khoảng lấy mẫu {gap:0.#} ms");
-                    ResponseMeasured?.Invoke(ms, gap);
+                    ResponseMeasured?.Invoke(ms, gap, responsePressedAt);
                     return;
                 case ProbeState.Unstable: EndResponse("Hình chưa ổn định. Chọn nút tĩnh và thử lại."); return;
                 case ProbeState.Timeout: EndResponse("Chưa thấy phản hồi rõ tại điểm đã chọn."); return;

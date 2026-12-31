@@ -87,6 +87,37 @@ internal static class JournalChecks
         if(PlayPolicy.Choose(phone,options,realLoss,now).Settings.Suggestion?.Size!=1280)
             throw new Exception("Auto ignored verified losses");
         store.Clear(serial,game);
+        // A single unknown row in one baseline run must not allow a 75 ms
+        // candidate to replace a 20 ms baseline. Also reject a crossing probe.
+        foreach(bool low in new[]{true,false})
+        foreach(bool gap in new[]{false,true})
+        {
+            var plan=low ? high with {Size=1280,Mbps=16} : high;
+            var test=new PlayJournal(Guid.NewGuid(),phone,plan,game,144,mode);
+            long crossing=Stopwatch.GetTimestamp()-1;
+            if(gap && !low) test.Add(At(0,row with {FocusKey=null}),0);
+            var live=row with {Plan=plan,Size=low?"1280 × 576":"1600 × 720",
+                Stats=low?new(120,0):new(108,12),ResponseTime=new(200,1,200)};
+            test.Add(At(1,live),1);
+            test.RecordResponse(crossing,500);
+            for(int i=2;i<=61;i++)
+            {
+                test.RecordResponse(Stopwatch.GetTimestamp(),low?75:20);
+                test.Add(At(i,live),i);
+            }
+            await test.Save(serial,Console.WriteLine,store);
+        }
+        var probed=store.Read(serial,game);
+        if(probed.Length!=4 || probed.Any(r=>r.Response?.Count!=60 || r.Response.P95!=(r.Video==high?20:75)) ||
+            PlayPolicy.Choose(phone,options,probed,DateTimeOffset.UtcNow).Settings.Suggestion!=null)
+            throw new Exception("Auto discarded fresh response timings or accepted a crossing probe");
+        var partial=probed.ToArray();
+        int index=Array.FindIndex(partial,r=>r.Video==high);
+        partial[index]=partial[index] with { Response=null };
+        if(PlayPolicy.Choose(phone,options,partial,DateTimeOffset.UtcNow).Settings.Suggestion!=null ||
+            PlayPolicy.Choose(phone,options,probed.Select(r=>r with {Response=null}),DateTimeOffset.UtcNow).Settings.Suggestion?.Size!=1280)
+            throw new Exception("Auto does not distinguish missing probes from partial evidence");
+        store.Clear(serial,game);
 
         var resumed=new PlayJournal(Guid.NewGuid(),phone,high,game,144,mode);
         for(int i=1;i<=140;i++)

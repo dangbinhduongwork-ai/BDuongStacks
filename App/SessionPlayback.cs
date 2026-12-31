@@ -409,9 +409,10 @@ internal partial class Session
                                 overlay.SelectRate = (setup, baseline, allowWorker) => MousePolicy.Decide(baseline, setup, phone with { BatteryC = FreshTemperature() },
                                     rateMonitor, plan, mode, size.Replace(" × ", "x"), rateHistory, DateTimeOffset.UtcNow, allowWorker);
                             overlay.RequestStop += Stop;
-                            overlay.ResponseMeasured += (ms, gap) =>
+                            overlay.ResponseMeasured += (ms, gap, pressedAt) =>
                             {
                                 responseTimes.Observe(ms);
+                                journal?.RecordResponse(pressedAt,ms);
                                 responseGaps.Observe(gap);
                                 note($"Tạo chạm → đổi màu ≈ {ms:0.#} ms · {responseTimes.Snapshot()}");
                             };

@@ -219,9 +219,12 @@ public static class PlayPolicy
             if (baseline.All(r => r.Combat is { Count: >= 100, P99: not null }) &&
                 pair.Any(r => r.Combat is not { Count: >= 100, P99: not null } combat ||
                     baseline.Any(b => combat.P95 > b.Combat!.P95 || combat.P99 > b.Combat.P99))) return false;
-            return !baseline.All(r => r.Response is { Count: >= 30 }) ||
-                pair.All(r => r.Response is { Count: >= 30 } probe &&
-                    probe.P95 <= baseline.Max(b => b.Response!.P95) + 3);
+            // One missing run must not suppress the protection supplied by
+            // the other. A player who never probes can still use Auto.
+            var measuredRuns=baseline.Where(r=>r.Response is { Count: >=30 }).ToArray();
+            if (measuredRuns.Length==0) return true;
+            double ceiling=measuredRuns.Max(r=>r.Response!.P95)+3;
+            return pair.All(r=>r.Response is { Count: >=30 } probe && probe.P95<=ceiling);
         }
         var candidates = rows.Where(r => SameShape(r.Texture,baseline[0].Texture) &&
                 r.Video.Codec == requested.Codec && r.Video.Fps <= requested.Fps &&

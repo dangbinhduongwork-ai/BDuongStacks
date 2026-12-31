@@ -36,6 +36,15 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     readonly List<(string App, PlayRun Run)> ready = [];
     double started, ended, peak, first, last;
     Latency? response;
+    readonly TimingWindow segmentResponses=new();
+    long segmentStart;
+    // Only explicit probes arrive here. Both the press and the observed change
+    // must belong to this segment. Commit them at the next verified report.
+    internal void RecordResponse(long pressedAt,double milliseconds)
+    {
+        if (samples.Count>0 && pressedAt>=segmentStart)
+            segmentResponses.Observe(milliseconds);
+    }
     double? echo;
     bool mixed;
     InputHealth? mouse, lastInput;
@@ -100,6 +109,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         if (samples.Count > 0 && (seconds < ended || seconds - ended > 5)) Interrupt();
         if (samples.Count == 0)
         {
+            segmentStart=System.Diagnostics.Stopwatch.GetTimestamp();
             segment++;
             videoRun=value.VideoRun;
             mark=clocks?.Mark();
@@ -142,7 +152,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         if (value.Transport == "wifi" && value.Wifi is { ValidProbe: true } wlan &&
             value.WifiAge >= 0 && value.WifiAge <= seconds - started)
             echo = Math.Max(echo ?? 0, wlan.P95);
-        if (!mixed) response = value.ResponseTime;
+        response=segmentResponses.Snapshot();
         var input=value.Input;
         if (clocks is { } active && mark!=null)
         {
@@ -219,6 +229,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             }
         }
         lastInput = mouse = null; changedMouse = false;
+        segmentResponses.Reset();
         recent.Clear(); lastMotion=null; counters=null; mark=null;
         intervals.Clear(); previousEnd=0; continuous=true; windowDuration=0;
         checkpoints.Clear(); samples.Clear(); response = null; echo = null; peak = 0;

@@ -197,7 +197,10 @@ internal partial class Overlay : Window
         {
             if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
             if (c.Action == 0 && response is { State: ProbeState.Ready or ProbeState.Settling })
+            {
+                responsePressedAt=Stopwatch.GetTimestamp();
                 response.Press(responseWatch.Elapsed.TotalMilliseconds);
+            }
             if (!batching)
             {
                 link.QueueContacts([c], width, height);
