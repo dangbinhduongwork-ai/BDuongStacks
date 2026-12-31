@@ -1,3 +1,17 @@
+# v1.56.0 · F1 đổi giữa dùng chuột và chơi bằng phím
+
+Yêu cầu của người dùng: khi hiện chuột thì chỉ tính thao tác chuột, chế độ hiện chuột và ẩn nhãn là mặc định, khi F1 để chơi thì giữ chuột trái bắn vẫn phải vuốt màn hình.
+
+- **Cách cũ (v1.55.1):** nhãn chỉ hiện khi chưa khóa chuột và lúc đó bàn phím vẫn điều khiển game. Ở trạng thái này, giữ chuột trái chỉ bấm điểm đã gán. Nếu điểm đó chưa đánh dấu **Nút bắn** thì không có ngón lia nên hình đứng yên.
+- **Đã sửa:** hai chế độ rõ ràng, xem `docs/ARCHITECTURE.md`. Dùng chuột: con trỏ hiện, nhãn ẩn, chỉ chuột trái và con lăn tác động dưới con trỏ. Chơi bằng phím sau F1: nhãn hiện, phím hoạt động, chuột lia liên tục kể cả khi giữ nút bắn.
+- Bỏ khóa chuột tạm khi giữ bắn và tùy chọn của nó. Bài tập Ctrl + Shift + G tự vào chế độ chơi. HUD gọn không còn tắt nhãn phím.
+- Kiểm thử mới `Integration/ModeTests.cs` đọc gói tin thật tới thiết bị mô phỏng: phím và nút khác im hoàn toàn khi dùng chuột, kéo chuột trái là một ngón, con lăn cuộn tại chỗ, giữ chuột trái bắn thì ngón bắn đứng yên và ngón lia di chuyển (một điểm, nút bắn, nhóm hai điểm, có và không có luồng chuột riêng), F1 nhả hết ngón, nhãn theo F3 và nút con mắt, mất tiêu điểm trở về dùng chuột.
+- Nút chuột phụ gán làm phím hướng không được nhớ qua F1, vì khi con trỏ hiện, nút có thể nhả ngoài cửa sổ mà ứng dụng không thấy.
+- `scripts/check.ps1` đạt: dựng không cảnh báo, lõi 16.401 kiểm tra, WindowsTests, smoke, hai vòng Integration. Sau sửa đổi cuối, dựng lại, chạy lại lõi và vòng Integration chính, đạt.
+- **Chưa thử:** chơi thật trên điện thoại với bản này, Wi-Fi, máy khác.
+
+Bước tiếp theo: làm mục v1.56.0 ở cuối DEVICE-TEST.md trong khu luyện tập.
+
 # Community v1.55.1 · Phát hành ngày 31/12/2026
 
 Latest là [v1.55.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.55.1), commit `e149eee`, [GitHub Actions đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52989354030). Đã đối chiếu 35 tệp theo tên, kích thước và SHA-256. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
