@@ -38,12 +38,12 @@ internal sealed partial class ToolsPanel
             };
             options.Children.Add(Pair(Text(label),box));
         }
-        Picker("Khóa lia","F1",keys.Toggle,keys.Suspend,k=>(map.Shortcuts??new()) with {Toggle=k});
+        Picker("Chơi / hiện chuột","F1",keys.Toggle,keys.Suspend,k=>(map.Shortcuts??new()) with {Toggle=k});
         Picker("Giữ thả chuột","Ctrl",keys.Suspend,keys.Toggle,k=>(map.Shortcuts??new()) with {Suspend=k});
         Flag("Cho tạm thả chuột",map.Aim.Suspend,on=>map.Aim=map.Aim with {Suspend=on});
         Flag("Bấm để bật/tắt ngắm", keys.ToggleAds,
             on=>map.Shortcuts=(map.Shortcuts??new()) with {ToggleAds=on});
-        Explain("F1 luôn dùng được. Bật/tắt ngắm cần ghép hai nút chuột và khóa lia. Khi chưa khóa, giữ nút để ngắm.");
+        Explain("F1 luôn dùng được. Bật/tắt ngắm cần ghép hai nút chuột.");
     }
 
     void MouseSettings(Layout map)
@@ -56,8 +56,7 @@ internal sealed partial class ToolsPanel
             target.Change(); Details(); target.FocusBoard();
         };
         options.Children.Add(fps);
-        Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
-        Explain("Cần Nút bắn gán chuột phải. Khi chiếu, nhả nút sẽ trả con trỏ. Bấm F1 khi giữ để tiếp tục lia.");
+        Explain("Nhấn F1 để chơi. Giữ nút bắn vẫn rê chuột để lia. Nhấn F1 lần nữa để hiện chuột.");
         var preset = new ComboBox
         {
             ItemsSource = new[] { "Custom · Tùy chỉnh", "Raw · Tuyến tính", "Precision · Chính xác", "Smooth · Mượt", "Competitive · Thi đấu", "Adaptive · Thích ứng", "Fine · Chỉnh tâm theo DPI" },
@@ -75,7 +74,7 @@ internal sealed partial class ToolsPanel
         {
             ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray(),
             SelectedIndex = Array.IndexOf(FpsControls.Rates, map.Fps.LookHz),
-            ToolTip = "Nhịp gửi chuyển động khi khóa F1"
+            ToolTip = "Nhịp gửi chuyển động khi lia"
         };
         hz.SelectionChanged += (_, _) =>
         {
@@ -86,7 +85,7 @@ internal sealed partial class ToolsPanel
         options.Children.Add(Pair(Text("Nhịp lia"), hz));
         Flag("Chỉ lia bằng chuột di chuyển đầu tiên", map.Fps.SingleMouse, on =>
         { map.Fps = map.Fps with { SingleMouse = on }; target.Change(); });
-        Explain("Mỗi lần khóa lia, di chuyển chuột muốn dùng trước. Mở khóa rồi khóa lại để đổi chuột.");
+        Explain("Mỗi lần nhấn F1 để chơi, di chuyển chuột muốn dùng trước. Nhấn F1 hai lần để đổi chuột.");
         Flag("Nhịp lia độc lập với UI", map.Fps.Worker, on =>
         { map.Fps = map.Fps with { Worker = on }; target.Change(); });
         Flag("Gom bước lia khi kênh chạm đang bận", map.Fps.CompactLook, on =>

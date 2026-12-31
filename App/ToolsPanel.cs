@@ -15,9 +15,9 @@ internal sealed partial class ToolsPanel : Border
         ("Tap","Điểm chạm","Gán cùng phím cho nhiều điểm để giữ đồng thời."),
         ("Repeat","Chạm lặp","Chọn lặp hữu hạn hoặc giữ để lặp. Nhịp tối thiểu 40 ms."),
         ("WASD","D-pad","Gán phím từng hướng và chỉnh bán kính cần ảo bằng con lăn."),
-        ("Look","Ngắm & lia","F1 để khóa chuột. Vùng lia tự tránh D-pad và nút bắn."),
+        ("Look","Ngắm & lia","Nhấn F1 rồi rê chuột để lia. Vùng lia tự tránh D-pad và nút bắn."),
         ("Fire","Nút bắn","Giữ chuột phải để bắn, rê để lia. Bấm để dùng điểm bắn từ CFG hoặc kéo vào game để đặt lại RMB."),
-        ("Free","Nhìn tự do","Giữ phím và di chuột để nhìn tự do, kể cả khi khóa lia."),
+        ("Free","Nhìn tự do","Giữ phím và di chuột để nhìn tự do khi đang chơi."),
         ("Swipe","Vuốt","Vuốt theo góc và khoảng cách đã chọn."),
         ("Zoom","Thu phóng","Chụm hoặc tách hai ngón. Có thể gán cuộn chuột."),
         ("Rotate","Xoay","Xoay theo nửa vòng tròn."),
@@ -208,7 +208,6 @@ internal sealed partial class ToolsPanel : Border
         test.Click += (_, _) => result.Text = "Đặt lại lia mô phỏng   ← → ↑ ↓\n" + string.Join(" / ", map.Trial(aspect: target.Engine.Aspect));
         options.Children.Add(Pair(zone, test));
         options.Children.Add(result);
-        Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
         var area = map.Aim;
         if (!target.Engine.CameraArea.Usable)
             Explain("Vùng lia bị che hết. Vẽ lại ở khoảng trống.");
@@ -238,7 +237,7 @@ internal sealed partial class ToolsPanel : Border
             string current = point == null ? "Điểm mới" : Caption(point.Key) + (point.Disabled ? " · Đang tắt" :
                 point.Together ? $" · {target.Map.TouchCount(point)} điểm" : "");
             title.Text = point?.Fire == true ? "Bắn · " + Caption(point.Key) : current;
-            Explain(point?.Fire == true ? "Giữ để bắn, rê để lia. F1 để lia liên tục." : "Nhấn phím hoặc chọn nút chuột để gán.");
+            Explain(point?.Fire == true ? "Giữ để bắn, vẫn rê chuột để lia." : "Nhấn phím hoặc chọn nút chuột để gán.");
             MouseButtons();
             InactivePoints();
             if (point is { Tool: "Tap", Disabled: false, Pulse: false })
@@ -544,8 +543,9 @@ internal sealed partial class ToolsPanel : Border
             options.Children.Add(assign);
             MouseButtons();
             InactivePoints();
-            if (n.Key == "Mouse1" && !n.Disabled)
-                Flag("Dùng chuột trái khi chưa khóa", map.MapsFreeLeft(), v => map.LeftWhileUnlocked = v);
+            // Without a camera the cursor stays visible in the game too.
+            if (n.Key == "Mouse1" && !n.Disabled && !map.Has("Look"))
+                Flag("Chuột trái bấm điểm đã gán khi chơi", map.MapsFreeLeft(), v => map.LeftWhileUnlocked = v);
             Explain("Chọn ở trên hoặc bấm Gán lại rồi nhấn phím hay nút chuột trong khung hình.");
             if (n.Macro is { } macro)
             {
@@ -581,10 +581,8 @@ internal sealed partial class ToolsPanel : Border
                     target.Replace(target.Selected! with { Fire = on });
                     Details();
                 });
-            if (n.Fire && n.Key == "Mouse2")
-                Flag("Khóa chuột khi giữ bắn", map.Fps.FireLock, on => map.Fps = map.Fps with { FireLock = on });
             if (n.Fire) Explain(!map.Has("Look") ? "Thêm Ngắm & lia để vuốt khi bắn." :
-                "Giữ điểm bắn cố định. Rê chuột để vuốt bằng ngón khác. F1 giữ chế độ lia sau khi nhả. Chuột phải dùng độ nhạy lia thường.");
+                "Giữ điểm bắn cố định. Rê chuột để vuốt bằng ngón khác. Chuột phải dùng độ nhạy lia thường.");
             if (n.Tool == "Tap" && !n.Fire && !n.Pulse && !n.Disabled) PointTiming(n);
             if (n.Tool == "Tap" && !n.Fire && !n.Together && n.When == TapMode.Press && n.ContactMs == 0) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
             {

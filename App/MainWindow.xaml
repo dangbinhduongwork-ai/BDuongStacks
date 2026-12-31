@@ -243,8 +243,8 @@
               <StackPanel Margin="0,10,0,0">
             <DockPanel Margin="0,0,0,3">
               <CheckBox Name="FpsGame" DockPanel.Dock="Right" Click="Edited" Content="Ưu tiên game FPS" VerticalAlignment="Center"
-                        ToolTip="Giảm tải hình ở trần cao khi để Auto. F1 ẩn nhãn phím khi khóa chuột. Giữ nguyên các giá trị đã chọn thủ công."/>
-              <CheckBox Name="SmartFps" DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Click="Edited" Content="Auto FPS theo game" ToolTip="Cần lịch sử USB và trần Auto. Tự chọn mức đã thử theo game. Thử codec hoặc giải mã cần bài đo chuyên sâu. Nhịp chuột chỉ đổi khi khóa F1."/>
+                        ToolTip="Giảm tải hình ở trần cao khi để Auto. Nhãn phím đứng yên khi chơi để giảm vẽ lại. Giữ nguyên các giá trị đã chọn thủ công."/>
+              <CheckBox Name="SmartFps" DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Click="Edited" Content="Auto FPS theo game" ToolTip="Cần lịch sử USB và trần Auto. Tự chọn mức đã thử theo game. Thử codec hoặc giải mã cần bài đo chuyên sâu. Nhịp chuột chỉ đổi khi nhấn F1 để chơi."/>
               <TextBlock Style="{StaticResource Heading}" Text="Luồng video" VerticalAlignment="Center"/>
             </DockPanel>
             <DockPanel Margin="0,7,0,6">
@@ -263,7 +263,7 @@
               </ComboBox>
             </DockPanel>
             <CheckBox Name="WifiAimAuto" Click="Edited" Content="Wi-Fi · thử nhịp lia 120 / 240 Hz" Margin="0,3,0,5"
-                      ToolTip="Chỉ thử ở Auto sau 3 lượt đủ mẫu di chuyển, bắn, ngắm và lia cùng lúc. Cần video gần 120 FPS và chuột từ 500 Hz. Chỉ đổi lúc khóa lại. Nếu trễ PC tăng, trở về 120 Hz."/>
+                      ToolTip="Chỉ thử ở Auto sau 3 lượt đủ mẫu di chuyển, bắn, ngắm và lia cùng lúc. Cần video gần 120 FPS và chuột từ 500 Hz. Chỉ đổi khi nhấn F1 lần sau. Nếu trễ PC tăng, trở về 120 Hz."/>
             <CheckBox Name="UsbFast" Click="Edited" Content="USB Ultra Low Latency · đệm 0 ms" Margin="0,3,0,8"
                       ToolTip="Chỉ qua cáp với Tự thích ứng, Ưu tiên game FPS và bộ phím. Ưu tiên giải mã GPU, cửa sổ tích hợp, 1600 px và 24 Mbps ở 120 FPS. Giữ trần, codec, độ phân giải và bitrate đặt tay."/>
             <UniformGrid Columns="2">
@@ -309,7 +309,7 @@
               ToolTip="Mặc định tắt. Chỉ áp dụng cho kết nối đã bật lịch sử ở trên. Gốc trong BDSharp, Lite và Super Sharp lưu riêng với scrcpy, tối đa 24 lượt GPU mỗi game. Không dùng để tự điều chỉnh."/>
             <CheckBox Name="WifiWarmup" Content="Đo Wi-Fi trước khi chiếu và nhớ mức ổn định" ToolTip="Chế độ game FPS, cấu hình, bitrate và độ phân giải Tự động. Đo tối đa 8 giây. Giữ 4 mức theo mạng trong 14 ngày trên PC. Không lưu tên mạng."/>
             <CheckBox Name="CapDisplay" Click="Edited" Content="Giới hạn Auto theo màn hình PC" ToolTip="Theo màn hình đặt cửa sổ chính lúc mở phiên. FPS chỉnh tay được ưu tiên."/>
-            <CheckBox Name="StartMinimal" Click="Edited" Content="Ẩn nhãn, thanh công cụ và thông số khi mở phiên · F3 hoặc Ctrl + Shift + H"/>
+            <CheckBox Name="StartMinimal" Click="Edited" Content="Ẩn thanh công cụ và thông số khi mở phiên · F3 hoặc Ctrl + Shift + H"/>
             <CheckBox Name="QuietPlay" Click="Edited" Content="Thi đấu · giảm chuyển động giao diện trong lúc chơi"/>
             <TextBlock Style="{StaticResource Meta}" Margin="0,10,0,0" Text="Khi ghi video, Auto giữ cấu hình đầu phiên để tránh ngắt bản ghi. Video lưu tại Videos / BDuongStacks."/>
           </StackPanel>
@@ -641,7 +641,7 @@
                 </DockPanel>
                 <CheckBox Name="LiveUsb" Margin="0,5,0,0" Content="Đo thêm khứ hồi USB khi rảnh tay" ToolTip="Mỗi đợt 31 mẫu, cách nhau ít nhất 30 giây. Không gửi thao tác. Mặc định tắt để tránh đặt thêm tải lên kết nối."/>
                 <TextBlock Name="UsbStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
-                <CheckBox Name="LiveWifi" Margin="0,5,0,0" Content="Đo Wi-Fi và giảm tải khi rảnh tay" ToolTip="Đo ADB sau khi nghỉ tay, kể cả khi khóa F1. Chỉ mở lại video lúc nghỉ và đã mở khóa. Với trần 120 FPS cố định và cấu hình Tự động, chỉ hạ bitrate tự động."/>
+                <CheckBox Name="LiveWifi" Margin="0,5,0,0" Content="Đo Wi-Fi và giảm tải khi rảnh tay" ToolTip="Đo ADB sau khi nghỉ tay, kể cả khi đang chơi. Chỉ mở lại video lúc nghỉ và đang hiện chuột. Với trần 120 FPS cố định và cấu hình Tự động, chỉ hạ bitrate tự động."/>
                 <TextBlock Name="WifiStats" TextWrapping="Wrap" Style="{StaticResource Meta}" Margin="0,4,0,0" Visibility="Collapsed"/>
                 <Expander Header="So sánh USB, Wi-Fi và bộ lọc GPU" Foreground="White" Margin="0,10,0,0">
                   <StackPanel Margin="0,6,0,0">
@@ -701,7 +701,7 @@
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,15,0,0"><StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Phím tắt trong cửa sổ chiếu"/>
-          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Khóa chuột để lia • giữ Ctrl để tạm thả con trỏ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím • cũng có thể dùng Ctrl + Shift + A"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn và chỉ số • Ctrl + Shift + H"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F4"/><TextBlock Text="Gõ chữ hoặc chơi • Ctrl + Shift + T luôn dùng được khi chơi"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Toàn màn hình · đưa chuột lên mép trên để hiện công cụ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
+          <DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F1"/><TextBlock Text="Đổi giữa dùng chuột và chơi bằng phím • giữ Ctrl để tạm hiện con trỏ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F2"/><TextBlock Text="Chỉnh trực tiếp bộ phím • cũng có thể dùng Ctrl + Shift + A"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F3"/><TextBlock Text="Ẩn hoặc hiện nhãn và chỉ số • Ctrl + Shift + H"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F4"/><TextBlock Text="Gõ chữ hoặc chơi • Ctrl + Shift + T luôn dùng được khi chơi"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="F11"/><TextBlock Text="Toàn màn hình · đưa chuột lên mép trên để hiện công cụ"/></DockPanel><DockPanel Margin="0,6"><TextBlock Width="72" Foreground="#65EDC0" FontWeight="SemiBold" Text="Esc"/><TextBlock Text="Thoát chế độ hiện tại hoặc gửi nút Quay lại"/></DockPanel>
           <TextBlock Style="{StaticResource Meta}" Margin="0,15,0,0" Text="Ctrl + Shift + P xem điểm chạm và độ trễ. Ctrl + Shift + G tập chạy, bắn và lia trong khu luyện tập của game. Khi CFG đã gán F2, F3, F4, dùng Ctrl + Shift + A, H, T tương ứng. Ctrl + Shift + Q đổi bộ phím. Trong bảng sửa, chọn bộ phím và bấm Gắn với ứng dụng rồi Lưu để tự đổi khi mở lại. Chế độ UHID dùng Alt để nhả chuột. Kiểm tra quy định của game trước khi chơi."/>
         </StackPanel></Border>
       </StackPanel>

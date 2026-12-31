@@ -44,9 +44,9 @@ internal static class CfgDifferences
         Diff("Hiện phím",a.ShowKeys,b.ShowKeys);
         Diff("Độ rõ phím",Percent(a.Visibility),Percent(b.Visibility));
         Diff("Hiện hướng dẫn",a.Guidance,b.Guidance);
-        Diff("Chuột trái khi mở khóa",a.LeftWhileUnlocked,b.LeftWhileUnlocked);
+        Diff("Chuột trái bấm điểm đã gán",a.LeftWhileUnlocked,b.LeftWhileUnlocked);
         Diff("Phím đổi bộ",a.SwitchKey,b.SwitchKey);
-        Diff("Phím khóa chuột",a.Shortcuts?.Toggle??"",b.Shortcuts?.Toggle??"");
+        Diff("Phím chơi / hiện chuột",a.Shortcuts?.Toggle??"",b.Shortcuts?.Toggle??"");
         Diff("Phím tạm thả",a.Shortcuts?.Suspend??"",b.Shortcuts?.Suspend??"");
         Diff("Nhấn để chuyển ngắm",a.Shortcuts?.ToggleAds??false,b.Shortcuts?.ToggleAds??false);
         Diff("Cho phép F2/F3",a.GameFunctions,b.GameFunctions);
@@ -57,7 +57,7 @@ internal static class CfgDifferences
         Diff("Chế độ chuột",f.Feel,g.Feel); Diff("Nhịp lia (Hz, 0 là Auto)",f.LookHz,g.LookHz);
         Diff("Ghép chuột",f.PairedMouse,g.PairedMouse);
         Diff("Dành 4 điểm",f.ReserveCombat,g.ReserveCombat);
-        Diff("Khóa khi bắn",f.FireLock,g.FireLock);
+        Diff("Lia kiểu FPS",f.FireLock,g.FireLock);
         Diff("Một chuột",f.SingleMouse,g.SingleMouse);
         Diff("Lia gọn",f.CompactLook,g.CompactLook);
         Diff("Bù tỷ lệ màn hình",f.MatchAspect,g.MatchAspect);

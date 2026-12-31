@@ -82,7 +82,7 @@ internal static class GlassSmoke
         var scene = new Grid();
         var surface = new Surface { Preview = true };
         surface.Load(new BDuong.Layout(), false);
-        var badge = new PlaybackBadge { Text = "F1  Khóa chuột     •     Ctrl + Shift + A  Sửa phím" };
+        var badge = new PlaybackBadge { Text = "F1  Chơi bằng phím     •     Ctrl + Shift + A  Sửa phím" };
         scene.Children.Add(new Landscape());
         scene.Children.Add(surface);
         scene.Children.Add(badge);
@@ -387,7 +387,7 @@ internal static class GlassSmoke
             Picker("Chế độ chuột").SelectedIndex = (int)feel;
             if (editor.Map.Fps.Feel != feel) throw new InvalidOperationException("Mouse feel picker");
         }
-        Picker("Nhịp gửi chuyển động khi khóa F1").SelectedIndex = 5;
+        Picker("Nhịp gửi chuyển động khi lia").SelectedIndex = 5;
         if (editor.Map.Fps.LookHz != 240) throw new InvalidOperationException("Independent mouse rate");
         root.UpdateLayout();
         Capture(root, Path.Combine(folder, "mouse-feel.png"));

@@ -12,7 +12,7 @@ public partial record Layout
         if (string.IsNullOrEmpty(key) || key.Length > 18 || !key.All(char.IsAsciiLetterOrDigit))
             throw new InvalidDataException("Phím không hợp lệ.");
         if (Shortcuts?.Assigned(key)==true)
-            throw new InvalidDataException($"{key} đang khóa hoặc tạm thả chuột. Chọn phím khác trong Ngắm & lia.");
+            throw new InvalidDataException($"{key} đang dùng để đổi chế độ chơi hoặc tạm thả chuột. Chọn phím khác trong Ngắm & lia.");
         if (key is "WASD" or "Look" || Blocked(key))
             throw new InvalidDataException($"{key} là phím điều khiển cửa sổ hoặc hệ thống.");
         if (Fps.Takes(key)) throw new InvalidDataException($"{key} đang dùng để đi bộ, chạy nhanh hoặc đổi DPI.");

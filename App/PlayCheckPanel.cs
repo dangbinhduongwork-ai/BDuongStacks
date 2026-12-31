@@ -69,7 +69,7 @@ public partial class MainWindow
             string reset=previous>0 && check.Count<=1
                 ? switched ? "Đổi hoặc mất nhận diện ứng dụng. Đo lại. " : invalid ? "Mẫu trễ hoặc phiên đang chỉnh. Đo lại. " : "Đổi cảnh, cấu hình hoặc gián đoạn. Đo lại. "
                 : "";
-            string hint=checkStart==null ? "Khóa chuột để đo thêm độ trễ lia." :
+            string hint=checkStart==null ? "Nhấn F1 và lia để đo thêm độ trễ lia." :
                 consistentInput ? "Giữ cùng cảnh chuyển động." : "Đã đổi cấu hình chuột. Chỉ đo video.";
             PlayCheckInfo.Text=$"{reset}{scope}{check.Count}/{PlayCheck.Target} mẫu · {check.Duration:0} giây · {hint}";
             return;
@@ -84,7 +84,7 @@ public partial class MainWindow
         if (gpu?.ReadTrial(check.Duration) is { } frames)
             summary+=$"\nDựng PC · 1% thấp {frames.Low:0.#} FPS · p99 {frames.P99:0.##} ms · {frames.Count} khoảng";
         else summary+="\nChưa đủ khoảng dựng hình để tính p99 và 1% thấp.";
-        string? reason=checkStart==null ? "Chưa khóa chuột" : "Đã đổi cấu hình hoặc lượt đo chuột";
+        string? reason=checkStart==null ? "Chưa lia bằng F1" : "Đã đổi cấu hình hoặc lượt đo chuột";
         var scoped=consistentInput && checkStart!=null && session!=null ? session.Window(checkStart,v,out reason) : null;
         double mouseSeconds=checkStart==null ? 0 : System.Diagnostics.Stopwatch.GetElapsedTime(checkStart.StartTicks,v.EndTicks).TotalSeconds;
         summary+=scoped is { Count:>=30 }

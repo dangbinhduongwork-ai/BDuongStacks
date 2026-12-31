@@ -32,7 +32,7 @@ public partial class CompetitiveDialog : Window
         CameraChoice.SelectedIndex = (int)Draft.Aim.Camera;
         string suspend = Draft.Shortcuts?.Suspend is { Length: >0 } key ? Surface.Caption(key)
             : Draft.ShouldSuspend("LeftCtrl") ? "Ctrl trái" : Draft.ShouldSuspend("RightCtrl") ? "Ctrl phải" : "";
-        Shortcuts.Text = "F1 khóa lia" + (Draft.Aim.Suspend && suspend.Length>0 ? $" · Giữ {suspend} để tạm thả" : "") + " · Ctrl + Shift + H hiện công cụ";
+        Shortcuts.Text = "F1 chơi / hiện chuột" + (Draft.Aim.Suspend && suspend.Length>0 ? $" · Giữ {suspend} để tạm thả" : "") + " · Ctrl + Shift + H hiện công cụ";
         Movement.Text = string.Join("  ", Draft.Pad);
         Rate.ItemsSource = FpsControls.Rates.Select(r => r == 0 ? "Auto" : r + " Hz").ToArray();
         Rate.SelectedIndex = Array.IndexOf(FpsControls.Rates, source.Fps.LookHz);

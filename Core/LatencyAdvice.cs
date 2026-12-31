@@ -44,9 +44,9 @@ public sealed record LatencyAdvice(string Code, string Message)
         if (response is { Count: >= 30 } && gap is { P95: > 17 })
             return new("spacing", "Lấy mẫu màu thưa. Đóng tác vụ nặng và đo lại trên nút tĩnh.");
         if (input?.RawToWrite is not { Count: >= 100 })
-            return new("motion", "Khóa F1 và lia trong game để thu ít nhất 100 mẫu xử lý chuột.");
+            return new("motion", "Nhấn F1 và lia trong game để thu ít nhất 100 mẫu xử lý chuột.");
         if (response is not { Count: >= 30 })
-            return new("response", "Mở khóa chuột, trỏ vào nút tĩnh và dùng Ctrl + Shift + L trước mỗi lần bấm.");
+            return new("response", "Nhấn F1 để hiện chuột, trỏ vào nút tĩnh và dùng Ctrl + Shift + L trước mỗi lần bấm.");
         return new("review", "Đủ mẫu chuột và đổi màu để đối chiếu hai lượt trong cùng điều kiện.");
     }
 }

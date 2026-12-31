@@ -24,7 +24,7 @@
       <TextBlock x:Name="TitleLine" FontWeight="SemiBold" FontSize="17" TextWrapping="Wrap"/>
       <TextBlock x:Name="Detail" Margin="0,4,0,8" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
       <local:WaterGroup><WrapPanel Name="ZoneOptions"><Button Content="Dùng điểm gốc" Click="PickAim"/><Button Content="Vùng cân bằng" Tag="auto" Click="PickAim" Margin="6,0"/>
-       <Button x:Name="SwapMouse" Click="SwapRoles" ToolTip="Đổi nút chuột, giữ tọa độ bắn và ngắm. Bật khóa khi bắn trên bản sao."/>
+       <Button x:Name="SwapMouse" Click="SwapRoles" ToolTip="Đổi nút chuột, giữ tọa độ bắn và ngắm trên bản sao."/>
        <Button x:Name="QuickFps" Content="FPS nhanh" Margin="6,0,0,0" Click="Optimize" ToolTip="Áp dụng CFG, ưu tiên phải bắn nếu chưa ghép. Vùng cân bằng, camera Adaptive, D-pad phản hồi ngay. Dành 4 điểm FPS, còn 6 cho nút khác. Phím trùng ghép riêng."/>
       </WrapPanel></local:WaterGroup>
       <TextBlock Name="ActionTarget" Margin="0,0,0,6" Foreground="{StaticResource Accent}"/>

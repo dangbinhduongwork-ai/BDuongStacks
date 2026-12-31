@@ -207,7 +207,7 @@ public partial class MainWindow
         WifiStats.Text = value.Wifi is { } wifi
             ? $"ADB Wi-Fi · {value.WifiAge:0} giây trước · {wifi}\nDao động p95 − p50 {wifi.P95 - wifi.Median:0.0} ms" +
                 (value.WifiPressure ? " · cao hai đợt liên tiếp" : "")
-            : "Cần chiếu Wi-Fi với bộ phím. Nghỉ tay 3 giây, có thể giữ khóa F1.";
+            : "Cần chiếu Wi-Fi với bộ phím. Nghỉ tay 3 giây, không cần thoát chế độ chơi.";
         if(value.Transport=="wifi" && LiveWifi.IsChecked==true && value.Input is { } health)
             WifiStats.Text+=SessionStats.FourTouches(health.CurrentScope,health.Rate);
         UsbStats.Text = value.Usb is { ValidProbe:true } usb && value.UsbAge is >=0 and <=45 ?

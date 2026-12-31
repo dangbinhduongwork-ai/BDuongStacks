@@ -91,7 +91,7 @@ public partial class MainWindow
         P2.Text = p == null && o.Mbps == 0 ? "Auto" : (p?.Mbps ?? o.Mbps) + " Mbps";
         P3.Text = Codec.SelectedIndex switch { 1 => "H.265", 2 => "AV1", _ => "H.264" };
         string mode = o.Preset != VideoPreset.Auto ? "Cấu hình áp dụng cho các trường Auto. " : o.FpsGame && o.Size == 0 ? "Từ 90 FPS, Auto ưu tiên cạnh dài 1600 px. " : "";
-        if (o.FpsGame && o.UseOverlay) mode += "F1 ẩn nhãn phím khi khóa chuột. ";
+        if (o.FpsGame && o.UseOverlay) mode += "Nhãn phím đứng yên khi chơi để giảm vẽ lại. ";
         string detail = o.Fps != 0 ? $"Đã chọn trần {o.Fps} FPS. Mức cố định không tự giảm khi pin nóng." :
             playback.Learned > 0 ? $"Auto đã lưu trần USB {playback.Learned} FPS. Đặt lại trần USB để thử mức cao hơn." :
             o.FpsGame && o.Size == 0 ? "Khi quá tải, Auto thử giảm kích thước ảnh trước khi hạ FPS." :

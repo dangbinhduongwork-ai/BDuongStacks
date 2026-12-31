@@ -131,7 +131,7 @@ internal partial class Session
                             ? "đã đạt trần USB của thiết bị hoặc cấu hình" :
                         !policy.CanRecover ? "chờ 90 giây ổn định" :
                         sharp?.Enabled==true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps) ? "chờ giảm tải GPU" :
-                        overlay?.Busy==true ? "mở khóa chuột và nhả phím để thử tăng khi nghỉ" :
+                        overlay?.Busy==true ? "nhấn F1 hiện chuột rồi nghỉ tay để thử tăng" :
                         overlay is not { InputIdle:true,HasInputFocus:true } ? "chờ nghỉ trong cửa sổ chiếu" :
                         wifiTrial ? wifiPacing.RecoveryWait(watch.Elapsed.TotalSeconds,plan.Fps) : null;
                 }

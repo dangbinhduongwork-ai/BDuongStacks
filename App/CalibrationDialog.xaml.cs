@@ -267,7 +267,7 @@ public partial class CalibrationDialog : Window
     {
         if (health?.RawToWrite is not { } t)
         {
-            Stats.Text = "Chưa có số đo cho cấu hình A. Lia chuột trong phiên chiếu rồi mở khóa bằng F1.";
+            Stats.Text = "Chưa có số đo cho cấu hình A. Lia chuột trong phiên chiếu rồi nhấn F1 để hiện chuột.";
             Stability.Text = "Mở lại bảng này trong phiên chiếu để xem p95 và p99 từ Raw Input tới khi ghi xong socket.";
             return;
         }

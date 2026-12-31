@@ -475,7 +475,7 @@ public partial class MainWindow : Window
     {
         QuickCard.Visibility = phone == null ? Visibility.Collapsed : Visibility.Visible;
         QuickTitle.Text = prefs.Selected + (prefs.Active.FireButton == "Mouse2" ? " · Phải bắn, trái ngắm" : " · Trái bắn, phải ngắm");
-        QuickHint.Text = "Chỉ phiên này · tới 120 FPS · F1 khóa chuột · Ctrl + Shift + A sửa phím. Bấm Lưu để giữ thay đổi.";
+        QuickHint.Text = "Chỉ phiên này · tới 120 FPS · F1 bật phím chơi · Ctrl + Shift + A sửa phím. Bấm Lưu để giữ thay đổi.";
     }
 
     async void Toggle(object sender, RoutedEventArgs e)
