@@ -1,3 +1,25 @@
+# v1.55.1 · Gỡ ngón còn kẹt khi nối lại
+
+- Thử trên Xiaomi 25053RT47C, Android 17 (API 37), USB, trong ứng dụng Máy tính, đọc ngón còn giữ từ `dumpsys input`. Khi máy chủ chạm chết, Android giữ nguyên các ngón sau 3 giây và sau khi máy chủ mới mở.
+- **Lỗi của v1.54.0 và v1.55.0:** kênh mới gửi từng lệnh nhả. Máy chủ mới đánh số mọi ngón lạ là 0, nên giữ 3 ngón thì còn kẹt 2. Ngoài ra v1.55.0 không gửi gì khi nối lại cả phiên.
+- Đã sửa: kênh kế tiếp gửi một cặp ACTION_CANCEL và ACTION_UP trước mọi thao tác mới, kể cả khi người dùng tự mở phiên khác trong cùng lần chạy ứng dụng. Không gửi lại lệnh nhấn hoặc di chuyển. Bỏ mốc 3 giây.
+
+| Ca trên máy thật, bản đã sửa | Giữ | Sau khi kênh chết 3 giây | Sau lệnh hủy | Nhấn mới / nhả |
+|---|---:|---:|---:|---|
+| SIGTERM | 1 | 1 | 0 | 1 / 0 |
+| SIGTERM | 3 | 3 | 0 | 1 / 0 |
+| SIGKILL | 3 | 3 | 0 | 1 / 0 |
+| Đóng socket | 3 | 3 | 0 | 1 / 0 |
+
+- Một lệnh hủy thừa khi không có ngón nào không gây ảnh hưởng. scripts/check.ps1 đạt, lõi 16.392 kiểm tra, có hai ca mô phỏng giữ ngón khi mất điện thoại.
+- Rút và cắm lại cáp thật hai lần bằng Session của bản đã sửa (Integration `--device-cable`). Cả hai lần đều tự nối lại, không còn ngón giữ. Lần 2 ghi được 1 ngón ngay trước khi mất kết nối và 0 sau khi nối lại. Lần 1 ngón đã nhả trước khi mất kết nối nên không dùng để kết luận về kẹt ngón.
+- Ở lần 1, video đầu tiên sau khi cắm lại không mở được. v1.55.0 vì thế giữ cửa sổ gốc đến hết phiên, mất GPU Super Sharp. Đã sửa: thử lại một lần với cùng cấu hình sau 1,5 giây rồi mới lùi. Mới kiểm chứng bằng mô phỏng, chưa gặp lại trên máy thật.
+- `adb reconnect` không thay được việc rút cáp. Sau hơn 1 phút máy chủ ADB trên Windows vẫn không liệt kê lại điện thoại, phải cắm lại cáp.
+- **Chưa thử:** Wi-Fi, chơi thật trong game với bản sửa, máy và phiên bản Android khác.
+- Nếu tiến trình BDuongStacks bị tắt cưỡng bức khi đang giữ phím, lần mở ứng dụng sau không biết để gỡ ngón.
+
+Bước tiếp theo: thử qua Wi-Fi theo DEVICE-TEST.md.
+
 # Community v1.53.0 đến v1.55.0 · Phát hành ngày 31/12/2026
 
 Đã phát hành công khai ba bản. Latest là v1.55.0. Mỗi bản có Setup, ZIP, 30 gói vá và ba tệp xác minh. Đã đối chiếu 105 tệp theo tên, kích thước và SHA-256, xác nhận các tag và GitHub Actions theo commit. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.

@@ -1,3 +1,9 @@
+# v1.55.1 · Hủy cử chỉ còn kẹt khi nối lại
+
+Thay cách nhả từng ngón của v1.54.0. Android giữ ngón của máy chủ đã chết, còn máy chủ mới đánh số mọi ngón lạ là 0, nên chỉ nhả được một ngón. Core/LostContacts.cs nay chỉ nhớ kênh đã gửi chạm và trả một cặp ACTION_CANCEL, ACTION_UP. Session.Remember giữ cặp này theo điện thoại trong bộ nhớ, Session.Settle gửi trên kênh kế tiếp trước mọi thao tác, kể cả ở phiên khác trong cùng tiến trình.
+
+Từ lần Connected thứ hai, lần mở video đầu tiên thất bại được thử lại một lần với cùng cấu hình trước khi hạ mức hoặc chuyển cửa sổ gốc.
+
 # v1.55.0 · Nối lại phiên chiếu nhiều lần
 
 Session.Run lặp Connected và FindAgain, dùng RecoveryBudget riêng với kênh chạm. WifiResume.At giữ định danh TLS ban đầu và cấp lượt thử mới cho mỗi lần đứt. Khi đang phục hồi, mã thoát 2 trước khung hình đầu tiên cũng được tính là một lần đứt.

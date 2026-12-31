@@ -294,3 +294,10 @@ Bật Vị trí con trỏ và Hiển thị thao tác chạm trong Tùy chọn nh
 
 1. Rút cáp, cắm lại trong 20 giây, lặp lại hai lần liên tiếp. Với Wi-Fi, tắt rồi bật mạng. Bộ phím phải trở lại, không có phím hoặc macro cũ chạy tiếp.
 2. Bật ghi hình rồi rút cáp. Phiên phải dừng ngay, không tự nối lại.
+
+## v1.55.1 · Đo ngón còn kẹt bằng công cụ
+
+Cắm một điện thoại USB, mở ứng dụng Máy tính, không chạm vào máy. Công cụ từ chối chạy nếu ứng dụng phía trước không đúng tên, không in số sê-ri và chỉ dừng máy chủ do chính nó mở.
+
+1. `artifacts/bin/Integration/release/Integration.exe --device-touch com.miui.calculator`. `after cancel` và `released` phải bằng 0 ở mọi ca.
+2. Dừng phiên chiếu đang mở, rồi chạy `--device-cable com.miui.calculator`. Rút cáp khi thấy PULL, cắm lại trong 20 giây, làm hai lần. Không thay bằng `adb reconnect`, trên Windows điện thoại có thể không trở lại cho đến khi cắm lại cáp. `held just before` phải bằng 1, `still held` phải bằng 0.

@@ -73,7 +73,7 @@ Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thi�
 
 **Nhật ký lỗi.** `Core/ErrorLog.cs` chỉ nhận loại lỗi và nhãn cố định. Không đưa thông báo lỗi, phím, số sê-ri hoặc địa chỉ vào nhật ký.
 
-**Phục hồi.** `App/SessionChannel.cs` thay kênh chạm khi video còn chạy. Chỉ gửi lệnh nhả trên kênh mới và luôn giới hạn số lần thử. Vòng nối lại nằm trong `Session.Run`. Phiên ghi không nối lại, Wi-Fi phải khớp định danh TLS ban đầu.
+**Phục hồi.** `App/SessionChannel.cs` thay kênh chạm khi video còn chạy. Kênh mới gửi một lệnh hủy cử chỉ, không nhả từng ngón và không phát lại thao tác. Luôn giới hạn số lần thử. Vòng nối lại nằm trong `Session.Run`. Phiên ghi không nối lại, Wi-Fi phải khớp định danh TLS ban đầu.
 
 | Chế độ | Điều kiện và hệ quả |
 |---|---|
