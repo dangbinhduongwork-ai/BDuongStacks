@@ -1,3 +1,7 @@
+# v1.46.0 · Phục hồi FPS sau nhiều lần máy nóng
+
+WifiRecovery dừng thử cũ khi hạ vì nhiệt. USB có đường phục hồi riêng khi khởi đầu nóng hoặc bị hạ do nhiệt, không lưu nấc trung gian thành trần đã học. Mở lại luồng tạo cửa sổ đo mới. Cho phép thử sau tối đa hai lần hạ do nhiệt trong phiên. Không xóa chặn do lần tăng thất bại.
+
 # v1.45.0 · Lia lại ổn định sau khi dừng chuột
 
 LookFrames dùng nhịp vừa đo trong tối đa một giây để nhận biết đợt mẫu sau khoảng nghỉ, tách dấu nhóm và thời gian ngừng lia. Fine cần bốn khoảng ổn định để tránh nhầm nhóm chuột 125 Hz. Không thay đổi thời điểm gửi hoặc dữ liệu CFG.

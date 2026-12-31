@@ -1,3 +1,7 @@
+# v1.46.0 · Phục hồi FPS sau nhiều lần máy nóng
+
+Kiểm tra lúc mở máy nóng và hai lần nguội lại theo điều kiện tự nhiên. So trần và FPS hiển thị, kiểm tra lúc chơi, lúc nghỉ, Wi-Fi mất RTT, GPU quá tải và giới hạn thủ công. Không cố làm nóng thiết bị.
+
 # v1.45.0 · Lia lại ổn định sau khi dừng chuột
 
 Giữ W+D, bắn và ngắm. Đối chiếu cùng lần lia X và Y sau nghỉ 80, 118 và 119 ms ở Precision, Custom, Fine, Adaptive. Đảo chiều, nhả từng nút và đổi cửa sổ. Đo p95 và p99 tại socket PC riêng với phản hồi màn hình.

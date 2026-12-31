@@ -1,3 +1,10 @@
+# v1.46.0 · Phục hồi FPS sau nhiều lần máy nóng
+
+- Khi pin nguội, Auto có thể thử lại từng bước 60 → 90 → 120 FPS qua USB và Wi-Fi. Mỗi bước cần nhiệt độ mới dưới 40 °C, ít nhất 90 giây ổn định, còn dư hiệu năng và đang nghỉ điều khiển. Wi-Fi cần cả tín hiệu RTT tốt.
+- Giữ mức an toàn sau lần tăng bị lỗi, giới hạn số chu kỳ và giải thích khi ngừng thử. Giữ cấu hình thủ công và trần USB đã học.
+
+Dựng toàn bộ solution ở Release, không cảnh báo. Tests đạt 15.218 kiểm tra gồm sáu chế độ Wi-Fi, USB thường và nhanh, có hoặc tắt lưu lịch sử. Chưa đo trên điện thoại thật. Tiếp theo chạy package.ps1, thử bản vá, xác minh chữ ký, GitHub Actions và Release công khai.
+
 # v1.45.0 · Lia lại ổn định sau khi dừng chuột
 
 - Giảm nhảy tâm sau khi nghỉ ngắn ở Precision, Custom, Adaptive và Fine. Phân biệt thời gian ngừng di chuột với thời gian nhận nhiều mẫu cùng lúc.
