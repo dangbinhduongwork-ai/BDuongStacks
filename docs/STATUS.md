@@ -1,3 +1,24 @@
+# Community v1.48.1 đến v1.52.0 · Phát hành ngày 31/12/2026
+
+Đã phát hành công khai năm bản. Latest là v1.52.0. Kết quả dưới đây thay cho các ghi chú chuẩn bị trong đợt này. Mỗi bản có Setup, ZIP, 30 gói vá và ba tệp xác minh. Đã đối chiếu 175 tệp theo tên, kích thước và SHA-256, xác nhận các tag và GitHub Actions theo commit. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
+
+| Release | Commit | Kiểm tra lõi | GitHub Actions | Bản vá từ bản liền trước (byte) |
+|---|---|---:|---|---:|
+| [v1.48.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.48.1) | `9d42b93` | 15.230 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52933899418) | 867.776 |
+| [v1.49.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.49.0) | `5952ff3` | 16.326 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52935802545) | 868.303 |
+| [v1.50.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.50.0) | `4c17828` | 16.332 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52938090941) | 870.376 |
+| [v1.51.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.51.0) | `e531338` | 16.378 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52940106319) | 870.932 |
+| [v1.52.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.52.0) | `979129f` | 16.378 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52942214214) | 909.587 |
+
+## Xác minh và phần còn lại
+
+- Mỗi bản chạy scripts/package.ps1 gồm setup, check, WPF, D3D11, scrcpy mô phỏng, bộ cài và phục hồi. Đã chạy lại scripts/audit-package.ps1 và scripts/smoke.ps1 trên ZIP, Tests --cfg, scripts/sign.ps1, scripts/release.ps1 và -Publish sau khi kiểm tra mã. Tests --verify-latest xác minh Setup và ZIP tải lại. Khi mạng gián đoạn ở v1.49.0 và v1.50.0, đã kiểm tra trạng thái rồi tiếp tục đúng commit.
+- Tests --replay-update đạt 20 lượt trực tuyến và ngoại tuyến, gồm thử lỗi khởi động và phục hồi. Riêng v1.52.0 nâng từ v0.42.1, v1.48.0, v1.48.1, v1.49.0, v1.50.0 và v1.51.0. Mỗi lần khớp 677 tệp. Bản vá từ v1.48.0 là 911.930 byte.
+- Thử lại với DLL trong ZIP v1.52.0. Hoàn tác khôi phục X từ 1,90 về 1,30 và giữ liên kết mới, không tạo lại liên kết đã gỡ. Thay đổi màu riêng có bản dự phòng. GameLooks hỏng kiểu dữ liệu tạo cảnh báo và bản lưu lỗi.
+- Với bản sao CFG 800 DPI, X 1,30 Y 1,14, nhịp gửi 120 Hz, tọa độ 1920×1080, giữ W+D, bắn, ngắm và lia. Fine 125 Hz ổn định 623 px khi khoảng nhận dao động đến ±2 ms. Sau nghỉ dài 0/23.520 cặp lệch trên 1 px so với 1.245 trước sửa. Tập nghỉ ngắn giữ 0/38.220. Bài riêng khi chưa có nhịp đo vẫn còn 2.600/41.160 cặp lệch trên 1 px, tối đa 35 px. Tiếp theo cần đo nhịp thật ở lần đầu khóa chuột, không thêm thời gian chờ để phỏng đoán.
+- Auto giữ 30/1.000 nhịp trễ và từ chối thử 144 Hz trên tập dữ liệu kiểm tra. Tách đoạn vẫn giữ 60 mẫu phản hồi sau nhận diện, không chọn phương án 75 ms khi phương án gốc 20 ms. USB thường và nhanh phục hồi trần 60 → 90 → 60 → 90 → 120 với nhiệt mô phỏng. Wi-Fi giữ giới hạn hai lượt tăng chất lượng, bốn trong sáu cấu hình có thể dừng dưới mục tiêu hình ảnh.
+- Chạy Integration --journal-checks và scripts/test-session-summary.ps1 trong môi trường cách ly, kiểm tra trường hợp thiếu mẫu và không so giữa USB với Wi-Fi. Chưa có điện thoại được ADB cấp quyền. Chưa xác minh 120 FPS, tác động Super Sharp hay độ trễ bấm đến hình trên Android. Bước tiếp theo theo [quy trình thử](DEVICE-TEST.md) và [so CSV](QUALITY.md), giữ nguyên lựa chọn tắt đo.
+
 # v1.52.0 · So sánh FPS khi bật và tắt GPU Super Sharp
 
 Đã chạy build Solution Release không cảnh báo, Tests và Tests --cfg, Integration --journal-checks, test-session-summary.ps1. Mẫu CSV kiểm tra chính xác chênh lệch FPS và điểm phần trăm bỏ khung, từ chối đổi màu, khác đường truyền, màn hình chia đôi hoặc nhịp không đều. ADB chưa có máy được cấp quyền.
