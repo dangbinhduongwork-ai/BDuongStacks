@@ -560,11 +560,11 @@ public partial class MainWindow : Window
             string owner = serial;
             if (!GlassDialog.Confirm(this, "Khôi phục bộ phím", $"Khôi phục {previous.Maps.Count} bộ phím cùng liên kết ứng dụng từ bản trước? Cấu hình video giữ nguyên.", "Khôi phục", true)
                 || owner != serial || measurement != null || session != null) return;
-            previous.Options = prefs.Options;
-            store.Save(serial, previous);
+            var restored = prefs.WithMapsFrom(previous);
+            store.Save(serial, restored);
             drafts.Discard(serial);
             saveTimer.Stop();
-            prefs = previous;
+            prefs = restored;
             LoadMap();
             MapTip.Text = "Đã khôi phục bộ phím và liên kết ứng dụng.";
         }

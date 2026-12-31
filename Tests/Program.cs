@@ -543,6 +543,40 @@ try
         Check(store.Open("privacy-recovery").Options==safe.Options,"safe after reopen "+damage);
     }
     Check(store.Load("brand-new").Options.UseHistory && store.Warning==null,"new profile remains independent");
+    {
+        var current=new Preferences { Options=new(){Fps=90,UseHistory=false} };
+        current.GameLooks["demo.old"]=new SharpLook(55,default){Usb=GameFilter.Original};
+        current.Active.SensitivityX=1.3;
+        current.AppMaps["demo.old"]=current.Selected;
+        store.Save("undo-gpu",current);
+        current.Active.SensitivityX=1.9;
+        current.AppMaps.Clear();
+        store.Save("undo-gpu",current);
+        current.GameLooks.Clear();
+        current.GameLooks["demo.new"]=new SharpLook(40,default){Wifi=GameFilter.Native,Usb=GameFilter.Upscale};
+        store.Save("undo-gpu",current);
+        string file=Path.Combine(folder,Profiles.Key("undo-gpu")+".json");
+        Check(File.Exists(file+".settings"),"GPU-only change writes settings checkpoint");
+        current=store.Open("undo-gpu");
+        var previous=store.Previous("undo-gpu")!;
+        current.BeforeShooter=new("removed",current.Options);
+        Check(current.WithMapsFrom(previous).BeforeShooter==null && current.BeforeShooter!=null,"discard only stale FPS undo");
+        current.BeforeShooter=new(current.Selected,current.Options);
+        store.Save("undo-gpu",current.WithMapsFrom(previous));
+        var undo=store.Open("undo-gpu");
+        Check(undo.Active.SensitivityX==1.3 && undo.AppMaps["demo.old"]==undo.Selected &&
+            undo.BeforeShooter==current.BeforeShooter && undo.Options==current.Options &&
+            undo.GameLooks.Count==1 && undo.GameLooks["demo.new"]==current.GameLooks["demo.new"],"map undo preserves current GPU links across reopen");
+        Check(store.Previous("undo-gpu")!.Active.SensitivityX==1.9,"map redo independent of GPU");
+        var json=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!;
+        json["GameLooks"]="bad";
+        File.WriteAllText(file,json.ToJsonString());
+        var damaged=store.Open("undo-gpu");
+        Check(store.Warning?.Contains("GPU")==true && damaged.GameLooks.Count==0 && damaged.Active.SensitivityX==1.3 &&
+            Directory.GetFiles(folder,Profiles.Key("undo-gpu")+"*.bak").Length==1,"archive malformed GPU links without resurrecting removed games");
+        store.Save("undo-gpu",damaged);
+        Check(store.Previous("undo-gpu")!.Active.SensitivityX==1.9,"corrupt GPU does not replace valid maps backup");
+    }
     var seq=new Preferences { Options=new(){ Fps=90, UseHistory=false } };
     seq.Active.SensitivityX=1.72;
     store.Save("orders",seq);

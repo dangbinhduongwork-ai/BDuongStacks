@@ -84,7 +84,12 @@ public sealed class Profiles(string folder)
             }
             catch (JsonException) { issues.Add("Không đọc được mốc hoàn tác FPS."); }
         }
-        if (root.TryGetProperty("GameLooks", out var looks) && looks.ValueKind == JsonValueKind.Object)
+        if (root.TryGetProperty("GameLooks", out var looks) && looks.ValueKind != JsonValueKind.Object)
+        {
+            // Never re-link deleted games from an older checkpoint on partial damage.
+            issues.Add("Không đọc được cấu hình GPU theo game. Hãy kiểm tra lại liên kết.");
+        }
+        else if (looks.ValueKind == JsonValueKind.Object)
             foreach (var link in looks.EnumerateObject())
             {
                 if (!ForegroundApp.Valid(link.Name) || data.GameLooks.Count >= 128) continue;
@@ -92,6 +97,7 @@ public sealed class Profiles(string folder)
                 {
                     var look = link.Value.Deserialize<SharpLook>();
                     if (look.Strength > 0) data.GameLooks[link.Name] = look.Limited();
+                    else issues.Add("Đã bỏ qua cấu hình màu thiếu độ nét.");
                 }
                 catch (JsonException) { issues.Add("Đã bỏ qua cấu hình màu bị lỗi."); }
             }
@@ -208,7 +214,10 @@ public sealed class Profiles(string folder)
                 rotate = issues.Count == 0 && (saved.Maps.Count != data.Maps.Count ||
                     saved.Maps.Any(p => !data.Maps.TryGetValue(p.Key, out var map) || map.Export() != p.Value.Export()) ||
                     saved.AppMaps.Count != data.AppMaps.Count || saved.AppMaps.Any(p => data.AppMaps.GetValueOrDefault(p.Key) != p.Value));
-                optionsChanged = issues.Count == 0 && saved.Options != data.Options;
+                // SharpLook contains arrays. Comparing records would rotate the
+                // backup on every reload, even if no filter or network changed.
+                optionsChanged = issues.Count == 0 && !rotate && (saved.Options != data.Options ||
+                    JsonSerializer.Serialize(saved.GameLooks) != JsonSerializer.Serialize(data.GameLooks));
                 if (issues.Count > 0) Archive(target, old);
             }
             catch (Exception e) when (BadData(e)) { Archive(target, old); }
@@ -235,6 +244,17 @@ public sealed class Preferences
     public Options Options { get; set; } = new();
     public Dictionary<string, string> AppMaps { get; set; } = new();
     public Dictionary<string, SharpLook> GameLooks { get; set; } = new();
+    // Keep the current preferences intact until the caller commits the change.
+    public Preferences WithMapsFrom(Preferences previous)
+    {
+        var restored = (Preferences)MemberwiseClone();
+        restored.Maps = previous.Maps;
+        restored.Selected = previous.Selected;
+        restored.AppMaps = previous.AppMaps;
+        if (BeforeShooter is { } undo && !restored.Maps.ContainsKey(undo.Selected))
+            restored.BeforeShooter = null;
+        return restored;
+    }
     public Options LookFor(string? package, bool wireless = false, GameFilter? tested = null)
     {
         if (package == null || !GameLooks.TryGetValue(package, out var look)) return Options;
