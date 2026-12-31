@@ -1,3 +1,13 @@
+# Đối chiếu lượt chơi từ v1.52.0
+
+Sau khi dựng Release, chạy `dotnet run --project Integration -c Release --no-build -- --journal-checks` và `pwsh -File scripts/test-session-summary.ps1`. Hai bài kiểm tra này cũng chạy trên GitHub Actions. Không cần ADB cho chế độ kiểm tra nhật ký. Kiểm thử tương tác, Setup và nâng cấp vẫn dùng quy trình đầy đủ.
+
+CSV từ Theo dõi có video_segment, gpu_filter, gpu_strength và gpu_scaling. Số đoạn chỉ có nghĩa trong một tệp. Đổi game, mất nhận diện game, mở lại luồng hoặc thay bộ lọc có thể tách đoạn. Không xuất định danh game hay tên thiết bị GPU. off là đường gốc. bypass vẫn đi qua trình phát có bộ lọc. lite và full là hai mức xử lý. split và unknown không phù hợp để kết luận hiệu năng.
+
+`scripts/session-summary.ps1` đọc cả CSV cũ. `scripts/compare-sessions.ps1 -Baseline .\tat.csv -Candidate .\lite.csv` cần hai CSV mới, mỗi tệp một đoạn ít nhất 60 mẫu, khoảng 0,5–1,5 giây giữa hai mẫu, tổng thời gian sai lệch tối đa 5% so với nhịp một giây và số mẫu hai lượt không chênh quá 10%. Không xen lượt đo cửa sổ. So riêng USB và Wi-Fi. Giữ cùng thiết bị, game, cảnh, mức pin, độ sáng, màn hình và GPU. Công cụ không xác minh được các điều kiện này. Khi tệp chia đoạn, xem từng đoạn bằng session-summary hoặc đo lại từ đầu trong một phiên cố định.
+
+Đọc candidateMinusBaseline cho FPS trung bình, p10 và chênh lệch điểm phần trăm khung bị bỏ. Không trừ p95 hoặc p99 cộng dồn để suy ra độ trễ từng đoạn. Ghi độc lập thời gian từ chuột tới ghi socket và đo bấm đến hình. Không dùng FPS chiếu làm FPS game.
+
 # Kiểm tra lia sau khoảng nghỉ từ v1.45.0
 
 Chạy Tests và Tests --cfg với bản sao dữ liệu riêng. BurstAimChecks.CheckResume phát 24 mẫu đều, nghỉ rồi so 16 mẫu X hoặc Y khi giữ di chuyển chéo, bắn và ngắm. Đối chiếu nhóm 8 và 16 có hoặc thiếu dấu nhóm với mẫu đều, bao gồm hai phía ngưỡng 16/120 giây. Không cộng khoảng nghỉ vào tốc độ chuột. Bài này khác với cú lia khi chưa có nhịp đo trước.

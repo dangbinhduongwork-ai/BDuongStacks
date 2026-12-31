@@ -378,6 +378,19 @@ Từ v1.35.0, khi bạn bật phép đo, ứng dụng kiểm tra game đang mở
 
 [Xem cách chọn GPU, bảo vệ FPS và lưu cấu hình theo game](docs/GPU.md)
 
+### Đo ảnh hưởng của GPU Super Sharp
+
+Từ v1.52.0, trong mục **Theo dõi**, bạn có thể xuất CSV riêng sau mỗi lượt chơi. Chơi cùng cảnh trên cùng điện thoại, giữ nguyên độ phân giải, codec, bitrate, cách kết nối và bộ phím. Chọn bộ lọc trước khi kết nối. Thử một lượt tắt GPU Super Sharp, một lượt Lite và một lượt bật đầy đủ. Mỗi lượt nên kéo dài ít nhất 10 phút. Lặp lại theo thứ tự ngược để kiểm tra ảnh hưởng của nhiệt.
+
+Người dùng có mã nguồn và PowerShell 7 có thể chạy từ thư mục dự án.
+
+```powershell
+pwsh -File scripts/session-summary.ps1 -Path .\tat.csv
+pwsh -File scripts/compare-sessions.ps1 -Baseline .\tat.csv -Candidate .\lite.csv
+```
+
+Kết quả lấy lượt sau trừ lượt đầu. FPS trung bình và p10 cao hơn thường tốt hơn. Tỷ lệ bỏ khung thấp hơn thường tốt hơn. Đây là số liệu chiếu trên PC. Muốn đánh giá độ trễ bấm đến hình cần đo riêng. Xem [điều kiện đối chiếu](docs/QUALITY.md). Ứng dụng không tự gửi CSV.
+
 ## Cập nhật
 
 Từ v1.26.0, khi xuất CFG hãy xem cả thay đổi thiết lập và danh sách nút bị bỏ qua. Trường giữ tâm riêng chỉ được kiểm chứng khi nhập lại trong BDuongStacks. Lịch sử trước v1.26.0 vẫn đọc được nhưng Auto cần mẫu mới để học nhịp chuột.
