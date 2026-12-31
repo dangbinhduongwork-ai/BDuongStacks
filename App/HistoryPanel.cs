@@ -102,11 +102,11 @@ public partial class MainWindow
         if (!smoke) return;
         var now = DateTimeOffset.UtcNow;
         var test = new PlayRun(Guid.NewGuid(), now, new(34, 1080, 2400, 120, 8000, 36), 144,
-            new(120, 1600, 30, "h264", true, true), "1600x720", 65, new(61, 115, 110, 4, .1, 1), 37, 3, null);
+            new(120, 1600, 30, "h264", true, true), "1600x720", 61, new(61, 115, 110, 4, .1, 1), 37, 3, null);
         var t = new Latency(160, 1, 4) { P99 = 7 };
         var input = new InputHealth(t, t, t, 120, 10, 2, 430)
         { Setup = MouseSetup.From(new Layout()), PacketHz = 995, DispatchHz = 118 };
-        test = test with { Mouse = input, Build=typeof(App).Assembly.GetName().Version };
+        test = test with { Continuous=true, Mouse = input, Build=typeof(App).Assembly.GetName().Version };
         ShowHistory("Dữ liệu thử", [test, test with { SessionId = Guid.NewGuid(), Ended = now.AddDays(-1), Stats = new(61, 103, 95, 10, .3, 1) }]);
         UpdateLayout();
         Scroll.ScrollToVerticalOffset(HistoryCard.TranslatePoint(new Point(), Pages).Y - 65);
