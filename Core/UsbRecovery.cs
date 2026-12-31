@@ -40,10 +40,13 @@ public sealed class UsbRecovery
 
     public void ThermalCut(Device device,Options o,Plan before)
     {
+        // A new heat cut may interrupt the 90 Hz step of a 120 Hz recovery.
+        // Carry only the unfinished target, never a rollback or a different plan.
+        int target=ThermalTrial && trial==before ? Math.Max(before.Fps,coolingCap) : before.Fps;
         InvalidatePath();
         if (!Eligible(device,o) || before.Fps<=60) return;
         if (++thermalCuts>2) { blocked=true; return; }
-        coolingCap=before.Fps;
+        coolingCap=target;
     }
 
     public Plan? AfterCooling(Device device,Options o,Phone fresh,Plan current,bool stable,bool idle)

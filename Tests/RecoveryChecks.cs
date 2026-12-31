@@ -121,6 +121,27 @@ static class RecoveryChecks
             check(thermalUsb.TrialLimit?.Contains("pin nóng")==true && thermalUsb.AfterCooling(usb,cable,phone,activeUsb,true,true)==null,
                 "Bound reheating retries on USB");
             var heatRetry=new UsbRecovery();
+            foreach(bool lowered in new[]{false,true})
+            {
+                var interrupted=new UsbRecovery();
+                if(lowered) interrupted.ThermalCut(usb,cable,Plan.Pick(phone,cable));
+                else interrupted.Start(usb,cable,hotPhone,initialUsb);
+                var midUsb=interrupted.AfterCooling(usb,cable,phone,initialUsb,true,true)!;
+                check(midUsb.Fps==90,"USB intermediate cooling step");
+                interrupted.ThermalCut(usb,cable,midUsb);
+                var back=midUsb.UnderLoad(hotPhone,cable,true);
+                var retryUsb=interrupted.AfterCooling(usb,cable,phone,back,true,true)!;
+                check(back.Fps==60 && retryUsb.Fps==90 && interrupted.HasPath &&
+                    interrupted.AfterCooling(usb,cable,phone,retryUsb,true,false)==null &&
+                    interrupted.AfterCooling(usb,cable,hotPhone,retryUsb,true,true)==null &&
+                    interrupted.AfterCooling(usb,cable,phone,retryUsb,false,true)==null,
+                    "reheat retains target but waits for fresh cool stable idle reports");
+                var final=interrupted.AfterCooling(usb,cable,phone,retryUsb,true,true);
+                check(final?.Fps==120 && final.Size<=retryUsb.Size && final.Mbps<=retryUsb.Mbps &&
+                    !interrupted.HasPath,"USB 60 to 90 interrupted then 60 to 90 to 120");
+                check(interrupted.Reject(final!)==retryUsb && interrupted.TrialStopped,
+                    "USB rollback belongs to latest heat cycle");
+            }
             heatRetry.Start(usb,cable,hotPhone,initialUsb);
             var trialUsb=heatRetry.AfterCooling(usb,cable,phone,initialUsb,true,true)!;
             check(heatRetry.Reject(trialUsb)==initialUsb && heatRetry.ThermalTrial && heatRetry.TrialStopped &&
@@ -143,6 +164,14 @@ static class RecoveryChecks
             var limitedStep=limitedUsb.AfterCooling(usb,capped,phone,initialUsb,true,true);
             check(limitedStep?.Fps==90 && limitedUsb.AfterCooling(usb,capped,phone,limitedStep,true,true)==null,
                 "Existing learned cap survives a thermal start");
+            limitedUsb.ThermalCut(usb,capped,limitedStep!);
+            var again90=limitedUsb.AfterCooling(usb,capped,phone,limitedStep!.UnderLoad(hotPhone,capped,true),true,true);
+            check(again90?.Fps==90 && !limitedUsb.HasPath &&
+                limitedUsb.AfterCooling(usb,capped,phone,again90,true,true)==null,"reheat never overrides learned 90");
+            var ordinary=new UsbRecovery();
+            ordinary.ThermalCut(usb,cable,limitedStep);
+            check(ordinary.AfterCooling(usb,cable,phone,initialUsb,true,true)?.Fps==90 && !ordinary.HasPath,
+                "normal 90 before heating is not an interrupted 120 trial");
         }
         var thermalPlan=Plan.Pick(hotPhone,airAuto);
         var thermalCeiling=WifiCeiling.AtStart(hotPhone,airAuto,thermalPlan)!;
