@@ -413,9 +413,14 @@ internal static class Program
             journalStore.Read(device.Serial,"long.example").Length!=1) throw new Exception("Wrong journal removed");
         Console.WriteLine("PASS · Wi-Fi history saves its own echo and can be removed without losing USB history");
         var hour = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "hour.example", 144);
+        var hourClock=new TimingWindow();
+        var hourTimings=new JournalTimings(hourClock,hourClock,hourClock,hourClock);
         for (int i = 0; i < 3600; i++)
+        {
+            hourClock.Observe(1.2);
             hour.Add(observed with { FocusKey=Profiles.Key("hour.example"), Input = trialMouse, Stats = new(i < 900 ? 115 : i < 1800 ? 107 : 98, 1),
-                Temp = 35 + i / 900, QueueTime = new(45, .3, 1.2) }, i);
+                Temp = 35 + i / 900, QueueTime = new(45, .3, 1.2) }, i,hourTimings);
+        }
         await hour.Save(device.Serial, Console.WriteLine, journalStore);
         var longRun = journalStore.Read(device.Serial, "hour.example").Single();
         if (longRun.Checkpoints is not [{ Minute: 15, Video.P10Fps: 115 }, { Minute: 30, Video.P10Fps: 107 },
@@ -457,6 +462,7 @@ internal static class Program
         Console.WriteLine("PASS · sparse and compressed reports remain visible without training Auto");
         var gpuMode=new PlayerMode(true,0){Sharp=true};
         var gpuHistory=new PlayHistory(Android.Tool("history-test-gpu"));
+        await JournalChecks.CheckGpu(gpuHistory,device.Serial);
         var gpuJournal=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"long.example",144,gpuMode);
         var gpuState=new FilterState("fixture-adapter","fixture-decoder",2,1600,40,true,true,false,1,2,3,0);
         int gpuSeconds=0;

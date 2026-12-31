@@ -4,6 +4,51 @@ using System.Diagnostics;
 
 internal static class JournalChecks
 {
+    public static async Task CheckGpu(PlayHistory store,string serial)
+    {
+        const string game="checkpoint.example";
+        var phone=new Phone(34,2400,1080,120,8000,36){ CurrentHz=120 };
+        var plan=Plan.Pick(phone,new Options{ FpsGame=true });
+        var mode=new PlayerMode(true,0){Sharp=true};
+        var initial=new FilterState("fixture","fixture",2,1600,40,true,true,false,1,2,3,0);
+        var journal=new PlayJournal(Guid.NewGuid(),phone,plan,game,144,mode);
+        var raw=new TimingWindow();
+        var queue=new TimingWindow();
+        var clocks=new JournalTimings(raw,raw,raw,queue);
+        var health=new InputHealth(null,null,null,120,2,0,500)
+            { Setup=MouseSetup.From(new Layout()),PacketHz=500,DispatchHz=120,CameraResets=77 };
+        var row=new Live(plan,new(120,0),"1600 × 720",36,"test",Mode:mode,FocusKey:Profiles.Key(game));
+        for(int i=-29;i<=3600;i++)
+        {
+            int count=i switch { -20=>256,2=>110,1780=>99,3580=>100,_=>0 };
+            for(int j=0;j<count;j++)
+            {
+                raw.Observe(i==3580 ? 2 : 12);
+                queue.Observe(i==3580 ? 1 : 6);
+            }
+            journal.Add(row with
+            {
+                Filter=i<=0 ? initial : initial with { Grade2=66 },
+                Input=health with { CameraResets=i<=900 ? 77 : i<=1800 ? 78 : 80 },
+                QueueTime=queue.Snapshot()
+            },i+30,clocks);
+        }
+        await journal.Save(serial,Console.WriteLine,store);
+        var runs=store.Read(serial,game);
+        var b=runs.Single(r=>r.Segment==2);
+        if (runs.Length!=2 || b.Seconds!=3600 || b.Mouse?.CameraResets!=3 ||
+            b.Checkpoints is not [
+                { Minute:15,RawSamples:0,RawP95:null,QueueP95:null,Resets:0,RawAgeSeconds:898 },
+                { Minute:30,RawSamples:99,RawP95:null,QueueP95:6,Resets:1,RawAgeSeconds:20 },
+                { Minute:60,RawSamples:100,RawP95:2,QueueP95:1,Resets:3,RawAgeSeconds:20 }] ||
+            !b.Checkpoints[0].Summary().Contains("Chưa đủ thao tác gần đây") ||
+            b.Checkpoints[0].Summary().Contains("Raw → ghi p95") ||
+            !b.Checkpoints[2].Summary().Contains("từ đầu đoạn"))
+            throw new Exception("Stale input or reset totals entered GPU checkpoints");
+        store.Clear(serial,game);
+        Console.WriteLine("PASS · GPU checkpoints use fresh raw and queue windows, 0/99/100 samples and 0/1/3 segment resets");
+    }
+
     public static async Task CheckFocus(PlayHistory store,string serial)
     {
         const string game="focus.example",second="other.example";

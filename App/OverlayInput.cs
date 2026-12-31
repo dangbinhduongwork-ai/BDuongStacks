@@ -102,7 +102,7 @@ internal partial class Overlay
     int peakBurst, burst;
     long initialReduced, initialClipped, initialResets;
     readonly TimingWindow uiTime = new();
-    internal JournalTimings JournalTimes => new(uiTime,link.WriteTime,link.RawToWrite);
+    internal JournalTimings JournalTimes => new(uiTime,link.WriteTime,link.RawToWrite,link.QueueDelay);
     internal InputHealth InputStats()
     {
         var totals = link.Totals();

@@ -3,7 +3,7 @@ using System.IO;
 
 namespace BDuongStacks;
 
-internal readonly record struct JournalTimings(TimingWindow Ui,TimingWindow Write,TimingWindow Raw)
+internal readonly record struct JournalTimings(TimingWindow Ui,TimingWindow Write,TimingWindow Raw,TimingWindow? Queue=null)
 {
     public (long Ui,long Write,long Raw) Mark() => (Ui.Mark(),Write.Mark(),Raw.Mark());
     public InputHealth? Fresh(InputHealth sample,(long Ui,long Write,long Raw) start)
@@ -42,6 +42,12 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     bool changedMouse;
     int segment,videoRun;
     (long Ui,long Write,long Raw)? mark;
+    // A cursor per video report, never per input event. Keep the first
+    // cursor inside the last 120 seconds, excluding the boundary report.
+    readonly Queue<(double At,long Raw,long? Queue)> recent=new(242);
+    long lastRaw;
+    double? lastMotion;
+    InputHealth? counters;
     readonly List<PlayCheckpoint> checkpoints = new(3);
     readonly Queue<double> intervals=new(120);
     long previousEnd;
@@ -97,6 +103,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             segment++;
             videoRun=value.VideoRun;
             mark=clocks?.Mark();
+            lastRaw=mark?.Raw ?? 0;
+            counters=value.Input;
             started = seconds;
             first = value.Temp;
             latency?.RotateCombatSegment(true);
@@ -136,28 +144,55 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             echo = Math.Max(echo ?? 0, wlan.P95);
         if (!mixed) response = value.ResponseTime;
         var input=value.Input;
+        if (clocks is { } active && mark!=null)
+        {
+            long rawCursor=active.Raw.Mark();
+            if (rawCursor!=lastRaw) lastMotion=seconds;
+            lastRaw=rawCursor;
+            while (recent.Count>=241 || recent.TryPeek(out var firstMark) && seconds-firstMark.At>120)
+                recent.Dequeue();
+            recent.Enqueue((seconds,rawCursor,active.Queue?.Mark()));
+        }
+        else { recent.Clear(); lastMotion=null; }
         // Never reuse a rolling snapshot on a filter, app or size boundary.
         // The first report establishes a cursor, excluding the transition.
         if (mode.Sharp || mixed || segment>1)
             input=input is { Setup:not null } fresh && mark is { } start ? clocks?.Fresh(fresh,start) : null;
         if (value.Input is { Setup: not null, Frames: > 0 } current)
         {
-            if (lastInput != null && (lastInput.Rate != current.Rate || lastInput.Setup != current.Setup || current.Frames < lastInput.Frames))
+            if (lastInput != null && (lastInput.Rate != current.Rate || lastInput.Setup != current.Setup ||
+                current.Frames < lastInput.Frames || current.CameraResets<lastInput.CameraResets))
                 changedMouse = true;
             lastInput=current;
+            if (input!=null && counters is { } origin && (mode.Sharp || mixed || segment>1))
+                input=input with
+                {
+                    CameraResets=Math.Max(0,current.CameraResets-origin.CameraResets),
+                    ReducedMoves=Math.Max(0,current.ReducedMoves-origin.ReducedMoves),
+                    ClippedSweeps=Math.Max(0,current.ClippedSweeps-origin.ClippedSweeps)
+                };
             mouse=input;
         }
         int minute = SessionReview.Due(ended - started + 1, samples.Count, checkpoints.LastOrDefault()?.Minute ?? 0);
         if (minute != 0 && intervals.Count==120 && windowDuration is >=114 and <=126)
         {
-            // Frame statistics describe only the last 120 samples. Input values are
-            // snapshots of the active measurement windows, never differences of percentiles.
             var window = PlaybackStats.Calculate(samples.TakeLast(120), null, null)!;
-            if (changedMouse) input=null;
+            Latency? raw=null,queue=null;
+            bool measured=!changedMouse && value.Input?.Setup!=null && counters!=null && recent.Count>0;
+            if (clocks is { } source && recent.TryPeek(out var baseMark))
+            {
+                if (measured) raw=source.Raw.Since(baseMark.Raw,1);
+                if (baseMark.Queue is long cursor) queue=source.Queue?.Since(cursor,30);
+            }
             checkpoints.Add(new(minute, window, last, value.Pc,
-                !mixed && value.QueueTime is { Count: >= 30 } q ? q.P95 : null,
-                input?.RawToWrite is { Count: >= 100 } raw ? raw.P95 : null, input?.CameraResets)
-                { WindowSeconds=windowDuration });
+                queue?.P95, raw is { Count:>=100 } ? raw.P95 : null,
+                measured ? Math.Max(0,value.Input!.CameraResets-counters!.CameraResets) : null)
+                {
+                    WindowSeconds=windowDuration,
+                    RawSamples=measured ? raw?.Count ?? 0 : null,
+                    RawAgeSeconds=measured && lastMotion.HasValue ? Math.Max(0,seconds-lastMotion.Value) : null,
+                    QueueSamples=queue?.Count
+                });
         }
         if (samples.Count >= 21600) CloseSegment();
     }
@@ -189,6 +224,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             }
         }
         lastInput = mouse = null; changedMouse = false;
+        recent.Clear(); lastMotion=null; counters=null; mark=null;
         intervals.Clear(); previousEnd=0; continuous=true; windowDuration=0;
         checkpoints.Clear(); samples.Clear(); response = null; echo = null; peak = 0;
     }
