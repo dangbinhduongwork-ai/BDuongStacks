@@ -1,3 +1,7 @@
+# v1.48.1 · Hoàn tác bộ phím giữ nguyên GPU theo game
+
+Lưu bộ phím rồi chỉnh độ nhạy. Bỏ liên kết GPU game A và chỉnh độ nét game B. Hoàn tác bộ phím và khởi động lại. Chỉ độ nhạy và liên kết phím được quay lại. Kiểm tra cả USB và Wi-Fi.
+
 # v1.48.0 · Đọc đúng số liệu chuột khi đổi bộ lọc GPU
 
 So GPU tắt, Lite và Super Sharp cùng cảnh trên USB và Wi-Fi. Đổi màu sau khi đã lia, dừng chuột hơn hai phút trước mốc 15 phút. Kiểm tra không còn p95 cũ, số lần đặt lại bắt đầu từ 0. Đối chiếu mốc 30 và 60 phút sau khi di chuột.

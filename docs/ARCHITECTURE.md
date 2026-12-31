@@ -1,3 +1,7 @@
+# v1.48.1 · Hoàn tác bộ phím giữ nguyên GPU theo game
+
+WithMapsFrom thay Maps, Selected và AppMaps trên bản sao hồ sơ hiện hành. Mốc FPS chỉ còn hiệu lực nếu bộ phím vẫn tồn tại. GameLooks thay đổi độc lập sẽ xoay .settings, không thay .previous. Không tự nối lại game từ liên kết cũ khi mục GPU bị hỏng.
+
 # v1.48.0 · Đọc đúng số liệu chuột khi đổi bộ lọc GPU
 
 PlayJournal giữ các mốc của TimingWindow theo thời gian báo cáo video, không đặt lại luồng nhập. Tính p95 từ tối đa 256 mẫu trong 120 giây vừa qua, cần 100 lần ghi chuột hoặc 30 mẫu hàng đợi. Camera dùng chênh lệch từ đầu đoạn. Không có dữ liệu tin cậy thì ẩn số liệu tương ứng.

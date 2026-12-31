@@ -1,3 +1,9 @@
+# v1.48.1 · Hoàn tác bộ phím giữ nguyên GPU theo game
+
+Tests Release đạt 15.230 kiểm tra. Đã thử gỡ liên kết cũ, tạo liên kết mới, hoàn tác, mở lại và làm hỏng mục GameLooks trong hồ sơ cách ly.
+
+Chuẩn bị phát hành Community. Chạy scripts/package.ps1, thử CFG, chữ ký, khởi động và nâng cấp từ v1.48.0. Ghi xác nhận GitHub sau đợt phát hành. Chưa có số đo trên Android thật.
+
 # Phát hành Community v1.44.1 đến v1.48.0 · 31/12/2026
 
 Đã công khai năm GitHub Release. Latest là v1.48.0. Phần này thay cho ghi chú chuẩn bị ở dưới. Mỗi bản có Setup, ZIP, 30 bản vá và ba tệp xác minh. Đối chiếu tag, commit, GitHub Actions và 175 tệp theo tên, kích thước, SHA-256. Danh sách SHA-256 được ký ECDSA. Setup chưa ký Authenticode.
