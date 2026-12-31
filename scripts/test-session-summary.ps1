@@ -1,6 +1,7 @@
 #Requires -Version 7.0
 $ErrorActionPreference = 'Stop'
 $file = [IO.Path]::GetTempFileName()
+$other = [IO.Path]::GetTempFileName()
 try {
     $time = [DateTimeOffset]::UtcNow
     $rows = 1..15 | ForEach-Object {
@@ -13,7 +14,7 @@ try {
             session_combatmotion_n=100+$_; session_combatmotion_p95_ms=$_; session_combatmotion_p99_ms=20
         }
     }
-    $rows | Export-Csv -LiteralPath $file -NoTypeInformation
+    $rows | Export-Csv -LiteralPath $file
     $report = & "$PSScriptRoot/session-summary.ps1" -Path $file | ConvertFrom-Json
     $first = $report.videoSegments[0]
     if ($report.videoSegments.Count -ne 4 -or $first.samples -ne 11 -or $first.p10Fps -ne 102 -or
@@ -26,14 +27,54 @@ try {
         @{n='session_scopedmotion_p95_ms';e={'8.0'}},@{n='session_scopedmotion_p99_ms';e={''}}
     $new[3].skipped_frames = $new[4].skipped_frames = 10
     $new[-1].transport='usb'
-    $new | Export-Csv -LiteralPath $file -NoTypeInformation
+    $new | Export-Csv -LiteralPath $file
     $report = & "$PSScriptRoot/session-summary.ps1" -Path $file | ConvertFrom-Json
     if ($report.videoSegments[0].lastWifiAdbProbe.p95ms -ne 12.5 -or $report.videoSegments[0].longestHighSkipSamples -ne 2 -or
         $null -ne $report.videoSegments[-1].lastWifiAdbProbe -or $report.lastSessionScopedMotionToSocket.samples -ne 50) {
         throw 'Transport or scoped timing mismatch'
     }
+    $trial=1..60 | ForEach-Object {
+        $line=$rows[0] | Select-Object *,transport,video_segment,gpu_filter,gpu_strength,gpu_scaling
+        $line.utc=$time.AddSeconds($_).UtcDateTime.ToString('O')
+        $line.transport='usb'
+        $line.video_segment=1
+        $line.gpu_filter='off'
+        $line.gpu_strength=0
+        $line.rendered_fps=120
+        $line.skipped_frames=0
+        $line
+    }
+    $trial | Export-Csv -LiteralPath $file
+    foreach ($line in $trial) {
+        $line.gpu_filter='lite'
+        $line.gpu_strength=30
+        $line.gpu_scaling='native'
+        $line.rendered_fps=117
+        $line.skipped_frames=3
+    }
+    $trial | Export-Csv -LiteralPath $other
+    $diff=& "$PSScriptRoot/compare-sessions.ps1" $file $other | ConvertFrom-Json
+    if ($diff.candidateMinusBaseline.averageFps -ne -3 -or $diff.candidateMinusBaseline.p10Fps -ne -3 -or
+        $diff.candidateMinusBaseline.skippedPercentagePoints -ne 2.5) { throw 'GPU comparison mismatch' }
+    function Assert-TrialRefused([string]$Expected) {
+        $trial | Export-Csv -LiteralPath $other
+        try { $null=& "$PSScriptRoot/compare-sessions.ps1" $file $other }
+        catch { if ($_.Exception.Message -like "*$Expected*") {return}; throw }
+        throw 'Accepted unequal video sessions'
+    }
+    $trial[-1].video_segment=2
+    Assert-TrialRefused 'một đoạn'
+    $trial[-1].video_segment=1
+    foreach ($line in $trial) { $line.transport='wifi' }
+    Assert-TrialRefused 'transport'
+    foreach ($line in $trial) { $line.transport='usb'; $line.gpu_filter='split' }
+    Assert-TrialRefused 'GPU'
+    foreach ($line in $trial) { $line.gpu_filter='full' }
+    $trial[10].utc=$time.AddSeconds(11.6).UtcDateTime.ToString('O')
+    Assert-TrialRefused '60 mẫu'
+    Write-Output 'PASS · GPU A/B, colour change, mixed transport, split and irregular samples'
     Set-Content -LiteralPath $file -Value "utc,unknown","bad,0"
     try { & "$PSScriptRoot/session-summary.ps1" -Path $file; throw 'Missing columns accepted' }
     catch { if ($_.Exception.Message -notmatch 'Missing column') { throw } }
     Write-Output 'PASS · segmented sample CSV, missing columns, probe and cumulative latency'
-} finally { Remove-Item -LiteralPath $file }
+} finally { Remove-Item -LiteralPath $file,$other }

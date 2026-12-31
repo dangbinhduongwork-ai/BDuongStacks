@@ -11,6 +11,9 @@ foreach ($field in $fields + @('utc','rendered_fps','skipped_frames','battery_c'
 }
 $segments = [Collections.Generic.List[object]]::new()
 if ('transport' -in $rows[0].PSObject.Properties.Name) { $fields += 'transport' }
+foreach ($column in 'video_segment','gpu_filter','gpu_strength','gpu_scaling') {
+    if ($column -in $rows[0].PSObject.Properties.Name) { $fields += $column }
+}
 $scoped = $null
 $last = $null
 $combat = $null
@@ -31,8 +34,10 @@ foreach ($row in $rows) {
     $config = $row | Select-Object -Property $fields
     $key = $config | ConvertTo-Json -Compress
     if (!$last -or $previous -cne $key -or ($at-$last).TotalSeconds -gt 5 -or $at -le $last) {
-        $segment = [pscustomobject]@{ config=$config; started=$at; elapsed=0; fps=[Collections.Generic.List[int]]::new(); skipped=0L; peakC=$null; wifi=$null; maxBurst=0; burst=0 }
+        $segment = [pscustomobject]@{ config=$config; started=$at; elapsed=0; fps=[Collections.Generic.List[int]]::new(); skipped=0L; peakC=$null; wifi=$null; maxBurst=0; burst=0; continuous=$true }
         $segments.Add($segment)
+    } elseif (($at-$last).TotalSeconds -lt .5 -or ($at-$last).TotalSeconds -gt 1.5) {
+        $segment.continuous=$false
     }
     $segment.elapsed = ($at-$segment.started).TotalSeconds
     $segment.fps.Add([int]$row.rendered_fps)
@@ -61,6 +66,7 @@ $streams = foreach ($s in $segments) {
     $total = $stats.Sum + $s.skipped
     [ordered]@{
         config=$s.config; samples=$stats.Count; spanSeconds=[Math]::Round($s.elapsed,2)
+        regularIntervals=$s.continuous
         averageFps=[Math]::Round($stats.Average,2)
         p10Fps=if ($stats.Count -ge 10) { $s.fps[[int][Math]::Ceiling($stats.Count/10)-1] }
         skippedPct=if ($total -gt 0) { [Math]::Round(100*$s.skipped/$total,3) }
