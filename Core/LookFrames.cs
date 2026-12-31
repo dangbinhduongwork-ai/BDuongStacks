@@ -74,11 +74,18 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         }
         double pause=gap-(count-1)*finePoll;
         bool reliable=fineIntervals>=4;
-        bool idle=reliable && batch>=0 && pause>=IdleInterval;
-        if (batch>=0 && !idle && (batch>0 || count==1) && gap/count is >=.012 and <=1.05)
+        // A single 125 Hz report can arrive 1–2 ms late and the next one
+        // correspondingly early. Keep that jitter inside the current stroke.
+        // Do not multiply the tolerance by the size of a buffered read.
+        double stop=count==1 && finePoll>=.7 ? 1.26 : IdleInterval;
+        bool idle=reliable && batch>=0 && pause>=stop;
+        if (batch>=0 && !idle && (batch>0 || count==1) && gap/count is >=.012 and <1.26)
         {
-            fineIntervals=Math.Abs(gap/count-finePoll)<=finePoll*.25 ? Math.Min(fineIntervals+1,4) : 1;
-            finePoll=gap/count;
+            double interval=gap/count;
+            bool similar=Math.Abs(interval-finePoll)<=finePoll*.25 ||
+                count==1 && finePoll>=.7 && interval>=.7;
+            fineIntervals=similar ? Math.Min(fineIntervals+1,4) : 1;
+            finePoll=similar && count==1 ? finePoll+.25*(interval-finePoll) : interval;
             fineMeasuredAt=ticks;
         }
         else if (batch==0) fineIntervals=0;

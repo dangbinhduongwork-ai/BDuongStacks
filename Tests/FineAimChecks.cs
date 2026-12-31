@@ -36,6 +36,34 @@ static class FineAimChecks
             check(Math.Abs(Stroke(dpi,count,hz,vertical,false)-expected)<1e-7 &&
                   Math.Abs(Stroke(dpi,count,hz,vertical,true))<1e-7,"Fine distance and full reversal across DPI and packet boundaries");
         }
+        static double Sweep(int jitter,bool marked,bool vertical,int pause=0)
+        {
+            var map=new Layout();
+            map.Fps=map.Fps with { Feel=MouseFeel.Fine };
+            double moved=0;
+            Contact last=default;
+            var engine=new TouchEngine(map,c=>{
+                if(c.Action==2 && last.Id==c.Id) moved+=vertical?(c.Y-last.Y)*1080:(c.X-last.X)*1920;
+                last=c;
+            });
+            var frames=new LookFrames(120,1_000_000);
+            for(int i=0;i<=120;i++)
+            {
+                long t=10_000+i*8000-(i%2)*jitter+(i>=60?pause:0);
+                frames.AddTimed(vertical?0:1,vertical?1:0,map.Aim,t,800,MouseFeel.Fine,marked?1:0);
+                frames.Flush(engine);
+            }
+            engine.Release();
+            return moved;
+        }
+        foreach(bool marked in new[]{true,false})
+        foreach(bool y in new[]{true,false})
+        {
+            double steady=Sweep(0,marked,y);
+            foreach(int jitter in new[]{830,840,1000,1500,2000})
+                check(steady>0 && Math.Abs(steady-Sweep(jitter,marked,y))<1e-7,"125 Hz Fine keeps stroke across jitter");
+            check(Sweep(1000,marked,y,20000)<steady-1,"Fine still restarts on a real pause");
+        }
         foreach (int width in new[]{960,1280,1600,1920,2560})
         foreach (bool reversed in new[]{true,false})
         {
