@@ -1,3 +1,11 @@
+# Community v1.55.1 · Phát hành ngày 31/12/2026
+
+Latest là [v1.55.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.55.1), commit `e149eee`, [GitHub Actions đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52989354030). Đã đối chiếu 35 tệp theo tên, kích thước và SHA-256. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
+
+- Lần đóng gói đầu trượt ở bài chạm của Integration. Gói tin có thêm thao tác hướng mà bài không gửi, lúc người dùng đang chơi trên cùng PC. Giữ nguyên bài kiểm tra, chờ máy rảnh rồi chạy lại toàn bộ scripts/package.ps1 trên đúng commit, đạt. Lõi 16.392 kiểm tra.
+- Tests --replay-update đạt 8 lượt ngoại tuyến và trực tuyến từ v0.42.1, v1.53.0, v1.54.0 và v1.55.0. Các lượt ngoại tuyến có thử lỗi khởi động và phục hồi. Bản vá từ v1.55.0 là 894.389 byte. Không thử hết 30 bản nguồn. Tests --verify-latest xác minh Setup và ZIP tải lại.
+- Kết quả trên điện thoại thật nằm ở mục dưới, đo bằng bản dựng trước khi đóng gói với cùng mã gỡ ngón. **Wi-Fi chưa thử.**
+
 # v1.55.1 · Gỡ ngón còn kẹt khi nối lại
 
 - Thử trên Xiaomi 25053RT47C, Android 17 (API 37), USB, trong ứng dụng Máy tính, đọc ngón còn giữ từ `dumpsys input`. Khi máy chủ chạm chết, Android giữ nguyên các ngón sau 3 giây và sau khi máy chủ mới mở.
