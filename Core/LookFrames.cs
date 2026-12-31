@@ -17,6 +17,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     const double InitialInterval = 120d / 1000;
     double fallbackInterval=InitialInterval;
     double recentInterval;
+    int consistentPolls;
     long measuredAt;
     // Poll intervals are in units of 1/120 s. Subtract the time needed
     // to fill a known drain before deciding whether motion actually stopped.
@@ -252,7 +253,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         bool first=previous==null || dpi!=coldDpi || feel!=coldFeel;
         bool pending=provisional, grouped=reports>1;
         provisional=false;
-        if (first) recentInterval=0;
+        if (first || ticks<previous) { recentInterval=0; consistentPolls=0; }
         double dt=MotionInterval(ticks,batch);
         // Reuse only a measured polling interval from this stroke or
         // a recent stroke on the same profile. Reject idle spans and
@@ -260,6 +261,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         if (!first && batch>=0 && !provisional && dt is >=.012 and <=1.05 && previous==ticks &&
             (batch>0 || reports==1 && cadence>0))
         {
+            consistentPolls=Math.Abs(dt-recentInterval)<=recentInterval*.1 ? Math.Min(4,consistentPolls+1) : 1;
             recentInterval=dt;
             measuredAt=ticks;
         }
@@ -292,8 +294,13 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         {
             bool reversed=!first && (dx*coldX<0 || dy*coldY<0);
             ResetCorrection();
-            if (recentInterval>0 && (ticks-measuredAt)*units is >=0 and <=MaxPollAge)
+            // An OS drain is timestamped at its end, not when motion resumed.
+            // Beyond the live window, four matching polls are a one-shot hint
+            // for the untimed prefix only. Never refresh measuredAt from it.
+            double age=(ticks-measuredAt)*units;
+            if (recentInterval>0 && age>=0 && (age<=MaxPollAge || consistentPolls>=4))
                 fallbackInterval=recentInterval;
+            if (age>MaxPollAge) { recentInterval=0; consistentPolls=0; }
             reversedCold=reversed;
             coldX=Math.Sign(dx);
             coldY=Math.Sign(dy);
@@ -483,6 +490,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         corner = default;
         previous = null;
         finePoll=recentInterval=0;
+        consistentPolls=0;
         reports = recentBurst = 0;
         groupStart = 0;
         cadence = groupElapsed = span = samples = 0;

@@ -125,7 +125,9 @@ static class BurstAimChecks
             foreach(int n in new[]{8,16})
             {
                 int boundary=(int)(16000d/120-(n-1)*1000d/hz);
-                foreach(int pause in new[]{20,80,118,119,Math.Max(20,boundary),Math.Max(20,boundary+1),501}.Distinct())
+                int expiry=1000-(n-1)*1000/hz;
+                foreach(int pause in new[]{20,80,118,119,Math.Max(20,boundary),Math.Max(20,boundary+1),501,
+                    expiry-1,expiry,expiry+1,1000,1001,2000,5000}.Distinct())
                 {
                     int regular=Run(pause,1), grouped=Run(pause,n);
                     check(regular>0 && Math.Abs(grouped-regular)<=1,
