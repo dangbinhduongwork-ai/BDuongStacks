@@ -37,8 +37,8 @@ public partial class MainWindow
         PreviousB.ItemsSource = items.Select(r => "B · " + r.Label()).ToArray();
         PreviousA.SelectedIndex = 0;
         int other=Array.FindIndex(items,r=>r.SessionId!=items[0].SessionId);
-        PreviousB.SelectedIndex = other>=0 ? other : items.Length > 1 ? 1 : -1;
-        PreviousB.IsEnabled = items.Length > 1;
+        PreviousB.SelectedIndex = other;
+        PreviousB.IsEnabled = other>=0;
     }
 
     void CompareRuns(object sender, SelectionChangedEventArgs e)
@@ -119,6 +119,12 @@ public partial class MainWindow
             throw new InvalidOperationException("Reverse game history comparison");
         GlassSmoke.Capture((FrameworkElement)Content, Path.Combine(folder, "history.png"));
         var filtered=test with { Mode=new(true,0){Sharp=true}, Gpu=new(2,40,true,false),SessionId=Guid.NewGuid() };
+        var first=filtered with {Stream=1,Segment=1};
+        var second=filtered with {Stream=1,Segment=2};
+        ShowHistory("Dữ liệu thử",[first,second]);
+        if (first.Label()==second.Label() || PreviousB.IsEnabled || PreviousB.SelectedIndex!=-1 ||
+            !HistoryDelta.Text.Contains("Chơi thêm một phiên") || HistoryDelta.Text.Contains("Chọn hai phiên"))
+            throw new InvalidOperationException("Same stream compared with itself");
         ShowHistory("Dữ liệu thử",[filtered,test]);
         if (!HistoryStatus.Text.Contains("1/24 BDSharp") || !HistoryDetail.Text.Contains("Lite 40%") ||
             !HistoryDelta.Text.Contains("chỉ để đối chiếu") || HistoryDelta.Text.Contains("120 Hz 2/2"))
