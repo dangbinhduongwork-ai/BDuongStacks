@@ -1,5 +1,9 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## v1.43.0 · Tách độ trễ chuột theo từng đoạn GPU
+
+Bật lưu GPU và lịch sử đúng kết nối. Lia liên tục, đổi màu, để yên ít nhất 30 giây rồi đổi sang Gốc và lia lại. Đoạn giữa phải thiếu số liệu chuột. Kiểm tra B để trống khi chỉ có một phiên.
+
 ## v1.42.0 · Auto kiểm tra độ phủ và nhận diện game khi đo
 
 Thử game A 90 giây rồi game B. Kiểm tra đặt lại và nhãn khi mất nhận diện. Tắt lịch sử, bấm đo rồi hủy. Kiểm tra không có lượt lưu mới. Dùng Integration để kiểm tra 120 báo cáo trong 60, 120, 239, 477 và 596 giây.

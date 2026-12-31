@@ -1,3 +1,10 @@
+# Chuẩn bị v1.43.0 · Tách độ trễ chuột theo từng đoạn GPU
+
+- Mỗi đoạn lịch sử có số thứ tự và thời gian đến giây. Sau khi đổi bộ lọc hoặc màu, cần ít nhất 100 mẫu mới để báo độ trễ chuột.
+- Nếu chỉ có một phiên, để trống B và hướng dẫn dùng bài thử GPU. Lịch sử GPU vẫn mặc định tắt.
+
+Đã chạy kiểm tra lõi bằng dotnet run --project Tests -c Release. Tiếp theo chạy scripts/package.ps1, thử nâng cấp, kiểm tra GitHub và xác minh theo DEVICE-TEST trên thiết bị thật.
+
 # Chuẩn bị v1.42.0 · Auto kiểm tra độ phủ và nhận diện game khi đo
 
 - Loại các lượt thiếu mốc liên tục khỏi quyết định Auto. Dữ liệu cũ thiếu bằng chứng vẫn có thể xem.

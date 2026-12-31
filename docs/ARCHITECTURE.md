@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.43.0 · Tách độ trễ chuột theo từng đoạn GPU
+
+TimingWindow.Mark và Since đọc riêng phần mới của vòng 256 mẫu. Đánh dấu từ báo cáo đầu mỗi đoạn GPU, không thay đổi bộ đếm Wi-Fi hoặc buộc nhả chuột. Stream và Segment chỉ phân biệt đoạn, vẫn giữ một phiếu theo SessionId.
+
 ## v1.42.0 · Auto kiểm tra độ phủ và nhận diện game khi đo
 
 PlayJournal ghi Continuous theo từng đoạn, xác minh từng khoảng, cửa sổ 120 mẫu và mật độ toàn lượt. PlayRun.CompleteWindows dùng chung cho video, chuột và SmartPlayback. Kiểm tra thủ công dùng Session.CheckingPlayback, độc lập bộ đếm 120 giây của tính năng so sánh.
