@@ -1,5 +1,11 @@
 # Dựng, sửa lỗi và đo hiệu năng
 
+## Lia tâm từ v1.41.0
+
+Chạy Tests và --cfg với bộ phím FPS. CheckFlicks thử X và Y, 1.000 Hz, 120 lần gửi mỗi giây, 32 mẫu, nhóm 8, 16, 32 có hoặc không đánh dấu. Kiểm tra quãng lia tăng theo 4, 7, 8, 9, 10 đơn vị trên lưới 1920×1080. Giữ W+D và cả hai nút chuột. Kiểm tra nhả sạch và các biên đổi chiều, nhấn nút, đổi DPI.
+
+Đối chứng mô phỏng với bản sao CFG, 800 DPI, X 1,30 và Y 1,14. Trên cùng ma trận 41.160 cặp của v1.37.0, 2.600 cặp lệch quá 1 px, trước đây là 3.120. Sai số lớn nhất 35 px ở Precision 125 Hz với nhóm không đánh dấu, trước đây tối đa 62 px. Ước lượng ban đầu có thể quá nhanh cho chuột chậm. Dùng Raw hoặc Competitive nếu ưu tiên quãng lia ít phụ thuộc thời gian. Chưa đo góc camera trong game hay trễ bấm đến hình.
+
 Với USB Auto, tắt Smart FPS và lịch sử rồi thử hạ ba bước. Phục hồi từng nấc trần, sau đó mới tăng kích thước. Mẫu pin lỗi hoặc cũ hơn 20 giây phải ngăn tăng tải. Khi RTT tốt cách nhau 56–75 giây chỉ cho xác nhận trong 10 giây. Mất phép đo, thiếu tiêu điểm, đang khóa chuột hoặc giao tranh đều phải chặn tăng chất lượng.
 
 Kiểm tra thủ công ba phút có thể khởi động trước khi khóa chuột. Nếu thay DPI, nhịp, cấu hình hoặc thế hệ đo sau lần khóa đầu, kiểm tra chỉ giữ kết quả video. Mỗi mốc lịch sử dài xác nhận riêng thời gian nhận 120 báo cáo liên tục. Chú ý phiên cũ thiếu thời gian từng mốc vẫn đọc được nhưng không dùng để kết luận đủ giờ.
