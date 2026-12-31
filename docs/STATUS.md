@@ -1,3 +1,22 @@
+# Community v1.53.0 đến v1.55.0 · Phát hành ngày 31/12/2026
+
+Đã phát hành công khai ba bản. Latest là v1.55.0. Mỗi bản có Setup, ZIP, 30 gói vá và ba tệp xác minh. Đã đối chiếu 105 tệp theo tên, kích thước và SHA-256, xác nhận các tag và GitHub Actions theo commit. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
+
+| Release | Commit | Kiểm tra lõi | GitHub Actions | Bản vá từ bản liền trước (byte) |
+|---|---|---:|---|---:|
+| [v1.53.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.53.0) | `ca6d9c3` | 16.384 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52951132643) | 925.123 |
+| [v1.54.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.54.0) | `80dc979` | 16.393 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52952851200) | 912.542 |
+| [v1.55.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.55.0) | `f99c966` | 16.393 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52954850652) | 892.767 |
+
+## Xác minh và phần còn lại
+
+- Mỗi bản chạy scripts/package.ps1 gồm setup, check, WPF, D3D11, scrcpy mô phỏng, bộ cài và phục hồi. Đã chạy lại scripts/audit-package.ps1 và scripts/smoke.ps1 trên ZIP, scripts/sign.ps1, scripts/release.ps1 và -Publish. Tests --verify-latest xác minh Setup và ZIP tải lại.
+- Tests --replay-update đạt 20 lượt trực tuyến và ngoại tuyến. Mỗi bản nâng từ bản liền trước và v0.42.1. Thêm v1.51.0 lên v1.53.0, v1.52.0 lên v1.54.0, v1.52.0 và v1.53.0 lên v1.55.0. Các lượt ngoại tuyến có thử lỗi khởi động và phục hồi. Không thử hết 30 bản nguồn. Không chạy riêng Tests --cfg trong đợt này.
+- **Chưa thử trên điện thoại thật.** Chưa biết Android có nhả ngón do kênh cũ để lại hay không. Chưa thử rút cáp hoặc mất Wi-Fi thật. Chưa thử hộp thoại báo lỗi bằng lỗi thật trong cửa sổ chính.
+- Chưa phát hiện được kênh chạm bị treo mà không báo lỗi.
+
+Bước tiếp theo: làm các mục v1.53.0 đến v1.55.0 ở cuối DEVICE-TEST.md qua USB và Wi-Fi. Nếu còn kẹt ngón sau khi mở lại kênh, ghi model, phiên bản Android và sửa trong bản mới.
+
 # v1.55.0 · Nối lại phiên chiếu nhiều lần
 
 - Nối lại tối đa năm lần đứt liên tiếp thay cho một lần. Mỗi lần đợi đúng thiết bị trong 20 giây. Sau khi chạy ổn định 2 phút, số lần đứt được tính lại từ đầu.
