@@ -1,3 +1,10 @@
+# Chuẩn bị v1.40.1 · Bảo vệ hồ sơ khi không đọc được tệp
+
+- Tạm dừng chỉnh sửa và lưu nếu tệp đang bị khóa. Tự đọc lại hoặc bấm Đọc lại hồ sơ khi tệp sẵn sàng.
+- Lưu mốc tùy chọn riêng, giữ mốc khôi phục bộ phím khi chỉ đổi FPS hoặc tùy chọn video.
+
+Đã chạy kiểm tra lõi bằng dotnet run --project Tests -c Release. Tiếp theo chạy scripts/package.ps1, thử nâng cấp, kiểm tra GitHub và xác minh theo DEVICE-TEST trên thiết bị thật.
+
 # Phát hành Community v1.36.1 đến v1.40.0 · 31/12/2026
 
 Đã phát hành công khai năm bản. Latest là v1.40.0. Kết quả này thay cho các ghi chú chuẩn bị ở dưới. Mỗi bản có Setup, ZIP, ba tệp xác minh và 30 bản vá. Đã đối chiếu tag, commit, trạng thái GitHub Actions, tên, kích thước và SHA-256 của cả 175 tệp. Đã tải lại Setup và ZIP, xác minh bằng danh sách SHA-256 ký ECDSA. Bộ cài Windows chưa có chữ ký Authenticode.

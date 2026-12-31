@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.40.1 · Bảo vệ hồ sơ khi không đọc được tệp
+
+Profiles.Open phân biệt tệp vắng với lỗi truy cập, kể cả nguồn kế thừa Wi-Fi. Khóa ghi theo đích đến khi mở thành công. Bản nháp do ghi lỗi vẫn do ProfileDrafts quản lý. File.Replace giữ .settings khi chỉ đổi tùy chọn, .previous khi đổi bản đồ.
+
 ## v1.40.0 · Lịch sử GPU theo từng chế độ hình ảnh
 
 Options.AllowJournal cần cả quyền lịch sử của kết nối và tùy chọn GPU cho BDSharp. PlayJournal tách thư mục USB và Wi-Fi riêng cho GPU. So trạng thái lọc hiệu lực trong RAM để chia đoạn, chỉ lưu chế độ, cường độ và tùy chọn sạch viền cùng thống kê. Không lưu LUID hoặc thông số màu vào lịch sử này. Không nạp các đoạn GPU vào Auto. Bài kiểm tra khung hình giới hạn sai số thời lượng ở mức nhỏ hơn giữa 5% và hai giây.

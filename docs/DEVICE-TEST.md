@@ -1,5 +1,9 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## v1.40.1 · Bảo vệ hồ sơ khi không đọc được tệp
+
+Khóa đọc hồ sơ đã tắt lịch sử USB và chọn 90 FPS, mở ứng dụng. Thử cập nhật, đổi máy, thoát, mở khóa và đọc lại. Kiểm tra dữ liệu còn nguyên và đúng điện thoại. Sau khi đổi FPS, thử khôi phục bộ phím.
+
 ## Đối chứng sau v1.40.0
 
 Với từng đường USB và Wi-Fi, chạy riêng scrcpy gốc, BDSharp tắt lọc, Lite và Super Sharp. Giữ cảnh, codec, kích thước, bitrate, đệm, nguồn điện và màn hình nhất quán. Ghi lại card thực tế, mức nhiệt đầu và cuối cùng trần FPS. Nếu cần lịch sử, bật đúng đường truyền và chọn lưu riêng GPU. Kiểm tra mốc 15, 30, 60 phút. Thử tắt lưu và kiểm tra không phát sinh bản ghi mới.
