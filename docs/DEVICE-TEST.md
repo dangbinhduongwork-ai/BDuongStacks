@@ -278,3 +278,7 @@ So sánh các cấu hình FPS ở cùng cảnh trên USB. Theo dõi p10, chuỗi
 ## v0.24.0 · Auto FPS theo game qua USB
 
 Dùng một điện thoại USB đã cấp quyền. Xem docs/FPS.md. So sánh bật tắt Auto FPS, thử thiết lập đặt tay, đổi game, ghi hình, chuyển cửa sổ và rút cáp. Kiểm tra báo cáo theo RunId, tránh suy luận FPS game từ số liệu chiếu.
+
+## v1.53.0 · Nhật ký lỗi trên máy khi ứng dụng gặp sự cố
+
+1. Sau một lượt rút cáp hoặc lỗi kết nối, mở `%LOCALAPPDATA%\BDuongStacks\logs\errors.log`. Xác nhận không có số sê-ri, địa chỉ IP, tên người dùng Windows hoặc tên phím.

@@ -1,3 +1,9 @@
+# v1.53.0 · Nhật ký lỗi trên máy khi ứng dụng gặp sự cố
+
+- Ghi `%LOCALAPPDATA%\BDuongStacks\logs\errors.log` khi phiên chiếu hoặc giao diện gặp lỗi, khoảng 256 KB và một tệp cũ. Có loại lỗi, mã HResult, tên hàm, phiên bản ứng dụng và Windows. Bỏ nội dung thông báo lỗi vì có thể chứa số sê-ri, địa chỉ hoặc đường dẫn. Không ghi phím, không tự gửi.
+- Khi giao diện gặp lỗi ngoài dự kiến, nhả điểm chạm và dừng phiên, ghi nhật ký, báo cho người dùng rồi đóng ứng dụng theo đường lưu hồ sơ bình thường. Smoke, dò bản vá và bước xác nhận cập nhật vẫn thoát lỗi như cũ để còn hoàn tác.
+- Hộp thoại đóng ứng dụng mới được thử qua lớp CrashGuard, chưa thử bằng lỗi thật trong cửa sổ chính.
+
 # Community v1.48.1 đến v1.52.0 · Phát hành ngày 31/12/2026
 
 Đã phát hành công khai năm bản. Latest là v1.52.0. Kết quả dưới đây thay cho các ghi chú chuẩn bị trong đợt này. Mỗi bản có Setup, ZIP, 30 gói vá và ba tệp xác minh. Đã đối chiếu 175 tệp theo tên, kích thước và SHA-256, xác nhận các tag và GitHub Actions theo commit. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.

@@ -71,6 +71,8 @@ Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thi�
 
 **Luồng.** `App/Android.cs` bao bọc công cụ đã ghim trong engine. `App/Session.cs` quản lý tiến trình và chuyển trạng thái. Đọc cả các nhánh lỗi trước khung đầu, kênh điều khiển bị ngắt, xoay máy, reconnect, dừng và hủy. Chỉ thu dọn tài nguyên do chính phiên tạo. Session mới không được nhận phím cũ hoặc bản ghi đo của session trước.
 
+**Nhật ký lỗi.** `Core/ErrorLog.cs` chỉ nhận loại lỗi và nhãn cố định. Không đưa thông báo lỗi, phím, số sê-ri hoặc địa chỉ vào nhật ký.
+
 | Chế độ | Điều kiện và hệ quả |
 |---|---|
 | Bộ phím | `Options.UseOverlay = Mapped && !Uhid`. Dùng kênh TouchLink riêng cho đa chạm. |

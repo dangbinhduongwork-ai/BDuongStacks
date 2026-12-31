@@ -1,3 +1,7 @@
+# v1.53.0 · Nhật ký lỗi trên máy khi ứng dụng gặp sự cố
+
+Core/ErrorLog.cs không nhận Exception.Message, giới hạn số lần ghi và cỡ tệp. App/CrashGuard.cs nhả điểm chạm qua Session.Abort trước khi hiện thông báo. CrashGuard.Log là null trong kiểm thử và công cụ, chỉ App.OnStartup mở nhật ký.
+
 # v1.52.0 · So sánh FPS khi bật và tắt GPU Super Sharp
 
 VideoSegments tính thứ tự đoạn tại lúc xuất CSV, dùng FilterState.Effective và VideoRun. Không ghi tên ứng dụng, định danh GPU hoặc ánh xạ phím. Chế độ --journal-checks chạy nhật ký trong thư mục tạm. Xem QUALITY.md để so hai CSV đủ điều kiện.

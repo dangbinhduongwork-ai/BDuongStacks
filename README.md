@@ -403,6 +403,8 @@ Khi đã dừng chiếu và đo, bấm biểu tượng tải xuống ở góc tr
 
 [Tạo báo cáo trên GitHub Issues](https://github.com/dangbinhduongwork-ai/BDuongStacks/issues/new) kèm phiên bản BDuongStacks, mẫu điện thoại, phiên bản Android, kiểu kết nối và các bước gây lỗi. Hãy che mã ghép đôi, số sê-ri và thông tin cá nhân trong ảnh hoặc nhật ký.
 
+Từ v1.53.0, nhật ký lỗi nằm tại `%LOCALAPPDATA%\BDuongStacks\logs\errors.log`. Tệp chỉ nằm trên máy bạn, không ghi phím, số sê-ri, địa chỉ hoặc nội dung thông báo lỗi. Ứng dụng không tự gửi tệp này. Bạn có thể đính kèm khi báo lỗi.
+
 ## Phát triển
 
 Dùng **Windows x64**, **.NET 10 SDK** và **PowerShell 7**. Chạy các lệnh sau tại thư mục gốc của kho mã.

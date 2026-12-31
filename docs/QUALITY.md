@@ -1,3 +1,7 @@
+# Kiểm tra lỗi và phục hồi từ v1.53.0
+
+`ResilienceChecks` trong Tests kiểm tra nội dung và cỡ nhật ký. `Integration/RecoveryTests.cs` chạy ở cuối `scripts/integration.ps1` với `BD_TEST_DROP=1`. Để chạy riêng, dùng bản Integration đã chép fixture và thêm `--recovery-only`.
+
 # Đối chiếu lượt chơi từ v1.52.0
 
 Sau khi dựng Release, chạy `dotnet run --project Integration -c Release --no-build -- --journal-checks` và `pwsh -File scripts/test-session-summary.ps1`. Hai bài kiểm tra này cũng chạy trên GitHub Actions. Không cần ADB cho chế độ kiểm tra nhật ký. Kiểm thử tương tác, Setup và nâng cấp vẫn dùng quy trình đầy đủ.
