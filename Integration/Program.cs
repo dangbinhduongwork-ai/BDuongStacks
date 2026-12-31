@@ -77,6 +77,20 @@ internal static class Program
             }
             finally { temporary.Delete(true); }
         }
+        // Real phone, by hand. The named app must be in front.
+        if (args is ["--device-touch", var package])
+            return DeviceTouchTest.Run(package).GetAwaiter().GetResult();
+        if (args is ["--device-cable", var target])
+        {
+            var window = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            window.Resources = new ResourceDictionary { Source = new Uri("/BDuongStacks;component/GlassTheme.xaml", UriKind.Relative) };
+            window.Startup += async (_, _) =>
+            {
+                try { window.Shutdown(await DeviceTouchTest.Cable(target)); }
+                catch (Exception e) { Console.Error.WriteLine(e.GetType().Name + " · " + e.Message); window.Shutdown(1); }
+            };
+            return window.Run();
+        }
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources = new ResourceDictionary { Source = new Uri("/BDuongStacks;component/GlassTheme.xaml", UriKind.Relative) };
         // Only in this WPF test process. The fixture routes buttons via RaiseEvent.
@@ -1178,8 +1192,11 @@ internal static class Program
                     await Task.Delay(100);
                 var replacement = Application.Current.Windows.OfType<Overlay>().SingleOrDefault(w => w.IsVisible);
                 await Task.Delay(200);
+                // The new channel may cancel the last gesture of the old one, never press or move.
+                var history = ReadPackets();
                 if (replacement == null || replacement == overlay || replacement.Busy ||
-                    afterDrop != ReadPackets().Length)
+                    history.Skip(afterDrop).Any(late => !late.StartsWith("0203") && !late.StartsWith("0201") ||
+                        !history.Take(afterDrop).Any(p => p.StartsWith("0200") && p.Substring(4, 16) == late.Substring(4, 16))))
                     throw new Exception("Reconnect did not start cleanly");
                 var replacementPlayer = Application.Current.Windows.OfType<PlayerWindow>().Single();
                 if (!replacementPlayer.Attached || player == replacementPlayer) throw new Exception("Stale child");

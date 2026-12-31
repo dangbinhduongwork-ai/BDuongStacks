@@ -16,7 +16,12 @@ internal static class RecoveryTests
         await Abort(device, phone);
         await Channel(device, phone);
         await Reconnect(device, phone);
+        await HeldAcrossLoss(device, phone);
     }
+
+    // A new server cannot lift another server's fingers one by one, see LostContacts.
+    static bool Cancelled(string[] sent, string[] held) => sent.Length == 2 && sent[0].StartsWith("0203") && sent[1].StartsWith("0201") &&
+        sent[0].Substring(4, 16) == sent[1].Substring(4, 16) && held.Contains(sent[0].Substring(4, 16));
 
     static async Task Until(Func<bool> ready, double seconds, string what, Task? run = null)
     {
@@ -118,12 +123,10 @@ internal static class RecoveryTests
             await Drop();
             await Task.Delay(250);
             var after = Program.ReadPackets().Skip(count).ToArray();
-            if (after.Length != 2 || after.Any(p => !p.StartsWith("0201")) ||
-                !after.Select(p => p.Substring(4, 16)).Order().SequenceEqual(held))
-                throw new Exception("Expected exactly the two missing lifts, got " + string.Join(" ", after));
+            if (!Cancelled(after, held)) throw new Exception("Expected one cancelled gesture, got " + string.Join(" ", after));
             if (surface.Engine.Count != 0 || !overlay.IsVisible || !player.Attached || player.Child != child || last?.VideoRun != 1)
                 throw new Exception("Touch recovery disturbed the picture or kept a contact");
-            Console.WriteLine("PASS · dead touch channel reopens under the same video, lifts two held fingers and replays nothing");
+            Console.WriteLine("PASS · dead touch channel reopens under the same video, cancels two held fingers and replays nothing");
 
             await Program.WaitForFixtureFocus(overlay, surface);
             count = Program.ReadPackets().Length;
@@ -165,6 +168,62 @@ internal static class RecoveryTests
         }
     }
 
+    // Android keeps the fingers of a dead server down. Whether the same session
+    // reconnects or the user opens another one, the next channel must cancel them first.
+    static async Task HeldAcrossLoss(Device device, Phone phone)
+    {
+        foreach (bool sameSession in new[] { true, false })
+        {
+            var prefs = new Preferences { Options = new() { Audio = false, UseHistory = false, Integrated = true } };
+            prefs.Active.Nodes.Add(new("B", .3, .3));
+            var session = new Session(device, phone, prefs, () => { }, Console.WriteLine, _ => { });
+            var run = session.Run();
+            Overlay? first = null, second = null;
+            try
+            {
+                await Until(() => (first = Application.Current.Windows.OfType<Overlay>().SingleOrDefault(w => w.IsVisible)) != null, 15, "video", run);
+                var surface = ((Grid)first!.Content).Children.OfType<Surface>().Single();
+                await Program.WaitForFixtureFocus(first, surface);
+                surface.Engine.Key("B", true);
+                await Task.Delay(150);
+                var sent = Program.ReadPackets();
+                if (surface.Engine.Count != 1 || !sent[^1].StartsWith("0200")) throw new Exception("Held contact before the loss");
+                // The control server dies first, so no lift reaches the phone.
+                File.WriteAllText(Android.Tool("refuse-control"), "1");
+                File.WriteAllText(Android.Tool("drop-control"), "1");
+                await Until(() => surface.InputActive?.Invoke() == false, 5, "control drop", run);
+                File.WriteAllText(Android.Tool("drop-stream"), "1");
+                await Until(() => !first.IsVisible, 8, "video drop");
+                if (!sameSession)
+                {
+                    session.Stop();
+                    try { await run.WaitAsync(TimeSpan.FromSeconds(12)); } catch (OperationCanceledException) { }
+                }
+                if (Program.ReadPackets().Length != sent.Length) throw new Exception("A lift reached a dead server");
+                File.Delete(Android.Tool("drop-stream"));
+                File.Delete(Android.Tool("refuse-control"));
+                if (!sameSession)
+                {
+                    session = new Session(device, phone, prefs, () => { }, Console.WriteLine, _ => { });
+                    run = session.Run();
+                }
+                await Until(() => (second = Application.Current.Windows.OfType<Overlay>().SingleOrDefault(w => w.IsVisible && w != first)) != null, 25, "next channel", run);
+                await Task.Delay(300);
+                var after = Program.ReadPackets().Skip(sent.Length).ToArray();
+                if (!Cancelled(after, [sent[^1].Substring(4, 16)]))
+                    throw new Exception("Expected one cancelled gesture, got " + string.Join(" ", after));
+                Console.WriteLine("PASS · a finger held when the phone vanished is cancelled once by " + (sameSession ? "the reconnected session" : "the next session"));
+            }
+            finally
+            {
+                File.Delete(Android.Tool("drop-stream"));
+                File.Delete(Android.Tool("refuse-control"));
+                File.Delete(Android.Tool("drop-control"));
+                if (!run.IsCompleted) { session.Stop(); await run.WaitAsync(TimeSpan.FromSeconds(12)); }
+            }
+        }
+    }
+
     static async Task Reconnect(Device device, Phone phone)
     {
         var prefs = new Preferences { Options = new() { Audio = false, UseHistory = false, Integrated = true } };
@@ -197,7 +256,10 @@ internal static class RecoveryTests
             }
             try { await run.WaitAsync(TimeSpan.FromSeconds(12)); throw new Exception("Reconnected without a limit"); }
             catch (IOException e) when (e.Message.Contains("5 lần")) { }
-            if (notes.Count(n => n.StartsWith("Đã tìm lại điện thoại")) != 5 || Program.ReadPackets().Length != packets ||
+            // Each new channel cancels what the dead one may have left. Never a press or a movement.
+            var sent = Program.ReadPackets().Skip(packets).ToArray();
+            if (notes.Count(n => n.StartsWith("Đã tìm lại điện thoại")) != 5 || sent.Any(p => !p.StartsWith("0203") && !p.StartsWith("0201")) ||
+                sent.Select(p => p.Substring(4, 16)).Distinct().Count() > 1 ||
                 Application.Current.Windows.OfType<PlayerWindow>().Any()) throw new Exception("Reconnect count, replay or orphan");
             Console.WriteLine("PASS · five consecutive losses recover, the sixth stops, no input replay or orphan window");
         }

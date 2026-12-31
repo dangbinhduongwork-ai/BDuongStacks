@@ -14,20 +14,15 @@ static class ResilienceChecks
 
         Contact[] four = [new(1, 0, .1, .8), new(2, 0, .9, .5), new(3, 0, .7, .4), new(4, 0, .5, .5)];
         var lost = new LostContacts();
-        lost.Track(four, 1600, 720, 1000);
-        lost.Track([new(4, 2, .6, .5), new(2, 1, .9, .5)], 1600, 720, 1500);
-        var lifts = lost.Lifts(2000);
-        check(lifts.Length == 4 && lifts.All(c => c.Action == 1) && (lost.Width, lost.Height) == (1600, 720),
-            "held fingers and an unconfirmed lift are released, never pressed or moved");
-        check(lost.Lifts(4500).Any(c => c.Id == 2) && !lost.Lifts(4501).Any(c => c.Id == 2) && lost.Lifts(4501).Length == 3,
-            "a lift older than three seconds counts as delivered");
-        lost.Track([new(2, 0, .9, .5)], 1600, 720, 9000);
-        check(lost.Lifts(60_000).Any(c => c.Id == 2), "a new press of the same finger is held again");
-        check(new LostContacts().Lifts(0).Length == 0, "no touch, no release");
-        var many = new LostContacts();
-        many.Track([new(999, 0, .5, .5)], 100, 100, 0);
-        for (int i = 0; i < 500; i++) many.Track([new(i, 0, 0, 0), new(i, 1, 0, 0)], 100, 100, i * 100);
-        check(many.Lifts(50_000) is { Length: <= 40 } kept && kept.Any(c => c.Id == 999), "old lifts are pruned, a long hold is not");
+        check(lost.Release().Length == 0, "no touch, no release");
+        lost.Track(four, 1600, 720);
+        check(lost.Release() is [{ Action: 3 } cancel, { Action: 1 } lift] && cancel.Id == lift.Id && four.Any(c => c.Id == cancel.Id) &&
+            (lost.Width, lost.Height) == (1600, 720), "several held fingers need one cancel, never a press or a movement");
+        lost.Track([new(2, 1, .9, .5)], 1600, 720);
+        check(lost.Release().Length == 2, "a lift written to a dying socket is not proof of delivery");
+        var relay = new LostContacts();
+        relay.Track(lost.Release(), 1600, 720);
+        check(relay.Release() is [{ Action: 3 }, { Action: 1 }], "an inherited cancel survives one more early loss");
 
         var folder = Directory.CreateTempSubdirectory("BD-log-");
         try

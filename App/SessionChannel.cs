@@ -14,6 +14,23 @@ internal partial class Session
     int channelEpoch;
     bool Reopening => reopening is { IsCompleted: false };
 
+    // Gestures a dead server may have left open, by phone. Shared by later sessions in
+    // this process because a cable may return after recovery gave up. Memory and UI thread only.
+    static readonly Dictionary<string, (Contact[] Points, int Width, int Height)> unlifted = [];
+
+    void Remember(TouchLink dead)
+    {
+        if (dead.Unlifted() is { Points.Length: > 0 } lost) unlifted[device.Serial] = lost;
+    }
+
+    // Before any new input. Never replay a press or a movement.
+    void Settle(TouchLink fresh)
+    {
+        if (!unlifted.TryGetValue(device.Serial, out var lost)) return;
+        fresh.QueueContacts(lost.Points, lost.Width, lost.Height);
+        if (!fresh.Failed) unlifted.Remove(device.Serial);
+    }
+
     TouchLink CreateChannel(Options o)
     {
         TouchLink? channel = null;
@@ -54,6 +71,7 @@ internal partial class Session
         try
         {
             await broken.DisposeAsync();
+            Remember(broken);
             foreach (int delay in ReopenDelays)
             {
                 await Task.Delay(delay, token);
@@ -67,8 +85,7 @@ internal partial class Session
                     continue;
                 }
                 if (token.IsCancellationRequested) { await fresh.DisposeAsync(); return; }
-                // The old server may have died with fingers down. Lift them, never press again.
-                broken.LiftOn(fresh);
+                Settle(fresh);
                 link = fresh;
                 // Its failure notice was ignored if it ran before the assignment.
                 if (fresh.Failed) { await fresh.DisposeAsync(); continue; }

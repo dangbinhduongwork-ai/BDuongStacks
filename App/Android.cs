@@ -227,19 +227,14 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     bool uploadStarted;
     volatile bool closing;
     int failed;
-    long failedAt;
     readonly LostContacts contacts = new();
     internal bool Failed => Volatile.Read(ref failed) != 0;
     // Android refused injection. Opening another channel cannot help.
     internal bool Blocked { get; private set; }
-    internal void LiftOn(TouchLink next)
-    {
-        if (contacts.Lifts(Volatile.Read(ref failedAt)) is { Length: > 0 and <= 128 } lifts)
-            next.QueueContacts(lifts, contacts.Width, contacts.Height);
-    }
+    internal (Contact[] Points, int Width, int Height) Unlifted() => (contacts.Release(), contacts.Width, contacts.Height);
     void Track(in Queued item)
     {
-        if (item.Points != null) contacts.Track(item.Points.AsSpan(0, item.Length / 32), item.Width, item.Height, Environment.TickCount64);
+        if (item.Points != null) contacts.Track(item.Points.AsSpan(0, item.Length / 32), item.Width, item.Height);
     }
     public async Task Open(CancellationToken cancel)
     {
@@ -289,7 +284,6 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     void Fail(string message)
     {
         if (closing || Interlocked.Exchange(ref failed, 1) != 0) return;
-        Volatile.Write(ref failedAt, Environment.TickCount64);
         error(message);
     }
     async Task ReadLoop(NetworkStream stream)

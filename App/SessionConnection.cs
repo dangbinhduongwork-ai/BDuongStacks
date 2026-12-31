@@ -91,6 +91,7 @@ internal partial class Session
             try
             {
                 link = await OpenChannel(o, token);
+                Settle(link);
                 // A failure notice that ran before this assignment had no owner.
                 if (link.Failed) ChannelLost(link, "Đã mất kênh cảm ứng.", o);
             }
@@ -100,6 +101,7 @@ internal partial class Session
             }
         }
         else if (o.UseOverlay) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
+        bool lost = false;
         try
         {
             bool fallback = false;
@@ -220,7 +222,7 @@ internal partial class Session
                 }
                 if (code == 0) break;
                 // A link that flaps while recovering drops before its first frame.
-                if (code == 2 && (started || reconnects.Used > 0)) return true;
+                if (code == 2 && (started || reconnects.Used > 0)) return lost = true;
                 if (!started && o.Uhid && code == 1)
                 {
                     o = o with { Uhid = false, Mapped = false };
@@ -252,7 +254,11 @@ internal partial class Session
             if (reopening != null) await reopening.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
             reopening = null;
             channelLife?.Dispose(); channelLife = null;
-            if (link != null) await link.DisposeAsync();
+            if (link != null)
+            {
+                await link.DisposeAsync();
+                if (lost || link.Failed) Remember(link);
+            }
             link = null;
         }
         return false;

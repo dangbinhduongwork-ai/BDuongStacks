@@ -125,6 +125,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
                     {
                         if (resume == null || devices.Any(d => d.Serial == device.Serial && d.State != "offline") ||
                             await resume.Retry(Environment.TickCount64, retry.Token) is not { } matched) continue;
+                        if (matched.Serial != device.Serial && unlifted.Remove(device.Serial, out var held)) unlifted[matched.Serial] = held;
                         device = matched;
                     }
                     else if (resume != null && !await resume.Matches(retry.Token))
