@@ -1,3 +1,32 @@
+# Phát hành Community v1.40.1 đến v1.44.0 · 31/12/2026
+
+Hoàn tất năm GitHub Release công khai. Latest là v1.44.0. Bảng dưới thay cho các ghi chú chuẩn bị trước đó. Mỗi bản có ZIP, Setup, 30 gói vá và ba tệp xác minh. Đã đối chiếu tag, commit, GitHub Actions, tên, kích thước và SHA-256 của 175 tệp. Setup chưa ký Authenticode. Danh sách SHA-256 cho trình cập nhật được ký ECDSA.
+
+| Bản | Commit | Kiểm tra lõi | GitHub Actions | Bản vá liền trước (byte) |
+|---|---|---:|---|---:|
+| [v1.40.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.40.1) | `c7be709` | 13.659 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52895465647) | 853.609 |
+| [v1.41.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.41.0) | `e2cf1a2` | 13.839 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52897161005) | 873.893 |
+| [v1.42.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.42.0) | `916b455` | 13.847 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52898924557) | 872.268 |
+| [v1.43.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.43.0) | `f3a0240` | 13.851 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52900680600) | 857.976 |
+| [v1.44.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.44.0) | `99662ad` | 13.954 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52902643192) | 876.136 |
+
+## Kết quả kiểm thử và cập nhật
+
+- Mỗi bản chạy scripts/package.ps1 gồm scripts/check.ps1, thử WPF, D3D11, cài đặt cách ly, phục hồi và Android mô phỏng qua USB, Wi-Fi. Thử lại ZIP với scripts/audit-package.ps1, scripts/smoke.ps1, Tests --cfg và dùng scripts/sign.ps1, scripts/release.ps1, scripts/release.ps1 -Publish sau khi CI đạt.
+- Tests --verify-latest tải lại và xác minh Setup, ZIP từng bản. Tests --replay-update chạy tổng cộng 20 lượt ngoại tuyến và trực tuyến. Từng bản nâng từ bản liền trước. v1.44.0 thử thêm từ v1.40.0, v1.40.1, v1.41.0, v1.42.0 và v0.42.1. Kiểm tra phục hồi sau lỗi khởi động giả lập trước khi công khai và mở lại bản mới bằng bản vá đã tải.
+- Windows từ chối thay App/Session.cs khi Git chuyển sang v1.42.0 và v1.44.0. Đã đối chiếu nội dung nguồn, cập nhật đúng tệp còn thiếu và kiểm tra toàn bộ cây Git trùng commit đích trước khi đóng gói. Không thay tag công khai.
+
+## Đối chứng sáu vấn đề
+
+1. Khóa đọc hồ sơ, mở khóa rồi thử lưu trước khi đọc lại. Tệp còn nguyên X 1,72, 90 FPS, tắt lịch sử. Đọc lại thành công. Chỉ thay tùy chọn dùng mốc .settings riêng với .previous của bộ phím.
+2. Trên DLL từ ZIP v1.41.0 và v1.44.0, bản sao CFG có X 1,30, Y 1,14, 800 DPI. 417 cú lia mô phỏng giữ W+D, bắn và ngắm, nhả hết bốn điểm. Ở 1.000 Hz gửi 120 Hz, 1920×1080, Custom nhận đều hoặc dồn 16 mẫu × 4 đều đi 96 px. Precision hai nhóm 16 mẫu tăng từ 329 lên 370 px khi đổi 8 thành 9 đơn vị. Cả hai ZIP cho cùng kết quả trên 41.160 cặp. Còn 2.600 cặp lệch trên 1 px, lớn nhất 35 px. Xem QUALITY.md.
+3. Auto từ chối 120 báo cáo trải trên 239, 477, 596 giây hoặc dồn trong 60 giây. Phiên cũ thiếu chứng cứ liên tục vẫn xem được.
+4. Lượt đo ba phút chuyển ứng dụng sau 90 giây chỉ giữ 90/180 mẫu. Thiếu định danh thì ghi rõ chỉ đo luồng video. Không tự bật báo cáo nền.
+5. Ba đoạn đổi màu GPU dùng mốc riêng. Không ghi lại 256 mẫu cũ khi ngừng lia. Trường hợp chỉ có một phiên để trống ô B.
+6. Mô phỏng Wi-Fi Cân bằng, màn 120 Hz, mở ở 44 °C, sau 120 giây ổn định ở 36 °C và RTT tốt có thể thử 90 FPS. Kiểm tra thêm bước 120, giới hạn màn, cấu hình thủ công, không đủ điều kiện và quay về mức trước.
+
+**Chưa kiểm chứng trên thiết bị thật.** Không có điện thoại ADB đã cấp quyền trong đợt này. Tiếp theo thực hiện DEVICE-TEST.md với cùng game qua USB và Wi-Fi, đo FPS hiển thị, độ trễ bấm đến hình, nhiệt và tải GPU. Ghi rõ model, độ phân giải, codec, thời lượng và cấu hình chuột. Không suy diễn số đo trò chơi từ bài thử trên PC.
+
 # Chuẩn bị v1.44.0 · Phục hồi Wi-Fi sau khi điện thoại nguội
 
 - Wi-Fi Auto có thể tăng từng bước 60 → 90 → 120 FPS khi trần ban đầu bị giới hạn bởi nhiệt và thiết bị đáp ứng được.
