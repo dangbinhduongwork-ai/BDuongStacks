@@ -1,3 +1,7 @@
+# v1.52.0 · So sánh FPS khi bật và tắt GPU Super Sharp
+
+Đo riêng USB và Wi-Fi, cùng game, điện thoại, cảnh, GPU, tần số, kích thước, bitrate và codec. Từng chế độ tắt, Lite và đầy đủ chạy ba lượt 10 phút xen kẽ cùng phiên dài 30 phút để xét nhiệt. Xuất CSV thủ công theo QUALITY.md. Ghi riêng p95 và p99 đường chuột trên PC, kiểm tra độ trễ bấm đến hình và các lần nhả ngón. Không dùng mô phỏng thay kết quả này.
+
 # v1.51.0 · Phục hồi USB khi máy nóng lại giữa chừng
 
 Quan sát nhiệt độ và trần qua các nấc tự động, không chủ động làm nóng máy. Khi đang chơi, thiếu mẫu nhiệt hoặc có tắc nghẽn, không tăng. Với Wi-Fi, so thông số đang dùng với mục tiêu trong Theo dõi và xác nhận không mở lại video khi đã hết lượt thử.

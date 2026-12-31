@@ -1,3 +1,7 @@
+# v1.52.0 · So sánh FPS khi bật và tắt GPU Super Sharp
+
+VideoSegments tính thứ tự đoạn tại lúc xuất CSV, dùng FilterState.Effective và VideoRun. Không ghi tên ứng dụng, định danh GPU hoặc ánh xạ phím. Chế độ --journal-checks chạy nhật ký trong thư mục tạm. Xem QUALITY.md để so hai CSV đủ điều kiện.
+
 # v1.51.0 · Phục hồi USB khi máy nóng lại giữa chừng
 
 UsbRecovery.ThermalCut giữ mục tiêu lớn hơn chỉ khi đúng kế hoạch thử phục hồi vì nhiệt đang dang dở. Loại mốc lùi cũ, kiểm tra lại điều kiện trước mỗi nấc. WifiRecovery.LimitHint giải thích trần mà không mở thêm luồng và không tăng ngân sách thử.

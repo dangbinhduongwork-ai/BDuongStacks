@@ -1,3 +1,9 @@
+# v1.52.0 · So sánh FPS khi bật và tắt GPU Super Sharp
+
+Đã chạy build Solution Release không cảnh báo, Tests và Tests --cfg, Integration --journal-checks, test-session-summary.ps1. Mẫu CSV kiểm tra chính xác chênh lệch FPS và điểm phần trăm bỏ khung, từ chối đổi màu, khác đường truyền, màn hình chia đôi hoặc nhịp không đều. ADB chưa có máy được cấp quyền.
+
+Chuẩn bị phát hành Community. Chạy scripts/package.ps1, thử CFG, chữ ký, khởi động và nâng cấp từ v1.51.0. Ghi xác nhận GitHub sau đợt phát hành. Chưa có số đo trên Android thật.
+
 # v1.51.0 · Phục hồi USB khi máy nóng lại giữa chừng
 
 Tests Release đạt 16.378 kiểm tra, dựng Integration và chạy JournalChecks thành công. Đã mô phỏng USB thường và nhanh với pin 44 → 36 °C, nóng lại ở 90 và ở 120. Trần trở về 120 khi đủ điều kiện. Trần 90 đã học vẫn giữ. Sáu chế độ Wi-Fi có kiểm tra mức giữ sau khi mát.
