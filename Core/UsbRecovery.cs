@@ -6,8 +6,12 @@ public sealed class UsbRecovery
 {
     const int MaxTrials=7; // three size cuts and 120 → 90 → 60 → 45 → 30
     readonly Stack<(Plan From, Plan To)> reductions = new(MaxTrials);
-    public bool HasPath => blocked || reductions.Count>0;
+    public bool HasPath => blocked || reductions.Count>0 || coolingCap>0;
     public bool TrialStopped => blocked || attempted>=MaxTrials;
+    public bool ThermalTrial { get; private set; }
+    public string? TrialLimit => thermalCuts>2 ? "pin nóng nhiều lần, giữ mức USB an toàn đến hết phiên" :
+        TrialStopped ? "giữ mức USB an toàn đến hết phiên" : null;
+    int coolingCap,thermalCuts;
     Plan? rollback, trial;
     int attempted;
     bool blocked;
@@ -18,6 +22,8 @@ public sealed class UsbRecovery
     {
         reductions.Clear();
         trial=rollback=null;
+        coolingCap=0;
+        ThermalTrial=false;
     }
 
     static bool Eligible(Device d, Options o) =>
@@ -25,9 +31,46 @@ public sealed class UsbRecovery
         o is { Wireless:false, Fps:0, Size:0, Mbps:0, Record:false, Suggestion:null, UseOverlay:true }
         && (o.FpsGame && (o.SmartFps || o.Preset==VideoPreset.Auto) || VideoPolicy.LowDelay(o.Preset));
 
+    public void Start(Device device,Options o,Phone phone,Plan selected)
+    {
+        InvalidatePath();
+        if (Eligible(device,o) && phone.BatteryC>=43 && selected.Fps==60 && selected==Plan.Pick(phone,o))
+            coolingCap=120;
+    }
+
+    public void ThermalCut(Device device,Options o,Plan before)
+    {
+        InvalidatePath();
+        if (!Eligible(device,o) || before.Fps<=60) return;
+        if (++thermalCuts>2) { blocked=true; return; }
+        coolingCap=before.Fps;
+    }
+
+    public Plan? AfterCooling(Device device,Options o,Phone fresh,Plan current,bool stable,bool idle)
+    {
+        if (coolingCap==0 || !stable || !idle || TrialStopped || !Eligible(device,o) ||
+            fresh.BatteryC is not (>0 and <40) || reductions.Count!=0) return null;
+        var ceiling=Plan.Pick(fresh,o);
+        int limit=Math.Min(coolingCap,ceiling.Fps);
+        if (current.Fps>=limit || current.Fps<60 || ceiling.Codec!=current.Codec ||
+            ceiling.Audio!=current.Audio || ceiling.Hardware!=current.Hardware) return null;
+        var step=current.Recover(fresh,o);
+        if (step.Fps<=current.Fps || step.Fps>limit) return null;
+        attempted++;
+        ThermalTrial=true;
+        rollback=current;
+        if (step.Fps==limit) coolingCap=0;
+        return trial=step with { Size=Math.Min(current.Size,step.Size), Mbps=Math.Min(current.Mbps,step.Mbps) };
+    }
+
+    public bool AtCoolingLimit(Phone fresh, Options o,Plan current) =>
+        coolingCap>0 && fresh.BatteryC is >0 and <40 &&
+        current.Fps>=Math.Min(coolingCap,Plan.Pick(fresh,o).Fps);
+
     public void Reduced(Device d, Options o, Plan from, Plan to)
     {
         if (!Eligible(d,o) || blocked || from==to) return;
+        coolingCap=0;
         // Lower can cap the long edge at 1280 on the same step as 90 → 60.
         // Split this into two reversible steps so a raise never changes both.
         if (from.Size<to.Size || from.Fps<to.Fps || to.Size<=0 || to.Fps<=0 ||
@@ -59,6 +102,7 @@ public sealed class UsbRecovery
         if (step.To!=current && (trial!=current || current.Mbps>step.To.Mbps ||
             (current with { Mbps=step.To.Mbps })!=step.To)) return null;
         reductions.Pop();
+        ThermalTrial=false;
         attempted++;
         rollback=current;
         var candidate=step.From;

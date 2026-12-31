@@ -121,12 +121,14 @@ internal partial class Session
                     (plan!=ceiling.Current(phone,o,FreshTemperature()) ||
                      ceiling.Thermal && FreshTemperature() is not (>0 and <40));
                 bool usbTrial=!device.Wireless && usbRecovery.HasPath;
-                string? wait=wifiTrial ? wifiRecovery.TrialLimit :
-                    usbTrial && usbRecovery.TrialStopped ? "giữ mức USB an toàn đến hết phiên" : null;
+                string? wait=wifiTrial ? wifiRecovery.TrialLimit : usbTrial ? usbRecovery.TrialLimit : null;
                 if ((wifiTrial || usbTrial) && wait==null)
                 {
                     wait=FreshTemperature() is not (>0 and <40) ? "chờ nhiệt độ pin mới dưới 40 °C" :
+                        usbTrial && usbRecovery.AtCoolingLimit(phone with { BatteryC=FreshTemperature() },o,plan)
+                            ? "đã đạt trần USB của thiết bị hoặc cấu hình" :
                         !policy.CanRecover ? "chờ 90 giây ổn định" :
+                        sharp?.Enabled==true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps) ? "chờ giảm tải GPU" :
                         overlay?.Busy==true ? "mở khóa chuột và nhả phím để thử tăng khi nghỉ" :
                         overlay is not { InputIdle:true,HasInputFocus:true } ? "chờ nghỉ trong cửa sổ chiếu" :
                         wifiTrial ? wifiPacing.RecoveryWait(watch.Elapsed.TotalSeconds,plan.Fps) : null;
@@ -283,13 +285,15 @@ internal partial class Session
                         !(sharp?.Enabled == true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps)))
                     {
                         var upper = Plan.Pick(phone with { BatteryC = temp }, o with { Learned = 0 });
-                        var higherUsb = usbRecovery.TryRaise(device,o,plan,upper,policy.CanRecover && roomToRaise,
-                            pulse==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true });
+                        bool idle=pulse==null && overlay is { Busy:false, InputIdle:true, HasInputFocus:true };
+                        var higherUsb = usbRecovery.AfterCooling(device,o,phone with { BatteryC=FreshTemperature() },
+                            plan,policy.CanRecover && roomToRaise,idle) ??
+                            usbRecovery.TryRaise(device,o,plan,upper,policy.CanRecover && roomToRaise,idle);
                         if (higherUsb!=null || !usbRecovery.HasPath && !recovered && upper.Fps > plan.Fps)
                         {
                             next = higherUsb ?? plan.Recover(phone with { BatteryC = temp }, o);
                             recovered |= next.Fps>plan.Fps;
-                            if (next.Fps>plan.Fps && !mode.Sharp && o.Suggestion == null && journal == null)
+                            if (!usbRecovery.ThermalTrial && next.Fps>plan.Fps && !mode.Sharp && o.Suggestion == null && journal == null)
                             {
                                 prefs.Options = prefs.Options with { Learned = next.Fps < upper.Fps ? next.Fps : 0 };
                                 save();
@@ -301,7 +305,7 @@ internal partial class Session
                 }
                 bool thermal = policy.ThermalLimit && plan.Fps > 60;
                 if (thermal && device.Wireless) wifiRecovery.ThermalCut();
-                if (thermal && !device.Wireless) usbRecovery.InvalidatePath();
+                if (thermal && !device.Wireless) usbRecovery.ThermalCut(device,o,restore ?? plan);
                 if (restore is { } original)
                 {
                     restore = null;
@@ -313,7 +317,7 @@ internal partial class Session
                 if (!device.Wireless && !thermal && usbRecovery.Reject(plan) is { } previousUsb)
                 {
                     next=previousUsb;
-                    if (next.Fps<plan.Fps && !mode.Sharp && journal==null)
+                    if (!usbRecovery.ThermalTrial && next.Fps<plan.Fps && !mode.Sharp && journal==null)
                     {
                         prefs.Options=prefs.Options with { Learned=next.Fps };
                         save();

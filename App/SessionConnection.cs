@@ -55,6 +55,7 @@ internal partial class Session
         if (display > 0) note($"Màn hình Windows · {display} Hz" + (Glass.QuietSession ? " · giảm chuyển động khi thi đấu" : ""));
         token.ThrowIfCancellationRequested();
         var plan = Plan.Pick(phone, o);
+        if (!device.Wireless && restore==null) usbRecovery.Start(device,o,phone,plan);
         networkGame=null;
         networkFilter=null;
         learnedLink = null;
@@ -186,7 +187,7 @@ internal partial class Session
                 }
                 if (!started && code==1 && !device.Wireless && usbRecovery.Reject(plan) is { } safeUsb)
                 {
-                    if (plan.Fps>safeUsb.Fps && !mode.Sharp && !o.Record && o.Suggestion==null && choice is { Track:false })
+                    if (!usbRecovery.ThermalTrial && plan.Fps>safeUsb.Fps && !mode.Sharp && !o.Record && o.Suggestion==null && choice is { Track:false })
                     {
                         prefs.Options=prefs.Options with { Learned=safeUsb.Fps };
                         save();

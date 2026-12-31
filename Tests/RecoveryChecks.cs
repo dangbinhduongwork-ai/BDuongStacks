@@ -92,6 +92,58 @@ static class RecoveryChecks
         check(Plan.Pick(phone with { BatteryC=44 },wireless).Fps<=60,"Wi-Fi still observes thermal ceiling");
         var airAuto=(o with {WifiMode=WifiMode.Balanced}).ForPlayback(air);
         var hotPhone=phone with {BatteryC=44};
+        foreach(bool fast in new[]{false,true})
+        foreach(bool smart in new[]{false,true})
+        {
+            var cable=(o with { UsbFast=fast, SmartFps=smart, UseHistory=smart }).ForPlayback(usb);
+            var initialUsb=Plan.Pick(hotPhone,cable);
+            var thermalUsb=new UsbRecovery();
+            thermalUsb.Start(usb,cable,hotPhone,initialUsb);
+            var activeUsb=initialUsb;
+            for(int cycle=0;cycle<3;cycle++)
+            {
+                foreach(int expected in new[]{90,120})
+                {
+                    Plan? NextUsb(Phone p,bool stable=true,bool idle=true)=>
+                        thermalUsb.AfterCooling(usb,cable,p,activeUsb,stable,idle);
+                    check(NextUsb(phone,false)==null && NextUsb(phone,idle:false)==null &&
+                        NextUsb(hotPhone)==null && NextUsb(phone with {BatteryC=0})==null &&
+                        NextUsb(phone with {BatteryC=40})==null,"USB veto while busy, hot or stale");
+                    var raised=NextUsb(phone);
+                    check(raised?.Fps==expected && raised.Size<=activeUsb.Size && raised.Mbps<=activeUsb.Mbps &&
+                        thermalUsb.ThermalTrial,$"USB thermal cycle {cycle} fast={fast} smart={smart} target={expected}");
+                    activeUsb=raised!;
+                }
+                thermalUsb.ThermalCut(usb,cable,activeUsb);
+                check(thermalUsb.Reject(activeUsb)==null,"Never roll back to an earlier heat cycle");
+                activeUsb=activeUsb.UnderLoad(hotPhone,cable,true);
+            }
+            check(thermalUsb.TrialLimit?.Contains("pin nóng")==true && thermalUsb.AfterCooling(usb,cable,phone,activeUsb,true,true)==null,
+                "Bound reheating retries on USB");
+            var heatRetry=new UsbRecovery();
+            heatRetry.Start(usb,cable,hotPhone,initialUsb);
+            var trialUsb=heatRetry.AfterCooling(usb,cable,phone,initialUsb,true,true)!;
+            check(heatRetry.Reject(trialUsb)==initialUsb && heatRetry.ThermalTrial && heatRetry.TrialStopped &&
+                heatRetry.AfterCooling(usb,cable,phone,initialUsb,true,true)==null,"USB thermal rollback cannot teach a permanent cap");
+            foreach(var user in new[]{cable with {Fps=60},cable with {Size=1280},cable with {Mbps=14},
+                cable with {Record=true},cable with {Suggestion=new(60,1280,14)}})
+            {
+                var manualUsb=new UsbRecovery();
+                var pinned=Plan.Pick(hotPhone,user);
+                manualUsb.Start(usb,user,hotPhone,pinned);
+                check(!manualUsb.HasPath && manualUsb.AfterCooling(usb,user,phone,pinned,true,true)==null,"USB respects manual profiles");
+            }
+            var limitedUsb=new UsbRecovery();
+            var keep60=cable with { Learned=60 };
+            limitedUsb.Start(usb,keep60,hotPhone,initialUsb);
+            check(limitedUsb.AtCoolingLimit(phone,keep60,initialUsb) && !limitedUsb.AtCoolingLimit(hotPhone,keep60,initialUsb)
+                && limitedUsb.AfterCooling(usb,keep60,phone,initialUsb,true,true)==null,"Show the reason for holding 60 after cooling");
+            var capped=cable with { Learned=90 };
+            limitedUsb.Start(usb,capped,hotPhone,initialUsb);
+            var limitedStep=limitedUsb.AfterCooling(usb,capped,phone,initialUsb,true,true);
+            check(limitedStep?.Fps==90 && limitedUsb.AfterCooling(usb,capped,phone,limitedStep,true,true)==null,
+                "Existing learned cap survives a thermal start");
+        }
         var thermalPlan=Plan.Pick(hotPhone,airAuto);
         var thermalCeiling=WifiCeiling.AtStart(hotPhone,airAuto,thermalPlan)!;
         var cooldown=new MonitorPolicy();
