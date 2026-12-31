@@ -18,6 +18,18 @@ internal static class JournalChecks
         var health=new InputHealth(null,null,null,120,2,0,500)
             { Setup=MouseSetup.From(new Layout()),PacketHz=500,DispatchHz=120,CameraResets=77 };
         var row=new Live(plan,new(120,0),"1600 × 720",36,"test",Mode:mode,FocusKey:Profiles.Key(game));
+        var export=new VideoSegments();
+        var lite=row with {Filter=initial};
+        if(export.Fields(row)!="1,unknown,," ||
+            export.Fields(lite)!="2,lite,40,upscale" || export.Fields(lite)!="2,lite,40,upscale" ||
+            export.Fields(row with {Filter=initial with {Grade2=3}})!="3,lite,40,upscale" ||
+            export.Fields(row with {Filter=initial with {Lite=false,Status=1}})!="4,full,40,native" ||
+            export.Fields(row with {Filter=initial with {Status=3,Strength=0}})!="5,bypass,0," ||
+            export.Fields(row with {Filter=initial with {Split=1}})!="6,split,," ||
+            export.Fields(row with {Mode=default})!="7,off,0," ||
+            export.Fields(row with {Mode=default,VideoRun=2})!="8,off,0," ||
+            export.Fields(row with {Mode=default,VideoRun=2,FocusKey=null})!="9,off,0,")
+            throw new Exception("CSV mixed video segments or exposed private filter metadata");
         for(int i=-29;i<=3600;i++)
         {
             int count=i switch { -20=>256,2=>110,1780=>99,3580=>100,_=>0 };
