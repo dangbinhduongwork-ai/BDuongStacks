@@ -300,6 +300,7 @@ internal partial class Session
                     return;
                 }
                 bool thermal = policy.ThermalLimit && plan.Fps > 60;
+                if (thermal && device.Wireless) wifiRecovery.ThermalCut();
                 if (thermal && !device.Wireless) usbRecovery.InvalidatePath();
                 if (restore is { } original)
                 {

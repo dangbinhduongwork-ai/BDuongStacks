@@ -23,16 +23,29 @@ public sealed class WifiRecovery
 {
     Plan? baseline, proposed;
     int rateSteps, imageSteps;
+    int thermalCuts;
+    const int MaxThermalCuts=2;
     bool blocked;
     bool raising;
     public Plan? FailedPlan { get; private set; }
     public string? TrialLimit => blocked ? "giữ mức an toàn sau lần thử không ổn định" :
+        thermalCuts>MaxThermalCuts ? "pin nóng nhiều lần, giữ mức an toàn đến hết phiên" :
         imageSteps>=2 ? "đã thử hai mức chất lượng, giữ đến hết phiên" : null;
+
+    // A safety restart ends the old trial. A new stream must independently
+    // pass all stability and RTT checks. Never forgive a failed upgrade.
+    public void ThermalCut()
+    {
+        thermalCuts++;
+        baseline=proposed=null;
+        raising=false;
+        rateSteps=imageSteps=0;
+    }
 
     public Plan? Higher(Plan current, Plan ceiling, Options o, bool stable,
         bool healthyRtt, bool congested, bool idle, bool slowFilter, bool cooledStart=false)
     {
-        if (!stable || !healthyRtt || !idle || congested || blocked || imageSteps>=2 ||
+        if (!stable || !healthyRtt || !idle || congested || blocked || thermalCuts>MaxThermalCuts || imageSteps>=2 ||
             slowFilter || ceiling.Codec != current.Codec || ceiling.Hardware != current.Hardware ||
             ceiling.Audio!=current.Audio || raising && proposed!=current)
             return null;

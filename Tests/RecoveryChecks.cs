@@ -122,6 +122,42 @@ static class RecoveryChecks
             var startHot=Plan.Pick(hot,config);
             var limit=WifiCeiling.AtStart(hot,config,startHot)!;
             var fresh=limit.Current(hot,config,36);
+            var cycles=new WifiRecovery();
+            var currentWifi=startHot;
+            for(int cycle=0;cycle<3;cycle++)
+            {
+                foreach(int cap in new[]{90,120})
+                {
+                    Plan? Next(bool stable=true,bool rtt=true,bool busy=false,bool idle=true,bool slow=false)=>
+                        cycles.Higher(currentWifi,fresh,config,stable,rtt,busy,idle,slow,limit.Thermal);
+                    check(Next(stable:false)==null && Next(rtt:false)==null && Next(busy:true)==null &&
+                        Next(idle:false)==null && Next(slow:true)==null,"Veto repeat thermal recovery "+mode);
+                    var up=Next();
+                    check(up?.Fps==cap && up.Size<=currentWifi.Size && up.Mbps<=currentWifi.Mbps,
+                        $"Wi-Fi reheat {mode} cycle {cycle} cap {cap}");
+                    cycles.Begin(currentWifi,up!,true);
+                    currentWifi=up!;
+                }
+                // Also cover a thermal cut after a bitrate trial.
+                if(cycle==1 && cycles.Higher(currentWifi,fresh,config,true,true,false,true,false,true) is { } imageTrial)
+                {
+                    cycles.Begin(currentWifi,imageTrial,true);
+                    currentWifi=imageTrial;
+                }
+                var oldTrial=currentWifi;
+                currentWifi=currentWifi.UnderLoad(hot,config,true);
+                cycles.ThermalCut();
+                check(currentWifi.Fps==60 && cycles.FailedStart(oldTrial)==null,"Discard stale Wi-Fi rollback on heat");
+            }
+            check(cycles.Higher(currentWifi,fresh,config,true,true,false,true,false,true)==null &&
+                cycles.TrialLimit?.Contains("pin nóng")==true,"Bound Wi-Fi restarts and explain");
+            var failedThermal=new WifiRecovery();
+            var risky=failedThermal.Higher(startHot,fresh,config,true,true,false,true,false,true)!;
+            failedThermal.Begin(startHot,risky,true);
+            check(failedThermal.FailedStart(risky)==startHot,"Failed increase returns safe plan");
+            failedThermal.ThermalCut();
+            check(failedThermal.Higher(startHot,fresh,config,true,true,false,true,false,true)==null,
+                "Heat cannot reopen a failed Wi-Fi trial");
             check(limit.Thermal && startHot.Fps==60 && fresh==ceiling && fresh.Fps==120 &&
                 new WifiCeiling(startHot).Current(hot,config,36)==startHot,"Only lift temporary heat cap "+mode);
             foreach (double temp in new[]{0,40,43,double.NaN,MonitorPolicy.CurrentTemperature(36,1,22)})
