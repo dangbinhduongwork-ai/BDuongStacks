@@ -365,15 +365,16 @@ internal static class Program
         Console.WriteLine("PASS · persistent echo probe and warmup exclusion");
         var journalStore = new PlayHistory(Android.Tool("history-test"));
         var tracked = new PlayJournal(Guid.NewGuid(), phone, Plan.Pick(phone, new()), "first.example", 144);
-        var observed = new Live(Plan.Pick(phone, new()), new(117, 0), "1600 × 720", 37, "test");
+        var observed = new Live(Plan.Pick(phone, new()), new(117, 0), "1600 × 720", 37, "test",
+            FocusKey:Profiles.Key("long.example"));
         var trialStats = new Latency(150, 1, 3) { P99 = 6 };
         var trialMouse = new InputHealth(trialStats, trialStats, trialStats, 120, 15, 0, 160)
         { Setup = MouseSetup.From(new Layout()), PacketHz = 990, DispatchHz = 117 };
-        for (int i = 0; i < 40; i++) tracked.Add(observed with { Input = trialMouse }, i);
+        for (int i = 0; i < 40; i++) tracked.Add(observed with { Input = trialMouse,FocusKey=Profiles.Key("first.example") }, i);
         tracked.Observe("second.example", 144);
         for (int i = 40; i < 76; i++) tracked.Add(observed with
         {
-            Stats = new(99, 1),
+            Stats = new(99, 1), FocusKey=Profiles.Key("second.example"),
             Input = trialMouse with { Rate = i < 60 ? 120 : 240 }
         }, i);
         tracked.Observe(null, 144);
@@ -384,6 +385,7 @@ internal static class Program
             journalStore.Read(device.Serial, "second.example").Single().Stats.MeanFps != 99)
             throw new Exception("Mixed app session history");
         Console.WriteLine("PASS · per-game segments use the same session ID and separate frame totals");
+        await JournalChecks.CheckFocus(journalStore,device.Serial);
         var combatClock = new SessionLatency();
         var endurance = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "long.example", 144, latency: combatClock);
         for (int i = 0; i < 600; i++)
@@ -412,7 +414,7 @@ internal static class Program
         Console.WriteLine("PASS · Wi-Fi history saves its own echo and can be removed without losing USB history");
         var hour = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "hour.example", 144);
         for (int i = 0; i < 3600; i++)
-            hour.Add(observed with { Input = trialMouse, Stats = new(i < 900 ? 115 : i < 1800 ? 107 : 98, 1),
+            hour.Add(observed with { FocusKey=Profiles.Key("hour.example"), Input = trialMouse, Stats = new(i < 900 ? 115 : i < 1800 ? 107 : 98, 1),
                 Temp = 35 + i / 900, QueueTime = new(45, .3, 1.2) }, i);
         await hour.Save(device.Serial, Console.WriteLine, journalStore);
         var longRun = journalStore.Read(device.Serial, "hour.example").Single();
@@ -420,7 +422,7 @@ internal static class Program
             { Minute: 60, Video.P10Fps: 98, QueueP95: 1.2 }] || !longRun.Summary().Contains("Đủ 60 phút"))
             throw new Exception("Missing milestone telemetry");
         var gap = new PlayJournal(Guid.NewGuid(), phone, observed.Plan, "gap.example", 144);
-        for (int i = 0; i < 900; i++) gap.Add(observed, i < 450 ? i : i + 9);
+        for (int i = 0; i < 900; i++) gap.Add(observed with { FocusKey=Profiles.Key("gap.example") }, i < 450 ? i : i + 9);
         await gap.Save(device.Serial, Console.WriteLine, journalStore);
         if (journalStore.Read(device.Serial, "gap.example").Any(r => r.Checkpoints != null))
             throw new Exception("A reporting gap must split endurance");
@@ -432,7 +434,7 @@ internal static class Program
             for(int k=1;k<=3600;k++)
             {
                 if (early ? k<=890 && k%15==0 : k>3480 && k<=3598 && k%2==1) continue;
-                sparse.Add(observed with { StartTicks=(k-1)*unit,EndTicks=k*unit },k);
+                sparse.Add(observed with { FocusKey=Profiles.Key("sparse.example"),StartTicks=(k-1)*unit,EndTicks=k*unit },k);
             }
             await sparse.Save(device.Serial,Console.WriteLine,journalStore);
             var saved=journalStore.Read(device.Serial,"sparse.example").Single();
@@ -446,7 +448,7 @@ internal static class Program
         foreach (double step in new[]{.5,1,2,4,5})
         {
             var spaced=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"spacing.example",144);
-            for(int i=0;i<120;i++) spaced.Add(observed with { StartTicks=0,EndTicks=0 },i*step);
+            for(int i=0;i<120;i++) spaced.Add(observed with { FocusKey=Profiles.Key("spacing.example"),StartTicks=0,EndTicks=0 },i*step);
             await spaced.Save(device.Serial,Console.WriteLine,journalStore);
             var row=journalStore.Read(device.Serial,"spacing.example").Single();
             if(row.CompleteWindows!=(step==1)) throw new Exception("Incorrect Auto eligibility for "+step);
@@ -484,7 +486,7 @@ internal static class Program
         {
             if(s==1 || s==61)
                 for(int k=0;k<100;k++) clockSamples.Observe(s==1?4:2);
-            timedJournal.Add(observed with { Mode=gpuMode, Input=trialMouse,
+            timedJournal.Add(observed with { FocusKey=Profiles.Key("fresh.example"),Mode=gpuMode, Input=trialMouse,
                 Filter=gpuState with {Grade2=s/30},VideoRun=1 },s,timings);
         }
         await timedJournal.Save(device.Serial,Console.WriteLine,gpuHistory);

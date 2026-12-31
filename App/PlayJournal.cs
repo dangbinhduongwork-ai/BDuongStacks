@@ -29,6 +29,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     readonly bool initialMotion = Glass.Motion;
     bool mixedMotion;
     string? package = initial;
+    string? packageKey = initial==null ? null : Profiles.Key(initial);
     int hz = display;
     string texture = "";
     readonly List<Sample> samples = new(128);
@@ -58,11 +59,20 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         if (app == package && refresh == hz) return;
         CloseSegment();
         package = app; hz = refresh;
+        packageKey = app==null ? null : Profiles.Key(app);
         mixed = true;
     }
 
     internal void Add(Live value, double seconds,JournalTimings? clocks=null)
     {
+        // Focus polling is asynchronous. Live expires its evidence even when
+        // the next ADB query is still pending. Never fill that gap retroactively.
+        if (packageKey==null || value.FocusKey!=packageKey)
+        {
+            if (samples.Count>0) Interrupt();
+            else mixed=true;
+            return;
+        }
         if (mode.Sharp)
         {
             if (value.Mode!=mode || value.Filter is not {Ready:true} state || state.Strength is <0 or >100)
