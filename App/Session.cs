@@ -88,50 +88,62 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
         try
         {
             var resume = prefs.Options.Record ? null : await WifiResume.Capture(device, token);
-            if (!await Connected(token) || token.IsCancellationRequested) return;
-            if (prefs.Options.Record) throw new IOException("Đã ngắt kết nối. Bản ghi đã dừng.");
-            note("Mất kết nối. Đợi đúng thiết bị trong 20 giây · Bấm Dừng chiếu để hủy.");
-            using var retry = CancellationTokenSource.CreateLinkedTokenSource(token);
-            retry.CancelAfter(TimeSpan.FromSeconds(20));
-            bool found = false;
-            try
+            while (true)
             {
-                while (!retry.IsCancellationRequested)
-                {
-                    await Task.Delay(800, retry.Token);
-                    try
-                    {
-                        var devices = Device.Parse(await Android.Adb(retry.Token, "devices", "-l"));
-                        if (!devices.Contains(device))
-                        {
-                            if (resume == null || devices.Any(d => d.Serial == device.Serial && d.State != "offline") ||
-                                await resume.Retry(Environment.TickCount64, retry.Token) is not { } matched) continue;
-                            device = matched;
-                        }
-                        else if (resume != null && !await resume.Matches(retry.Token))
-                            throw new InvalidOperationException("Không xác nhận được đúng điện thoại. Mở Wi-Fi ADB và chọn lại thiết bị.");
-                        phone = await Android.Probe(device.Serial, retry.Token);
-                        if (phone.Api <= 0 || phone.Width <= 0) continue;
-                        found = true;
-                        break;
-                    }
-                    catch (Exception e) when (e is IOException or TimeoutException) { }
-                }
+                reconnects.Opened(Environment.TickCount64);
+                if (!await Connected(token) || token.IsCancellationRequested) return;
+                if (prefs.Options.Record) throw new IOException("Đã ngắt kết nối. Bản ghi đã dừng.");
+                if (!reconnects.Spend(Environment.TickCount64))
+                    throw new IOException($"Kết nối đứt lại sau {reconnects.Limit} lần nối liên tiếp. " + (device.Wireless
+                        ? "Kiểm tra mạng Wi-Fi và mở lại phiên." : "Kiểm tra cáp và mở lại phiên."));
+                CrashGuard.Log?.Event("session", "reconnect", reconnects.Used);
+                note($"Mất kết nối. Đợi đúng thiết bị trong 20 giây, lần {reconnects.Used}/{reconnects.Limit} · Bấm Dừng chiếu để hủy.");
+                await FindAgain(resume, token);
+                // Same verified identity, possibly a new address after a lease change.
+                resume = resume?.At(device);
+                channelBroken = false;
+                temp = phone.BatteryC;
+                note("Đã tìm lại điện thoại. Mở phiên mới, không phát lại thao tác cũ.");
             }
-            catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
-            token.ThrowIfCancellationRequested();
-            if (!found) throw new IOException(device.Wireless
-                ? "Mất kết nối Wi-Fi. Mở Wi-Fi ADB và tìm lại cổng gỡ lỗi hiện tại."
-                : "Không tìm lại được điện thoại sau 20 giây.");
-            channelBroken = false;
-            temp = phone.BatteryC;
-            note("Đã tìm lại điện thoại. Mở phiên mới, không phát lại thao tác cũ.");
-            if (await Connected(token)) throw new IOException(device.Wireless
-                ? "Kết nối tiếp tục gián đoạn. Kiểm tra mạng Wi-Fi và mở lại phiên."
-                : "Kết nối tiếp tục gián đoạn. Kiểm tra cáp và mở lại phiên.");
         }
         finally { Glass.QuietSession = false; stopping = true; lifetime.Dispose(); }
     }
+    readonly RecoveryBudget reconnects = new(5, 120_000);
+    async Task FindAgain(WifiResume? resume, CancellationToken token)
+    {
+        using var retry = CancellationTokenSource.CreateLinkedTokenSource(token);
+        retry.CancelAfter(TimeSpan.FromSeconds(20));
+        try
+        {
+            while (!retry.IsCancellationRequested)
+            {
+                await Task.Delay(800, retry.Token);
+                try
+                {
+                    var devices = Device.Parse(await Android.Adb(retry.Token, "devices", "-l"));
+                    if (!devices.Contains(device))
+                    {
+                        if (resume == null || devices.Any(d => d.Serial == device.Serial && d.State != "offline") ||
+                            await resume.Retry(Environment.TickCount64, retry.Token) is not { } matched) continue;
+                        device = matched;
+                    }
+                    else if (resume != null && !await resume.Matches(retry.Token))
+                        throw new InvalidOperationException("Không xác nhận được đúng điện thoại. Mở Wi-Fi ADB và chọn lại thiết bị.");
+                    var found = await Android.Probe(device.Serial, retry.Token);
+                    if (found.Api <= 0 || found.Width <= 0) continue;
+                    phone = found;
+                    return;
+                }
+                catch (Exception e) when (e is IOException or TimeoutException) { }
+            }
+        }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+        token.ThrowIfCancellationRequested();
+        throw new IOException(device.Wireless
+            ? "Mất kết nối Wi-Fi. Mở Wi-Fi ADB và tìm lại cổng gỡ lỗi hiện tại."
+            : "Không tìm lại được điện thoại sau 20 giây.");
+    }
+
     // After an unexpected UI error, lift every finger before anything else.
     internal void Abort()
     {

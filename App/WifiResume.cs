@@ -13,6 +13,10 @@ internal sealed class WifiResume
     long retryAt;
     WifiResume(string address, string? identity) => (this.address, this.identity) = (address, identity);
 
+    // A fresh retry allowance for the next loss. The identity stays the one
+    // captured when the user chose this phone.
+    internal WifiResume At(Device device) => new(device.Serial, identity);
+
     internal static async Task<string?> Identity(string address, CancellationToken token)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);

@@ -15,6 +15,7 @@ internal static class RecoveryTests
         var device = Device.Parse(await Android.Adb(default, "devices", "-l")).Single();
         await Abort(device, phone);
         await Channel(device, phone);
+        await Reconnect(device, phone);
     }
 
     static async Task Until(Func<bool> ready, double seconds, string what, Task? run = null)
@@ -161,6 +162,50 @@ internal static class RecoveryTests
             File.Delete(Android.Tool("drop-control"));
             session.Stop();
             await run.WaitAsync(TimeSpan.FromSeconds(12));
+        }
+    }
+
+    static async Task Reconnect(Device device, Phone phone)
+    {
+        var prefs = new Preferences { Options = new() { Audio = false, UseHistory = false, Integrated = true } };
+        List<string> notes = [];
+        var session = new Session(device, phone, prefs, () => { }, m => { Console.WriteLine(m); notes.Add(m); }, _ => { });
+        var run = session.Run();
+        Overlay? previous = null;
+        int packets = Program.ReadPackets().Length;
+        try
+        {
+            for (int loss = 1; loss <= 6; loss++)
+            {
+                Overlay? current = null;
+                await Until(() => (current = Application.Current.Windows.OfType<Overlay>().SingleOrDefault(w => w.IsVisible && w != previous)) != null,
+                    25, "session " + loss, run);
+                previous = current;
+                await Task.Delay(300);
+                // An unplugged cable kills the touch channel and the video together.
+                // Refuse new channels so the video dies while one is still reopening.
+                if (loss % 2 == 0)
+                {
+                    File.WriteAllText(Android.Tool("refuse-control"), "1");
+                    File.WriteAllText(Android.Tool("drop-control"), "1");
+                    await Until(() => !File.Exists(Android.Tool("drop-control")), 5, "control drop " + loss);
+                }
+                File.WriteAllText(Android.Tool("drop-stream"), "1");
+                await Until(() => !previous!.IsVisible, 8, "drop " + loss);
+                File.Delete(Android.Tool("drop-stream"));
+                File.Delete(Android.Tool("refuse-control"));
+            }
+            try { await run.WaitAsync(TimeSpan.FromSeconds(12)); throw new Exception("Reconnected without a limit"); }
+            catch (IOException e) when (e.Message.Contains("5 lần")) { }
+            if (notes.Count(n => n.StartsWith("Đã tìm lại điện thoại")) != 5 || Program.ReadPackets().Length != packets ||
+                Application.Current.Windows.OfType<PlayerWindow>().Any()) throw new Exception("Reconnect count, replay or orphan");
+            Console.WriteLine("PASS · five consecutive losses recover, the sixth stops, no input replay or orphan window");
+        }
+        finally
+        {
+            File.Delete(Android.Tool("drop-stream"));
+            File.Delete(Android.Tool("refuse-control"));
+            if (!run.IsCompleted) { session.Stop(); await run.WaitAsync(TimeSpan.FromSeconds(12)); }
         }
     }
 }

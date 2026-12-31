@@ -219,7 +219,8 @@ internal partial class Session
                     continue;
                 }
                 if (code == 0) break;
-                if (started && code == 2) return true;
+                // A link that flaps while recovering drops before its first frame.
+                if (code == 2 && (started || reconnects.Used > 0)) return true;
                 if (!started && o.Uhid && code == 1)
                 {
                     o = o with { Uhid = false, Mapped = false };
