@@ -1,3 +1,7 @@
+# v1.48.0 · Đọc đúng số liệu chuột khi đổi bộ lọc GPU
+
+So GPU tắt, Lite và Super Sharp cùng cảnh trên USB và Wi-Fi. Đổi màu sau khi đã lia, dừng chuột hơn hai phút trước mốc 15 phút. Kiểm tra không còn p95 cũ, số lần đặt lại bắt đầu từ 0. Đối chiếu mốc 30 và 60 phút sau khi di chuột.
+
 # v1.47.0 · Chỉ học từ đúng ứng dụng đang chơi
 
 Khi tự nguyện bật lưu, chuyển từ game A qua màn hình chính rồi trở về A hoặc game B. Kiểm tra lịch sử và các khoảng mất định danh. Với tùy chọn tắt lưu, không được có tệp mới.

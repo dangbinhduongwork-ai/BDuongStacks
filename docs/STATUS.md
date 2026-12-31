@@ -1,3 +1,10 @@
+# v1.48.0 · Đọc đúng số liệu chuột khi đổi bộ lọc GPU
+
+- Tại các mốc 15, 30 và 60 phút, xem số mẫu chuột trong 120 giây cuối, thời gian từ lần ghi cuối và số lần đặt lại camera từ đầu đoạn. Đổi bộ lọc GPU sẽ bắt đầu đoạn mới.
+- Nếu có ít hơn 100 mẫu chuột, ứng dụng báo chưa đủ thao tác gần đây. Lịch sử cũ vẫn đọc được và có nhãn riêng.
+
+Dựng solution ở Release không cảnh báo và chạy Tests đạt 15.224 kiểm tra lõi. JournalChecks đã kiểm tra các mốc 0, 99 và 100 mẫu, số lần đặt lại 0, 1 và 3, cả trường hợp ngừng chuột 898 giây mô phỏng. Chưa đo trên điện thoại thật. Tiếp theo chạy package.ps1, thử bản vá, xác minh chữ ký, GitHub Actions và Release công khai.
+
 # v1.47.0 · Chỉ học từ đúng ứng dụng đang chơi
 
 - Lịch sử dừng đoạn đo khi không còn xác định được ứng dụng trên điện thoại hoặc định danh đã thay đổi. Khi xác nhận lại game, ứng dụng mở một đoạn mới.

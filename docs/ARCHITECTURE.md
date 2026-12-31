@@ -1,3 +1,7 @@
+# v1.48.0 · Đọc đúng số liệu chuột khi đổi bộ lọc GPU
+
+PlayJournal giữ các mốc của TimingWindow theo thời gian báo cáo video, không đặt lại luồng nhập. Tính p95 từ tối đa 256 mẫu trong 120 giây vừa qua, cần 100 lần ghi chuột hoặc 30 mẫu hàng đợi. Camera dùng chênh lệch từ đầu đoạn. Không có dữ liệu tin cậy thì ẩn số liệu tương ứng.
+
 # v1.47.0 · Chỉ học từ đúng ứng dụng đang chơi
 
 PlayJournal đối chiếu FocusKey đã được SessionPlayback giới hạn trong 5 giây với mã của ứng dụng hiện tại trước khi ghi mẫu. Mẫu chưa xác minh chỉ hiển thị ở cấp luồng. Tách đoạn cả khi quay lại cùng game. Không sửa dữ liệu cũ.
