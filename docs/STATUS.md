@@ -1,3 +1,10 @@
+# v1.44.1 · Bảo vệ hồ sơ và lựa chọn lưu lịch sử
+
+- Đọc tệp chính hợp lệ ngay cả khi bản dự phòng bị khóa. Tự phục hồi bộ phím theo bản lưu nguyên vẹn mới nhất, giữ lệnh hoàn tác riêng.
+- Khi mất hồ sơ hoặc không đọc được lựa chọn đã lưu, ứng dụng cảnh báo và tắt lịch sử USB, Wi-Fi, GPU cùng Smart FPS. Chỉ bật lại nếu bạn muốn.
+
+Đã chạy dotnet run --project Tests -c Release, đạt 13.974 kiểm tra gồm tệp khóa, đảo thời gian tệp và sáu cách làm mất lựa chọn. Chưa đo trên điện thoại thật. Tiếp theo chạy package.ps1, thử bản vá, xác minh chữ ký, GitHub Actions và Release công khai.
+
 # Phát hành Community v1.40.1 đến v1.44.0 · 31/12/2026
 
 Hoàn tất năm GitHub Release công khai. Latest là v1.44.0. Bảng dưới thay cho các ghi chú chuẩn bị trước đó. Mỗi bản có ZIP, Setup, 30 gói vá và ba tệp xác minh. Đã đối chiếu tag, commit, GitHub Actions, tên, kích thước và SHA-256 của 175 tệp. Setup chưa ký Authenticode. Danh sách SHA-256 cho trình cập nhật được ký ECDSA.

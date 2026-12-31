@@ -1,3 +1,7 @@
+# v1.44.1 · Bảo vệ hồ sơ và lựa chọn lưu lịch sử
+
+Profiles ưu tiên tệp chính. Chỉ khi cần sửa mới đọc hai bản dự phòng. SaveOrder tăng qua các lần ghi, dùng thời gian tệp để phân xử bản cũ. Lệnh hoàn tác vẫn đọc .previous. Khi không còn bằng chứng về các lựa chọn lưu lịch sử, yêu cầu người dùng chủ động bật lại.
+
 # Kiến trúc và lý do lựa chọn
 
 ## v1.44.0 · Phục hồi Wi-Fi sau khi điện thoại nguội

@@ -1,3 +1,7 @@
+# v1.44.1 · Bảo vệ hồ sơ và lựa chọn lưu lịch sử
+
+Dùng thư mục thử. Đổi X từ 1,72 lên 1,90, đổi FPS, khóa từng bản sao rồi mở lại. Thử làm hỏng bản chính trong thư mục thử. Kiểm tra X 1,90, lịch sử tắt và hoàn tác vẫn có X 1,72.
+
 # Đối chứng trên điện thoại thật từ v1.12.0
 
 ## v1.44.0 · Phục hồi Wi-Fi sau khi điện thoại nguội
