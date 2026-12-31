@@ -1,3 +1,26 @@
+# Phát hành Community v1.44.1 đến v1.48.0 · 31/12/2026
+
+Đã công khai năm GitHub Release. Latest là v1.48.0. Phần này thay cho ghi chú chuẩn bị ở dưới. Mỗi bản có Setup, ZIP, 30 bản vá và ba tệp xác minh. Đối chiếu tag, commit, GitHub Actions và 175 tệp theo tên, kích thước, SHA-256. Danh sách SHA-256 được ký ECDSA. Setup chưa ký Authenticode.
+
+| Phiên bản | Commit | Kiểm tra lõi | GitHub Actions | Bản vá liền trước (byte) |
+|---|---|---:|---|---:|
+| [v1.44.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.44.1) | `86d1e4c` | 13.974 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52906972113) | 861.949 |
+| [v1.45.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.45.0) | `c3f10a1` | 15.014 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52908715181) | 882.432 |
+| [v1.46.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.46.0) | `af9931c` | 15.218 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52910296690) | 864.150 |
+| [v1.47.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.47.0) | `98d8f37` | 15.218 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52911817167) | 864.515 |
+| [v1.48.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.48.0) | `5aa6a64` | 15.224 | [Đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52915049621) | 866.320 |
+
+## Kết quả và cách kiểm tra lại
+
+- Từng bản dùng scripts/package.ps1 gồm scripts/setup.ps1, scripts/check.ps1, thử WPF, D3D11, điều khiển với thiết bị mô phỏng, kiểm tra cài đặt và phục hồi cách ly. Tiếp tục kiểm tra ZIP bằng scripts/audit-package.ps1, scripts/smoke.ps1, Tests --cfg trên bản sao dữ liệu riêng, scripts/sign.ps1 và scripts/release.ps1. Chạy scripts/release.ps1 -Publish sau khi GitHub Actions đạt. Lần tải ZIP v1.47.0 đầu tiên hết thời gian chờ. Đã dùng lại bản nháp đúng commit, xác minh các tệp có sẵn và tải tiếp phần còn thiếu.
+- Tests --verify-latest xác minh chữ ký danh sách và SHA-256 của Setup, ZIP tải lại cho từng phiên bản. Tests --replay-update đã qua 20 lượt ngoại tuyến và trực tuyến. Từng bản nâng từ bản liền trước. Riêng v1.48.0 đã thử từ v0.42.1, v1.44.0, v1.44.1, v1.45.0, v1.46.0 và v1.47.0. Kiểm tra phục hồi sau lỗi khởi động mô phỏng và khởi động lại thành công.
+- Hồ sơ cách ly với tệp phụ bị khóa vẫn mở được X 1,90 và trần 120. Khi làm hỏng tệp chính, phục hồi X 1,90 và trần 90 của bản dự phòng. Bốn tùy chọn lưu và học vẫn tắt. Hoàn tác bộ phím có X 1,72.
+- Kiểm tra lại trên DLL từ ZIP v1.45.0 và v1.48.0 với CFG 800 DPI, X 1,30, Y 1,14. Bốn điểm W+D, giữ bắn, ngắm và lia, tọa độ 1920×1080, nhịp gửi 120 Hz. Tập sau nghỉ 0/38.220 cặp lệch trên 1 px so với 7.357 trước sửa. Tập riêng chưa biết nhịp chuột vẫn còn 2.600/41.160 cặp lệch trên 1 px, tối đa 35 px. Xem QUALITY.md.
+- Mô hình chính sách với pin 44 → 36 °C, sáu chế độ Wi-Fi có thể đề xuất 90 sau lần nóng trở lại. USB thường và nhanh khởi đầu nóng thử tiếp từ 60 qua 90 đến 120. Kiểm tra từ chối tăng khi bận hoặc thiếu dữ liệu, giới hạn số lần thử và phục hồi mức an toàn.
+- JournalChecks.CheckFocus giữ 55 mẫu tốt ở mỗi phiên, loại 5 mẫu chưa có định danh, giữ cạnh dài 1600. Đối chứng với bỏ khung có định danh vẫn chọn 1280. JournalChecks.CheckGpu kiểm tra ba mốc 15, 30, 60 phút mô phỏng với 0, 99, 100 mẫu. Đổi màu rồi nghỉ 898 giây không hiện p95 cũ và có 0 lần đặt lại mới dù trước đó bộ đếm là 77.
+
+**Phần chưa kiểm chứng.** Chưa có Android được ADB cấp quyền trong đợt này. Các con số trên là phép thử trên PC và chính sách mô phỏng. Bước tiếp theo là đo cùng cảnh game trên điện thoại qua USB và Wi-Fi theo DEVICE-TEST.md, tách FPS hiển thị, p95 và p99 đường nhập trên PC, bấm đến hình, nhiệt và chi phí GPU. Ghi model, codec, độ phân giải, thời lượng và cấu hình chuột. Không tự bật ghi hoặc báo cáo nền.
+
 # v1.48.0 · Đọc đúng số liệu chuột khi đổi bộ lọc GPU
 
 - Tại các mốc 15, 30 và 60 phút, xem số mẫu chuột trong 120 giây cuối, thời gian từ lần ghi cuối và số lần đặt lại camera từ đầu đoạn. Đổi bộ lọc GPU sẽ bắt đầu đoạn mới.
