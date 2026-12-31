@@ -1,3 +1,7 @@
+# v1.47.0 · Chỉ học từ đúng ứng dụng đang chơi
+
+Khi tự nguyện bật lưu, chuyển từ game A qua màn hình chính rồi trở về A hoặc game B. Kiểm tra lịch sử và các khoảng mất định danh. Với tùy chọn tắt lưu, không được có tệp mới.
+
 # v1.46.0 · Phục hồi FPS sau nhiều lần máy nóng
 
 Kiểm tra lúc mở máy nóng và hai lần nguội lại theo điều kiện tự nhiên. So trần và FPS hiển thị, kiểm tra lúc chơi, lúc nghỉ, Wi-Fi mất RTT, GPU quá tải và giới hạn thủ công. Không cố làm nóng thiết bị.

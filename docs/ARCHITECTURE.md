@@ -1,3 +1,7 @@
+# v1.47.0 · Chỉ học từ đúng ứng dụng đang chơi
+
+PlayJournal đối chiếu FocusKey đã được SessionPlayback giới hạn trong 5 giây với mã của ứng dụng hiện tại trước khi ghi mẫu. Mẫu chưa xác minh chỉ hiển thị ở cấp luồng. Tách đoạn cả khi quay lại cùng game. Không sửa dữ liệu cũ.
+
 # v1.46.0 · Phục hồi FPS sau nhiều lần máy nóng
 
 WifiRecovery dừng thử cũ khi hạ vì nhiệt. USB có đường phục hồi riêng khi khởi đầu nóng hoặc bị hạ do nhiệt, không lưu nấc trung gian thành trần đã học. Mở lại luồng tạo cửa sổ đo mới. Cho phép thử sau tối đa hai lần hạ do nhiệt trong phiên. Không xóa chặn do lần tăng thất bại.

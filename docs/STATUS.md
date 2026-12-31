@@ -1,3 +1,10 @@
+# v1.47.0 · Chỉ học từ đúng ứng dụng đang chơi
+
+- Lịch sử dừng đoạn đo khi không còn xác định được ứng dụng trên điện thoại hoặc định danh đã thay đổi. Khi xác nhận lại game, ứng dụng mở một đoạn mới.
+- Auto bỏ qua những giây chưa rõ ứng dụng, kể cả lúc ADB phản hồi chậm. Giữ nguyên video, bộ phím và tùy chọn lưu.
+
+Dựng toàn bộ solution và chạy 15.218 kiểm tra lõi. Ca JournalChecks.CheckFocus xác nhận hai phiên mất định danh còn 55 mẫu tốt mỗi phiên. Đối chứng bỏ khung có định danh vẫn chọn 1280 px. Chưa đo trên điện thoại thật. Tiếp theo chạy package.ps1, thử bản vá, xác minh chữ ký, GitHub Actions và Release công khai.
+
 # v1.46.0 · Phục hồi FPS sau nhiều lần máy nóng
 
 - Khi pin nguội, Auto có thể thử lại từng bước 60 → 90 → 120 FPS qua USB và Wi-Fi. Mỗi bước cần nhiệt độ mới dưới 40 °C, ít nhất 90 giây ổn định, còn dư hiệu năng và đang nghỉ điều khiển. Wi-Fi cần cả tín hiệu RTT tốt.
