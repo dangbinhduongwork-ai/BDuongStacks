@@ -1,3 +1,9 @@
+# v1.54.0 · Tự mở lại kênh chạm khi video còn chạy
+
+App/SessionChannel.cs sở hữu việc thay TouchLink. Overlay.Suspend nhả phím và chặn HasInputFocus, Overlay.Resume đổi kênh dưới InputGate. Play không tạo lại lớp phủ và không coi mất kênh là hết phiên khi Reopening. Trước khi bỏ link, Connected hủy và đợi tác vụ mở lại. PlayJournal ngắt đoạn khi channelEpoch đổi vì kênh mới có TimingWindow riêng.
+
+Core/LostContacts.cs theo dõi ngón theo thứ tự ghi. Khi kênh hỏng, trả lệnh nhả cho ngón chưa nhả hoặc mới nhả trong 3 giây cuối. Core/RecoveryBudget.cs giới hạn số lần thử và hoàn lại sau 2 phút ổn định.
+
 # v1.53.0 · Nhật ký lỗi trên máy khi ứng dụng gặp sự cố
 
 Core/ErrorLog.cs không nhận Exception.Message, giới hạn số lần ghi và cỡ tệp. App/CrashGuard.cs nhả điểm chạm qua Session.Abort trước khi hiện thông báo. CrashGuard.Log là null trong kiểm thử và công cụ, chỉ App.OnStartup mở nhật ký.

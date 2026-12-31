@@ -73,6 +73,8 @@ Từ v1.12.0, `App/SessionConnection.cs` chọn kế hoạch sau khi đọc thi�
 
 **Nhật ký lỗi.** `Core/ErrorLog.cs` chỉ nhận loại lỗi và nhãn cố định. Không đưa thông báo lỗi, phím, số sê-ri hoặc địa chỉ vào nhật ký.
 
+**Phục hồi.** `App/SessionChannel.cs` thay kênh chạm khi video còn chạy. Chỉ gửi lệnh nhả trên kênh mới và luôn giới hạn số lần thử.
+
 | Chế độ | Điều kiện và hệ quả |
 |---|---|
 | Bộ phím | `Options.UseOverlay = Mapped && !Uhid`. Dùng kênh TouchLink riêng cho đa chạm. |

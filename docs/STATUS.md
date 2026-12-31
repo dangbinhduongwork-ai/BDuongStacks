@@ -1,3 +1,10 @@
+# v1.54.0 · Tự mở lại kênh chạm khi video còn chạy
+
+- Khi mất riêng kênh chạm, giữ video, cửa sổ và bản nháp bộ phím. Nhả phím, chặn thao tác rồi thử mở lại tối đa bốn lần, mỗi lần chờ tối đa 8 giây. Khi hết lượt, chuyển về điều khiển gốc như trước. Không thử lại khi Android từ chối quyền điều khiển.
+- Kênh mới chỉ gửi lệnh nhả cho các ngón có thể còn giữ, không gửi lại lệnh nhấn hoặc di chuyển.
+- Chưa thử trên điện thoại thật. Chưa biết Android có nhả ngón do kênh cũ để lại khi nhận lệnh nhả từ kênh mới hay không. Mô phỏng chỉ chứng minh PC đã gửi đúng lệnh.
+- Ghi được vào socket cục bộ không chứng minh điện thoại đã nhận. Chưa phát hiện kênh bị treo mà không báo lỗi.
+
 # v1.53.0 · Nhật ký lỗi trên máy khi ứng dụng gặp sự cố
 
 - Ghi `%LOCALAPPDATA%\BDuongStacks\logs\errors.log` khi phiên chiếu hoặc giao diện gặp lỗi, khoảng 256 KB và một tệp cũ. Có loại lỗi, mã HResult, tên hàm, phiên bản ứng dụng và Windows. Bỏ nội dung thông báo lỗi vì có thể chứa số sê-ri, địa chỉ hoặc đường dẫn. Không ghi phím, không tự gửi.

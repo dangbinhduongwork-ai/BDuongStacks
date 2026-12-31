@@ -282,3 +282,10 @@ Dùng một điện thoại USB đã cấp quyền. Xem docs/FPS.md. So sánh b�
 ## v1.53.0 · Nhật ký lỗi trên máy khi ứng dụng gặp sự cố
 
 1. Sau một lượt rút cáp hoặc lỗi kết nối, mở `%LOCALAPPDATA%\BDuongStacks\logs\errors.log`. Xác nhận không có số sê-ri, địa chỉ IP, tên người dùng Windows hoặc tên phím.
+
+## v1.54.0 · Tự mở lại kênh chạm khi video còn chạy
+
+Bật Vị trí con trỏ và Hiển thị thao tác chạm trong Tùy chọn nhà phát triển để thấy ngón còn giữ. Làm riêng qua USB và Wi-Fi, trong ứng dụng không ảnh hưởng tài khoản.
+
+1. Giữ W, D, chuột phải và chuột trái. Tìm tiến trình máy chủ điều khiển bằng `adb -s <serial> shell ps -A -o PID,ARGS`, chọn dòng scrcpy có `video=false`, rồi dừng đúng PID đó bằng `adb -s <serial> shell kill <PID>`. Video phải tiếp tục, thanh trạng thái báo đang mở lại. Ghi lại màn hình điện thoại còn ngón nào giữ hay không.
+2. Nhấn lại từng phím. Kiểm tra đi chéo, bắn, ngắm và lia X/Y hoạt động đúng.
