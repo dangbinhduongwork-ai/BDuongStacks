@@ -61,8 +61,22 @@ internal static class Program
     }
 
     [STAThread]
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args is ["--journal-checks"])
+        {
+            // Exercise the production collector without starting WPF, ADB
+            // or a player. Never touch the interactive user's play history.
+            var temporary=Directory.CreateTempSubdirectory("BDuongStacks-journal-");
+            try
+            {
+                var store=new PlayHistory(temporary.FullName);
+                JournalChecks.CheckFocus(store,"fixture").GetAwaiter().GetResult();
+                JournalChecks.CheckGpu(store,"fixture").GetAwaiter().GetResult();
+                return 0;
+            }
+            finally { temporary.Delete(true); }
+        }
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources = new ResourceDictionary { Source = new Uri("/BDuongStacks;component/GlassTheme.xaml", UriKind.Relative) };
         // Only in this WPF test process. The fixture routes buttons via RaiseEvent.

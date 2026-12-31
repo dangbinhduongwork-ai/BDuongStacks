@@ -28,3 +28,9 @@ jobs:
         run: |
           ./scripts/setup.ps1
           dotnet build BDuongStacks.slnx -c Release --warnaserror
+      - name: Kiểm tra Auto, đo phản hồi và các mốc GPU trong hồ sơ tạm
+        shell: pwsh
+        run: |
+          dotnet run --project Integration -c Release --no-build -- --journal-checks
+          if ($LASTEXITCODE) { throw 'Journal checks failed' }
+          ./scripts/test-session-summary.ps1
