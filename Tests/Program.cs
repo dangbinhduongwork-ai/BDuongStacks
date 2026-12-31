@@ -1609,6 +1609,7 @@ PlayRun Run19(int rate, double p95) => Past(plan19) with
     { Setup = key19, PacketHz = 980, DispatchHz = rate }
 };
 var records19 = new[] { Run19(120, 8), Run19(120, 8.1), Run19(240, 5), Run19(240, 4) };
+Check(Choose19(records19.Select(r=>r with { Build=new(1,49,0) }))==120,"old cumulative input cannot tune segment rates");
 int Choose19(IEnumerable<PlayRun> history) => MousePolicy.Choose(120, key19, phone19, 144, plan19, default, "1280x576", history, nowHistory);
 {
     long second=System.Diagnostics.Stopwatch.Frequency;
@@ -1638,7 +1639,8 @@ Check(Choose19(records19.Select(r=>r with { Build=new Version(1,20,0) }))==120 &
       Choose19(records19.Select(r=>r with { Build=new Version(1,32,1) }))==120 &&
       Choose19(records19.Select(r=>r with { Build=new Version(1,36,1) }))==120 &&
       Choose19(records19.Select(r=>r with { Build=new Version(1,37,0) }))==120 &&
-      Choose19(records19.Select(r=>r with { Build=new Version(1,41,0) }))==240,
+      Choose19(records19.Select(r=>r with { Build=new Version(1,41,0) }))==120 &&
+      Choose19(records19.Select(r=>r with { Build=new Version(1,50,0) }))==240,
       "Only learn from compatible motion estimators");
 var candidate19 = records19[^1];
 foreach (int hz in new[]{118,119,120})
