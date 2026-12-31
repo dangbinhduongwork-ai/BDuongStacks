@@ -706,7 +706,15 @@
         </StackPanel></Border>
       </StackPanel>
     </Grid></ScrollViewer>
-    <Grid Grid.Row="2" Margin="0,12,0,0">
+    <Border Name="ProfileNotice" Grid.Row="1" Visibility="Collapsed" Background="#E910192B" CornerRadius="16">
+      <StackPanel VerticalAlignment="Center" MaxWidth="440" Margin="24">
+        <TextBlock Style="{StaticResource Heading}" Text="Chưa đọc được hồ sơ"/>
+        <TextBlock Style="{StaticResource Meta}" Margin="0,8,0,16" TextWrapping="Wrap"
+                   Text="Đã tạm dừng chỉnh sửa và lưu để bảo vệ bộ phím. Đóng ứng dụng đang giữ tệp hoặc kiểm tra quyền đọc. BDuongStacks sẽ tự thử lại."/>
+        <Button Content="Đọc lại hồ sơ" HorizontalAlignment="Left" Style="{StaticResource Action}" Click="RetryProfileClick"/>
+      </StackPanel>
+    </Border>
+    <Grid Name="ProfileActions" Grid.Row="2" Margin="0,12,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Name="Status" Margin="0,0,18,0" Style="{StaticResource Meta}" VerticalAlignment="Center" MaxHeight="60" TextTrimming="CharacterEllipsis"/>
       <Button Grid.Column="1" Name="OptimizePlay" Content="Tối ưu chơi game" Margin="0,0,10,0" Padding="14,7" Click="OptimizeGameClick"

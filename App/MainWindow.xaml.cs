@@ -74,7 +74,11 @@ public partial class MainWindow : Window
         LoadMeasurements();
         ListenForDeviceChanges();
         Loaded += async (_, _) => { if (!smoke) { await RefreshList(true); if (!closing) timer.Start(); } };
-        timer.Tick += async (_, _) => await RefreshList(false);
+        timer.Tick += async (_, _) =>
+        {
+            if (profileLocked && CanDiscover && !scanning) RetryProfile();
+            await RefreshList(false);
+        };
         Closing += (_, e) =>
         {
             if (!closing && !FlushProfiles() && !GlassDialog.Confirm(this, "Bộ phím chưa được lưu",
@@ -95,7 +99,7 @@ public partial class MainWindow : Window
     void ExitApp(object sender, RoutedEventArgs e) => Close();
     void MainShortcut(object sender, KeyEventArgs e)
     {
-        if (e.IsRepeat || session != null || measurement != null || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift)) return;
+        if (profileLocked || e.IsRepeat || session != null || measurement != null || Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift)) return;
         if (e.Key == Key.A) { Nav.SelectedIndex = 3; Editor.Focus(); e.Handled = true; }
         if (e.Key == Key.Q) { Maps.SelectedIndex = (Maps.SelectedIndex + 1) % Math.Max(1, Maps.Items.Count); e.Handled = true; }
     }
@@ -137,7 +141,7 @@ public partial class MainWindow : Window
     readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(260) };
     void QueueSave()
     {
-        if (loading || smoke) return;
+        if (loading || smoke || profileLocked) return;
         saveTimer.Stop(); saveTimer.Start();
     }
     readonly ProfileDrafts drafts = new();
@@ -146,7 +150,7 @@ public partial class MainWindow : Window
     {
         saveTimer.Stop();
         if (smoke) return true;
-        if (loading) return false;
+        if (loading || profileLocked) return false;
         if (drafts.Write(store,serial,prefs,out var error))
         {
             if (MapTip.Text == DraftHint) MapTip.Text = "Đã lưu lại hồ sơ.";
@@ -163,21 +167,42 @@ public partial class MainWindow : Window
         return drafts.Retry(store);
     }
     static int Index<T>(T[] all, T value) => Math.Max(0, Array.IndexOf(all, value));
+    bool profileLocked;
+    string? profileFallback;
+    void RetryProfile()
+    {
+        if (profileLocked && CanDiscover) LoadProfile(serial, profileFallback);
+    }
+    void RetryProfileClick(object sender, RoutedEventArgs e) => RetryProfile();
     void LoadProfile(string id, string? fallback = null)
     {
         ForgetProposal(true);
         StudioResult.Text = "";
         if (saveTimer.IsEnabled) Save();
         loading = true;
+        bool retry = profileLocked && id == serial;
         serial = id;
+        profileFallback = fallback;
         try
         {
-            prefs = smoke ? new() : drafts.Pending(id) ?? store.Load(id);
-            if (id != "default" && !smoke && drafts.Pending(id)==null && !store.Exists(id))
-                prefs = store.Load(fallback != null && store.Exists(fallback) ? fallback : "default");
+            prefs = smoke ? new() : drafts.Pending(id) ?? store.Open(id, fallback);
         }
-        catch (Exception e) { Note(e.Message); prefs = new(); }
+        catch (Exception)
+        {
+            if (retry) { loading = false; return; }
+            profileLocked = true;
+            prefs = new() { Options = new() { UseHistory = false, SmartFps = false } };
+            Scroll.IsEnabled = ProfileActions.IsEnabled = Nav.IsEnabled = false;
+            ProfileNotice.Visibility = Visibility.Visible;
+            SyncOptions();
+            Note("Chưa đọc được hồ sơ. Đã tạm khóa chỉnh sửa và lưu.");
+            return;
+        }
+        profileLocked = false;
+        Scroll.IsEnabled = ProfileActions.IsEnabled = Nav.IsEnabled = true;
+        ProfileNotice.Visibility = Visibility.Collapsed;
         SyncOptions();
+        if (retry) Note("Đã đọc lại hồ sơ. Bạn có thể tiếp tục.");
         if (drafts.Pending(id)!=null) { MapTip.Text=DraftHint; Note(DraftHint); }
         else if (!smoke && store.Warning is string warning) { MapTip.Text = warning; Note(warning); }
         else if (MapTip.Text==DraftHint) MapTip.Text="";
@@ -444,7 +469,7 @@ public partial class MainWindow : Window
     async void Toggle(object sender, RoutedEventArgs e)
     {
         if (session != null) { Start.IsEnabled = false; session.Stop(); return; }
-        if (phone == null || device == null || !CanDiscover) return;
+        if (profileLocked || phone == null || device == null || !CanDiscover) return;
         QuickPlay? quick = null;
         if (sender == PlayFps)
         {
