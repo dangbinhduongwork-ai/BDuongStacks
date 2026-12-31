@@ -1,3 +1,11 @@
+# Chuẩn bị v1.44.0 · Phục hồi Wi-Fi sau khi điện thoại nguội
+
+- Wi-Fi Auto có thể tăng từng bước 60 → 90 → 120 FPS khi trần ban đầu bị giới hạn bởi nhiệt và thiết bị đáp ứng được.
+- Cần nhiệt độ pin mới, nhịp chiếu ổn định, RTT tốt khi bật đo Wi-Fi và nghỉ thao tác với chuột đã mở khóa. Giữ giới hạn thủ công và cấu hình đã đo riêng cho game.
+- Không tăng độ phân giải hay bitrate cùng lần nâng trần. Mức thử lỗi có thể quay lại cấu hình trước.
+
+Đã chạy kiểm tra lõi bằng dotnet run --project Tests -c Release. Tiếp theo chạy scripts/package.ps1, thử nâng cấp, kiểm tra GitHub và xác minh theo DEVICE-TEST trên thiết bị thật.
+
 # Chuẩn bị v1.43.0 · Tách độ trễ chuột theo từng đoạn GPU
 
 - Mỗi đoạn lịch sử có số thứ tự và thời gian đến giây. Sau khi đổi bộ lọc hoặc màu, cần ít nhất 100 mẫu mới để báo độ trễ chuột.

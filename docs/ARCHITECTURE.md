@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.44.0 · Phục hồi Wi-Fi sau khi điện thoại nguội
+
+WifiCeiling.AtStart đánh dấu giới hạn nhiệt khi vào Wi-Fi Auto. Kế hoạch theo game hoặc mạng dùng trần cố định. Current tính lại Plan.Pick từ pin còn hiệu lực khi dưới 40 °C. Wi-Fi thường có thể cần hạ cạnh dài từ 1920 xuống 1600 để tăng FPS trong giới hạn. WifiRecovery vẫn kiểm tra hoạt động, RTT, khung hình và đường phục hồi khi mở lỗi.
+
 ## v1.43.0 · Tách độ trễ chuột theo từng đoạn GPU
 
 TimingWindow.Mark và Since đọc riêng phần mới của vòng 256 mẫu. Đánh dấu từ báo cáo đầu mỗi đoạn GPU, không thay đổi bộ đếm Wi-Fi hoặc buộc nhả chuột. Stream và Segment chỉ phân biệt đoạn, vẫn giữ một phiếu theo SessionId.

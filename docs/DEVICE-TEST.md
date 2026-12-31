@@ -1,5 +1,9 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## v1.44.0 · Phục hồi Wi-Fi sau khi điện thoại nguội
+
+Không chủ động làm nóng máy. Nếu mở Wi-Fi ở mức 60 do nhiệt, thử khi pin đã nguội, có đo RTT và cửa sổ chiếu có tiêu điểm. Kiểm tra không tự mở lại khi giữ W+D, bắn, ngắm và lia. Mở khóa và nghỉ trên 3 giây sau ít nhất 90 giây ổn định. Thử riêng trần thủ công, màn 90 Hz, mức đo theo game và RTT lỗi.
+
 ## v1.43.0 · Tách độ trễ chuột theo từng đoạn GPU
 
 Bật lưu GPU và lịch sử đúng kết nối. Lia liên tục, đổi màu, để yên ít nhất 30 giây rồi đổi sang Gốc và lia lại. Đoạn giữa phải thiếu số liệu chuột. Kiểm tra B để trống khi chỉ có một phiên.
