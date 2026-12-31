@@ -90,10 +90,61 @@ static class RecoveryChecks
             shared.ForgetPerformance(false) is {Learned:0,WifiHistory.Length:1},
             "Reset each transport independently");
         check(Plan.Pick(phone with { BatteryC=44 },wireless).Fps<=60,"Wi-Fi still observes thermal ceiling");
+        var airAuto=(o with {WifiMode=WifiMode.Balanced}).ForPlayback(air);
+        var hotPhone=phone with {BatteryC=44};
+        var thermalPlan=Plan.Pick(hotPhone,airAuto);
+        var thermalCeiling=WifiCeiling.AtStart(hotPhone,airAuto,thermalPlan)!;
+        var cooldown=new MonitorPolicy();
+        var postHeat=new WifiRecovery();
+        var coolingPace=new WifiPacing();
+        var coolingWindow=new StreamWindow();
+        Plan? trial=null;
+        for(int t=1;t<=120;t++)
+        {
+            var sample=new Sample(60,0);
+            var load=new PcLoad(10,15,60);
+            if(t%35==0) coolingPace.Record(new(31,3,4),t);
+            cooldown.Observe(sample,36,TimeSpan.FromSeconds(t),60,false,true,load,temperatureAt:t-1);
+            coolingPace.Observe(sample,60,load,t);
+            bool room=coolingWindow.Add(t,sample,load)?.RoomToRaise(60,null,null)==true;
+            trial=postHeat.Higher(thermalPlan,thermalCeiling.Current(hotPhone,airAuto,MonitorPolicy.CurrentTemperature(36,t-1,t)),
+                airAuto,cooldown.CanRecover && room,coolingPace.ReadyToRecover(t) && coolingPace.CleanRecovery(60),
+                false,true,false,thermalCeiling.Thermal);
+            if(t<90 && trial!=null) throw new Exception("Premature Wi-Fi recovery");
+        }
+        check(trial is {Fps:90} && thermalPlan.Fps==60,"Hot start opens one rate step after cool stable frames and two timely probes");
+
         foreach(var mode in Enum.GetValues<WifiMode>())
         {
             var config=(o with {WifiMode=mode}).ForPlayback(air);
             var ceiling=Plan.Pick(phone,config);
+            var hot=phone with {BatteryC=44};
+            var startHot=Plan.Pick(hot,config);
+            var limit=WifiCeiling.AtStart(hot,config,startHot)!;
+            var fresh=limit.Current(hot,config,36);
+            check(limit.Thermal && startHot.Fps==60 && fresh==ceiling && fresh.Fps==120 &&
+                new WifiCeiling(startHot).Current(hot,config,36)==startHot,"Only lift temporary heat cap "+mode);
+            foreach (double temp in new[]{0,40,43,double.NaN,MonitorPolicy.CurrentTemperature(36,1,22)})
+                check(limit.Current(hot,config,temp)==startHot,"Fresh battery required "+mode);
+            foreach (var manual in new[]{config with {Size=960}, config with {Mbps=12}, config with {Fps=90},
+                config with {Fps=120},config with {Record=true},config with {Wireless=false}})
+                check(WifiCeiling.AtStart(hot,manual,Plan.Pick(hot,manual)) is not {Thermal:true},"Respect override "+mode);
+            var constrained=config with {LimitDisplay=true,MonitorHz=90};
+            check(limit.Current(hot,constrained,36).Fps==90 &&
+                limit.Current(hot with {RamMb=2500},config,36).Fps==60,"Respect hardware ceiling "+mode);
+            var recovering=new WifiRecovery();
+            Plan? Raise(Plan p,bool stable=true,bool rtt=true,bool idle=true,bool pressure=false,bool busy=false) =>
+                recovering.Higher(p,fresh,config,stable,rtt,pressure,idle,busy,limit.Thermal);
+            check(Raise(startHot,stable:false)==null && Raise(startHot,rtt:false)==null && Raise(startHot,idle:false)==null &&
+                Raise(startHot,pressure:true)==null && Raise(startHot,busy:true)==null,"Cooling alone cannot trigger restart "+mode);
+            var warmStep=Raise(startHot)!;
+            check(warmStep is {Fps:90} && warmStep.Size<=startHot.Size && warmStep.Mbps<=startHot.Mbps && warmStep.Size<=fresh.Size,
+                "Cool Wi-Fi first step "+mode);
+            recovering.Begin(startHot,warmStep,true);
+            var fast=Raise(warmStep)!;
+            check(fast is {Fps:120} && fast.Size==warmStep.Size && fast.Mbps==warmStep.Mbps,"Cool Wi-Fi second step "+mode);
+            recovering.Begin(warmStep,fast,true);
+            check(recovering.RejectUnstable(fast,15)==warmStep && Raise(warmStep)==null,"Cool Wi-Fi rollback stops retry "+mode);
             var recovery=new WifiRecovery();
             var current=ceiling;
             for(int i=0;i<10 && current.Fps>60;i++)

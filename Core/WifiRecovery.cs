@@ -1,5 +1,22 @@
 namespace BDuong;
 
+// A hot battery is temporary. A per-game/network profile, an explicit
+// choice or a measured limit must remain authoritative for the session.
+public sealed record WifiCeiling(Plan Limit, bool Thermal = false)
+{
+    public static WifiCeiling? AtStart(Phone phone,Options options,Plan selected) =>
+        WifiGuide.Eligible(options) ? new(selected,options.Fps==0 && phone.BatteryC>=43 &&
+            selected.Fps<=60 && selected==Plan.Pick(phone,options)) : null;
+
+    public Plan Current(Phone phone,Options options,double freshC)
+    {
+        if (!Thermal || freshC is not (>0 and <40) || options.Fps!=0 || !WifiGuide.Eligible(options))
+            return Limit;
+        var normal=Plan.Pick(phone with {BatteryC=freshC},options);
+        return normal.Fps>Limit.Fps ? normal : Limit;
+    }
+}
+
 // Per-session trial, never persisted. Keep a known working plan for a failed
 // stream open. A failed upgrade cannot chase a fluctuating link indefinitely.
 public sealed class WifiRecovery
@@ -13,7 +30,7 @@ public sealed class WifiRecovery
         imageSteps>=2 ? "đã thử hai mức chất lượng, giữ đến hết phiên" : null;
 
     public Plan? Higher(Plan current, Plan ceiling, Options o, bool stable,
-        bool healthyRtt, bool congested, bool idle, bool slowFilter)
+        bool healthyRtt, bool congested, bool idle, bool slowFilter, bool cooledStart=false)
     {
         if (!stable || !healthyRtt || !idle || congested || blocked || imageSteps>=2 ||
             slowFilter || ceiling.Codec != current.Codec || ceiling.Hardware != current.Hardware ||
@@ -27,7 +44,13 @@ public sealed class WifiRecovery
             (rateSteps>0 || !raising && baseline is { Fps:120, Size:1280, Mbps:12 } && o.UsesWifiProfile &&
              o.WifiMode is WifiMode.Competitive or WifiMode.CompetitiveHd))
             return current with { Size=1280 };
-        var step = WifiGuide.StepUp(current, ceiling, o);
+        // Standard Auto can start at 1920/60 while the cool FPS plan
+        // is 1600/120. Fit the frame within the new ceiling on the first
+        // rate step. Never increase resolution or bitrate on this restart.
+        var basis=cooledStart && o.Fps==0 && current.Fps<ceiling.Fps
+            ? current with {Size=Math.Min(current.Size,ceiling.Size),Mbps=Math.Min(current.Mbps,ceiling.Mbps)}
+            : current;
+        var step = WifiGuide.StepUp(basis, ceiling, o);
         if (step == null) return null;
         // Each restart creates fresh timing windows in Session.Play. Let
         // 30 → 45 → 60 → 90 → 120 finish before spending image trials.
