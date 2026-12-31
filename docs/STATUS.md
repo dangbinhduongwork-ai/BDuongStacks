@@ -1,3 +1,10 @@
+# Chuẩn bị v1.42.0 · Auto kiểm tra độ phủ và nhận diện game khi đo
+
+- Loại các lượt thiếu mốc liên tục khỏi quyết định Auto. Dữ liệu cũ thiếu bằng chứng vẫn có thể xem.
+- Giữ kiểm tra ứng dụng khi bạn chủ động đo ba phút. Nếu không nhận diện được, kết quả ghi rõ chỉ đo luồng video. Hủy hoặc hoàn tất sẽ dừng yêu cầu này.
+
+Đã chạy kiểm tra lõi bằng dotnet run --project Tests -c Release. Tiếp theo chạy scripts/package.ps1, thử nâng cấp, kiểm tra GitHub và xác minh theo DEVICE-TEST trên thiết bị thật.
+
 # Chuẩn bị v1.41.0 · Giữ quãng lia ngắn khi chuột gửi dồn
 
 - Sửa hiện tượng tăng đầu vào từ 8 lên 9 nhưng Precision quay ít hơn. Giữ hệ số X và Y của bộ phím.

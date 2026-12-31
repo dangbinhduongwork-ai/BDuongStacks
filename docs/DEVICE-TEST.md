@@ -1,5 +1,9 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## v1.42.0 · Auto kiểm tra độ phủ và nhận diện game khi đo
+
+Thử game A 90 giây rồi game B. Kiểm tra đặt lại và nhãn khi mất nhận diện. Tắt lịch sử, bấm đo rồi hủy. Kiểm tra không có lượt lưu mới. Dùng Integration để kiểm tra 120 báo cáo trong 60, 120, 239, 477 và 596 giây.
+
 ## v1.41.0 · Giữ quãng lia ngắn khi chuột gửi dồn
 
 Giữ đi chéo, bắn và ngắm, thử lia ngắn và đảo X/Y. Kiểm tra trên chuột 125 và 1.000 Hz. Đối chiếu với Competitive hoặc Raw, thử nhả từng nút và Alt-Tab.

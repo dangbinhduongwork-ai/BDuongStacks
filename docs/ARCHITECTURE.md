@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.42.0 · Auto kiểm tra độ phủ và nhận diện game khi đo
+
+PlayJournal ghi Continuous theo từng đoạn, xác minh từng khoảng, cửa sổ 120 mẫu và mật độ toàn lượt. PlayRun.CompleteWindows dùng chung cho video, chuột và SmartPlayback. Kiểm tra thủ công dùng Session.CheckingPlayback, độc lập bộ đếm 120 giây của tính năng so sánh.
+
 ## v1.41.0 · Giữ quãng lia ngắn khi chuột gửi dồn
 
 LookFrames giữ mẫu đầu, ước lượng tạm 1 ms khi thiếu nhịp, ưu tiên dữ liệu gần trong 500 ms và tách bộ tích lũy tạm khỏi nhịp đã đo. Giữ giới hạn bù và ngắt bù khi nhả, bấm hoặc đảo trục. MouseSetup.FirstCompatibleBuild là 1.41.0.
