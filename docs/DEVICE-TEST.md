@@ -1,3 +1,7 @@
+# v1.50.0 · Auto tách nhịp chuột và phản hồi theo đoạn chơi
+
+Với tùy chọn lưu được bật thủ công, thử chuyển ứng dụng rồi quay lại và đổi màu GPU. Kiểm tra số nhịp, tỷ lệ trễ và số mẫu sau khi nhận diện lại game. Kiểm tra không có lịch sử mới khi tắt tùy chọn.
+
 # v1.49.0 · Giữ quãng lia khi chuột gửi không đều
 
 Thử khi chuột 125 Hz, 500 Hz và 1.000 Hz. Giữ đi chéo, bắn và ngắm, nghỉ lia 0,88 giây, 1 giây rồi 5 giây. So cùng quãng X/Y, đảo hướng, đổi DPI, mất focus, khóa lại. Thử riêng cú đầu ngay sau khi mở ứng dụng.

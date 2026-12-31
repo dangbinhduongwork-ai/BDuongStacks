@@ -1,3 +1,7 @@
+# v1.50.0 · Auto tách nhịp chuột và phản hồi theo đoạn chơi
+
+InputActivity lưu bộ đếm và thế hệ trong bộ nhớ, không ghi ra JSON. PlayJournal lấy hiệu số trên cùng mốc với cửa sổ ghi, không trừ hai giá trị Hz. Cửa sổ đổi màu chỉ nhận lần bấm và đổi màu cùng đoạn, công nhận tại báo cáo hợp lệ tiếp theo. Auto video xét các phiên gốc có ít nhất 30 mẫu, vẫn hoạt động khi chưa từng đo. MouseSetup đổi khóa tương thích từ 1.41.0 lên 1.50.0.
+
 # v1.49.0 · Giữ quãng lia khi chuột gửi không đều
 
 Fine cho phép dao động của mẫu đơn 125 Hz và làm mượt chu kỳ. Với chế độ phụ thuộc tốc độ, sau một giây chỉ dùng một lần nhịp cũ nếu bốn khoảng liền kề đủ nhất quán. Không ghi ngược giá trị ước lượng vào thời gian đo. Đổi DPI, đổi chế độ hoặc Clear loại bỏ nhịp cũ.
