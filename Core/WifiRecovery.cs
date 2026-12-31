@@ -32,6 +32,16 @@ public sealed class WifiRecovery
         thermalCuts>MaxThermalCuts ? "pin nóng nhiều lần, giữ mức an toàn đến hết phiên" :
         imageSteps>=2 ? "đã thử hai mức chất lượng, giữ đến hết phiên" : null;
 
+    public string? LimitHint(Plan current,Plan ceiling)
+    {
+        string? reason=TrialLimit;
+        if (reason==null || current==ceiling) return reason;
+        string actual=$"{current.Size} px, {current.Mbps} Mbps";
+        if (current.Fps!=ceiling.Fps || current.Size>ceiling.Size || current.Mbps>ceiling.Mbps)
+            return $"{reason} · trần {current.Fps} FPS, {actual}";
+        return $"{reason} · {actual} · mục tiêu {ceiling.Size} px, {ceiling.Mbps} Mbps";
+    }
+
     // A safety restart ends the old trial. A new stream must independently
     // pass all stability and RTT checks. Never forgive a failed upgrade.
     public void ThermalCut()

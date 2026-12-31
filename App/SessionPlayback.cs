@@ -117,15 +117,16 @@ internal partial class Session
             if (health!=null && o.Fps==0 && !o.Record && !fallback)
             {
                 string age = writeAge.HasValue ? $"lần ghi gần nhất cách {writeAge:0.#} s" : "chưa có mẫu ghi";
-                bool wifiTrial=CheckWifi() && wifiCeiling is { } ceiling &&
-                    (plan!=ceiling.Current(phone,o,FreshTemperature()) ||
-                     ceiling.Thermal && FreshTemperature() is not (>0 and <40));
+                double freshC=FreshTemperature();
+                var target=CheckWifi() ? wifiCeiling?.Current(phone,o,freshC) : null;
+                bool wifiTrial=target!=null && (plan!=target || wifiCeiling?.Thermal==true && freshC is not (>0 and <40));
                 bool usbTrial=!device.Wireless && usbRecovery.HasPath;
-                string? wait=wifiTrial ? wifiRecovery.TrialLimit : usbTrial ? usbRecovery.TrialLimit : null;
+                string? wait=wifiTrial ? wifiRecovery.LimitHint(plan,target!)
+                    : usbTrial ? usbRecovery.TrialLimit : null;
                 if ((wifiTrial || usbTrial) && wait==null)
                 {
-                    wait=FreshTemperature() is not (>0 and <40) ? "chờ nhiệt độ pin mới dưới 40 °C" :
-                        usbTrial && usbRecovery.AtCoolingLimit(phone with { BatteryC=FreshTemperature() },o,plan)
+                    wait=freshC is not (>0 and <40) ? "chờ nhiệt độ pin mới dưới 40 °C" :
+                        usbTrial && usbRecovery.AtCoolingLimit(phone with { BatteryC=freshC },o,plan)
                             ? "đã đạt trần USB của thiết bị hoặc cấu hình" :
                         !policy.CanRecover ? "chờ 90 giây ổn định" :
                         sharp?.Enabled==true && WifiRecovery.FilterBusy(sharp.RecentCost,plan.Fps) ? "chờ giảm tải GPU" :

@@ -203,6 +203,20 @@ static class RecoveryChecks
             var startHot=Plan.Pick(hot,config);
             var limit=WifiCeiling.AtStart(hot,config,startHot)!;
             var fresh=limit.Current(hot,config,36);
+            var imageRecovery=new WifiRecovery();
+            var settled=startHot;
+            for(int i=0;i<8;i++)
+            {
+                var higher=imageRecovery.Higher(settled,fresh,config,true,true,false,true,false,limit.Thermal);
+                if(higher==null) break;
+                imageRecovery.Begin(settled,higher,true);
+                settled=higher;
+            }
+            var reason=imageRecovery.LimitHint(settled,fresh);
+            check(settled.Fps==fresh.Fps && (settled==fresh ||
+                reason!=null && reason.Contains($"{settled.Size} px, {settled.Mbps} Mbps") &&
+                reason.Contains($"mục tiêu {fresh.Size} px, {fresh.Mbps} Mbps")),
+                "Wi-Fi explains capped image quality without another restart "+mode);
             var cycles=new WifiRecovery();
             var currentWifi=startHot;
             for(int cycle=0;cycle<3;cycle++)
