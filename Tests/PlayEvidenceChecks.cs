@@ -5,6 +5,18 @@ static class PlayEvidenceChecks
     internal static void Run(Action<bool,string> check,Layout map,PlayRun basis,DateTimeOffset now)
     {
         basis=basis with { Build=MouseSetup.FirstCompatibleBuild, Device=basis.Device with { CurrentHz=120 }, Stats=new(120,117,114,1,.01,0) };
+        var legacy=new PlayCheckpoint(15,basis.Stats,36,null,1,2,77){WindowSeconds=120};
+        string old=legacy.Summary();
+        check(old.Contains("mốc cũ") && old.Contains("camera 77") && !old.Contains("từ đầu đoạn"),
+            "Older history still shows snapshots without claiming a fresh measurement");
+        foreach(int n in new[]{0,1,99,100,256})
+        {
+            var mark=legacy with { RawSamples=n,RawAgeSeconds=20,QueueSamples=30,Resets=0 };
+            string summary=mark.Summary();
+            check(summary.Contains("Chưa đủ thao tác gần đây")==(n<100) && summary.Contains("Raw → ghi p95")==(n>=100)
+                && summary.Contains("camera 0 lần từ đầu đoạn") && summary.Contains("khoảng 20 giây")
+                && summary.Contains("30 mẫu, 120 giây cuối"),"Checkpoint window and freshness "+n);
+        }
         var control=basis with { Scoped=new(200,4,6,9), Seconds=1800, Stats=basis.Stats with {Count=1800},
             Checkpoints=[new(15,basis.Stats,36,null,null,null,null){WindowSeconds=120},
                 new(30,basis.Stats,38,null,null,null,null){WindowSeconds=120}] };

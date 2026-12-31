@@ -27,6 +27,9 @@ public sealed record PlayCheckpoint(int Minute, PlaybackStats Video, double Batt
     double? QueueP95, double? RawP95, long? Resets)
 {
     public double? WindowSeconds { get; init; }
+    public int? RawSamples { get; init; }
+    public int? QueueSamples { get; init; }
+    public double? RawAgeSeconds { get; init; }
     [JsonIgnore]
     public bool Verified => Video is { Count:120 } && WindowSeconds is >=114 and <=126;
     public string Summary() =>
@@ -34,9 +37,14 @@ public sealed record PlayCheckpoint(int Minute, PlaybackStats Video, double Batt
         $" · TB {Video.MeanFps:0.#} FPS · p10 {Video.P10Fps} · bỏ {Video.LossPercent:0.##}%" +
         (BatteryC > 0 ? $" · pin {BatteryC:0.#} °C" : "") +
         (Load == null ? "" : " · " + Load.Summary()) +
-        (QueueP95 is double q ? $" · hàng đợi p95 {q:0.##} ms" : "") +
-        (RawP95 is double r ? $" · Raw → ghi p95 {r:0.##} ms" : "") +
-        (Resets is long count ? $" · đặt lại camera {count}" : "");
+        (QueueP95 is double q ? $" · hàng đợi p95 {q:0.##} ms" +
+            (QueueSamples is int n ? $" ({n} mẫu, 120 giây cuối)" : " (mốc cũ)") : "") +
+        (RawSamples is int samples ? $" · chuột {samples} mẫu trong 120 giây cuối" : "") +
+        (RawSamples is <100 ? " · Chưa đủ thao tác gần đây" :
+            RawP95 is double r ? $" · Raw → ghi p95 {r:0.##} ms" + (RawSamples==null ? " (mốc cũ)" : "") : "") +
+        (RawAgeSeconds is double age ? $" · lần ghi cuối cách khoảng {age:0.#} giây" : "") +
+        (Resets is long count ? $" · đặt lại camera {count}" +
+            (RawSamples!=null ? " lần từ đầu đoạn" : " (mốc cũ)") : "");
 }
 
 // Never persist the adapter identity, decoder identity, viewport or grade
@@ -104,7 +112,7 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +
         (Response is { Count: >= 30 } r ? $" · chạm → đổi màu ({r.Count} mẫu) p50 {r.Median:0.#} · p95 {r.P95:0.#} ms" : "") +
         (Mouse is { Setup: { } s, RawToWrite: { } t } m ?
-            $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi {t}" : "") +
+            $"\n{s.Feel} · {s.Dpi} DPI · {(s.Worker ? "luồng phụ" : "giao diện")} · {m.Rate} Hz · ~{m.DispatchHz} nhịp/s · ~{m.PacketHz} gói/s · Raw → ghi (mẫu cuối của đoạn) {t}" : "") +
         (Combat is { Count: >= 30 } ? $"\nChạy + bắn + lia · Raw → ghi {Combat}" : "") +
         (Scoped is { Count: >= 100 } ? $"\nBốn điểm · chạy, bắn, ngắm và lia · chuột → ghi socket PC {Scoped}" : "") +
         (Endurance is { Start: not null, End: not null } longRun ? longRun.Describe() : "") +

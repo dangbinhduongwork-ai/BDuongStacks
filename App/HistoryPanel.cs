@@ -61,7 +61,7 @@ public partial class MainWindow
         {
             Clipboard.SetText(string.Join("\n", shownNetwork == null ? "BDuongStacks · USB" : "BDuongStacks · Wi-Fi", PreviousA.SelectedItem, PreviousB.SelectedItem,
                 HistoryDetail.Text, HistoryDelta.Text,
-                "Tại các mốc, FPS lấy 120 mẫu cuối. Tải PC và thời gian gửi là số đo hiện có tại mốc.",
+                "FPS lấy 120 báo cáo cuối. Từ v1.48.0, độ trễ ở mỗi mốc dùng tối đa 256 mẫu trong 120 giây cuối. Số lần đặt lại camera tính từ đầu đoạn.",
                 "Chạm → đổi màu đo từ lúc tạo chạm đến khi điểm ảnh thay đổi trên PC. Raw → ghi chỉ đo đường gửi."));
             Note("Đã sao chép kết quả so sánh.");
         }
