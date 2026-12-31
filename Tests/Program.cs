@@ -1193,7 +1193,7 @@ var gamePlan = Plan.Pick(phone, gameOptions);
 PlayRun Past(Plan plan, double loss = 0, double? ms = null) => new(Guid.NewGuid(), nowHistory.AddHours(-2),
     phone, 144, plan, plan.Size == 1280 ? "1280x576" : "1600x720", 64,
     new(61, plan.Fps * (1 - loss / 100), (int)(plan.Fps * .92), 0, loss, 1), 39, 3,
-    ms.HasValue ? new Latency(30, 20, ms.Value) : null);
+    ms.HasValue ? new Latency(30, 20, ms.Value) : null) { Continuous=true };
 var smaller380 = gamePlan with { Size = 1280, Mbps = 16 };
 var narrow122 = gamePlan with { Size=960, Mbps=12 };
 var base122 = new[] {Past(gamePlan,7),Past(gamePlan,8)};
@@ -1241,7 +1241,7 @@ Check(MovePressure.Reduce(Drift380(.0002), 6, 13, 2400, 1080) == 2 &&
     MovePressure.Reduce(Drift380(.0002), 6, 11, 2400, 1080) == 3, "bound old sensor noise to a quarter pixel");
 Check(MovePressure.CanJoin(Drift380(0), 1, 0, 10) &&
     !MovePressure.CanJoin([new(1,2,.1,.2),new(2,2,.1,.2)], 1, 0, 10), "preserve distinct finger packets");
-var sustained411 = Past(smaller380) with { Seconds = 900 };
+var sustained411 = Past(smaller380) with { Seconds = 900, Stats=Past(smaller380).Stats with { Count=900 } };
 var point411 = new PlayCheckpoint(15, sustained411.Stats with {Count=120}, 39, new PcLoad(40, 70, 90), 2, 1, 0){WindowSeconds=120};
 bool Stable411(PlayCheckpoint point) => (sustained411 with { Checkpoints = [point] }).Stable;
 Check(Stable411(point411) && !Stable411(point411 with { BatteryC = 44 }) &&
@@ -1254,6 +1254,21 @@ Check(Choice411(37) == 960 && Choice411(39) == 1280 && Choice411(null) == 1280, 
 var lostRun = Past(gamePlan, 8);
 var stablePlan = gamePlan with { Size = 1280, Mbps = 18 };
 var playRuns = new[] { lostRun, Past(gamePlan, 7), Past(stablePlan), Past(stablePlan) };
+foreach (var row in new[] { lostRun with {Continuous=false},
+    lostRun with {Seconds=596,Stats=lostRun.Stats with {Count=120}},
+    lostRun with {Seconds=60,Stats=lostRun.Stats with {Count=120}} })
+{
+    Check(row.Useful && !row.CompleteWindows &&
+        PlayPolicy.Choose(phone,gameOptions,[row,row with {SessionId=Guid.NewGuid()}],nowHistory).Settings==gameOptions,
+        "Sparse, over-dense or legacy reports stay visible without training Auto");
+}
+foreach (int seconds in new[]{899,900,1800,3600})
+{
+    var milestones=new[]{15,30,60}.Where(m=>seconds>=60*m).Select(m=>point411 with {Minute=m}).ToArray();
+    var run=lostRun with {Seconds=seconds,Stats=lostRun.Stats with {Count=seconds},Checkpoints=milestones};
+    Check(run.CompleteWindows && !(run with {Continuous=false}).CompleteWindows &&
+        (seconds<900 || !(run with {Checkpoints=milestones[..^1]}).CompleteWindows),"Coverage at "+seconds);
+}
 var storeOnly=gameOptions with {SmartFps=false};
 Check(PlayPolicy.Choose(phone,storeOnly,playRuns,nowHistory).Settings==storeOnly &&
     PlayPolicy.Choose(phone,storeOnly,playRuns.Take(2),nowHistory).Settings==storeOnly &&

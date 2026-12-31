@@ -55,6 +55,9 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
     string Texture, int Seconds, PlaybackStats Stats, double PeakC, double? EchoP95, Latency? Response, PlayerMode Mode = default)
 {
     public Version? Build { get; init; }
+    // A legacy summary has no evidence of individual report spacing.
+    // Keep it visible, but never give it a vote in Auto.
+    public bool Continuous { get; init; }
     public GpuPlayback? Gpu { get; init; }
     public SustainedPlay? Endurance { get; init; }
     public TailStats? Combat { get; init; }
@@ -69,7 +72,8 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
         Video.Mbps is >= 3 and <= 150 && Seconds >= 30 && Stats.Count >= 30 && Stats.P10Fps >= 0 &&
         Stats.MeanFps >= Video.Fps * .35 && Stats.LossPercent is >= 0 and <= 100;
     [JsonIgnore]
-    public bool CompleteWindows => Seconds switch
+    public bool CompleteWindows => Continuous && Stats is not null &&
+        Math.Abs((double)Stats.Count - Seconds) <= Seconds * .05 && Seconds switch
     {
         >=3600 => Checkpoints is [{Minute:15,Verified:true},{Minute:30,Verified:true},{Minute:60,Verified:true}],
         >=1800 => Checkpoints is [{Minute:15,Verified:true},{Minute:30,Verified:true}],
@@ -90,7 +94,7 @@ public record PlayRun(Guid SessionId, DateTimeOffset Ended, Phone Device, int Mo
     public string Label() => $"{Ended.LocalDateTime:dd/MM HH:mm} · {Gpu?.Label() ?? "scrcpy"} · {Video.Codec.ToUpperInvariant()} · {Texture} · {Video.Fps} FPS · {Video.Mbps} Mbps · {Mode.Label()}";
     public string Summary() => (Gpu is { } gpu ? gpu.Label()+" · " : "") +
         (GlassMotion is bool enabled ? $"Chuyển động kính {(enabled ? "bật" : "tắt")} · " : "") +
-        (Seconds < 900 ? "" : !CompleteWindows || Endurance==null ? "Thiếu mốc đo liên tục · " :
+        (Seconds < 900 ? CompleteWindows ? "" : "Thiếu dữ liệu liên tục · chỉ để xem · " : !CompleteWindows || Endurance==null ? "Thiếu mốc đo liên tục · " :
             Seconds >= 3600 ? "Đủ 60 phút · " : Seconds >= 1800 ? "Đủ 30 phút · " : "Đủ 15 phút · ") +
         $"{Seconds} giây · TB {Stats.MeanFps:0.#} FPS · p10 {Stats.P10Fps} · bỏ {Stats.LossPercent:0.##}%" +
         (PeakC > 0 ? $" · đỉnh pin {PeakC:0.#} °C" : "") + (EchoP95 is double ms ? $" · ADB p95 {ms:0.00} ms" : "") +

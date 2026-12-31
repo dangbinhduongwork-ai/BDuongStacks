@@ -32,6 +32,8 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
     readonly List<PlayCheckpoint> checkpoints = new(3);
     readonly Queue<double> intervals=new(120);
     long previousEnd;
+    bool continuous=true;
+    double windowDuration;
 
     internal void Interrupt()
     {
@@ -80,14 +82,24 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
         bool timed=value.StartTicks!=0 || value.EndTicks!=0;
         double interval=timed ? System.Diagnostics.Stopwatch.GetElapsedTime(value.StartTicks,value.EndTicks).TotalSeconds
             : samples.Count==0 ? 1 : seconds-ended;
-        if (timed && previousEnd!=0 && previousEnd!=value.StartTicks) intervals.Clear();
+        // Seconds and journal duration use the first sample as the anchor.
+        // Encoder warm-up before that sample is not part of the session.
+        if (samples.Count==0 && interval>1.5) interval=1;
+        if (samples.Count>0 && (previousEnd!=value.StartTicks || seconds<=ended) ||
+            interval is <.5 or >1.5)
+        {
+            continuous=false;
+            intervals.Clear();
+            windowDuration=0;
+        }
         previousEnd=value.EndTicks;
         if (interval is >=.5 and <=1.5)
         {
-            if (intervals.Count==120) intervals.Dequeue();
+            if (intervals.Count==120) windowDuration-=intervals.Dequeue();
             intervals.Enqueue(interval);
+            windowDuration+=interval;
+            if (intervals.Count==120 && windowDuration is <114 or >126) continuous=false;
         }
-        else intervals.Clear();
         samples.Add(value.Stats);
         peak = Math.Max(peak, value.Temp);
         last = value.Temp;
@@ -105,7 +117,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             mouse = current;
         }
         int minute = SessionReview.Due(ended - started + 1, samples.Count, checkpoints.LastOrDefault()?.Minute ?? 0);
-        if (minute != 0 && intervals.Count==120 && intervals.Sum() is >=114 and <=126)
+        if (minute != 0 && intervals.Count==120 && windowDuration is >=114 and <=126)
         {
             // Frame statistics describe only the last 120 samples. Input values are
             // snapshots of the active measurement windows, never differences of percentiles.
@@ -114,7 +126,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             checkpoints.Add(new(minute, window, last, value.Pc,
                 !mixed && value.QueueTime is { Count: >= 30 } q ? q.P95 : null,
                 input?.RawToWrite is { Count: >= 100 } raw ? raw.P95 : null, input?.CameraResets)
-                { WindowSeconds=intervals.Sum() });
+                { WindowSeconds=windowDuration });
         }
         if (samples.Count >= 21600) CloseSegment();
     }
@@ -128,6 +140,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             var run = new PlayRun(session, DateTimeOffset.UtcNow, phone, hz, plan,
                 texture.Replace(" × ", "x"), (int)Math.Round(ended - started + 1), stats, peak, echo, response, mode)
             {
+                Continuous = continuous,
                 Build = typeof(App).Assembly.GetName().Version,
                 Gpu=GpuPlayback.From(filter),
                 Checkpoints = checkpoints.Count > 0 ? checkpoints.ToArray() : null,
@@ -144,7 +157,7 @@ internal sealed class PlayJournal(Guid session, Phone phone, Plan plan, string? 
             }
         }
         mouse = null; changedMouse = false;
-        intervals.Clear(); previousEnd=0;
+        intervals.Clear(); previousEnd=0; continuous=true; windowDuration=0;
         checkpoints.Clear(); samples.Clear(); response = null; echo = null; peak = 0;
     }
 

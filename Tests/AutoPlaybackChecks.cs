@@ -46,9 +46,10 @@ static class AutoPlaybackChecks
             report with { Levels = [new(b with { Transport = new(31, 3, 19) }, 36)] } })
             check(Decide(original, variant: profile with { Report = bad }).Restore == null, "reject stale or simulated trials");
         var poor = new PlayRun(Guid.NewGuid(), now.AddMinutes(-2), phone, 144, plan, b.Texture, 44,
-            new(44, 70, 45, 280, 8, 2), 36, 2, null);
+            new(44, 70, 45, 280, 8, 2), 36, 2, null) { Continuous=true };
         check(Decide(original, runs: [poor, poor]).Restore != null, "one session is one vote");
         var other = poor with { SessionId = Guid.NewGuid(), Ended = now.AddMinutes(-4) };
+        check(Decide(original, runs: [poor, other with {Continuous=false}]).Restore != null, "no codec vote from gaps");
         check(Decide(original, runs: [poor, other]).Restore == null, "revert after two poor runs");
         check(Decide(original, runs: [poor, other with { MonitorHz = 60 }]).Restore != null, "ignore display change");
         check(Decide(original, runs: [poor, other with { Ended = report.Captured.AddHours(-1) }]).Restore != null, "ignore stale history");

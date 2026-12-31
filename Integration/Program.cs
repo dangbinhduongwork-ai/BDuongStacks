@@ -443,6 +443,16 @@ internal static class Program
             journalStore.Clear(device.Serial,"sparse.example");
         }
         Console.WriteLine("PASS · gaps reject only the affected checkpoint and prevent a false hour of coverage");
+        foreach (double step in new[]{.5,1,2,4,5})
+        {
+            var spaced=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"spacing.example",144);
+            for(int i=0;i<120;i++) spaced.Add(observed with { StartTicks=0,EndTicks=0 },i*step);
+            await spaced.Save(device.Serial,Console.WriteLine,journalStore);
+            var row=journalStore.Read(device.Serial,"spacing.example").Single();
+            if(row.CompleteWindows!=(step==1)) throw new Exception("Incorrect Auto eligibility for "+step);
+            journalStore.Clear(device.Serial,"spacing.example");
+        }
+        Console.WriteLine("PASS · sparse and compressed reports remain visible without training Auto");
         var gpuMode=new PlayerMode(true,0){Sharp=true};
         var gpuHistory=new PlayHistory(Android.Tool("history-test-gpu"));
         var gpuJournal=new PlayJournal(Guid.NewGuid(),phone,observed.Plan,"long.example",144,gpuMode);
