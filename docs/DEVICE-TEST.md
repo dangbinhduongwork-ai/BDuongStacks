@@ -1,3 +1,7 @@
+# v1.45.0 · Lia lại ổn định sau khi dừng chuột
+
+Giữ W+D, bắn và ngắm. Đối chiếu cùng lần lia X và Y sau nghỉ 80, 118 và 119 ms ở Precision, Custom, Fine, Adaptive. Đảo chiều, nhả từng nút và đổi cửa sổ. Đo p95 và p99 tại socket PC riêng với phản hồi màn hình.
+
 # v1.44.1 · Bảo vệ hồ sơ và lựa chọn lưu lịch sử
 
 Dùng thư mục thử. Đổi X từ 1,72 lên 1,90, đổi FPS, khóa từng bản sao rồi mở lại. Thử làm hỏng bản chính trong thư mục thử. Kiểm tra X 1,90, lịch sử tắt và hoàn tác vẫn có X 1,72.

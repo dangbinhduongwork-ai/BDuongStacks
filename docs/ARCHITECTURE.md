@@ -1,3 +1,7 @@
+# v1.45.0 · Lia lại ổn định sau khi dừng chuột
+
+LookFrames dùng nhịp vừa đo trong tối đa một giây để nhận biết đợt mẫu sau khoảng nghỉ, tách dấu nhóm và thời gian ngừng lia. Fine cần bốn khoảng ổn định để tránh nhầm nhóm chuột 125 Hz. Không thay đổi thời điểm gửi hoặc dữ liệu CFG.
+
 # v1.44.1 · Bảo vệ hồ sơ và lựa chọn lưu lịch sử
 
 Profiles ưu tiên tệp chính. Chỉ khi cần sửa mới đọc hai bản dự phòng. SaveOrder tăng qua các lần ghi, dùng thời gian tệp để phân xử bản cũ. Lệnh hoàn tác vẫn đọc .previous. Khi không còn bằng chứng về các lựa chọn lưu lịch sử, yêu cầu người dùng chủ động bật lại.

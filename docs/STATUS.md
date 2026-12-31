@@ -1,3 +1,10 @@
+# v1.45.0 · Lia lại ổn định sau khi dừng chuột
+
+- Giảm nhảy tâm sau khi nghỉ ngắn ở Precision, Custom, Adaptive và Fine. Phân biệt thời gian ngừng di chuột với thời gian nhận nhiều mẫu cùng lúc.
+- Giữ quy tắc gửi ngay, không thay đổi độ nhạy X/Y đã lưu. Độ chính xác khi chưa có mẫu gần đây vẫn phụ thuộc tần số và cách Windows giao dữ liệu.
+
+Đã chạy Tests và Tests --cfg với 15.014 kiểm tra lõi. Xem QUALITY.md để phân biệt phép thử 38.220 cặp sau nghỉ với 41.160 cặp chưa có nhịp. Chưa đo trên điện thoại thật. Tiếp theo chạy package.ps1, thử bản vá, xác minh chữ ký, GitHub Actions và Release công khai.
+
 # v1.44.1 · Bảo vệ hồ sơ và lựa chọn lưu lịch sử
 
 - Đọc tệp chính hợp lệ ngay cả khi bản dự phòng bị khóa. Tự phục hồi bộ phím theo bản lưu nguyên vẹn mới nhất, giữ lệnh hoàn tác riêng.
