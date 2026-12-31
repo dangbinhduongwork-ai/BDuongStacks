@@ -1,5 +1,9 @@
 # Kiến trúc và lý do lựa chọn
 
+## v1.41.0 · Giữ quãng lia ngắn khi chuột gửi dồn
+
+LookFrames giữ mẫu đầu, ước lượng tạm 1 ms khi thiếu nhịp, ưu tiên dữ liệu gần trong 500 ms và tách bộ tích lũy tạm khỏi nhịp đã đo. Giữ giới hạn bù và ngắt bù khi nhả, bấm hoặc đảo trục. MouseSetup.FirstCompatibleBuild là 1.41.0.
+
 ## v1.40.1 · Bảo vệ hồ sơ khi không đọc được tệp
 
 Profiles.Open phân biệt tệp vắng với lỗi truy cập, kể cả nguồn kế thừa Wi-Fi. Khóa ghi theo đích đến khi mở thành công. Bản nháp do ghi lỗi vẫn do ProfileDrafts quản lý. File.Replace giữ .settings khi chỉ đổi tùy chọn, .previous khi đổi bản đồ.

@@ -1,5 +1,9 @@
 # Đối chứng trên điện thoại thật từ v1.12.0
 
+## v1.41.0 · Giữ quãng lia ngắn khi chuột gửi dồn
+
+Giữ đi chéo, bắn và ngắm, thử lia ngắn và đảo X/Y. Kiểm tra trên chuột 125 và 1.000 Hz. Đối chiếu với Competitive hoặc Raw, thử nhả từng nút và Alt-Tab.
+
 ## v1.40.1 · Bảo vệ hồ sơ khi không đọc được tệp
 
 Khóa đọc hồ sơ đã tắt lịch sử USB và chọn 90 FPS, mở ứng dụng. Thử cập nhật, đổi máy, thoát, mở khóa và đọc lại. Kiểm tra dữ liệu còn nguyên và đúng điện thoại. Sau khi đổi FPS, thử khôi phục bộ phím.

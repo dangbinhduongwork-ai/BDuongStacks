@@ -1,3 +1,11 @@
+# Chuẩn bị v1.41.0 · Giữ quãng lia ngắn khi chuột gửi dồn
+
+- Sửa hiện tượng tăng đầu vào từ 8 lên 9 nhưng Precision quay ít hơn. Giữ hệ số X và Y của bộ phím.
+- Dùng nhịp gần nhất khi có căn cứ. Cú lia đầu thiếu thời gian vẫn có sai số. Raw và Competitive phù hợp nếu muốn tránh ước lượng tốc độ.
+- Lịch sử cũ vẫn xem được. Auto học lại nhịp chuột từ phiên bản này.
+
+Đã chạy kiểm tra lõi bằng dotnet run --project Tests -c Release. Tiếp theo chạy scripts/package.ps1, thử nâng cấp, kiểm tra GitHub và xác minh theo DEVICE-TEST trên thiết bị thật.
+
 # Chuẩn bị v1.40.1 · Bảo vệ hồ sơ khi không đọc được tệp
 
 - Tạm dừng chỉnh sửa và lưu nếu tệp đang bị khóa. Tự đọc lại hoặc bấm Đọc lại hồ sơ khi tệp sẵn sàng.
