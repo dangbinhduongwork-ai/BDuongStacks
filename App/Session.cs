@@ -58,7 +58,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
     Plan? next, restore;
     readonly CableFrameGuard cableFrames = new();
     string? learnedLink;
-    Plan? wifiCeiling;
+    WifiCeiling? wifiCeiling;
     readonly WifiRecovery wifiRecovery = new();
     readonly UsbRecovery usbRecovery = new();
     bool stopping, recovered, channelBroken;

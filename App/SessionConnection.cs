@@ -58,7 +58,7 @@ internal partial class Session
         networkGame=null;
         networkFilter=null;
         learnedLink = null;
-        wifiCeiling = WifiGuide.Eligible(o) ? plan : null;
+        wifiCeiling = WifiCeiling.AtStart(phone,o,plan);
         if (device.Wireless && warmWifi && restore == null && current == 1)
         {
             if (wifiCeiling != null)
@@ -75,7 +75,7 @@ internal partial class Session
                 limit.Limit(o,plan,DateTimeOffset.UtcNow) is { } adjusted && adjusted != plan)
             {
                 plan = adjusted;
-                wifiCeiling = adjusted;
+                wifiCeiling = new(adjusted);
                 learnedLink = null;
                 note($"Đã dùng mức Wi-Fi đo riêng cho game · {plan.Mbps} Mbps.");
             }
@@ -143,7 +143,7 @@ internal partial class Session
                         plan=plan with { Codec=setting.Codec, Size=setting.Size, Mbps=setting.Mbps };
                         o=o with { Codec=setting.Codec, VideoBuffer=setting.Buffer, SharpAdapter=measured.Key };
                         mode=PlayerMode.Pick(o);
-                        wifiCeiling=plan;
+                        wifiCeiling=new(plan);
                         learnedLink=null;
                         note($"Wi-Fi theo game và mạng · {setting.Label}.");
                     }
@@ -205,7 +205,7 @@ internal partial class Session
                 if (!started && code==1 && originalWifi!=null)
                 {
                     plan=originalWifi;
-                    wifiCeiling=plan;
+                    wifiCeiling=new(plan);
                     originalWifi=null;
                     networkGame=null;
                     networkFilter=null;

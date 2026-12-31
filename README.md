@@ -271,6 +271,8 @@ Khi dùng chung hồ sơ, USB và Wi-Fi vẫn chia sẻ bộ phím và các mứ
 
 Ở **Thi đấu** và **Thi đấu HD** với trần tự động, nếu đã hạ về 1280 px / 12 Mbps mà mạng vẫn dao động và liên tục bỏ từ 5% khung, ứng dụng có thể thử **960 px / 10 Mbps** trước khi hạ trần 120 FPS. Cần bật đo Wi-Fi. Khi ổn định trở lại, ứng dụng có thể khôi phục kích thước trước rồi mới tăng bitrate. Chọn trần 120 thủ công sẽ bỏ qua bước đổi kích thước này.
 
+**Phục hồi khi máy nguội.** Nếu Wi-Fi Auto mở ở 60 FPS do pin từ 43 °C, ứng dụng có thể thử 90 rồi 120 FPS tùy thiết bị. Cần bật đo Wi-Fi trực tiếp, có nhiệt độ pin mới dưới 40 °C, ít nhất 90 giây hình ổn định và xác nhận RTT tốt. Giữ cửa sổ chiếu có tiêu điểm, mở khóa chuột và nghỉ thao tác ít nhất 3 giây. Mỗi bước mở lại video. Giới hạn người dùng và cấu hình đã đo cho game vẫn có hiệu lực. Mức thử không ổn định có thể quay về mức trước.
+
 **Lưu lịch sử Wi-Fi** là tùy chọn riêng, mặc định tắt. Trong **Hình và tiếng**, bật **Wi-Fi · lưu thống kê chơi riêng theo mạng và game**. Chơi ở cửa sổ tích hợp với bộ phím BDuongStacks, hình Gốc và tắt ghi MKV. Khi bật, ứng dụng đọc tên ứng dụng đang mở trên Android để chia phiên. Đổi mạng hoặc không nhận diện được máy và mạng thì bỏ qua lưu. Mỗi game trên mỗi mạng giữ tối đa 24 lượt trên PC, không lưu tên mạng, địa chỉ IP hay thao tác. Xem và xóa ở **Theo dõi → Đọc lại ứng dụng**. Tối ưu trải nghiệm chỉ đối chiếu các phiên Wi-Fi cùng cấu hình trong 7 ngày và đủ 100 mẫu bốn điểm. Lưu lịch sử không tự bật đo khứ hồi.
 
 <details>

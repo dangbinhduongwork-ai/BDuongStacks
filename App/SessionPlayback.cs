@@ -117,7 +117,9 @@ internal partial class Session
             if (health!=null && o.Fps==0 && !o.Record && !fallback)
             {
                 string age = writeAge.HasValue ? $"lần ghi gần nhất cách {writeAge:0.#} s" : "chưa có mẫu ghi";
-                bool wifiTrial=CheckWifi() && wifiCeiling is { } ceiling && plan!=ceiling;
+                bool wifiTrial=CheckWifi() && wifiCeiling is { } ceiling &&
+                    (plan!=ceiling.Current(phone,o,FreshTemperature()) ||
+                     ceiling.Thermal && FreshTemperature() is not (>0 and <40));
                 bool usbTrial=!device.Wireless && usbRecovery.HasPath;
                 string? wait=wifiTrial ? wifiRecovery.TrialLimit :
                     usbTrial && usbRecovery.TrialStopped ? "giữ mức USB an toàn đến hết phiên" : null;
@@ -262,9 +264,11 @@ internal partial class Session
                     return;
                 }
                 if (reason == null && restore == null && CheckWifi() && wifiCeiling is { } top &&
-                    wifiRecovery.Higher(plan, top, o, policy.CanRecover && roomToRaise,
+                    FreshTemperature() is >0 and <40 &&
+                    wifiRecovery.Higher(plan, top.Current(phone,o,FreshTemperature()), o, policy.CanRecover && roomToRaise,
                         wifiPacing.ReadyToRecover(watch.Elapsed.TotalSeconds) && wifiPacing.CleanRecovery(plan.Fps), writePressure,
-                        overlay is { Busy: false, InputIdle: true, HasInputFocus: true } && pulse == null, slowFilter) is { } higher)
+                        overlay is { Busy: false, InputIdle: true, HasInputFocus: true } && pulse == null,
+                    slowFilter,top.Thermal) is { } higher)
                 {
                     wifiRecovery.Begin(plan,higher,true);
                     next = higher;
