@@ -8,6 +8,12 @@ namespace BDuongStacks;
 
 public partial class App : Application
 {
+    void Guard(MainWindow window)
+    {
+        var guard = new CrashGuard(CrashGuard.Open(), window.AbortSession, window.CloseAfterError);
+        guard.AttachProcess();
+        guard.Attach(Dispatcher);
+    }
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -39,12 +45,15 @@ public partial class App : Application
                     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                     if (!window.IsLoaded || !window.IsVisible || window.ActualWidth <= 0) { Shutdown(1); return; }
                     var plan=UpdateWorker.Confirm(ticket);
+                    // Only after confirmation. A broken update must still crash and roll back.
+                    Guard(window);
                     window.IsEnabled = true;
                     window.UpdateResult("ok");
                     await Task.Delay(2000);
                     await Task.Run(() => UpdateWorker.FinishConfirmed(AppContext.BaseDirectory, ticket,plan));
                     return;
                 }
+                Guard(window);
                 window.Show();
                 if (e.Args is ["--after-update", var nonce, var result] && Guid.TryParseExact(nonce, "N", out var id))
                 {
@@ -186,7 +195,7 @@ public partial class App : Application
         {
             if (probe || e.Args.FirstOrDefault() == "--confirm-update") { Shutdown(1); return; }
             if (smoke) File.WriteAllText(Path.Combine(e.Args[1], "error.log"), ex.ToString());
-            else MessageBox.Show(ex.Message, "BDuongStacks");
+            else { CrashGuard.Open().Write("startup", ex); MessageBox.Show(ex.Message, "BDuongStacks"); }
             Shutdown(1);
         }
     }

@@ -132,6 +132,13 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
         }
         finally { Glass.QuietSession = false; stopping = true; lifetime.Dispose(); }
     }
+    // After an unexpected UI error, lift every finger before anything else.
+    internal void Abort()
+    {
+        try { overlay?.ReleaseInput(); }
+        finally { Stop(); }
+    }
+
     nint pulseWindow;
     int pulsePid;
     CancellationTokenSource? pulse;

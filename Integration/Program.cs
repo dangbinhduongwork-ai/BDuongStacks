@@ -45,7 +45,7 @@ internal static class Program
         throw new Exception($"Fixture did not settle (expected {expected:X}, last {previous:X})");
     }
 
-    static string[] ReadPackets()
+    internal static string[] ReadPackets()
     {
         // The fixture may still be appending the previous release on another process.
         // Share with the writer and only consume newline-terminated records.
@@ -95,7 +95,7 @@ internal static class Program
         return app.Run();
     }
 
-    static async Task WaitForFixtureFocus(Overlay overlay, Surface surface)
+    internal static async Task WaitForFixtureFocus(Overlay overlay, Surface surface)
     {
         // Let the native owner process its activation messages after a window switch.
         await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.ApplicationIdle);
@@ -352,6 +352,11 @@ internal static class Program
         {
             await ConnectionTests.Run();
             await VerifyWirelessProbe(await Android.Probe("fixture-device", default));
+            return;
+        }
+        if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--recovery-only"]))
+        {
+            await RecoveryTests.Run(await Android.Probe("fixture-device", default));
             return;
         }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
@@ -1217,6 +1222,7 @@ internal static class Program
                 Console.WriteLine("PASS · failed startup retries once standalone with the same plan");
             }
             finally { retry.Stop(); await rerun.WaitAsync(TimeSpan.FromSeconds(9)); }
+            await RecoveryTests.Run(phone);
         }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
         {

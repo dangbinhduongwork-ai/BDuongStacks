@@ -94,6 +94,17 @@ public partial class MainWindow : Window
             if (measurement != null) { e.Cancel = true; measurement.Cancel(); }
         };
     }
+    internal void AbortSession() => session?.Abort();
+    // Close normally so drafts are offered for saving and the session cleans up.
+    internal async Task CloseAfterError(string log)
+    {
+        MessageBox.Show("BDuongStacks gặp lỗi và cần đóng. Phiên chiếu đang dừng và nhả các điểm chạm.\n\nNhật ký chỉ lưu trên máy này:\n" + log,
+            "BDuongStacks", MessageBoxButton.OK, MessageBoxImage.Error);
+        Close();
+        if (!closing) return;
+        await Task.Delay(TimeSpan.FromSeconds(10));
+        Application.Current?.Shutdown(1);
+    }
     void Min(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Max(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     void ExitApp(object sender, RoutedEventArgs e) => Close();
@@ -501,7 +512,7 @@ public partial class MainWindow : Window
             () => LiveWifi.IsChecked == true, WifiWarmup.IsChecked == true, wifiKey) { SaveLive=SaveLive };
         try { await session.Run(); Note("Đã kết thúc phiên chiếu."); }
         catch (OperationCanceledException) { Note("Đã dừng kết nối."); }
-        catch (Exception ex) { Note(ex.Message); }
+        catch (Exception ex) { CrashGuard.Log?.Write("session", ex); Note(ex.Message); }
         finally
         {
             if (saveTimer.IsEnabled) Save();

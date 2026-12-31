@@ -430,6 +430,7 @@ internal partial class Overlay : Window
         fullscreen = !fullscreen;
         Follow();
     }
+    internal void ReleaseInput() => surface.Release();
     public void Finish()
     {
         if (ending) return;
