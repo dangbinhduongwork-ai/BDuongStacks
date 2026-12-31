@@ -495,6 +495,33 @@ try
     Check(restored.AppMaps.Count == 0, "unlink deleted profile");
     File.WriteAllText(Directory.GetFiles(folder, "*.json").Single(), "{");
     Check(store.Load("a").Options.Learned == 0 && Directory.GetFiles(folder, "*.bak").Length == 1, "corrupt profile backup");
+    var lockedPrefs = new Preferences { Options = new() { Fps=90, UseHistory=false } };
+    lockedPrefs.Active.SensitivityX = 1.72;
+    store.Save("locked",lockedPrefs);
+    var lockedPath=Path.Combine(folder, Profiles.Key("locked") + ".json");
+    var beforeLock=File.ReadAllText(lockedPath);
+    using (File.Open(lockedPath,FileMode.Open,FileAccess.Read,FileShare.None))
+    {
+        foreach (string id in new[]{"locked","wifi-copy"})
+        {
+            try { store.Open(id,"locked"); throw new Exception("locked profile inherited defaults"); }
+            catch(IOException) { Check(true,"locked source rejected"); }
+        }
+    }
+    store.Save("another",new());
+    foreach (string id in new[]{"locked","wifi-copy"})
+    {
+        try { store.Save(id,new()); throw new Exception("saved defaults after unlock"); }
+        catch(IOException) { Check(true,"must reload before save"); }
+    }
+    Check(File.ReadAllText(lockedPath)==beforeLock && !store.Exists("wifi-copy"),"no write on failed read");
+    var recovered=store.Open("locked");
+    Check(recovered.Active.SensitivityX==1.72 && recovered.Options is { Fps:90,UseHistory:false } &&
+        store.Open("wifi-copy","locked").Options.Fps==90,"retry exact profile after unlocking");
+    recovered.Options=recovered.Options with { Fps=120 };
+    store.Save("locked",recovered);
+    File.WriteAllText(lockedPath,"{");
+    Check(store.Open("locked").Options is { Fps:90,UseHistory:false },"recover options-only checkpoint");
     var healthy = new Preferences();
     healthy.Maps.Add("Good", new Layout { SensitivityY = 2 });
     healthy.AppMaps.Add("demo.example", "Good");

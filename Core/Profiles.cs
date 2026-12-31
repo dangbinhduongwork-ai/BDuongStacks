@@ -9,7 +9,23 @@ public sealed class Profiles(string folder)
     public static string Key(string serial) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(serial)))[..20];
     string PathFor(string serial) => Path.Combine(folder, Key(serial) + ".json");
     public string? Warning { get; private set; }
-    public bool Exists(string id) => File.Exists(PathFor(id)) || File.Exists(PathFor(id) + ".previous");
+    // File.Exists also returns false for access errors. Only genuine absence permits inheritance.
+    static bool Present(string path)
+    {
+        try { File.GetAttributes(path); return true; }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return false; }
+    }
+    public bool Exists(string id) => Present(PathFor(id)) || Present(PathFor(id) + ".previous") || Present(PathFor(id) + ".settings");
+    readonly HashSet<string> unread = new();
+    public Preferences Open(string id, string? fallback = null)
+    {
+        unread.Add(id);
+        var source = id == "default" || Exists(id) ? id :
+            fallback != null && Exists(fallback) ? fallback : "default";
+        var data = Load(source);
+        unread.Remove(id);
+        return data;
+    }
 
     static bool BadData(Exception e) => e is JsonException or InvalidDataException or ArgumentException or InvalidOperationException;
 
@@ -74,10 +90,10 @@ public sealed class Profiles(string folder)
         string backup = path + "." + Key(text) + ".bak";
         if (!File.Exists(backup)) File.Copy(path, backup);
     }
-    public Preferences? Previous(string serial)
+    public Preferences? Previous(string serial) => Backup(PathFor(serial) + ".previous");
+    static Preferences? Backup(string path)
     {
-        string path = PathFor(serial) + ".previous";
-        if (!File.Exists(path)) return null;
+        if (!Present(path)) return null;
         try { return Parse(File.ReadAllText(path), []); }
         catch (Exception e) when (BadData(e)) { return null; }
     }
@@ -87,7 +103,14 @@ public sealed class Profiles(string folder)
         Warning = null;
         var path = PathFor(serial);
         var previous = Previous(serial);
-        if (!File.Exists(path)) return previous ?? new();
+        var settings = Backup(path + ".settings");
+        // A separate checkpoint keeps an options-only change from evicting map undo.
+        if (settings != null && (previous == null || File.GetLastWriteTimeUtc(path + ".settings") >= File.GetLastWriteTimeUtc(path + ".previous")))
+        {
+            if (previous == null) previous = settings;
+            else previous.Options = settings.Options;
+        }
+        if (!Present(path)) return previous ?? new();
         var text = File.ReadAllText(path);
         var issues = new List<string>();
         Preferences data;
@@ -109,6 +132,7 @@ public sealed class Profiles(string folder)
 
     public void Save(string serial, Preferences data)
     {
+        if (unread.Contains(serial)) throw new IOException("Cần đọc lại hồ sơ trước khi lưu.");
         if (data.Maps.Count == 0 || !data.Maps.ContainsKey(data.Selected))
             throw new InvalidDataException("Chọn một bộ phím hợp lệ.");
         foreach (var layout in data.Maps.Values) Layout.Validate(layout);
@@ -116,7 +140,8 @@ public sealed class Profiles(string folder)
         Directory.CreateDirectory(folder);
         string target = PathFor(serial);
         bool rotate = false;
-        if (File.Exists(target))
+        bool optionsChanged = false;
+        if (Present(target))
         {
             var old = File.ReadAllText(target);
             if (old == text) return;
@@ -127,6 +152,7 @@ public sealed class Profiles(string folder)
                 rotate = issues.Count == 0 && (saved.Maps.Count != data.Maps.Count ||
                     saved.Maps.Any(p => !data.Maps.TryGetValue(p.Key, out var map) || map.Export() != p.Value.Export()) ||
                     saved.AppMaps.Count != data.AppMaps.Count || saved.AppMaps.Any(p => data.AppMaps.GetValueOrDefault(p.Key) != p.Value));
+                optionsChanged = issues.Count == 0 && saved.Options != data.Options;
                 if (issues.Count > 0) Archive(target, old);
             }
             catch (Exception e) when (BadData(e)) { Archive(target, old); }
@@ -136,6 +162,7 @@ public sealed class Profiles(string folder)
         {
             File.WriteAllText(tmp, text);
             if (rotate) File.Replace(tmp, target, target + ".previous");
+            else if (optionsChanged) File.Replace(tmp, target, target + ".settings");
             else File.Move(tmp, target, true);
         }
         finally { if (File.Exists(tmp)) File.Delete(tmp); }
