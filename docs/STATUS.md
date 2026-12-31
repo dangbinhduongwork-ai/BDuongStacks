@@ -1,3 +1,11 @@
+# Community v1.56.0 · Phát hành ngày 01/01/2027
+
+Latest là [v1.56.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.56.0), commit `b8623de`, [GitHub Actions đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/53056756525). Đã đối chiếu 35 tệp theo tên, kích thước và SHA-256. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
+
+- `scripts/package.ps1` chạy lại toàn bộ kiểm tra trên đúng commit phát hành, đạt ngay lần đầu. Lõi 16.401 kiểm tra.
+- Tests --replay-update đạt 8 lượt ngoại tuyến và trực tuyến từ v0.42.1, v1.54.0, v1.55.0 và v1.55.1. Các lượt ngoại tuyến có thử lỗi khởi động và phục hồi. Bản vá từ v1.55.1 là 955.182 byte. Không thử hết 30 bản nguồn. Tests --verify-latest xác minh Setup và ZIP tải lại.
+- **Chưa thử trên điện thoại thật với bản này.** Kết quả ở mục dưới đọc gói tin gửi tới thiết bị mô phỏng.
+
 # v1.56.0 · F1 đổi giữa dùng chuột và chơi bằng phím
 
 Yêu cầu của người dùng: khi hiện chuột thì chỉ tính thao tác chuột, chế độ hiện chuột và ẩn nhãn là mặc định, khi F1 để chơi thì giữ chuột trái bắn vẫn phải vuốt màn hình.
@@ -14,7 +22,7 @@ Bước tiếp theo: làm mục v1.56.0 ở cuối DEVICE-TEST.md trong khu luy�
 
 # Community v1.55.1 · Phát hành ngày 31/12/2026
 
-Latest là [v1.55.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.55.1), commit `e149eee`, [GitHub Actions đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52989354030). Đã đối chiếu 35 tệp theo tên, kích thước và SHA-256. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
+Khi phát hành, Latest là [v1.55.1](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.55.1), commit `e149eee`, [GitHub Actions đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/52989354030). Đã đối chiếu 35 tệp theo tên, kích thước và SHA-256. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
 
 - Lần đóng gói đầu trượt ở bài chạm của Integration. Gói tin có thêm thao tác hướng mà bài không gửi, lúc người dùng đang chơi trên cùng PC. Giữ nguyên bài kiểm tra, chờ máy rảnh rồi chạy lại toàn bộ scripts/package.ps1 trên đúng commit, đạt. Lõi 16.392 kiểm tra.
 - Tests --replay-update đạt 8 lượt ngoại tuyến và trực tuyến từ v0.42.1, v1.53.0, v1.54.0 và v1.55.0. Các lượt ngoại tuyến có thử lỗi khởi động và phục hồi. Bản vá từ v1.55.0 là 894.389 byte. Không thử hết 30 bản nguồn. Tests --verify-latest xác minh Setup và ZIP tải lại.
