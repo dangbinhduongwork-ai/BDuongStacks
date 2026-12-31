@@ -6,7 +6,7 @@ public sealed record MouseSetup(string Key, int Dpi, MouseFeel Feel, bool Worker
 {
     // Bump when the physical meaning of timing or input changes. Old runs
     // stay readable, but cannot train a different pipeline.
-    internal static readonly Version FirstCompatibleBuild = new(1,37,0);
+    internal static readonly Version FirstCompatibleBuild = new(1,41,0);
 
     public static MouseSetup From(Layout map)
     {

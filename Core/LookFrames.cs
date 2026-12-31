@@ -13,7 +13,12 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     int reports, recentBurst;
     double cadence, groupElapsed, span, samples;
     int coldX,coldY,coldCount,remaining,coldDpi;
-    readonly (sbyte X,sbyte Y)[] cold=new (sbyte,sbyte)[32];
+    readonly (int X,int Y)[] cold=new (int,int)[32];
+    const double InitialInterval = 120d / 1000;
+    double fallbackInterval=InitialInterval;
+    double recentInterval;
+    long measuredAt;
+    double estimatedPath,estimatedY,estimatedDistance,estimatedDuration;
     int startX,startY;
     bool provisional, reversedCold;
     MouseFeel coldFeel;
@@ -129,6 +134,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         else if (interval>1) cadence = span = samples = 0;
         if (warming)
         {
+            if (completed>1 && elapsed/completed is >=.012 and <=1.05)
+                fallbackInterval=elapsed/completed;
             if (completed!=1 || gap>4) return 0;
             provisional=true;
             return gap;
@@ -183,6 +190,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     void ResetCorrection()
     {
         coldCount=remaining=startX=startY=0;
+        estimatedPath=estimatedY=estimatedDistance=estimatedDuration=0;
+        fallbackInterval=InitialInterval;
         reversedCold=provisional=false;
         missingX=missingY=0;
     }
@@ -202,7 +211,17 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         bool first=previous==null || dpi!=coldDpi || feel!=coldFeel;
         bool pending=provisional, grouped=reports>1;
         provisional=false;
+        if (first) recentInterval=0;
         double dt=MotionInterval(ticks,batch);
+        // Reuse only a measured polling interval from this stroke or
+        // a recent stroke on the same profile. Reject idle spans and
+        // samples with no timing. All units here are 1/120 s.
+        if (!first && batch>=0 && !provisional && dt is >=.012 and <=1.05 && previous==ticks &&
+            (batch>0 || reports==1 && cadence>0))
+        {
+            recentInterval=dt;
+            measuredAt=ticks;
+        }
         // A single first report can be followed by a whole OS drain. Only
         // refine its speed once a complete adjacent group is available.
         // If motion stops here, the provisional movement stands as sent.
@@ -227,12 +246,13 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         // A near-horizontal sweep often contains zeros and alternating ±1 on
         // Y. Only the reversing axis loses its pending displacement. A full
         // turn, click, DPI change or long gap still cancels both axes.
-        bool small=dx is >=-8 and <=8 && dy is >=-8 and <=8;
-        bool continuous=!first && small && (dx*coldX>0 || dy*coldY>0);
+        bool continuous=!first && (Math.Sign(dx)*coldX>0 || Math.Sign(dy)*coldY>0);
         if (!continuous)
         {
             bool reversed=!first && (dx*coldX<0 || dy*coldY<0);
             ResetCorrection();
+            if (recentInterval>0 && (ticks-measuredAt)*units is >=0 and <=60)
+                fallbackInterval=recentInterval;
             reversedCold=reversed;
             coldX=Math.Sign(dx);
             coldY=Math.Sign(dy);
@@ -256,10 +276,22 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             remaining=16;
             coldCount=0;
         }
-        var (gx,gy)=Estimate(dx,dy,aim,dpi,feel,calibrate,dt);
+        // A cold drain has no timestamps for its individual reports. Keep
+        // the first packet unchanged. In the absence of recent evidence
+        // assume 1 ms between subsequent reports. Never feed
+        // that assumption back into the measured speed or delay a frame.
+        double gx,gy;
+        if (continuous && dt==0 && duration==0)
+        {
+            (path,pathY,distance,duration)=(estimatedPath,estimatedY,estimatedDistance,estimatedDuration);
+            (gx,gy)=Estimate(dx,dy,aim,dpi,feel,calibrate,fallbackInterval);
+            (estimatedPath,estimatedY,estimatedDistance,estimatedDuration)=(path,pathY,distance,duration);
+            path=pathY=distance=duration=0;
+        }
+        else (gx,gy)=Estimate(dx,dy,aim,dpi,feel,calibrate,dt);
         if (continuous && (duration==0 || provisional) && coldCount<cold.Length)
         {
-            cold[coldCount++]=((sbyte)dx,(sbyte)dy);
+            cold[coldCount++]=(dx,dy);
             missingX-=dx*gx;
             missingY-=dy*gy;
         }
@@ -268,8 +300,8 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
             // Bound each adjustment. Never generate a touch on a stationary axis.
             // Spread over four reports, or eight just after a reversal.
             int share=Math.Max(1,remaining-(reversedCold ? 8 : 12));
-            double ax=dx==0 ? 0 : Math.Clamp(missingX/(share*dx),-.35*gx,.4*gx);
-            double ay=dy==0 ? 0 : Math.Clamp(missingY/(share*dy),-.35*gy,.4*gy);
+            double ax=dx==0 ? 0 : Math.Clamp(missingX/((double)share*dx),-.35*gx,.4*gx);
+            double ay=dy==0 ? 0 : Math.Clamp(missingY/((double)share*dy),-.35*gy,.4*gy);
             remaining--;
             gx+=ax; gy+=ay;
             missingX-=dx*ax;
