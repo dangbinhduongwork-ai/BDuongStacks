@@ -10,6 +10,7 @@ static class BurstAimChecks
         CheckShort(map,check);
         CheckCrossAxis(map,check);
         CheckEdges(map,check);
+        CheckResume(map,check);
         CheckFlicks(map,check);
         foreach (var feel in new[] { MouseFeel.Raw, MouseFeel.Competitive, MouseFeel.Precision,
                                       MouseFeel.Adaptive, MouseFeel.Custom })
@@ -41,6 +42,8 @@ static class BurstAimChecks
         if (pan==null) return;
         copy.GroupCfgTaps();
         copy.QuickCfgFps(pan.Id,true);
+        CheckResume(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
+        Console.WriteLine("PASS · CFG resumed X/Y, 4 contacts, tagged and untagged drains after idle");
         CheckFlicks(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
         CheckShort(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
         CheckCrossAxis(copy,(ok,message)=>{if(!ok) throw new Exception(message);});
@@ -57,6 +60,77 @@ static class BurstAimChecks
                 if (even<=0 || burst<=0 || (feel is MouseFeel.Raw or MouseFeel.Competitive) && even!=burst)
                     throw new Exception("Invalid CFG burst replay");
                 Console.WriteLine($"CFG 1920x1080 · 1000 Hz · 120 Hz · {feel} {(y?"Y":"X")} [{string.Join(',',pattern)}] {even} → {burst} px · {(burst/even-1)*100:F2}%");
+            }
+        }
+    }
+
+    static void CheckResume(Layout source,Action<bool,string> check)
+    {
+        var map=Layout.Read(source.Export());
+        foreach(var feel in new[]{MouseFeel.Custom,MouseFeel.Precision,MouseFeel.Adaptive,MouseFeel.Fine})
+        foreach(int hz in new[]{125,500,1000,2000,8000})
+        foreach(bool y in new[]{false,true})
+        foreach(bool marked in new[]{true,false})
+        {
+            map.Fps=map.Fps with { Feel=feel };
+            int Run(int pause,int group)
+            {
+                var frames=new LookFrames(120,1_000_000);
+                int distance=0,next=1;
+                Contact prior=default;
+                int Pixel(Contact c)=>y ? Contact.Pixel(c.Y,1080) : Contact.Pixel(c.X,1920);
+                bool active=false;
+                var engine=new TouchEngine(map,c=>
+                {
+                    if(!active)return;
+                    if(c.Action==2)
+                    {
+                        if(c.Id!=prior.Id) throw new InvalidOperationException("Camera id changed");
+                        distance+=Pixel(c)-Pixel(prior);
+                    }
+                    prior=c;
+                }) { CoalesceLookPixels=true,TouchPixels=(1920,1080) };
+                engine.PreparePlayback();
+                foreach(string k in new[]{map.Pad[0],map.Pad[3],"Mouse2","Mouse1"}) engine.Key(k,true);
+                active=true;
+                void Tick(long t)
+                {
+                    while(t*120>=next*1_000_000L){frames.Flush(engine,map.Fps.Filter());next++;}
+                }
+                void Send(long t,int batch)=>frames.AddTimed(y?0:4,y?4:0,map.Aim,10000+t,map.Aim.MouseDpi,feel,marked?batch:0);
+                for(int i=0;i<24;i++)
+                {
+                    long t=i*1_000_000L/hz;
+                    Tick(t); Send(t,1);
+                }
+                long start=23_000_000L/hz+pause*1000;
+                Tick(start);
+                distance=0;
+                for(int i=0;i<16;i+=group)
+                {
+                    long t=start+(i+group-1)*1_000_000L/hz;
+                    Tick(t);
+                    for(int j=0;j<group;j++) Send(t+j,j==0?group:-1);
+                }
+                frames.Flush(engine);
+                if(frames.HasTail) frames.Flush(engine);
+                if(!engine.ScopedCombat || engine.Count!=4 || engine.ClippedSweeps!=0)
+                    throw new InvalidOperationException("Lost combat during pause");
+                active=false;
+                foreach(string k in new[]{"Mouse1","Mouse2",map.Pad[3],map.Pad[0]}) engine.Key(k,false);
+                engine.Release();
+                if(engine.Count!=0) throw new InvalidOperationException("Stuck after resume");
+                return distance;
+            }
+            foreach(int n in new[]{8,16})
+            {
+                int boundary=(int)(16000d/120-(n-1)*1000d/hz);
+                foreach(int pause in new[]{20,80,118,119,Math.Max(20,boundary),Math.Max(20,boundary+1),501}.Distinct())
+                {
+                    int regular=Run(pause,1), grouped=Run(pause,n);
+                    check(regular>0 && Math.Abs(grouped-regular)<=1,
+                        $"Resume {feel} {hz}Hz Y={y} tagged={marked} {pause}ms n={n} {regular} vs {grouped}");
+                }
             }
         }
     }

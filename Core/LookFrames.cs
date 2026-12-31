@@ -18,6 +18,15 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     double fallbackInterval=InitialInterval;
     double recentInterval;
     long measuredAt;
+    // Poll intervals are in units of 1/120 s. Subtract the time needed
+    // to fill a known drain before deciding whether motion actually stopped.
+    // Longer than one 125 Hz report even with rounding. Compare the
+    // residual gap, not the total drain duration, to the valid poll range.
+    const double IdleInterval=1.06;
+    const double MaxPollAge=120;
+    double finePoll;
+    long fineMeasuredAt;
+    int fineIntervals;
     double estimatedPath,estimatedY,estimatedDistance,estimatedDuration;
     int startX,startY;
     bool provisional, reversedCold;
@@ -58,7 +67,22 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         // most recent burst size. Forget it after the next boundary.
         if (batch==0 && gap is >=.012 and <=16 && priorDpi==dpi) lastDrain=fineGroup;
         fineGroup=batch==0 ? (gap is >=0 and <.012 ? Math.Min(64,fineGroup+1) : 1) : 0;
-        bool reset=priorDpi!=dpi || previous==null || gap<0 || gap>16 ||
+        if (priorDpi!=dpi || previous==null || gap<0 || (ticks-fineMeasuredAt)*units>MaxPollAge)
+        {
+            finePoll=0;
+            fineIntervals=0;
+        }
+        double pause=gap-(count-1)*finePoll;
+        bool reliable=fineIntervals>=4;
+        bool idle=reliable && batch>=0 && pause>=IdleInterval;
+        if (batch>=0 && !idle && (batch>0 || count==1) && gap/count is >=.012 and <=1.05)
+        {
+            fineIntervals=Math.Abs(gap/count-finePoll)<=finePoll*.25 ? Math.Min(fineIntervals+1,4) : 1;
+            finePoll=gap/count;
+            fineMeasuredAt=ticks;
+        }
+        else if (batch==0) fineIntervals=0;
+        bool reset=priorDpi!=dpi || previous==null || gap<0 || idle || (gap>16 && !reliable) ||
            (dot<0 && dot*dot>=.5*length2*(priorDx*priorDx+priorDy*priorDy));
         // Delay only the decision about stroke length. The first packet is
         // sent at once, even if this is the first unmarked drain of a stroke.
@@ -88,6 +112,16 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         if (batch<0 && previous.HasValue) return cadence;
         double gap = previous.HasValue ? (ticks - previous.Value) * units : 0;
         previous = ticks;
+        if (recentInterval>0 && (ticks-measuredAt)*units is >=0 and <=MaxPollAge &&
+            gap-(Math.Max(1,batch)-1)*recentInterval>=IdleInterval &&
+            (batch>0 || reports==1 && recentBurst==0 && groupElapsed>0))
+        {
+            recentBurst=0;
+            reports=batch>0 ? 0 : 1;
+            groupStart=ticks;
+            groupElapsed=cadence=span=samples=0;
+            return -1;
+        }
         if (batch>0)
         {
             reports=0;
@@ -251,7 +285,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
         {
             bool reversed=!first && (dx*coldX<0 || dy*coldY<0);
             ResetCorrection();
-            if (recentInterval>0 && (ticks-measuredAt)*units is >=0 and <=60)
+            if (recentInterval>0 && (ticks-measuredAt)*units is >=0 and <=MaxPollAge)
                 fallbackInterval=recentInterval;
             reversedCold=reversed;
             coldX=Math.Sign(dx);
@@ -441,6 +475,7 @@ public sealed class LookFrames(int targetFps, long frequency = 0)
     {
         corner = default;
         previous = null;
+        finePoll=recentInterval=0;
         reports = recentBurst = 0;
         groupStart = 0;
         cadence = groupElapsed = span = samples = 0;
