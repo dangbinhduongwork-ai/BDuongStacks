@@ -200,6 +200,8 @@ internal static class RecoveryTests
                     try { await run.WaitAsync(TimeSpan.FromSeconds(12)); } catch (OperationCanceledException) { }
                 }
                 if (Program.ReadPackets().Length != sent.Length) throw new Exception("A lift reached a dead server");
+                // Seen on a real phone: the first video after the cable returns fails once.
+                if (sameSession) File.WriteAllText(Android.Tool("reject-video-once"), "1");
                 File.Delete(Android.Tool("drop-stream"));
                 File.Delete(Android.Tool("refuse-control"));
                 if (!sameSession)
@@ -212,6 +214,8 @@ internal static class RecoveryTests
                 var after = Program.ReadPackets().Skip(sent.Length).ToArray();
                 if (!Cancelled(after, [sent[^1].Substring(4, 16)]))
                     throw new Exception("Expected one cancelled gesture, got " + string.Join(" ", after));
+                if (sameSession && (File.Exists(Android.Tool("reject-video-once")) || Application.Current.Windows.OfType<PlayerWindow>().SingleOrDefault() is not { Attached: true }))
+                    throw new Exception("One failed start after reconnecting dropped the integrated window");
                 Console.WriteLine("PASS · a finger held when the phone vanished is cancelled once by " + (sameSession ? "the reconnected session" : "the next session"));
             }
             finally
@@ -219,6 +223,7 @@ internal static class RecoveryTests
                 File.Delete(Android.Tool("drop-stream"));
                 File.Delete(Android.Tool("refuse-control"));
                 File.Delete(Android.Tool("drop-control"));
+                File.Delete(Android.Tool("reject-video-once"));
                 if (!run.IsCompleted) { session.Stop(); await run.WaitAsync(TimeSpan.FromSeconds(12)); }
             }
         }

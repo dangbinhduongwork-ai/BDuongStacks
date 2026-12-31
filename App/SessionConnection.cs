@@ -101,7 +101,7 @@ internal partial class Session
             }
         }
         else if (o.UseOverlay) note("Không đọc được kích thước Android. Dùng điều khiển gốc.");
-        bool lost = false;
+        bool lost = false, settling = current > 1;
         try
         {
             bool fallback = false;
@@ -159,8 +159,18 @@ internal partial class Session
                 }
                 if (o.Integrated && !mode.Integrated && !classic) note("Chiếu cửa sổ gốc · chế độ tích hợp cần bộ phím và phiên không ghi hình.");
                 var (code, started) = await Play(plan, o, token, fallback, mode, startupHistory);
-                startupHistory = null;
                 if (token.IsCancellationRequested) break;
+                // A phone that has just come back may refuse its first video. That says nothing
+                // about the settings, so try them once more before stepping anything down.
+                if (settling && !started && code == 1 && next == null)
+                {
+                    settling = false;
+                    note("Điện thoại vừa trở lại, video chưa mở được. Thử lại với cùng cấu hình.");
+                    await Task.Delay(1500, token);
+                    continue;
+                }
+                settling = false;
+                startupHistory = null;
                 var previousCable = cableFrames.CompleteStart(plan, !started && code==1);
                 if (next != null)
                 {
