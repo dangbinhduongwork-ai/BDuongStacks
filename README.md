@@ -183,6 +183,8 @@ Mở **Theo dõi** rồi chọn **Tự đo khi cắm một điện thoại USB**
 
 Trước khi chiếu, chọn **Đo 15 giây** hoặc **Đo nhanh 15 giây** cho USB và **Đo Wi-Fi 15 giây** khi kết nối không dây. Lượt ngắn dùng cấu hình video của đường truyền đang chọn, tắt âm thanh, ghi hình, điều khiển và bộ lọc. Để so hai đường truyền, xem [quy trình đo cùng cảnh](docs/DEVICE-TEST.md). Số khứ hồi ADB đo đường truyền. Muốn biết độ trễ từ thao tác đến hình, cần đo riêng.
 
+Từ v1.42.0, chỉ phiên có dữ liệu liên tục mới được dùng cho Auto. Phiên cũ thiếu bằng chứng thời gian hoặc báo cáo thưa, dồn dập vẫn xem được. Khi bạn chủ động đo ba phút, phần mềm kiểm tra ứng dụng đang mở trong thời gian đo. Đổi hoặc mất nhận diện ứng dụng sẽ đặt lại lượt đo. Dòng “Chỉ đo luồng video” cho biết chưa xác nhận được game. Khi bạn hủy hoặc đo xong, yêu cầu theo dõi riêng cho bài đo kết thúc.
+
 **Trong lúc chiếu**, bấm **Kiểm tra hiệu năng** cạnh nút Dừng chiếu hoặc vào **Theo dõi**. Chơi cùng một cảnh chuyển động khoảng ba phút. Ứng dụng chỉ dùng các nguồn đã bật và giữ bài thử trong RAM.
 
 Từ v1.40.0, muốn so nhiều phiên GPU, vào **Hình và tiếng**, bật lịch sử cho đúng kết nối rồi bật **Lưu riêng phiên GPU Super Sharp**. Tùy chọn GPU mặc định tắt. Mở **Theo dõi → Lịch sử chơi** để xem hoặc xóa các lượt của game trên kết nối hiện tại. Mỗi game giữ tối đa 24 đoạn BDSharp và 24 lượt scrcpy trên PC. Wi-Fi yêu cầu nhận diện đúng điện thoại và mạng. Tắt ghi hình khi thử.

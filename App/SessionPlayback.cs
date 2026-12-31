@@ -481,7 +481,7 @@ internal partial class Session
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
                 }
-                if ((study!=null || overlay?.TrackPackage == true || journal != null && visible || visible && Environment.TickCount64 < checkGameUntil ||
+                if ((study!=null || overlay?.TrackPackage == true || journal != null && visible || visible && (CheckingPlayback || Environment.TickCount64 < checkGameUntil) ||
                     mode.Sharp && prefs.GameLooks.Count > 0 && overlay is { HasInputFocus: true }) &&
                     focus == null && watch.Elapsed >= readFocus)
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");

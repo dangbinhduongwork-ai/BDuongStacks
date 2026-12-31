@@ -23,6 +23,7 @@ internal sealed partial class Session(Device device, Phone phone, Preferences pr
     internal Device CurrentDevice => device;
     internal Func<bool>? SaveLive { get; init; }
     long checkGameUntil;
+    internal bool CheckingPlayback { get; set; }
     internal void RequestComparison() => checkGameUntil = Environment.TickCount64 + 120000;
     internal int PlayerHz(out nint monitor) => MonitorRate.Read(pulseWindow, out monitor);
     internal SharpControl? CurrentSharp => overlay?.Sharp;

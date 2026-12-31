@@ -9,10 +9,13 @@ public partial class MainWindow
     Live? checkStart;
     bool consistentInput;
     long checkSince;
+    string? checkFocus;
     void TogglePlayCheck(object sender, RoutedEventArgs e)
     {
         if (playCheck!=null) { EndPlayCheck("Đã hủy. Không lưu kết quả."); return; }
         playCheck=new();
+        checkFocus=null;
+        if (session!=null) session.CheckingPlayback=true;
         checkSince=System.Diagnostics.Stopwatch.GetTimestamp();
         PlayCheckButton.Content="Hủy kiểm tra";
         PlayCheckInfo.Text="Chơi cùng một cảnh, thử chạy chéo, bắn, ngắm và lia. Chờ video…";
@@ -21,6 +24,8 @@ public partial class MainWindow
     void EndPlayCheck(string text)
     {
         if (playCheck!=null) session?.CurrentSharp?.MeasureFrames(false);
+        if (session!=null) session.CheckingPlayback=false;
+        checkFocus=null;
         playCheck=null;
         checkStart=null;
         PlayCheckButton.Content="Kiểm tra hiệu năng";
@@ -33,7 +38,11 @@ public partial class MainWindow
     {
         if (playCheck is not { } check) return;
         var gpu=session?.CurrentSharp;
-        string key=$"{v.VideoRun}|{v.Transport}|{v.Plan}|{v.Size}|{v.Mode}|{v.Decoder}|{v.Renderer}|{v.Filter?.Effective()}|{v.FocusKey}|{v.Monitor}|{v.PlayerHz}|{v.Display}";
+        var focus=string.IsNullOrWhiteSpace(v.FocusKey) ? null : v.FocusKey;
+        bool switched=check.Count>0 && focus!=checkFocus;
+        string scope=focus==null ? "Chỉ đo luồng video, chưa xác nhận game. " : "";
+        checkFocus=focus;
+        string key=$"{v.VideoRun}|{v.Transport}|{v.Plan}|{v.Size}|{v.Mode}|{v.Decoder}|{v.Renderer}|{v.Filter?.Effective()}|{focus}|{v.Monitor}|{v.PlayerHz}|{v.Display}";
         bool invalid=v.StartTicks<checkSince || v.Probing || v.Editing || v.Filter is { Ready:false, Status:not -1 } ||
             now<v.EndTicks || System.Diagnostics.Stopwatch.GetElapsedTime(v.EndTicks,now).TotalSeconds>=1;
         int previous=check.Count;
@@ -58,11 +67,11 @@ public partial class MainWindow
         if (check.Result is not { } r)
         {
             string reset=previous>0 && check.Count<=1
-                ? invalid ? "Mẫu trễ hoặc phiên đang chỉnh. Đo lại. " : "Đổi cảnh, cấu hình hoặc gián đoạn. Đo lại. "
+                ? switched ? "Đổi hoặc mất nhận diện ứng dụng. Đo lại. " : invalid ? "Mẫu trễ hoặc phiên đang chỉnh. Đo lại. " : "Đổi cảnh, cấu hình hoặc gián đoạn. Đo lại. "
                 : "";
             string hint=checkStart==null ? "Khóa chuột để đo thêm độ trễ lia." :
                 consistentInput ? "Giữ cùng cảnh chuyển động." : "Đã đổi cấu hình chuột. Chỉ đo video.";
-            PlayCheckInfo.Text=$"{reset}{check.Count}/{PlayCheck.Target} mẫu · {check.Duration:0} giây · {hint}";
+            PlayCheckInfo.Text=$"{reset}{scope}{check.Count}/{PlayCheck.Target} mẫu · {check.Duration:0} giây · {hint}";
             return;
         }
         string filter=v.Filter is {Status:1 or 2} f ? f.Lite ? "Lite" : "Super Sharp" : "Gốc";
@@ -88,7 +97,7 @@ public partial class MainWindow
             (v.Transport=="wifi" ? v.WifiAge : v.UsbAge) is >=0 and <=30) metrics.Add($"RTT p95 {echo.P95:0.#} ms");
         if (gpu is {Enabled:true, RecentCost:int us}) metrics.Add($"GPU p95 {us/1000d:0.###} ms");
         if (metrics.Count>0) summary+="\nGần nhất trong phiên · "+string.Join(" · ",metrics);
-        EndPlayCheck(summary+"\n"+check.Advice(v.Plan.Fps));
+        EndPlayCheck(scope+summary+"\n"+check.Advice(v.Plan.Fps));
     }
 
     void CheckTrialPanel()
@@ -98,10 +107,10 @@ public partial class MainWindow
         long tick=checkSince;
         int run=1;
         var plan=new Plan(120,1600,20,"h264",true,true);
-        void Frame(bool wifi,bool late=false)
+        void Frame(bool wifi,bool late=false,string? focus=null)
         {
             var row=new Live(plan,new(119,1),"1600 × 720",36,"d3d11va",
-                Transport:wifi?"wifi":"usb",StartTicks:tick,EndTicks:tick+second,VideoRun:run);
+                Transport:wifi?"wifi":"usb",FocusKey:focus,StartTicks:tick,EndTicks:tick+second,VideoRun:run);
             tick+=second;
             ObservePlayCheck(row,late ? tick+second : tick);
         }
@@ -123,9 +132,16 @@ public partial class MainWindow
         if (consistentInput || playCheck.Count!=3) throw new InvalidOperationException("Mixed mouse rates in trial");
         tick+=second;
         Frame(true,true);
-        for(int i=0;i<PlayCheck.Target;i++) Frame(true);
+        for (int i=0;i<90;i++) Frame(true,focus:"first");
+        for (int i=0;i<90;i++) Frame(true,focus:"second");
+        if (playCheck?.Count!=90) throw new InvalidOperationException("Mixed foreground apps in trial");
+        Frame(true);
+        if (playCheck?.Count!=1 || !PlayCheckInfo.Text.Contains("mất nhận diện"))
+            throw new InvalidOperationException("Missing foreground expiry notice");
+        for(int i=1;i<PlayCheck.Target;i++) Frame(true);
         if (playCheck!=null || !PlayCheckInfo.Text.Contains("180 giây") || !PlayCheckInfo.Text.Contains("WIFI") ||
             !PlayCheckInfo.Text.Contains("119 FPS") || !PlayCheckInfo.Text.Contains("Chưa đủ khoảng dựng hình") ||
+            !PlayCheckInfo.Text.Contains("chưa xác nhận game") ||
             !PlayCheckInfo.Text.Contains("mở lại video 1 lần"))
             throw new InvalidOperationException("Incomplete manual check summary");
         PlayCheckInfo.Text="Bật trong lúc chiếu để thử 3 phút. Dữ liệu chỉ ở RAM.";
