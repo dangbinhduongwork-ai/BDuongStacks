@@ -1,3 +1,7 @@
+# v1.51.0 · Phục hồi USB khi máy nóng lại giữa chừng
+
+UsbRecovery.ThermalCut giữ mục tiêu lớn hơn chỉ khi đúng kế hoạch thử phục hồi vì nhiệt đang dang dở. Loại mốc lùi cũ, kiểm tra lại điều kiện trước mỗi nấc. WifiRecovery.LimitHint giải thích trần mà không mở thêm luồng và không tăng ngân sách thử.
+
 # v1.50.0 · Auto tách nhịp chuột và phản hồi theo đoạn chơi
 
 InputActivity lưu bộ đếm và thế hệ trong bộ nhớ, không ghi ra JSON. PlayJournal lấy hiệu số trên cùng mốc với cửa sổ ghi, không trừ hai giá trị Hz. Cửa sổ đổi màu chỉ nhận lần bấm và đổi màu cùng đoạn, công nhận tại báo cáo hợp lệ tiếp theo. Auto video xét các phiên gốc có ít nhất 30 mẫu, vẫn hoạt động khi chưa từng đo. MouseSetup đổi khóa tương thích từ 1.41.0 lên 1.50.0.

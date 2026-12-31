@@ -1,3 +1,9 @@
+# v1.51.0 · Phục hồi USB khi máy nóng lại giữa chừng
+
+Tests Release đạt 16.378 kiểm tra, dựng Integration và chạy JournalChecks thành công. Đã mô phỏng USB thường và nhanh với pin 44 → 36 °C, nóng lại ở 90 và ở 120. Trần trở về 120 khi đủ điều kiện. Trần 90 đã học vẫn giữ. Sáu chế độ Wi-Fi có kiểm tra mức giữ sau khi mát.
+
+Chuẩn bị phát hành Community. Chạy scripts/package.ps1, thử CFG, chữ ký, khởi động và nâng cấp từ v1.50.0. Ghi xác nhận GitHub sau đợt phát hành. Chưa có số đo trên Android thật.
+
 # v1.50.0 · Auto tách nhịp chuột và phản hồi theo đoạn chơi
 
 Tests Release đạt 16.332 phép kiểm tra. JournalChecks qua tách đoạn, thời gian thưa và dữ liệu GPU. Ca 30 nhịp trễ trên 1.000 không tính thêm 3.000 nhịp cũ. Sau một mẫu chưa biết game vẫn lưu 60/60 phản hồi và từ chối ứng viên giả lập p95 75 ms so với 20 ms. Không ghi phím hay ảnh.

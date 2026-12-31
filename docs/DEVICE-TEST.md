@@ -1,3 +1,7 @@
+# v1.51.0 · Phục hồi USB khi máy nóng lại giữa chừng
+
+Quan sát nhiệt độ và trần qua các nấc tự động, không chủ động làm nóng máy. Khi đang chơi, thiếu mẫu nhiệt hoặc có tắc nghẽn, không tăng. Với Wi-Fi, so thông số đang dùng với mục tiêu trong Theo dõi và xác nhận không mở lại video khi đã hết lượt thử.
+
 # v1.50.0 · Auto tách nhịp chuột và phản hồi theo đoạn chơi
 
 Với tùy chọn lưu được bật thủ công, thử chuyển ứng dụng rồi quay lại và đổi màu GPU. Kiểm tra số nhịp, tỷ lệ trễ và số mẫu sau khi nhận diện lại game. Kiểm tra không có lịch sử mới khi tắt tùy chọn.
