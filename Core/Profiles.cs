@@ -29,6 +29,13 @@ public sealed class Profiles(string folder)
 
     static bool BadData(Exception e) => e is JsonException or InvalidDataException or ArgumentException or InvalidOperationException;
 
+    // A checkpoint predates the user's last change. It is never proof of consent.
+    static void SuspendHistory(Preferences data, List<string> issues)
+    {
+        data.Options = data.Options with { UseHistory=false, WifiPlayHistory=false, GpuPlayHistory=false, SmartFps=false };
+        issues.Add("Không xác minh được lựa chọn mới nhất. Đã tắt lưu lịch sử USB, Wi-Fi, GPU và Smart FPS.");
+    }
+
     // Keep a broken entry isolated. A damaged layout must never discard its siblings.
     static Preferences Parse(string text, List<string> issues, Preferences? previous = null)
     {
@@ -51,10 +58,19 @@ public sealed class Profiles(string folder)
             }
         }
         if (data.Maps.Count == 0) throw new JsonException();
-        if (root.TryGetProperty("Options", out var options))
+        try
         {
-            try { data.Options = options.Deserialize<Options>() ?? new(); }
-            catch (JsonException) { issues.Add("Đã đặt lại tùy chọn video bị lỗi."); }
+            if (!root.TryGetProperty("Options", out var options) || options.ValueKind != JsonValueKind.Object)
+                throw new JsonException();
+            data.Options = options.Deserialize<Options>() ?? throw new JsonException();
+            // Missing booleans in old profiles must never opt a player in by default.
+            if (!options.TryGetProperty(nameof(Options.UseHistory), out _))
+                SuspendHistory(data, issues);
+        }
+        catch (JsonException)
+        {
+            issues.Add("Đã đặt lại tùy chọn video bị lỗi.");
+            SuspendHistory(data, issues);
         }
         if (root.TryGetProperty("BeforeShooter", out var backup))
         {
@@ -110,7 +126,14 @@ public sealed class Profiles(string folder)
             if (previous == null) previous = settings;
             else previous.Options = settings.Options;
         }
-        if (!Present(path)) return previous ?? new();
+        if (!Present(path))
+        {
+            if (previous == null) return new();
+            var missing = new List<string> { "Thiếu hồ sơ chính. Đã dùng bản dự phòng." };
+            SuspendHistory(previous, missing);
+            Warning = string.Join(" ", missing);
+            return previous;
+        }
         var text = File.ReadAllText(path);
         var issues = new List<string>();
         Preferences data;
@@ -119,6 +142,7 @@ public sealed class Profiles(string folder)
         {
             issues.Add(previous == null ? "Hồ sơ hỏng. Đang dùng mặc định." : "Hồ sơ hỏng. Đã dùng bản trước.");
             data = previous ?? new();
+            SuspendHistory(data, issues);
         }
         if (issues.Count > 0)
         {

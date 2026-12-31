@@ -522,6 +522,27 @@ try
     store.Save("locked",recovered);
     File.WriteAllText(lockedPath,"{");
     Check(store.Open("locked").Options is { Fps:90,UseHistory:false },"recover options-only checkpoint");
+    var privacyPath=Path.Combine(folder, Profiles.Key("privacy-recovery") + ".json");
+    foreach (string damage in new[]{"missing","null","invalid","missingFlag","truncated","deleted"})
+    {
+        var privacyCase=new Preferences { Options=new() { UseHistory=true,WifiPlayHistory=true,GpuPlayHistory=true,SmartFps=true } };
+        store.Save("privacy-recovery",privacyCase);
+        privacyCase.Options=privacyCase.Options with { UseHistory=false,WifiPlayHistory=false,GpuPlayHistory=false,SmartFps=false };
+        store.Save("privacy-recovery",privacyCase);
+        var json=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(privacyPath))!.AsObject();
+        if (damage=="missing") json.Remove("Options");
+        if (damage=="null") json["Options"]=null;
+        if (damage=="invalid") json["Options"]!["Fps"]="bad";
+        if (damage=="missingFlag") json["Options"]!.AsObject().Remove("UseHistory");
+        if (damage=="deleted") File.Delete(privacyPath);
+        else File.WriteAllText(privacyPath,damage=="truncated"?"{":json.ToJsonString());
+        var safe=store.Open("privacy-recovery");
+        Check(store.Warning?.Contains("Smart FPS")==true && safe.Options is
+            { UseHistory:false,WifiPlayHistory:false,GpuPlayHistory:false,SmartFps:false },"privacy recovery "+damage);
+        store.Save("privacy-recovery",safe);
+        Check(store.Open("privacy-recovery").Options==safe.Options,"safe after reopen "+damage);
+    }
+    Check(store.Load("brand-new").Options.UseHistory && store.Warning==null,"new profile remains independent");
     var healthy = new Preferences();
     healthy.Maps.Add("Good", new Layout { SensitivityY = 2 });
     healthy.AppMaps.Add("demo.example", "Good");
