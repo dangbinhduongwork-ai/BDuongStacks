@@ -310,3 +310,14 @@ Trong khu luyện tập, qua USB rồi Wi-Fi.
 2. Nhấn F1. Nhãn phím hiện, con trỏ ẩn. Giữ chuột trái bắn rồi rê chuột chậm và nhanh theo cả hai trục, hình phải xoay liên tục và súng không ngừng bắn. Lặp lại khi chạy chéo W + D và giữ chuột phải.
 3. Đang giữ W và chuột trái thì nhấn F1. Nhân vật phải dừng chạy, ngừng bắn, con trỏ hiện lại. Nhả phím rồi bấm chuột trái vào một nút trong menu của game.
 4. Đang chơi, bật gõ chữ rồi Esc. Phím chơi phải hoạt động lại. Alt + Tab rồi quay lại, phím phải im cho đến khi nhấn F1.
+
+## Chưa phát hành · Ngón lia tránh nút và ngón bắn kéo camera
+
+Trong khu luyện tập của Free Fire, qua USB. Đóng mọi ứng dụng gán phím khác vì chúng giữ cổng ADB của điện thoại.
+
+1. Nhấn F1, đứng yên, rê chuột ngang liên tục qua lại 20 giây ở ba tốc độ. Hình phải xoay đều, không có nhịp nào đứng hẳn. Không nút nào của game được tự bấm.
+2. Rê cùng một quãng chuột 10 lần rồi so góc quay. Ghi lại lượt lệch nhiều nhất.
+3. Giữ nút bắn bên phải rồi rê chuột chậm, nhanh, ngang, dọc và đảo chiều. Hình phải xoay theo trong suốt lúc bắn. Rê tiếp sang phải quá mép màn hình, súng có thể ngắt một nhịp rồi bắn tiếp.
+4. Nhả nút bắn khi đang rê. Camera phải tiếp tục ở chuyển động kế tiếp, không còn ngón nào giữ nút bắn.
+5. Chọn **Ngón riêng** rồi lặp lại bước 3 để xác nhận game có thật sự bỏ qua ngón thứ hai không. Sau đó đặt điểm bắn lên nút bắn bên trái và thử lại.
+6. Mở một game bắn súng khác, nhấn F1 rồi giữ bắn và lia. Điểm bắn phải đứng yên.

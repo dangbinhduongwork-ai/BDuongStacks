@@ -189,10 +189,22 @@ Thử trong khu luyện tập của game, không cần nhấn F1 trước. Bấm
 
 1. Chọn chế độ điều khiển bằng bộ phím BDuongStacks. Mở **Bộ phím** hoặc nhấn **Ctrl + Shift + A** trong lúc chiếu. Muốn giữ bố cục cũ, dùng **••• → Nhân bản** ở trang Bộ phím trước.
 2. Kéo **Nút bắn** vào đúng nút bắn trong game. Nếu CFG có điểm bắn liên kết với Pan, bấm thẻ một lần để lấy tọa độ đó. Thao tác này dùng lại điểm giữ chuột phải ở lớp gốc. Ctrl + Z hoàn tác. Nếu đang có một nhóm RMB, mở chi tiết điểm cần giữ trong nhóm rồi bật **Nút bắn · giữ và lia**. Chỉ dùng điểm giữ ngay, không hẹn giờ. Kiểm tra các lớp phím nếu dùng phím bổ trợ.
-3. **Lưu**, quay lại game rồi nhấn F1 để chơi bằng phím. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Điểm bắn đứng yên, ngón lia tiếp tục cả sau khi thả nút bắn. Chuột trái làm nút bắn cũng hoạt động như vậy. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải. Từ v1.56.0 không còn tùy chọn **Khóa chuột khi giữ bắn** vì phím và nút bắn chỉ hoạt động sau F1.
+3. **Lưu**, quay lại game rồi nhấn F1 để chơi bằng phím. Giữ chuột phải và rê chuột để bắn đồng thời với vuốt. Mặc định điểm bắn đứng yên, một ngón riêng lia và tiếp tục cả sau khi thả nút bắn. Chuột trái làm nút bắn cũng hoạt động như vậy. Với Free Fire, xem mục ngay dưới. Độ nhạy của nút bắn dùng mức lia thường, bỏ qua hệ số ADS của chuột phải. Từ v1.56.0 không còn tùy chọn **Khóa chuột khi giữ bắn** vì phím và nút bắn chỉ hoạt động sau F1.
 4. Có thể giữ W + D để đi chéo trong lúc bắn và lia. Ba thao tác cần ba tiếp điểm đồng thời. Game phải cho phép phối hợp nhiều ngón. Nếu game có cần nổi, đặt vùng lia và cần ở hai nửa màn hình khác nhau. Trong **Ngắm & lia**, kiểm tra khung xanh và dùng **Vẽ vùng lia** để tránh các nút khác. Khi vùng bị che hết, hãy vẽ lại. Giữ Ctrl để tạm hiện con trỏ, thả Ctrl để lia tiếp.
 
 Xuất JSON để giữ tùy chọn Nút bắn. Định dạng CFG cơ bản bỏ qua điểm này. Nếu điểm giữ chuột trái trùng chính xác điểm bắn phải, hai nút chia sẻ một tiếp điểm đến khi nhả nút cuối. Các điểm hẹn giờ và cử chỉ vẫn độc lập.
+
+### Free Fire và game lia bằng ngón bắn
+
+Một số game chỉ xoay camera theo ngón đang giữ nút bắn bên phải và bỏ qua ngón thứ hai cho tới khi nhả nút. Trong Bộ phím, chọn nút bắn rồi xem **Ngón lia khi giữ bắn**:
+
+- **Tự động.** Với Free Fire và Free Fire MAX, ngón giữ nút bắn bên phải đi theo chuột. Nút bắn nằm cùng bên với cần di chuyển và mọi game khác giữ nguyên cách cũ.
+- **Ngón bắn.** Luôn kéo bằng ngón đang bắn. Dùng khi một game khác cũng đứng hình lúc giữ bắn.
+- **Ngón riêng.** Nút bắn đứng yên, ngón khác lia.
+
+Kéo ngón bắn ra tới mép màn hình thì ứng dụng nhả rồi nhấn lại nút bắn để lia tiếp. Súng bắn từng viên có thể bắn thêm một viên ở mỗi lần nhấn lại. Nếu không muốn ngắt, bật nút bắn bên trái trong cài đặt của game rồi đặt điểm bắn của bộ phím lên nút đó. Khi ấy ngón bắn đứng yên và ngón bên phải chỉ lo lia.
+
+Ngón lia tự tránh đặt xuống các nút có trong bộ phím. Nút nào của game chưa gán phím thì ứng dụng không biết để tránh. Nếu camera thỉnh thoảng khựng ở cùng một chỗ, thêm điểm cho nút ở đó hoặc dùng **Vẽ vùng lia** để chừa nó ra.
 
 ## Chỉnh chuột và hướng
 

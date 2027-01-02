@@ -101,6 +101,7 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 
 - Phiên mới, mở trình chỉnh phím, chuyển sang cửa sổ khác, mất kết nối hoặc nhấn `Esc` khi đang chơi đều đưa về **Dùng chuột** và nhả hết ngón. Phím hướng đang giữ khi nhấn `F1` được nhận ngay, không cần nhấn lại.
 - Nếu nhấn `F1` mà không thấy nhãn, bộ phím đang tắt **Hiện phím**. Bật lại trong trang Bộ phím, hoặc nhấn `Ctrl + Shift + H` để hiện trong phiên đang chiếu.
+- Với Free Fire, ngón giữ nút bắn bên phải tự đi theo chuột vì game chỉ xoay camera theo ngón đó. Game khác giữ nút bắn đứng yên và lia bằng ngón riêng. Đổi ở **Ngón lia khi giữ bắn** trong Bộ phím. [Chi tiết](docs/FPS.md).
 - Bộ phím không có vùng lia vẫn giữ con trỏ khi chơi bằng phím để bấm vào màn hình.
 - `Esc` khi đang dùng chuột vẫn thoát toàn màn hình hoặc gửi nút Quay lại của Android như các bản trước.
 

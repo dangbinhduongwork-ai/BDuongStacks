@@ -1,3 +1,14 @@
+# Chưa phát hành · Điểm đặt ngón lia và ngón bắn kéo camera
+
+Game giao cả cử chỉ cho thành phần nằm dưới lần chạm đầu. Nếu DOWN của ngón lia rơi vào một nút, game bấm nút đó và camera đứng yên tới lần nhấc kế tiếp. Các MOVE sau đó đi qua nút thì không sao.
+
+- Core/LookLanding.cs chọn điểm đặt ngón. LookSegment tính điểm muốn đặt như trước rồi gọi Landing cho cả lần nhấn đầu và mọi lần đặt lại. Điểm đã trống thì giữ nguyên. Nếu không, dò các hàng cách nhau 2% chiều cao và trượt ngang ra khỏi vòng tránh, ưu tiên lệch vuông góc với hướng rê để không mất quãng lia. Không có chỗ trống thì dùng điểm cũ.
+- Vòng tránh tính theo chiều cao màn hình: 7,5% cho nút thường, 10% cho nút bắn, 6% cạnh ngắn cho dải cử chỉ ở bốn mép Android. Ứng dụng chỉ biết các nút đang bật trong bộ phím. Khi không dùng vùng lia, điểm Look đặt đè lên một nút được coi là cố ý, như cần ngắm của game hai cần, nên nút đó không tính là vật cản. PlaybackIndex.Obstacles dựng sẵn danh sách, tìm điểm không cấp phát bộ nhớ.
+- Core/OneThumb.cs dành cho game chỉ xoay camera theo ngón đang giữ nút bắn. Press nhấc Look trước khi nhấn nút bắn, DragShot đưa chuyển động vào chính điểm bắn sau mọi hệ số độ nhạy. Chạm mép .01 hoặc .99 thì nhả và nhấn lại tại nút, tính vào CameraResets. Nhả nút bắn thì nhấc ngón tại chỗ, chuyển động kế tiếp nhấn lại Look.
+- Binding.OneThumb là lựa chọn của người dùng, null là theo game. TouchEngine.OneThumb do ứng dụng đặt theo ForegroundApp.OneThumb, hiện chỉ có com.dts.freefireth và com.dts.freefiremax. Ở chế độ tự động chỉ kéo nút bắn nằm khác bên với cần di chuyển. Mọi trường hợp khác giữ điểm bắn đứng yên như cũ.
+- Overlay.NeedsGame đọc ứng dụng đang mở một lần khi bắt đầu phiên và một lần sau mỗi F1, thử lại tối đa ba lần nếu không đọc được. Không thêm vòng đọc định kỳ khi chơi.
+- TouchEngine.Turning gồm Look hoặc ngón bắn đang kéo. Combat, ReserveCombat, CombatDrill và ShooterProfile.Verify dùng nó thay cho giả định luôn có ngón lia riêng.
+
 # v1.56.0 · Hai chế độ sau F1
 
 Surface.GameMode tách **dùng chuột** (mặc định) và **chơi bằng phím**. Surface.KeysLive (GameMode hoặc Preview) là cổng duy nhất cho phím, nút chuột khác nút trái và con lăn đã gán. Phím tắt của ứng dụng nằm ngoài cổng này, gồm Esc gửi Quay lại của Android. Khi cổng đóng, chuột trái luôn tạo ngón "direct" dưới con trỏ, bỏ qua LeftWhileUnlocked, con lăn dùng Engine.Wheel tại con trỏ. Mẫu xem trước trong trình sửa không có chế độ dùng chuột.
