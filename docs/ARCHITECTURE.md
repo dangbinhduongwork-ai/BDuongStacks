@@ -1,3 +1,16 @@
+# Chưa phát hành · Con trỏ do điện thoại vẽ
+
+Khi dùng chuột, máy tính gửi vị trí, Android vẽ mũi tên và mũi tên về lại máy tính trong video. Không cài ứng dụng, không cần root.
+
+- **Thiết bị ảo.** Kênh điều khiển của scrcpy 5.1 nhận UHID_CREATE (12), UHID_INPUT (13), UHID_DESTROY (14) và mở `/dev/uhid` bằng quyền shell. Core/PhoneCursor.cs khai báo một thiết bị trỏ tuyệt đối có bit In Range, một bit chạm luôn bằng 0 và hai trục 15 bit. Nó chỉ trỏ, không bao giờ bấm. Nhấn, kéo và cuộn vẫn là ngón chạm của TouchLink, nên game không nhận chuột vẫn bấm được. Đã thử kiểu bút: cùng mũi tên nhưng Android bỏ mọi ngón khi bút đang lơ lửng, nên không dùng.
+- **Tọa độ.** Android chia cả hai trục theo cạnh dài của tấm nền và canh giữa khung hình nhỏ hơn. Phone.Panel giữ kích thước tấm nền khi nó khác kích thước đang dùng, ví dụ Redmi 12 là 1080×2460 và 1080×2340. Vị trí dừng cách mép 2 pixel vì chuột chạm mép sẽ mở thanh hệ thống đang ẩn.
+- **Chạm không bị hủy.** Một vị trí trỏ tới Android sau DOWN sẽ hủy chính ngón đó. App/PhonePointer.cs chạy một tiến trình trên điện thoại đọc lại `/dev/input/eventN`. Luồng ghi duy nhất của TouchLink giữ DOWN tới khi điện thoại nhắc lại vị trí cuối. Quá 40 ms thì gửi UHID_DESTROY trước, scrcpy đóng thiết bị xong mới đọc lệnh chạm nên không còn vị trí nào tới muộn, rồi Overlay mở lại con trỏ. Hai bit thấp của X đếm số báo cáo để mọi câu trả lời đều khác nhau.
+- **Đường về.** Dùng `exec-out` vì `adb shell -T` trên Windows đổi LF thành CRLF và làm lệch dữ liệu nhị phân. Dùng `cat` vì nó tự thoát khi thiết bị mất, còn `getevent` quay vòng và chiếm CPU điện thoại.
+- **Vòng đời.** Overlay.GuidePointer so trạng thái mỗi 33 ms nên không đường vào ra nào bị sót. Con trỏ chỉ có khi dùng chuột và cửa sổ có focus. F1 phát Surface.Entering để gỡ thiết bị trước ngón đầu tiên của bộ phím. Mở trình sửa, đo phản hồi, rời cửa sổ quá 0,6 giây, mất kênh và kết thúc phiên cũng gỡ. Đóng kênh điều khiển thì scrcpy tự gỡ.
+- **Mũi tên Windows** chỉ ẩn khi điện thoại đã trả lời vị trí đầu tiên. Khi kéo, Android để mũi tên ở chỗ nhấn, nên mũi tên Windows hiện lại sau 6 pixel.
+- **Khi không làm được.** Android dưới 15, không ghi được `/dev/uhid`, thiết bị không xuất hiện hoặc mất năm lần trong vòng 10 giây sau khi tạo thì dùng mũi tên Windows và không thử lại trong phiên. Nhật ký lỗi chỉ ghi `phone-cursor`.
+- Báo cáo vị trí không tính vào QueueDelay, WriteTime và InputPath vì các số đó dùng để chỉnh nhịp lia.
+
 # Chưa phát hành · Điểm đặt ngón lia và ngón bắn kéo camera
 
 Game giao cả cử chỉ cho thành phần nằm dưới lần chạm đầu. Nếu DOWN của ngón lia rơi vào một nút, game bấm nút đó và camera đứng yên tới lần nhấc kế tiếp. Các MOVE sau đó đi qua nút thì không sao.

@@ -1,3 +1,7 @@
+# Kiểm tra con trỏ trên điện thoại · chưa phát hành
+
+`Integration/PointerTests.cs` chạy ở cuối `scripts/integration.ps1` với `BD_TEST_DROP=1`, hoặc chạy riêng bằng `--pointer-only` trong bản Integration đã chép fixture. Fixture đóng vai tiến trình đọc lại vị trí. Tệp `no-uhid` giả lập máy không cho tạo con trỏ, `hold-echo` giả lập đường truyền bị khựng. Bài này chứng minh thứ tự gói tin máy tính gửi, không chứng minh Android vẽ gì.
+
 # Kiểm tra lỗi và phục hồi từ v1.53.0
 
 `ResilienceChecks` trong Tests kiểm tra nội dung và cỡ nhật ký. `Integration/RecoveryTests.cs` chạy ở cuối `scripts/integration.ps1` với `BD_TEST_DROP=1`. Để chạy riêng, dùng bản Integration đã chép fixture và thêm `--recovery-only`.
@@ -259,6 +263,7 @@ Từ v0.46.0, `check.ps1` gọi build, kiểm kê, kiểm tra tóm tắt CSV, Te
 |---|---|---|
 | Kết nối | `ConnectionChecks.cs`, Integration | Không máy, nhiều máy, unauthorized, offline, rút/cắm và không phát lại thao tác |
 | Chạm, F1, bắn và ngắm | `FireChecks.cs`, `CombatMatrix.cs`, `FocusChecks.cs`, `TransitionChecks.cs`, `Integration/ModeTests.cs` | Đúng số ngón, cả hai thứ tự nhả, đổi cửa sổ, không kẹt, phím im khi dùng chuột, giữ chuột trái bắn vẫn lia |
+| Con trỏ trên điện thoại | `PointerChecks.cs`, `Integration/PointerTests.cs` | Đúng vị trí khi dọc, ngang và khi khung hình nhỏ hơn tấm nền, chạm chờ điện thoại báo lại, F1 gỡ trước ngón đầu tiên, máy không hỗ trợ vẫn có mũi tên Windows |
 | X/Y, polling, chia bước | `PacketChecks.cs`, `LookAreaChecks.cs`, `FireChecks.cs` | Không nhảy cần, giữ hướng và quãng, tách chuột, bỏ gói cũ |
 | FPS và Auto | `FpsVideoChecks.cs`, `AutoPlaybackChecks.cs`, `AdviceChecks.cs`, `Program.cs` | Không hồi quy cấu hình thủ công, không so nhầm trường hợp, thiếu dữ liệu phải an toàn |
 | Header, bộ phím, kính | `App/GlassSmoke.cs`, `App/TitleBarSmoke.cs`, Integration | Xem ảnh và kiểm tra vùng click thật, F11, thu/mở, ẩn/hiện, lưu/hủy |

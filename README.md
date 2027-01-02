@@ -96,10 +96,11 @@ Mở **Bộ phím** để kéo cần di chuyển, vùng lia và nút bắn đế
 
 | Chế độ khi chiếu | Con trỏ | Nhãn phím | Bàn phím | Chuột |
 | --- | --- | --- | --- | --- |
-| **Dùng chuột** (mặc định) | Hiện | Ẩn | Bộ phím không gửi gì vào điện thoại, chỉ còn phím tắt của ứng dụng | Bấm và kéo chuột trái là một ngón ngay dưới con trỏ. Con lăn cuộn tại chỗ. Các nút khác không có tác dụng. |
+| **Dùng chuột** (mặc định) | Hiện, do điện thoại vẽ nếu là Android 15 trở lên | Ẩn | Bộ phím không gửi gì vào điện thoại, chỉ còn phím tắt của ứng dụng | Bấm và kéo chuột trái là một ngón ngay dưới con trỏ. Con lăn cuộn tại chỗ. Các nút khác không có tác dụng. |
 | **Chơi bằng phím** (sau `F1`) | Ẩn | Hiện | Theo bộ phím | Rê chuột để lia. Giữ nút bắn, kể cả chuột trái, vẫn lia bình thường. |
 
 - Phiên mới, mở trình chỉnh phím, chuyển sang cửa sổ khác, mất kết nối hoặc nhấn `Esc` khi đang chơi đều đưa về **Dùng chuột** và nhả hết ngón. Phím hướng đang giữ khi nhấn `F1` được nhận ngay, không cần nhấn lại.
+- **Con trỏ trên điện thoại.** Với Android 15 trở lên, khi dùng chuột, chính điện thoại vẽ mũi tên, máy tính chỉ gửi vị trí và chiếu hình. Mũi tên nằm trong hình chiếu nên trễ theo hình. Bấm, kéo và cuộn vẫn là ngón chạm như trước. Nhấn `F1` thì mũi tên được gỡ trước khi bộ phím chạy. Máy cũ hơn hoặc không cho tạo con trỏ thì dùng mũi tên của Windows. Muốn tắt, dừng chiếu rồi bỏ chọn **Hình và tiếng → Tùy chọn khi bắt đầu → Con trỏ trên điện thoại**. Khi bật, ứng dụng và game trên điện thoại có thể thấy máy đang gắn chuột.
 - Nếu nhấn `F1` mà không thấy nhãn, bộ phím đang tắt **Hiện phím**. Bật lại trong trang Bộ phím, hoặc nhấn `Ctrl + Shift + H` để hiện trong phiên đang chiếu.
 - Với Free Fire, ngón giữ nút bắn bên phải tự đi theo chuột vì game chỉ xoay camera theo ngón đó. Game khác giữ nút bắn đứng yên và lia bằng ngón riêng. Đổi ở **Ngón lia khi giữ bắn** trong Bộ phím. [Chi tiết](docs/FPS.md).
 - Bộ phím không có vùng lia vẫn giữ con trỏ khi chơi bằng phím để bấm vào màn hình.

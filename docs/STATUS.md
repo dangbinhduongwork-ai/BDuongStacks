@@ -1,3 +1,29 @@
+# Chưa phát hành · Con trỏ do điện thoại vẽ khi dùng chuột
+
+Yêu cầu của người dùng: khi dùng chuột, con trỏ hiện trên chính điện thoại, máy tính chỉ chuyển tiếp chuột và chiếu hình. Khi chơi vẫn nhấn F1 và dùng bộ phím như cũ.
+
+- Với Android 15 trở lên, Android vẽ mũi tên đúng chỗ chuột, mũi tên của Windows ẩn đi. Bấm, kéo và cuộn vẫn là ngón chạm. F1 gỡ mũi tên trước ngón đầu tiên của bộ phím. Xem đầu `docs/ARCHITECTURE.md`.
+- Bật sẵn. Tắt ở **Hình và tiếng → Tùy chọn khi bắt đầu → Con trỏ trên điện thoại** khi chưa chiếu. Máy cũ hơn hoặc không cho tạo con trỏ thì dùng mũi tên Windows như trước.
+- Đánh đổi đã thống nhất: nhìn trên máy tính, mũi tên trễ theo hình chiếu.
+
+Thử cơ chế trên Redmi 12 (23053RN02A, Android 15, màn hình dọc 1080×2340, ADB qua Wi-Fi) bằng công cụ riêng gửi cùng loại gói tin. Đây chưa phải là ứng dụng hoàn chỉnh và không đo FPS:
+
+| Phép thử | Kết quả |
+|---|---:|
+| Mũi tên dừng đúng tọa độ đã gửi và thấy được trong video chiếu | Đạt |
+| Chạm ngay sau vị trí trỏ cuối, không chờ | Mất 11 trên 40 lần |
+| Chạm sau khi điện thoại nhắc lại vị trí cuối | Mất 1 trên 96, lượt sau 0 trên 420 |
+| Thời gian chờ trước khi chạm | Trung vị 5 đến 8 ms, p95 10 đến 18 ms |
+| Gỡ con trỏ rồi chạm sau 8 ms | Mất 0 trên 24 |
+| Điện thoại trả lời một vị trí | Trung vị 6,9 ms, p95 94,5 ms, 8 trên 700 lần quá 400 ms |
+
+- **Kiểm thử mới.** `Tests/PointerChecks.cs` kiểm tra từng byte gói tin, tọa độ dọc và ngang trên sáu cỡ màn hình, cách đọc câu trả lời. `Integration/PointerTests.cs` kiểm tra thứ tự gói tin khi bấm, kéo, nghẽn đường truyền, F1, tắt tùy chọn, mở trình sửa, mở lại kênh và máy không hỗ trợ. Smoke có thêm bước cho ô lựa chọn. Tạm tháo đoạn chờ trước khi chạm, rồi đoạn gỡ khi F1: bài thử báo lỗi đúng chỗ ở cả hai lần.
+- `scripts/check.ps1` đạt ngay lần đầu trên mã của mục này và mục dưới: dựng không cảnh báo, GPU, lõi 16.836 kiểm tra, WindowsTests, smoke và hai vòng Integration.
+- **Chưa kiểm chứng.** Chưa chạy ứng dụng hoàn chỉnh với mũi tên này trên điện thoại thật. Chưa thử màn hình ngang (công thức lấy từ mã Android 15), cáp USB, Free Fire, máy khác và lúc để chuột yên lâu. Gỡ con trỏ và nhấn trong cùng một lần ghi chỉ suy ra từ mã scrcpy. Khi con trỏ bật, game có thể thấy máy đang gắn chuột.
+- **Điều tìm thấy khi đo.** Dù điện thoại đang cắm cáp, ADB chạy qua Wi-Fi vì một chương trình khác giữ cổng ADB qua USB (lỗi 5). Trên đường này, lệnh từ PC tới điện thoại khựng 85 đến 110 ms, khoảng 0,38 giây một lần. Nó có thể góp phần vào cảm giác độ nhạy không đều ở mục dưới, chưa chứng minh. Khi thử lại, đóng các chương trình điều khiển điện thoại khác và kiểm tra ứng dụng hiện **USB · ADB**.
+
+Bước tiếp theo: làm hai mục cuối của DEVICE-TEST.md, bắt đầu bằng cáp USB.
+
 # Chưa phát hành · Độ nhạy không đều và đứng hình khi giữ bắn
 
 Người dùng chơi Free Fire với v1.56.0 trên Redmi 12 (23053RN02A, Android 15, 2340×1080, USB) và báo hai lỗi: độ nhạy chuột rất không ổn định, giữ nút bắn thì không di được chuột.

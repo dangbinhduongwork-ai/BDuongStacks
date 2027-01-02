@@ -321,3 +321,14 @@ Trong khu luyện tập của Free Fire, qua USB. Đóng mọi ứng dụng gán
 4. Nhả nút bắn khi đang rê. Camera phải tiếp tục ở chuyển động kế tiếp, không còn ngón nào giữ nút bắn.
 5. Chọn **Ngón riêng** rồi lặp lại bước 3 để xác nhận game có thật sự bỏ qua ngón thứ hai không. Sau đó đặt điểm bắn lên nút bắn bên trái và thử lại.
 6. Mở một game bắn súng khác, nhấn F1 rồi giữ bắn và lia. Điểm bắn phải đứng yên.
+
+## Chưa phát hành · Con trỏ do điện thoại vẽ
+
+Android 15 trở lên, qua USB rồi Wi-Fi, màn hình dọc rồi ngang. Chỉ trỏ và bấm bằng tay trong ứng dụng không ảnh hưởng tài khoản. Không chạy công cụ tự bấm hàng loạt khi điện thoại đang mở khóa: kiểm tra màn hình khóa ngay trước mỗi loạt, màn hình sáng không có nghĩa là đang khóa.
+
+1. Mở phiên chiếu, không nhấn F1. Chỉ có một mũi tên và nó nằm trong hình chiếu. Rê tới bốn góc và giữa màn hình, mũi tên trên điện thoại phải đúng chỗ chuột, không mở thanh trạng thái ở mép.
+2. Rê nhanh rồi bấm ngay vào một nút, lặp lại 50 lần. Không lần bấm nào được mất.
+3. Kéo một danh sách. Mũi tên Windows hiện trong lúc kéo, danh sách đi theo đến khi nhả chuột.
+4. Để yên 20 giây rồi rê lại. Mũi tên phải hiện lại.
+5. Nhấn F1. Mũi tên trên điện thoại mất trước khi phím chạy. Nhấn F1 lần nữa, mũi tên trở lại.
+6. Trong game, bấm vài nút menu khi dùng chuột. Nếu game đổi giao diện sang chuột, ẩn mũi tên hoặc không nhận cú bấm, ghi lại tên game, dừng chiếu rồi bỏ chọn **Con trỏ trên điện thoại**.
