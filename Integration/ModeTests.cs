@@ -1,6 +1,7 @@
 using BDuong;
 using BDuongStacks;
 using System.Buffers.Binary;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -206,6 +207,55 @@ internal static class ModeTests
                 throw new Exception($"No swipe while the left button was held · {shape} · worker {worker} · {swipe.Length}");
         }
         Console.WriteLine("PASS · holding the left fire button keeps the shot still while the mouse swipes, one or two points, both mouse paths");
+
+        // ---- Free Fire turns only with the finger on its fire button, so that finger carries the swipe.
+        string front = Android.Tool("front-app");
+        async Task Game(string? package, bool oneThumb)
+        {
+            if (package == null) File.Delete(front); else File.WriteAllText(front, package);
+            await Load(new Layout { LeftWhileUnlocked = true });
+            F1();
+            for (int i = 0; i < 120 && surface.OneThumb != oneThumb; i++)
+            {
+                await Task.Delay(50);
+                if (!overlay.HasInputFocus) await Program.WaitForFixtureFocus(overlay, surface);
+            }
+            if (surface.OneThumb != oneThumb) throw new Exception("F1 did not read the game in front · " + package);
+        }
+        await Game("com.dts.freefireth", true);
+        foreach (bool worker in new[] { false, true })
+        {
+            await Load(new Layout { LeftWhileUnlocked = true, Fps = new() { Feel = MouseFeel.Competitive, LookHz = 240, Worker = worker } });
+            if (worker) for (int i = 0; i < 100 && !overlay.StandbyReady; i++) await Task.Delay(10);
+            F1();
+            Route(Key.W, true);
+            for (int i = 0; i < 4; i++) { overlay.RelativeMotion(9, -4); await Task.Delay(15); }
+            if (!surface.Engine.Looking || surface.Engine.Count != 2) throw new Exception("No camera before the shot");
+            start = await Mark();
+            Edge(MouseButton.Left, true);
+            if (!surface.Engine.ThumbOnShot || surface.Engine.Looking || surface.Engine.Count != 2) throw new Exception("The thumb did not take the shot");
+            for (int i = 0; i < 12; i++) { overlay.RelativeMotion(-9, -4); await Task.Delay(15); }
+            Edge(MouseButton.Left, false);
+            if (surface.Engine.Turning || surface.Engine.Count != 1) throw new Exception("The shot did not lift");
+            sent = await Since(start);
+            int lift = Array.FindIndex(sent, s => s.Action == 1), press = Array.FindIndex(sent, s => s.Action == 0);
+            string shot = sent[press].Finger;
+            var drag = sent.Where(s => s.Finger == shot).ToArray();
+            Balanced(drag, "dragged shot");
+            if (lift > press || sent[lift].Finger == shot || sent.Any(s => s.Finger != shot && s != sent[lift]) ||
+                drag.Count(s => s.Action == 2) < 5 || drag[^1].X >= drag[0].X || drag[^1].Y >= drag[0].Y)
+                throw new Exception($"The shot did not carry the swipe · worker {worker} · {string.Join(" ", sent)}");
+            start = await Mark();
+            overlay.RelativeMotion(9, -4);
+            await Settle();
+            if (!surface.Engine.Looking) throw new Exception("The camera did not come back after the shot");
+            F1();
+            Route(Key.W, false);
+            if (surface.Playing) throw new Exception("F1 kept a finger after a dragged shot");
+        }
+        await Game(null, false);
+        surface.Release();
+        Console.WriteLine("PASS · F1 recognises Free Fire, the finger on its fire button carries the swipe, other games keep the shot still");
 
         // ---- Labels: hidden in the layout, brought back by F3 or the eye button.
         var quiet = new Layout { ShowKeys = false };

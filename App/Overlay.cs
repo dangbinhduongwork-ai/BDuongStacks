@@ -131,6 +131,7 @@ internal partial class Overlay : Window
     void ToggleGame()
     {
         lock (surface.InputGate) ToggleFocused();
+        if (surface.GameMode) { gameReads = 3; nextGameRead = 0; }
         if (!surface.GameMode || surface.LabelsOn || labelHint) return;
         labelHint = true;
         Notify("Đã bật phím nhưng nhãn đang ẩn · Ctrl + Shift + H để hiện.");

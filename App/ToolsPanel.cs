@@ -582,7 +582,8 @@ internal sealed partial class ToolsPanel : Border
                     Details();
                 });
             if (n.Fire) Explain(!map.Has("Look") ? "Thêm Ngắm & lia để vuốt khi bắn." :
-                "Giữ điểm bắn cố định. Rê chuột để vuốt bằng ngón khác. Chuột phải dùng độ nhạy lia thường.");
+                "Giữ để bắn, rê chuột vẫn lia. Chuột phải dùng độ nhạy lia thường.");
+            if (map.Has("Look") && map.IsShot(n)) ShotFinger(n);
             if (n.Tool == "Tap" && !n.Fire && !n.Pulse && !n.Disabled) PointTiming(n);
             if (n.Tool == "Tap" && !n.Fire && !n.Together && n.When == TapMode.Press && n.ContactMs == 0) Flag("Chạm một lần (24 ms)", n.Pulse, v =>
             {

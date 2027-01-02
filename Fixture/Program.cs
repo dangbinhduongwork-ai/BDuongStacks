@@ -93,7 +93,8 @@ if (command.Contains("forward tcp:0"))
     Console.WriteLine(port);
     ephemeral.Stop();
 }
-if (command.Contains("dumpsys window")) Console.WriteLine("mCurrentFocus=Window{1a2b u0 demo.example/.Home}");
+if (command.Contains("dumpsys window"))
+    Console.WriteLine($"mCurrentFocus=Window{{1a2b u0 {(File.Exists(file("front-app")) ? File.ReadAllText(file("front-app")) : "demo.example")}/.Home}}");
 if (command == "-s fixture-device shell dumpsys gfxinfo demo.example framestats")
 {
     Console.WriteLine("Flags,IntendedVsync,FrameCompleted,");

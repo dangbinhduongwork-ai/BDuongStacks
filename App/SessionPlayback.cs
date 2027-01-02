@@ -470,6 +470,7 @@ internal partial class Session
                         SharpPackage = active;
                         sharp.ChangeGame(GameGrade(active));
                     }
+                    overlay?.ObserveGame(active);
                     if (overlay?.TrackPackage == true) overlay.ObservePackage(active);
                     if (journal != null && linkKey != null && await Task.Run(() => WifiStart.LinkKey(wifiPhone)) != linkKey)
                     {
@@ -495,9 +496,9 @@ internal partial class Session
                     focus = null;
                     readFocus = watch.Elapsed + TimeSpan.FromSeconds(2);
                 }
-                if ((study!=null || overlay?.TrackPackage == true || journal != null && visible || visible && (CheckingPlayback || Environment.TickCount64 < checkGameUntil) ||
-                    mode.Sharp && prefs.GameLooks.Count > 0 && overlay is { HasInputFocus: true }) &&
-                    focus == null && watch.Elapsed >= readFocus)
+                if (focus == null && (overlay?.NeedsGame == true || watch.Elapsed >= readFocus &&
+                    (study!=null || overlay?.TrackPackage == true || journal != null && visible || visible && (CheckingPlayback || Environment.TickCount64 < checkGameUntil) ||
+                    mode.Sharp && prefs.GameLooks.Count > 0 && overlay is { HasInputFocus: true })))
                     focus = Android.Adb(poll.Token, "-s", device.Serial, "shell", "dumpsys window | grep mCurrentFocus=");
                 bool checkUsb = Diagnostics.IsUsb(device) && measureUsb?.Invoke() == true;
                 bool checkWifi = CheckWifi();

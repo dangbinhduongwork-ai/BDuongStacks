@@ -369,6 +369,14 @@ internal static class GlassSmoke
         Capture(root, Path.Combine(folder, "fire.png"));
         var hold = Controls<CheckBox>(window.Palette).Single(b => Equals(b.Content, "Nút bắn · giữ và lia"));
         if (hold.IsChecked != true) throw new InvalidOperationException("Fire inspector");
+        foreach (var (label, choice) in new (string, bool?)[] { ("Ngón bắn", true), ("Ngón riêng", false), ("Tự động", null) })
+        {
+            root.UpdateLayout();
+            Buttons(window.Palette).Single(b => Equals(b.Content, label)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            if (editor.Selected is not { Fire: true } picked || picked.OneThumb != choice) throw new InvalidOperationException("Shot finger choice");
+        }
+        root.UpdateLayout();
+        hold = Controls<CheckBox>(window.Palette).Single(b => Equals(b.Content, "Nút bắn · giữ và lia"));
         hold.IsChecked = false;
         hold.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
         if (editor.Selected?.Fire != false) throw new InvalidOperationException("Restore tap");

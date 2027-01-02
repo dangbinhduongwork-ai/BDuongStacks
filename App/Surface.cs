@@ -147,9 +147,16 @@ internal sealed partial class Surface : Canvas
     internal int Highlight { get; set; }
     internal bool CanUndo => undo.Count != 0;
     internal bool CanRedo => redo.Count != 0;
+    bool oneThumb;
+    // The game in front decides which finger turns the camera during a shot.
+    internal bool OneThumb
+    {
+        get => oneThumb;
+        set { lock (InputGate) Engine.OneThumb = oneThumb = value; }
+    }
     TouchEngine CreateEngine()
     {
-        var engine = new TouchEngine(Map, Output);
+        var engine = new TouchEngine(Map, Output) { OneThumb = oneThumb };
         engine.InsufficientContacts += (key, left, needed) =>
             Note?.Invoke($"Còn {left} chỗ · {Caption(key)} cần {needed} điểm chạm. " +
                 (Map.Fps.ReserveCombat && Map.Fps.PairedMouse && needed > 6 ?

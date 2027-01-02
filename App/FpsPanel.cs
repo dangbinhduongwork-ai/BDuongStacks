@@ -1,6 +1,7 @@
 using BDuong;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -130,6 +131,33 @@ internal sealed partial class ToolsPanel
         Explain("Phím này chỉ đổi mức bù trong ứng dụng. Đổi DPI trên chuột riêng nếu cần.");
     }
 
+    // Some games turn the camera only with the finger that holds the shot.
+    void ShotFinger(BDuong.Binding shot)
+    {
+        options.Children.Add(Text("Ngón lia khi giữ bắn"));
+        var row = new UniformGrid { Columns = 3 };
+        foreach (var (label, value) in new (string, bool?)[] { ("Tự động", null), ("Ngón bắn", true), ("Ngón riêng", false) })
+        {
+            var choice = ButtonOf(label);
+            choice.Padding = new(1, 5, 1, 5);
+            choice.MinHeight = 32;
+            choice.FontSize = 12;
+            if (shot.OneThumb == value) choice.Background = Glass.Brush("Choice");
+            choice.Click += (_, _) =>
+            {
+                target.Replace(target.Selected! with { OneThumb = value });
+                Details();
+            };
+            row.Children.Add(choice);
+        }
+        options.Children.Add(new WaterGroup { Child = row });
+        Explain(shot.OneThumb switch
+        {
+            null => "Với Free Fire, ngón giữ nút bắn bên phải đi theo chuột. Nút bắn bên trái và game khác đứng yên, lia bằng ngón riêng.",
+            true => "Ngón đang bắn đi theo chuột. Ra tới mép màn hình thì nhấn lại nút bắn rồi lia tiếp.",
+            false => "Nút bắn đứng yên, ngón khác lia. Chọn khi game nhận hai ngón cùng lúc."
+        });
+    }
     void PointTiming(BDuong.Binding node)
     {
         var picker = new ComboBox

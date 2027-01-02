@@ -34,6 +34,21 @@ internal partial class Overlay
     Button? appLink;
     internal bool TrackPackage => !ending && (EditorVisible || profiles.AppMaps.Count > 0 && HasInputFocus && !surface.Typing);
 
+    // The game decides which finger turns the camera during a shot. Read it when the
+    // session starts and again on each F1, never on a timer while playing.
+    int gameReads = 3;
+    long nextGameRead;
+    internal bool NeedsGame => gameReads > 0 && Environment.TickCount64 >= nextGameRead && !ending &&
+        HasInputFocus && !surface.Typing && surface.Map.Has("Look");
+
+    internal void ObserveGame(string? package)
+    {
+        nextGameRead = Environment.TickCount64 + 1000;
+        if (package == null) { gameReads = Math.Max(0, gameReads - 1); return; }
+        gameReads = 0;
+        if (!ending) surface.OneThumb = ForegroundApp.OneThumb(package);
+    }
+
     internal void ObservePackage(string? package)
     {
         if (ending || surface.Typing) return;
