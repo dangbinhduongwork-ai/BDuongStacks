@@ -55,6 +55,9 @@ internal partial class Overlay : Window
     {
         if (ending || waiting) return;
         waiting = true;
+        // A channel that died while Android was still making the arrow may have died of it.
+        if (pointer is { Created: true, Worked: false }) pointerRefused = true;
+        DropPointer();
         CancelDrill(); EndResponse(); surface.Release();
         hud.Refresh(surface, false);
         until = DateTime.MinValue;
@@ -210,6 +213,8 @@ internal partial class Overlay : Window
         surface.InputActive = () => HasInputFocus;
         surface.DispatchKey = DispatchKey;
         surface.DispatchFrame = DispatchFrame;
+        surface.Pointed += PointAt;
+        surface.Entering += DropPointer;
         surface.Send += c =>
         {
             if (width <= 0 || !contacts.Accept(c, batching || HasInputFocus, width, height)) return;
@@ -231,7 +236,7 @@ internal partial class Overlay : Window
         Loaded += (_, _) => PrepareReceiver();
         PreviewKeyDown += Shortcut;
         if (player != null) player.LayoutReady += Follow;
-        tracker.Tick += (_, _) => Follow();
+        tracker.Tick += (_, _) => { Follow(); GuidePointer(); };
         Closing += (_, e) => { if (!ending) { e.Cancel = true; Dispatcher.BeginInvoke(() => RequestStop?.Invoke()); } };
         Closed += (_, _) =>
         {
@@ -466,6 +471,7 @@ internal partial class Overlay : Window
     {
         if (ending) return;
         ending = true;
+        DropPointer();
         EndResponse(); ClosePanel(false);
         tracker.Stop();
         surface.Release();

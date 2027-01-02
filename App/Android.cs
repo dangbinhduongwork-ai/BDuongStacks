@@ -235,7 +235,17 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     void Track(in Queued item)
     {
         if (item.Points != null) contacts.Track(item.Points.AsSpan(0, item.Length / 32), item.Width, item.Height);
+        else pointer?.Writing(item.Data);
     }
+    volatile PhonePointer? pointer;
+    internal PhonePointer OpenPointer()
+    {
+        var arrow = new PhonePointer(serial, this);
+        pointer = arrow;
+        arrow.Start();
+        return arrow;
+    }
+    internal bool Idle => frames.Reader.Count == 0;
     public async Task Open(CancellationToken cancel)
     {
         using var setup = CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -313,6 +323,16 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                 }
                 try
                 {
+                    long queuedAt = first.At;
+                    // Nothing else can be ahead of this press: no report is queued while a finger is down.
+                    if (pointer is { Unheard: true } arrow && first.Points != null && first.EndsWrite)
+                    {
+                        long held = Stopwatch.GetTimestamp();
+                        if (await arrow.BeforePress().ConfigureAwait(false) is { } removal)
+                            await stream.WriteAsync(removal, life.Token).ConfigureAwait(false);
+                        // This wait is ours, not a slow link.
+                        queuedAt += Stopwatch.GetTimestamp() - held;
+                    }
                     long raw = first.Raw, combatRaw = first.CombatRaw, scopedRaw = first.ScopedRaw;
                     long scopedAt = first.At;
                     // EndsWrite makes an edge the last packet in a write. Retain only its timing.
@@ -395,12 +415,16 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
                     long begin = Stopwatch.GetTimestamp();
                     await stream.WriteAsync(output, life.Token).ConfigureAwait(false);
                     long end = Stopwatch.GetTimestamp();
-                    double queued = Stopwatch.GetElapsedTime(first.At, begin).TotalMilliseconds;
+                    double queued = Stopwatch.GetElapsedTime(queuedAt, begin).TotalMilliseconds;
                     double write = Stopwatch.GetElapsedTime(begin, end).TotalMilliseconds;
                     previousWrite = write;
-                    QueueDelay.Observe(queued); WriteTime.Observe(write);
-                    session.Observe(InputPath.Queue, queued);
-                    session.Observe(InputPath.Write, write);
+                    // Cursor reports are not play. Keep them out of the numbers that tune it.
+                    if (first.Data is not [13, ..])
+                    {
+                        QueueDelay.Observe(queued); WriteTime.Observe(write);
+                        session.Observe(InputPath.Queue, queued);
+                        session.Observe(InputPath.Write, write);
+                    }
                     if (edgeAt > 0) session.Edge(edgePath, Stopwatch.GetElapsedTime(edgeAt, end).TotalMilliseconds, edgeContext);
                     if (combatRaw > 0) session.Observe(InputPath.CombatMotion, Stopwatch.GetElapsedTime(combatRaw, end).TotalMilliseconds);
                     if (scopedRaw > 0)
@@ -456,6 +480,7 @@ internal sealed class TouchLink(string serial, SessionLatency session, Action<st
     {
         if (closing) return;
         closing = true;
+        pointer?.Stop();
         CompleteInput();
         if (writer != null) await Task.WhenAny(writer, Task.Delay(300));
         life.Cancel();

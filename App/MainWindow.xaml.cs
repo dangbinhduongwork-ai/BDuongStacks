@@ -248,7 +248,7 @@ public partial class MainWindow : Window
         QuietPlay.IsChecked = o.Competition;
         Fps.SelectedIndex = Index(Caps, o.Fps); Resolution.SelectedIndex = Index(Sizes, o.Size);
         Rate.SelectedIndex = Index(Bitrates, o.Mbps); Codec.SelectedIndex = Index(Codecs, o.Codec);
-        Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1;
+        Gpu.IsChecked = o.Hardware; Audio.IsChecked = o.Audio; InputMode.SelectedIndex = o.Uhid ? 2 : o.Mapped ? 0 : 1; PhoneArrow.IsChecked = o.PhoneCursor;
         Stretch.IsChecked = o.Stretch; Record.IsChecked = o.Record; ScreenOff.IsChecked = o.ScreenOff;
         LoadMap(); loading = false;
     }
@@ -884,11 +884,18 @@ public partial class MainWindow : Window
         if (BufferChoice.SelectedIndex != 3) throw new InvalidOperationException("Restore video buffer");
         InputMode.SelectedIndex = 2;
         if (BufferChoice.IsEnabled) throw new InvalidOperationException("UHID must use classic video");
-        if (!prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("UHID");
+        if (!prefs.Options.Uhid || prefs.Options.UseOverlay || PhoneArrow.IsEnabled) throw new InvalidOperationException("UHID");
         InputMode.SelectedIndex = 1;
         if (prefs.Options.Uhid || prefs.Options.UseOverlay) throw new InvalidOperationException("SDK");
         InputMode.SelectedIndex = 0;
         if (!prefs.Options.UseOverlay || !BufferChoice.IsEnabled) throw new InvalidOperationException("Touch");
+        if (!PhoneArrow.IsEnabled || PhoneArrow.IsChecked != prefs.Options.PhoneCursor) throw new InvalidOperationException("Phone arrow option");
+        foreach (bool wanted in new[] { !prefs.Options.PhoneCursor, prefs.Options.PhoneCursor })
+        {
+            PhoneArrow.IsChecked = wanted;
+            PhoneArrow.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            if (prefs.Options.PhoneCursor != wanted) throw new InvalidOperationException("Phone arrow switch");
+        }
         BufferChoice.SelectedIndex = 0;
         DockVideo.IsChecked = false;
         DockVideo.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));

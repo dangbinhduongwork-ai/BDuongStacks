@@ -292,6 +292,7 @@
             </DockPanel>
             <UniformGrid Columns="2">
               <CheckBox Name="Gpu" Click="Edited" Content="Giải mã GPU nếu có"/><CheckBox Name="Audio" Click="Edited" Content="Âm thanh Android 11+"/><CheckBox Name="ScreenOff" Click="Edited" Content="Tắt màn hình điện thoại"/><CheckBox Name="Stretch" Click="Edited" Content="Kéo giãn để lấp cửa sổ"/><CheckBox Name="Record" Click="Edited" Content="Ghi video MKV"/>
+              <CheckBox Name="PhoneArrow" Click="Edited" Content="Con trỏ trên điện thoại" ToolTip="Khi dùng chuột, điện thoại tự vẽ mũi tên, máy tính chỉ gửi vị trí. Cần Android 15 trở lên. Bỏ chọn để dùng mũi tên của Windows."/>
             </UniformGrid>
             <Border Background="{StaticResource Well}" CornerRadius="14" Padding="14,10" Margin="0,8">
               <StackPanel>

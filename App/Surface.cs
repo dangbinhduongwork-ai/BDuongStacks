@@ -39,6 +39,7 @@ internal sealed partial class Surface : Canvas
     // Repainting this transparent window over the video costs latency. While the
     // camera follows the mouse, FPS labels stay still and change only with the layer.
     bool StillLabels => FpsGame && Locked;
+    internal bool FingerDown => direct || Engine.Count > 0 || Engine.Moving;
     internal bool Playing => Locked || Suspended || Typing || held.Count != 0 || direct || Engine.Count > 0 || Engine.Moving;
     internal bool ProbeBlocked => Editing || Suspended || Typing || held.Count != 0 || direct ||
         Engine.Moving || Engine.Count > (Locked && Engine.Looking ? 1 : 0);
@@ -57,6 +58,9 @@ internal sealed partial class Surface : Canvas
     internal Func<bool>? InputActive;
     internal Func<string, bool, bool>? DispatchKey;
     internal Action? DispatchFrame;
+    // The mouse moved in cursor mode. The layout is about to take over its contacts.
+    internal event Action<Point>? Pointed;
+    internal event Action? Entering;
     internal event Action<string>? Note;
     internal event Action? Changed, LockChanged, Inspect;
     internal event Action? SelectionChanged;
@@ -268,6 +272,7 @@ internal sealed partial class Surface : Canvas
     void EnterGame()
     {
         if (InputActive?.Invoke() == false) { Note?.Invoke("Bấm vào khung hình rồi nhấn F1."); return; }
+        Entering?.Invoke();
         // The finger under the cursor belongs to cursor mode.
         if (IsMouseCaptured) ReleaseMouseCapture();
         StopAnimation();
@@ -314,13 +319,21 @@ internal sealed partial class Surface : Canvas
         Note?.Invoke("Phím đang tắt · Nhấn F1 để chơi · Ctrl + Shift + T để gõ chữ.");
     }
     internal (int Width, int Height) TouchPixels { get; set; }
+    // The phone draws its own arrow under the mouse, so Windows must not add a second one.
+    bool arrowOnPhone;
+    internal bool ArrowOnPhone
+    {
+        get => arrowOnPhone;
+        set { if (arrowOnPhone != value) { arrowOnPhone = value; ShapeCursor(); } }
+    }
+    void ShapeCursor() => Cursor = Editing ? Cursors.Cross : Locked || arrowOnPhone && !KeysLive ? Cursors.None : Cursors.Arrow;
     internal void Redraw()
     {
         Engine.TouchPixels = TouchPixels;
         Engine.CoalesceLookPixels = true;
         if (TouchPixels is { Width: > 0, Height: > 0 }) Engine.Aspect = TouchPixels.Width / (double)TouchPixels.Height;
         else if (ActualHeight > 0) Engine.Aspect = ActualWidth / ActualHeight;
-        Cursor = Locked ? Cursors.None : Editing ? Cursors.Cross : Cursors.Arrow; InvalidateVisual();
+        ShapeCursor(); InvalidateVisual();
     }
     internal void Place(string tool, double x = .5, double y = .5, MacroPlan? macro = null)
     {
@@ -504,6 +517,7 @@ internal sealed partial class Surface : Canvas
     internal static string MouseName(MouseButton b) => b switch { MouseButton.Left => "Mouse1", MouseButton.Right => "Mouse2", MouseButton.Middle => "Mouse3", MouseButton.XButton1 => "Mouse4", _ => "Mouse5" };
     protected override void OnMouseMove(MouseEventArgs e)
     {
+        if (!Editing && !KeysLive) Pointed?.Invoke(e.GetPosition(this));
         if (!Editing && (Locked || !IsKeyboardFocused || !(direct || Engine.NeedsPointer))) return;
         var p = e.GetPosition(this);
         if (Editing) UpdateHover(p);

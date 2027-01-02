@@ -45,7 +45,8 @@ public partial class MainWindow
             Record = Record.IsChecked == true,
             Stretch = Stretch.IsChecked == true,
             Mapped = InputMode.SelectedIndex == 0,
-            Uhid = InputMode.SelectedIndex == 2
+            Uhid = InputMode.SelectedIndex == 2,
+            PhoneCursor = PhoneArrow.IsChecked == true
         };
         if (sender == SmartFps && prefs.BeforeShooter is { } backup)
             prefs.BeforeShooter = backup with { AppliedSmartFps = null };
@@ -68,6 +69,7 @@ public partial class MainWindow
         BufferChoice.SelectedIndex = Index(Buffers, VideoPolicy.Buffer(playback));
         loading = savedLoading;
         SharpSettings.IsEnabled = o.SuperSharp;
+        PhoneArrow.IsEnabled = o.UseOverlay;
         AllowScale.IsEnabled=!o.SharpLite;
         RefreshGrade();
         SharpTip.Text = !o.SuperSharp ? "Làm nét trên PC · giữ tắt để giảm tải GPU." :
