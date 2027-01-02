@@ -9,6 +9,7 @@ public sealed partial class TouchEngine
         internal readonly HashSet<string> Keys = new(StringComparer.Ordinal);
         internal readonly bool MapsLeft;
         internal readonly Binding[] Fire;
+        internal readonly Obstacle[] Obstacles;
         internal readonly Dictionary<(double X, double Y), string> FireSlots = [];
         public PlaybackIndex(Layout source)
         {
@@ -31,6 +32,7 @@ public sealed partial class TouchEngine
             if (source.SwitchKey.Length != 0) Keys.Add(source.SwitchKey);
             MapsLeft = source.MapsFreeLeft();
             Fire = source.Nodes.Where(n => n.Fire && !n.Disabled).ToArray();
+            Obstacles = Obstacle.All(source);
             foreach (var n in Fire) FireSlots.TryAdd((n.X, n.Y), "#fire" + FireSlots.Count);
         }
     }

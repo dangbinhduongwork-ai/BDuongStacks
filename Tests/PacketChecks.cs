@@ -82,13 +82,15 @@ static class PacketChecks
         int down401 = 0, up401 = 0;
         double? last401 = null;
         bool level401 = true;
+        var rows401 = new HashSet<double>();
         var camera401 = new TouchEngine(long401, c =>
         {
             if (c.Action == 0) down401++;
             if (c.Action == 1) up401++;
             if (down401 <= 3 || c.Action == 1) return;
-            last401 ??= c.Y;
-            level401 &= Math.Abs(last401.Value - c.Y) < 1e-10;
+            // A DOWN may settle on a row clear of buttons. The camera must never see it.
+            if (c.Action == 0) { last401 = c.Y; rows401.Add(Math.Round(c.Y, 6)); }
+            level401 &= Math.Abs(last401!.Value - c.Y) < 1e-10;
         }) { TouchPixels = (2400,1080), Aspect = 20d/9 };
         camera401.PreparePlayback();
         camera401.Key("W", true); camera401.Key("D", true);
@@ -100,7 +102,7 @@ static class PacketChecks
         }
         long resets401 = camera401.CameraResets;
         camera401.Release();
-        check(level401 && resets401 > 1000 && down401 == up401 && camera401.Count == 0,
+        check(level401 && rows401.Count <= 2 && resets401 > 1000 && down401 == up401 && camera401.Count == 0,
             "600 simulated seconds horizontal under paired fire with no Y drift or stale fingers");
         foreach (int poll in new[] { 125, 500, 1000, 2000, 4000, 8000 })
         foreach (int rate in new[] { 60, 90, 120, 144, 240 })

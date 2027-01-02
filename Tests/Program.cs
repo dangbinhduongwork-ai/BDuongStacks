@@ -1906,6 +1906,7 @@ ResilienceChecks.Run(Check);
 PlayCheckTests.Run(Check);
 FocusChecks.Run(Check);
 LookAreaChecks.Run(Check);
+LandingChecks.Run(Check);
 FireChecks.Run(Check);
 CombatMatrix.Run(Check);
 TrackingChecks.Run(Check);

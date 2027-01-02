@@ -128,10 +128,12 @@ static class TransitionChecks
         }
         output.Clear();
         e.Look(0, .023);
-        double y = output[^1].Y;
         for (int i = 0; i < 70; i++) e.Look(-.02, 0);
-        check(output.Count(c => c.Action == 1) is >= 3 and <= 4 && output.TakeLast(100).All(c => c.Y == y),
-            "long sweep keeps vertical position on every horizontal restart");
+        // A restart may choose a row clear of buttons once. No finger ever moves vertically.
+        var sweep = output.TakeLast(100).ToArray();
+        check(output.Count(c => c.Action == 1) is >= 3 and <= 4 && sweep.Select(c => c.Y).Distinct().Count() <= 2 &&
+            sweep.GroupBy(c => c.Id).All(g => g.Select(c => c.Y).Distinct().Count() == 1),
+            "long sweep stays level between horizontal restarts");
         e.Release();
     }
     static void CombatTransitions(Action<bool,string> check)
