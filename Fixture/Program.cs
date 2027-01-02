@@ -103,6 +103,63 @@ if (command == "-s fixture-device shell dumpsys gfxinfo demo.example framestats"
         Console.WriteLine("0,2000,8002000,\n0,3000,9003000,");
     else File.WriteAllText(file("hwui-read"), "");
 }
+// Two processes write this log: the control server and the watcher of the virtual pointer.
+void Record(string line)
+{
+    for (int retry = 0; ; retry++)
+    {
+        try { File.AppendAllText(file("packet.log"), line + "\n"); return; }
+        catch (IOException) when (retry < 200) { Thread.Sleep(2); }
+    }
+}
+// Stands in for the shell that watches the virtual pointer. A file replaces the kernel's event node.
+if (command.Contains("/dev/uhid"))
+{
+    var echo = Console.OpenStandardOutput();
+    void Say(ReadOnlySpan<byte> text) { echo.Write(text); echo.Flush(); }
+    if (File.Exists(file("no-uhid"))) { Say("no\n"u8); return 0; }
+    File.Delete(file("pointer-node"));
+    Say("ok\n"u8);
+    long until = Environment.TickCount64 + 50_000;
+    while (!File.Exists(file("pointer-node")))
+    {
+        if (Environment.TickCount64 > until) { Say("none\n"u8); return 0; }
+        await Task.Delay(5);
+    }
+    Say("ready arm64-v8a\n"u8);
+    using var node = new FileStream(file("pointer-node"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+    var point = new byte[5];
+    ushort[] axes = [0, 0];
+    while (Environment.TickCount64 < until)
+    {
+        if (node.Length - node.Position < 5 || File.Exists(file("hold-echo"))) { await Task.Delay(1); continue; }
+        node.ReadExactly(point);
+        if (point[0] == 0) return 1; // The device is gone.
+        // Like the kernel, repeat only what changed.
+        var events = new MemoryStream();
+        void Event(ushort kind, ushort code, int value)
+        {
+            var record = new byte[24];
+            BinaryPrimitives.WriteUInt16LittleEndian(record.AsSpan(16), kind);
+            BinaryPrimitives.WriteUInt16LittleEndian(record.AsSpan(18), code);
+            BinaryPrimitives.WriteInt32LittleEndian(record.AsSpan(20), value);
+            events.Write(record);
+        }
+        for (ushort axis = 0; axis < 2; axis++)
+        {
+            ushort value = BinaryPrimitives.ReadUInt16LittleEndian(point.AsSpan(1 + 2 * axis));
+            if (value == axes[axis]) continue;
+            axes[axis] = value;
+            Event(3, axis, value);
+        }
+        if (events.Length == 0) continue;
+        Event(0, 0, 0);
+        await Task.Delay(8);
+        Record("uhid heard");
+        Say(events.ToArray());
+    }
+    return 0;
+}
 if (command is "-s fixture-device shell -T cat" or "-s adb-lab._adb-tls-connect._tcp shell -T cat")
 {
     await Console.OpenStandardInput().CopyToAsync(Console.OpenStandardOutput());
@@ -161,8 +218,32 @@ try
                 await stream.ReadExactlyAsync(new byte[length], life.Token);
                 summary = "text " + length;
             }
+            else if (bytes[0] == 12)
+            {
+                await stream.ReadExactlyAsync(bytes.AsMemory(1, 7), life.Token);
+                var name = new byte[bytes[7]];
+                await stream.ReadExactlyAsync(name, life.Token);
+                await stream.ReadExactlyAsync(bytes.AsMemory(0, 2), life.Token);
+                var descriptor = new byte[BinaryPrimitives.ReadUInt16BigEndian(bytes)];
+                await stream.ReadExactlyAsync(descriptor, life.Token);
+                File.WriteAllBytes(file("pointer-node"), []);
+                summary = $"uhid create {System.Text.Encoding.UTF8.GetString(name)} {descriptor.Length}";
+            }
+            else if (bytes[0] is 13 or 14)
+            {
+                bool point = bytes[0] == 13;
+                await stream.ReadExactlyAsync(bytes.AsMemory(1, point ? 4 : 2), life.Token);
+                var report = new byte[5];
+                if (point) await stream.ReadExactlyAsync(report, life.Token);
+                summary = point ? "uhid point " + Convert.ToHexString(report) : "uhid destroy";
+                // Record first. The watcher may answer as soon as the node has the report.
+                Record(summary);
+                using var node = new FileStream(file("pointer-node"), FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+                node.Write(report);
+                continue;
+            }
             else throw new InvalidDataException();
-            File.AppendAllText(file("packet.log"), summary + "\n");
+            Record(summary);
         }
     }
     if (File.Exists(file("reject-video-once")))

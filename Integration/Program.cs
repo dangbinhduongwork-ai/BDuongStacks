@@ -383,6 +383,11 @@ internal static class Program
             await RecoveryTests.Run(await Android.Probe("fixture-device", default));
             return;
         }
+        if (Environment.GetCommandLineArgs().Skip(1).SequenceEqual(["--pointer-only"]))
+        {
+            await PointerTests.Run(await Android.Probe("fixture-device", default));
+            return;
+        }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
             await ConnectionTests.Run();
         var device = Device.Parse(await Android.Adb(default, "devices", "-l")).Single();
@@ -1300,6 +1305,7 @@ internal static class Program
             }
             finally { retry.Stop(); await rerun.WaitAsync(TimeSpan.FromSeconds(9)); }
             await RecoveryTests.Run(phone);
+            await PointerTests.Run(phone);
         }
         if (Environment.GetEnvironmentVariable("BD_TEST_DROP") == "0")
         {

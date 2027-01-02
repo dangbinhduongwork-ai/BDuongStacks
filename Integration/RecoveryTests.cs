@@ -23,7 +23,7 @@ internal static class RecoveryTests
     static bool Cancelled(string[] sent, string[] held) => sent.Length == 2 && sent[0].StartsWith("0203") && sent[1].StartsWith("0201") &&
         sent[0].Substring(4, 16) == sent[1].Substring(4, 16) && held.Contains(sent[0].Substring(4, 16));
 
-    static async Task Until(Func<bool> ready, double seconds, string what, Task? run = null)
+    internal static async Task Until(Func<bool> ready, double seconds, string what, Task? run = null)
     {
         for (double t = 0; t < seconds; t += .05)
         {
