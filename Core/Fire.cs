@@ -25,7 +25,7 @@ public partial record Layout
         }
         int i = Nodes.IndexOf(fire), j = Nodes.IndexOf(pair.First(n => n.Key != fire.Key));
         Nodes[i] = fire with { Key = rightFire ? "Mouse2" : "Mouse1", Fire = true };
-        Nodes[j] = aim with { Key = rightFire ? "Mouse1" : "Mouse2", Fire = false };
+        Nodes[j] = aim with { Key = rightFire ? "Mouse1" : "Mouse2", Fire = false, OneThumb = null };
         LeftWhileUnlocked = true;
         Fps = Fps with { PairedMouse = true, FireLock = true };
     }
@@ -87,7 +87,7 @@ public sealed partial class TouchEngine
         (sharedOwners.ContainsKey(key) || groups.ContainsKey(key));
     public bool Steering => active.ContainsKey("WASD");
     public bool Looking => active.ContainsKey("Look");
-    public bool Combat => Steering && Looking && (HoldingFire("Mouse2") || HoldingFire("Mouse1"));
+    public bool Combat => Steering && Turning && (HoldingFire("Mouse2") || HoldingFire("Mouse1"));
     // Count a real fourth contact only. A modifier or a shared fire slot alone
     // must not move the shot into the scoped histogram.
     public bool ScopedCombat => adsButtons != 0 && Combat &&

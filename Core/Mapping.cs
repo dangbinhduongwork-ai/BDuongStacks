@@ -23,6 +23,9 @@ public record Binding(string Key, double X, double Y, string Kind = "Tap", doubl
     // A fire button is still an ordinary hold for older JSON readers and multi-point groups.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Fire { get; init; }
+    // The finger that holds this point also turns the camera. Null follows the game.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? OneThumb { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public MacroPlan? Macro { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
@@ -154,7 +157,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             Match("Mouse2",0) is { Together:false } right && Layout.HeldPoint(right) && left.Fire != right.Fire)
         {
             if (!Steering) available--;
-            if (!Looking) available--;
+            if (!Turning) available--;
             if (!MouseContact(left)) available--;
             if (!MouseContact(right)) available--;
         }
@@ -174,7 +177,7 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         active[name] = point;
         // Keep the full floating point position even when the integer Android
         // grid would receive a duplicate. Never suppress DOWN/UP or other IDs.
-        if (moving && CoalesceLookPixels && name == "Look" &&
+        if (moving && CoalesceLookPixels && (name == "Look" || name == thumb) &&
             TouchPixels is { Width: > 1, Height: > 1 } grid &&
             Contact.Pixel(old.X,grid.Width)==Contact.Pixel(point.X,grid.Width) &&
             Contact.Pixel(old.Y,grid.Height)==Contact.Pixel(point.Y,grid.Height)) return;
@@ -187,7 +190,9 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
             if (sharedOwners.ContainsValue(slot)) return;
             name = slot;
         }
-        if (active.Remove(name, out var point)) emit(point with { Action = 1 });
+        if (!active.Remove(name, out var point)) return;
+        if (name == thumb) thumb = "";
+        emit(point with { Action = 1 });
     }
     public void Release()
     {
@@ -460,7 +465,8 @@ public sealed partial class TouchEngine(Layout layout, Action<Contact> emit)
         gain *= LayerGain;
         dx *= gain * axes.X;
         dy *= gain * axes.Y;
-        if (!double.IsFinite(dx) || !double.IsFinite(dy) || RouteFree(dx,dy)) return;
+        if (!double.IsFinite(dx) || !double.IsFinite(dy) || RouteFree(dx,dy) ||
+            DragShot(dx, dy, accelerated ? Math.Clamp(stepLimit, 1, 32) : 8)) return;
         double distance = Math.Max(Math.Abs(dx) * 1920, Math.Abs(dy) * 1080);
         int steps = distance <= 12 ? 1 : (int)Math.Clamp(Math.Ceiling(distance / 8), 3, 8);
         var area = AreaFor(anchor);

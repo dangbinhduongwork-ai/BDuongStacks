@@ -95,6 +95,8 @@ public sealed partial class TouchEngine
                 else Interrupt();
                 return;
             }
+            // A dragged shot is pressed again at the edge of the screen.
+            if (engine.ThumbOnShot && shooting != 0) shot = shooting;
             if (shooting != shot) { Interrupt(shooting == 0 ? "Nhả bắn sớm" : "Đổi điểm bắn"); return; }
             if (scoped)
             {

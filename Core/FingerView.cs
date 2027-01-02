@@ -18,7 +18,7 @@ public sealed partial class TouchEngine
                 "Look" => FingerRole.Aim,
                 "Mouse1" when (adsButtons & 1) != 0 => FingerRole.Scope,
                 "Mouse2" when (adsButtons & 2) != 0 => FingerRole.Scope,
-                _ when name.StartsWith("#fire", StringComparison.Ordinal) => FingerRole.Fire,
+                _ when name == thumb || name.StartsWith("#fire", StringComparison.Ordinal) => FingerRole.Fire,
                 _ => FingerRole.Other
             };
             target[count++] = new(role, point.Id, point.X, point.Y);
