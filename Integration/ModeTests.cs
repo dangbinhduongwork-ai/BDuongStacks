@@ -68,7 +68,12 @@ internal static class ModeTests
             await Settle();
             return [.. Program.ReadPackets().Skip(start).Select(Sent.Read)];
         }
-        int Mark() => Program.ReadPackets().Length;
+        // Packets sent before the mark may still be on their way to the log.
+        async Task<int> Mark()
+        {
+            await Settle();
+            return Program.ReadPackets().Length;
+        }
         static void Balanced(Sent[] sent, string what)
         {
             foreach (var finger in sent.GroupBy(s => s.Finger))
@@ -88,7 +93,7 @@ internal static class ModeTests
         await Load(mapped);
         F1(); F1();
         notes.Clear();
-        int start = Mark();
+        int start = await Mark();
         Key[] keys = [Key.W, Key.D, Key.Space, Key.E, Key.R, Key.C, Key.F];
         MouseButton[] others = [MouseButton.Right, MouseButton.Middle, MouseButton.XButton1, MouseButton.XButton2];
         foreach (var key in keys) Route(key, true);
@@ -118,7 +123,7 @@ internal static class ModeTests
         if (right.X < left.X * 2 - 2 || right.X > left.X * 2 + 2 || left.Y < right.Y * 3 - 3 || left.Y > right.Y * 3 + 3)
             throw new Exception("The finger did not follow the cursor");
 
-        start = Mark();
+        start = await Mark();
         Wheel(120);
         for (int i = 0; i < 100 && surface.Engine.Moving; i++) await Task.Delay(10);
         sent = await Since(start);
@@ -142,7 +147,7 @@ internal static class ModeTests
         Route(Key.D, false); Route(Key.W, false);
         F1();
         if (surface.Engine.Count != 0) throw new Exception("F1 ran in a released direction");
-        start = Mark();
+        start = await Mark();
         Wheel(120);
         sent = await Since(start);
         if (sent.Length != 2 || sent[0].Action != 0 || sent[1].Action != 1 || sent[0].X != sent[1].X || sent[0].Y != sent[1].Y)
@@ -176,7 +181,7 @@ internal static class ModeTests
             if (worker) for (int i = 0; i < 100 && !overlay.StandbyReady; i++) await Task.Delay(10);
             F1();
             Route(Key.W, true); Route(Key.D, true);
-            start = Mark();
+            start = await Mark();
             Edge(MouseButton.Left, true);
             if (surface.Engine.Count != 1 + points) throw new Exception("Left fire · " + shape);
             for (int i = 0; i < 12; i++) { overlay.RelativeMotion(9, -4); await Task.Delay(15); }
