@@ -1,3 +1,27 @@
+# Chưa phát hành · Độ nhạy không đều và đứng hình khi giữ bắn
+
+Người dùng chơi Free Fire với v1.56.0 trên Redmi 12 (23053RN02A, Android 15, 2340×1080, USB) và báo hai lỗi: độ nhạy chuột rất không ổn định, giữ nút bắn thì không di được chuột.
+
+- **Độ nhạy không đều.** Khi rê chuột quá mép vùng lia, ứng dụng nhấc ngón lia rồi đặt lại ở chỗ khác. v1.56.0 chỉ tránh cần di chuyển và nút bắn đã đánh dấu, nên ngón có thể rơi xuống nút nhảy, ngắm, đổi súng. Game bấm nút đó và camera đứng yên tới lần nhấc kế tiếp. Nay mọi lần đặt ngón đều tránh các nút có trong bộ phím và dải cử chỉ ở mép Android.
+- **Đứng hình khi bắn.** Ứng dụng giữ yên ngón bắn và lia bằng ngón thứ hai. Kiểm tra lại cho thấy PC vẫn gửi chuyển động của ngón thứ hai trong lúc bắn, nhưng Free Fire bỏ qua khi đang giữ nút bắn bên phải. Nay với Free Fire, chính ngón bắn đi theo chuột. Game khác giữ cách cũ. Có lựa chọn **Ngón lia khi giữ bắn** cho từng nút bắn.
+- Ứng dụng đọc tên game đang mở khi bắt đầu phiên và sau mỗi F1 để biết dùng cách nào.
+
+Mô phỏng 120 giây mỗi mức với đường chuột ngẫu nhiên trên bộ phím Free Fire đang dùng, 800 DPI, coi mỗi nút là hình tròn bán kính 5% chiều cao màn hình:
+
+| Tốc độ chuột | Lần đặt ngón rơi vào nút, v1.56.0 | Sau khi sửa | Số lần nhấc mỗi giây, trước và sau |
+|---|---:|---:|---:|
+| 2,8 inch/giây | 17,5% | 0% | 1,04 và 1,13 |
+| 8,3 inch/giây | 21,3% | 0% | 3,74 và 3,69 |
+| 24,1 inch/giây | 10,0% | 0% | 10,78 và 10,84 |
+
+- Quãng lia không đổi, sai dưới 1 pixel sau 120 giây ở cả hai bản. Nút trong HUD mà bộ phím chưa khai vẫn có thể bị chạm, 0 đến 0,7% số lần đặt.
+- Khi kéo bằng ngón bắn trên cùng bộ phím, số lần phải nhấn lại nút bắn là 0,13 lần mỗi giây ở 1 inch/giây và 0,58 ở 2,8 inch/giây.
+- Kiểm thử mới: `Tests/LandingChecks.cs`, `Tests/OneThumbChecks.cs`, một mục Free Fire trong `Integration/ModeTests.cs` và ba lựa chọn ngón trong smoke. Lõi 16.808 kiểm tra đạt.
+- `scripts/check.ps1` đạt phần dựng không cảnh báo, GPU, lõi, WindowsTests và smoke. Vòng Integration đầu trượt ở một bài có sẵn: bài thử đánh dấu trước khi gói tin W và D ghi xong, gói tin thật đúng. Đã sửa bài thử và chạy lại cả hai vòng, đạt. Sau khi chỉnh cỡ chữ một hàng nút, dựng lại và chạy lại smoke, đạt.
+- **Chưa kiểm chứng trên điện thoại.** Các số trên là mô phỏng. Hai nguyên nhân suy ra từ gói tin, mô phỏng và tài liệu của phần mềm khác, chưa đo góc quay thật trong game. Chưa biết súng có ngắt nhịp khi nhấn lại ở mép hay không, và Free Fire có tự tăng tốc theo quãng vuốt hay không.
+
+Bước tiếp theo: làm mục cuối của DEVICE-TEST.md trong khu luyện tập của Free Fire.
+
 # Community v1.56.0 · Phát hành ngày 01/01/2027
 
 Latest là [v1.56.0](https://github.com/dangbinhduongwork-ai/BDuongStacks/releases/tag/v1.56.0), commit `b8623de`, [GitHub Actions đạt](https://github.com/dangbinhduongwork-ai/BDuongStacks/actions/runs/53056756525). Đã đối chiếu 35 tệp theo tên, kích thước và SHA-256. Chữ ký ECDSA của danh sách băm hợp lệ. Setup chưa có Authenticode.
