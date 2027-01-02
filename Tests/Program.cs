@@ -88,7 +88,7 @@ Check(d.Skip(1).All(x => !x.Online), "blocked devices");
 Check(Device.Parse("* daemon started successfully *\nList of devices attached\n").Count == 0, "empty device list");
 var phone = Phone.Parse("34", "Physical size: 1440x3200\nOverride size: 1080x2400",
     "modes [{fps=59.94}, {fps=119.88}]", "MemTotal: 8192000 kB", "\n  temperature: 367\n");
-Check(phone == new Phone(34, 1080, 2400, 120, 8000, 36.7), "device probe");
+Check(phone == new Phone(34, 1080, 2400, 120, 8000, 36.7) { Panel = (1440, 3200) }, "device probe");
 Check(phone.Oriented(1920, 864) == (2400, 1080), "landscape transform");
 Check(phone.Oriented(864, 1920) == (1080, 2400), "portrait transform");
 Check(Phone.Temperature("status: 1") == 0, "no battery sensor");
@@ -1903,6 +1903,7 @@ Check(separated210.LongestRun == 1 && separated210.MaxExcessMs == 52, "frame ord
 Check(observed18.Finish() == null && presented18?.Slow != null && LateIntervals.Measure([8, 12, 8], 8).LongestRun == 0, "do not count jitter within threshold");
 ConnectionChecks.Run(Check);
 ResilienceChecks.Run(Check);
+PointerChecks.Run(Check);
 PlayCheckTests.Run(Check);
 FocusChecks.Run(Check);
 LookAreaChecks.Run(Check);

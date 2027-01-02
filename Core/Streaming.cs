@@ -76,6 +76,7 @@ public record Options
     public int Glass { get; init; } = 31;
     public bool Mapped { get; init; } = true;
     public bool Uhid { get; init; }
+    public bool PhoneCursor { get; init; } = true;
     [System.Text.Json.Serialization.JsonIgnore]
     public bool UseOverlay => Mapped && !Uhid;
     [System.Text.Json.Serialization.JsonIgnore]

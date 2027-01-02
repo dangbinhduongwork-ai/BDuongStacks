@@ -37,6 +37,9 @@ public record Device(string Serial, string Model, string State)
 public record Phone(int Api, int Width, int Height, int Hz, int RamMb, double BatteryC)
 {
     public int CurrentHz { get; init; }
+    // Only when Android draws a picture of another size than the panel itself.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public (int Width, int Height)? Panel { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
     public DisplayRate Display => new(CurrentHz,Hz);
     [System.Text.Json.Serialization.JsonIgnore]
@@ -48,12 +51,17 @@ public record Phone(int Api, int Width, int Height, int Hz, int RamMb, double Ba
     public static Phone Parse(string sdk, string size, string display, string memory, string battery)
     {
         int.TryParse(sdk.Trim(), out var api);
-        var dims = Regex.Matches(size, @"(?i)(?:Physical|Override) size:\s*(\d+)x(\d+)").LastOrDefault();
-        int w = dims == null ? 0 : int.Parse(dims.Groups[1].Value);
-        int h = dims == null ? 0 : int.Parse(dims.Groups[2].Value);
+        // Physical first, then Override when there is one.
+        var sizes = Regex.Matches(size, @"(?i)(?:Physical|Override) size:\s*(\d+)x(\d+)")
+            .Select(m => (Width: int.Parse(m.Groups[1].Value), Height: int.Parse(m.Groups[2].Value))).ToArray();
+        var (w, h) = sizes.LastOrDefault();
         var rates = DisplayRate.Parse(display);
         int.TryParse(Regex.Match(memory, @"MemTotal:\s*(\d+)").Groups[1].Value, out var kb);
-        return new(api, w, h, rates.Maximum, kb / 1024, Temperature(battery)) { CurrentHz = rates.Current };
+        return new(api, w, h, rates.Maximum, kb / 1024, Temperature(battery))
+        {
+            CurrentHz = rates.Current,
+            Panel = sizes.FirstOrDefault() is { Width: > 0, Height: > 0 } panel && panel != (w, h) ? panel : null
+        };
     }
 
     public (int W, int H) Oriented(int textureW, int textureH)
